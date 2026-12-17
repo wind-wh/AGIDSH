@@ -12,7 +12,8 @@ export type VolumeKey =
   | "reference"
   | "glossary"
   | "cases"
-  | "ecosystem";
+  | "ecosystem"
+  | "resources";
 
 export interface PageDef {
   /** URL 片段，也是内容文件 stem */
@@ -176,6 +177,27 @@ export const VOLUMES: Record<VolumeKey, VolumeDef> = {
       { slug: "03-catalog", en: "How the catalog works", zh: "插件索引是怎么运作的" },
       { slug: "04-publish", en: "Publish your plugin", zh: "发布你的插件" },
       { slug: "05-health", en: "Reading the numbers", zh: "怎么看这些数字" },
+    ],
+  },
+  resources: {
+    key: "resources",
+    en: "Resources",
+    zh: "资源",
+    tone: "pink",
+    descEn:
+      "Community tutorials, clients, picked plugins, integrations, and dev tools — reconciled with our own index.",
+    descZh:
+      "社区教程、客户端、精选插件、外部集成与开发工具——逐条对回本站索引。",
+    footEn: "7 pages · rewritten from a community list, checked against our index",
+    footZh: "共 7 页 · 社区清单洗稿 + 本站索引核对",
+    pages: [
+      { slug: "01-index", en: "Resource map", zh: "资源地图" },
+      { slug: "02-learn", en: "Tutorials & essays", zh: "教程与长文" },
+      { slug: "03-clients", en: "Third-party clients", zh: "第三方客户端" },
+      { slug: "04-plugins-core", en: "Picked plugins: workflow & context", zh: "插件精选：工作流" },
+      { slug: "05-plugins-ui", en: "Picked plugins: UI & execution", zh: "插件精选：界面与执行" },
+      { slug: "06-integrations", en: "Integrations", zh: "外部集成" },
+      { slug: "07-devtools", en: "Dev & QA tools", zh: "开发与质检工具" },
     ],
   },
 };

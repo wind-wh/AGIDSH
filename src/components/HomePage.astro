@@ -22,8 +22,8 @@ const ROUTE_STEPS = [
 ];
 const routeL = (p: string) => L(p);
 
-// 首页七卷入口：顺序与 HarnessGuidePage 的 TABS 一致，标签/配色取自 guide-volumes 单一数据源
-const GUIDE_ORDER = ["impression", "quickstart", "development", "cases", "reference", "ecosystem", "glossary"] as const;
+// 首页各卷入口：顺序与 HarnessGuidePage 的 TABS 一致，标签/配色取自 guide-volumes 单一数据源
+const GUIDE_ORDER = ["impression", "quickstart", "development", "cases", "reference", "ecosystem", "glossary", "resources"] as const;
 const GUIDE_ENTRY = GUIDE_ORDER.map((key) => {
 	const vol = VOLUMES[key];
 	return { key, en: vol.en, zh: vol.zh, tone: vol.tone, slug: firstSlug(key) };
