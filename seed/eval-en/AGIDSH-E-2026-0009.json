@@ -1,0 +1,344 @@
+{
+ "evalCode": "AGIDSH-E-2026-0009",
+ "pluginRef": "zhu1090093659-dsh-web",
+ "pluginName": "dsh-web",
+ "repo": "https://github.com/zhu1090093659/dsh-web",
+ "npm": "@linxin666/dsh-web-all@0.4.28（74 文件 / 298,408B；聚合 23 个 @linxin666/dsh-* 家族包，实测解析安装 51 个 pnpm 包）",
+ "author": "zhu1090093659（npm 发布者 linxin666）",
+ "license": "Apache-2.0",
+ "versionEvaluated": "0.4.28",
+ "commit": "fbc14ca519d1f2258b43c4c6db1b16da67107d16（v0.4.28 tag = dev HEAD，2026-12-16T14:54:13Z；Release 2026-12-16T15:06:57Z）",
+ "level": "L1",
+ "method": "TRACE-DSH v1.0",
+ "evaluatedAt": "2026-12-17",
+ "recheckDue": "2027-03-17",
+ "dshVersion": "0.3.0-rc.3",
+ "environment": "Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.3 (web profile :4388 + headless) · evaluation model TokenPlus deepseek/deepseek-v4.1-flash-1214 · chrome-headless-shell 1259 1440×900 screenshots (CJK fonts installed separately)",
+ "evaluators": [
+  "AGIDSH Editorial Team"
+ ],
+ "isDemo": false,
+ "gateResult": "warn",
+ "gate": {
+  "items": [
+   {
+    "key": "security",
+    "status": "pass",
+    "note": "Static scan of 24 installed @linxin666 packages / 1944 files / 78.9MB: no obfuscation/backdoors/malicious eval found; new Function is only schemastery's schema.callback (cosmokit boilerplate); child_process uses match their functions (ssh connection, Chrome CDP, win-bash local runtime, git, power protection, ps probing); sensitive paths are limited to dsh-ssh's plaintext credential file ~/.dsh/dsh-ssh.json (README discloses 0600) and the opt-in CDP real browser (realBrowserEnabled defaults to false). No P0/P1; anonymous install telemetry enabled by default (once a day, can be turned off) and the remote-bridge local ingress gate (127.0.0.1:45981) + mobile app public relay are available by default, which are disclosed privacy/exposure notes, counted in the Trust deduction and cons."
+   },
+   {
+    "key": "installable",
+    "status": "pass",
+    "note": "DSH 0.3.0-rc.3 (userland requires upgrading from the default rc.2 first) + profile with the allowBuilds mapping pre-written per README installed successfully: web 384s (resolved 51 packages, node_modules 84MB), headless 147s; after dsh web :4388 started, 19 @linxin666 client modules were delivered with the HTML on /api-level pages, 9 UI views/tabs + 4 settings tabs rendered without errors (0 pageerror / 0 console error / 0 failed requests), and the creative workshop pulled 295 plugins/67 skins/12 pets/33 presets in 9.0s. Following the README's three steps directly without pre-writing allowBuilds, the first install failed after 37s with ERR_PNPM_IGNORED_BUILDS (the docs already give the fix)."
+   },
+   {
+    "key": "domestic",
+    "status": "pass",
+    "note": "Chinese-first: README.md 91,556B (plus English README.en.md 92,630B), all 25 packages include README.zh.md, and the UI is entirely in Chinese; core features (skins/pets/task board/agents/automation/usage stats/plugin management) all run locally; the only external catalog service, dsh-market.com, pulled 295 plugins/67 skins/12 pets/33 presets in 9.0s via a direct connection from WSL; only optional extensions such as GitHub sync and Cloudflare tunnels depend on overseas services."
+   },
+   {
+    "key": "uninstallable",
+    "status": "warn",
+    "note": "remove completed in 0s (73ms/25ms) for both profiles: package.json returned to 2 built-in bundles, linxin666 entries in dump-config went 25→0, node_modules went 84MB→44K; however, the plugin left task-board/, dsh-agents/, dsh-usage/, dsh-session-archive/, pet.json, and skin-center-active.json in ~/.dsh (about 44KB total) and did not clean up the allowBuilds/minimumReleaseAgeExclude changes in the profile's pnpm-workspace.yaml, and the pnpm store still occupies 118MB; after manually deleting the leftovers, a normal headless task output OK in 5s."
+   }
+  ],
+  "cap": null,
+  "gateCode": null,
+  "note": "No hard-gate cap; leftover state after uninstall and telemetry/remote entry points enabled by default are warn-level notes."
+ },
+ "dimensions": {
+  "trust": {
+   "reason": "Supply chain is clear: GitHub 10,836 stars / 656 forks / Apache-2.0 / repo created 2026-08-12 / dev branch still merging PRs on 2026-12-16; npm @linxin666/dsh-web-all@0.4.28 published by maintainer linxin666 (74 files / 298,408B, npm integrity sha512-xCMHs3av…), version same day as Release v0.4.28; static scan of 24 installed family packages, 1944 files, 78.9MB: no obfuscation/backdoors/malicious eval, all new Function are schemastery schema.callback boilerplate; child_process matches functionality, sensitive data limited to dsh-ssh's ~/.dsh/dsh-ssh.json (README discloses 0600) and real-browser CDP which is off by default. Deductions: \"anonymous install telemetry\" is on by default (daily heartbeat, lists local family plugins, can be turned off in settings); remote-bridge listens on /ios/v1 and local ingress gate 127.0.0.1:45981 as soon as it starts, and the README says the mobile App goes through a public relay by default; the 1.5GB repo / 25 packages were only statically grepped, not line-by-line audited; includes cloudflared/ssh2/cpu-features native builds, a 14MB win-bash runtime, and 9MB of pet assets.",
+   "userReason": "A 108k-star big project; the code shows nothing stealing keys or doing anything malicious; but by default it sends an anonymous install heartbeat once a day and the mobile remote entry is on by default too — turn them off in settings if that bothers you.",
+   "items": {
+    "scan": {
+     "score": 3.5,
+     "reason": "Scanned 24 installed @linxin666 packages (1944 files / 78,912,627B): eval/ malicious calls 0; all 7 new Function are schemastery `schema.callback` deserialization boilerplate (win-bash/lib/index.js:305 etc.); 11 packages contain child_process, each matching ssh spawn, browser-view spawning Chrome, win-bash runtime, task-board caffeinate/powershell, git exec, remote-bridge ps; outbound domains are mainly business endpoints like dsh-market.com (22), api.deepseek.com (12), api.kimi.com/zenmux.ai/openrouter.ai/opencode.ai, api.github.com, api.cloudflare.com; sensitive keyword ~/.ssh (29) is concentrated in dsh-ssh, password (83) is SSH credentials and settings copy; the scan is not a line-by-line dynamic audit, and the 14MB win-bash runtime and 9MB pet asset binaries were not audited byte by byte.",
+     "userReason": "Statically went through it: no hidden backdoors, no obfuscated bad code, and everything using the command line is for legitimate features like SSH/browser/board; the images and runtime are just big, so couldn't read every byte."
+    },
+    "permission": {
+     "score": 3.5,
+     "reason": "Permissions basically match functionality: browser takeover requires realBrowserEnabled to be explicitly enabled (default false, CDP 9222); SSH credentials are stored locally in ~/.dsh/dsh-ssh.json (README states 0600); task board/agents/stats only write to their own ledgers under ~/.dsh. Deductions: ① anonymous install telemetry is ON by default (settings wording: \"sends an anonymous heartbeat once a day, lists the family plugins in use on this machine\", can be turned off); ② installing dsh web automatically starts remote-bridge: besides the main port /ios/v1 it also listens on 127.0.0.1:45981 ingress gate, and the README says the mobile App has the public relay enabled by default; ③ enabling 25 packages brings a large capability surface — SSH/remote/browser/agent teams etc. — so the default permission surface is clearly larger than an ordinary GUI plugin.",
+     "userReason": "The permissions it asks for match the features: it doesn't touch your browser login state unless you enable it, and SSH passwords are stored in a local file; but once installed it opens a mobile remote entry and sends an anonymous install heartbeat daily by default — watch out for those two."
+    },
+    "supplyChain": {
+     "score": 4,
+     "reason": "npm @linxin666/dsh-web-all@0.4.28: maintainers linxin666 <linxin@linux.do>, license Apache-2.0, dist.integrity sha512-xCMHs3avTB5kMPXvktIKi1G2w/OLY9vdEjgJ9W+sybQi2aV8CpFWIaCT7rU4/ceZDus38siscRGh1ZKXR2FXSg==, shasum 653067ad9e87c466df0d87259523f69f517eba87, 74 files 298,408B, 23 pinned 0.4.28 dependencies; repo zhu1090093659/dsh-web (Apache-2.0, homepage dsh-market.com, topics cordis/deepseek-harness/dsh-plugin), dev HEAD = tag v0.4.28 = fbc14ca5…; npm has 49 historical versions, the last 5 Releases v0.4.24–v0.4.28 were published within 8 days, one per day; release assets are empty, so the changelog is in the Release body (2,545 chars, explicitly requiring host ≥0.3.0-rc.3 and same-version releases of four satellite repos). Deductions: the repo is 1.5GB (size 1,553,697KB) and a 25-package monorepo, only part of the source was spot-checked; release frequency is very high, so pin the version.",
+     "userReason": "The package and repo match, the license is legitimate, version number, release page and code tag are consistent, and before installing it tells you to upgrade DSH to rc.3 first; the one-release-a-day pace is a bit fast, so best to pin 0.4.28 when installing.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "npm view + GitHub API + git ref",
+       "quote": "npm @linxin666/dsh-web-all@0.4.28: license Apache-2.0, unpackedSize 298408, fileCount 74, maintainers linxin666 <linxin@linux.do>, integrity sha512-xCMHs3av…; GitHub zhu1090093659/dsh-web stars=10836 forks=656 license=Apache-2.0 created=2026-08-12T05:15:20Z pushed=2026-12-16T14:54:34Z default_branch=dev; tag v0.4.28 -> fbc14ca519d1f2258b43c4c6db1b16da67107d16 (dev HEAD); release v0.4.28 published 2026-12-16T15:06:57Z assets 0 body 2545 chars ('This release upgrades the plugin bundle to DSH 0.3.0-rc.3 … hosts below that version will be blocked during plugin auto-update')"
+      }
+     ]
+    },
+    "domestic": {
+     "score": 4,
+     "reason": "Chinese experience is first-class: root README.md 91,556B (English version 92,630B), each family package includes README.zh.md, Web UI tested fully in Chinese (sidebar Plugins/Automation Tasks/Task Board/Agents, settings General Settings/Models/Remote Connection/Web Extensions, Skins/Pets/Creative Workshop/Usage Stats); all core features run locally, no dependency on overseas APIs; the only online content source dsh-market.com loaded directly in WSL in 9.0s (67 skins/12 pets/295 plugins/33 presets), and Usage Stats can also read the DeepSeek balance ¥-0.03 directly; only optional extensions like task board GitHub sync, Cloudflare tunnel, and Win-only win-bash need overseas access or a specific platform.",
+     "userReason": "The UI, docs and plugin pages are all in Chinese, ready to use right after install with no VPN; the Creative Workshop skins and plugin catalog also open and load in China.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t03-web/ui-tour4.out + ui-tab-creative-workshop.png",
+       "quote": "TAB Creative Workshop found=1 ms=9056 => Creative Workshop Install skins, pets and community plugins from dsh-market.com. Editor's picks 6 Skins 67 Pets 12 Plugins 295 Presets 33 … Deep Sea Maid Workshop v0.3.2 18.8k likes 1610 … Whale Girl · Realm Not Yet Reached v1.0.0 14.1k likes 1340; FAILED_REQ [] ERRORS []"
+      }
+     ]
+    }
+   }
+  },
+  "reliability": {
+   "reason": "After configuring per the README troubleshooting, installation succeeded and the Web side works out of the box: dsh web :4388 starts with the Blue Fantasy skin, desktop pet, and today's spending card; the sidebar shows Plugins/Automation Tasks/Task Board/Agents/More, and the Web Extensions panel in settings has 5 tabs: Web Plugins/Skins/Pets/Creative Workshop/Usage Stats; 9 screens and 4 settings tabs each tested once with 0 pageerror / 0 console error / 0 failed requests. Deductions: the first install following the README's three steps fails directly (37s, ERR_PNPM_IGNORED_BUILDS); you must pre-write the allowBuilds mapping and minimumReleaseAgeExclude in the profile pnpm-workspace.yaml (inside the README troubleshooting <details>); web first install 6m22s, headless 2m16s, 84MB per profile; 13 packages declare Node ^24.22.3 (this machine 22.24.0), 3 peer warnings, cpu-features optional build fails; DSH 0.3.0-rc.2 refuses to load this bundle, must upgrade to rc.3 first; under headless 13/23 entries are pending (reasonable behavior for GUI packages); after uninstall, 6 ~/.dsh state/config leftovers and 118MB pnpm store remain.",
+   "userReason": "Once installed, opening dsh web gives you a complete workbench: skins, pets, board, Creative Workshop are all there with no errors; but the first install will likely error and stall, requiring two lines of config per troubleshooting, takes 6 minutes and 84MB, and uninstall leaves a few state files.",
+   "items": {
+    "install": {
+     "score": 3,
+     "reason": "Under DSH 0.3.0-rc.2, rc.2 startup skips the bundle directly (says incompatible with 0.3.0-rc.2, requires ≥0.3.0-rc.3, can be exempted with plugin allow-version); after upgrading to rc.3, installing directly per the README's three steps: attempt1 37s fails with ERR_PNPM_IGNORED_BUILDS (cloudflared@0.7.3, cpu-features@0.0.10, ssh2@1.17.0 not approved; pnpm also auto-added 24 minimumReleaseAgeExclude entries to the workspace yaml); after pre-writing the allowBuilds mapping in the web profile pnpm-workspace.yaml per the README: attempt2 384s EXIT 0, resolved 51 packages, node_modules 84MB (@linxin666 24 packages 1944 files 78.9MB), output 13 packages want Node ^24.22.3, 3 peer issues, cpu-features optional build failed; headless with the same config 147s EXIT 0 (cpu-features failed, ssh2 via side-effects cache). After uninstall you have to restore env each time; reinstall cost is high.",
+     "userReason": "It does install, but you have to upgrade DSH first and then manually edit two lines of pnpm config in the profile, otherwise the first attempt definitely errors; one install takes 6+ minutes and 84MB, and the quiet native dependency builds throw a few warnings.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t01-install/install-web-1.log, install-web-2.log, install-headless.log",
+       "quote": "attempt1 EXIT=1 elapsed=37s: Error ERR_PNPM_IGNORED_BUILDS — Ignored build scripts: cloudflared@0.7.3, cpu-features@0.0.10, ssh2@1.17.0; attempt2 EXIT=0 elapsed=384s: Packages: +51 (100%), 2 dependencies built cloudflared and ssh2, 13 packages want Node ^24.22.3 || >=26.13.1, 3 peer dependencies have issues, 1 optional dependency failed (cpu-features@0.0.10); headless EXIT=0 elapsed=147s: node_modules 84M; package.json bundles [dsh-base, dsh-web-app, @linxin666/dsh-web-all]"
+      }
+     ]
+    },
+    "stability": {
+     "score": 3,
+     "reason": "Web service started successfully twice (first run ended after about 420s per preset timeout, continued after restart; :4388 listening, on startup prints [remote-bridge] protocol v1 listening on /ios/v1, ingress gate 127.0.0.1:45981, push: off), all 9 screens + 4 settings tabs opened one by one successfully, 0 pageerror / 0 console error / 0 >=400 responses; headless plain task 3 times 5s each EXIT 0. Only 1 full UI sweep, no 3x repeat of the same task, so per calibration stability≤3.",
+     "userReason": "This round clicked through every screen available, no crashes; but it's only one round, long-term stability needs more observation."
+    },
+    "errorHandling": {
+     "score": 3.5,
+     "reason": "Error paths are transparent: rc.2 startup gives a clear incompatible reason + fix instructions (upgrade to rc.3 or allow-version), plain task still answers OK in 5s; pnpm failure gives ERR_PNPM_IGNORED_BUILDS + lists the 3 package names + points to pnpm approve-builds, README troubleshooting gives copy-pasteable allowBuilds YAML; cpu-features optional dependency failure doesn't block (skipped notice), ssh2/cloudflared build results are listed clearly; rc.3 headless reports \"13 entries did not activate\" and lists each entry and the service it's waiting for (webServer/workspaceRegistry); Web UI has 0 console error throughout. Deductions: ordinary users following the three steps hit an error directly, troubleshooting is hidden in a collapsed section; headless outputs 13 lines of pending noise each time.",
+     "userReason": "The error messages are pretty plain-spoken: they tell you the version is too low and needs upgrading, which three build approvals are missing, why some buttons didn't load; only first-time installers who skip troubleshooting will be confused.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t04-headless/t01-plain/headless.log + t02-plain-rc3/headless.log",
+       "quote": "rc.2: 'dsh: skipping profile bundle @linxin666/dsh-web-all: Error: Plugin @linxin666/dsh-web-all@0.4.28 is incompatible with dsh 0.3.0-rc.2: requirements {@deepseek-ai/dsh >=0.3.0-rc.3} … grant the exact-version exemption …' then 'OK' (5s); rc.3: 'warning: 13 entries did not activate … pending (waiting for service: webServer)' then 'OK' (5s)"
+      }
+     ]
+    },
+    "reversibility": {
+     "score": 3.5,
+     "reason": "remove on both profiles 0s each (Done in 73ms / 25ms): package.json returns to the two built-in bundles dsh-base+dsh-web-app / dsh-headless, the 25 linxin666-related lines in --dump-config go to 0, node_modules 84MB→44K (per profile), shell/system untouched. Deductions: ~/.dsh retains 6 plugin state/config leftovers: task-board/ (12K, ledger-v2.json + scheduler-v2.json), dsh-agents/ (8K, ledger.json), dsh-usage/ (12K, usage-ledger.json + provider-snapshots.json), dsh-session-archive/ (8K, state.json), pet.json, skin-center-active.json (about 44KB total); the profile pnpm-workspace.yaml allowBuilds and minimumReleaseAgeExclude are not restored (must be edited back manually); pnpm store cache still takes 118MB; the README only gives the remove command and doesn't mention these leftovers. After manual deletion and yaml restore, plain headless outputs OK in 5s.",
+     "userReason": "One command uninstalls it, and plugin config and modules are cleared; but ~/.dsh still keeps 6 small files for board/pet/usage etc., and the pnpm cache doesn't come back either — you have to clean those up yourself."
+    }
+   }
+  },
+  "adaptability": {
+   "reason": "Positioning and boundaries are very clear: the README compatibility table spells out the host (dsh web / official desktop client), DSH ≥0.3.0-rc.3, three major OSes, four browsers, four network architectures, and multiple providers; known limitations are listed separately: the task board depends on the host process, SSH credentials are written to disk, mobile app relay latency, and the Node requirement for building from source. Interaction entry points are intuitive and discoverable: 4 persistent sidebar entries + 5 Web extension settings tabs + the plugins page; ordinary headless tasks are unaffected and still return 5s OK. Input and output are clear: stats/creative workshop/task board/plugin configuration copy is self-explanatory, and marketplace cards include author, version, description, install count, likes, preview, and source. This bundle upgrades DSH web from a chat box into a workbench with task orchestration/agents/stats/workshop, so scenario match is high; however, this round only verified UI rendering and read-only loading, and did not run execution flows such as creating tasks/scheduled triggers/SSH/browser takeover, so scenarioMatch is 4.0 rather than 4.5.",
+   "userReason": "It's built to turn DSH web into an \"all-in-one workbench,\" and the docs clearly state what it can do, what version it needs, and where the limits are; after installing, a row of entries immediately appears in the sidebar and settings, and everyday tasks proceed as usual without getting in the way; the only caveat is that this round only looked at the UI and catalog, without actually creating a board task or connecting SSH.",
+   "items": {
+    "boundary": {
+     "score": 4,
+     "reason": "The README compatibility and runtime environment table (L372-384) lists the hosts dsh web/official desktop, minimum DSH 0.3.0-rc.3, macOS/Windows/WSL2/Linux, Chrome/Edge/Safari/Firefox and mobile, loopback/LAN/tunnel public network, and multiple model providers; known limitations (L444-449) state plainly that the task board does not backfill missed runs while offline, SSH credentials are stored in a plaintext file with 0600 permissions and reconnecting may resend commands, the mobile relay adds one extra hop, and building from source requires Node ≥24.22.3; the 8 FAQ entries cover missing entries, sleep, public relay, Liang Shen mode, real browser cookies, agent squads, and more.",
+     "userReason": "What it can do, what it can't, the minimum version required, and where the pitfalls are—the README lays it all out, so you know the boundaries before getting started."
+    },
+    "trigger": {
+     "score": 4,
+     "reason": "This is a persistent Web UI aggregation bundle with no concept of \"trigger words,\" so it is measured by entry discoverability and non-intrusiveness: in the hands-on test, the sidebar buttons Plugins (x=11,y=122), Automated Tasks (y=156), Task Board (y=190), Agents (y=224), and More (y=258) are all visible, and the settings overlay shows 5 Web extension tabs; clicking Task Board/Agents/Automated Tasks/Plugins all enters the corresponding page within 2.2s with no misdirected navigation; on the same machine, ordinary headless tasks (reply only OK) returned 5s EXIT 0 all 3 times and were not interfered with by the plugin (under rc.3 there were only 13 lines of pending hints); the default skin/pet do not affect the main session workflow (the new session input box is still normally visible in the screenshots).",
+     "userReason": "After installing, the sidebar gains \"Task Board/Agents/Automated Tasks\" and settings gains \"Web Extensions\"; clicking any of them goes where it says; everyday chat is completely unaffected.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t03-web/ui-tour.out, ui-tour2.out, t04-headless/t02-plain-rc3",
+       "quote": "LEFT_BUTTONS: Plugins x=11 y=122; Automated Tasks x=11 y=156; Task Board x=11 y=190; Agents x=11 y=224; More x=8 y=258; ACCOUNT_MENU [Settings, Feedback, Sign in] -> SETTINGS ['General Settings','Models','Agent Presets','Remote Connection','Archived Sessions','Web Extensions']; CLICK Task Board true => 'Task Board Host timezone Asia/Shanghai · revision 0 Projects All projects dsh-live New project… Archived (0) New task Planned 0 To do 0 In progress 0'; headless plain: EXIT=0 ELAPSED=5s OK"
+      }
+     ]
+    },
+    "ioClarity": {
+     "score": 4,
+     "reason": "The UI information architecture is clear and self-explanatory: the Web Extensions panel is split into \"General / Plugins\" sections, with switches and descriptions in one-to-one correspondence (anonymous install telemetry = sends one anonymous heartbeat per day listing this machine's family plugins; real browser = uses the local Chrome/Edge login state and all tabs; task board = task orchestration and agent announcements; Liang Shen mode = switches, tool surface, and scheduling identity; agent squads = this plugin's announcements to agents); numeric items in the skin/pet/usage stats tabs all state their meaning and units (background dimming 0%, blur px, bubble opacity %, polling interval seconds, currency CNY/USD); the task board's five columns and empty-state hint (no tasks in this status yet) are clear; creative workshop cards show author/version/install count/likes/preview/source repo/one-click install; the plugins page lists built-in plugin configurations with item-by-item descriptions.",
+     "userReason": "Every switch has a note next to it explaining what it does, and units, defaults, and empty states are all explained clearly, so there's basically no guessing; each skin/plugin in the creative workshop also has an author, version, likes, and preview."
+    },
+    "scenarioMatch": {
+     "score": 4,
+     "reason": "Highly aligned with the real workflow of heavy DSH Web users: task board with five columns (Planned/To do/In progress/Done/Failed) + filtering by project + archiving + new task; agent squads; automated tasks with recommended templates (Daily Briefing · Weekdays 9:00, Weekly Review); usage stats read the DeepSeek balance directly (the hands-on test showed DeepSeek API ¥-0.03); skins/pets/creative workshop (295 plugins/67 skins); session archiving, Skill Center, Mermaid diagrams, real browser view, SSH terminal, plugin enhancements, session ID copy, Russian language pack, and 23 modules cover high-frequency needs from appearance to operations. Deductions: many are persistent large modules, which is heavy for light users who just want to chat; this round only verified UI presentation and read-only data loading, and did not actually run execution chains such as creating/scheduling/SSH/browser takeover.",
+     "userReason": "If you use dsh web for work every day, it has the board, automation, agent squads, usage balance, skins, and pets all in place—basically an \"all-in-one workbench\"; but light chat users may find it a bit packed."
+    }
+   }
+  },
+  "convention": {
+   "reason": "High engineering discipline: 25 packages are aggregated via pnpm workspace + an auto-generated web-all patch (ids unified under the web-ui-* namespace for deduplication), and each package has package.json/cordis.patch.yml/README(.zh).md/locale/icon/LICENSE; the root repo has packages/docs/locale/market/scripts/shared/team-hub/tests, a 317KB pnpm-lock, playwright.config, a 16KB CONTRIBUTING, and a 9.3KB AGENTS.md; Release notes include a pre-upgrade reminder and a change summary. Documentation is extremely solid (README 91.5KB + English 92.6KB, and the troubleshooting section precisely matches the ERR_PNPM_IGNORED_BUILDS encountered in this hands-on test and gives a copyable allowBuilds mapping). Deductions: following the three steps for a first install fails (the fix is in the collapsed troubleshooting section), and 25 packages/many settings are heavy for newcomers; version 0.4.x ships daily, there is no CHANGELOG in the root directory, and npm had just published 1.5 hours before the evaluation (daily churn).",
+   "userReason": "The project is very well run: directories, docs, versions, and release pages are all tidy, and the README runs to two long documents and even gives troubleshooting recipes; but first-time installers will hit a pitfall if they don't read the troubleshooting, the many features are a bit overwhelming for newcomers, and the daily release cadence makes you hesitate about chasing the latest version.",
+   "items": {
+    "structure": {
+     "score": 4,
+     "reason": "The repo's top level has 25 published packages split into 21 family packages + 4 satellite packages (dsh-skins/dsh-pet/dsh-presets/dsh-community-plugins), layered by function under packages/; the aggregation package @linxin666/dsh-web-all's patch is auto-generated by scripts/aggregate.mjs (comments explicitly say AUTO-GENERATED, line ids are unified as web-ui-*, deduplicated when coexisting with individual packages); after installation, the hands-on test found 24 directories, 1944 files, 78,912,627B under node_modules/@linxin666; each package includes cordis.patch.yml, contracts/src/lib, locale, README(.zh).md; the repo also has docs/ locale/ market/ marketing/ satellites/ scripts/ shared/ team-hub/ tests/.",
+     "userReason": "One repo hosts 25 packages, each with the configuration, source, language packs, and docs it should have; the aggregation package is auto-generated by a script rather than copied by hand, so the structure is clear."
+    },
+    "docs": {
+     "score": 4.5,
+     "reason": "Both the volume and accuracy of the documentation are excellent: README.md 91,556B + README.en.md 92,630B, including a feature matrix, a 25-package overview table, three-step onboarding, direct GitHub install, building from source, troubleshooting (precisely stating that the pnpm build scripts require a pre-written allowBuilds mapping: cloudflared/cpu-features/ssh2: true, plus minimumReleaseAgeExclude '@linxin666/*', and explaining that adding approval and rerunning after a failure results in a silent half-mount), a compatibility table, 8 FAQ entries, known limitations, and community links; there is also a 16KB CONTRIBUTING, a 9.3KB AGENTS, per-package READMEs, and a 2,545-character Release body with a pre-upgrade reminder. The first-install error in this round matched the troubleshooting description exactly, and it succeeded after applying the fix, so the documentation is highly credible.",
+     "userReason": "The docs are both comprehensive and accurate: they even explain \"why the first install errors out and which three lines to write in which file,\" so following them works on the first try; there are also Chinese and English versions and a separate doc for each plugin.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "README.md L343-370 (install troubleshooting) compared with the t01-install log",
+       "quote": "README: 'Build scripts blocked (ERR_PNPM_IGNORED_BUILDS): these three approvals must be in place before the first add…in <profile>/pnpm-workspace.yaml write the three as a mapping allowBuilds: cloudflared: true / cpu-features: true / ssh2: true… minimumReleaseAgeExclude: - @linxin666/*'; hands-on test attempt1 reported 'Ignored build scripts: cloudflared@0.7.3, cpu-features@0.0.10, ssh2@1.17.0', and after pre-writing allowBuilds + minimumReleaseAgeExclude per the README, attempt2 EXIT=0; README.md 91,556B / README.en.md 92,630B"
+      }
+     ]
+    },
+    "progressive": {
+     "score": 3.5,
+     "reason": "The experience is friendly once configured: the Blue Fantasy skin, pet, and today's spending card are enabled by default, sidebar/settings entries appear automatically, and all advanced parameters (background blur px, bubble opacity, polling interval, SSH credentials, etc.) are collapsed in their own panels with defaults; the Web Extensions panel uses switch + description for item-by-item progressive disclosure. Deductions: the onboarding path has a hidden barrier—the README's three-step \"just add\" necessarily fails under pnpm 12, the fix is buried in a later <details> troubleshooting section, and you also have to upgrade DSH to 0.3.0-rc.3 first; 25 packages/5 settings tabs/a large number of switches make for high information density for first-time users.",
+     "userReason": "Once installed, it works without any setup, and the default look and features are all in place; but first-time installers who follow the three steps will hit an error and have to dig into the collapsed troubleshooting section to learn how to change the configuration."
+    },
+    "versioning": {
+     "score": 3.5,
+     "reason": "Version consistency is verifiable: npm @linxin666/dsh-web-all@0.4.28 (time modified 2026-12-16T14:59:45Z, 74 files 298KB) matches the repo package.json 0.4.28, the GitHub Release tag v0.4.28, and dev HEAD fbc14ca5… exactly; npm has 49 versions in total, and GitHub's last 5 Releases are v0.4.24–v0.4.28 (12-08 to 12-16, 5 versions in 8 days); the 2,545-character Release notes state the DSH rc.3 upgrade and that the four satellite repos are released under the same number; the dependency is pinned to the exact 0.4.28 version (not ^). Deductions: there is no CHANGELOG file in the root directory (the log is in the GitHub Release body), the 0.4.x daily release cadence is high, 0.4.28 was published just 1.5 hours ago, and a new version may appear the next day, so the evaluation's conclusions have a short shelf life.",
+     "userReason": "The version number matches across npm, the repo, and the release page, and upgrade notes are in the release page too; but it ships daily and has no standalone changelog file, so the version evaluated today may be outdated tomorrow."
+    }
+   }
+  },
+  "effectiveness": {
+   "reason": "Hands-on test results are excellent: installing just one aggregate bundle turns dsh web from a chat box into a full workbench immediately—default Blue Fantasy skin + wallpaper, a pet in the bottom-right corner, a today's spending/DeepSeek balance card in the bottom-left corner, sidebar entries for Plugins/Automated Tasks/Task Board/Agents/More, a five-column task board with project filtering, an empty state for the agent squad, recommended automation templates (daily briefing/weekly review), the plugins page, and five Web extension settings tabs (Web Plugins/Skins/Pets/Creative Workshop/Usage Stats) all render for real; the Creative Workshop pulled 67 skins/12 pets/295 plugins/33 presets from dsh-market.com in 9.0s; the Skins/Pets/Stats tabs each loaded within 3s; throughout, 0 pageerror / 0 console error / 0 failed requests. Deductions: heavy cost (6m22s first install, 84MB/profile, 118MB store, 264MB RSS, requires changing pnpm config and upgrading DSH); this pass only verified the UI and read-only data, and did not perform write operations such as creating tasks, scheduled runs, SSH, or browser takeover.",
+   "userReason": "The effect is very visible: install one good bundle and the web version immediately gains a whole set of boards, agents, automation, usage stats, skins and pets, and a plugin store, and they all open without errors; the catch is you have to go through the install hassle first, and I only looked at the UI without actually running tasks.",
+   "items": {
+    "completion": {
+     "score": 4,
+     "reason": "Core goal achieved in the hands-on test: ① after web :4388 starts, the HTML carries data-dsh-skin=blue-fantasy and delivers 19 @linxin666 client modules in one go (web-all/plugin-manager/market/remote-bridge/session-archive/i18n/diagrams/preset-center/task-board/task-board-github/liangshen/usage/pet/skin-center/browser-view/web-ui-settings/task-board-team/agents/task-board-ssh); ② using Playwright at 1440×900, opened Home/Task Board/Agents/Automated Tasks/Plugins/Settings/Remote Connection/Web Extensions in sequence, all successfully; ③ the 4 settings sub-tabs returned real data in the hands-on test: Skins (try-on/background occlusion/bubble opacity), Pets (4 selectable: Blue-throated Bee-eater/OUO Neko/Whale Girl Original/Whale Girl Refined), Creative Workshop (67 skins/12 pets/295 plugins/33 presets), Usage Stats (DeepSeek API ¥-0.03, polling settings); ④ a normal headless task completed OK in 5s. Limitations: did not perform CRUD/scheduled/SSH/browser takeover write operations; read-only browsing and rendering verification were complete.",
+     "userReason": "Opening dsh web shows the whole workbench UI and real data: skins, four pets, the five-column board, automation templates, 295 workshop plugins, and the balance card, all clickable with no errors."
+    },
+    "gain": {
+     "score": 4,
+     "reason": "Compared with native dsh web (chat + built-in plugins page), a single install delivers: 4 persistent sidebar entries, 5 Web extension settings tabs, a today's spending/balance card, default skin and desktop pet, a five-column task board, an agent squad, automated tasks with templates, a Creative Workshop catalog of 295 plugins/67 skins, batch plugin updates/toggles, session archive, Mermaid diagrams, SSH/browser view/Token Bank and more; the UI immediately goes from a tool to a workbench, saving the step of finding and installing 23 packages one by one. Single-bundle aggregation also lowers version-alignment cost (all family packages are pinned to the exact same version 0.4.28).",
+     "userReason": "No need to hunt down and install plugins one by one; one command sets up skins, pets, the board, automation, stats, and the plugin market, and it looks like a finished product out of the box, saving a lot of hassle.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t03-web/{index-auth.html,ui-tour.out,ui-tour2.out,ui-tour4.out}",
+       "quote": "index-auth.html: <html lang=\"en\" data-dsh-skin=\"blue-fantasy\">, href=\"plugins/??…@linxin666/dsh-web-all/client.js,…(19 linxin666 client.js modules)…&rev=…\"; textHead: 'New session / Plugins / Automations / Task board / Agents / More … Today's spend ¥0.00, no usage today, DeepSeek API ¥-0.03 … Liang Shen mode toggle … Whale Girl (original)'; WEB_EXT_TEXT: 'Web Extensions / Web plugins, Skins, Pets, Creative Workshop, Usage Stats / General / Anonymous install telemetry … / Plugins / Real browser, Task board, Liang Shen mode, Agent squad'; TAB Creative Workshop (创意工坊) ms=9056 → 'Skins 67, Pets 12, Plugins 295, Presets 33'"
+      }
+     ]
+    },
+    "cost": {
+     "score": 3,
+     "reason": "Size and time cost are on the heavy side: web first install 384s + headless 147s (about 9 min total; excluding 212s for npx to download DSH 0.3.0-rc.3); each profile's node_modules is 84MB (@linxin666 24 packages, 1944 files, 78.9MB), and the 118MB pnpm store cache remains after uninstall; the dsh web process RSS is 263.9MB (including all 19 client/plugin services); the repo is 1.5GB, with win-bash runtime 14MB, pet assets 9MB, diagrams 5.5MB; 13 packages declare Node ^24.22.3 with 3 peer warnings, and the optional native build of cpu-features fails; installation requires manually writing 2 profile yaml configs. In exchange you get the feature density of 23 modules, but lightweight/low-spec/neat-freak users will clearly feel the weight.",
+     "userReason": "One install takes nine minutes, each profile is 84MB, background memory is over 260 MB, and you still have to edit two lines of config; the features you get are indeed many, but if you only chat occasionally, the cost is on the high side."
+    },
+    "delight": {
+     "score": 4,
+     "reason": "First impression is a pleasant surprise: the default Blue Fantasy blue-haired Whale Girl wallpaper skin + a desktop pet in the bottom-right corner that can stand up + a today's spending card in the bottom-left corner (DeepSeek API ¥-0.03), while the top brand remains DeepSeek Harness so the original look isn't broken; Creative Workshop cards include cover images, author, version, install counts (18.8k/14.1k likes), preview/source/one-click install, with commercial-grade polish; the plugin config page lays out the toggles and descriptions for 23 modules neatly. Deductions: the semi-transparent wallpaper shows through on text-dense pages like Settings/Plugins—in the hands-on 1440×900 screenshot ui-05-plugins.png, the plugin list text overlaps the dark illustration and contrast is low; the pet/wallpaper style leans toward fan-creation circles and won't appeal to everyone.",
+     "userReason": "The first look after install is quite striking: Whale Girl wallpaper, a corner desktop pet, a today's spending card, and workshop skins and plugins with images and likes like an app store; but the wallpaper shows through behind the plugin settings text, making dense options a bit busy.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t03-web/ui-01-home.png, ui-05-plugins.png, ui-tab-创意工坊.png, ui-10-web-ext.png",
+       "quote": "ui-01-home.png 1,181,650B (1440x900): wallpaper + pet + today's spend card; ui-05-plugins.png 1,420,886B: plugin page with translucent panels over the wallpaper (text overlaps dark illustration); ui-tab-创意工坊.png 530,911B: 'Creative Workshop (创意工坊) — install skins, pets and community plugins from dsh-market.com … Deep Sea Maid Workshop v0.3.2, 18.8k likes, 1,610 … Whale Girl · Realm of the Unreached v1.0.0, 14.1k likes, 1,340'; ui-10-web-ext.png 466,683B: shows 5 tabs and toggles"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "summary": "Hands-on test of the DeepSeek Harness Web GUI plugin all-in-one bundle @linxin666/dsh-web-all@0.4.28 (repo zhu1090093659/dsh-web, 10,836 stars, Apache-2.0, v0.4.28 tag fbc14ca5… released 2026-12-16; aggregates 23 @linxin666 family packages, 51 pnpm packages actually installed). Key prerequisites: requires DSH ≥0.3.0-rc.3 (rc.2 skips the bundle and shows a notice, so an upgrade is needed), and you must first pre-write allowBuilds (cloudflared/cpu-features/ssh2: true) and minimumReleaseAgeExclude (@linxin666/*) in the web/headless profile's pnpm-workspace.yaml, otherwise the first install fails after 37s with ERR_PNPM_IGNORED_BUILDS (the README troubleshooting section has the exact recipe). Install: web 384s/84MB, headless 147s/84MB (13 packages require Node ^24.22.3, 3 peer warnings, cpu-features optional build failed). Web hands-on test: after :4388 starts, the HTML contains data-dsh-skin=blue-fantasy and serves 19 linxin666 client modules; a Playwright chrome-headless-shell 1440×900 sweep rendered Home / Task Board (5 columns + project filter) / Agents / Automation Tasks (recommended templates) / Plugins page / Settings / Remote Connection / Web Extensions, with 0 pageerror, 0 console error, 0 failed requests; inside the 5 Web Extensions tabs, Skins / Pets (4 pets) / Creative Workshop (dsh-market.com loaded 67 skins/12 pets/295 plugins/33 presets in 9.0s) / Usage Stats (DeepSeek API ¥-0.03) all loaded real data; RSS 263.9MB. Under headless rc.3, a normal task finished OK in 5s but 13/23 items were pending (expected for GUI packages). Static scan of 24 packages, 1944 files, 78.9MB: no malicious eval/backdoors; sensitive reads limited to ssh local credential files and opt-in CDP; found anonymous install telemetry on by default, remote-bridge starting /ios/v1 and a local ingress gate 127.0.0.1:45981 by default (README says the mobile App uses a public relay by default). Uninstall: remove took 0s, package.json/dump-config restored, but 6 leftover ~/.dsh state files (~44KB) + 118MB pnpm store + profile yaml changes need manual cleanup. Limitations: only 1 round of UI sweep; did not execute write operations such as creating tasks, scheduled jobs, SSH, or browser takeover; Node 22.24 does not meet the package-declared engine ^24.22.3.",
+ "userSummary": "In one sentence: this is the 108k-star plugin all-in-one bundle that turns dsh web into an \"all-purpose workbench\"—install it and you get skin wallpapers, four desktop pets, a today's spending card, a five-column task board, an agent squad, automation tasks, plugin management, and a creative workshop with 295 plugins, all in Chinese and opening without errors. The cost: you must first upgrade DSH to 0.3.0-rc.3 and manually edit two lines of pnpm config; one install takes about 6 minutes, uses 84MB, and runs at 260+ MB in the background; by default it also turns on a once-a-day anonymous heartbeat and a mobile remote entry point (can be turned off in settings), and uninstalling leaves a few small state files and cache. Suited to heavy dsh web users; light users who just want to chat don't need the whole set.",
+ "pros": [
+  "One-stop all-in-one bundle: a single package aggregates 23 family modules (51 packages actually installed); installing it on dsh web immediately adds a five-column task board, agent squad, automation task templates, plugin management, skins/pets/creative workshop/usage stats/session archive/SSH/browser view, and more",
+  "Complete and stable Web first-screen experience: the HTML carries the blue-fantasy skin and serves 19 linxin666 client modules; 9 screens + 4 settings tabs tested with 0 pageerror / 0 console error / 0 failed requests",
+  "The creative workshop really works: the dsh-market.com catalog loaded 67 skins / 12 pets / 295 plugins / 33 presets in 9.0s, with cards showing cover, author, version, install count, likes, preview/source/one-click install",
+  "Chinese-first: README 91.5KB + English version 92.6KB, all 25 packages have README.zh.md, UI and settings are fully Chinese, and the workshop loads directly from mainland China",
+  "Precise, copy-pasteable docs: the troubleshooting section spells out the three allowBuilds mappings and minimumReleaseAgeExclude for ERR_PNPM_IGNORED_BUILDS in advance; the hands-on test matched the error exactly, and following it succeeds",
+  "Transparent version gate: when rc.2 refuses to load, it clearly states ≥0.3.0-rc.3 is required and gives an override command; the Release v0.4.28 notes also remind you to upgrade DSH first; v0.4.28 is consistent across three version/tag spots",
+  "Restrained permission options: real browser takeover realBrowserEnabled defaults to false, CDP is explicitly enabled; anonymous telemetry has a toggle; SSH credentials are local 0600 and disclosed in the README",
+  "Fast uninstall command: remove took only 73ms/25ms, and package.json and dump-config restore cleanly (leftovers see cons)"
+ ],
+ "cons": [
+  "Following the README's three steps directly fails on first install: ERR_PNPM_IGNORED_BUILDS (cloudflared/cpu-features/ssh2); you must first pre-write the allowBuilds mapping in the profile pnpm-workspace.yaml and add minimumReleaseAgeExclude, and you need DSH 0.3.0-rc.3 (rc.2 skips the bundle)",
+  "High install and runtime cost: web 384s + headless 147s (about 9 minutes), 84MB per profile, @linxin666 1944 files 78.9MB, pnpm store 118MB, dsh web RSS 263.9MB",
+  "Dependency noise: 13 packages declare Node ^24.22.3 (this machine has 22.24.0), 3 peer dependency issues, cpu-features optional native build failed, ssh2 needs node-gyp; the repo is 1.5GB, updated daily in 0.4.x (5 releases in 8 days), and there is no CHANGELOG at the root",
+  "Default privacy/exposure surface: anonymous install telemetry is ON by default (once a day, reporting the local family plugin list); installing this package starts remote-bridge: /ios/v1 + local ingress gate 127.0.0.1:45981, and the README says the mobile App uses a public relay by default (can be turned off but you have to discover it yourself)",
+  "Uninstall leaves residue: 6 ~/.dsh state/config items (task-board/, dsh-agents/, dsh-usage/, dsh-session-archive/, pet.json, skin-center-active.json, about 44KB) + allowBuilds/exclude changes in pnpm-workspace.yaml + 118MB pnpm store; the README does not mention this",
+  "Visual interference: the Blue Fantasy translucent wallpaper shows through dense text pages such as plugin settings; in the 1440×900 screenshots, text overlaps dark illustrations with low contrast; skins/pets lean toward anime-circle aesthetics",
+  "This round only verified UI rendering and read-only data (workshop/skins/pets/stats); did not execute write/execution flows such as creating tasks, Cron triggers, agent squad runs, SSH connections, or real browser takeover",
+  "headless is not its home turf: under rc.3, 13/23 items are pending (waiting for webServer / workspaceRegistry) and it prints 13 lines of warnings each time; only GUI-related capabilities activate with dsh web",
+  "L1 single-round sweep (not repeated 3 times); Node 22.24 is below the package-declared engine requirement and was not retested on Node 24/26"
+ ],
+ "fitFor": [
+  "Heavy DeepSeek Harness Web users: those who want board-style task orchestration, an agent squad, automated scheduled tasks, and an integrated workbench",
+  "Users who like tinkering with appearance: one-click skin switching (including dynamic wallpapers), desktop pets, custom blur/opacity/ambience",
+  "People who want to install all 23 enhancement modules in one go: without installing @linxin666/dsh-* one by one and manually aligning versions",
+  "Users who need usage/balance visualization: the home today's spending card + usage stats page directly read the DeepSeek balance and 30-day trend",
+  "Advanced users who can accept manually editing profile pnpm config, upgrading DSH to rc.3, and cleaning up uninstall residue themselves",
+  "Chinese users/teams: fully Chinese UI and docs, and the creative workshop catalog is directly reachable from mainland China"
+ ],
+ "notFitFor": [
+  "Lightweight users who just want to chat on dsh web and care about startup size/memory/install time",
+  "Environments where you are unwilling to edit profile config files or cannot upgrade DSH to 0.3.0-rc.3",
+  "Privacy purists sensitive to anonymous install telemetry being on by default and the default remote pairing entry point/public relay, and unwilling to turn each off",
+  "Production/controlled environments requiring zero uninstall residue (all state files, cache, and config changes automatically restored)",
+  "People who need these capabilities in headless/pure CLI scenarios (13/23 items wait for webServer and cannot activate)",
+  "Users who don't accept anime wallpaper/desktop pet aesthetics, or who require high-contrast accessible reading",
+  "Conservative deployments that only accept stable releases and don't want to face 0.4.x daily-release churn"
+ ],
+ "advice": "Worth trying for heavy dsh web users. Install steps (don't skip any): ① First upgrade DSH Host to 0.3.0-rc.3 (`npx -y @deepseek-ai/dsh@0.3.0-rc.3`; rc.2 will refuse to load this bundle); ② In `~/.dsh/profiles/web/pnpm-workspace.yaml` (do the same for headless if you want headless), write `allowBuilds: {cloudflared: true, cpu-features: true, ssh2: true}` and `minimumReleaseAgeExclude: ['@linxin666/*']`, and make sure `nodeLinker: hoisted`; ③ `dsh plugin --profile web add @linxin666/dsh-web-all@0.4.28` (about 6 minutes); ④ Restart `dsh web`; the sidebar shows Plugins/Automation Tasks/Task Board/Agents, and Settings → Web Extensions has 5 tabs. Usage notes: \"anonymous install telemetry\" is on by default (Web Extensions → General to turn off); remote-bridge listens on /ios/v1 and 127.0.0.1:45981, and can be turned off if you don't use mobile remote; dsh-ssh passwords/passphrases are stored in ~/.dsh/dsh-ssh.json (0600); real browser takeover is off by default and you need to enable realBrowserEnabled yourself (CDP 9222). Uninstall: after `dsh plugin --profile web remove @linxin666/dsh-web-all` (same for headless), manually delete `~/.dsh/{task-board,dsh-agents,dsh-usage,dsh-session-archive,pet.json,skin-center-active.json}` and restore the allowBuilds/minimumReleaseAgeExclude entries in pnpm-workspace.yaml; the 118MB pnpm store can be kept as cache or cleaned with `pnpm store prune`. If GitHub sync/Cloudflare tunnel is slow, in mainland China forward via the Tokyo server per the established plan.",
+ "alternatives": [],
+ "tests": [
+  {
+   "id": "T-01",
+   "task": "Under DSH 0.3.0-rc.3, install @linxin666/dsh-web-all@0.4.28 into the web profile (first try the three-step direct install per the README, which fails, then reinstall with allowBuilds + minimumReleaseAgeExclude pre-written per the troubleshooting guide)",
+   "result": "pass",
+   "wallMs": 384000,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-2026-0009/T-01"
+  },
+  {
+   "id": "T-02",
+   "task": "Compatibility gate (failure path): run the ordinary task \"reply only OK\" in the headless profile with DSH 0.3.0-rc.2, verify the bundle is skipped and the notice is clear",
+   "result": "pass",
+   "wallMs": 5000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0009/T-02"
+  },
+  {
+   "id": "T-03",
+   "task": "Start dsh web (--profile web --port 4388 --host 127.0.0.1 --no-open), verify :4388 is reachable, the HTML contains 19 @linxin666 client modules and the blue-fantasy skin, and the first screen renders at 1440×900",
+   "result": "pass",
+   "wallMs": 9686,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0009/T-03"
+  },
+  {
+   "id": "T-04",
+   "task": "Main Web UI walkthrough: visit Task Board / Agents / Automated Tasks / Plugins / Settings / Web Extensions in order, check the five-column board, empty states, and that pages show no errors",
+   "result": "pass",
+   "wallMs": 30000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0009/T-04"
+  },
+  {
+   "id": "T-05",
+   "task": "Hands-on test of Web Extension sub-tabs: Skins (try on / background occlusion) / Pets (4 pets) / Creative Workshop (dsh-market.com catalog) / Usage Stats (balance); record load times and failed requests",
+   "result": "pass",
+   "wallMs": 18000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0009/T-05"
+  },
+  {
+   "id": "T-06",
+   "task": "DSH 0.3.0-rc.3 headless ordinary task \"reply only OK\" (same config, headless profile install took 147s); check the 13-item pending warning and that the task is unaffected",
+   "result": "pass",
+   "wallMs": 5000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0009/T-06"
+  },
+  {
+   "id": "T-07",
+   "task": "Uninstall @linxin666/dsh-web-all from the web/headless profiles (time it, check package.json/dump-config/node_modules size), manually clean up 6 leftovers, then retest the ordinary headless task",
+   "result": "pass",
+   "wallMs": 5000,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-2026-0009/T-07"
+  }
+ ]
+}

@@ -1,0 +1,398 @@
+{
+ "evalCode": "AGIDSH-E-DEMO-0001",
+ "pluginRef": null,
+ "pluginName": "dsh-demo-notes",
+ "repo": "https://github.com/demo-author/dsh-demo-notes",
+ "npm": "dsh-demo-notes",
+ "author": "demo-author",
+ "license": "MIT",
+ "versionEvaluated": "0.2.1",
+ "commit": "a1b2c3d",
+ "level": "L1",
+ "method": "TRACE-DSH v1.0",
+ "evaluatedAt": "2026-12-15",
+ "recheckDue": "2027-03-15",
+ "dshVersion": "0.3.0-rc.2",
+ "environment": "Ubuntu 24.04 · Node 22.20 · DSH Web",
+ "evaluators": [
+  "AGIDSH Editorial Team"
+ ],
+ "isDemo": true,
+ "status": "published",
+ "gateResult": "pass",
+ "gate": {
+  "items": [
+   {
+    "key": "security",
+    "status": "pass",
+    "note": "Dual-channel scan found no P0/P1 issues"
+   },
+   {
+    "key": "installable",
+    "status": "pass",
+    "note": "Installed with two commands; compatible with 0.3.0-rc.2"
+   },
+   {
+    "key": "domestic",
+    "status": "pass",
+    "note": "Runs entirely locally, with no dependency on external services"
+   },
+   {
+    "key": "uninstallable",
+    "status": "pass",
+    "note": "No residue in the profile after uninstall"
+   }
+  ],
+  "cap": null,
+  "gateCode": null,
+  "note": ""
+ },
+ "dimensions": {
+  "trust": {
+   "reason": "Dual-channel (static rules + AI review + sandbox run) found no P0/P1 issues; core functionality runs entirely locally with no external service dependencies; only requires allowing a build script once during installation.",
+   "userReason": "Checked it: no data theft or random network access; works directly on domestic networks, and the Chinese is smooth.",
+   "items": {
+    "scan": {
+     "score": 5,
+     "reason": "Static rules + AI review + sandbox run cross-checked across three channels, no P0/P1 findings; no outbound network connections, no credential reading.",
+     "userReason": "Went through the code and ran it, no sneaky behavior found.",
+     "evidence": [
+      {
+       "type": "report",
+       "label": "Security check SE-2026-0012",
+       "quote": "Static/AI/sandbox three channels: 0 P0, 0 P1"
+      },
+      {
+       "type": "trace",
+       "label": "trace T-01 network requests",
+       "quote": "Observed outbound domains: 0"
+      }
+     ]
+    },
+    "permission": {
+     "score": 4.5,
+     "reason": "Only requests read/write access to workspace files and the local database; does not request shell execution or network permissions, and matches the README declaration.",
+     "userReason": "Only touches the note files it should, very well-behaved.",
+     "evidence": [
+      {
+       "type": "code",
+       "label": "dsh.manifest.json L8-L14",
+       "quote": "permissions: workspace-write, net: none, shell: none"
+      }
+     ]
+    },
+    "supplyChain": {
+     "score": 4,
+     "reason": "Repository and npm package are traceable, MIT license, 2 dependencies with no known vulnerabilities; postinstall requires manual user approval, which reduces the out-of-the-box feel.",
+     "userReason": "Clear source, very few dependencies; you have to click approve once during installation.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "package.json / npm audit",
+       "quote": "dependencies: 2; vulnerabilities: 0"
+      }
+     ]
+    },
+    "domestic": {
+     "score": 4.5,
+     "reason": "Runs entirely locally with no external service dependencies; Chinese triggers and output work normally, and English output is also usable.",
+     "userReason": "No need to mess with a proxy; just speak Chinese directly.",
+     "evidence": [
+      {
+       "type": "trace",
+       "label": "trace T-01 Chinese task",
+       "quote": "Passed; no external network dependency"
+      }
+     ]
+    }
+   }
+  },
+  "reliability": {
+   "reason": "Installation and repeated runs are stable; uninstall is clean. The main weakness is error handling: on network loss or empty input it silently returns an empty result, leaving the user to judge for themselves.",
+   "userReason": "Reliable day to day, but when something goes wrong it sometimes stays silent and you have to guess the cause.",
+   "items": {
+    "install": {
+     "score": 4.5,
+     "reason": "Installs in two commands in a clean environment; compatible with dsh 0.3.0-rc.2 and 0.2.1; Windows spot check passed.",
+     "userReason": "Two steps per the instructions and it's installed.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "install.log",
+       "quote": "dsh plugin add dsh-demo-notes → installed in 6.4s"
+      }
+     ]
+    },
+    "stability": {
+     "score": 4,
+     "reason": "3 repeated runs all passed, no crashes/leaks; 1 tool-selection conflict occurred when enabled alongside dsh-memory.",
+     "userReason": "Pretty stable normally, but occasionally competes for work when a memory-type plugin is also installed.",
+     "evidence": [
+      {
+       "type": "trace",
+       "label": "trace T-02 ×3",
+       "quote": "3/3 passed"
+      }
+     ]
+    },
+    "errorHandling": {
+     "score": 3.5,
+     "reason": "Returns an empty result without a prompt on empty input or network loss; parameter errors produce clear error messages. No fallback suggestions provided.",
+     "userReason": "When something goes wrong it sometimes stays silent, and you have to guess.",
+     "evidence": [
+      {
+       "type": "trace",
+       "label": "trace T-04 failed input",
+       "quote": "exit 0, output empty, no error prompt"
+      }
+     ]
+    },
+    "reversibility": {
+     "score": 4,
+     "reason": "After uninstall, the profile and program directory are cleaned up completely and dsh starts normally; note data is kept in ~/.dsh/notes and the documentation mentions this.",
+     "userReason": "Uninstalls cleanly; note files are kept for you to decide whether to delete.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "uninstall diff",
+       "quote": "profile diff: 0; after restart /zh-CN/ 200"
+      }
+     ]
+    }
+   }
+  },
+  "adaptability": {
+   "reason": "The capability boundary is clearly stated (local notes only, no sync/collaboration), and triggers cover both Chinese and English; the negative-sample test had 1 false trigger, so points were deducted.",
+   "userReason": "It's clear about what it does, but occasionally it gets overeager and takes on jobs it shouldn't.",
+   "items": {
+    "boundary": {
+     "score": 4.5,
+     "reason": "The docs state \"local notes only, no sync/collaboration\" and give a 4000-character limit per note and platform restrictions.",
+     "userReason": "What it can and can't do is stated very clearly.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "README L18-L34",
+       "quote": "Not for cloud sync / collaboration; max 4000 chars per note"
+      }
+     ]
+    },
+    "trigger": {
+     "score": 4,
+     "reason": "Triggers cover 6 phrasings in Chinese and English; 1 of 5 negative samples was falsely triggered by an unrelated question.",
+     "userReason": "It mostly responds when called, but occasionally meddles.",
+     "evidence": [
+      {
+       "type": "trace",
+       "label": "trace T-05 negative sample",
+       "quote": "4/5 no false trigger"
+      }
+     ]
+    },
+    "ioClarity": {
+     "score": 4.5,
+     "reason": "All 3 parameters have defaults and examples; output is a structured Markdown list that can be read directly.",
+     "userReason": "What to pass in and what you get back is obvious at a glance.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "README usage table",
+       "quote": "3 params, defaults documented"
+      }
+     ]
+    },
+    "scenarioMatch": {
+     "score": 4.3,
+     "reason": "Hits the high-frequency \"note this down / what did I say last time\" scenarios; partially overlaps with built-in memory but is lighter, with a clear positioning difference.",
+     "userReason": "Good for jotting down odds and ends without competing with full memory plugins.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "Scenario list",
+       "quote": "quick notes / recall; not a knowledge base"
+      }
+     ]
+    }
+   }
+  },
+  "convention": {
+   "reason": "Clear structure, complete metadata, and standard version records; points deducted because the docs lack output examples, so new users still don't know what it actually looks like.",
+   "userReason": "Files are neatly organized and the changelog is clear, but there's no screenshot showing the result.",
+   "items": {
+    "structure": {
+     "score": 4.5,
+     "reason": "manifest fields are complete (name/version/description/author/license/repo); the directory has three levels, src, docs, and test, with no orphaned files.",
+     "userReason": "All the expected info is there, and finding files is easy.",
+     "evidence": [
+      {
+       "type": "code",
+       "label": "dsh.manifest.json",
+       "quote": "name/version/description/author/license/repo all present"
+      }
+     ]
+    },
+    "docs": {
+     "score": 4,
+     "reason": "The README covers installation, usage, limitations, and FAQ; but it lacks output example screenshots and has no English version.",
+     "userReason": "The docs are fairly complete, but you never see what it looks like.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "README",
+       "quote": "no output examples/screenshots"
+      }
+     ]
+    },
+    "progressive": {
+     "score": 4,
+     "reason": "Works with the default config; advanced config (storage path/note limit) is grouped in an appendix and doesn't get in new users' way.",
+     "userReason": "You don't have to read the whole manual before getting started.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "README table of contents",
+       "quote": "Advanced config in appendix"
+      }
+     ]
+    },
+    "versioning": {
+     "score": 4,
+     "reason": "Semantic versioning + CHANGELOG; the 0.2.0 breaking change includes migration notes, but early 0.1.x records are incomplete.",
+     "userReason": "You can see what changed before upgrading, so you know where you stand.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "CHANGELOG.md",
+       "quote": "0.2.0: breaking change + migration note"
+      }
+     ]
+    }
+   }
+  },
+  "effectiveness": {
+   "reason": "High pass rate on core tasks; it really cuts \"save a note\" from 4 steps to 1 sentence; resource overhead is light. Points deducted because the failed-input scenario in T-04 requires manual retry.",
+   "userReason": "It basically gets the job done, and it's much less hassle than manually digging through files.",
+   "items": {
+    "completion": {
+     "score": 4.5,
+     "reason": "4.5 of 5 tasks passed (T-04 downgraded to partial pass); results are correct, well-formatted, and directly usable.",
+     "userReason": "It basically gets done what you ask it to do.",
+     "evidence": [
+      {
+       "type": "trace",
+       "label": "trace summary table",
+       "quote": "5 tasks: 4 pass / 1 partial"
+      }
+     ]
+    },
+    "gain": {
+     "score": 4.5,
+     "reason": "Compared with manually editing files, saving a note drops from 4 steps to 1 sentence; recalling old notes across sessions is noticeably faster.",
+     "userReason": "Much less hassle than manually digging through files.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "A/B comparison record",
+       "quote": "4 steps → 1 sentence; about 35s → 6s"
+      }
+     ]
+    },
+    "cost": {
+     "score": 4,
+     "reason": "Tool description adds about +260 tokens per turn and +0.3s latency per turn, which is lightweight; the author recommends enabling no more than 2 memory-type plugins at once.",
+     "userReason": "It doesn't take up much context, so the burden is small.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "token estimate",
+       "quote": "tool schema ≈ 260 tokens/turn"
+      }
+     ]
+    },
+    "delight": {
+     "score": 4.2,
+     "reason": "Supports vague recall like \"what I said last time\"; the interaction feels natural and exceeds the expectations of a basic notepad.",
+     "userReason": "Occasionally gives you a small pleasant surprise.",
+     "evidence": [
+      {
+       "type": "trace",
+       "label": "trace T-02",
+       "quote": "vague recall hit"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "summary": "dsh-demo-notes exposes local SQLite note read/write capability through one MCP tool, with a short tool description and clear trigger words. In the hands-on test, 4.5 of 5 tasks passed, with 3 repeats consistent; after uninstall, the profile had no residue. The main deductions are in error handling: empty input and network loss return empty results without reporting an error, and the documentation does not declare a per-note length limit.",
+ "userSummary": "This plugin is like adding a local notepad to DSH: say \"note this down\" and it saves it, and you can pull it up again in the next session. The Chinese is smooth, and the data stays only on your own computer. The small flaw is that when the network is down or the input is empty, it stays silent, so you need to check the prompt and try again.",
+ "pros": [
+  "Local SQLite storage, no external transmission, no network access",
+  "Short tool description (about +260 tokens per turn), lightweight",
+  "Clean uninstall, rollback possible, no residue in the profile"
+ ],
+ "cons": [
+  "Silent failure on empty input / network loss; you need to check the prompt and retry",
+  "No declared per-note length limit (the 4000-character boundary passed in the hands-on test)",
+  "allowBuilds must be manually allowed during installation"
+ ],
+ "fitFor": [
+  "Developers who need to jot down quick notes and to-dos across sessions",
+  "Users who prefer local storage and do not want to hand their notes to the cloud",
+  "People already using a heavy memory plugin who want a lightweight supplement"
+ ],
+ "notFitFor": [
+  "Users who need real-time multi-device sync and cloud backup",
+  "Teams that need multi-user sharing and collaborative note editing",
+  "People who want the plugin itself to organize long documents and build a knowledge base"
+ ],
+ "advice": "Enable no more than 2 memory-type plugins at the same time; after empty input / network loss, check the prompt first and then retry.",
+ "alternatives": [],
+ "tests": [
+  {
+   "id": "T-01",
+   "task": "Save a note, then retrieve it after reopening the session",
+   "result": "pass",
+   "wallMs": 4200,
+   "tokenDelta": 1830,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-DEMO-0001/T-01"
+  },
+  {
+   "id": "T-02",
+   "task": "Vague Chinese recall: \"what was said last time\"",
+   "result": "pass",
+   "wallMs": 3800,
+   "tokenDelta": 1610,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-DEMO-0001/T-02"
+  },
+  {
+   "id": "T-03",
+   "task": "4000-character boundary input",
+   "result": "pass",
+   "wallMs": 5100,
+   "tokenDelta": 2400,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-DEMO-0001/T-03"
+  },
+  {
+   "id": "T-04",
+   "task": "Network disconnected + empty input (should show an error message)",
+   "result": "partial",
+   "wallMs": 2000,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-DEMO-0001/T-04"
+  },
+  {
+   "id": "T-05",
+   "task": "Negative sample: an unrelated question should not trigger it",
+   "result": "pass",
+   "wallMs": 1200,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-DEMO-0001/T-05"
+  }
+ ]
+}

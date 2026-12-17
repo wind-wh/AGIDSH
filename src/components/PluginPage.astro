@@ -15,6 +15,7 @@ import EvalReport from "./EvalReport.astro";
 import EvalState from "./EvalState.astro";
 import L0Panel from "./L0Panel.astro";
 import { getPublishedByRef } from "../lib/eval/repo";
+import { englishReport } from "../lib/eval/en";
 import { roundStampSvg } from "../lib/eval/stamp.js";
 import { getL0Result } from "../lib/l0/repo.js";
 import { l0VerdictLabel } from "../lib/l0/labels.js";
@@ -25,11 +26,12 @@ if (!slug) return Astro.rewrite("/404");
 const locale = Astro.currentLocale ?? "en";
 const zh = locale === "zh-CN";
 
-// TRACE-DSH 评测报告：仅中文详情页；读不到/坏 JSON 一律降级为 null（未评测态），绝不 500
-const evalReport = zh ? getPublishedByRef(slug) : null;
-const hasEvalSplit = !!(zh && evalReport);
-// 圆形等级印章：仅已发布评测（有总分与星级）的中文详情页盖印；盖在封面左上角，可覆盖图片与文字
-const stampOk = !!(hasEvalSplit && evalReport.total != null && Number.isFinite(Number(evalReport.stars)));
+// TRACE-DSH 评测报告：中文读原报告，英文叠加 seed/eval-en 译文；读不到/坏 JSON 一律降级为 null（未评测态），绝不 500
+const baseEvalReport = getPublishedByRef(slug);
+const evalReport = zh ? baseEvalReport : englishReport(baseEvalReport);
+const hasEvalSplit = !!evalReport;
+// 圆形等级印章：印章环文为中文，仅中文详情页展示；盖在封面左上角，可覆盖图片与文字
+const stampOk = !!(zh && hasEvalSplit && evalReport.total != null && Number.isFinite(Number(evalReport.stars)));
 const stampSvg = stampOk
 	? roundStampSvg({ stars: evalReport.stars, total: evalReport.total, code: evalReport.evalCode, uid: "hero-stamp" })
 	: "";
@@ -293,16 +295,16 @@ const breadcrumbLd = {
 
 			{zh && !evalReport && <EvalState name={d.title} />}
 
-			<div class:list={["ds-eval-workspace", !hasEvalSplit && "is-single"]} data-eval-split={hasEvalSplit ? "true" : undefined}>
+			<div class:list={["ds-eval-workspace", !hasEvalSplit && "is-single"]} data-eval-split={hasEvalSplit ? "true" : undefined} data-eval-en={!zh ? "true" : undefined}>
 				{hasEvalSplit && (
 					<div class="ds-eval-toolbar">
 						<div class="ds-eval-toolbar-title">
 							<span class="ds-eval-kicker">SPLIT VIEW</span>
-							<span class="ds-eval-hint">拖动分隔条调整宽度 · 聚焦后 ← → 微调 · Enter 折叠 / 恢复</span>
+							<span class="ds-eval-hint">{zh ? "拖动分隔条调整宽度 · 聚焦后 ← → 微调 · Enter 折叠 / 恢复" : "Drag the divider to resize · focus then ← → to fine-tune · Enter to collapse / restore"}</span>
 						</div>
 						<div class="ds-eval-toolbar-actions">
-							<span class="ds-eval-readout" data-eval-readout aria-hidden="true">概述 56% · 评测 44%</span>
-							<button type="button" class="ds-eval-reset" data-eval-reset>还原默认宽度</button>
+							<span class="ds-eval-readout" data-eval-readout aria-hidden="true">{zh ? "概述 56% · 评测 44%" : "Overview 56% · Evaluation 44%"}</span>
+							<button type="button" class="ds-eval-reset" data-eval-reset>{zh ? "还原默认宽度" : "Reset default widths"}</button>
 						</div>
 					</div>
 				)}
@@ -317,8 +319,8 @@ const breadcrumbLd = {
 			>
 				{hasEvalSplit && (
 					<div class="ds-eval-pane-head">
-						<span class="ds-eval-pane-label" id="eval-pane-overview-label"><i aria-hidden="true">A</i> 概述 <small>OVERVIEW</small></span>
-						<span class="ds-eval-pane-meta">安装 · 简介 · 标签 · 来源 · 同类</span>
+						<span class="ds-eval-pane-label" id="eval-pane-overview-label"><i aria-hidden="true">A</i> {zh ? "概述" : "Overview"} <small>OVERVIEW</small></span>
+						<span class="ds-eval-pane-meta">{zh ? "安装 · 简介 · 标签 · 来源 · 同类" : "Install · Summary · Tags · Sources · Related"}</span>
 					</div>
 				)}
 
@@ -423,12 +425,12 @@ const breadcrumbLd = {
 						data-eval-separator
 						role="separator"
 						aria-orientation="vertical"
-						aria-label="调整概述与评测面板宽度"
+						aria-label={zh ? "调整概述与评测面板宽度" : "Resize the overview and evaluation panes"}
 						aria-controls="panel-overview evaluation"
 						aria-valuemin="0"
 						aria-valuemax="72"
 						aria-valuenow="56"
-						aria-valuetext="概述面板 56%，评测面板 44%"
+						aria-valuetext={zh ? "概述面板 56%，评测面板 44%" : "Overview pane 56%, evaluation pane 44%"}
 						tabindex="0"
 					>
 						<span class="ds-eval-sep-grip" aria-hidden="true"></span>
@@ -436,10 +438,10 @@ const breadcrumbLd = {
 
 					<div class="ds-eval-panel ds-eval-panel-eval" id="evaluation" data-eval-panel="evaluation" role="region" aria-labelledby="eval-pane-eval-label">
 						<div class="ds-eval-pane-head">
-							<span class="ds-eval-pane-label" id="eval-pane-eval-label"><i aria-hidden="true">B</i> 评测报告 <small>TRACE-DSH</small></span>
-							<a class="ds-eval-pane-link" href={`/zh-CN/eval/${evalReport.evalCode}/`}>独立页 ↗</a>
+							<span class="ds-eval-pane-label" id="eval-pane-eval-label"><i aria-hidden="true">B</i> {zh ? "评测报告" : "Evaluation report"} <small>TRACE-DSH</small></span>
+							<a class="ds-eval-pane-link" href={zh ? `/zh-CN/eval/${evalReport.evalCode}/` : `/eval/${evalReport.evalCode}/`}>{zh ? "独立页 ↗" : "Standalone page ↗"}</a>
 						</div>
-						<EvalReport report={evalReport} />
+						<EvalReport report={evalReport} lang={zh ? "zh-CN" : "en"} />
 					</div>
 				</>
 			)}
@@ -482,6 +484,7 @@ const breadcrumbLd = {
 			var readout = root.querySelector("[data-eval-readout]");
 			var reset = root.querySelector("[data-eval-reset]");
 			if (!grid || !sep || !overview) return;
+			var EN = root.getAttribute("data-eval-en") === "true";
 
 			var DEFAULT = 56, MIN_EXPANDED = 32, MAX = 72, STEP = 2, COLLAPSE_ZONE = 12;
 			var mq = window.matchMedia("(max-width: 1080px)");
@@ -511,11 +514,13 @@ const breadcrumbLd = {
 				sep.setAttribute(
 					"aria-valuetext",
 					next <= 0
-						? "概述面板已折叠；按 Enter 或右方向键展开"
-						: "概述面板 " + next + "%，评测面板 " + (100 - next) + "%"
+						? (EN ? "Overview pane collapsed; press Enter or ArrowRight to expand" : "概述面板已折叠；按 Enter 或右方向键展开")
+						: (EN ? "Overview pane " + next + "%, evaluation pane " + (100 - next) + "%" : "概述面板 " + next + "%，评测面板 " + (100 - next) + "%")
 				);
 				if (readout) {
-					readout.textContent = next <= 0 ? "概述已折叠 · 评测 100%" : "概述 " + next + "% · 评测 " + (100 - next) + "%";
+					readout.textContent = next <= 0
+						? (EN ? "Overview collapsed · Evaluation 100%" : "概述已折叠 · 评测 100%")
+						: (EN ? "Overview " : "概述 ") + next + "% · " + (EN ? "Evaluation " : "评测 ") + (100 - next) + "%";
 				}
 			}
 

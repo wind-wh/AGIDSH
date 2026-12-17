@@ -1,0 +1,356 @@
+{
+ "evalCode": "AGIDSH-E-2026-0005",
+ "pluginRef": "dsh-market-dsh-market",
+ "pluginName": "dsh-market",
+ "repo": "https://github.com/dsh-market/dsh-market",
+ "npm": "dshmarket",
+ "author": "dsh-market（维护者 fkysly）",
+ "license": "MIT",
+ "versionEvaluated": "1.88.3",
+ "commit": "ac4f300aed6984f940be8a7477b475eb065be60e",
+ "level": "L1",
+ "method": "TRACE-DSH v1.0",
+ "evaluatedAt": "2026-12-16",
+ "recheckDue": "2027-03-16",
+ "dshVersion": "0.3.0-rc.2",
+ "environment": "Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 (WSL web + headless profile) · evaluation model routed via TokenPlus deepseek/deepseek-v4.1-flash-1214",
+ "evaluators": [
+  "AGIDSH Editorial Team"
+ ],
+ "isDemo": false,
+ "gateResult": "warn",
+ "gate": {
+  "items": [
+   {
+    "key": "security",
+    "status": "pass",
+    "note": "Static scan of npm tarball 1.88.3 unpacked to 171 files / 4,409,524B: no eval / new Function / execSync; child_process is used only for pnpm, dsh plugin, git, gh auth token, restart, and launching local processes; no reads of ~/.ssh, id_rsa, or browser cookies found; npmrc only parses the npm registry credential mapping; anonymous counting is explicitly disclosed in lib/telemetry.js (once daily, can be disabled). No sandbox packet capture or line-by-line audit of the 1.45MB client.js was done."
+   },
+   {
+    "key": "installable",
+    "status": "pass",
+    "note": "WSL `dsh plugin --profile web add dshmarket@1.88.3` EXIT 0 / 16s (pnpm 8.2s), headless 5s (47ms); package 4.41MB, node_modules 2.1KB→7.27MB; bundle automatically appends dshmarket. web service starts in 3s, root page 49,856B, status/installed/check/catalogs all 200; however, the public catalog /dsh-market/registry did not respond on two requests at 25s and 100s, so browsing/search/one-click install were not completed."
+   },
+   {
+    "key": "domestic",
+    "status": "warn",
+    "note": "README.zh 33.9KB, UI and docs complete in both Chinese and English, supports region=global|china and multi-route download fallback in mainland China; dshmarket.com / awesome-dsh-plugin.com / registry.npmjs.org were reachable in testing (3–6s). However, the default is region=global, and under this WSL egress, fetching the public catalog at /dsh-market/registry hung for >100s with no error returned; the core browsing path did not work on this network."
+   },
+   {
+    "key": "uninstallable",
+    "status": "pass",
+    "note": "For both web / headless profiles, `plugin remove dshmarket` each returned EXIT 0 / 2s; package.json is byte-for-byte identical to the backup, node_modules returned to 2,190B / 2,205B, with no dshmarket directory left behind; only ~/.dsh/dsh-market/telemetry.json remains (79B: random install ID + lastDay)."
+   }
+  ],
+  "cap": null,
+  "gateCode": null,
+  "note": "No hard-gate cap; security passed, install/uninstall passed; domestic availability and core catalog fetching are advisory items—no cap, but they lower completeness and reliability."
+ },
+ "dimensions": {
+  "trust": {
+   "reason": "Code is transparent and auditable, the release pipeline is clear (npm + GitHub Release + tag), and there are no malicious traits or hidden exfiltration; the main deductions are the large size (171 files/4.4MB, including a 1.45MB bundled client.js) and the lack of dynamic packet capture; the permission surface is broad but proportionate to its job of installing/uninstalling/updating/restarting plugins; anonymous counting is on by default and unstable catalog fetching in China lowers the domestic score.",
+   "userReason": "It's a legitimate open-source project; I found no password theft or backdoors. But its permissions are large (it can install plugins, restart DSH, call pnpm/git), and it sends an anonymous count once a day. Accept those before using it.",
+   "items": {
+    "scan": {
+     "score": 4,
+     "reason": "Static scan of the unpacked npm tarball: 171 files / 4,409,524B; grep found no eval( / new Function / execSync; child_process appears in 6 modules including lib/restart.js, recovery.js, gist.js, dsh-cli.js, used to launch pnpm/dsh plugin, git config, gh auth token, restart and recover local processes; no reads of ~/.ssh/id_rsa, document.cookie, or auth.json; network addresses are concentrated on github.com / raw.githubusercontent / codeload / registry.npmjs / awesome-dsh-plugin.com / t.dshmarket.com and the documented proxy mirrors. Deductions: the 1,445,104B client/client.js was not audited line by line, and no sandbox packet capture was done.",
+     "userReason": "Statically the code looks clean, with no encrypted obfuscation or backdoors; the package is just large, so I couldn't read every line, and I didn't capture packets to verify every network call.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "tarball static scan (dshmarket-1.88.3.tgz unpacked)",
+       "quote": "171 files / 4,409,524B; eval(=0, new Function=0, execSync=0, child_process refs in lib/restart.js:14, lib/recovery.js:31, lib/gist.js:23, lib/dsh-cli.js:9; no ~/.ssh or id_rsa hits"
+      },
+      {
+       "type": "doc",
+       "label": "SECURITY.md / README security notes",
+       "quote": "Build scripts are disabled by default; the install endpoint only accepts same-origin POST; one anonymous count per day (random install ID, version, DSH version, endpoint type, download region, whether the market was opened), can be turned off in settings"
+      }
+     ]
+    },
+    "permission": {
+     "score": 3.5,
+     "reason": "Permission needs match the functionality but the surface is very broad: it needs to read/write the profile's package.json / cordis.patch.yml and node_modules, spawn pnpm / dsh / git / taskkill, and read/write ~/.dsh state; lib/npmrc.js only parses the npm registry credential mapping for private registry auth; lib/gist.js only spawns `gh auth token` when the user triggers Gist sync; the restart endpoint requires a loopback origin and the same token check; anonymous counting is on by default (lib/telemetry.js, can be disabled or via env var DSH_MARKET_TELEMETRY=0).",
+     "userReason": "The permissions it asks for match the job of installing and removing plugins for you, and it doesn't rummage through other things; but the permissions are indeed large, and there's anonymous counting on by default that you have to turn off manually if it bothers you.",
+     "evidence": [
+      {
+       "type": "code",
+       "label": "lib/telemetry.js L8-28 / L47-66",
+       "quote": "One POST per install per UTC day ... fields: id, v, hv, kind, region, opened; enabled by default, off with DSH_MARKET_TELEMETRY=0 or settings"
+      },
+      {
+       "type": "code",
+       "label": "lib/gist.js L174 / lib/dsh-cli.js L263,L279",
+       "quote": "spawn(command, ['auth', 'token']) for Gist sync; spawnSync('git', ['config', '--get', 'core.sshCommand'])"
+      }
+     ]
+    },
+    "supplyChain": {
+     "score": 4,
+     "reason": "npm `dshmarket@1.88.3` (published 2026-12-15 14:28Z, maintainer fkysly, 258 versions total, first version 2026-08-13), 2 runtime dependencies (js-yaml ^4.3.2, undici ^7.30.2), package.json contains only build scripts such as prepack/prepare and no postinstall; GitHub Release v1.88.3 asset dshmarket-1.88.3.tgz 1,242,711B (sha256 05df0100…), matching the npm package's dist.unpackedSize 4,409,524B/171 files; repo dsh-market/dsh-market has 14,896 stars, MIT, not archived, v1.88.3 tag points to commit ac4f300…, main latest 037bb46 (2026-12-16) is still active. Deductions: extremely fast release cadence (258 versions in a few months), and the release lags main by several commits.",
+     "userReason": "The source is solid: there's an official package on npm, a tag and Release on GitHub, the maintainer is public, and it's MIT; updates are very frequent, which also means versions change fast.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "npm view dshmarket@1.88.3",
+       "quote": "version 1.88.3; dist.unpackedSize 4409524; dist.fileCount 171; maintainers fkysly; license MIT; peerDependencies cordis/dsh-settings/schemastery; versions count 258"
+      },
+      {
+       "type": "run",
+       "label": "GitHub API repo/release",
+       "quote": "stargazers_count 14896, forks 591, open_issues 30, license MIT, created 2026-08-14, pushed 2026-12-16; v1.88.3 asset sha256 05df01001d88076ea707f7a5edabd0fdc1214ca6a0c3afef563ee49f90772eb6; tag commit ac4f300aed6984f940be8a7477b475eb065be60e"
+      }
+     ]
+    },
+    "domestic": {
+     "score": 3,
+     "reason": "Chinese support is complete: README.zh.md 33,934B, UI copy in both Chinese and English, status exposes regions [global, china], and the README documents multi-route fallback for mainland China (GitHub raw/mirror/proxy); hands-on test: awesome-dsh-plugin.com, dshmarket.com, registry.npmjs.org all reachable in 3–6s. Deductions: on this machine WSL defaults to region=global, and two requests to /dsh-market/registry (25s, 100s) returned zero bytes, so the catalog fetch path did not work on this network; AI search / guess-you-like depend on the model the user configures.",
+     "userReason": "Chinese works fine, and you can switch to a domestic download route; but on our network, opening the market doesn't load the catalog and just spins, which is a serious problem.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "web probe log ~/agidsh-eval-runs/AGIDSH-E-2026-0005/t02-web/",
+       "quote": "GET /dsh-market/status -> 200 {region:'global', regions:['global','china'], pnpm:true, anonymousCount:true, version:'1.88.3'}; GET /dsh-market/registry -> curl (28) timed out after 100002ms with 0 bytes received"
+      }
+     ]
+    }
+   }
+  },
+  "reliability": {
+   "reason": "Both profile installs went smoothly, the web service started in 3 seconds, and the headless task finished in 4 seconds; uninstall is clean and reversible. But the core catalog fetch hung with no response on this network, and error handling gave no timeout/fallback result; also only a single run was done, with no 3x repeat stability verification.",
+   "userReason": "It installs fast, uninstalls cleanly, and the service starts; the problem is fetching the market catalog, which never responds and doesn't report an error, so you have to wait for the network to recover on its own.",
+   "items": {
+    "install": {
+     "score": 3.5,
+     "reason": "WSL `npx @deepseek-ai/dsh@0.3.0-rc.2 plugin --profile web add dshmarket@1.88.3`: EXIT 0 / 16s (pnpm Done in 8.2s), +4 packages, node_modules 2,124B→7,267,144B (package accounts for 4,409,524B/171 files), with 1 @deepseek-ai/cordis peer warning; headless profile: EXIT 0 / 5s (pnpm 47ms, reusing store), node_modules 7,267,159B, same peer warning; both profiles' package.json dsh.profile.bundles automatically appended dshmarket. README requires dsh web ≥0.2.1; tested working on 0.3.0-rc.2; package.json declares no engines.",
+     "userReason": "One command installs it, both environments work, it's about 4.4MB, and it shows up after a refresh; it just shows one peer dependency warning.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "install logs /tmp dm install",
+       "quote": "web add EXIT=0 elapsed=16s; pnpm +4 packages; peer dependency issues: @deepseek-ai/cordis; headless add EXIT=0 elapsed=5s Done in 47ms; web nm 2,124→7,267,144B; headless 2,139→7,267,159B"
+      }
+     ]
+    },
+    "stability": {
+     "score": 3,
+     "reason": "Single-run evidence: web service ready in 3s (log `dsh web: http://127.0.0.1:4400/?token=…`), root page 49,856B 200, /dsh-market/status 200 (983B), /installed 200 (1,291B, activation state live via its bundle patch), /check 200 (38,272B), /catalogs 200; headless task after installing the plugin 4s / EXIT 0 output OK. But /dsh-market/registry timed out with no response on two requests, 25s and 100s respectively; per calibration only a single full run was done, so stability is capped at 3.",
+     "userReason": "Service startup and the built-in status endpoints are quite stable, and installing the plugin doesn't slow down normal conversation; but the market catalog endpoint hangs, and I only ran one round, so I can't claim long-term stability.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "~/agidsh-eval-runs/AGIDSH-E-2026-0005",
+       "quote": "web up=1 after 3s; /dsh-market/status 200 983B; /installed 200 1291B activation.live=true; /check 200 38272B; headless EXIT=0 ELAPSED=4s SIZE=3b"
+      }
+     ]
+    },
+    "errorHandling": {
+     "score": 2.5,
+     "reason": "Unknown path /dsh-market/nope returns 404 with an empty body (clean rejection); status exposes whether pnpm is available (pnpm:true) and the multi-region list; /check outputs 38KB of diagnostics for troubleshooting. But the core failure surface performs poorly: /dsh-market/registry was still waiting for response headers on both curl attempts at 25s and 100s, with no timeout error JSON/502 or degraded catalog returned (README says older versions fell back to a bundled copy, while the current version reports an explicit error); there is no fallback when the local network stalls.",
+     "userReason": "A nonexistent endpoint returns a clean 404, and diagnostics are complete; but when it really stalls fetching the catalog, it just keeps waiting, doesn't tell you it's a network problem, and doesn't give a temporary list.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t02-web test output",
+       "quote": "GET /dsh-market/nope -> http=404 bytes=0; GET /dsh-market/registry -> curl: (28) Operation timed out after 25002/100002 milliseconds with 0 bytes received; HTTP 000"
+      },
+      {
+       "type": "code",
+       "label": "lib/routes.js L4590-4658",
+       "quote": "registry handler awaits loadRegistry(); catch returns 502 JSON only after loadRegistry rejects — this request had still received no response when curl timed out"
+      }
+     ]
+    },
+    "reversibility": {
+     "score": 3.5,
+     "reason": "web / headless each ran `dsh plugin --profile <p> remove dshmarket`: EXIT 0 / 2s, EXIT 0 / 2s (pnpm 67ms/25ms); both profiles' package.json are byte-identical to the pre-install backup (diff shows no differences), bundles restored to base+web-app / base+headless; node_modules 7,267,144B→2,190B, 7,267,159B→2,205B, no dshmarket directory left behind. Leftover ~/.dsh/dsh-market/telemetry.json (79B, containing a random install ID and lastDay).",
+     "userReason": "Uninstall is clean, two commands restore everything; it only leaves a 79-byte counting state file in your DSH directory, which doesn't affect use.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "remove logs and directory comparison",
+       "quote": "web remove EXIT=0 elapsed=2s; headless remove EXIT=0 elapsed=2s; diff package.json identical to backup; sizes after: web=2190 headless=2205; leftover ~/.dsh/dsh-market/telemetry.json {\"enabled\":true,\"id\":\"b615e1c0...\",\"lastDay\":\"2026-12-16\"}"
+      }
+     ]
+    }
+   }
+  },
+  "adaptability": {
+   "reason": "Boundaries and documentation are clearly laid out, the output interface is self-explanatory, and scenario fit is high (browsing/installing/updating in a 12k plugin market is a high-frequency need); points deducted because the trigger entry points were only verified for documentation and route existence, model-related trigger surfaces such as /find-plugin and AI search were not run end-to-end on a real machine, and negative samples were not tested.",
+   "userReason": "It clearly states what it can do and how to trigger it, and the output is well-formed; but I couldn't actually click through things like AI search or finding plugins in chat.",
+   "items": {
+    "boundary": {
+     "score": 4,
+     "reason": "README.zh.md (33,934B) lists the full feature list, installation prerequisites (dsh web ≥0.2.1, desktop profile differences), and security boundaries (only the awesome-dsh-plugin curated list is allowed as a source, build scripts are disabled by default, terminal-type plugins are flagged); it also includes SECURITY.md, ENTERPRISE.md, DEVELOPMENT.md, TESTING.md, and THEMING.md explaining organizational policy and what it will not do; status exposes capability detection fields.",
+     "userReason": "It unusually puts its limits and boundaries out in the open: what can be installed, where from, and which scripts don't run by default are all clearly written."
+    },
+    "trigger": {
+     "score": 3,
+     "reason": "Entry points are clear: the in-app plugin page's \"Plugin Market\" tab, an optional sidebar row, and the chat slash command `/find-plugin` (DSH 0.2.0+); however, this test only verified the web service startup and /dsh-market/* HTTP routes, and did not trigger /find-plugin or AI search on a real machine; having no UI entry point under headless is expected; negative samples (whether unrelated questions mistakenly trigger /find-plugin) were not tested, so per calibration trigger ≤3.5.",
+     "userReason": "The entry points are clearly documented, and after installing I can find it on the plugin page and sidebar; but I didn't actually try the chat command for finding plugins, so I don't know how often it misfires."
+    },
+    "ioClarity": {
+     "score": 4,
+     "reason": "HTTP routes and JSON fields are self-explanatory: /dsh-market/status includes version/channel/region/regions/pnpm/anonymousCount, etc.; /installed includes installed/activation/diagnostics; /check outputs structured bundle diagnostics; failure responses return a JSON error (e.g., catalogs returns sources/publicCatalog/userCatalogsAllowed/limit/problems); README and UPDATE-API-V1.md provide install commands, update API documentation, and examples.",
+     "userReason": "The data structures it returns are immediately understandable, and the commands in the docs can be copied directly; when something goes wrong, the JSON states the reason (as long as it returns one)."
+    },
+    "scenarioMatch": {
+     "score": 4,
+     "reason": "Matches the high-frequency core needs of DSH users: \"where to find plugins, how to install with one click, how to update/roll back/back up\"; the catalog claims to cover 12,000+ community plugins, with compatibility filtering, comments, favorites, grouping, updates, and recovery; it complements rather than duplicates the native DSH plugin page (native only handles add/enable).",
+     "userReason": "Finding, installing, and updating plugins is something I do every day, and this market fits right in; but it's only useful with the Web UI, not from the command line alone."
+    }
+   }
+  },
+  "convention": {
+   "reason": "High engineering discipline: manifest, exports, and bundle/client metadata are complete, the documentation system is unusually thorough (Chinese and English READMEs + 7 topic docs), and version iteration is fast with tag/Release/npm aligned; points deducted because the first-run catalog loading path still gets stuck (progressive disclosure takes a hit) and the dense version cadence brings change risk.",
+   "userReason": "The project is very tidy, with more docs than I can read and version numbers taken seriously; it's just that updates come too fast, and the first use gets stuck pulling the catalog.",
+   "items": {
+    "structure": {
+     "score": 4,
+     "reason": "package.json is complete: name dshmarket, version 1.88.3, type module, main lib/index.js, types, exports (including ./update-api-v1, ./client, ./cordis.patch.yml, ./locale/*.json), files whitelist, dsh.bundle.patch and dsh.client (platform web + inject three client plugins), peerDependencies; directory layering is clear (lib about 60 modules, client/client.js 1.45MB, locale, assets, cordis.patch.yml, README/docs); includes tsconfig, tsdown, and vitest configs.",
+     "userReason": "The directory and manifest have everything they should, with entry points, dependencies, and plugin declarations all properly specified; it's just that the overall size isn't small."
+    },
+    "docs": {
+     "score": 4.5,
+     "reason": "Documentation quality stands out: README.zh.md 33,934B (installation, highlight features, full feature list, speed, security, advanced), README.md 36,428B English version; plus DEVELOPMENT.zh.md 13KB, ENTERPRISE.zh.md 10.7KB, SECURITY.md 5.8KB, TESTING.md 8.7KB, THEMING.md 7.2KB, UPDATE-API-V1.md 8.06KB; the docs proactively spell out the desktop profile installation pitfall, downgrading on older hosts, source whitelist, and privacy boundaries.",
+     "userReason": "The manual is extremely detailed, with dedicated docs for installation, permissions, privacy, enterprise policy, and the update API; this kind of seriousness is rare.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "Repository documentation list (GitHub API contents)",
+       "quote": "README.md 36428B, README.zh.md 33934B, DEVELOPMENT.zh.md 13096B, ENTERPRISE.zh.md 10724B, SECURITY.md 5793B, TESTING.md 8754B, THEMING.md 7199B, UPDATE-API-V1.md 8064B, AGENTS.md 5743B, IMPROVEMENT-PLAN.md 30169B"
+      }
+     ]
+    },
+    "progressive": {
+     "score": 3.5,
+     "reason": "The docs give a zero-command-line onboarding path (in-app plugin page → Add plugin → enter dshmarket → install → enable), and advanced capabilities (themes, backup to WebDAV/Gist, grouping, AI search, GitHub acceleration) are tucked into collapsible detail sections or the settings page, so they don't get in the way up front; but in the hands-on test the first-screen catalog loading got stuck after installation, which would make a newcomer think it was installed wrong; advanced entry points such as offline snapshots/custom catalogs are numerous and scattered.",
+     "userReason": "The normal path is indeed simple, installable in two steps; but if the catalog can't be pulled the first time you open it after installing, a newcomer will be completely lost, not knowing whether it's the network or the plugin that's broken."
+    },
+    "versioning": {
+     "score": 4,
+     "reason": "npm has 258 versions from the first release on 2026-08-13 to 1.88.3 (12-08 1.87.1 → 12-11 1.88.0 → 12-12 1.88.1 → 12-14 1.88.2 → 12-15 1.88.3), strictly three-part semver; 1.88.3's npm package (4,409,524B/171 files), GitHub Release asset (1,242,711B, sha256 05df0100…), and tag commit ac4f300… are aligned; the repository's main 037bb46 (12-16) remains active; provides UPDATE-API-V1 and update content links. Points deducted: the repository has no standalone CHANGELOG.md file (update notes go through the changelog API), and version density is high.",
+     "userReason": "Version numbers increment per spec, npm, Release, and tag all match, and update notes are viewable; it's just that versions come out like an assembly line, which is tiring to keep up with."
+    }
+   }
+  },
+  "effectiveness": {
+   "reason": "The plugin installs, the service starts, and the built-in status/diagnostic endpoints work; but the core catalog browsing, search, and one-click install could not complete under this network because /dsh-market/registry did not respond for 100 s, so task completion is only partial; the feature set and productization are indeed rich, cost is manageable (4.4MB package/7.3MB dependencies), and the delight can only be sensed from the docs and API side, as the UI was not actually clicked through.",
+   "userReason": "It really is a feature-rich plugin marketplace, and once installed it has a UI entry point; but this time the core \"show me the plugin list first\" did not load, so it only counts as half-used.",
+   "items": {
+    "completion": {
+     "score": 2.5,
+     "reason": "Passed: web and headless install EXIT 0; web starts in 3s, root page HTML 49,856B 200, /dsh-market/status, /installed (activation live), /check (38,272B), and /catalogs all 200; after headless install, the task outputs OK in 4s. Failed: /dsh-market/registry got no response on two requests (25s, 100s) (curl 28/HTTP 000/0 bytes), so the main flows of catalog browsing, search, and one-click install could not be executed; /find-plugin and AI search were not tested.",
+     "userReason": "Installing, starting, and checking status are all fine; but when it's time to actually browse the marketplace, the catalog won't load, so the core experience is incomplete.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t02-web / t01-headless",
+       "quote": "/ -> 200 49856B; /dsh-market/status -> 200 983B; /dsh-market/installed -> 200 1291B activation.live; /dsh-market/check -> 200 38272B; /dsh-market/registry -> curl 28 timeout 25s & 100s, 0 bytes; headless EXIT=0 ELAPSED=4s"
+      }
+     ]
+    },
+    "gain": {
+     "score": 3,
+     "reason": "High positioning value: it centralizes finding plugins, checking compatibility, install/uninstall, updates, rollback, backup, and grouping into one interface, saving manual pnpm/npm typing and profile edits; the DIY comparison is clear. But this time the \"browse → click install → take effect\" chain was not actually completed, so the gain is confirmed only from the design, docs, and status API side, with no A/B or end-to-end verification of actually installing a third-party plugin.",
+     "userReason": "If the catalog loaded normally, it would definitely be much less hassle than installing plugins by hand-typing commands; it's just that this time I didn't see the step from list to installed with my own eyes."
+    },
+    "cost": {
+     "score": 3,
+     "reason": "Install size and time are acceptable: tarball 1.24MB / unpacked 4.41MB / 171 files, node_modules grows to 7.27MB; web add 16s, headless add 5s; web starts in 3s; when idle, one anonymous ping every 6 hours (first delayed 30s; the test actually generated telemetry.json and sent lastDay); no model calls by default, and AI search/guess-you-like consume your own tokens only when you actively trigger them. Deduction: the core catalog request hung for 100s, wasting time and making it unusable.",
+     "userReason": "It takes a bit over 4MB and starts in a few seconds, and it doesn't burn tokens unless you mess with AI search; the cost isn't big, but waiting a hundred seconds when the catalog hangs really hurts."
+    },
+    "delight": {
+     "score": 3,
+     "reason": "The level of productization exceeds expectations: one-click theme switching, WebDAV/private Gist backup, grouping/favorites/notes, hot enable/disable of plugins, a bad-start recovery page, diagnostics/load order, update API v1, and multi-route GitHub fault tolerance; the 38KB /check diagnostics and code structure show deep polish. But this time no real browser walkthrough item by item was done, and the first-screen catalog hang weakened the delight.",
+     "userReason": "From the feature list it's clearly made with more care than an ordinary plugin, like a mature little app; too bad I couldn't click through those extras in the UI, and the first impression was dragged down by the catalog hang."
+    }
+   }
+  }
+ },
+ "summary": "Hands-on test of dshmarket 1.88.3 (npm package, same version as GitHub Release v1.88.3, tag commit ac4f300…, main is already at 037bb46). Environment: WSL2 Ubuntu · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 (WSL web + headless profile) · evaluation model via TokenPlus deepseek/deepseek-v4.1-flash-1214. Install: web add 16s / headless add 5s, package 4,409,524B / 171 files, node_modules 2.1KB→7.27MB, bundles automatically appends dshmarket, 1 @deepseek-ai/cordis peer warning. Run: web service ready in 3s, root page 49,856B 200, /dsh-market/status (version 1.88.3, pnpm true, regions global/china, anonymousCount true), /installed (dshmarket 1.88.3, activation live via bundle patch, diagnostic findings empty), /check (38,272B), /catalogs all 200; after headless install, a normal task took 4s / EXIT 0 with output OK. Key failure: /dsh-market/registry timed out with 0 bytes on both requests at 25s and 100s (curl 28 / HTTP 000), so browsing the catalog, search and one-click install could not be completed, and no error JSON was returned within 100s. Uninstall: remove on both profiles took 2s each, package.json and backup byte-for-byte identical, node_modules back to 2,190B/2,205B, only ~/.dsh/dsh-market/telemetry.json 79B left behind. Static scan of 171 files found no eval/new Function/execSync; child_process is used for pnpm/dsh/git/gh/restart; daily anonymous counting is on by default (can be turned off). Limitations: run only once, not repeated 3 times; no dynamic packet capture and no line-by-line audit of the 1.45MB client.js; /find-plugin, AI search, actual one-click install of third-party plugins and the desktop profile were not verified on a real machine.",
+ "userSummary": "A plugin marketplace installed inside DSH: you can browse 12k+ plugins, one-click install/uninstall/update, and it has full theming/backup/grouping/diagnostics plus very complete Chinese docs; but in this WSL test install and startup were both fine, only the marketplace catalog endpoint never came back (100 seconds with no response), so the core browsing and installing didn't finish, while uninstall was very clean.",
+ "pros": [
+  "Install and startup went smoothly: both web/headless profiles installed within 16s, web service ready in 3s, headless unaffected (4s, output OK)",
+  "Built-in status/diagnostic endpoints are very complete: /dsh-market/status, /installed (activation live), /check (38KB diagnostics), /catalogs all 200",
+  "Documentation is unusually complete: README.zh 33.9KB + DEVELOPMENT/ENTERPRISE/SECURITY/TESTING/THEMING/UPDATE-API-V1",
+  "Provenance and release are clear: npm 1.88.3 + GitHub Release sha256 + tag commit aligned, MIT, 14,896 stars, 258 historical versions",
+  "Broad feature set: catalog browsing/search, one-click install/uninstall/update, theme switching, WebDAV/Gist backup, grouping/favorites, hot enable/disable, bad-startup recovery, update API v1, GitHub multi-route fallback",
+  "Static scan found no malicious traits: no eval/new Function/execSync, 0 install scripts, runtime dependencies only js-yaml and undici"
+ ],
+ "cons": [
+  "Core catalog endpoint /dsh-market/registry did not respond on this network on either request at 25s and 100s (0 bytes), so browsing/search/one-click install could not be completed",
+  "When catalog fetching stalls there is no timeout error JSON or fallback catalog, so users can only wait",
+  "Relatively large: 171 files / 4.41MB package, node_modules +7.26MB, includes a 1.45MB bundled client.js (not audited line by line)",
+  "Broad permission surface: can spawn pnpm/dsh/git/gh/taskkill, read/write profile config and patch, and can trigger a restart",
+  "Daily anonymous counting is on by default (id/version/DSH version/endpoint type/region/whether opened), must be turned off manually or set DSH_MARKET_TELEMETRY=0",
+  "Only has UI value in the web profile, not usable in headless/pure CLI scenarios; the desktop profile needs to be installed via the in-app entry",
+  "This test did not verify /find-plugin, AI search, actual one-click install of third-party plugins or UI interaction; single run"
+ ],
+ "fitFor": [
+  "Users on dsh web or a DSH desktop app with a Web UI who want to browse/install/update plugins visually",
+  "People managing many plugins who need grouping/favorites/backup/batch updates",
+  "Chinese users willing to accept default anonymous counting and needing domestic download route fallback",
+  "Developers who want to hook their own plugins into marketplace updates via update API v1"
+ ],
+ "notFitFor": [
+  "Users who only use headless/pure CLI and don't need a Web interface",
+  "Environments that depend heavily on catalog fetching and cannot reliably reach GitHub/awesome-dsh-plugin.com (it stalled in this test)",
+  "Users who mind the broad permission surface or anonymous statistics and don't want to change default settings",
+  "Production environments where stability is a hard requirement and marketplace catalog load failures are unacceptable"
+ ],
+ "advice": "First try it on a network that can reliably reach awesome-dsh-plugin.com and GitHub; if needed, switch the download region to \"China\" in settings and confirm the catalog loads. If you mind the statistics, set DSH_MARKET_TELEMETRY=0 or turn off anonymous counting in the settings card. On desktop, install via the in-app \"Plugins → Add plugin\", don't just install into the web profile. If the catalog endpoint spins for a long time, check the network first rather than reinstalling repeatedly; after uninstalling, if you want a complete cleanup you can manually delete ~/.dsh/dsh-market.",
+ "alternatives": [
+  {
+   "name": "DSH native plugin page (Add plugin / Installed management)",
+   "href": "https://github.com/dsh-market/dsh-market"
+  }
+ ],
+ "tests": [
+  {
+   "id": "T-01",
+   "task": "WSL: install with `dsh plugin --profile web add dshmarket@1.88.3` and `--profile headless add`, and record time/size",
+   "result": "pass",
+   "wallMs": 21000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0005/T-01"
+  },
+  {
+   "id": "T-02",
+   "task": "After installing dshmarket into the headless profile, run a normal task (reply only OK) to verify startup is not blocked",
+   "result": "pass",
+   "wallMs": 4000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0005/T-02"
+  },
+  {
+   "id": "T-03",
+   "task": "Start dsh web (--no-open --port 4400), exchange token for cookie, then check the root page and /dsh-market/status, /installed, /check, /catalogs",
+   "result": "pass",
+   "wallMs": 12000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0005/T-03"
+  },
+  {
+   "id": "T-04",
+   "task": "GET /dsh-market/registry to fetch the public plugin catalog (two timeout limits: 25s / 100s)",
+   "result": "fail",
+   "wallMs": 100000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0005/T-04"
+  },
+  {
+   "id": "T-05",
+   "task": "Uninstall dshmarket from both the web and headless profiles, compare package.json and node_modules size, and check for leftovers",
+   "result": "pass",
+   "wallMs": 4000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0005/T-05"
+  }
+ ]
+}

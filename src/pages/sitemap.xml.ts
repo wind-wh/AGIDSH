@@ -58,6 +58,7 @@ export const GET: APIRoute = async () => {
 	}
 	for (const code of evalCodes) {
 		urls.push({ loc: `${SITE_ORIGIN}/zh-CN/eval/${code}/`, priority: "0.5" });
+		urls.push({ loc: `${SITE_ORIGIN}/eval/${code}/`, priority: "0.5" });
 		if (artifactsForCode(code).length > 0 || chronicleForCode(code)) {
 			urls.push({ loc: `${SITE_ORIGIN}/zh-CN/eval/${code}/artifact/`, priority: "0.4" });
 		}

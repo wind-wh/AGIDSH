@@ -1,0 +1,490 @@
+{
+ "evalCode": "AGIDSH-E-2026-0001",
+ "pluginRef": "tt-a1i-archify",
+ "pluginName": "archify",
+ "repo": "https://github.com/tt-a1i/archify",
+ "npm": "@tt-a1i/archify-dsh",
+ "author": "tt-a1i",
+ "license": "MIT (adapter layer) / Apache-2.0 (built-in skills)",
+ "versionEvaluated": "1.2.0",
+ "commit": "af3aaf3c36762f2afb62a4a09533f6c7273b07e5",
+ "level": "L1",
+ "method": "TRACE-DSH v1.0",
+ "evaluatedAt": "2026-12-16",
+ "recheckDue": "2027-03-16",
+ "dshVersion": "0.3.0-rc.2",
+ "environment": "Ubuntu 26.04 (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 headless",
+ "evaluators": [
+  "AGIDSH Editorial Team"
+ ],
+ "isDemo": false,
+ "gateResult": "pass",
+ "gate": {
+  "items": [
+   {
+    "key": "security",
+    "status": "pass",
+    "note": "Static review found no malicious code: the package has 0 dependencies and no preinstall/install/postinstall/prepare scripts; the plugin entry lib/index.js is only 23 lines and only resolves the skills directory; no eval/new Function or reading of ~/.ssh or browser data was found; only the PR analysis feature reads GH_TOKEN/GITHUB_TOKEN. No full dynamic packet capture in a sandbox was done; only one outbound update check was observed (can be disabled with ARCHIFY_UPDATE_CHECK_DISABLED=1)."
+   },
+   {
+    "key": "installable",
+    "status": "pass",
+    "note": "dsh plugin --profile web add @tt-a1i/archify-dsh@1.2.0 installed successfully in 4.3s after pnpm was added, and both the web and headless profiles can load it; it ran successfully on DSH 0.3.0-rc.2 (the official CHANGELOG only certifies up to 0.2.2-rc.5)."
+   },
+   {
+    "key": "domestic",
+    "status": "pass",
+    "note": "npm installation and core features do not depend on overseas services; the package includes zh-CN and other language packs, and the CLI provides --locale zh-CN; the update check accesses archify.si, can degrade on failure, and can be disabled."
+   },
+   {
+    "key": "uninstallable",
+    "status": "pass",
+    "note": "After dsh plugin remove, the web profile's node_modules went from 23MB to 20K, package.json dropped the dependency and bundle (only an empty dependencies field remains), and the headless profile was restored to its original two bundles."
+   }
+  ],
+  "cap": null,
+  "gateCode": null,
+  "note": ""
+ },
+ "dimensions": {
+  "trust": {
+   "reason": "Provenance is traceable (pinned commit, MIT adapter layer + Apache-2.0 skills), zero dependencies, no install scripts; the entry point only does path resolution. Deductions: the config layer uses !!js to dynamically resolve package paths, the PR feature reads a GitHub Token, and there is one outbound update check at delivery time (can be disabled).",
+   "userReason": "The source is clear and the code hides nothing; it goes online once to check for updates, and the PR feature uses your GitHub token.",
+   "items": {
+    "scan": {
+     "score": 4,
+     "reason": "Static check of 446 files in the package: no eval/new Function/obfuscation or reads of ~/.ssh or browser data found; child_process calls are concentrated in invoking node/git/Chrome for rendering and validation, matching the functionality. No full sandbox network capture was done; only one outbound update check was observed.",
+     "userReason": "Looked through it and found nothing malicious; didn't do a full packet capture of every network request.",
+     "evidence": [
+      {
+       "type": "code",
+       "label": "grep static review",
+       "quote": "lib/index.js 23 lines; no hits in the package for eval( / new Function / .ssh; process.env only ARCHIFY_*, GH_TOKEN, GITHUB_TOKEN, etc."
+      },
+      {
+       "type": "run",
+       "label": "finalize update check receipt",
+       "quote": "update: {status: update_available, installedVersion: 3.3.0, availableVersion: 3.3.5}"
+      }
+     ]
+    },
+    "permission": {
+     "score": 4,
+     "reason": "The plugin only registers one filesystem skill provider with DSH (cordis.patch.yml insert archify-skill-filesystem) and requests no extra network or shell permissions; skill scripts run with the current user's permissions and spawn node, git and local Chrome as needed. The README does not declare a permission list item by item.",
+     "userReason": "It doesn't ask for extra permissions, but when it runs it uses your own node, git and browser.",
+     "evidence": [
+      {
+       "type": "code",
+       "label": "cordis.patch.yml L4-L10",
+       "quote": "insert id: archify-skill-filesystem, name: @deepseek-ai/dsh-skill-filesystem, providerName: archify-plugin, includeDefaultRoots: true"
+      },
+      {
+       "type": "doc",
+       "label": "README privacy note L284-L288",
+       "quote": "update check only gets routine HTTP metadata (IP and time), does not receive version, project data, prompt, etc.; can be disabled with ARCHIFY_UPDATE_CHECK_DISABLED=1"
+      }
+     ]
+    },
+    "supplyChain": {
+     "score": 4,
+     "reason": "The npm package @tt-a1i/archify-dsh@1.2.0 is published by the sole maintainer tt-a1i; the repo github.com/tt-a1i/archify has 111,000 stars; release.json pins sourceCommit and skill version 3.3.0; 0 runtime dependencies, no install scripts, 4.3MB tarball. Deductions: the npm package is MIT while the main repo is Apache-2.0 (noted in CHANGELOG), and it has only been published for 3 weeks with 4 historical versions.",
+     "userReason": "From a big project and the source checks out; the plugin package is just fairly new, and you need to read both licenses carefully.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "npm view metadata",
+       "quote": "name @tt-a1i/archify-dsh, version 1.2.0, license MIT, unpackedSize 22320417, fileCount 446; 0 dependencies, no scripts; time 1.2.0 = 2026-11-23"
+      },
+      {
+       "type": "doc",
+       "label": "release.json",
+       "quote": "sourceCommit af3aaf3c36762f2afb62a4a09533f6c7273b07e5, skillVersion 3.3.0, dshVersion 0.2.2-rc.5"
+      },
+      {
+       "type": "doc",
+       "label": "GitHub API",
+       "quote": "tt-a1i/archify · 111,059 stars · Apache-2.0 · main"
+      }
+     ]
+    },
+    "domestic": {
+     "score": 4,
+     "reason": "npm install and diagram generation are done entirely locally, with no dependence on overseas APIs; built-in zh-CN and other language packs, and the CLI provides --locale zh-CN; the only outbound connection is the update check (to archify.si), which was tested and does not block delivery and can be disabled via an environment variable. Chinese output quality was not tested.",
+     "userReason": "Works without a VPN, and a Chinese pack is included; the update check does connect to the internet once.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "skills/archify/locales/",
+       "quote": "zh-CN.json, zh-TW.json and 8 other language packs; archify --help includes --locale en|zh-CN"
+      },
+      {
+       "type": "run",
+       "label": "update check hands-on test",
+       "quote": "Without ARCHIFY_UPDATE_CHECK_DISABLED set, finalize returns update_available; after setting it, update: null"
+      }
+     ]
+    }
+   }
+  },
+  "reliability": {
+   "reason": "After installing pnpm, installation succeeded in 4.3s and it loads on DSH 0.3.0-rc.2; uninstall is clean. Weaknesses: dsh plugin fails outright when pnpm is missing from the environment; the visual gate depends on local Chrome and stops at failed if it is missing; the headless main task did not finish on its own within 8 min.",
+   "userReason": "Installs, uninstalls, and errors are understandable; but you have to fill in the environment yourself, and the first run can take a long time.",
+   "items": {
+    "install": {
+     "score": 3,
+     "reason": "First install failed with ENOENT because WSL had no pnpm (dsh plugin depends on external pnpm); after corepack enable pnpm it succeeded in 4.3s, and both web/headless load. The official CHANGELOG only certifies DSH 0.2.2-rc.5; this run works on 0.3.0-rc.2 but is out-of-scope usage; the README does not remind you to bring your own Chrome.",
+     "userReason": "You need pnpm first, and ideally Chrome too; it runs on the latest DSH but the official docs don't guarantee it.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "dsh plugin add first failure",
+       "quote": "Command failed with ENOENT: pnpm add '@tt-a1i/archify-dsh@1.2.0' — pnpm was not found"
+      },
+      {
+       "type": "run",
+       "label": "install after adding pnpm",
+       "quote": "Packages: +1 (100% downloaded) · Done in 4.3s using pnpm v12.29.0 · + @tt-a1i/archify-dsh 1.2.0"
+      },
+      {
+       "type": "doc",
+       "label": "CHANGELOG.md 1.2.0",
+       "quote": "Targets the exact npm CLI host @deepseek-ai/dsh@0.2.2-rc.5 … No blanket 0.2.x or Desktop/Electron support claim"
+      }
+     ]
+    },
+    "stability": {
+     "score": 3,
+     "reason": "Only 1 full hands-on run was completed, not 3 repeats, so stability cannot be claimed; that run successfully generated a 990KB interactive HTML and passed all 4 gates, but the headless main task timed out at 480s without finishing on its own, and the log shows it stuck on layout edge-crossing optimization and searching for a browser.",
+     "userReason": "The diagram gets made and the checks pass; but it only ran once, and it dawdles for a long time without finishing.",
+     "evidence": [
+      {
+       "type": "trace",
+       "label": "headless.log tail",
+       "quote": "EXIT=124 ELAPSED=480s; agent repeatedly adjusts xslStore/xslRetrieval/sqlite edges and searches for a browser"
+      },
+      {
+       "type": "run",
+       "label": "review-3 finalize",
+       "quote": "ok: True · gates: validate pass, deliver pass, check pass, browser-check pass · durationMs 4071"
+      }
+     ]
+    },
+    "errorHandling": {
+     "score": 4,
+     "reason": "When Chrome is missing, finalize clearly reports viewer/chrome-unavailable and gives supportedFixes (set ARCHIFY_CHROME); when the evidence root is not a git repo it reports repository-evidence/git-command and points to using a git repo; when pnpm is missing, dsh reports pnpm was not found. All are locatable, but it does not auto-install dependencies.",
+     "userReason": "The error tells you directly what's missing and how to fix it; but you have to do the fixing.",
+     "evidence": [
+      {
+       "type": "report",
+       "label": "finalize-summary.json",
+       "quote": "code viewer/chrome-unavailable · message: No supported browser found. Install Chrome/Chromium (or Microsoft Edge), or set ARCHIFY_CHROME"
+      },
+      {
+       "type": "report",
+       "label": "review-2 finalize",
+       "quote": "code repository-evidence/git-command · Evidence root /home/uwind/agidsh/emdash-trial is not a Git repository"
+      }
+     ]
+    },
+    "reversibility": {
+     "score": 4.5,
+     "reason": "Tested dsh plugin remove on two profiles: web uninstall took 3s, node_modules went 23MB→20K, and package.json only lost one empty dependencies field compared with before install; headless restored to its original state in 1s; no leftover files or config found.",
+     "userReason": "Uninstalls cleanly and leaves no junk, so you can safely delete it if you change your mind.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "diff after remove",
+       "quote": "elapsed=3s; diff is only one line 'dependencies': {}; node_modules/@tt-a1i no longer exists; web node_modules 20K"
+      },
+      {
+       "type": "run",
+       "label": "headless profile package.json",
+       "quote": "bundles restored to @deepseek-ai/dsh-base + @deepseek-ai/dsh-headless"
+      }
+     ]
+    }
+   }
+  },
+  "adaptability": {
+   "reason": "The capability boundaries and inputs/outputs are clearly written, and the repository architecture diagram is a high-frequency real need; however, the skill description itself has an active-trigger tendency for \"complex flows/comparisons can produce a page by default,\" negative samples were not tested, and there is a risk of false triggers crowding out context.",
+   "userReason": "Great for turning a code repository into a diagram; but it sometimes produces diagrams proactively without being asked, so watch out on simple questions.",
+   "items": {
+    "boundary": {
+     "score": 4,
+     "reason": "SKILL.md explicitly lists 10 diagram types and their applicable scenarios, and directly states Not for dashboards; the body explains the fallback when there is no shell and that the explainer should honestly report the limitation if it cannot deliver, showing good boundary awareness. The scale limits for very large repositories or non-code inputs were not tested.",
+     "userReason": "What it can do and what it's not suited for are stated very plainly; it doesn't do dashboards.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "SKILL.md L3 description",
+       "quote": "…Not for dashboards. / Locale zh-CN supported"
+      },
+      {
+       "type": "doc",
+       "label": "SKILL.md L145",
+       "quote": "if those are unavailable, report the limitation and give a text answer … without claiming HTML delivery"
+      }
+     ]
+    },
+    "trigger": {
+     "score": 3,
+     "reason": "Naming \"Use the archify skill\" triggered it successfully on the first try, and after installation the skill automatically enters the skill list; however, no negative-sample tests on unrelated tasks were done; the skill description states that for complex flows, diagnoses, and comparisons it can proactively produce a page by default (which can be turned off by an on-demand rule), so false triggers and extra token consumption are possible.",
+     "userReason": "Call it by name and it gets to work; but it sometimes produces diagrams proactively and may jump in with an answer.",
+     "evidence": [
+      {
+       "type": "trace",
+       "label": "headless task",
+       "quote": "The task contained 'Use the archify skill to map …'; the skill was invoked automatically and generated .archify/architecture-runtime-request-flow-20261216-121242/"
+      },
+      {
+       "type": "doc",
+       "label": "SKILL.md L3",
+       "quote": "by default unasked for a complex flow, diagnosis, comparison or test report; an [archify explainer: on-demand] rules line limits pages to requests"
+      }
+     ]
+    },
+    "ioClarity": {
+     "score": 4,
+     "reason": "The input is a structured candidate.json (with a complete schema and examples) plus optional --locale/--quality/--scope; the output is a single self-contained HTML plus four delivery receipts, with clear field meanings. The plugin itself is skill-style: the user states the need in natural language and the agent calls the CLI, rather than a one-step command.",
+     "userReason": "Give it a requirement or a repository and it produces a diagram; the artifact is an HTML file you can open offline.",
+     "evidence": [
+      {
+       "type": "code",
+       "label": "archify finalize --help",
+       "quote": "archify finalize <type> <input.json> <output.html> [--json] [--browser-check] [--out-dir <dir>] [--quality standard|showcase]"
+      },
+      {
+       "type": "run",
+       "label": "Artifact list",
+       "quote": "runtime-request-flow.html 989,923 bytes; finalize.json / finalize-summary.json / browser-check.json / delivery.json"
+      }
+     ]
+    },
+    "scenarioMatch": {
+     "score": 4.5,
+     "reason": "\"Explaining a repository/system clearly and outputting a shareable interactive diagram\" is a high-frequency real task in architecture reviews, handovers, and reporting; in the hands-on test it combined repository evidence (46 references verified via git) and does not duplicate DSH's built-in capabilities; GitHub 111K stars and 200K+ installs on skills.sh (per the README) show the demand is real.",
+     "userReason": "Especially useful for writing architecture docs and doing handover reports; it turns dead documents into clickable diagrams.",
+     "evidence": [
+      {
+       "type": "report",
+       "label": "review-3 summary",
+       "quote": "repositoryReferences: {status: verified, count: 46}"
+      },
+      {
+       "type": "doc",
+       "label": "README badges",
+       "quote": "installs-200K%2B on skills.sh; works with Claude Code, Codex, Cursor, OpenCode, GitHub Copilot"
+      }
+     ]
+    }
+   }
+  },
+  "convention": {
+   "reason": "The package manifest, directory layering, documentation, and version records are all tidy, and the commands match the hands-on test; the only issues are that the docs don't mention the pnpm/Chrome prerequisites, and the bundled skill 3.3.0 lags upstream 3.3.5 by one patch.",
+   "userReason": "The project is neatly organized, the docs work as written, and the changelog is clear.",
+   "items": {
+    "structure": {
+     "score": 4.5,
+     "reason": "package.json includes name/version/description/license/repo/homepage/keywords/files/exports and dsh.bundle.patch; the 23-line plugin entry only does path resolution; the skills/archify directory is layered by bin/renderers/schemas/examples/locales; there are no orphaned files.",
+     "userReason": "The directory and manifest are clean; you can tell at a glance where things are.",
+     "evidence": [
+      {
+       "type": "code",
+       "label": "package.json",
+       "quote": "type module, main ./lib/index.js, exports ., files [lib, cordis.patch.yml, skills, README.md, CHANGELOG.md, LICENSE, release.json], dsh.bundle.patch ./cordis.patch.yml"
+      },
+      {
+       "type": "code",
+       "label": "lib/index.js",
+       "quote": "23 lines, only exports name/version and resolveArchifySkillRoot()"
+      }
+     ]
+    },
+    "docs": {
+     "score": 4.5,
+     "reason": "The README fully covers installation options, integration with each Agent, update-check instructions, privacy, and known boundaries, plus README_ZH and CHANGELOG; the DSH install command in the docs works in the hands-on test; deduction: it doesn't mention the pnpm prerequisite or that browser-check requires Chrome.",
+     "userReason": "The docs are complete and you can install it by following them; they just don't say you need to install pnpm first and have Chrome ready.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "README L284",
+       "quote": "[DSH community opt-in]: dsh plugin --profile web add @tt-a1i/archify-dsh@1.2.0"
+      },
+      {
+       "type": "doc",
+       "label": "README L288 / L324-L338",
+       "quote": "Update check and how to turn it off; the Archify × DSH community integration section, marked Not an official DeepSeek product"
+      }
+     ]
+    },
+    "progressive": {
+     "score": 4,
+     "reason": "Ordinary users only need to state the need or name the skill; advanced parameters (--quality/--locale/--scope/--ir) are in the CLI help and reference docs and don't get in the way; but in agent mode there are many intermediate artifacts (.archify directory, multiple receipts), so beginners may not know which one to look at.",
+     "userReason": "You can just say what you want and it works, and advanced settings don't get in the way; there are just a lot of intermediate artifacts.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "archify --help",
+       "quote": "16 subcommand groups such as start / finalize / code-analysis; all parameters are optional and have defaults"
+      },
+      {
+       "type": "run",
+       "label": "Run directory",
+       "quote": "Under .archify/ there are both .source-snapshot and the artifact directory (candidate.json, html, 4 receipts)"
+      }
+     ]
+    },
+    "versioning": {
+     "score": 4,
+     "reason": "Semantic versioning 0.1.0→1.0.0→1.1.0→1.2.0, with the CHANGELOG stating the changes, pinned commit, and acceptance scope for each version; the npm release timeline is clear. Deduction: the bundled skill 3.3.0 lags upstream 3.3.5 by one patch, and updating requires waiting for an adapter release.",
+     "userReason": "There are version records and the update notes are solid; it's just that the bundled skill isn't the latest version.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "npm view time",
+       "quote": "0.1.0 2026-08-14 · 1.0.0 2026-10-04 · 1.1.0 2026-11-08 · 1.2.0 2026-11-23"
+      },
+      {
+       "type": "run",
+       "label": "Update check",
+       "quote": "installedVersion 3.3.0, availableVersion 3.3.5"
+      }
+     ]
+    }
+   }
+  },
+  "effectiveness": {
+   "reason": "A single run produced a 990KB architecture diagram with 46 source references that opens interactively offline, and all gates passed; but the main task timed out at 8 min, required manual Chrome setup and a rerun to finish, and the install size is 22MB, so cost efficiency is on the low side.",
+   "userReason": "The diagram really is nice-looking, interactive and shareable; it's just slow, and you have to set up the environment yourself.",
+   "items": {
+    "completion": {
+     "score": 3.5,
+     "reason": "Only 1 of the 4 fixed tasks was completed: the architecture diagram task produced a 989,923 bytes self-contained HTML with 46 repository references verified via git, and validate/deliver/check/browser-check all passed; but the first headless run timed out at 480s without finishing (stuck on layout cross-optimization and finding a browser), and required manually setting ARCHIFY_CHROME and a 4s rerun of finalize.",
+     "userReason": "It can produce the result and all checks pass; but on the first run you have to sit next to it and help it set up the environment.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "headless task",
+       "quote": "EXIT=124 ELAPSED=480s; artifact runtime-request-flow.html 989,923 bytes generated"
+      },
+      {
+       "type": "report",
+       "label": "review-3 finalize-summary",
+       "quote": "status pass · gates validate/deliver/check/browser-check all pass · durationMs 4071 · diagnostics 0"
+      }
+     ]
+    },
+    "gain": {
+     "score": 4.5,
+     "reason": "Hand-drawing a runtime architecture diagram of the same scope (Astro SSR, middleware, API, Xiaoyu, SQLite) would take hours and is hard to keep in sync with the code; from a 973-line component-level sketch it generated a page with zones, a legend, interactive nodes, export, and a Code Analysis entry, a clear experience gain over native Mermaid.",
+     "userReason": "Saves way more than drawing by hand, and it looks and works better than Mermaid, so you can take it straight to a presentation.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "screenshot check",
+       "quote": "Rendered Visitor / xsl-assistant.js / agidsh-px.js / Astro server zones, request-path arrows, Classic theme toggle, Overview/Still, Code Analysis, Export"
+      },
+      {
+       "type": "report",
+       "label": "artifact and references",
+       "quote": "989,923 bytes single file; repositoryReferences verified count 46"
+      }
+     ]
+    },
+    "cost": {
+     "score": 3,
+     "reason": "Install size is 22.3MB (446 files), a single architecture task ran 8 min headless without finishing, and the log is 140KB; token and time costs are clearly higher than for a lightweight diagram; although the output quality justifies it, it's on the heavy side for \"just give me a diagram\" scenarios.",
+     "userReason": "Waiting eight minutes for one diagram is a bit long, and installing it takes over twenty megabytes.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "headless.log",
+       "quote": "Timed out at 480s, log 140,380 bytes"
+      },
+      {
+       "type": "doc",
+       "label": "npm view metadata",
+       "quote": "dist.unpackedSize 22,320,417 bytes; fileCount 446"
+      }
+     ]
+    },
+    "delight": {
+     "score": 4.5,
+     "reason": "The output exceeds the expectation of \"a static diagram\": light theme, zone backgrounds, interactive node details and path exploration, Classic/Still views, SVG/PNG export, a built-in Architecture Diagnosis entry, a single file that can be shared offline, and a professional look.",
+     "userReason": "You open it and it's a clickable diagram, not a dead image; it looks respectable in a report.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "artifact QA",
+       "quote": "Top bar includes theme toggle, Classic, Still, Code Analysis, Export; nodes open details on click, zones colored by Visitor browser / Astro SSR server"
+      },
+      {
+       "type": "doc",
+       "label": "README L24",
+       "quote": "10 diagram types · One-page answers in 4 styles · Architecture Diagnosis · Story walkthroughs with 1080p video"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "summary": "First real L1 evaluation: installed @tt-a1i/archify-dsh@1.2.0 in DSH 0.3.0-rc.2 (Node 22.24.0) on WSL and ran an architecture diagram task against the emdash-trial site. Installation requires pnpm to be provided first (succeeded in 4.3s after corepack enable pnpm); the headless run generated a 989,923 bytes self-contained interactive HTML with 46 git-verified source references, validate/deliver/check all passed, and browser-check was skipped because the environment has no Chrome; after configuring Playwright's chrome-headless-shell (plus 4 additional local shared libraries) as ARCHIFY_CHROME, finalize passed all four gates within 4.07s. However, the main task timed out at 480s without finishing on its own, and the log shows it was stuck on layout optimization for edge crossings and on finding a browser; the official CHANGELOG only certifies up to DSH 0.2.2-rc.5; the package has 0 dependencies and no install scripts, and after uninstall node_modules went from 23MB to 20K with the profile configuration restored. Only 1 task was completed, with no 3x repetition or negative-sample trigger tests, so the overall score is conservatively set at 3.9 (3 stars). Archive recheck (2026-12-16, same task replayed): in an environment with Chrome it finished completely within 292s (EXIT 0), producing a 972,442 bytes archived artifact (18 components / 26 edges, all four gates passed, final receipt sha256 15c1a4c8…), now posted as the \"Tested artifact\" subpage /zh-CN/eval/AGIDSH-E-2026-0001/artifact/; the first run's 989,923 bytes temporary artifact was not persisted, so that subpage shows the reproduced archive copy; during the replay the project had no Git metadata, so nodes reference source relative paths rather than commit links.",
+ "userSummary": "Turns your code repository into an interactive architecture diagram you can click, view, and share offline; it looks good and passes the automated checks, but you need to add pnpm and Chrome before installing, the first run takes a long time, and the official compatibility promise doesn't yet cover the latest DSH.",
+ "pros": [
+  "All four delivery gates validate/deliver/check/browser-check passed in the actual run; the artifact is a 990KB single file that opens offline",
+  "Includes 46 git-verified source references, so the architecture diagram isn't just hand-waving",
+  "The plugin package has 0 dependencies and no install scripts, and is traceable to a pinned commit; uninstall is clean (node_modules 23MB→20K)",
+  "Ships with 10 language packs and --locale zh-CN; core functionality doesn't depend on overseas APIs",
+  "Interactive experience exceeded expectations: sections, clickable nodes, Classic/Still views, export, and a Code Analysis entry"
+ ],
+ "cons": [
+  "dsh plugin depends on external pnpm; on WSL without pnpm it fails directly with ENOENT, so corepack enable pnpm is needed first",
+  "The final visual gate depends on local Chrome/Chromium; when missing, browser-check stays at skipped and delivery doesn't count as passed",
+  "Officially certified only up to DSH 0.2.2-rc.5; 0.3.0-rc.2 works in testing but is outside the compatibility promise",
+  "Complex repositories tend to produce many edge crossings, and the agent repeatedly adjusts the layout; the first headless run did not finish on its own within 480s",
+  "Install size is 22.3MB / 446 files, which is a high cost for one simple diagram",
+  "Update checks run by default on delivery (the test accessed archify.si and reported 3.3.5 available); can be disabled with ARCHIFY_UPDATE_CHECK_DISABLED=1"
+ ],
+ "fitFor": [
+  "Developers who want to explain an unfamiliar code repository, system, or plan clearly and get a shareable interactive diagram",
+  "People doing architecture reviews, technical handoffs, or proposal presentations who need an HTML file that opens offline",
+  "Users already on DSH who have pnpm and Chrome/Chromium locally"
+ ],
+ "notFitFor": [
+  "Lightweight cases that just need a quick Mermaid diagram (time and size aren't worth it)",
+  "Environments where pnpm can't be installed or no local Chrome/Chromium can be provided",
+  "Real-time data dashboards (the skill explicitly says Not for dashboards)",
+  "Teams that require a strict DSH version compatibility commitment (officially certified only for 0.2.2-rc.5)"
+ ],
+ "advice": "First prepare pnpm with corepack enable pnpm; prepare a Chrome or chrome-headless-shell and set ARCHIFY_CHROME (on WSL you may also need libnspr4/libnss3/libasound2); in mainland China, add ARCHIFY_UPDATE_CHECK_DISABLED=1 to the environment; for large repositories, use --scope to limit the directory before letting the agent generate the diagram, reducing edge crossings and rework; when accepting the result, check whether all four gates in finalize-summary are pass rather than whether the HTML was generated.",
+ "alternatives": [],
+ "tests": [
+  {
+   "id": "T-01",
+   "task": "Generate a runtime architecture diagram for emdash-trial (Astro SSR + Xiao Shenlan (AGIDSH's AI assistant) + SQLite) and deliver it",
+   "result": "partial",
+   "wallMs": 480000,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-2026-0001/T-01"
+  },
+  {
+   "id": "T-02",
+   "task": "Fill in ARCHIFY_CHROME, then rerun finalize and browser-check",
+   "result": "pass",
+   "wallMs": 4071,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-2026-0001/T-02"
+  },
+  {
+   "id": "T-03",
+   "task": "Reproduction archive: replay the same task and produce an accessible hands-on test artifact (archive 972,442 B, 18 components / 26 connections, all four gates passed)",
+   "result": "pass",
+   "wallMs": 292000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0001/T-03"
+  }
+ ]
+}

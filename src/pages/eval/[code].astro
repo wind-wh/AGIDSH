@@ -1,6 +1,21 @@
 ---
-// 英文侧不提供独立评测页（V1.0 评测仅中文；en 详情页也不输出评测 Tab）
+// 英文独立评测页（/eval/{code}/）：报告正文由 seed/eval-en 译文叠加中文原报告；
+// 评分/星级仍取数据库计算值，译文只覆盖叙述字段。找不到或未发布 → 404。
+import EvalPage from "../../components/EvalPage.astro";
+import { getPublishedByCode } from "../../lib/eval/repo";
+import { englishReport } from "../../lib/eval/en";
+
 export const prerender = false;
 
-return new Response("Not Found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+const code = Astro.params.code ?? "";
+const base = getPublishedByCode(code);
+if (!base) {
+	return new Response(
+		'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>404 · Evaluation not found | AGIDSH</title></head><body style="font-family:system-ui,sans-serif;padding:2rem"><h1>404</h1><p>We could not find this evaluation report.</p><p><a href="/evaluation/">How TRACE-DSH evaluates plugins →</a></p></body></html>',
+		{ status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } },
+	);
+}
+const report = englishReport(base);
 ---
+
+<EvalPage report={report} lang="en" />

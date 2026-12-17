@@ -1,0 +1,355 @@
+{
+ "evalCode": "AGIDSH-E-2026-0010",
+ "pluginRef": "anywhere-labs-dsh-desktop",
+ "pluginName": "dsh-desktop",
+ "repo": "https://github.com/anywhere-labs/dsh-desktop",
+ "npm": "无 npm 包：发布形态为 Electron 桌面客户端安装包（本评测用 Release v2.0.29-next 的 DSH-NEXT-2.0.29-next-linux-x64.tar.gz，536,979,739B，sha256 9d04a3ce…；ModelScope 国内镜像 t4wefan/deepseek-harness-desktop 同文件同哈希）",
+ "author": "anywhere-labs（社区开源项目；仓库声明非 DeepSeek 官方）",
+ "license": "MIT",
+ "versionEvaluated": "2.0.29-next",
+ "commit": "Release tag v2.0.29-next (published 2026-12-16T15:05:12Z); tar.gz sha256 9d04a3ce306641d47d7c3b5758c0f1921ec22dc6facb65c8d8d21d546705bdf3 matches the GitHub asset digest, repo SHA256SUMS.txt (sha256 2543b1de…), and the ModelScope mirror manifest",
+ "level": "L1",
+ "method": "TRACE-DSH v1.0",
+ "evaluatedAt": "2026-12-17",
+ "recheckDue": "2027-03-17",
+ "dshVersion": "Bundled @deepseek-ai/dsh 0.3.0-rc.3 (Desktop 2.0.29-next ships Electron + Node 24.22.3 + pnpm 11.28.5 + Python 3.12.14)",
+ "environment": "Ubuntu (WSL2) · WSLg X11 display · Electron desktop package run with isolated HOME · Playwright inspection via CDP 9335 (1280×813 / 1040×693 windows) · not signed in to a DeepSeek account (model chat not tested)",
+ "evaluators": [
+  "AGIDSH Editorial Team"
+ ],
+ "isDemo": false,
+ "gateResult": "warn",
+ "gate": {
+  "items": [
+   {
+    "key": "security",
+    "status": "pass",
+    "note": "Static and UI review of the tar.gz found no malicious behavior: app.asar is Electron + official @deepseek-ai/dsh 0.3.0-rc.3 + @agents-anywhere bridge, with 214 dependencies; no external theft of credentials/SSH/browser data found; the renderer is a dsh-app:// sandboxed page (no nodeIntegration), and external links are controlled by a main-process navigation allowlist. The default privacy surface is on the conservative side but compliant: in the onboarding pages, Plugin market/Remote control/Computer Use/Browser access are off by default (prefs: browserAccess=false, networkExposure=loopback, port=0), but \"Join User Experience Improvement Program\" is on by default (prefs experienceProgram=true; the page states it sends anonymous feature interaction metrics and cloud-controlled feature previews, and says it does not collect conversations/code/paths/keys); on the Plugins page, Agent Bridge and Tokens Anywhere are ON by default; after launch it listens locally on an ephemeral web port and MeshCall Router 127.0.0.1:40445/37707; it was also found to ignore HOME isolation and create ~/.agents-anywhere/dsh-agent-bridge (52KB) in the real home directory. No P0/P1 evidence."
+   },
+   {
+    "key": "installable",
+    "status": "pass",
+    "note": "Linux x64 tar.gz 536,979,739B downloaded from a domestic mirror in 47.3s (11.36MB/s), sha256 matches the GitHub digest bit for bit; extraction took 7s to produce a 1.5GB standalone directory with no system writes; WSL needs 5 shared libraries added (libasound.so.2 / libnspr4 / libnss3 / libnssutil3 / libsmime3, with LD_LIBRARY_PATH pointing to the sysroot) and launches with WSLg DISPLAY=:0 and --no-sandbox; first launch used an isolated HOME: 6 onboarding pages (Welcome/Plugin market/Remote control/Computer Use/Browser access/Recovery) → \"Finish and start\" → main UI, Host startup durationMs=2189, plugins 241 entries / 210 enabled / 210 active / 0 failed; CDP 9335 connects, and the Electron window renders normally at 1280×813."
+   },
+   {
+    "key": "domestic",
+    "status": "pass",
+    "note": "UI, onboarding, and settings are fully switchable between Chinese/English (this run used locale=en), and README.zh and PRIVACY.zh (23,685B) are both present; the installer/update site uses the domestically accessible dshdesktop.cn + ModelScope CN CDN, and this 537MB download took 47.3s; the Add plugin dialog has a built-in \"Mainland China mirror\" option; manual update check (dshdesktop.cn/api/desktop/version) returns Up to date; core features run locally. Deduction: the Linux version's updates still link out to GitHub Release for manual download (direct GitHub access from WSL is unstable and needs a mirror/proxy), and the official Linux download entry is GitHub only."
+   },
+   {
+    "key": "uninstallable",
+    "status": "warn",
+    "note": "The tar.gz is a portable, no-install form: after ending the process, deleting the directory is enough, and after cleanup the hands-on test found no processes/no ports; in the real home directory, ~/.agents-anywhere/dsh-agent-bridge (52KB, manually deleted) was found to have been created during the evaluation; after uninstalling a plugin (BrowserSkill) in the app UI, the profile package.json dependencies and bundles were restored and the plugin count went 242/211→241/210, but an empty directory node_modules/@wxg-prc-cpg and .plugin-manager/logs remained (profile about 80KB); Electron user-data is about 14MB inside the isolated HOME; no system-level registry/service writes (Linux tar.gz)."
+   }
+  ],
+  "cap": null,
+  "gateCode": null,
+  "note": "No hard-gate cap. Warn-level: UEIP anonymous interaction metrics enabled by default, Agent Bridge/Tokens Anywhere enabled by default, writes ~/.agents-anywhere in the real HOME, and uninstalling a plugin leaves empty directories/logs behind."
+ },
+ "dimensions": {
+  "trust": {
+   "reason": "High supply-chain verifiability: 37,828-star MIT repo anywhere-labs/dsh-desktop (1,703 forks / 409 open issues / created 2026-08-13 / still pushing at 2026-12-16T16:45Z / 1.45GB repo); Release v2.0.29-next has 12 assets across six platforms, all with sha256 digests; the Linux tar.gz's 9d04a3ce… matches the repo's SHA256SUMS.txt and the ModelScope mirror; the package locks 214 dependencies to exact versions (official @deepseek-ai/dsh* 0.3.0-rc.3, @agents-anywhere bridges 1.1.0-2.2.0, etc.), and app-update.yml points to anywhere-labs/deepseek-harness-desktop. Permission surface: remote control/browser access/LAN/marketplace/Computer Use are off by default, network is loopback only, and update check sends only X-DSH-Desktop-Version/Channel/Installation-Id. Deductions: ① UEIP \"anonymous feature interaction metrics\" is on by default (experienceProgram=true, onboarding page 6 defaults to ON); ② Agent Bridge / Tokens Anywhere are enabled by default and listen on the MeshCall Router local port; ③ it does not respect an isolated HOME and writes ~/.agents-anywhere into the real user home directory; ④ app.asar is 390MB / the 1.5GB package contains 214 dependencies plus native components such as sherpa-onnx, node-pty, meshcall-router, and only URL/string-level static scanning was done, with no line-by-line dynamic audit.",
+   "userReason": "This is a 37k-star open-source desktop client; the installer hash matches the release page, and it doesn't open remote or LAN access by default. But it joins the \"User Experience Improvement Program\" by default and sends anonymous interaction stats, two bridge plugins are on by default, and it writes a small ~/.agents-anywhere directory in the real home directory—people who mind need to turn it off/clean it up manually.",
+   "items": {
+    "scan": {
+     "score": 3.5,
+     "reason": "String/URL scan of app.asar (390,472,726B): the vast majority of outbound domains come from documentation/schemas bundled with dependencies (github.com, core.telegram.org, json-schema.org, agentclientprotocol.com, openrouter.ai, etc.); the app's own endpoints are dshdesktop.cn/api/v1, /api/desktop/version, /api/downloads/windows|mac; the 214 dependencies include @deepseek-ai/dsh-session-telemetry, @agents-anywhere/{dsh-agent-bridge,dsh-bridge-next 2.2.0,dsh-organize,dsh-tokens-anywhere}, sherpa-onnx (local speech), meshcall-router, pnpm, node-pty, quickjs-wasi; the Electron renderer loads dsh-app:// sandbox pages, and external links and navigation are restricted by the main process frame-navigation. Deductions: no malicious eval/hidden backdoor found, but only static scanning was done, with no dynamic packet capture; the 390MB asar + 1.5GB unpacked cannot be audited line by line; it contains native binaries (meshcall-router, sherpa-onnx, node-pty, pnpm) and a custom telemetry/connectors surface.",
+     "userReason": "Statically went through the installer: no code found stealing passwords or doing harm, and most external addresses are documentation links bundled with dependencies; but the package is too large and has many native programs, so it's impossible to read every line—this only counts as \"didn't see a problem.\""
+    },
+    "permission": {
+     "score": 3.5,
+     "reason": "Permissions largely match functionality: the local web service defaults to a 127.0.0.1 loopback random port (prefs port=0, networkExposure=loopback, browserAccess=false); LAN exposure requires confirming a danger warning in settings (default Local-network HTTPS status Off); remote control, Computer Use, and the plugin marketplace onboarding page are off by default; passwords/credentials are written by DSH itself to ~/.dsh/.credentials.yaml; before plugin installation there is a yellow warning \"Install only plugins you trust…\". Deductions: ① onboarding page 6 \"Join User Experience Improvement Program\" defaults to ON (experienceProgram=true; the page says it sends anonymous feature interaction metrics and cloud-controlled feature previews); ② Agent Bridge and Tokens Anywhere are enabled by default right after installation (both switches ON on the Plugins page, desktopNextAgentBridgeDefault=1, desktopNextTokensAnywhereDefault=1), starting MeshCall Router listening on 127.0.0.1:40445 and another random port; ③ it writes ~/.agents-anywhere/dsh-agent-bridge without HOME isolation (52KB, including bridge logs/endpoints/startup.json).",
+     "userReason": "Its permissions are mostly reasonable: by default it only listens locally and doesn't open the door to LAN or browsers; but right after installation two bridge services are on by default, and it joins the anonymous experience program by default, which makes privacy-conscious people uncomfortable."
+    },
+    "supplyChain": {
+     "score": 4,
+     "reason": "Source is traceable: GitHub anywhere-labs/dsh-desktop (37,828 stars / 1,703 forks / MIT / created 2026-08-13T16:30:50Z / pushed 2026-12-16T16:45:00Z / default master / homepage https://dshdesktop.cn / archived=false); Release v2.0.29-next (published 2026-12-16T15:05:12Z) provides 13 assets including 12 platform packages + SHA256SUMS.txt (1,215B, digest 2543b1de…); this asset DSH-NEXT-2.0.29-next-linux-x64.tar.gz is 536,979,739B, and the GitHub digest sha256:9d04a3ce306641d47d7c3b5758c0f1921ec22dc6facb65c8d8d21d546705bdf3 matches the downloaded file's measured hash; the repo's app-update.yml points to owner anywhere-labs / repo deepseek-harness-desktop; the built runtime.json records desktopVersion 2.0.29-next, payloadDigest 203b9b83…, node 24.22.3, pnpm 11.28.5, python 3.12.14, and 11 python package versions; app.asar/package.json's 214 dependencies are mostly pinned exactly (@deepseek-ai/dsh* all 0.3.0-rc.3). Deductions: fast release cadence (v2.0.26-next→v2.0.29-next released back-to-back from 12-12 to 12-16), the next prerelease channel name carries -next, the repo is 1.45GB with 409 open issues, and only static checks were done without auditing the full source; the publisher is a third-party community, not DeepSeek official (stated in the repo README).",
+     "userReason": "Version, hash, and release page all match; it's MIT open source with 37k stars, and the dependencies in the package are all version-locked; it's just a community project with frequent updates—just know before installing that it's not official.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "GitHub API + ModelScope CDN + sha256sum",
+       "quote": "repo anywhere-labs/dsh-desktop stars=37828 forks=1703 license=MIT created=2026-08-13T16:30:50Z pushed=2026-12-16T16:45:00Z; release v2.0.29-next published 2026-12-16T15:05:12Z asset DSH-NEXT-2.0.29-next-linux-x64.tar.gz size=536979739 digest sha256:9d04a3ce306641d47d7c3b5758c0f1921ec22dc6facb65c8d8d21d546705bdf3; downloaded 47.3s @11.36MB/s from cdn-lfs-cn-1.modelscope.cn (namespace t4wefan, repository deepseek-harness-desktop); local sha256=9d04a3ce306641d47d7c3b5758c0f1921ec22dc6facb65c8d8d21d546705bdf3"
+      }
+     ]
+    },
+    "domestic": {
+     "score": 3.5,
+     "reason": "Strong Chinese-language and domestic usability: the official site dshdesktop.cn and ModelScope CN CDN are directly reachable (this time 537MB in 47.3s / 11.36MB/s; dshdesktop.cn/api/downloads/windows?channel=next also points to the same 2.0.29-next Setup version), README/docs/PRIVACY all have Chinese versions (PRIVACY.zh.md 23,685B, README.md 27,137B), and the Add plugin dialog includes a \"Mainland China mirror\"; manual \"Check for updates\" returns Up to date within 5s (dshdesktop.cn/api/desktop/version reachable); core runtime is entirely local. Deductions: the official Linux installer entry is only the GitHub Release (direct GitHub download from WSL timed out / 13KB/s, requiring the ModelScope mirror or a Tokyo relay), Linux updates are not embedded, and Release notes/download buttons point to GitHub; the DeepSeek account login path was not tested (requires account/API Key).",
+     "userReason": "The official site and mirror download fast, docs and UI are in Chinese, and update checks work; but the Linux installer and update page only give GitHub, so when it won't download domestically you have to find a mirror yourself."
+    }
+   }
+  },
+  "reliability": {
+   "reason": "Ran the full flow in a WSL2 + WSLg X11 environment: verify hash→extract 7s (1.5GB)→launch Electron (needed 5 shared libraries + --no-sandbox)→6-page onboarding→main UI→Plugins/settings/recovery mode full flow, 0 crashes, 0 pageerror (Playwright inspection of 9 UI screenshots); Host startup 2,189ms, 241 plugin entries with 210 active and 0 failed; UI plugin install took effect in 6s, enabling wrote to bundles, uninstall restored. Deductions: ① single-round inspection, no 3x repetition (stability 3.0); ② bare WSL environment lacks libnspr4/libnss3/libasound etc., and behavior without a display is not intuitive (with no DISPLAY it still starts Host and prints a web link with token, then hangs); ③ in recovery mode, clicking \"Quit and restart\" still returns to the recovery page, and \"Quit\" closes the window but 6 background processes do not exit, requiring manual process termination; ④ `--export-diagnostics` times out at 60s under the Linux tar.gz package and produces no diagnostics zip; ⑤ not logged in, so no model conversation or Agent tasks were run (core chat capability unverified).",
+   "userReason": "The whole chain works: install, onboarding, main UI, plugin install, settings, and recovery mode all without crashing; but WSL needs a few libraries added manually, \"Quit and restart\" in recovery mode returns to the recovery page, and the quit button doesn't cleanly close background processes, so they had to be ended manually. Also not logged in, so real chatting and work weren't tried.",
+   "items": {
+    "install": {
+     "score": 3.5,
+     "reason": "Linux x64 tar.gz 536,979,739B (sha256 9d04a3ce… verified), downloaded from the domestic mirror in 47.3s, tar extraction 7s to a 1.5GB standalone directory (no system install; main binary dsh-desktop-next 229,203,272B, resources/app.asar 390,472,726B, runtime bundles node 24.22.3/pnpm 11.28.5/python 3.12.14 with numpy/pandas/python-docx/pptx/openpyxl/Pillow etc.); first launch on local WSL requires LD_LIBRARY_PATH pointing to 5 sysroot libraries (libasound.so.2, libnspr4.so, libnss3.so, libnssutil3.so, libsmime3.so) plus DISPLAY=:0 + --no-sandbox --disable-gpu --ozone-platform=x11; under an isolated HOME, first launch goes through 6-page onboarding→finish→main UI, Host host.start.complete durationMs=2189, 68 plugins first load 518ms, plugins.summary entries=241 enabled=210 active=210 failed=0 notLoaded=0 pending=0.",
+     "userReason": "Download and extract and it works, no system dependencies or preinstalled Node needed; but in WSL you have to add 5 common Electron shared libraries yourself and pass --no-sandbox for it to start.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t01-launch/app.log + t05-evidence/desktop-next.log + ldd check",
+       "quote": "ldd missing: libasound.so.2, libnspr4.so, libnss3.so, libnssutil3.so, libsmime3.so (5); extract_s=7, app dir 1.5G; host.start.complete durationMs=2189; plugins.summary entries=241 enabled=210 active=210 failed=0 notLoaded=0 pending=0; boot.summary pluginsLoaded=68 slowestLoadMs=132 observedMs=518; CDP 127.0.0.1:9335 200, page title 'DeepSeek Harness' url dsh-app://app/"
+      }
+     ]
+    },
+    "stability": {
+     "score": 3,
+     "reason": "Stable in a single-round hands-on test: the same process ran for about 18 minutes, completing 6-page onboarding, main UI, Plugins page, Add plugin install/enable/uninstall, 4 settings tabs, and entering recovery mode, with no crashes and no Playwright pageerror/failed requests (context 1 page, all recovered normally after page reload); two \"enable/restart\" plugin counts were consistent at 241→242→241; Host stop log host.stop complete 215ms. Deductions: only 1 round tested, no 3x repetition of the same task; after \"Quit and restart\" in recovery mode it still stays in recovery (whether the UI can return to normal mode was not verified), and after clicking \"Quit\" 6 processes remain; the app's multi-process setup (10 processes) was not observed for long-term stability/leaks.",
+     "userReason": "This round clicked through the UI, plugin install, settings, and recovery mode without a single crash; but it was only one round, the button for exiting recovery mode behaves inconsistently, and long-term stability can't be concluded yet."
+    },
+    "errorHandling": {
+     "score": 3.5,
+     "reason": "Several failure surfaces have readable messages: ① invalid display DISPLAY=:99: exits in 0s with exit 1, stderr `ERROR:ui/ozone/platform_x11/ozone_platform_x11.cc:257] Missing X server or $DISPLAY` + `The platform failed to initialize. Exiting.`; ② bare WSL missing libraries: ld.so clearly says `error while loading shared libraries: libnspr4.so: cannot open shared object file`; ③ second launch: exits in 0s on the same data directory (log 113B), and another no-display re-entry prints \"DSH NEXT is already running…\"; ④ onboarding/plugin install/uninstall all have status text (Preparing→Installing→Installed / Uninstall confirmation box What it provides goes away…); ⑤ recovery mode clearly lists \"Recovery Mode opened manually\", the current Profile, folder path, and 6 repair tabs. Deductions: ① with no display but a new HOME, it doesn't error—instead it starts Host in the background, prints `dsh web: http://127.0.0.1:<port>/?token=…`, then hangs waiting (behavior easily misunderstood); ② `--export-diagnostics` (the standalone diagnostics command cited in the docs) times out at 60s under the Linux tar.gz with no zip/output; ③ \"Quit and restart\"/\"Quit\" behave unexpectedly under WSLg (see stability); ④ plugin install failure/network failure surfaces were not tested.",
+     "userReason": "Most errors are understandable: no display, missing libraries, and duplicate launch all state the reason directly; but `--export-diagnostics` hangs without producing a file, and with no display it instead quietly starts a service in the background and prints a link, which is easy to misunderstand.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t04-neg/{bad-display.log,no-sysroot.log,no-display2.log,diag.out}",
+       "quote": "bad-display: exit=1 elapsed=0s '[ERROR:ui/ozone/platform_x11/ozone_platform_x11.cc:257] Missing X server or $DISPLAY' '[ERROR:ui/aura/env.cc:262] The platform failed to initialize. Exiting.'; no-sysroot exit=127 'error while loading shared libraries: libnspr4.so: cannot open shared object file'; no-display2: 'dsh web: http://127.0.0.1:35469/?token=<redacted>' then timeout 124 at 20s; export-diagnostics exit=124 elapsed=60s log only Gtk errors, no zip path, zip_path="
+      }
+     ]
+    },
+    "reversibility": {
+     "score": 3.5,
+     "reason": "Reversible at the app level: tar.gz needs no installation, and deleting the directory and isolated HOME afterward leaves 0 processes, 0 ports, and no system install traces; UI plugin uninstall: after the confirmation box, profile package.json dependencies are cleared, bundles go from 5 back to 4 built-in bundles, plugins.summary 242/211→241/210, and Host has no leftover components (before uninstall the details page showed Components 1 total · 1 running). Deductions: ① after UI uninstall, empty directories `node_modules/@wxg-prc-cpg`, `.bin`, `.pnpm` and `.plugin-manager/logs/operation-*` (90KB) remain; ② the app violates isolated HOME and writes 52KB to the real `~/.agents-anywhere/dsh-agent-bridge` (including logs/bridge-000001.ndjson, endpoints, startup.json), requiring manual deletion; ③ Electron user-data/cache ~14MB in HOME; ④ manual \"Quit\" does not terminate all background processes, requiring external kill (6 procs); ⑤ in recovery mode, \"Quit and restart\" does not return to normal mode.",
+     "userReason": "The client itself is clean once you delete the folder, and plugins can be uninstalled in the UI with one click and config restored; but uninstalling a plugin leaves a few empty folders and logs, the program also creates ~/.agents-anywhere in the real home directory, and the quit button sometimes doesn't cleanly close processes."
+    }
+   }
+  },
+  "adaptability": {
+   "reason": "Clear positioning and self-explanatory docs and UI: aimed at users who want to run DSH in a desktop-app form, it packages the official Web UI + Host + plugin system + recovery mode + tray into one desktop app (docs/architecture.md 7,647B explains the thin Electron host and Host carrier; user-guide 9,754B covers install/Profile/ports/plugins/terminal/updates/troubleshooting; PRIVACY.zh 23,685B; faq 6,453B); in the hands-on test, the 6-step onboarding, Plugins page, Desktop settings 4 tabs, Add plugin window, plugin details (README+Components+Versions) and recovery mode (6 tabs) entries are prominent with clear copy. Deductions: Linux is compatibility mode only, no built-in updates; model chat requires signing in to DeepSeek or an API Key (not signed in this time, so the chat/workspace main flow was not verified); the default 241 plugin entries have high information density; after first-run onboarding it pops up \"Sign in to DeepSeek / Not now\" (the API Key path is documented but was not tested).",
+   "userReason": "It's a client that wraps DeepSeek Harness as a desktop app; what it can do, how to use it, and how privacy is handled are all written in detail; onboarding, plugin management, settings and recovery screens are intuitive. But I didn't sign in, so I didn't actually chat or get work done with it; and on Linux it's compatibility mode only and updates are manual.",
+   "items": {
+    "boundary": {
+     "score": 4,
+     "reason": "The docs lay out boundaries in detail: README.md (27,137B) + README.en.md (28,900B) include a per-platform install-form table and note that Linux can only update manually / is compatibility mode only (L314-320, user guide L34); docs/architecture.md 7,647B explains the Electron/host/Profile/service boundaries; user-guide.md 9,754B specifies the data directory, ports (0 random/fixed port YAML), profile switching, plugin management, terminal entry, update mechanism (macOS/Windows check dshdesktop.cn/api/desktop/version in the background; Linux only notifies and links out to GitHub), the recovery window's 4 tabs and diagnostic export; PRIVACY.zh.md 23,685B is dedicated to data handling; known limitations are explicit (Windows drag-and-drop to taskbar unsupported, Linux command line only, docs warn that LAN exposure requires a dangerous confirmation).",
+     "userReason": "What it can and can't do, and every platform difference (Linux doesn't auto-update, only has a compatibility window) are spelled out; there's even a separate 20,000+ character privacy policy, so you know what you're getting into before installing."
+    },
+    "trigger": {
+     "score": 3.5,
+     "reason": "A desktop client has no \"trigger word\" concept, so this looks at entry discoverability and whether it steals focus: in the hands-on test the sidebar permanently shows Plugins (x=11,y=122), Automation tasks (y=156), More (y=770); the main area's new-session empty state shows \"Choose workspace / Standard mode\"; settings are reachable via Ctrl+, or More→Settings; inside Desktop settings all 4 tabs and the Plugins market/Remote entries are visible; by default it doesn't modify the user's system (no auto-start/service); each of the 6 onboarding pages can be skipped. Deductions: this form has no designed/tested negative samples or false triggers; onboarding page 6 opts into UEIP by default, and on completion it forces a login modal (must click \"Not now\" to skip); first launch also enters the default desktop profile, and if the user already has ~/.dsh, sharing needs confirmation; the tray menu was not tested (WSLg has no tray implementation).",
+     "userReason": "The entries aren't hard to find: the sidebar directly has plugins, automation tasks, and more, and the four settings tabs and plugin market are right out in the open; but it has no \"trigger word\" concept, and the last onboarding page ticks the experience program by default and pops up a login box."
+    },
+    "ioClarity": {
+     "score": 4,
+     "reason": "UI and settings wording is clear: each of the 6 onboarding steps has a title + one plain-language sentence + an explanation of what the toggle does (e.g. \"Plugin market / Make room for more possibilities\", \"Remote control / Keep going. Away from your desk.\", \"Browser access\" warns about LAN exposure risk); every toggle in Desktop settings has an explanation (App icon, Show reload and restart button, Enable Desktop notifications, Join User Experience Improvement Program explains it \"collects anonymous feature-interaction metrics, not conversations/code/local paths/API keys\"); the Add plugin dialog clearly states input types (package name/GitHub URL/local path), Registry vs Mainland China mirror selection, and a trust warning; the plugin details page shows Components 1 total·1 running, Versions (Check again/Up to date/Last checked 01:44), Source/Current version; the recovery page gives the reason, Profile folder and 6 repair entries; Profiles & data shows the actual data directory path and lets you open/back it up.",
+     "userReason": "Every option has an explanation next to it, and toggle defaults and consequences are stated plainly; the add-plugin box tells you what to enter and which source to install from; after installing a plugin you can see whether it's running, its version, and uninstall instructions."
+    },
+    "scenarioMatch": {
+     "score": 3.5,
+     "reason": "High scenario match for desktop: it puts the official DSH Web UI and Host into Electron, with a built-in runtime (Node 24.22.3/pnpm/Python 3.12.14) so users don't install an environment, plus 6-page first-run onboarding, Profile management/backup, plugin market gateway, plugin management UI (install/enable/details/version check/uninstall), recovery mode, tray/background running, remote control and local browser access toggles—in the hands-on test, managing browser-side icons, dashboards and similar scenarios didn't depend on the command line; Playwright screenshots are the evidence (hub, Plugins, Desktop settings 4 tabs, Add plugin, plugin details, recovery page). Deductions: the core \"chat/execute tasks\" flow was not verified this time (blocked by the login gate: Sign in to DeepSeek / Not now; API Key path untested); only Linux compatibility mode was tested; no tray under WSL; the `unable to create default workspace` prompt appeared once.",
+     "userReason": "If your goal is \"run DSH as a desktop app\"—install and get guided, manage plugins and config, and have recovery mode when something breaks—it fits perfectly; but I didn't sign in this round, so the actual chat-and-do-tasks part wasn't run."
+    }
+   }
+  },
+  "convention": {
+   "reason": "High engineering standards: the monorepo contains dsh-desktop-next, dsh-plugin-desktop, dsh-plugin-desktop-beta, dsh-community-fabric, dsh-community-market, the deepseek-harness submodule and .agents design records; docs/ has architecture, user guide, FAQ, plugin ecosystem/development, and a bilingual privacy policy; the packaged runtime.json records versions/payloadDigest/Node/pnpm/Python and the package version list; app-update.yml matches the Electron builder output. Deductions: the next prerelease channel updates fast (4 -next versions in 4 days), status copy is inconsistent at a few edges (Quit/Quit and restart, the plugin-exists check falsely reports \"already installed\", diagnostic export doesn't work on Linux), and some diagnostics/tray are covered only on Windows/macOS.",
+   "userReason": "The project is highly engineered: docs, architecture notes, privacy policy, and runtime version lists are all there; it's just that -next versions ship very fast, and a few quit/diagnostic buttons don't quite work on Linux.",
+   "items": {
+    "structure": {
+     "score": 4,
+     "reason": "Clear repo layering: dsh-desktop-next is the Next app main package (app.asar 390MB, main lib/main.js, 214 dependencies, built-in host.cordis.patch.yml / cordis.patch.yml mounting desktop-next-capabilities / desktop-im-telegram / computer-use etc.), dsh-plugin-desktop and dsh-plugin-desktop-beta carry the stable/Beta channels respectively, dsh-community-market and dsh-community-fabric have separate docs and implementations, deepseek-harness is a pinned upstream submodule; the packaged resources/runtime/x64/primary-runtime/runtime.json lists desktopVersion 2.0.29-next, platform linux, payloadDigest 203b9b83…, node 24.22.3, pnpm 11.28.5, python 3.12.14, 11 python packages (numpy 2.3.5 / pandas 3.0.1 / python-docx 1.1.2 / python-pptx 1.0.2 / openpyxl 3.1.5 / Pillow 12.3.0 / lxml 6.1.3 / pypdf 6.21.4 etc.); app.asar.unpacked separates native/needs-unpacking dependencies such as node-pty, pnpm, sherpa-onnx, meshcall-router, quickjs-wasi, @agents-anywhere; the docs system lives in docs/ (architecture.md, user-guide.md, faq.md, plugin-development.md, plugin-ecosystem.md, why-desktop.md).",
+     "userReason": "The directories are clearly separated: app, plugins, market, bridge, and upstream engine each have their own place; the package bundles Node, pnpm, Python and native modules too, and the runtime manifest spells it all out."
+    },
+    "docs": {
+     "score": 4.5,
+     "reason": "High-quality docs that match the hands-on test: README.md 27,137B / README.en.md 28,900B, docs/user-guide.md 9,754B / .en.md 10,785B, docs/architecture.md 7,647B, docs/faq.md 6,453B, docs/plugin-development.md 10,951B, docs/plugin-ecosystem.md 2,991B, PRIVACY.zh.md 23,685B / PRIVACY.md 27,821B, bilingual CONTRIBUTING/CODE_OF_CONDUCT, AGENTS.md 7,815B; cross-checked against the test: the architecture doc's \"thin Electron host + official Host HTTP/WS carrier + loopback + 6-page panels/recovery assistant\" matches the test; the user guide's Linux manual update, compatibility-mode-only, default port 0, profile directory, tray quit behavior and diagnostic commands match the test/code; the 6 onboarding steps in order (Welcome→Plugin market→Remote control→Computer Use→Browser access→Recovery) match the README images/copy; the \"Join User Experience Improvement Program\" setting description matches prefs (experienceProgram=true); Plugin market showing dsh-community-market and dsh-market matches the README.",
+     "userReason": "The manual is very complete: Chinese and English README, user guide, FAQ, architecture, privacy policy and contributing guide are all there, and the onboarding steps, settings, and update method described in them basically match what I saw.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "docs/user-guide.md L20-83 + README.md \"Linux install\" \"Plugin ecosystem\" + PRIVACY.zh.md",
+       "quote": "user-guide.md: 'Profile ... choose a profile ... Windows drag-and-drop / command line ... local Web port defaults to port: 0 ... open DSH terminal ... Updates: macOS/Windows check https://www.dshdesktop.cn/api/desktop/version in the background ... Linux does not send an install UUID and updates manually from the GitHub releases page'; matches the test: 6 onboarding steps, settings tabs General/Profiles & data/Browser access/Diagnostics, App updates 'Up to date' + 'Linux builds update manually', recovery '#recovery' 6 tabs; doc sizes README.md 27,137B, PRIVACY.zh.md 23,685B, architecture.md 7,647B"
+      }
+     ]
+    },
+    "progressive": {
+     "score": 3.5,
+     "reason": "Complete newcomer path: 6-step first-run onboarding (each step skippable, 2/6 with visual illustrations), dangerous features off by default; on completion it enters the main UI and pops up \"Desktop setup is complete / Sign in to DeepSeek\", skippable with Not now; settings are split into 5 left-side topics (General/Models/Agent presets/Tokens Anywhere/Desktop settings), and \"Desktop settings\" is further split into 4 tabs, with advanced items (hostStartupTimeout 60-600s, diagnostic level, app icon, UEIP) tucked deep inside. Deductions: first-run information load is large (plugins.summary 241 entries, 210 enabled; the Plugins page lists dozens of cards + an experiments list); the default onboarding also has a login modal blocking the way; onboarding page 6's UEIP toggle is ON by default, not the most conservative default; once it prompted \"Unable to create default workspace. Use Choose workspace to select a folder\".",
+     "userReason": "First open has a 6-step wizard, every step skippable, and settings are layered; but the toggle list of 241 built-in plugins is a bit intimidating for newcomers, the wizard ends with a login popup to deal with first, and the experience program is on by default."
+    },
+    "versioning": {
+     "score": 3.5,
+     "reason": "Version info is transparent and self-consistent: desktop 2.0.29-next (package.json name dsh-desktop-next / version 2.0.29-next; runtime.json desktopVersion 2.0.29-next; settings page DSH NEXT · 2.0.29-next Up to date); built-in host @deepseek-ai/dsh 0.3.0-rc.3, settings \"Version and updates Current version: 0.3.0-rc.3\"; GitHub Release v2.0.29-next, SHA256SUMS and ModelScope file hashes agree across all three; runtime.json includes payloadDigest and all runtime versions. Deductions: the next channel updates frequently (v2.0.26-next 2026-12-12, v2.0.27-next 12-12, v2.0.28-next 12-14, v2.0.29-next 12-16), no standalone CHANGELOG file (relies on GitHub Release/Release notes); Electron builder's app-update.yml points to anywhere-labs/deepseek-harness-desktop (different from the main repo name), and Linux doesn't embed updates; the version number carries a -next prerelease suffix, not a stable semver release.",
+     "userReason": "The version number matches across the app, settings, release page and hash manifest, and the built-in Node/Python/DSH versions are all listed; but it ships almost every two days on a prerelease channel, and Linux won't auto-update for you."
+    }
+   }
+  },
+  "effectiveness": {
+   "reason": "As a \"DSH desktop shell,\" the core value holds up in hands-on testing: under WSLg it actually launches an Electron window and completes the product's main flow—6-page onboarding (Welcome/Plugin market/Remote control/Computer Use/Browser access/Recovery) → skip sign-in → main interface; Plugins page shows 241 items, 210 enabled, 0 failed; Add plugin really installs, enables, and uninstalls: @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0 installs in 6s → Enable now writes to bundles → plugins.summary 241→242/210→211 → detail page shows Components 1 running, Versions Up to date → after Uninstall confirmation 242→241/210; Desktop settings has 4 tabs (General/Profiles & data/Browser access/Diagnostics) with complete data, Update check returns Up to date in 5s; recovery mode renders all 6 tabs; the built-in runtime avoids installing Node/Python. Deductions: heavy footprint (537MB package / 1.5GB unpacked / 10 processes ~1.27GB RSS / 390MB asar); not signed in, so model chat and real Agent tasks were not tested; `--export-diagnostics` and the Linux quit path have defects; single round, single run.",
+   "userReason": "Used as a desktop client, it packages everything DSH should have: onboarding right after install, plugins you can search, install, and uninstall, comprehensive settings, and recovery mode when something goes wrong; the cost is 1.5GB installed and 1.3GB of resident memory, and since I didn't sign in I can't confirm whether chatting and doing work actually go smoothly.",
+   "items": {
+    "completion": {
+     "score": 3.5,
+     "reason": "7 of 9 fixed verification items passed: ① tar.gz download + sha256 verification (47.3s, 9d04a3ce…) and extraction in 7s; ② Electron launches under WSLg X11, CDP 9335/page dsh-app://shell#onboarding titled DSH NEXT; ③ 6 onboarding pages advanced page by page with Continue to Finish and start, Host restarts (host.start.complete 2189ms), plugins.summary 241/210/0, main interface titled DeepSeek Harness, Sign in dialog can be dismissed with Not now; ④ Plugins page 241 items/210 on, Add plugin installs BrowserSkill in 6s→Installed, Enable now→bundles appended+242/211/0 failed; ⑤ plugin detail Components 1 running, Versions Up to date (01:44); ⑥ UI uninstall→package.json restored, 242→241/210; ⑦ Desktop settings 4 tabs + update check Up to date; ⑧ recovery mode #recovery opens 6 tabs; ⑨ after cleanup no processes and no ports. Failed/incomplete: `--export-diagnostics` times out at 60s with no zip; in recovery mode, after \"Quit and restart\" it is still in recovery, and after \"Quit\" 6 processes remain; not signed in to DeepSeek (chat/model calls/Task execution untested).",
+     "userReason": "From package verification through onboarding, installing a plugin, enabling it, viewing details, uninstalling, changing settings, and entering recovery mode, it all really worked; what didn't complete: the standalone diagnostics export command timed out, the recovery mode quit buttons don't work, and since I didn't sign in I didn't try actual chatting or running tasks."
+    },
+    "gain": {
+     "score": 4,
+     "reason": "Compared with manually setting up DSH CLI + DSH Web + your own Node/pnpm/Python: the desktop version bundles the runtime in one package (Node 24.22.3 / pnpm 11.28.5 / Python 3.12.14 + 11 common libraries), and out of the box provides 6-step onboarding (Skill market/remote control/Computer Use/Browser access/Recovery choices), Profile management and data directory backup, a plugin management GUI (Registry/Mainland China mirror, install progress, component running status, version check, uninstall confirmation), Desktop settings (icon/taskbar behavior/notifications/background residency/startup timeout/diagnostics level), recovery mode (Safe Mode/Profile repair/rollback/switch/export diagnostics, 6 tabs), system tray and single instance, update check, and LAN/browser access security toggles—turning scattered CLI configuration into visual management, suitable for users who don't want to type commands.",
+     "userReason": "No need to install Node and a pile of dependencies yourself, or remember dsh commands: click through onboarding, install plugins in the UI, and if you misconfigure something or break a plugin there's recovery mode as a fallback—much less hassle than pure command line.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t02-ui/{main-02-hub.png,main-03-plugins.png,main-08-desktop-settings.png,main-12-addplugin.png,main-19-plugin-detail.png,main-22-recovery.png} + t05-evidence",
+       "quote": "Main interface 1280×813 renders DeepSeek Harness (New Session/Plugins/Automation tasks/More/Workspaces); Plugins page 241 items/210 enabled/0 failed; Add plugin installs BrowserSkill 6s Installed Version 0.7.0 → Enable now → bundles 5 → detail 'Components 1 total · 1 running … Versions Check again Up to date Last checked at 01:44'; Desktop settings tabs General/Profiles & data/Browser access/Diagnostics; Recovery '#recovery' 6 tabs + 'Quit and restart'/'Quit'"
+      }
+     ]
+    },
+    "cost": {
+     "score": 2.5,
+     "reason": "Footprint and resource usage are on the heavy side: installer 536,979,739B (512MiB), download 47.3s (domestic mirror 11.36MB/s), extraction 7s yields 1.5GB (main binary 229MB + app.asar 390MB + resources 1.3GB, including pnpm, node-pty, sherpa-onnx, meshcall-router, quickjs-wasi, Python 3.12.14 + numpy/pandas, etc.); 214 package dependencies; at runtime 10 processes total RSS about 1,270MB (Host process pid 1045 ~345-410MB, renderer ~256-265MB, plus several GPU/utility/zygote/meshcall-router); disk residue: Electron user-data + cache about 14MB on first run, empty directories and logs about 90KB after UI plugin uninstall; no auto-update on Linux, so each upgrade requires re-downloading the whole package. Although it bundles a complete runtime and delivers full functionality, the cost is significant relative to the \"just a shell + Web UI\" positioning.",
+     "userReason": "After install it takes 1.5GB of disk, and when running 10 processes add up to 1.3GB of memory, with a 537MB installer; in exchange you don't even need to install Node/Python, but the resource cost is not small.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t00-probe/releases.json + extract results + ps RSS",
+       "quote": "asset size=536979739B download 47.3s @11,362,647B/s; extracted 1.5G: dsh-desktop-next 229,203,272B, app.asar 390,472,726B, resources 1.3G; runtime.json node 24.22.3 pnpm 11.28.5 python 3.12.14; ps: procs=10 total_rss=1270MB (Host pid 1045 RSS 345-410MB); tar 7s; after UI uninstall profile dir 80K with empty node_modules dirs + .plugin-manager/logs"
+      }
+     ]
+    },
+    "delight": {
+     "score": 4,
+     "reason": "Product polish and first impression are good: the 6-page onboarding has consistent layout and illustrations (Welcome has Default/Classic icon selection, Plugin market cards list dsh-community-market(Beta) and dsh-market, Remote control has a phone illustration, Computer Use has permission icons, Browser access has two-tier options, Recovery has step explanations and toggles)—not a crude installer; the main interface/Plugins/settings/recovery pages are restrained and clean, with no garbled text in 1080-wide screenshots; recovery mode's orange reason banner + 6 tabs + \"Current Profile: desktop / Profile folder\" info is clear; Add plugin has a yellow security warning and mirror selection; plugin detail renders the README and shows Components/Versions/Source; high-risk toggles are off by default, showing restraint. Deductions: the 241 plugin entries make the page long, with many experimental labels; the \"Unable to create default workspace\" prompt appears occasionally; the demo environment has no tray icon/notifications (WSLg has no libnotify), so the delight factor is limited on Linux.",
+     "userReason": "At first glance it doesn't look like a slapdash Electron shell: the onboarding pages are well designed with clear option explanations, the main interface and recovery mode are quite polished, and installing plugins comes with security warnings and a domestic mirror; minor deductions for the overly long plugin list and no tray or system notifications in WSL.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "t02-ui/{onb-1.png..onb-6.png, main-08-desktop-settings.png, main-12-addplugin.png, main-22-recovery.png}",
+       "quote": "onb-1..6.png onboarding 6 pages complete (Welcome to DSH NEXT / Make room for more possibilities / Keep going. Away from your desk. / Let AI work on your desktop. / Open in a browser, when you need to. / A way back, when you need it.); main-22-recovery.png recovery page Reason banner + 6 tabs + Enter Safe Mode/Quit and restart/Quit; main-12-addplugin.png Add plugin dialog includes Registry and Mainland China mirror"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "summary": "Hands-on test of the DeepSeek Harness community desktop client dsh-desktop 2.0.29-next (repo anywhere-labs/dsh-desktop, 37,828 stars, MIT; Linux x64 tar.gz 536,979,739B, sha256 9d04a3ce… matching GitHub digest/SHA256SUMS/ModelScope mirror three ways, downloaded from the domestic CDN in 47.3s at 11.36MB/s, extracted in 7s to 1.5GB). Architecture is a thin Electron host + bundled official @deepseek-ai/dsh 0.3.0-rc.3 Host + self-contained runtime (Node 24.22.3 / pnpm 11.28.5 / Python 3.12.14 + 11 packages), 214 dependencies. Under WSL2+WSLg: needs LD_LIBRARY_PATH to supply 5 Electron shared libraries + DISPLAY=:0 + --no-sandbox to launch; with an isolated HOME, first launch enters a 6-page onboarding (Welcome/Plugin market/Remote control/Computer Use (Next)/Browser access/Recovery, with market/remote/Computer Use/Browser access off by default, UEIP anonymous interaction metrics ON by default) → Finish and start → Host stops/restarts in 219ms, host.start.complete durationMs=2189, plugins.summary 241 entries/210 enabled/210 active/0 failed → main UI 1280×813 (DeepSeek Harness, sign-in popup can be dismissed with Not now). Tested features: Plugins page shows 241 entries; Add plugin installed @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0 in just 6s → Enable now added it to bundles → 242/211/0 failed → detail page Components 1 running, Versions Up to date → after UI Uninstall confirmation it returned to 241/210, package.json/bundles clean (leftover empty node_modules directories and .plugin-manager/logs ~90KB); Desktop settings has 4 tabs (General/Profiles & data/Browser access/Diagnostics), Update check returned Up to date in 5s (dshdesktop.cn), Linux requires manual upgrades; recovery mode #recovery can be opened manually with 6 tabs (Quick recovery/Plugin management/Rollback/Switch Profile/Reset & data/Diagnostics). Failures/limitations: `--export-diagnostics` timed out at 60s with no zip; in recovery mode \"Quit and restart\" still returns to the recovery page, and after \"Quit\" 6 processes remain; with no DISPLAY it instead starts the Host, prints a web link containing a token, then hangs (with a valid DISPLAY=:99 it exits 1 and clearly reports Missing X server); bare WSL lacks libnspr4 etc.; the real HOME was written to at ~/.agents-anywhere/dsh-agent-bridge 52KB (violating HOME isolation, cleaned up); not signed in to a DeepSeek account, so model chat/Agent tasks were not tested; 10 processes total RSS ~1,270MB, UI uninstall leaves empty directories, pnpm/asar footprint is large. Hard gates: security pass (most high-risk switches are off by default, but UEIP is ON by default, Agent Bridge/Tokens Anywhere are ON by default, and it writes to the real HOME); installable pass; domestic pass (CN CDN download/Chinese docs/update reachable, Linux download entry is GitHub only); uninstallable warn; gateResult=warn, no cap. L1 single-round hands-on test; Node/Electron runtime and conclusions apply to 2.0.29-next (next channel).",
+ "userSummary": "In one sentence: this is a 37k-star open-source client that packages DeepSeek Harness as a \"desktop App\"—it bundles Node/pnpm/Python, has a 6-step wizard after install, sidebar plugins can really be installed and uninstalled (6s in testing), settings and recovery mode are complete, and the domestic mirror downloads 537MB in just 47s. Things to note: 1.5GB after extraction, ~1.3GB memory at runtime, and in WSL you have to supply 5 libraries yourself; Linux updates require manually downloading the whole package; on privacy, it joins the anonymous experience program by default, Agent Bridge is on by default, and it writes ~/.agents-anywhere in the real home directory; the recovery mode's quit button doesn't quite work; not signed in, so chat and actual work were not tested. Overall worth a try, suited to people who want to run DSH in desktop form without fiddling with a command-line environment.",
+ "pros": [
+  "Verifiable supply chain: 37,828-star MIT repo, Release v2.0.29-next with 12 platform assets carrying sha256 digests, Linux tar.gz 9d04a3ce… bit-for-bit identical to the repo SHA256SUMS/ModelScope mirror; bundles official @deepseek-ai/dsh 0.3.0-rc.3 and a complete runtime (Node 24.22.3/pnpm 11.28.5/Python 3.12.14), no environment setup needed",
+  "Complete install/launch chain: domestic mirror downloaded 537MB in 47.3s, extracted in 7s, isolated HOME first launch went through 6-page onboarding and reached the main UI smoothly; host.start.complete 2,189ms; 241 plugin entries, 210 enabled/active, 0 failed",
+  "Plugin management is real: Add plugin dialog (package name/GitHub/local path + Registry/Mainland China mirror + trust prompt) installed BrowserSkill 0.7.0 in 6s in testing → Enable now wrote to bundles → detail page Components 1 running, Versions Up to date → one-click UI uninstall restored package.json/bundles (242/211→241/210)",
+  "Complete, clear settings system: Desktop settings has 4 tabs (General/Profiles & data/Browser access/Diagnostics), every onboarding and settings item has an explanation; market/remote control/Computer Use/Browser access and LAN are off by default, listening on loopback only",
+  "Recovery mode works: can be opened manually from Diagnostics as #recovery, showing the reason/Profile path and 6 repair tabs (Safe Mode/rollback/switch Profile/reset data/diagnostics), with complete orange warnings and explanations",
+  "Chinese and domestic availability: README/docs/PRIVACY all have Chinese versions (PRIVACY.zh 23.7KB), UI can switch between Chinese and English, official site dshdesktop.cn and ModelScope CN CDN connect directly at 11MB/s, manual update check returned Up to date in 5s",
+  "High UI polish: 6 onboarding pages share a consistent layout/illustrations, plugin details render the README, recovery page info is clear; single-instance lock works (duplicate launch exits in 0s), invalid DISPLAY clearly reports Missing X server"
+ ],
+ "cons": [
+  "Heavy footprint: installer 537MB, 1.5GB after extraction (app.asar 390MB, main binary 229MB, resources 1.3GB), 10 processes total RSS ~1.27GB (Host 345-410MB), 214 dependencies; no in-app updates on Linux, upgrading requires re-downloading the whole package",
+  "WSL/bare Linux prerequisites: missing libasound.so.2 / libnspr4 / libnss3 / libnssutil3 / libsmime3 (need sysroot or distro packages), requires --no-sandbox + a valid X/Wayland display; docs don't mention WSL adaptation",
+  "Privacy defaults are not conservative enough: onboarding page 6 \"Join User Experience Improvement Program\" (experienceProgram) is ON by default; on the Plugins page Agent Bridge and Tokens Anywhere are enabled by default and start MeshCall Router local ports 127.0.0.1:40445/37707",
+  "Does not respect HOME isolation: creates ~/.agents-anywhere/dsh-agent-bridge in the real user home directory (52KB logs/endpoints/startup.json), which pollutes the host in evaluation/sandbox scenarios and must be deleted manually",
+  "Recovery mode exit paths have issues: clicking \"Quit and restart\" still returns to #recovery (does not return to normal mode); clicking \"Quit\" closes the window but 6 background processes remain, requiring an external kill; with no X display it instead starts the Host, prints a web link containing a token, and hangs",
+  "`--export-diagnostics` times out at 60s and produces no zip under the Linux tar.gz package (docs use Windows EXE/npm as examples; not actually usable on Linux)",
+  "Not signed in to a DeepSeek account (after launch a Sign in to DeepSeek / Not now popup appears), so model chat, Agent tasks, and actual workspace execution were not verified; no evidence for the core chat experience",
+  "The plugin market (dsh-community-market/dsh-market) was off by default this time and not enabled, so market search/one-click install were not verified; in the GUI dshmarket@1.88.3 was wrongly reported as \"already installed\"",
+  "UI plugin uninstall leaves empty directories (node_modules/@wxg-prc-cpg, .bin, .pnpm) and .plugin-manager/logs (profile ~90KB); Electron user-data/cache ~14MB",
+  "High information density on first launch: 241 plugin entries/210 enabled and many Experimental labels are heavy for newcomers; occasional \"Unable to create default workspace\" prompt; next channel released 4 versions in 4 days (v2.0.26→2.0.29-next) with no standalone CHANGELOG",
+  "L1 single-round hands-on test; only tested Linux x64 compatibility mode (did not test Windows/macOS tray, drag-and-drop folder open, system notifications); WSLg has no libnotify so notifications are unavailable"
+ ],
+ "fitFor": [
+  "Users who want to run DeepSeek Harness in \"desktop App\" form without installing Node/pnpm/Python themselves (bundled runtime works out of the box)",
+  "Regular users and teams who need visual plugin management/Profile management/recovery mode (Safe Mode/rollback)",
+  "Domestic users: fast downloads from the official site/ModelScope mirror, Chinese docs and UI, Add plugin supports Mainland China mirror",
+  "Long-term users who need a persistent desktop tray, resume from interruption (recovery assistant), and \"roll back when something goes wrong\"",
+  "Users who want to try desktop enhancements like Computer Use (Next), remote control (Agents Anywhere), and browser access (must enable them themselves and assess privacy)",
+  "Machines that can accept a 537MB installer / 1.5GB disk / ~1.3GB memory (≥8GB available memory recommended)"
+ ],
+ "notFitFor": [
+  "Lightweight/low-spec machines or users unwilling to spend 1GB+ memory on a \"shell\": using the official dsh CLI/Web directly is more resource-efficient",
+  "Privacy purists/controlled environments: users unwilling to manually turn off UEIP, Agent Bridge, Tokens Anywhere or clean up ~/.agents-anywhere",
+  "Pure headless/server/CI scenarios: no display environment available (with no DISPLAY there is a web link but the full UI was not verified); should use DSH headless directly",
+  "Users who require automatic updates and zero manual maintenance: the Linux version can only be replaced by manually downloading the whole package",
+  "Linux-only users who rely on platform features like recovery mode exit/diagnostics export (issues found this round)",
+  "Users who only want a minimal chat window: 241 built-in plugin entries, multi-layer settings and experimental features may be too heavy"
+ ],
+ "advice": "Worth trying. Install (Linux/WSL): prefer getting the tar.gz with the same hash as the GitHub Release from the domestic mirror/official site (dshdesktop.cn or ModelScope t4wefan/deepseek-harness-desktop) (537MB in 47s this time), verify sha256 (GitHub digest or SHA256SUMS.txt), then extract; WSL needs libasound.so.2, libnspr4, libnss3, libnssutil3, libsmime3 (install from distro or point LD_LIBRARY_PATH at a sysroot) + WSLg DISPLAY=:0, and launch `dsh-desktop-next` with `--no-sandbox --disable-gpu --ozone-platform=x11`; on Windows/macOS use the official Setup.exe/DMG or portable build. First use: during the 6-step onboarding, it's advisable to first turn off page 6 \"Join User Experience Improvement Program\" (if you don't want anonymous interaction metrics reported); after finishing, sign in to DeepSeek or configure a model via the API Key option in the sign-in popup before starting a chat. Security advice: keep Remote Control, Computer Use, Browser access, and Plugin market on the Plugins page off by default, enabling them one by one only when needed; if you don't use Agent Bridge and Tokens Anywhere, you can turn them off in Plugins; when enabling Browser access, confirm the \"Local-network access\" risk prompt; don't hand sensitive credentials to unaudited third-party plugins. Maintenance: Linux has no automatic updates, so when a new version appears you need to manually re-download the same-format package and replace it; after uninstalling a plugin, check ~/.dsh/profiles/desktop/node_modules for leftover empty directories; if it has ever run, clean up ~/.agents-anywhere/dsh-agent-bridge in the real home directory; if it won't start normally, enter recovery mode via Diagnostics → Open recovery assistant or the tray Recovery Assistant (in this version under WSLg, \"Quit and restart\" may return to the recovery page; if necessary, kill the processes externally and restart). Upgrade/recheck reminder: this project is on the next prerelease channel and updates frequently (4 versions in 4 days); this report targets 2.0.29-next (bundled DSH 0.3.0-rc.3), so please retest against the latest Release.",
+ "alternatives": [],
+ "tests": [
+  {
+   "id": "T-01",
+   "task": "Download DSH-NEXT-2.0.29-next-linux-x64.tar.gz (537MB) from the domestic mirror, verify that sha256 matches the GitHub digest/ModelScope manifest, then extract to a separate directory and measure the size",
+   "result": "pass",
+   "wallMs": 54300,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0010/T-01"
+  },
+  {
+   "id": "T-02",
+   "task": "In WSL2+WSLg, launch the Electron desktop app with an isolated HOME (add 5 shared libraries, DISPLAY=:0, --no-sandbox, CDP 9335), and confirm the window loads the onboarding page and title",
+   "result": "pass",
+   "wallMs": 15000,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-2026-0010/T-02"
+  },
+  {
+   "id": "T-03",
+   "task": "Use Playwright to walk through all 6 onboarding steps page by page (Welcome/Plugin market/Remote control/Computer Use/Browser access/Recovery) and click Finish and start, confirming entry into the main interface and the Host/plugin stats",
+   "result": "pass",
+   "wallMs": 60000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0010/T-03"
+  },
+  {
+   "id": "T-04",
+   "task": "Open Plugins → Add plugin (enter @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0), install → Enable now, record the time taken, plugin count and bundles changes, and check the plugin details page (Components/Versions/Source)",
+   "result": "pass",
+   "wallMs": 22000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0010/T-04"
+  },
+  {
+   "id": "T-05",
+   "task": "Open Settings → Desktop settings and its four tabs (General/Profiles & data/Browser access/Diagnostics), record the default toggles/data directory, and click Check for updates to verify it returns Up to date",
+   "result": "pass",
+   "wallMs": 25000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0010/T-05"
+  },
+  {
+   "id": "T-06",
+   "task": "On the plugin details page, click Uninstall and confirm, then verify the profile package.json dependencies/bundles are restored and plugins.summary goes 242/211→241/210",
+   "result": "pass",
+   "wallMs": 12000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0010/T-06"
+  },
+  {
+   "id": "T-07",
+   "task": "Exception cases: single-instance lock on second launch, invalid DISPLAY=:99, bare environment missing libnspr4, no DISPLAY with an isolated HOME, and `--export-diagnostics` exporting diagnostics separately",
+   "result": "partial",
+   "wallMs": 125000,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-2026-0010/T-07"
+  },
+  {
+   "id": "T-08",
+   "task": "Open recovery mode from Diagnostics → Open recovery assistant (#recovery 6 tabs and reason), then try Quit and restart / Quit to return to normal mode",
+   "result": "partial",
+   "wallMs": 60000,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-2026-0010/T-08"
+  },
+  {
+   "id": "T-09",
+   "task": "Cleanup reversibility: end all processes, delete the app and isolated HOME, clean up ~/.agents-anywhere in the real HOME, and confirm no leftover processes/ports",
+   "result": "pass",
+   "wallMs": 30000,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-2026-0010/T-09"
+  }
+ ]
+}

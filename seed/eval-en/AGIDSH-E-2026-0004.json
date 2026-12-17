@@ -1,0 +1,337 @@
+{
+ "evalCode": "AGIDSH-E-2026-0004",
+ "pluginRef": "ebony-vinyl-dsh-our-free-model",
+ "pluginName": "dsh-our-free-model",
+ "repo": "https://github.com/Ebony-Vinyl/dsh-our-free-model",
+ "npm": "@ebony-vinyl/dsh-our-free-model",
+ "author": "Ebony-Vinyl",
+ "license": "MIT",
+ "versionEvaluated": "3.1.0",
+ "commit": "d83417d9e8662085fc9a382df2ead0ebfc5203ac",
+ "level": "L1",
+ "method": "TRACE-DSH v1.0",
+ "evaluatedAt": "2026-12-16",
+ "recheckDue": "2027-03-17",
+ "dshVersion": "0.3.0-rc.2",
+ "environment": "Windows 11 local DSH client 0.3.0-rc.2 headless (separate headless profile, built-in runtime) · portable Bun 1.4.5 (OUR_FREE_MODEL_BUN) · plugin @ebony-vinyl/dsh-our-free-model 3.1.0 (npm tarball 2.99MB)",
+ "evaluators": [
+  "AGIDSH Editorial Team"
+ ],
+ "isDemo": false,
+ "gateResult": "warn",
+ "gate": {
+  "items": [
+   {
+    "key": "security",
+    "status": "warn",
+    "note": "No P0/P1 found: no runtime dependencies, no pre/postinstall scripts, no eval/new Function, no browser Cookie reads; local Codex/Claude/Gemini credentials are read only when the user explicitly runs discover/import; the local gateway is off by default and binds only to 127.0.0.1 when enabled. However, the package contains a 2.8MB vendor/channel-pack, a 0.94MB gzip native marketplace package, a 1MB client.js, and an encrypted EAC credential blob (vault-data.js); no dynamic sandbox packet capture was done, so this is a P2-level review surface that needs to be flagged."
+   },
+   {
+    "key": "installable",
+    "status": "pass",
+    "note": "Installed @ebony-vinyl/dsh-our-free-model@3.1.0 from a local npm tarball in a Windows headless profile: 1.7s / +1 package / node_modules +9.6MB (6,667,806→16,293,403B), with only peerDependencies warnings. Core functionality requires an additional Bun runtime (it fails with a clear error only at runtime); after adding portable Bun 1.4.5, both headless tasks passed."
+   },
+   {
+    "key": "domestic",
+    "status": "warn",
+    "note": "Chinese UI/README/error messages; the OpenCode free channel runs inference normally on this machine (Windows, mainland China network) after adding Bun (9.1s/10.8s); however, the Kilo free pool on the same machine, when configured as kilo-auto/free, is rejected by the plugin with \"does not serve ... on this egress\" and does not appear in the available catalog; Bun must be downloaded separately or obtained via an npm package."
+   },
+   {
+    "key": "uninstallable",
+    "status": "pass",
+    "note": "After dsh plugin --profile headless remove, package.json returns to containing only dsh-connect-workbuddy, node_modules returns to 6,667,806B, and no *free-model* residue remains; however, the ~/.dsh/our-free-model data directory is not cleaned up, leaving 947 files / 14,615,445B (including unpacked native marketplace artifacts), which must be deleted manually."
+   }
+  ],
+  "cap": null,
+  "gateCode": null,
+  "note": "No hard-gate cap; security and domestic availability are both flagged as \"advisory\" and do not change the total score."
+ },
+ "dimensions": {
+  "trust": {
+   "reason": "Core code (index.js 169KB + src/ about 60 modules) is readable, 0 runtime dependencies, no install scripts, and the privacy boundary documentation is transparent; but the 9.6MB/155-file delivery package contains several large pre-bundled artifacts (vendor/channel-pack 2.8MB, native marketplace package gzip 0.94MB, client.js 1MB) and a \"sealed\" EAC credential, and it reads local Codex/Claude/Gemini credentials upon explicit user action, checks for updates every 6 hours by default, and probes the egress IP about every 2 minutes. No dynamic packet-capture sandbox was done, so the score is conservative.",
+   "userReason": "It won't secretly steal passwords or plant a backdoor; but it can read the login credentials of other AI tools on your machine (only when you actively click), and it periodically goes online to check for updates and your IP. These are things you should know.",
+   "items": {
+    "scan": {
+     "score": 3.5,
+     "reason": "Static scan of the unpacked tarball (155 files): package.json has no pre/postinstall scripts, no runtime dependencies, grep found no eval/new Function; child_process appears only in src/magpie/launcher-worker.mjs and src/magpie-engine.js (optional local workbench) and in the Bun transport (bun-fetch.js called by egress.js); NATIVE in src/subscriptions.js:16-20 only reads ~/.codex/auth.json, ~/.claude/.credentials.json, ~/.gemini/oauth_creds.json, and only when discover()/importLocal() is explicitly called. Risk surface: vendor/channel-pack/pack.js 2.8MB, vendor/ofm-native/*.json.gz 0.94MB, client.js 1MB are bundled artifacts; src/vault.js contains an AES-256-GCM sealed credential section (unlocked only after the DSH shell gate); outbound domains include raw.githubusercontent, jsdelivr, gh-proxy, api.ipify/ipinfo/ipapi, etc. No network packet capture or sandbox dynamic audit was performed, so it does not get 4.5.",
+     "userReason": "The code is plaintext and inspectable; no backdoor, data theft, or system tampering was found; however, the package includes some very large finished bundles and an encrypted credential, and I didn't do byte-by-byte dynamic packet capture, so I can't claim a perfect score.",
+     "evidence": [
+      {
+       "type": "code",
+       "label": "src/subscriptions.js L16-20 local credential discovery paths",
+       "quote": "const NATIVE = { codex: ['.codex','auth.json'], claude: ['.claude','.credentials.json'], gemini: ['.gemini','oauth_creds.json'] }"
+      },
+      {
+       "type": "code",
+       "label": "src/vault.js L1-22 sealed credential",
+       "quote": "Sealed credential store for the co-paid lane ... AES-256-GCM seal ... unlock only after host gate accepts the running process as one of the shells this lane is published for"
+      }
+     ]
+    },
+    "permission": {
+     "score": 3.5,
+     "reason": "Permissions match functionality; no extra host permissions are requested; the local gateway is off by default, binds only to 127.0.0.1 when enabled, and rejects requests without a key; the LAN relay must be explicitly enabled and carries a separate key per request. Deductions: ① it can optionally read the login credentials of three local CLIs, but does not scan by default and the docs state the trigger conditions; ② on first run it automatically writes 14.6MB/947 files to ~/.dsh/our-free-model (device data and unpacked native marketplace artifacts) without notifying the user; ③ public IP probing occurs about every 2 minutes. README and docs/privacy-and-network.md document the above.",
+     "userReason": "What it asks for is proportionate to its purpose and it doesn't open permissions unnecessarily; but it automatically stores over ten MB of files in your DSH directory, and it checks the credentials of other AI tools on your machine (only when you click).",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "docs/privacy-and-network.md local credentials and local storage",
+       "quote": "Native CLI credential discovery and local storage ... Egress IP/country: api.ipify.org, ipinfo.io, ipapi.co ... plugin watch runs approximately every two minutes"
+      }
+     ]
+    },
+    "supplyChain": {
+     "score": 4,
+     "reason": "Source is clear: GitHub Ebony-Vinyl/dsh-our-free-model (98,928 stars at evaluation time, not archived, still had commits on 12-16), npm package with scope @ebony-vinyl/dsh-our-free-model 3.1.0 (published 2026-12-13, maintainer ebony-vinyl, tarball 2.99MB/155 files, no dependencies), LICENSE in the package is MIT. Deductions: GitHub API license=NOASSERTION (repo license not recognized as standard), README warns that the bare name dsh-our-free-model is a third-party modified version and the scoped package should be installed; repo main is already at 3.1.2 while npm is still 3.1.0 (version lag), and there is no automatic proof binding the npm package to a repo commit.",
+     "userReason": "It's a long-standing open-source project with an official scoped package on npm, so the source is trustworthy; just don't install the wrong bare-name package, and note the repo is half a minor version ahead of npm.",
+     "evidence": []
+    },
+    "domestic": {
+     "score": 3.5,
+     "reason": "Chinese docs/UI and bilingual Chinese-English error messages are complete; the core OpenCode free lane was tested working on a local Windows machine on mainland China network after adding Bun 1.4.5 (T-03 9.1s, T-04 10.8s, both EXIT 0). Deductions: ① the free channel depends on local Bun, which the README quick start does not mention and is only explained in the error on first run; ② configuring the Kilo free-pool model (kilo-auto/free) on the same machine was rejected: \"our free model does not serve \\\"kilo-auto/free\\\" on this egress\", and no Kilo free model appeared in the catalog; ③ Bun must be downloaded from the internet or installed via npm, and reachability in China varies by network.",
+     "userReason": "The Chinese works fine, and the main free channel runs in China too; but you have to install Bun yourself first, and the other Kilo free pool didn't show up on this machine.",
+     "evidence": []
+    }
+   }
+  },
+  "reliability": {
+   "reason": "Install is fast and uninstall is mostly clean; the core free channel succeeded once in two tasks after adding Bun, and the upper-bound assertion is based on only 2 actual runs with no 3x repetition. The first two default attempts (Kilo model, no Bun) both failed but with readable errors; uninstall leaves a 14.6MB data directory.",
+   "userReason": "It installs fast and uninstalls cleanly; after installing you have to add Bun yourself before it really works, and once it runs it's fairly stable, but it wasn't run many times for verification.",
+   "items": {
+    "install": {
+     "score": 3,
+     "reason": "dsh plugin --profile headless add with the local npm tarball succeeded in 1.7s (+1 package, node_modules 6.67MB→16.29MB, peerDependencies warning); but out of the box, configuring provider: our-free-model / model: deepseek-v4.1-flash-free per the README's \"install and chat for free\" fails directly: the OpenCode free lane requires local Bun (after 14.7s it gives a bilingual fix hint); it only passes after adding portable Bun 1.4.5; the README quick start does not list Bun as a prerequisite; under headless you must manually edit cordis.patch.yml to specify provider/model.",
+     "userReason": "It installs in just over a second, but to actually use it there's one more step: you have to install Bun yourself, otherwise it errors.",
+     "evidence": []
+    },
+    "stability": {
+     "score": 3,
+     "reason": "4 model attempts: T-01 (kilo-auto/free) EXIT 1/23s rejected; T-02 (no Bun) EXIT 1/14.7s reporting missing Bun; T-03 (same model after adding Bun) EXIT 0/9.1s correctly replied OK; T-04 (after adding Bun, tool reads file and sums) EXIT 0/10.8s correctly got 50 and triggered the MCP read tool. 2 successes total, 1 each on different tasks, no 3x repetition; plugin stats.json records requests=9, failedRequests=4, logical.turns=13/failed=8. Per calibration, the single-success cap is 3.",
+     "userReason": "After adding Bun, two different tasks both succeeded (replying OK, reading a file and summing); it was only run a few times, so stability can't be called high yet.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "~/.dsh/our-free-model/stats.json",
+       "quote": "requests=9, failedRequests=4, logical.turns=13, logical.failed=8; deepseek-v4.1-flash-free calls=9 failed=4 input=31591 output=313"
+      }
+     ]
+    },
+    "errorHandling": {
+     "score": 3.5,
+     "reason": "The missing-Bun error message is very clear and includes a fix action (bilingual install commands, the OUR_FREE_MODEL_BUN environment variable, the node transport, and a warning that 403/429 may still occur); an unsupported model returns \"our free model does not serve \\\"kilo-auto/free\\\" on this egress\", which is locatable but doesn't tell the user how to make it work; no offline/insufficient-permission test cases were designed; model failures are recorded in stats and counted as failures in logical turns.",
+     "userReason": "When something is missing it says exactly what's missing and how to fix it, which is good; but when a model is unavailable it just throws an \"unsupported\" line without telling you how to resolve it.",
+     "evidence": []
+    },
+    "reversibility": {
+     "score": 3,
+     "reason": "Uninstall: after dsh plugin --profile headless remove @ebony-vinyl/dsh-our-free-model, package.json returns to only dsh-connect-workbuddy (matching the backup), node_modules goes from 16,293,403B back to 6,667,806B, and no *free-model* residue remains in node_modules; after restoring the cordis.patch.yml backup the default model returns (T-05 passed in 3.3s). However, ~/.dsh/our-free-model is not cleaned up: 947 files, 14,615,445B (catalog/settings/stats + native-product unpacked directory), which is data residue confirmed by testing.",
+     "userReason": "After uninstalling the plugin the program itself is clean; but it still leaves about 15MB of cache and files in your DSH directory that you have to delete manually.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "Before/after uninstall comparison (Windows headless)",
+       "quote": "node_modules 16293403→6667806 B; package.json restored to only dsh-connect-workbuddy; ~/.dsh/our-free-model still exists: files=947 bytes=14615445"
+      }
+     ]
+    }
+   }
+  },
+  "adaptability": {
+   "reason": "The boundary and privacy documentation is the strongest part of this package (README known boundaries + docs/privacy-and-network.md); models are provided as DSH providers and work once selected; but the selector UI was not hands-on tested, and the availability check for one model manifested as a rejection during manual configuration.",
+   "userReason": "It explains very clearly what it can and cannot do and what data it sends, and the model works once selected, but I can't verify the model list in the UI in a headless environment.",
+   "items": {
+    "boundary": {
+     "score": 4,
+     "reason": "The 8 items in README \"Known boundaries\" cover unlimited ≠ no rate limit, thinking and body sharing the output budget, the speed column showing —, upstream session isolation, automatic recovery boundaries, plaintext source code, upgrade trust root, and authentication levels; \"Network and privacy\" explains the trust boundaries of EAC/account channels/feedback item by item; docs/privacy-and-network.md explicitly lists \"What remains unverified\" and the retention/training/deletion policies still open under #947.",
+     "userReason": "It unusually lists its own unreliable spots and privacy boundaries one by one, even noting what hasn't been verified yet; no guessing needed.",
+     "evidence": [
+      {
+       "type": "doc",
+       "label": "docs/privacy-and-network.md L61-63",
+       "quote": "EAC's sender serializes ... gateway can see its prompts, context, tool results ... EAC operator policies still need a statement ... #947 needs operator input before closure"
+      }
+     ]
+    },
+    "trigger": {
+     "score": 3.5,
+     "reason": "It is not a skill but an LLM provider: triggering = being selected in the model selector. Headless cannot drive the selector UI, so it was tested only by specifying provider: our-free-model in cordis.patch.yml: the serviceable deepseek-v4.1-flash-free succeeded, while kilo-auto/free, unavailable on the local egress, returned a rejection. \"Ambiguous request mis-selection/missed selection\" and the Web selector were not tested; scored 3.5 per calibration (cap for untested negative samples).",
+     "userReason": "It works once you name it in the config; the model selection list in the GUI couldn't be clicked through in this headless evaluation.",
+     "evidence": []
+    },
+    "ioClarity": {
+     "score": 4,
+     "reason": "README gives the install command (including a risk warning for scoped vs bare package names), a model source table, descriptions of 14 settings pages, and local gateway and forwarding instructions; errors are bilingual (Chinese/English) and give the next step; the privacy doc lists trigger paths item by item. Deductions: README does not list the Bun prerequisite or a headless config example in \"Quick start,\" only mentioning it in runtime errors.",
+     "userReason": "The docs are detailed enough to install and configure from; the only gap is that \"install Bun first\" isn't stated up front.",
+     "evidence": []
+    },
+    "scenarioMatch": {
+     "score": 4,
+     "reason": "Solves a high-frequency core need for DSH users: trying frontier models without an API Key or paying to experiment; integrates with the DSH native model selector as a provider, and offers aggregated channels (77 providers) and a combined fallback chain; users willing to supply their own Key can also reuse the same entry point. The risk is that free quota cannot be relied on, so it is not suitable for production.",
+     "userReason": "A good fit for people who want to try models at zero cost or manage multiple models in one place; but free things aren't suitable as a formal production dependency.",
+     "evidence": []
+    }
+   }
+  },
+  "convention": {
+   "reason": "High engineering discipline: manifest, exports, engines, peerDependencies, privacy doc, boundary doc, and privacy statement are all present; main deductions are release consistency (repo 3.1.2 vs npm 3.1.0, no CHANGELOG file), docs not shipped with the package (docs/ not published to npm), and first-time setup blocked by an unlisted Bun prerequisite.",
+   "userReason": "The project is tidy and the docs are serious; minor issues are that npm lags behind the repo, the changelog is missing, and Bun blocks you after install.",
+   "items": {
+    "structure": {
+     "score": 4,
+     "reason": "package.json is complete: exports subpaths, files allowlist, engines (^22.19.0 || >=24.0.0), peerDependencies (cordis/dsh-llm/dsh-commands/dsh-credentials/schemastery), dsh.bundle.patch and dsh.client.platform=web; directories are layered as adapter / src / packages / vendor / locale, with 0 runtime dependencies; deductions: client.js is a 1MB single-file build artifact, vendor/ contains pre-bundled artifacts, and credentials sealed in the source require specialized knowledge to understand.",
+     "userReason": "All the expected manifests, version constraints, and entry declarations are there, and the directory layout looks tidy; it's just that some very large bundled files aren't very transparent.",
+     "evidence": []
+    },
+    "docs": {
+     "score": 4,
+     "reason": "README is 28KB: positioning, a table of 10 core capabilities, 10 channels, 77-provider aggregation, quick start (npm/dsh/desktop/manual tarball/standalone service), model source table, 14 UI pages, feature details, known boundaries, network privacy, and disclaimer; plus docs/privacy-and-network.md at 13.7KB. Deductions: the npm package files list only 155 files, docs/ is not published with the package (docs links in README require going back to GitHub); README does not state in quick start that the free lane requires Bun; no CHANGELOG provided.",
+     "userReason": "The docs are very thorough, even covering privacy and disclaimers; but after install, the files linked from those docs aren't in the npm package and you have to go back to GitHub, and the Bun prerequisite is hidden in an error.",
+     "evidence": []
+    },
+    "progressive": {
+     "score": 3.5,
+     "reason": "Designed as \"zero-config\": install and use the free lane without a Key, with advanced capabilities (account channels, aggregated Key, routing chain, local gateway) layered across settings pages; but in the hands-on test the first configuration hit a missing Bun and required an extra runtime download; headless scenarios also require editing YAML, which is unfriendly to non-Web UI users.",
+     "userReason": "The intent is install-and-go with complex features later; in practice the first use still requires installing Bun first, and pure command-line users have to edit the config themselves.",
+     "evidence": []
+    },
+    "versioning": {
+     "score": 3.5,
+     "reason": "npm version history is clear: 0.0.0-stage, 2.7.4…3.0.1, 3.1.0 (first release 2026-10-31 → latest 2026-12-13), incrementing by semver; manifest updates carry Ed25519 signatures and a pinned public key, and self-managed installs check for updates about every 6 hours. Deductions: no CHANGELOG file in the package; repo main is already at 3.1.2 while npm 3.1.0 lags by two patches; there is no explicit record mapping npm versions to repo commits.",
+     "userReason": "Version numbers are bumped properly by the rules, and it even has a signature-verified update mechanism; but npm lags GitHub by two small patches and there's no changelog to check.",
+     "evidence": []
+    }
+   }
+  },
+  "effectiveness": {
+   "reason": "The core selling point, \"use frontier models without entering a Key,\" genuinely holds once Bun is added, and it can complete tool calls; but the first-run barrier, a single usable channel, only two simple tasks, and relatively high latency/size mean it can't be called hassle-free.",
+   "userReason": "It really lets you use free models without spending money on an API, and it can read files and get work done; but you have to install Bun, only simple tasks passed, and it isn't fast.",
+   "items": {
+    "completion": {
+     "score": 3.5,
+     "reason": "T-01 Kilo channel fail; T-02 no Bun fail; T-03 simple Q&A pass after adding Bun (output OK, EXIT 0, 9.1s); T-04 tool task pass after adding Bun (read input.txt via MCP read, 17+25+8 outputs 50, 10.8s, EXIT 0). 2 of 4 attempts succeeded and both were simple tasks; complex coding/long context not tested; scored 3.5 for \"completing only a small portion of a fixed task set.\"",
+     "userReason": "After adding Bun, asking it a question and having it read a file and do arithmetic both complete correctly; more complex tasks weren't tried, so no guarantee.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "T-04 headless.log (output)",
+       "quote": "17+25+8 = 50. Only reply final number. \\n 50"
+      }
+     ]
+    },
+    "gain": {
+     "score": 3.5,
+     "reason": "Compared with \"can't use DSH without an API Key\" or \"buying your own Key,\" it provides a real channel with no login and no payment (tested: deepseek-v4.1-flash-free works and supports tool calls), plus token-saver and a local gateway; but it requires your own Bun and is sensitive to network/upstream free quota, so the benefit is unstable, and no plugin-free A/B comparison was done.",
+     "userReason": "You can get DSH running without buying a Key or registering, which is very useful for people who want to try it for free first; but this free access is unstable and you have to install an extra Bun.",
+     "evidence": []
+    },
+    "cost": {
+     "score": 3,
+     "reason": "Install package 9.6MB (node_modules +9.6MB, vs similar skills <2MB); runtime data 14.6MB/947 files; tested tasks completed minimal tasks in 9.1s / 10.8s, plugin stats show 9 requests with 31,591 input tokens and 313 output tokens (including failures), average time to first token ttft 16,277ms (stats field ttftMs); extra dependency Bun (115MB executable, portable this time). Monetary cost is 0, but time/disk cost is relatively high.",
+     "userReason": "It costs no money, but installing it takes nearly 10MB, running it for a while stores another 15MB of files, and asking one question takes about ten seconds; the free channel is still relatively slow, so don't compare its speed with your own model, and counting the Bun install, the cost isn't small.",
+     "evidence": [
+      {
+       "type": "run",
+       "label": "stats.json performance aggregation",
+       "quote": "deepseek-v4.1-flash-free: calls=9 failed=4 input=31591 output=313 reasoning=253 ttftMs=16277 ttftSamples=5 decodeTokens=289"
+      }
+     ]
+    },
+    "delight": {
+     "score": 3.5,
+     "reason": "Its level of productization exceeds similar plugins: 14 settings pages, a local gateway (OpenAI/Anthropic compatible), token saving, a combined fallback chain, signature-verified self-update and a plugin center; the \"free model available right after install\" experience genuinely holds once Bun is added; but this headless run only verified model routing, didn't experience the Web UI's surprises, and the Bun prerequisite discounts the first-time delight.",
+     "userReason": "It's not just a small model-switching plugin; it has so many features it's like a small workbench; but I didn't click through those features in the UI, and you have to add Bun yourself before it can run at all.",
+     "evidence": []
+    }
+   }
+  }
+ },
+ "summary": "Hands-on test of dsh-our-free-model 3.1.0 (npm @ebony-vinyl/dsh-our-free-model; repo main is already at 3.1.2). Windows 11 local DSH client 0.3.0-rc.2 headless (separate headless profile), with agent-default-model pointed to provider: our-free-model via cordis.patch.yml. Results: ① The Kilo free-pool model kilo-auto/free was rejected by the plugin (EXIT 1, 23s, \"does not serve ... on this egress\"); ② The OpenCode free-channel model deepseek-v4.1-flash-free failed on first run due to missing Bun (EXIT 1, 14.7s, with a bilingual error clearly giving the fix); ③ After setting portable Bun 1.4.5 (OUR_FREE_MODEL_BUN), the same model completed a simple Q&A in 9.1s EXIT 0 outputting OK, and a tool task in 10.8s EXIT 0 correctly reading input.txt and outputting 50; ④ After uninstall, package.json/ node_modules recovered (16.29→6.67MB), but ~/.dsh/our-free-model left 947 files/14.6MB behind; after restoring the config, the default model worked normally in 3.3s. Install took 1.7s/+9.6MB, with 0 runtime dependencies and no install scripts; static review found no malicious code, but the package contains a 2.8MB channel-pack, a 0.94MB gzip native package, a 1MB client.js, and a sealed EAC credential, and can optionally read local credentials from ~/.codex / ~/.claude / ~/.gemini. Limitations: only 2 simple tasks, not repeated 3 times; the Web settings page was not verified on a real machine; no sandbox packet capture. Note: the free channel is still relatively slow (mean ttft about 16 seconds, minimal tasks 9–11 seconds); don't compare its speed with your own models (own Key / paid channel).",
+ "userSummary": "A provider plugin that lets DSH use frontier models for free without an API Key: you need to install Bun separately, and once configured the free model tested as usable and can even read files to do work; but the other Kilo free pool didn't show up on this machine, compute latency is about ten seconds, and uninstall leaves a 15MB cache behind. The free channel is still relatively slow; don't compare its speed with your own models.",
+ "pros": [
+  "Core promise delivered: after adding Bun, deepseek-v4.1-flash-free works with no Key/login, completing a simple Q&A in 9.1s and a tool task in 10.8s, both correctly",
+  "Clear, actionable errors: when Bun is missing, a bilingual message gives the install command, environment variable, and node transport fallback",
+  "Privacy and boundaries documented with rare transparency: 8 known boundaries plus a dedicated article listing unverified items and the unresolved policy on EAC #947",
+  "Solid engineering: 0 runtime dependencies, no install scripts, complete exports/engines/peerDependencies, and update packages with Ed25519 signatures and a pinned public key",
+  "Far more than a single provider: 14 settings pages, 77 aggregated channels, a local gateway, token saver, combined fallback chains, and compatibility with multiple protocols"
+ ],
+ "cons": [
+  "Hidden prerequisite: the README's \"install and chat for free\" doesn't mention needing Bun, and without Bun the first run fails outright",
+  "Kilo free pool unavailable on this machine's egress: configuring kilo-auto/free was rejected, and that channel's model didn't appear in the catalog",
+  "Incomplete uninstall: the data directory ~/.dsh/our-free-model leaves 947 files / 14.6MB behind and needs manual cleanup",
+  "Large package with opaque prebuilt artifacts: 9.6MB / 155 files, including a 2.8MB channel-pack, a 0.94MB gzip native package, a 1MB client.js, and a sealed credential section",
+  "Security note: can read local Codex/Claude/Gemini login credentials (requires explicit action); probes egress IP about every 2 minutes; checks for updates every 6 hours by default",
+  "This evaluation only verified headless model routing; the Web settings page, account channels, local gateway, and plugin center were not verified on a real machine",
+  "Relatively slow: free-channel mean time to first token is about 16 seconds, minimal tasks about 9–11 seconds; this is normal for a free pool, so don't compare its speed with your own models (official API / own Key)",
+  "Free quota and upstream reachability are not controlled by the plugin; formal/sensitive use should still go through your own paid API"
+ ],
+ "fitFor": [
+  "DSH users who want to try frontier models at zero cost or have no API Key",
+  "People willing to install Bun themselves and use the free quota for one-off/non-sensitive tasks",
+  "Tinkerers who need to manage multiple model Keys, account channels, and fallback chains from one entry point",
+  "Developers who want to reuse the model channel for other local tools (OpenAI/Anthropic-compatible clients)"
+ ],
+ "notFitFor": [
+  "Users unwilling to install an extra runtime (Bun) or who expect \"install and it just works with zero steps\"",
+  "Scenarios involving trade secrets, keys, or personal sensitive information (free-pool prompts may be logged upstream)",
+  "Production systems or stable calls that need an SLA",
+  "Users who only use headless/pure command line and don't want to edit YAML config"
+ ],
+ "advice": "Prepare Bun before installing (pinning version 1.4.5+ is recommended; pointing OUR_FREE_MODEL_BUN at the executable is the most reliable), and start with deepseek-v4.1-flash-free; if the Kilo pool doesn't appear on Chinese networks, don't force-fill kilo-auto/free (it will be rejected). Don't send sensitive content over the free channel; for formal use, configure the aggregated channel Keys. After uninstalling, remember to manually delete ~/.dsh/our-free-model (about 15MB).",
+ "alternatives": [
+  {
+   "name": "archify (architecture diagram skill)",
+   "href": "/zh-CN/plugins/tt-a1i-archify/"
+  },
+  {
+   "name": "nuwa-skill (persona-perspective Skill distillation)",
+   "href": "/zh-CN/plugins/alchaincyf-nuwa-skill/"
+  }
+ ],
+ "tests": [
+  {
+   "id": "T-01",
+   "task": "headless answers OK via the Kilo plugin's free channel (provider: our-free-model / model: kilo-auto/free)",
+   "result": "fail",
+   "wallMs": 23000,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0004/T-01"
+  },
+  {
+   "id": "T-02",
+   "task": "headless answers OK via the OpenCode plugin's free channel (deepseek-v4.1-flash-free), with Bun not installed",
+   "result": "fail",
+   "wallMs": 14700,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0004/T-02"
+  },
+  {
+   "id": "T-03",
+   "task": "After providing portable Bun 1.4.5 (OUR_FREE_MODEL_BUN), the same model answers OK",
+   "result": "pass",
+   "wallMs": 9100,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-2026-0004/T-03"
+  },
+  {
+   "id": "T-04",
+   "task": "After adding Bun: read the three numbers in input.txt and reply with only the sum",
+   "result": "pass",
+   "wallMs": 10800,
+   "tokenDelta": 0,
+   "manualIntervention": true,
+   "traceRef": "trace://AGIDSH-E-2026-0004/T-04"
+  },
+  {
+   "id": "T-05",
+   "task": "After uninstalling the plugin and restoring the profile configuration, smoke-test the headless default model (workbuddy)",
+   "result": "pass",
+   "wallMs": 3300,
+   "tokenDelta": 0,
+   "manualIntervention": false,
+   "traceRef": "trace://AGIDSH-E-2026-0004/T-05"
+  }
+ ]
+}

@@ -1,42 +1,76 @@
 ---
-/** TRACE-DSH 评测报告（可嵌入详情页 Tab，也可独立页复用）。SSR 全量输出，无 JS 可读。 */
+/** TRACE-DSH 评测报告（可嵌入详情页 Tab，也可独立页复用）。SSR 全量输出，无 JS 可读。支持 zh-CN / en。 */
 import EvalRadar from "./EvalRadar.astro";
 import EvalArtifactsBlock from "./EvalArtifactsBlock.astro";
 import { DIMS, DIM_LABELS, ITEMS, ITEM_LABELS } from "../lib/eval/score.js";
 
 interface Props {
 	report: any;
+	lang?: "zh-CN" | "en";
 }
-const { report } = Astro.props;
+const { report, lang = "zh-CN" } = Astro.props;
 const r = report;
+const en = lang === "en";
+const t = (zh: string, eng: string) => (en ? eng : zh);
 
 const today = new Date().toISOString().slice(0, 10);
 const daysSince = (dateStr: string) => {
-	const t = new Date(dateStr + "T00:00:00Z").getTime();
-	if (!Number.isFinite(t)) return null;
-	return Math.max(0, Math.round((Date.now() - t) / 86400000));
+	const t0 = new Date(dateStr + "T00:00:00Z").getTime();
+	if (!Number.isFinite(t0)) return null;
+	return Math.max(0, Math.round((Date.now() - t0) / 86400000));
 };
 const needsRecheck = !!(r.recheckDue && r.recheckDue < today && r.gateResult !== "risk" && r.gateResult !== "unavailable");
 const dSince = daysSince(r.evaluatedAt);
 const isBlocked = r.gateResult === "risk" || r.gateResult === "unavailable";
 
-const GATE_NAMES: Record<string, string> = {
-	security: "安全扫描",
-	installable: "安装 · 启动",
-	domestic: "国内直连",
-	uninstallable: "卸载可逆",
+const GATE_NAMES: Record<string, string> = en
+	? { security: "Security scan", installable: "Install · launch", domestic: "Direct access from mainland China", uninstallable: "Uninstall & revert" }
+	: { security: "安全扫描", installable: "安装 · 启动", domestic: "国内直连", uninstallable: "卸载可逆" };
+const GATE_STATUS: Record<string, string> = en
+	? { pass: "Pass", warn: "Caution", fail: "Fail", unknown: "Unchecked" }
+	: { pass: "通过", warn: "注意", fail: "不通过", unknown: "未检" };
+const TEST_RESULT: Record<string, string> = en
+	? { pass: "Pass", partial: "Partial", fail: "Fail" }
+	: { pass: "通过", partial: "部分通过", fail: "失败" };
+const ITEM_LABELS_EN: Record<string, string> = {
+	scan: "Security scan",
+	permission: "Least privilege",
+	supplyChain: "Supply chain",
+	domestic: "China availability & Chinese",
+	install: "Install & compatibility",
+	stability: "Stability & consistency",
+	errorHandling: "Error handling",
+	reversibility: "Uninstall & recovery",
+	boundary: "Capability boundaries",
+	trigger: "Trigger precision",
+	ioClarity: "I/O clarity",
+	scenarioMatch: "Scenario fit",
+	structure: "Structure & metadata",
+	docs: "Documentation",
+	progressive: "Progressive disclosure",
+	versioning: "Versioning & changes",
+	completion: "Task completion",
+	gain: "Experience gain",
+	cost: "Cost efficiency",
+	delight: "Delight",
 };
-const GATE_STATUS: Record<string, string> = { pass: "通过", warn: "注意", fail: "不通过", unknown: "未检" };
-const TEST_RESULT: Record<string, string> = { pass: "通过", partial: "部分通过", fail: "失败" };
+const itemLabel = (k: string) => (en ? ITEM_LABELS_EN[k] || k : ITEM_LABELS[k]);
+const commitShort = /^[0-9a-f]{7,40}$/i.test(String(r.commit || "")) ? String(r.commit).slice(0, 7) : "";
 const starCount = r.stars == null ? 0 : Math.max(0, Math.min(5, Number(r.stars) || 0));
 const starGlyphs = (n: any) => {
 	const k = n == null ? 0 : Math.max(0, Math.min(5, Number(n) || 0));
 	return "★".repeat(k) + "☆".repeat(5 - k);
 };
 const gateItems: any[] = Array.isArray(r.gate?.items) ? r.gate.items : [];
-const capNote = r.capped ? `因 ${r.gate?.gateCode || "硬门槛"} ${r.gate?.note || ""} 封顶至 ${Number(r.cap).toFixed(1)}` : "";
-const appealSubject = encodeURIComponent(`评测申诉 / 纠错：${r.pluginName}（${r.evalCode}）`);
-const appealHref = `mailto:sand-li@foxmail.com?subject=${appealSubject}&body=${encodeURIComponent("评测编号：" + r.evalCode + "\n我看到的问题 / 证据：\n")}`;
+const capNote = r.capped
+	? en
+		? `Capped at ${Number(r.cap).toFixed(1)} due to ${r.gate?.gateCode || "hard gate"} ${r.gate?.note || ""}`.trim()
+		: `因 ${r.gate?.gateCode || "硬门槛"} ${r.gate?.note || ""} 封顶至 ${Number(r.cap).toFixed(1)}`
+	: "";
+const appealSubject = encodeURIComponent(
+	en ? `Evaluation appeal / correction: ${r.pluginName} (${r.evalCode})` : `评测申诉 / 纠错：${r.pluginName}（${r.evalCode}）`,
+);
+const appealHref = `mailto:sand-li@foxmail.com?subject=${appealSubject}&body=${encodeURIComponent((en ? "Evaluation ID: " : "评测编号：") + r.evalCode + (en ? "\nIssue / evidence I found:\n" : "\n我看到的问题 / 证据：\n"))}`;
 const safeHref = (h: string) => (typeof h === "string" && (h.startsWith("/") || /^https?:\/\//.test(h)) ? h : "#");
 const dimList = DIMS.map((d) => ({
 	key: d,
@@ -48,35 +82,54 @@ const dimList = DIMS.map((d) => ({
 const tests: any[] = Array.isArray(r.tests) ? r.tests : [];
 const alternatives: any[] = Array.isArray(r.alternatives) ? r.alternatives : [];
 const versions: any[] = Array.isArray(r.versions) ? r.versions : [];
-const fmtScore = (s: any) => (s == null ? "未评" : Number(s).toFixed(1));
+const fmtScore = (s: any) => (s == null ? t("未评", "Not rated") : Number(s).toFixed(1));
 const toneOf = (s: any) => (s == null ? "na" : s >= 4 ? "good" : s >= 3 ? "mid" : "bad");
 const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : String(n ?? "—"));
 ---
 
 <div class="eval-report">
 	{r.isDemo && (
-		<div class="ev-banner ev-banner-demo" role="note">示例数据，非真实插件评测。</div>
+		<div class="ev-banner ev-banner-demo" role="note">{t("示例数据，非真实插件评测。", "Sample data — not a real plugin evaluation.")}</div>
 	)}
 	{needsRecheck && !isBlocked && (
 		<div class="ev-banner ev-banner-warn" role="note">
-			距上次评测已 {dSince ?? "多"} 天，插件可能已发新版，复评中。结论可能已变化。
+			{en
+				? `It has been ${dSince ?? "many"} days since the last evaluation; the plugin may have a newer release and a recheck is in progress. The verdict may have changed.`
+				: `距上次评测已 ${dSince ?? "多"} 天，插件可能已发新版，复评中。结论可能已变化。`}
 		</div>
 	)}
 
 	{isBlocked ? (
 		<section class={`ev-state ev-state-${r.gateResult === "risk" ? "risk" : "unavailable"}`}>
-			<h3>{r.gateResult === "risk" ? "⛔ 风险：不建议安装" : "暂不可用"}</h3>
+			<h3>
+				{r.gateResult === "risk"
+					? t("⛔ 风险：不建议安装", "⛔ Risk: not recommended for installation")
+					: t("暂不可用", "Temporarily unavailable")}
+			</h3>
 			<p>
 				{r.gateResult === "risk"
-					? "该插件在安全或硬门槛检查中触发了一票否决项，本页不提供任何评分。"
-					: "该插件在干净环境中未能完成安装 / 启动 / 核心功能验证，本页不提供任何评分。"}
+					? t(
+							"该插件在安全或硬门槛检查中触发了一票否决项，本页不提供任何评分。",
+							"This plugin triggered an automatic veto in the security or hard-gate checks. No score is provided on this page.",
+						)
+					: t(
+							"该插件在干净环境中未能完成安装 / 启动 / 核心功能验证，本页不提供任何评分。",
+							"This plugin could not complete installation / launch / core-function verification in a clean environment. No score is provided on this page.",
+						)}
 			</p>
 			<ul>
 				{gateItems.filter((i) => i.status === "fail" || i.status === "warn").map((i) => (
-					<li><b>{GATE_NAMES[i.key] || i.key}</b>：{GATE_STATUS[i.status] || i.status}{i.note ? ` — ${i.note}` : ""}</li>
+					<li>
+						<b>{GATE_NAMES[i.key] || i.key}</b>
+						{t("：", ": ")}
+						{GATE_STATUS[i.status] || i.status}
+						{i.note ? ` — ${i.note}` : ""}
+					</li>
 				))}
 			</ul>
-			<p class="ev-state-meta">评测编号 {r.evalCode} · 评测日期 {r.evaluatedAt} · 适用 dsh {r.dshVersion}</p>
+			<p class="ev-state-meta">
+				{t("评测编号", "Evaluation ID")} {r.evalCode} · {t("评测日期", "Evaluated")} {r.evaluatedAt} · {en ? "DSH" : "适用 dsh"} {r.dshVersion}
+			</p>
 		</section>
 	) : (
 		<>
@@ -85,34 +138,38 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 				<div class="ev-hero-main">
 					<div class="ev-score-line">
 						<span class={`ev-score${r.total == null ? " tone-na" : ""}`}>{fmtScore(r.total)}<small>/ 5</small></span>
-						<span class="ev-stars" data-stars={starCount} role="img" aria-label={r.stars == null ? "未评级" : `${starCount} 星`}>{starGlyphs(r.stars)}</span>
+						<span class="ev-stars" data-stars={starCount} role="img" aria-label={r.stars == null ? t("未评级", "Not rated") : en ? `${starCount} stars` : `${starCount} 星`}>{starGlyphs(r.stars)}</span>
 					</div>
 					<p class="ev-hero-meta">
-						TRACE-DSH v1.0 · 综合分（五维等权{r.capped ? " · 已封顶" : " · 无封顶"}）· 评测日期 {r.evaluatedAt}
+						{en
+							? `TRACE-DSH v1.0 · Overall score (equal-weight five dimensions${r.capped ? " · capped" : " · not capped"}) · Evaluated ${r.evaluatedAt}`
+							: `TRACE-DSH v1.0 · 综合分（五维等权${r.capped ? " · 已封顶" : " · 无封顶"}）· 评测日期 ${r.evaluatedAt}`}
 					</p>
 					{r.capped && <p class="ev-cap">⚠ {capNote}</p>}
 					<p class="ev-hero-sub">
-						评测版本 <b>{r.versionEvaluated}</b>{r.commit ? ` @${String(r.commit).slice(0, 7)}` : ""} · 适用 dsh <b>{r.dshVersion}</b>{r.environment ? ` · ${r.environment}` : ""}
+						{t("评测版本", "Evaluated version")} <b>{r.versionEvaluated}</b>{commitShort ? ` @${commitShort}` : ""} · {en ? "DSH" : "适用 dsh"} <b>{r.dshVersion}</b>{r.environment ? ` · ${r.environment}` : ""}
 					</p>
-					<p class="ev-hero-sub">评测编号 <code>{r.evalCode}</code>{r.evaluators?.length ? ` · 评测 ${r.evaluators.join("、")}` : ""}{r.recheckDue ? ` · 复评截止 ${r.recheckDue}` : ""}</p>
+					<p class="ev-hero-sub">
+						{t("评测编号", "Evaluation ID")} <code>{r.evalCode}</code>{r.evaluators?.length ? (en ? ` · Evaluated by ${r.evaluators.join(", ")}` : ` · 评测 ${r.evaluators.join("、")}`) : ""}{r.recheckDue ? (en ? ` · Recheck due ${r.recheckDue}` : ` · 复评截止 ${r.recheckDue}`) : ""}
+					</p>
 				</div>
 				<div class="ev-hero-radar">
-					<EvalRadar scores={r.scores} />
+					<EvalRadar scores={r.scores} lang={lang} />
 				</div>
 			</section>
 
 			{/* ===== 结论卡 ===== */}
 			<section class="ev-card ev-verdict">
-				<h2 class="ev-kicker">结论</h2>
+				<h2 class="ev-kicker">{t("结论", "Verdict")}</h2>
 				<p class="ev-lead">{r.userSummary}</p>
-				<p class="ev-summary"><span class="ev-label">评审摘要</span>{r.summary}</p>
+				<p class="ev-summary"><span class="ev-label">{t("评审摘要", "Review summary")}</span>{r.summary}</p>
 				<div class="ev-pc">
 					<div class="ev-pc-col ev-pc-pros">
-						<h3>✅ 亮点</h3>
+						<h3>{t("✅ 亮点", "✅ Strengths")}</h3>
 						<ul>{(r.pros || []).map((x: string) => <li>{x}</li>)}</ul>
 					</div>
 					<div class="ev-pc-col ev-pc-cons">
-						<h3>⚠️ 注意</h3>
+						<h3>{t("⚠️ 注意", "⚠️ Caveats")}</h3>
 						<ul>{(r.cons || []).map((x: string) => <li>{x}</li>)}</ul>
 					</div>
 				</div>
@@ -120,7 +177,7 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 
 			{/* ===== 红线体检 ===== */}
 			<section class="ev-card">
-				<h2 class="ev-kicker">红线体检</h2>
+				<h2 class="ev-kicker">{t("红线体检", "Red-line checks")}</h2>
 				<div class="ev-gates">
 					{gateItems.map((g) => (
 						<div class={`ev-gate st-${g.status}`}>
@@ -131,24 +188,30 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 						</div>
 					))}
 				</div>
-				<p class="ev-gates-foot">{r.capped ? capNote : "无封顶 · 无 P0/P1 发现"}</p>
+				<p class="ev-gates-foot">{r.capped ? capNote : t("无封顶 · 无 P0/P1 发现", "No cap · No P0/P1 findings")}</p>
 			</section>
 
 			{/* ===== 五维评分 ===== */}
 			<section class="ev-card">
-				<h2 class="ev-kicker">五维评分 <span class="ev-count">每维 4 项 · 每项 0–5 分 · 点开看明细</span></h2>
+				<h2 class="ev-kicker">
+					{t("五维评分", "Five-dimension scores")}
+					<span class="ev-count">{t("每维 4 项 · 每项 0–5 分 · 点开看明细", "4 items per dimension · each scored 0–5 · expand for details")}</span>
+				</h2>
 				{dimList.map((d) => (
 					<details class="ev-dim">
 						<summary>
 							<span class="ev-letter">{d.meta.letter}</span>
-							<span class="ev-dim-name">{d.meta.nameZh}<small>{d.meta.questionZh}</small></span>
+							<span class="ev-dim-name">
+								{en ? d.meta.nameEn : d.meta.nameZh}
+								<small>{en ? d.meta.questionEn : d.meta.questionZh}</small>
+							</span>
 							<span class="ev-bar"><i style={`width:${d.score == null ? 0 : Math.max(0, Math.min(100, d.score * 20))}%`}></i></span>
 							<span class={`ev-dim-score tone-${toneOf(d.score)}`}>{fmtScore(d.score)}</span>
 							<span class="ev-chev" aria-hidden="true">▸</span>
 						</summary>
 						<div class="ev-dim-body">
 							{d.dim.reason && <p class="ev-reason">{d.dim.reason}</p>}
-							{d.dim.userReason && <p class="ev-plain"><b>说人话：</b>{d.dim.userReason}</p>}
+							{d.dim.userReason && <p class="ev-plain"><b>{t("说人话：", "In plain terms: ")}</b>{d.dim.userReason}</p>}
 							<ul class="ev-items">
 								{ITEMS[d.key].map((key) => {
 									const it = d.items[key];
@@ -157,22 +220,22 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 									return (
 										<li>
 											<div class="ev-item-head">
-												<span class="ev-item-name">{ITEM_LABELS[key]}<code>{key}</code></span>
-												<span class={`ev-item-score tone-${toneOf(it.score)}`}>{it.score == null ? "未评（无证据）" : Number(it.score).toFixed(1)}</span>
+												<span class="ev-item-name">{itemLabel(key)}<code>{key}</code></span>
+												<span class={`ev-item-score tone-${toneOf(it.score)}`}>{it.score == null ? t("未评（无证据）", "Not rated (no evidence)") : Number(it.score).toFixed(1)}</span>
 											</div>
 											{it.reason && <p class="ev-item-reason">{it.reason}</p>}
-											{it.userReason && <p class="ev-item-plain"><b>说人话：</b>{it.userReason}</p>}
+											{it.userReason && <p class="ev-item-plain"><b>{t("说人话：", "In plain terms: ")}</b>{it.userReason}</p>}
 											{evs.length ? (
 												<details class="ev-ev">
-													<summary data-px="eval_evidence_open">证据（{evs.length}）</summary>
+													<summary data-px="eval_evidence_open">{t("证据", "Evidence")}（{evs.length}）</summary>
 													<ul>
 														{evs.map((e) => (
-															<li><span class="ev-ev-label">{e.label || e.type || "证据"}</span>{e.quote ? <span class="ev-ev-quote"> — {e.quote}</span> : null}</li>
+															<li><span class="ev-ev-label">{e.label || e.type || t("证据", "Evidence")}</span>{e.quote ? <span class="ev-ev-quote"> — {e.quote}</span> : null}</li>
 														))}
 													</ul>
 												</details>
 											) : (
-												<span class="ev-noev">无证据</span>
+												<span class="ev-noev">{t("无证据", "No evidence")}</span>
 											)}
 										</li>
 									);
@@ -185,20 +248,33 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 
 			{/* ===== 实测记录 ===== */}
 			<section class="ev-card ev-tests">
-				<h2 class="ev-kicker">实测记录 <span class="ev-count">{tests.length} 条固定任务 · 各 3 次重复</span></h2>
+				<h2 class="ev-kicker">
+					{t("实测记录", "Hands-on test log")}
+					<span class="ev-count">{en ? `${tests.length} fixed tasks · 3 runs each` : `${tests.length} 条固定任务 · 各 3 次重复`}</span>
+				</h2>
 				<div class="ev-table-wrap">
 					<table class="ev-table">
-						<thead><tr><th>#</th><th>任务</th><th>结果</th><th>耗时</th><th>Token 增量</th><th>人工干预</th><th>Trace</th></tr></thead>
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>{t("任务", "Task")}</th>
+								<th>{t("结果", "Result")}</th>
+								<th>{t("耗时", "Time")}</th>
+								<th>{t("Token 增量", "Token delta")}</th>
+								<th>{t("人工干预", "Manual intervention")}</th>
+								<th>Trace</th>
+							</tr>
+						</thead>
 						<tbody>
-							{tests.map((t) => (
+							{tests.map((tst) => (
 								<tr>
-									<td><code>{t.id}</code></td>
-									<td>{t.task}</td>
-									<td><span class={`ev-res res-${t.result}`}>{TEST_RESULT[t.result] || t.result}</span></td>
-									<td>{t.wallMs != null ? `${(Number(t.wallMs) / 1000).toFixed(1)}s` : "—"}</td>
-									<td>{t.tokenDelta ? `+${fmtNum(t.tokenDelta)}` : "—"}</td>
-									<td>{t.manualIntervention ? "是" : "否"}</td>
-									<td><code class="ev-trace">{t.traceRef || "—"}</code></td>
+									<td><code>{tst.id}</code></td>
+									<td>{tst.task}</td>
+									<td><span class={`ev-res res-${tst.result}`}>{TEST_RESULT[tst.result] || tst.result}</span></td>
+									<td>{tst.wallMs != null ? `${(Number(tst.wallMs) / 1000).toFixed(1)}s` : "—"}</td>
+									<td>{tst.tokenDelta ? `+${fmtNum(tst.tokenDelta)}` : "—"}</td>
+									<td>{tst.manualIntervention ? t("是", "Yes") : t("否", "No")}</td>
+									<td><code class="ev-trace">{tst.traceRef || "—"}</code></td>
 								</tr>
 							))}
 						</tbody>
@@ -206,46 +282,57 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 				</div>
 			</section>
 
-			{/* ===== 实测产物（无产物则整块隐藏） ===== */}
-			<EvalArtifactsBlock code={r.evalCode} />
+			{/* ===== 实测产物（中文页；英文页在独立页脚给出中文过程记实链接） ===== */}
+			{!en && <EvalArtifactsBlock code={r.evalCode} />}
 
 			{/* ===== 适合谁 / 不适合谁 ===== */}
 			<section class="ev-card">
-				<h2 class="ev-kicker">适合谁 / 不适合谁</h2>
+				<h2 class="ev-kicker">{t("适合谁 / 不适合谁", "Who it's for / Who it's not for")}</h2>
 				<div class="ev-fit">
 					<div class="ev-fit-col ev-fit-yes">
-						<h3>👍 适合</h3>
+						<h3>{t("👍 适合", "👍 Good fit")}</h3>
 						<ul>{(r.fitFor || []).map((x: string) => <li>{x}</li>)}</ul>
 					</div>
 					<div class="ev-fit-col ev-fit-no">
-						<h3>👎 不适合</h3>
+						<h3>{t("👎 不适合", "👎 Not a fit")}</h3>
 						<ul>{(r.notFitFor || []).map((x: string) => <li>{x}</li>)}</ul>
 					</div>
 				</div>
-				{r.advice && <p class="ev-advice">使用建议：{r.advice}</p>}
+				{r.advice && <p class="ev-advice">{t("使用建议：", "Usage advice: ")}{r.advice}</p>}
 				{alternatives.length > 0 && (
-					<p class="ev-advice">替代插件：{alternatives.map((a: any, i: number) => (
-						<>
-							{i > 0 && "、"}
-							<a href={safeHref(a.href)} rel="noopener">{a.name}</a>
-						</>
-					))}</p>
+					<p class="ev-advice">
+						{t("替代插件：", "Alternatives: ")}
+						{alternatives.map((a: any, i: number) => (
+							<>
+								{i > 0 && t("、", ", ")}
+								<a href={safeHref(a.href)} rel="noopener">{a.name}</a>
+							</>
+						))}
+					</p>
 				)}
 			</section>
 
 			{/* ===== 版本记录（≥2 条才出现） ===== */}
 			{versions.length >= 2 && (
 				<section class="ev-card">
-					<h2 class="ev-kicker">评测版本记录</h2>
+					<h2 class="ev-kicker">{t("评测版本记录", "Evaluation history")}</h2>
 					<div class="ev-table-wrap">
 						<table class="ev-table ev-ver-table">
-							<thead><tr><th>版本</th><th>综合分</th><th>星级</th><th>评测日期</th><th>主要变化</th></tr></thead>
+							<thead>
+								<tr>
+									<th>{t("版本", "Version")}</th>
+									<th>{t("综合分", "Overall")}</th>
+									<th>{t("星级", "Stars")}</th>
+									<th>{t("评测日期", "Evaluated")}</th>
+									<th>{t("主要变化", "Key changes")}</th>
+								</tr>
+							</thead>
 							<tbody>
 								{versions.map((v, idx) => (
 									<tr>
-										<td><code>{v.version}</code>{idx === 0 ? <span class="ev-cur">当前</span> : null}</td>
+										<td><code>{v.version}</code>{idx === 0 ? <span class="ev-cur">{t("当前", "Current")}</span> : null}</td>
 										<td>{v.total == null ? "—" : Number(v.total).toFixed(1)}</td>
-										<td><span class="ev-stars is-sm" data-stars={v.stars == null ? 0 : v.stars} aria-label={v.stars == null ? "未评级" : `${v.stars} 星`}>{starGlyphs(v.stars)}</span></td>
+										<td><span class="ev-stars is-sm" data-stars={v.stars == null ? 0 : v.stars} aria-label={v.stars == null ? t("未评级", "Not rated") : en ? `${v.stars} stars` : `${v.stars} 星`}>{starGlyphs(v.stars)}</span></td>
 										<td>{v.evaluatedAt}</td>
 										<td>{v.note}</td>
 									</tr>
@@ -260,13 +347,23 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 
 	{/* ===== 7 条披露（不可省） ===== */}
 	<footer class="ev-disclaimer">
-		<p><b>社区独立评测，非 DeepSeek 官方，不构成安全担保。</b>评分仅代表该插件在评测版本、评测环境与固定任务集下的表现，不代表对未来的保证。</p>
-		<p>方法：TRACE-DSH v1.0 · 评测版本 {r.versionEvaluated}{r.commit ? ` @${r.commit}` : ""} · 评测日期 {r.evaluatedAt} · 适用 dsh {r.dshVersion}{r.environment ? ` · ${r.environment}` : ""}</p>
-		<p>本报告由 AI 辅助审查 + 人工实测定稿；不接受付费改分。</p>
-		<p>发现错误或作者申诉：<a href={appealHref}>sand-li@foxmail.com</a>（7 日内答复）。评测编号 <code>{r.evalCode}</code></p>
+		{en ? (
+			<>
+				<p><b>Independent community evaluation — not affiliated with DeepSeek, and not a security guarantee.</b> Scores reflect this plugin's performance for the evaluated version, environment and fixed task set only; they are not a promise about the future.</p>
+				<p>Method: TRACE-DSH v1.0 · Evaluated version {r.versionEvaluated}{r.commit ? ` @${r.commit}` : ""} · Evaluated {r.evaluatedAt} · DSH {r.dshVersion}{r.environment ? ` · ${r.environment}` : ""}</p>
+				<p>This report was drafted with AI-assisted review + hands-on human testing. We do not accept payment for score changes.</p>
+				<p>Report an error or appeal as the author: <a href={appealHref}>sand-li@foxmail.com</a> (reply within 7 days). Evaluation ID <code>{r.evalCode}</code></p>
+			</>
+		) : (
+			<>
+				<p><b>社区独立评测，非 DeepSeek 官方，不构成安全担保。</b>评分仅代表该插件在评测版本、评测环境与固定任务集下的表现，不代表对未来的保证。</p>
+				<p>方法：TRACE-DSH v1.0 · 评测版本 {r.versionEvaluated}{r.commit ? ` @${r.commit}` : ""} · 评测日期 {r.evaluatedAt} · 适用 dsh {r.dshVersion}{r.environment ? ` · ${r.environment}` : ""}</p>
+				<p>本报告由 AI 辅助审查 + 人工实测定稿；不接受付费改分。</p>
+				<p>发现错误或作者申诉：<a href={appealHref}>sand-li@foxmail.com</a>（7 日内答复）。评测编号 <code>{r.evalCode}</code></p>
+			</>
+		)}
 	</footer>
 </div>
-
 <style>
 	.eval-report { --ev-good: #a0c4e8; --ev-mid: #ff6b35; --ev-bad: #d9a7f5; --ev-na: rgba(255,255,255,0.55); min-width: 0; }
 	:global(html[data-mode="dark"]) .eval-report { --ev-good: #a0c4e8; --ev-mid: #ff6b35; --ev-bad: #d9a7f5; --ev-na: rgba(255,255,255,0.55); }

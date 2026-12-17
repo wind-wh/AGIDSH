@@ -1,15 +1,17 @@
 ---
-/** 五维雷达（手写 SVG，零依赖）。任一维缺失分数时退化为 5 条分数条。 */
+/** 五维雷达（手写 SVG，零依赖）。任一维缺失分数时退化为 5 条分数条。支持 zh-CN / en。 */
 interface Props {
 	scores?: Record<string, number | null> | null;
+	lang?: "zh-CN" | "en";
 }
-const { scores } = Astro.props;
+const { scores, lang = "zh-CN" } = Astro.props;
+const en = lang === "en";
 const dims = [
-	{ key: "trust", letter: "T", name: "可信任度", score: scores?.trust ?? null },
-	{ key: "reliability", letter: "R", name: "可靠性", score: scores?.reliability ?? null },
-	{ key: "adaptability", letter: "A", name: "适用性", score: scores?.adaptability ?? null },
-	{ key: "convention", letter: "C", name: "规范性", score: scores?.convention ?? null },
-	{ key: "effectiveness", letter: "E", name: "有效性", score: scores?.effectiveness ?? null },
+	{ key: "trust", letter: "T", name: en ? "Trust" : "可信任度", score: scores?.trust ?? null },
+	{ key: "reliability", letter: "R", name: en ? "Reliability" : "可靠性", score: scores?.reliability ?? null },
+	{ key: "adaptability", letter: "A", name: en ? "Adaptability" : "适用性", score: scores?.adaptability ?? null },
+	{ key: "convention", letter: "C", name: en ? "Convention" : "规范性", score: scores?.convention ?? null },
+	{ key: "effectiveness", letter: "E", name: en ? "Effectiveness" : "有效性", score: scores?.effectiveness ?? null },
 ];
 const canDraw = dims.every((d) => d.score != null);
 const cx = 130, cy = 122, R = 84, MAX = 5;
@@ -23,8 +25,9 @@ const rings = [1, 2, 3, 4, 5].map((r) => poly([r, r, r, r, r]));
 const axes = [0, 1, 2, 3, 4].map((i) => pt(i, 5));
 const valuePoints = canDraw ? poly(dims.map((d) => d.score as number)) : "";
 const aria = canDraw
-	? "五维雷达：" + dims.map((d) => `${d.letter} ${Number(d.score).toFixed(1)}`).join("、")
-	: "五维分数未齐，以下为分数条";
+	? (en ? "Five-dimension radar: " : "五维雷达：") + dims.map((d) => `${d.letter} ${Number(d.score).toFixed(1)}`).join(en ? ", " : "、")
+	: (en ? "Dimension scores incomplete; showing score bars instead" : "五维分数未齐，以下为分数条");
+const na = en ? "Not rated" : "未评";
 ---
 
 <div class="eval-radar">
@@ -55,16 +58,16 @@ const aria = canDraw
 			{dims.map((d) => (
 				<li>
 					<span>{d.letter} {d.name}</span>
-					<strong>{d.score == null ? "未评" : Number(d.score).toFixed(1)}</strong>
+					<strong>{d.score == null ? na : Number(d.score).toFixed(1)}</strong>
 				</li>
 			))}
 		</ul>
 	)}
 	<table class="sr-only">
-		<caption>五维评分</caption>
+		<caption>{en ? "Five-dimension scores" : "五维评分"}</caption>
 		<tbody>
 			{dims.map((d) => (
-				<tr><th>{d.name}</th><td>{d.score == null ? "未评" : Number(d.score).toFixed(1)}</td></tr>
+				<tr><th>{d.name}</th><td>{d.score == null ? na : Number(d.score).toFixed(1)}</td></tr>
 			))}
 		</tbody>
 	</table>

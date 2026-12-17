@@ -1,14 +1,23 @@
 ---
-/** 独立评测页（/zh-CN/eval/{code}/）：示例数据只允许走这里，红条 + noindex。 */
+/** 独立评测页（/zh-CN/eval/{code}/ 与 /eval/{code}/）：示例数据只允许走这里，红条 + noindex。 */
 import Base from "../layouts/Base.astro";
 import EvalReport from "./EvalReport.astro";
+import { artifactsForCode } from "../data/eval-artifacts";
+import { chronicleForCode } from "../data/eval-chronicles";
 
 interface Props {
 	report: any;
+	lang?: "zh-CN" | "en";
 }
-const { report } = Astro.props;
-const title = `${report.pluginName} 评测报告 · TRACE-DSH | AGIDSH`;
-const desc = `TRACE-DSH 对 ${report.pluginName} 的独立评测：${(report.userSummary || "").slice(0, 90)}`;
+const { report, lang = "zh-CN" } = Astro.props;
+const en = lang === "en";
+const title = en
+	? `${report.pluginName} Evaluation Report · TRACE-DSH | AGIDSH`
+	: `${report.pluginName} 评测报告 · TRACE-DSH | AGIDSH`;
+const desc = en
+	? `Independent TRACE-DSH evaluation of ${report.pluginName}: ${(report.userSummary || "").slice(0, 90)}`
+	: `TRACE-DSH 对 ${report.pluginName} 的独立评测：${(report.userSummary || "").slice(0, 90)}`;
+const hasArtifacts = en && (artifactsForCode(report.evalCode).length > 0 || !!chronicleForCode(report.evalCode));
 ---
 
 <Base title={title} description={desc}>
@@ -16,19 +25,31 @@ const desc = `TRACE-DSH 对 ${report.pluginName} 的独立评测：${(report.use
 		{report.isDemo && <meta name="robots" content="noindex,follow" />}
 	</Fragment>
 	<div class="eval-page">
-		<nav class="eval-crumb" aria-label="面包屑">
-			<a href="/zh-CN/">首页</a><span>›</span><a href="/zh-CN/plugins/">插件</a><span>›</span><span>{report.pluginName}</span>
+		<nav class="eval-crumb" aria-label={en ? "Breadcrumb" : "面包屑"}>
+			<a href={en ? "/" : "/zh-CN/"}>{en ? "Home" : "首页"}</a><span>›</span>
+			<a href={en ? "/plugins/" : "/zh-CN/plugins/"}>{en ? "Plugins" : "插件"}</a><span>›</span>
+			<span>{report.pluginName}</span>
 		</nav>
 		<header class="eval-head">
 			<span class="eval-kicker">TRACE-DSH EVALUATION</span>
-			<h1>{report.pluginName} 评测报告</h1>
+			<h1>{en ? `${report.pluginName} Evaluation Report` : `${report.pluginName} 评测报告`}</h1>
 			<p>
-				独立评测 · 评测编号 <code>{report.evalCode}</code> · 评测日期 {report.evaluatedAt} · 适用 dsh {report.dshVersion}
-				{report.isDemo ? " · 本页为示例数据（非真实插件评测）" : ""}
+				{en ? "Independent evaluation" : "独立评测"} · {en ? "Report ID" : "评测编号"} <code>{report.evalCode}</code> · {en ? "Evaluated" : "评测日期"} {report.evaluatedAt} · {en ? "DSH" : "适用 dsh"} {report.dshVersion}
+				{report.isDemo ? (en ? " · Sample data on this page (not a real plugin evaluation)" : " · 本页为示例数据（非真实插件评测）") : ""}
 			</p>
 		</header>
-		<EvalReport report={report} />
-		<p class="eval-back"><a href="/zh-CN/evaluation/">了解评测方法 TRACE-DSH →</a> · <a href="mailto:sand-li@foxmail.com">申诉 / 联系编辑部</a></p>
+		{report.translationMissing && (
+			<div class="eval-notice">{en ? "English translation is pending; the original Chinese report is shown below." : ""}</div>
+		)}
+		<EvalReport report={report} lang={lang} />
+		{hasArtifacts && (
+			<p class="eval-back">
+				<a href={`/zh-CN/eval/${report.evalCode}/#artifacts`}>{en ? "Evaluation process chronicle & archived artifacts (in Chinese) →" : "评测过程记实与实测产物 →"}</a>
+			</p>
+		)}
+		<p class="eval-back">
+			<a href={en ? "/evaluation/" : "/zh-CN/evaluation/"}>{en ? "How TRACE-DSH evaluates plugins →" : "了解评测方法 TRACE-DSH →"}</a> · <a href="mailto:sand-li@foxmail.com">{en ? "Appeal / contact the editors" : "申诉 / 联系编辑部"}</a>
+		</p>
 	</div>
 </Base>
 
@@ -41,6 +62,7 @@ const desc = `TRACE-DSH 对 ${report.pluginName} 的独立评测：${(report.use
 	.eval-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
 	.eval-head h1 { margin: 0.15rem 0 0.3rem; font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 800; letter-spacing: -0.02em; }
 	.eval-head p { margin: 0; font-size: 0.78rem; color: var(--color-text-muted); line-height: 1.6; }
+	.eval-notice { margin: 0 0 0.9rem; padding: 0.55rem 0.8rem; border: 1px solid color-mix(in srgb, #ff6b35 55%, transparent); background: color-mix(in srgb, #ff6b35 12%, transparent); font-size: 0.78rem; line-height: 1.6; }
 	.eval-back { margin-top: 1rem; font-size: 0.78rem; color: var(--color-text-muted); }
 	.eval-back a { color: var(--color-accent-ink); }
 </style>
