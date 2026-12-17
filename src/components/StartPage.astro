@@ -2,6 +2,7 @@
 /** 「3 分钟跑起来」单页：双 OS 轨 + 每步验收 + 复制 + 失败折叠块 + 问小鱼。 */
 import { START_OS, START_META } from "../data/start-steps";
 import VerifyStamp from "./VerifyStamp.astro";
+import StaleBanner from "./StaleBanner.astro";
 
 const locale = Astro.currentLocale ?? "en";
 const zh = locale === "zh-CN";
@@ -17,6 +18,7 @@ const defaultOs = osList[0].key;
 		<h1>{t("Get DeepSeek Harness running in 3 minutes", "3 分钟跑起来 DeepSeek Harness")}</h1>
 		<p class="start-sub">{t("Pick your system. Copy each command. Check the 'what you should see' line. If it breaks, ask the fish.", "选系统 → 复制命令 → 对照「看到这个就对了」。卡住了，直接问小鱼。")}</p>
 		<VerifyStamp version={START_META.version} verifiedAt={START_META.verifiedAt} source={START_META.source} verifiedBy={START_META.verifiedBy} zh={zh} />
+		<StaleBanner version={START_META.version} zh={zh} />
 	</header>
 
 	<div class="os-tabs" role="tablist" aria-label={t("Operating system", "操作系统")}>
@@ -75,6 +77,7 @@ const defaultOs = osList[0].key;
 						<button type="button" class="trouble-ask" data-fish-ask={tr.ask}>{t("Still stuck? Ask the fish", "还是不行？问小鱼")}</button>
 					</details>
 				))}
+				<p style="margin:0.65rem 0 0;font-size:0.78rem;"><a href={zh ? "/zh-CN/troubleshooting/" : "/troubleshooting/"}>{t("Full troubleshooting handbook (20 entries) →", "查看完整排错手册（20 条）→")}</a></p>
 			</section>
 		</section>
 	))}

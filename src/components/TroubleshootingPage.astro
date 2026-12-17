@@ -1,0 +1,249 @@
+---
+/** /troubleshooting 与 /zh-CN/troubleshooting：版本化「报错 → 处理」手册 v1（20 条）。 */
+import VerifyStamp from "./VerifyStamp.astro";
+import StaleBanner from "./StaleBanner.astro";
+import TrustLabel from "./TrustLabel.astro";
+import { TROUBLES, TROUBLE_CATS, TROUBLE_META } from "../data/troubleshooting";
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const entries = TROUBLES;
+const counts = { official: 0, tested: 0, experience: 0 };
+for (const e of entries) counts[e.level] += 1;
+const fmt = (s: string) => String(s || "").replace(/`([^`]+)`/g, "<code>$1</code>");
+const searchText = (e: (typeof entries)[number]) =>
+	[e.id, e.titleZh, e.titleEn, e.symptomZh, e.symptomEn, e.err || "", e.causeZh, e.causeEn, e.appliesTo].join(" ").toLowerCase();
+const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).length : entries.length);
+---
+
+<div class="tr-page">
+	<header class="tr-hero">
+		<nav class="tr-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Troubleshooting", "排错手册")}</span></nav>
+		<span class="tr-kicker">TROUBLESHOOTING HANDBOOK · V1.0</span>
+		<h1>{t("Something broke? Match the symptom here first.", "报错了？先在这里对症")}</h1>
+		<p class="tr-sub">
+			{t(
+				"20 version-pinned entries: the error, where it comes from, what to do, and how to roll back. Every entry carries a source label — official docs, our own tests, or field notes.",
+				"20 条带版本号的「报错 → 处理」：抄下错误、定位原因、按步骤处理，再给一条回滚底线。每条都标明来源——官方文档、本站实机实测，或社区经验。",
+			)}
+		</p>
+		<VerifyStamp version={TROUBLE_META.version} verifiedAt={TROUBLE_META.verifiedAt} source={zh ? TROUBLE_META.source : TROUBLE_META.sourceEn} verifiedBy={TROUBLE_META.verifiedBy} zh={zh} />
+		<StaleBanner version={TROUBLE_META.version} zh={zh} />
+	</header>
+
+	<section class="tr-flow" aria-label={t("Rescue in three steps", "救砖三步")}>
+		<div class="tr-flow-step"><b>01</b><h2>{t("Copy the error", "先抓错误")}</h2><p>{t("Copy the exact error text or code — don't paraphrase.", "抄下错误原文或错误码，别凭感觉转述。")}</p></div>
+		<div class="tr-flow-step"><b>02</b><h2>{t("Locate the cause", "再定位")}</h2><p>{t("Filter by category or search the error code below.", "按分类筛，或直接搜错误码，找到对应条目。")}</p></div>
+		<div class="tr-flow-step"><b>03</b><h2>{t("Fix, then roll back if needed", "处理与回滚")}</h2><p>{t("Each entry ends with a rollback line so you can always get back.", "每条都带一条回滚底线，改坏了能退回去。")}</p></div>
+	</section>
+
+	<div class="tr-tools">
+		<div class="tr-cats" role="group" aria-label={t("Categories", "分类")}>
+			{TROUBLE_CATS.map((c) => (
+				<button type="button" class={`tr-cat${c.key === "" ? " is-active" : ""}`} data-tr-cat={c.key}>
+					{zh ? c.zh : c.en}<span>{catCount(c.key)}</span>
+				</button>
+			))}
+		</div>
+		<div class="tr-search-wrap">
+			<input type="search" class="tr-search" data-tr-q placeholder={t("Search error code or keyword (e.g. 402, Bun, EACCES)", "搜错误码或关键词（如 402、Bun、DISPLAY）")} aria-label={t("Search troubleshooting entries", "搜索排错条目")} />
+			<span class="tr-count" data-tr-count aria-live="polite">{entries.length} / {entries.length}</span>
+		</div>
+	</div>
+
+	<div class="tr-list" data-tr-list>
+		{entries.map((e, i) => (
+			<details class="tr-item" id={e.id.toLowerCase()} data-tr-item data-cat={e.cat} data-search={searchText(e)} open={i === 0}>
+				<summary class="tr-sum">
+					<span class="tr-id">{e.id}</span>
+					<span class="tr-title">{zh ? e.titleZh : e.titleEn}</span>
+					<span class="tr-tags">
+						<TrustLabel level={e.level} zh={zh} />
+						<span class="tr-ver">dsh {e.appliesTo}</span>
+					</span>
+				</summary>
+				<div class="tr-body">
+					<p class="tr-symptom"><b>{t("Symptom", "症状")}</b><span set:html={fmt(zh ? e.symptomZh : e.symptomEn)} /></p>
+					{e.err && (
+						<pre class="tr-err" aria-label={t("Error excerpt", "错误原文")}><code>{e.err}</code></pre>
+					)}
+					<p class="tr-cause"><b>{t("Why", "原因")}</b><span set:html={fmt(zh ? e.causeZh : e.causeEn)} /></p>
+					<ol class="tr-steps">
+						{e.steps.map((s) => (
+							<li>
+								<span set:html={fmt(zh ? s.zh : s.en)} />
+								{s.code && (
+									<div class="tr-code">
+										<code>{s.code}</code>
+										<button type="button" class="tr-copy" data-copy={s.code}>{t("Copy", "复制")}</button>
+									</div>
+								)}
+							</li>
+						))}
+					</ol>
+					<div class="tr-rollback">
+						<b>{t("Roll back / rescue", "回滚 · 救砖")}</b>
+						<span set:html={fmt(zh ? e.rollbackZh : e.rollbackEn)} />
+					</div>
+					<div class="tr-item-foot">
+						<span class="tr-verified">{t("Last verified", "最后验证")} {e.verifiedAt} · {t("Applies to", "适用")} dsh {e.appliesTo}</span>
+						<button type="button" class="tr-ask" data-fish-ask={e.ask}>{t("Still stuck? Ask the fish", "还是不行？问小鱼")}</button>
+					</div>
+				</div>
+			</details>
+		))}
+		<p class="tr-empty" data-tr-empty hidden>{t("No matching entry. Try another keyword, or ask the fish directly.", "没有匹配的条目。换个关键词，或者直接问小鱼。")}</p>
+	</div>
+
+	<section class="tr-rev" id="revisions">
+		<h2>{t("Revision log", "修订记录")}</h2>
+		<ul>
+			{TROUBLE_META.revisions.map((r) => (
+				<li><time>{r.date}</time><b>{r.version}</b><span>{zh ? r.zh : r.en}</span></li>
+			))}
+		</ul>
+		<p class="tr-stats">
+			{zh
+				? `本版共 ${entries.length} 条：实测 ${counts.tested} · 官方 ${counts.official} · 经验 ${counts.experience}；每条都有「适用版本 + 最后验证」与回滚底线。`
+				: `${entries.length} entries: ${counts.tested} tested · ${counts.official} official · ${counts.experience} field notes. Each has a version, a verified date and a rollback line.`}
+		</p>
+		<p class="tr-foot">
+			{t("Found a mistake or a missing error?", "发现错误或漏了某条报错？")}
+			<a href="mailto:sand-li@foxmail.com?subject=%E6%8E%92%E9%94%99%E6%89%8B%E5%86%8C%E7%BA%A0%E9%94%99">{t("Tell the editors", "告诉编辑部")}</a>
+			· <a href={zh ? "/zh-CN/start/" : "/start/"}>{t("Start in 3 minutes →", "3 分钟跑起来 →")}</a>
+			· <a href={zh ? "/zh-CN/evaluation/" : "/evaluation/"}>{t("How we verify →", "我们怎么验证 →")}</a>
+		</p>
+	</section>
+</div>
+
+<script is:inline>
+(function () {
+	var items = Array.prototype.slice.call(document.querySelectorAll('[data-tr-item]'));
+	var cats = Array.prototype.slice.call(document.querySelectorAll('[data-tr-cat]'));
+	var q = document.querySelector('[data-tr-q]');
+	var countEl = document.querySelector('[data-tr-count]');
+	var emptyEl = document.querySelector('[data-tr-empty]');
+	var activeCat = '';
+	function apply() {
+		var term = ((q && q.value) || '').trim().toLowerCase();
+		var tokens = term ? term.split(/\s+/) : [];
+		var shown = 0;
+		items.forEach(function (el) {
+			var okCat = !activeCat || el.getAttribute('data-cat') === activeCat;
+			var hay = el.getAttribute('data-search') || '';
+			var okQ = tokens.every(function (tk) { return hay.indexOf(tk) >= 0; });
+			var ok = okCat && okQ;
+			el.hidden = !ok;
+			if (ok) {
+				shown += 1;
+				if (term || activeCat) el.setAttribute('open', '');
+			} else {
+				el.removeAttribute('open');
+			}
+		});
+		if (emptyEl) emptyEl.hidden = shown !== 0;
+		if (countEl) countEl.textContent = shown + ' / ' + items.length;
+	}
+	cats.forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			activeCat = btn.getAttribute('data-tr-cat') || '';
+			cats.forEach(function (x) { x.classList.toggle('is-active', x === btn); });
+			apply();
+		});
+	});
+	if (q) q.addEventListener('input', apply);
+
+	document.querySelectorAll('.tr-copy').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var text = btn.getAttribute('data-copy') || '';
+			var label = btn.textContent;
+			var done = function (ok) {
+				btn.textContent = ok ? '已复制 ✓' : '请手动复制';
+				btn.classList.add('is-done');
+				setTimeout(function () { btn.textContent = label; btn.classList.remove('is-done'); }, 1600);
+			};
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+			} else {
+				done(false);
+			}
+		});
+	});
+})();
+</script>
+
+<style>
+	.tr-page { max-width: 1060px; margin: 0 auto; padding: 1.1rem 0 3rem; }
+	.tr-hero { padding: 0 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+	.tr-crumb { display: flex; gap: 0.4rem; font-size: 0.78rem; color: var(--color-text-muted); }
+	.tr-crumb a { color: inherit; text-decoration: none; }
+	.tr-crumb a:hover { text-decoration: underline; }
+	.tr-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.tr-hero h1 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+	.tr-sub { margin: 0; max-width: 52rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
+
+	.tr-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; padding: 0 1rem; margin-top: 1rem; }
+	@media (max-width: 760px) { .tr-flow { grid-template-columns: 1fr; } }
+	.tr-flow-step { padding: 0.7rem 0.8rem; border: 1px solid var(--color-border); border-radius: 0.25rem; background: var(--color-surface); }
+	.tr-flow-step b { display: block; font-size: 0.68rem; letter-spacing: 0.1em; color: var(--color-accent); }
+	.tr-flow-step h2 { margin: 0.15rem 0 0.2rem; font-size: 0.92rem; font-weight: 750; }
+	.tr-flow-step p { margin: 0; font-size: 0.78rem; line-height: 1.6; color: var(--color-text-secondary); }
+
+	.tr-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0 1rem; margin-top: 1rem; }
+	.tr-cats { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+	.tr-cat { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.28rem 0.55rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: transparent; color: var(--color-text-secondary); font: inherit; font-size: 0.74rem; cursor: pointer; }
+	.tr-cat span { font-size: 0.64rem; opacity: 0.7; font-variant-numeric: tabular-nums; }
+	.tr-cat:hover { border-color: var(--color-accent); color: var(--color-text); }
+	.tr-cat.is-active { background: var(--color-accent); border-color: var(--color-accent); color: #10233a; font-weight: 700; }
+	.tr-search-wrap { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 260px; justify-content: flex-end; }
+	.tr-search { width: min(100%, 320px); padding: 0.38rem 0.55rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.78rem; outline: none; }
+	.tr-search:focus { border-color: var(--color-accent); }
+	.tr-count { font-size: 0.68rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+	.tr-list { padding: 0 1rem; margin-top: 0.6rem; display: flex; flex-direction: column; gap: 0.45rem; }
+	.tr-item { border: 1px solid var(--color-border); border-radius: 0.25rem; background: var(--color-surface); }
+	.tr-item[open] { border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border)); }
+	.tr-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.55rem; padding: 0.62rem 0.75rem; cursor: pointer; list-style: none; }
+	.tr-sum::-webkit-details-marker { display: none; }
+	.tr-sum::before { content: "+"; flex: none; width: 1.05rem; height: 1.05rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); border-radius: 0.15rem; font-size: 0.78rem; line-height: 1; color: var(--color-text-muted); }
+	.tr-item[open] .tr-sum::before { content: "−"; color: var(--color-accent); border-color: var(--color-accent); }
+	.tr-id { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+	.tr-title { font-size: 0.9rem; font-weight: 700; color: var(--color-text); flex: 1 1 240px; line-height: 1.45; }
+	.tr-tags { display: inline-flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+	.tr-ver { font-size: 0.64rem; color: var(--color-text-muted); font-family: var(--font-mono, monospace); }
+
+	.tr-body { padding: 0.1rem 0.85rem 0.8rem 2.35rem; display: flex; flex-direction: column; gap: 0.5rem; }
+	@media (max-width: 620px) { .tr-body { padding-left: 0.85rem; } }
+	.tr-symptom, .tr-cause { margin: 0; font-size: 0.82rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.tr-symptom b, .tr-cause b { display: inline-block; min-width: 2.6rem; margin-right: 0.5rem; font-size: 0.68rem; letter-spacing: 0.04em; color: var(--color-text-muted); font-weight: 700; }
+	.tr-symptom code, .tr-cause code, .tr-steps code, .tr-rollback code { padding: 0.04rem 0.28rem; border: 1px solid var(--color-border); border-radius: 0.15rem; background: var(--color-surface-2, rgba(255,255,255,0.05)); font-family: var(--font-mono, monospace); font-size: 0.76rem; color: #cfe1f4; }
+	.tr-err { margin: 0; padding: 0.45rem 0.6rem; border: 1px solid color-mix(in srgb, #ff6b35 45%, var(--color-border)); border-left-width: 3px; border-radius: 0.15rem; background: color-mix(in srgb, #ff6b35 8%, transparent); overflow-x: auto; font-size: 0.74rem; line-height: 1.6; color: #ffc7ad; }
+	.tr-err code { font-family: var(--font-mono, monospace); white-space: pre-wrap; word-break: break-word; }
+
+	.tr-steps { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.82rem; line-height: 1.68; color: var(--color-text); }
+	.tr-steps li::marker { color: var(--color-accent); font-weight: 700; font-size: 0.74rem; }
+	.tr-code { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.3rem; padding: 0.35rem 0.45rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: color-mix(in srgb, #0c1b2e 55%, transparent); }
+	.tr-code code { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: #d7e8fb; font-size: 0.74rem; overflow-x: auto; white-space: pre; }
+	.tr-copy { flex: none; padding: 0.16rem 0.45rem; border: 1px solid var(--color-border); border-radius: 0.15rem; background: var(--color-surface); color: var(--color-text-secondary); font: inherit; font-size: 0.68rem; cursor: pointer; }
+	.tr-copy:hover { border-color: var(--color-accent); color: var(--color-text); }
+	.tr-copy.is-done { color: #4ade80; border-color: #4ade80; }
+
+	.tr-rollback { display: flex; flex-wrap: wrap; gap: 0.3rem 0.55rem; padding: 0.45rem 0.6rem; border: 1px solid color-mix(in srgb, #a0c4e8 40%, var(--color-border)); border-radius: 0.2rem; background: color-mix(in srgb, #a0c4e8 7%, transparent); font-size: 0.79rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.tr-rollback b { flex: none; font-size: 0.68rem; letter-spacing: 0.04em; color: #a0c4e8; }
+	.tr-item-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding-top: 0.15rem; }
+	.tr-verified { font-size: 0.67rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.tr-ask { padding: 0.24rem 0.55rem; border: 1px solid var(--color-accent); border-radius: 0.2rem; background: transparent; color: var(--color-accent); font: inherit; font-size: 0.72rem; cursor: pointer; }
+	.tr-ask:hover { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+	.tr-empty { margin: 0.5rem 0 0; padding: 0.8rem 0.9rem; border: 1px dashed var(--color-border); border-radius: 0.2rem; font-size: 0.8rem; color: var(--color-text-muted); }
+
+	.tr-rev { margin: 1.3rem 1rem 0; padding-top: 0.9rem; border-top: 1px solid var(--color-border); }
+	.tr-rev h2 { margin: 0 0 0.45rem; font-size: 0.95rem; font-weight: 750; }
+	.tr-rev ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.3rem; }
+	.tr-rev li { display: flex; flex-wrap: wrap; gap: 0.35rem 0.55rem; align-items: baseline; font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.tr-rev time { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.tr-rev li b { color: var(--color-accent); font-size: 0.72rem; }
+	.tr-stats { margin: 0.55rem 0 0; font-size: 0.76rem; line-height: 1.65; color: var(--color-text-muted); }
+	.tr-foot { margin: 0.55rem 0 0; padding-top: 0.55rem; border-top: 1px dashed var(--color-border); font-size: 0.74rem; line-height: 1.7; color: var(--color-text-muted); }
+	.tr-foot a { color: var(--color-accent-ink, var(--color-accent)); }
+</style>

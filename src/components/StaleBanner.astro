@@ -1,0 +1,39 @@
+---
+/** 过期黄条：页面「适用版本」与站内记录的最新 DSH 版本不一致时显示。 */
+import { LATEST_DSH_VERSION } from "../data/dsh-version";
+
+interface Props {
+	version?: string;
+	zh?: boolean;
+	latest?: string;
+	note?: string;
+}
+const { version = "", zh = true, latest = LATEST_DSH_VERSION, note } = Astro.props;
+const norm = (v: string) => String(v || "").replace(/^dsh\s*/i, "").trim();
+const v = norm(version);
+const isGeneric = !v || /x$/i.test(v) || v.includes("*");
+const isStale = !isGeneric && v !== norm(latest);
+const msg = zh
+	? note || `本页内容基于 dsh ${v} 验证；本站记录的最新版为 dsh ${latest}，新版内容正在更新验证中。`
+	: note || `This page was verified against dsh ${v}; the latest version tracked here is dsh ${latest} and re-verification is in progress.`;
+---
+
+{isStale && (
+	<div class="stale-banner" role="note" data-stale-banner>
+		<span class="stale-ico" aria-hidden="true">!</span>
+		<div class="stale-body">
+			<b>{zh ? "内容可能已过期" : "This page may be outdated"}</b>
+			<span>{msg}</span>
+		</div>
+		<a class="stale-link" href={zh ? "/zh-CN/troubleshooting/" : "/troubleshooting/"}>{zh ? "先查排错手册 →" : "Check troubleshooting →"}</a>
+	</div>
+)}
+
+<style>
+	.stale-banner { display: flex; align-items: flex-start; gap: 0.55rem; margin-top: 0.55rem; padding: 0.55rem 0.7rem; border: 1px solid #fbbf24; border-left-width: 4px; border-radius: 0.25rem; background: color-mix(in srgb, #fbbf24 13%, transparent); color: #fde68a; font-size: 0.78rem; line-height: 1.6; }
+	.stale-ico { flex: none; width: 1.15rem; height: 1.15rem; display: inline-flex; align-items: center; justify-content: center; margin-top: 0.12rem; border: 1px solid #fbbf24; border-radius: 50%; font-weight: 800; font-size: 0.7rem; color: #fbbf24; }
+	.stale-body { min-width: 0; flex: 1; }
+	.stale-body b { margin-right: 0.35rem; color: #fcd34d; }
+	.stale-link { flex: none; align-self: center; color: #fde68a; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+	.stale-link:hover { color: #fff; }
+</style>

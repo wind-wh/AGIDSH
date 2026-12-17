@@ -1,0 +1,27 @@
+---
+/** 可信度三级标注：[官方] / [实测] / [经验]。 */
+interface Props {
+	level: "official" | "tested" | "experience";
+	zh?: boolean;
+}
+const { level, zh = true } = Astro.props;
+const LABELS = {
+	official: { zh: "官方", en: "Official", tipZh: "来自 DSH 官方文档 / README", tipEn: "From official DSH docs / README" },
+	tested: { zh: "实测", en: "Tested", tipZh: "本站编辑实机验证过", tipEn: "Verified on our own machine" },
+	experience: { zh: "经验", en: "Field note", tipZh: "社区常见经验，未逐条实机复现", tipEn: "Common field experience, not re-run on our machine" },
+} as const;
+const l = LABELS[level] || LABELS.experience;
+const text = zh ? l.zh : l.en;
+const tip = zh ? l.tipZh : l.tipEn;
+---
+
+<span class={`trust-label is-${level}`} title={tip} data-trust={level}>{text}</span>
+
+<style>
+	.trust-label { display: inline-flex; align-items: center; padding: 0.02rem 0.36rem; border: 1px solid currentColor; border-radius: 0.15rem; font-size: 0.64rem; font-weight: 700; line-height: 1.5; letter-spacing: 0.02em; white-space: nowrap; }
+	.trust-label::before { content: "["; margin-right: 0.05rem; opacity: 0.7; }
+	.trust-label::after { content: "]"; margin-left: 0.05rem; opacity: 0.7; }
+	.is-official { color: #a0c4e8; background: color-mix(in srgb, #a0c4e8 10%, transparent); }
+	.is-tested { color: #ff9b6b; background: color-mix(in srgb, #ff6b35 12%, transparent); }
+	.is-experience { color: #c9a3f5; background: color-mix(in srgb, #b071e4 12%, transparent); }
+</style>

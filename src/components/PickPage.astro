@@ -30,15 +30,15 @@ const newStars = getPickCards(PICKS.newStars);
 		<section class="pick-scenario" id={`scenario-${s.key}`}>
 			<h2>{zh ? s.zh : s.en}</h2>
 			<p>{zh ? s.descZh : s.descEn}</p>
-			<PickBoard cards={s.cards} zh={zh} locale={locale} id={`picks-${s.key}`} />
+			<PickBoard cards={s.cards} zh={zh} locale={locale} id={`picks-${s.key}`} bare />
 		</section>
 	))}
 
 	{newStars.length > 0 && (
 		<section class="pick-scenario" id="new-stars">
 			<h2>{t("New stars", "本周新星")}</h2>
-			<p>{t("New or recently updated — 'new' is not the same as 'recommended'.", "新入库或刚更新——「新」不等于「推荐」。")}</p>
-			<PickBoard cards={newStars} zh={zh} locale={locale} id="picks-new-stars" />
+			<p>{t("Fresh names the editors noticed this week — new is not the same as recommended; still a nomination, not a score.", "编辑本周留意到的新面孔——「新」不等于「推荐」，同样只标提名、不编分数。")}</p>
+			<PickBoard cards={newStars} zh={zh} locale={locale} id="picks-new-stars" bare />
 		</section>
 	)}
 

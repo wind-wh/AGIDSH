@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+import TroubleshootingPage from "../components/TroubleshootingPage.astro";
+
+export const prerender = false;
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+---
+<Base
+	title={zh ? "排错手册：DSH 报错 → 处理（20 条）| AGIDSH" : "Troubleshooting handbook: DSH errors → fixes (20 entries) | AGIDSH"}
+	description={zh ? "DeepSeek Harness 排错手册 v1：20 条带版本号的报错 → 处理，涵盖安装、模型配置、插件安装与运行环境，每条带可信度标注与回滚底线。" : "DeepSeek Harness troubleshooting handbook v1: 20 version-pinned fixes for install, model config, plugins and runtime, each with a trust label and rollback line."}
+>
+	<TroubleshootingPage />
+</Base>

@@ -8,8 +8,9 @@ interface Props {
 	locale: string;
 	id?: string;
 	compact?: boolean;
+	bare?: boolean;
 }
-const { cards, zh, locale, id = "picks", compact = false } = Astro.props;
+const { cards, zh, locale, id = "picks", compact = false, bare = false } = Astro.props;
 const L = (p: string) => {
 	const url = getRelativeLocaleUrl(locale, p.replace(/^\/+|\/+$/g, ""), { normalizeLocale: false });
 	return url.endsWith("/") ? url : url + "/";
@@ -23,17 +24,19 @@ const starGlyphs = (n: number) => {
 
 {cards.length > 0 && (
 	<section class={`picks${compact ? " is-compact" : ""}`} id={id} aria-labelledby={`${id}-title`}>
-		<div class="picks-head">
-			<div>
-				<span class="picks-kicker">EDITOR'S PICKS</span>
-				<h2 id={`${id}-title`}>{zh ? "编辑提名 · 必装候补" : "Editor nomination"}</h2>
+		{!bare && (
+			<div class="picks-head">
+				<div>
+					<span class="picks-kicker">EDITOR'S PICKS</span>
+					<h2 id={`${id}-title`}>{zh ? "编辑提名 · 必装候补" : "Editor nomination"}</h2>
+				</div>
+				<p>
+					{zh
+						? "不是 star 排行，是编辑判断。没评测过的只标「编辑提名 · 待评测」，不编分数。"
+						: "Editorial judgment, not a star ranking. Unreviewed picks are marked as nominations — no made-up scores."}
+				</p>
 			</div>
-			<p>
-				{zh
-					? "不是 star 排行，是编辑判断。没评测过的只标「编辑提名 · 待评测」，不编分数。"
-					: "Editorial judgment, not a star ranking. Unreviewed picks are marked as nominations — no made-up scores."}
-			</p>
-		</div>
+		)}
 		<div class="picks-grid">
 			{cards.map((c, i) => (
 				<a class="pick-card" href={L(`plugins/${c.slug}`)} data-px="pick_click" data-px-props={JSON.stringify({ slug: c.slug, pos: i + 1 })}>
