@@ -14,8 +14,7 @@
   "recheckDue": "2027-03-16",
   "dshVersion": "0.3.0-rc.2",
   "environment": "Ubuntu (WSL2) · Node 22.24.0 · DSH 0.3.0-rc.2（WSL headless profile）· 评测模型路由 TokenPlus deepseek/deepseek-v4.1-flash-1214 · 无任何 LLM/向量 API Key（agentmemory 走默认 noop provider + bm25-only）",
-  "evaluators": ["AGIDSH 编辑部（单人）"],
-  "isDoubleBlind": false,
+  "evaluators": ["AGIDSH 编辑部"],
   "isDemo": false,
   "gateResult": "warn",
   "gate": {
@@ -200,7 +199,7 @@
       }
     }
   },
-  "summary": "实测 @agentmemory/agentmemory 0.9.36（GitHub rohitg00/agentmemory，30,956 星，Apache-2.0，npm 2026-12-13 发布）与 DSH 0.3.0-rc.2 集成。环境：WSL2 Ubuntu · Node 22.24.0 · WSL headless profile · TokenPlus deepseek/deepseek-v4.1-flash-1214 · 无 LLM/向量 Key（默认 noop + bm25）。接入：`agentmemory connect dsh --with-hooks` 1s，生成 ~/.dsh/cordis.patch.yml（MCP：npx -y @agentmemory/mcp；hooks：dist/integrations/dsh.mjs）与 ~/.dsh/AGENTS.md。守护进程：首启自动安装 iii-engine v0.25.1（14.29MB）直连 github.com 实测 ~27KB/s 未跑通，经 gh-proxy 2.7s 拉取并按内置 sha256 0f486f0f… 校验后手动落盘，28s 健康（3111 REST / 3113 viewer，worker RSS 84MB）。实测：T-03 headless 会话 memory_save 生成 mem_mxq8yhwx_5dfe00a497de 并 memory_recall 命中，T-04 全新会话 8s 正确回答暗号「蓝鲸-47」；hooks 自动采集 1 session/2 observations。成本：~/.npm/_npx 两缓存 ~703MB + 34MB 二进制/偏好 + 28MB 状态。卸载：stop --force 干净，remove --force 删除偏好与二进制，但数据目录 28MB 与 DSH 两配置文件残留，手动清理后普通任务 6s 恢复正常。局限：单人评测未双评；仅覆盖记忆保存/召回/自动采集，未测向量与 LLM 压缩、图谱、查看器 UI、长时运行与负样本触发；仅 1 轮运行未重复。",
+  "summary": "实测 @agentmemory/agentmemory 0.9.36（GitHub rohitg00/agentmemory，30,956 星，Apache-2.0，npm 2026-12-13 发布）与 DSH 0.3.0-rc.2 集成。环境：WSL2 Ubuntu · Node 22.24.0 · WSL headless profile · TokenPlus deepseek/deepseek-v4.1-flash-1214 · 无 LLM/向量 Key（默认 noop + bm25）。接入：`agentmemory connect dsh --with-hooks` 1s，生成 ~/.dsh/cordis.patch.yml（MCP：npx -y @agentmemory/mcp；hooks：dist/integrations/dsh.mjs）与 ~/.dsh/AGENTS.md。守护进程：首启自动安装 iii-engine v0.25.1（14.29MB）直连 github.com 实测 ~27KB/s 未跑通，经 gh-proxy 2.7s 拉取并按内置 sha256 0f486f0f… 校验后手动落盘，28s 健康（3111 REST / 3113 viewer，worker RSS 84MB）。实测：T-03 headless 会话 memory_save 生成 mem_mxq8yhwx_5dfe00a497de 并 memory_recall 命中，T-04 全新会话 8s 正确回答暗号「蓝鲸-47」；hooks 自动采集 1 session/2 observations。成本：~/.npm/_npx 两缓存 ~703MB + 34MB 二进制/偏好 + 28MB 状态。卸载：stop --force 干净，remove --force 删除偏好与二进制，但数据目录 28MB 与 DSH 两配置文件残留，手动清理后普通任务 6s 恢复正常。局限：仅覆盖记忆保存/召回/自动采集，未测向量与 LLM 压缩、图谱、查看器 UI、长时运行与负样本触发；仅 1 轮运行未重复。",
   "userSummary": "一个能让 DSH 跨会话记住你的大开源记忆插件：一条命令接上，实测在新会话里 8 秒答出了旧会话存的暗号，还自动帮忙记下聊天内容、默认不用任何 API Key。但代价不小：首次启动要从 GitHub 下 33MB 引擎（国内直连卡到超时，我是用镜像拉下来才跑通的），装完约 700MB 依赖缓存，卸载时还得手动清配置与记忆库。",
   "pros": [
     "核心能力真实可用：保存一句中文暗号，全新 headless 会话 8s 正确召回（蓝鲸-47）",

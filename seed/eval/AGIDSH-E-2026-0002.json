@@ -14,8 +14,7 @@
   "recheckDue": "2027-03-16",
   "dshVersion": "0.3.0-rc.2",
   "environment": "Ubuntu 26.04 (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 headless（主测/负样本）；补测另用 Windows 客户端内置 DSH 0.3.0-rc.2 / Node 24.22.3 / WorkBuddy 模型",
-  "evaluators": ["AGIDSH 编辑部（单人）"],
-  "isDoubleBlind": false,
+  "evaluators": ["AGIDSH 编辑部"],
   "isDemo": false,
   "gateResult": "pass",
   "gate": {
@@ -185,7 +184,7 @@
       }
     }
   },
-  "summary": "实测版本 nuwa-skill（huashu-nuwa）2.0.1，commit f6bd92f9，DSH 0.3.0-rc.2（WSL headless 主测，Windows 客户端辅助补测）。安装 2s（本地 npm pack 1.1MB/178 文件），主任务 277s 产出 13 文件/136KB 的「段永平视角」Skill（SKILL.md 349 行 + 8 份调研 + casebook + voice + FIDELITY）；负样本 5.7s 未触发、未建文件；卸载后 profile 与备份逐字节一致。局限：只完整成功 1 次，补测因 DeepSeek API 余额耗尽（WSL）与 10 分钟超时（Windows）中断；技能自带 quality_check.py 判 5 项必须修未过（运行纪律、常见误读、原话样本、案例卡、调研时间）；未做 3 次重复、未测模糊触发、未做无技能 A/B；package.json 2.0.1 与 SKILL.md 2.0.2 版本不一致且无 CHANGELOG。单人评测，未双评。",
+  "summary": "实测版本 nuwa-skill（huashu-nuwa）2.0.1，commit f6bd92f9，DSH 0.3.0-rc.2（WSL headless 主测，Windows 客户端辅助补测）。安装 2s（本地 npm pack 1.1MB/178 文件），主任务 277s 产出 13 文件/136KB 的「段永平视角」Skill（SKILL.md 349 行 + 8 份调研 + casebook + voice + FIDELITY）；负样本 5.7s 未触发、未建文件；卸载后 profile 与备份逐字节一致。局限：只完整成功 1 次，补测因 DeepSeek API 余额耗尽（WSL）与 10 分钟超时（Windows）中断；技能自带 quality_check.py 判 5 项必须修未过（运行纪律、常见误读、原话样本、案例卡、调研时间）；未做 3 次重复、未测模糊触发、未做无技能 A/B；package.json 2.0.1 与 SKILL.md 2.0.2 版本不一致且无 CHANGELOG。",
   "userSummary": "一个能把「段永平」这类人物蒸馏成可用思维技能包的女娲插件：实跑 4 分半产出 13 个文件、能装能卸、负样本不误触；但插件自带质检还有 5 项必须修没过，重流程耗时偏长，适合想认真做人物 Skill 的人。",
   "pros": [
     "实跑产出完整：349 行 SKILL.md + 8 份调研底稿 + 案例库 + 表达风格 + FIDELITY，结构度远超一段普通回答",

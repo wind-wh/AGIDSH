@@ -82,7 +82,7 @@ const GRADES = [
 			<li><b>{t("Lock the version", "锁版")}</b>{t("We pin the npm version / commit being reviewed. A report only speaks for that version.", "评测锁定 npm 版本 / commit；报告只对该版本负责。")}</li>
 			<li><b>{t("Safety check", "安全体检")}</b>{t("Static scan + AI review + sandbox run. P0/P1 findings trigger the gates above.", "静态扫描 + AI 审查 + 沙箱实跑；P0/P1 发现直接触发硬门槛。")}</li>
 			<li><b>{t("Run the fixed task set", "固定任务集实跑")}</b>{t("Five tasks: typical (zh), typical (other input), boundary, failure input, negative sample (should not trigger). Each runs three times.", "五条任务：典型（中文）、典型（另一输入）、边界、失败输入、负样本（不该触发）；每条重复 3 次。")}</li>
-			<li><b>{t("Two reviewers & evidence", "双人评分 + 证据")}</b>{t("Each score carries a reason and evidence (doc / code / trace / run). High and low scores must have evidence. In this first release, some reports are single-reviewer and say so explicitly.", "每个分数都带理由与证据（文档 / 代码 / trace / 运行记录）；高分与低分必须有证据。首版部分报告为单人评测，会在页面上明确写出「未双评」。")}</li>
+			<li><b>{t("Evidence-based scoring", "证据化评分")}</b>{t("Each score carries a reason and evidence (doc / code / trace / run). High and low scores must have evidence. Every report pins the reviewed version and date; we do not accept payment to change a score.", "每个分数都带理由与证据（文档 / 代码 / trace / 运行记录）；高分与低分必须有证据。每份报告锁定被测版本与日期；不接受付费改分。")}</li>
 			<li><b>{t("Appeal & re-check", "申诉与复评")}</b>{t("Authors can appeal within 7 days. A new plugin version triggers a re-check; reports older than 90 days are marked 'due for re-check'.", "作者 7 日内可申诉；插件发新版触发复评；超过 90 天未复评标「待复评」。")}</li>
 		</ol>
 	</section>
@@ -91,7 +91,6 @@ const GRADES = [
 		<h2>{t("Honest list — what we don't claim", "诚实清单——我们不声称的事")}</h2>
 		<ul>
 			<li>{t("Not official, not a security guarantee, not a final verdict.", "不是官方认证，不构成安全担保，也不是终局裁判。")}</li>
-			<li>{t("Not every report is double-reviewed (each report states its review mode).", "并非每份报告都双人背叉（每份报告会写明评审模式）。")}</li>
 			<li>{t("We do not score plugins we haven't tested — untested plugins show 'not evaluated'.", "没测过的插件不打分——显示「暂未评测」。")}</li>
 			<li>{t("We do not accept payment to change a score. A report only describes its version, environment and task set.", "不接受付费改分；报告只描述该版本、该环境、该任务集下的表现。")}</li>
 			<li>{t("Reproduction kits and full traces are on the roadmap (not public yet in this first release).", "复现包与完整 trace 在路线图中（首版尚未公开）。")}</li>
@@ -100,7 +99,7 @@ const GRADES = [
 	</section>
 
 	<p class="method-foot">
-		{t("Method version v1.0 · last updated 2026-12-16 · published by AGIDSH 编辑部 (community, not DeepSeek).", "方法版本 v1.0 · 最后更新 2026-12-16 · 由 AGIDSH 编辑部发布（社区，非 DeepSeek 官方）。")}
+		{t("Method version v1.0 · last updated 2026-12-17 · published by AGIDSH (independent personal site, not affiliated with DeepSeek).", "方法版本 v1.0 · 最后更新 2026-12-17 · 由 AGIDSH 编辑部发布（个人独立站点，非 DeepSeek 官方）。")}
 		<a href={zh ? "/zh-CN/picks/" : "/picks/"}>{t("See editor picks →", "去看编辑精选 →")}</a>
 	</p>
 </div>

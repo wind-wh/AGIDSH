@@ -219,7 +219,6 @@ function normalize(rep, file) {
       dsh_version: rep.dshVersion,
       environment: rep.environment || null,
       evaluators: JSON.stringify(rep.evaluators || []),
-      is_double_blind: rep.isDoubleBlind ? 1 : 0,
       is_demo: rep.isDemo ? 1 : 0,
       gate_result: rep.gateResult,
       gate_json: JSON.stringify(gateJson),
@@ -249,7 +248,7 @@ function normalize(rep, file) {
 const cols = [
   "eval_code", "plugin_ref", "plugin_name", "repo", "npm", "author", "license",
   "version_evaluated", "commit_sha", "level", "method", "evaluated_at", "recheck_due",
-  "dsh_version", "environment", "evaluators", "is_double_blind", "is_demo",
+  "dsh_version", "environment", "evaluators", "is_demo",
   "gate_result", "gate_json", "cap", "gate_code", "dimensions_json", "total", "grade",
   "summary", "user_summary", "pros_json", "cons_json", "fit_for_json", "not_fit_for_json",
   "advice", "alternatives_json", "tests_json", "status", "published_at", "updated_at",

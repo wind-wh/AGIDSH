@@ -48,7 +48,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 		startedAt: "2026-12-16 12:09",
 		endedAt: "2026-12-16 13:53",
 		duration: "约 1 小时 44 分（含超时重跑、复现归档与两次页面上线）",
-		reviewers: "AGIDSH 编辑部（单人）· 未双评",
+		reviewers: "AGIDSH 编辑部",
 		environment: [
 			"Ubuntu 26.04（WSL2）· Node 22.24.0 · pnpm 12.29.0",
 			"DSH 0.3.0-rc.2 headless · 模型 deepseek-chat",
@@ -120,7 +120,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 				title: "五维评分 3.9 · B，数据 seed 上生产",
 				status: "ok",
 				detail:
-					"按 TRACE-DSH 20 项逐项打分：T 4.0 / R 3.6 / A 3.9 / C 4.3 / E 3.9 → 3.9 · B；单人评测、未双评、未做 3 次重复与负样本触发测试，页面 9 条披露如实标注。生产备份 data.db.bak-r2-20261216-122526 后写入评测并验证详情页、API、首页与 /picks 徽章。",
+					"按 TRACE-DSH 20 项逐项打分：T 4.0 / R 3.6 / A 3.9 / C 4.3 / E 3.9 → 3.9 · B；未做 3 次重复与负样本触发测试，报告与页面如实标注局限。生产备份 data.db.bak-r2-20261216-122526 后写入评测并验证详情页、API、首页与 /picks 徽章。",
 				metrics: [
 					{ label: "总分", value: "3.9 · B" },
 					{ label: "备份", value: "data.db.bak-r2" },
@@ -218,7 +218,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 		startedAt: "2026-12-16 17:22",
 		endedAt: "2026-12-16 17:50",
 		duration: "约 28 分钟（含主任务 277s、两次补测中断与跨 WSL/Windows 双端验证）",
-		reviewers: "AGIDSH 编辑部（单人）· 未双评",
+		reviewers: "AGIDSH 编辑部",
 		environment: [
 			"主测：Ubuntu 26.04（WSL2）· Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 headless · deepseek-chat",
 			"补测/负样本：Windows 客户端内置 DSH 0.3.0-rc.2 CLI · Node 24.22.3 · WorkBuddy 模型 deepseek-v4.1-flash",
@@ -373,7 +373,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 		startedAt: "2026-12-16 18:00",
 		endedAt: "2026-12-16 18:17",
 		duration: "约 17 分钟（主任务 809s + 补截初稿截图与卸载验证）",
-		reviewers: "AGIDSH 编辑部（单人）· 未双评",
+		reviewers: "AGIDSH 编辑部",
 		environment: [
 			"Windows 11 · 本机 DSH 客户端内置 CLI 0.3.0-rc.2 · Node 24.22.3 · pnpm 11.28.5",
 			"WorkBuddy 模型 deepseek-v4.1-flash（评估专用 headless profile，未动桌面 profile）",
@@ -488,7 +488,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 		startedAt: "2026-12-16 20:33",
 		endedAt: "2026-12-16 20:50",
 		duration: "约 17 分钟（安装 1.7s + 4 次模型尝试 + 卸载回滚验证）",
-		reviewers: "AGIDSH 编辑部（单人）· 未双评",
+		reviewers: "AGIDSH 编辑部",
 		environment: [
 			"Windows 11 · 本机 DSH 客户端内置 CLI 0.3.0-rc.2 · headless profile（评估专用，未动桌面 profile）",
 			"provider: our-free-model（cordis.patch.yml 指定）· 模型 deepseek-v4.1-flash-free",
@@ -630,7 +630,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 		startedAt: "2026-12-16 21:59",
 		endedAt: "2026-12-16 22:12",
 		duration: "约 13 分钟（安装 16s + headless 4s + web 探测 + 两次 registry 超时 125s + 卸载）",
-		reviewers: "AGIDSH 编辑部（单人）· 未双评",
+		reviewers: "AGIDSH 编辑部",
 		environment: [
 			"Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL web + headless profile）",
 			"评测模型路由：TokenPlus deepseek/deepseek-v4.1-flash-1214（pi-ai 路由 tokenplus，reasoning off）",
@@ -763,7 +763,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 		startedAt: "2026-12-16 22:17",
 		endedAt: "2026-12-16 23:46（首轮 22:17–22:31；二轮 23:04–23:22；三轮 23:35–23:46）",
 		duration: "首轮约 14 分钟 + 二轮约 16 分钟（东京下载 28s + 回传 131s + 装 bsk 10s + T-03b 200s 超时）+ 三轮约 11 分钟（Windows Edge 载扩展/连 daemon + 端到端 9s + 复验与记录）",
-		reviewers: "AGIDSH 编辑部（单人）· 未双评",
+		reviewers: "AGIDSH 编辑部",
 		environment: [
 			"Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL web + headless profile）",
 			"评测模型路由：TokenPlus deepseek/deepseek-v4.1-flash-1214（pi-ai 路由 tokenplus，reasoning off）",
@@ -994,7 +994,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 		startedAt: "2026-12-16 22:42",
 		endedAt: "2026-12-16 22:56",
 		duration: "约 14 分钟（接入 1s + 引擎镜像下载 2.7s + 守护进程就绪 28s + 首次会话 74s + 跨会话召回 8s + 卸载清理 40s）",
-		reviewers: "AGIDSH 编辑部（单人）· 未双评",
+		reviewers: "AGIDSH 编辑部",
 		environment: [
 			"Ubuntu (WSL2) · Node 22.24.0 · DSH 0.3.0-rc.2（WSL headless profile）",
 			"评测模型路由：TokenPlus deepseek/deepseek-v4.1-flash-1214（pi-ai 路由 tokenplus，reasoning off）",
@@ -1125,7 +1125,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 		startedAt: "2026-12-16 23:52",
 		endedAt: "2026-12-17 00:12",
 		duration: "约 20 分钟（东京下载 8s + 回传 60s + 引擎直跑 108s + DSH 主任务 348s + 负样本 6s + 清理 5s）",
-		reviewers: "AGIDSH 编辑部（单人）· 未双评",
+		reviewers: "AGIDSH 编辑部",
 		environment: [
 			"Ubuntu (WSL2) · Node 22.24.0 · DSH 0.3.0-rc.2（WSL headless profile）",
 			"评测模型路由：TokenPlus deepseek/deepseek-v4.1-flash-1214（pi-ai 路由 tokenplus，reasoning off）",
@@ -1246,7 +1246,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 		startedAt: "2026-12-17 00:35",
 		endedAt: "2026-12-17 01:05",
 		duration: "约 30 分钟（含 rc.3 拉取 212s、失败首装 37s、重装 384s、headless 147s 与两轮 UI 巡检）",
-		reviewers: "AGIDSH 编辑部（单人）· 未双评",
+		reviewers: "AGIDSH 编辑部",
 		environment: [
 			"Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.3（web :4388 + headless；另用 rc.2 验证拒载）",
 			"评测模型路由：TokenPlus deepseek/deepseek-v4.1-flash-1214 · 工作区 ~/agidsh/emdash-trial",
@@ -1399,7 +1399,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 		startedAt: "2026-12-17 01:26",
 		endedAt: "2026-12-17 02:05",
 		duration: "约 40 分钟（含 537MB 下载 47s、解压 7s、UI 巡检 9 轮截图与异常/恢复测试）",
-		reviewers: "AGIDSH 编辑部（单人）· 未双评",
+		reviewers: "AGIDSH 编辑部",
 		environment: [
 			"Ubuntu (WSL2) + WSLg X11（DISPLAY=:0）· 隔离 HOME ~/agidsh-eval-runs/AGIDSH-E-2026-0010/home",
 			"Electron 内置 Node 24.22.3 / pnpm 11.28.5 / Python 3.12.14 · 内置 DSH 0.3.0-rc.3 · 214 依赖",

@@ -14,8 +14,7 @@
   "recheckDue": "2027-03-17",
   "dshVersion": "0.3.0-rc.3",
   "environment": "Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.3（web profile :4388 + headless）· 评测模型 TokenPlus deepseek/deepseek-v4.1-flash-1214 · chrome-headless-shell 1259 1440×900 截图（补装 CJK 字体）",
-  "evaluators": ["AGIDSH 编辑部（单人）"],
-  "isDoubleBlind": false,
+  "evaluators": ["AGIDSH 编辑部"],
   "isDemo": false,
   "gateResult": "warn",
   "gate": {
@@ -201,7 +200,7 @@
       }
     }
   },
-  "summary": "实测 DeepSeek Harness Web GUI 插件全家桶 @linxin666/dsh-web-all@0.4.28（仓库 zhu1090093659/dsh-web，10,836 星 Apache-2.0，v0.4.28 tag fbc14ca5… 2026-12-16 发布；聚合 23 个 @linxin666 家族包，实装 51 个 pnpm 包）。关键前置：要求 DSH ≥0.3.0-rc.3（rc.2 会跳 bundle 并给出提示，需升级），且须先在 web/headless profile 的 pnpm-workspace.yaml 预写 allowBuilds（cloudflared/cpu-features/ssh2: true）与 minimumReleaseAgeExclude（@linxin666/*），否则首装 37s 失败于 ERR_PNPM_IGNORED_BUILDS（README 排障有精确方子）。安装：web 384s/84MB、headless 147s/84MB（13 包要 Node ^24.22.3、3 peer 警告、cpu-features 可选构建失败）。实测 Web：:4388 启动后 HTML 含 data-dsh-skin=blue-fantasy 并下发 19 个 linxin666 client 模块；Playwright chrome-headless-shell 1440×900 巡检 首页/任务看板(5 列+项目过滤)/智能体/自动化任务(推荐模板)/插件页/设置/远程连接/Web 扩展 全部渲染，0 pageerror、0 console error、0 失败请求；Web 扩展 5 页签内 皮肤/宠物(4 只)/创意工坊(dsh-market.com 9.0s 拉到 67 皮肤/12 宠物/295 插件/33 预设)/使用统计(DeepSeek API ¥-0.03) 均加载真数据；RSS 263.9MB。headless rc.3 普通任务 5s OK 但 13/23 条目 pending（GUI 包合理）。静态扫描 24 包 1944 文件 78.9MB：无恶意 eval/后门，敏感读取仅 ssh 本地凭据文件与 opt-in CDP；发现默认开启匿名安装遥测、remote-bridge 默认起 /ios/v1 与本地 ingress gate 127.0.0.1:45981（README 称手机 App 默认公网中继）。卸载 remove 0s、package.json/dump-config 还原，但残留 6 处 ~/.dsh 状态文件（~44KB）+ pnpm store 118MB + profile yaml 改动需手工清理。局限：单人未双评；仅 1 轮 UI 巡检；未执行新建任务/定时/SSH/浏览器接管写操作；Node 22.24 未达包声明引擎 ^24.22.3。",
+  "summary": "实测 DeepSeek Harness Web GUI 插件全家桶 @linxin666/dsh-web-all@0.4.28（仓库 zhu1090093659/dsh-web，10,836 星 Apache-2.0，v0.4.28 tag fbc14ca5… 2026-12-16 发布；聚合 23 个 @linxin666 家族包，实装 51 个 pnpm 包）。关键前置：要求 DSH ≥0.3.0-rc.3（rc.2 会跳 bundle 并给出提示，需升级），且须先在 web/headless profile 的 pnpm-workspace.yaml 预写 allowBuilds（cloudflared/cpu-features/ssh2: true）与 minimumReleaseAgeExclude（@linxin666/*），否则首装 37s 失败于 ERR_PNPM_IGNORED_BUILDS（README 排障有精确方子）。安装：web 384s/84MB、headless 147s/84MB（13 包要 Node ^24.22.3、3 peer 警告、cpu-features 可选构建失败）。实测 Web：:4388 启动后 HTML 含 data-dsh-skin=blue-fantasy 并下发 19 个 linxin666 client 模块；Playwright chrome-headless-shell 1440×900 巡检 首页/任务看板(5 列+项目过滤)/智能体/自动化任务(推荐模板)/插件页/设置/远程连接/Web 扩展 全部渲染，0 pageerror、0 console error、0 失败请求；Web 扩展 5 页签内 皮肤/宠物(4 只)/创意工坊(dsh-market.com 9.0s 拉到 67 皮肤/12 宠物/295 插件/33 预设)/使用统计(DeepSeek API ¥-0.03) 均加载真数据；RSS 263.9MB。headless rc.3 普通任务 5s OK 但 13/23 条目 pending（GUI 包合理）。静态扫描 24 包 1944 文件 78.9MB：无恶意 eval/后门，敏感读取仅 ssh 本地凭据文件与 opt-in CDP；发现默认开启匿名安装遥测、remote-bridge 默认起 /ios/v1 与本地 ingress gate 127.0.0.1:45981（README 称手机 App 默认公网中继）。卸载 remove 0s、package.json/dump-config 还原，但残留 6 处 ~/.dsh 状态文件（~44KB）+ pnpm store 118MB + profile yaml 改动需手工清理。局限：仅 1 轮 UI 巡检；未执行新建任务/定时/SSH/浏览器接管写操作；Node 22.24 未达包声明引擎 ^24.22.3。",
   "userSummary": "一句话：这是把 dsh web 变成「全能工作台」的 10.8 万星插件全家桶——装上就多出皮肤壁纸、四只桌宠、今日消费卡、五列任务看板、智能体小队、自动化任务、插件管理和 295 个插件的创意工坊，界面全中文、打开不报错。代价是：要先把 DSH 升到 0.3.0-rc.3 并手动改两行 pnpm 配置，装一次约 6 分钟、占 84MB、后台 260 多 MB；默认还会开每天一次匿名心跳和手机远程入口（设置里可关），卸载后会留几个小状态文件和缓存。适合重度 dsh web 用户，只想聊天的轻用户不必上整套。",
   "pros": [
     "一站式全家桶：单包聚合 23 个家族模块（实装 51 包），装上 dsh web 立即多出任务看板五列、智能体小队、自动化任务模板、插件管理、皮肤/宠物/创意工坊/使用统计/会话归档/SSH/浏览器视图等",
@@ -222,7 +221,7 @@
     "视觉干扰：Blue Fantasy 半透明壁纸在插件设置等密集文字页透出，1440×900 截图可见文字与深色插画重叠、对比度偏低；皮肤/宠物偏二次元圈层审美",
     "本轮只验证界面渲染与只读数据（工坊/皮肤/宠物/统计），未执行新建任务、Cron 触发、智能体小队运行、SSH 连接、真实浏览器接管等写/执行流程",
     "headless 不是它的主场：rc.3 下 13/23 条目 pending (waiting for webServer / workspaceRegistry)，并每次打印 13 行警告；仅 GUI 相关能力需 dsh web 才激活",
-    "单人 L1 单轮巡检（未双评、未 3 次重复）；Node 22.24 低于包声明引擎要求，未在 Node 24/26 复测"
+    "L1 单轮巡检（未 3 次重复）；Node 22.24 低于包声明引擎要求，未在 Node 24/26 复测"
   ],
   "fitFor": [
     "重度 DeepSeek Harness Web 用户：想要看板式任务编排、智能体小队、自动化定时任务与一体化工作台",

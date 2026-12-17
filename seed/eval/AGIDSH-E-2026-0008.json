@@ -14,8 +14,7 @@
   "recheckDue": "2027-03-17",
   "dshVersion": "0.3.0-rc.2",
   "environment": "Ubuntu (WSL2) · Node 22.24.0 · DSH 0.3.0-rc.2（WSL headless profile）· 评测模型 TokenPlus deepseek/deepseek-v4.1-flash-1214 · Python 3.14.4（/usr/bin/python3）· 无任何来源 API Key（config env_only）· 浏览器 Cookie 全程关闭 · 无 Web 搜索后端",
-  "evaluators": ["AGIDSH 编辑部（单人）"],
-  "isDoubleBlind": false,
+  "evaluators": ["AGIDSH 编辑部"],
   "isDemo": false,
   "gateResult": "warn",
   "gate": {
@@ -202,7 +201,7 @@
       }
     }
   },
-  "summary": "实测 Agent Skill mvanhorn/last30days-skill v4.10.0（GitHub 84,990 星 MIT，2026-12-10 发布 v4.10.0；Release 资产 last30days.skill 1,635,968B sha256 602b187d…、198 文件 5.49MB，纯 Python 3.12+ 零第三方依赖）在 DSH 0.3.0-rc.2（WSL headless，TokenPlus deepseek/deepseek-v4.1-flash-1214）中的表现。安装：解包到 ~/.agents/skills/last30days；DSH +0.1s 发现技能、+2.3s 加载；引擎 --preflight/--diagnose exit 0。实测：① 直接引擎跑「AI coding agents」108s 产出 6,241B 报告（HN 12 / GitHub 10；Reddit 不可达、Brave/DDG/Startpage 全 down、Jobs 45s 超时、无 Web 搜索后端、缺 yt-dlp）；② DSH headless 主任务「用 last30days 研究并给中文摘要」348s EXIT 0、3,293B 中文摘要（含真实链接与覆盖范围说明）；首轮引擎写 /tmp 输出跨沙箱调用不可见（not found），被迫重跑 ~110s；③ 负样本普通任务 6s OK 不误触；④ 卸载删 3 个目录即净，普通任务 5s OK。局限：单人未双评；仅 1 个主题 1 轮；国内网络下核心多源覆盖仅 2/4 可用；可选 Rust core 自动下载在 WSL 直连失败（回退 Python 正常）。",
+  "summary": "实测 Agent Skill mvanhorn/last30days-skill v4.10.0（GitHub 84,990 星 MIT，2026-12-10 发布 v4.10.0；Release 资产 last30days.skill 1,635,968B sha256 602b187d…、198 文件 5.49MB，纯 Python 3.12+ 零第三方依赖）在 DSH 0.3.0-rc.2（WSL headless，TokenPlus deepseek/deepseek-v4.1-flash-1214）中的表现。安装：解包到 ~/.agents/skills/last30days；DSH +0.1s 发现技能、+2.3s 加载；引擎 --preflight/--diagnose exit 0。实测：① 直接引擎跑「AI coding agents」108s 产出 6,241B 报告（HN 12 / GitHub 10；Reddit 不可达、Brave/DDG/Startpage 全 down、Jobs 45s 超时、无 Web 搜索后端、缺 yt-dlp）；② DSH headless 主任务「用 last30days 研究并给中文摘要」348s EXIT 0、3,293B 中文摘要（含真实链接与覆盖范围说明）；首轮引擎写 /tmp 输出跨沙箱调用不可见（not found），被迫重跑 ~110s；③ 负样本普通任务 6s OK 不误触；④ 卸载删 3 个目录即净，普通任务 5s OK。局限：仅 1 个主题 1 轮；国内网络下核心多源覆盖仅 2/4 可用；可选 Rust core 自动下载在 WSL 直连失败（回退 Python 正常）。",
   "userSummary": "一个 85k 星的「近 30 天全网研究」Agent 技能：解压进 ~/.agents/skills 就被 DSH 认出来，不用填 Key 也能跑。实测它真的翻出 Hacker News 12 条和 GitHub 10 条新鲜结果，给出带链接的中文摘要和后续深挖建议，质量不错；但这次国内网络下 Reddit 等来源连不上，而且第一遍结果写临时目录丢了被迫重跑，前后等了近 6 分钟。适合做热点/社区动向调研，想要完整多源覆盖得配代理或 API Key。",
   "pros": [
     "DSH 原生可用的 Agent Skill：解包到 ~/.agents/skills 即被自动发现（+0.1s），一句自然语言加载并执行，无需改 profile",

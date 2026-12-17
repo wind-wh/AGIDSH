@@ -54,7 +54,6 @@ function rowToReport(row) {
     dshVersion: row.dsh_version,
     environment: row.environment || "",
     evaluators: parseJson(row.evaluators, []),
-    isDoubleBlind: !!row.is_double_blind,
     isDemo: !!row.is_demo,
     status: row.status,
     gateResult: row.gate_result || "pass",

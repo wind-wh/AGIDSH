@@ -15,8 +15,7 @@
   "recheckDue": "2027-03-16",
   "dshVersion": "0.3.0-rc.2",
   "environment": "Ubuntu 24.04 · Node 22 · DSH Web",
-  "evaluators": ["editor"],
-  "isDoubleBlind": false,
+  "evaluators": ["AGIDSH 编辑部"],
   "isDemo": false,
   "gateResult": "pass",
   "gate": {
@@ -31,7 +30,7 @@
     "note": ""
   },
   "dimensions": {
-    "trust": { "reason": "维度评审理由", "userReason": "维度说人话", "items": {
+    "trust": { "reason": "维度评测理由", "userReason": "维度说人话", "items": {
       "scan": { "score": 4, "reason": "证据化理由", "userReason": "说人话", "evidence": [{ "type": "doc", "label": "README L1", "quote": "原文摘录" }] },
       "permission": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
       "supplyChain": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
@@ -62,7 +61,7 @@
       "delight": { "score": 4, "reason": "", "userReason": "", "evidence": [] }
     } }
   },
-  "summary": "评审摘要（给工程师看）",
+  "summary": "评测摘要（给工程师看）",
   "userSummary": "一句话结论（给普通用户看）",
   "pros": ["亮点 1", "亮点 2"],
   "cons": ["注意 1", "注意 2"],

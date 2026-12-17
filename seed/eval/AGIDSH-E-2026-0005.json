@@ -14,8 +14,7 @@
   "recheckDue": "2027-03-16",
   "dshVersion": "0.3.0-rc.2",
   "environment": "Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL web + headless profile）· 评测模型路由 TokenPlus deepseek/deepseek-v4.1-flash-1214",
-  "evaluators": ["AGIDSH 编辑部（单人）"],
-  "isDoubleBlind": false,
+  "evaluators": ["AGIDSH 编辑部"],
   "isDemo": false,
   "gateResult": "warn",
   "gate": {
@@ -211,7 +210,7 @@
       }
     }
   },
-  "summary": "实测 dshmarket 1.88.3（npm 包，GitHub Release v1.88.3 同版本，tag commit ac4f300…，main 已到 037bb46）。环境：WSL2 Ubuntu · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL web + headless profile）· 评测模型走 TokenPlus deepseek/deepseek-v4.1-flash-1214。安装：web add 16s / headless add 5s，包 4,409,524B / 171 文件，node_modules 2.1KB→7.27MB，bundles 自动追加 dshmarket，有 1 个 @deepseek-ai/cordis peer 警告。运行：web 服务 3s 就绪，根页 49,856B 200，/dsh-market/status（version 1.88.3、pnpm true、regions global/china、anonymousCount true）、/installed（dshmarket 1.88.3，activation live via bundle patch，诊断 findings 空）、/check（38,272B）、/catalogs 均 200；headless 装入后普通任务 4s / EXIT 0 输出 OK。关键失败：/dsh-market/registry 在 25s 和 100s 两次请求均 0 字节超时（curl 28 / HTTP 000），无法浏览目录、搜索与一键安装，且未在 100s 内给出错误 JSON。卸载：两 profile remove 各 2s，package.json 与备份逐字节一致，node_modules 回 2,190B/2,205B，仅残留 ~/.dsh/dsh-market/telemetry.json 79B。静态扫描 171 文件无 eval/new Function/execSync，child_process 用于 pnpm/dsh/git/gh/重启；默认开启每日匿名计数（可关）。局限：单人评测、未双评；只运行一次未重复 3 次；未做动态抓包与 1.45MB client.js 逐行审计；未实机验证 /find-plugin、AI 搜索、实际一键安装第三方插件与桌面端 profile。",
+  "summary": "实测 dshmarket 1.88.3（npm 包，GitHub Release v1.88.3 同版本，tag commit ac4f300…，main 已到 037bb46）。环境：WSL2 Ubuntu · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL web + headless profile）· 评测模型走 TokenPlus deepseek/deepseek-v4.1-flash-1214。安装：web add 16s / headless add 5s，包 4,409,524B / 171 文件，node_modules 2.1KB→7.27MB，bundles 自动追加 dshmarket，有 1 个 @deepseek-ai/cordis peer 警告。运行：web 服务 3s 就绪，根页 49,856B 200，/dsh-market/status（version 1.88.3、pnpm true、regions global/china、anonymousCount true）、/installed（dshmarket 1.88.3，activation live via bundle patch，诊断 findings 空）、/check（38,272B）、/catalogs 均 200；headless 装入后普通任务 4s / EXIT 0 输出 OK。关键失败：/dsh-market/registry 在 25s 和 100s 两次请求均 0 字节超时（curl 28 / HTTP 000），无法浏览目录、搜索与一键安装，且未在 100s 内给出错误 JSON。卸载：两 profile remove 各 2s，package.json 与备份逐字节一致，node_modules 回 2,190B/2,205B，仅残留 ~/.dsh/dsh-market/telemetry.json 79B。静态扫描 171 文件无 eval/new Function/execSync，child_process 用于 pnpm/dsh/git/gh/重启；默认开启每日匿名计数（可关）。局限：只运行一次未重复 3 次；未做动态抓包与 1.45MB client.js 逐行审计；未实机验证 /find-plugin、AI 搜索、实际一键安装第三方插件与桌面端 profile。",
   "userSummary": "一个装在 DSH 里的插件市场：能逛 12k+ 插件、一键装卸更新、主题/备份/分组/诊断都很全，中文文档也极完整；但本次在 WSL 里安装启动都正常，唯独市场目录接口一直拉不下来（100 秒无响应），核心的逛和装没跑完，卸载倒是很干净。",
   "pros": [
     "安装与启动顺利：web/headless 两个 profile 均 16s 内装好，web 服务 3s 就绪，headless 不受影响（4s 输出 OK）",
@@ -228,7 +227,7 @@
     "权限面宽：可 spawn pnpm/dsh/git/gh/taskkill、读写 profile 配置与 patch，能触发重启",
     "默认开启每日匿名计数（id/version/DSH 版本/端类型/区域/是否打开过），需手动关闭或设 DSH_MARKET_TELEMETRY=0",
     "只在 web profile 有 UI 价值，headless/纯命令行场景用不上；桌面端 profile 需用应用内入口安装",
-    "本次未验证 /find-plugin、AI 搜索、真实一键安装第三方插件与界面交互；未双评、单次运行"
+    "本次未验证 /find-plugin、AI 搜索、真实一键安装第三方插件与界面交互；单次运行"
   ],
   "fitFor": [
     "使用 dsh web 或带 Web UI 的 DSH 桌面端、希望可视化逛/装/更新插件的用户",

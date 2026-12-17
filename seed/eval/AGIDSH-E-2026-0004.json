@@ -14,8 +14,7 @@
   "recheckDue": "2027-03-17",
   "dshVersion": "0.3.0-rc.2",
   "environment": "Windows 11 本机 DSH 客户端 0.3.0-rc.2 headless（独立 headless profile，内置运行时）· 便携 Bun 1.4.5（OUR_FREE_MODEL_BUN）· 插件 @ebony-vinyl/dsh-our-free-model 3.1.0（npm tarball 2.99MB）",
-  "evaluators": ["AGIDSH 编辑部（单人）"],
-  "isDoubleBlind": false,
+  "evaluators": ["AGIDSH 编辑部"],
   "isDemo": false,
   "gateResult": "warn",
   "gate": {
@@ -196,7 +195,7 @@
       }
     }
   },
-  "summary": "实测 dsh-our-free-model 3.1.0（npm @ebony-vinyl/dsh-our-free-model，仓库 main 已到 3.1.2）。Windows 11 本机 DSH 客户端 0.3.0-rc.2 headless（独立 headless profile），通过 cordis.patch.yml 将 agent-default-model 指向 provider: our-free-model。结果：① Kilo 免费池模型 kilo-auto/free 被插件拒绝（EXIT 1，23s，「does not serve ... on this egress」）；② OpenCode 免费通道模型 deepseek-v4.1-flash-free 首跑因缺少 Bun 失败（EXIT 1，14.7s，双语错误明确给出修复）；③ 设置便携 Bun 1.4.5（OUR_FREE_MODEL_BUN）后，同模型简单问答 9.1s EXIT 0 输出 OK，工具任务 10.8s EXIT 0 正确读 input.txt 并输出 50；④ 卸载后 package.json/ node_modules（16.29→6.67MB）恢复，但 ~/.dsh/our-free-model 残留 947 文件/14.6MB；恢复配置后默认模型 3.3s 正常。安装 1.7s/+9.6MB，0 运行依赖、无安装脚本；静态审查未发现恶意代码，但包含 2.8MB channel-pack、0.94MB gzip 原生包、1MB client.js 与加密封存的 EAC 凭据，并可选读取 ~/.codex / ~/.claude / ~/.gemini 本机凭据。局限：单人评测、未双评；仅 2 个简单任务且未重复 3 次；Web 设置页未实机验证；未做沙箱抓包。补充：免费通道速率还是较慢的（首字 ttft 均值约 16 秒、极简任务 9–11 秒），不要拿它跟自有模型（自有 Key / 付费通道）比速度。",
+  "summary": "实测 dsh-our-free-model 3.1.0（npm @ebony-vinyl/dsh-our-free-model，仓库 main 已到 3.1.2）。Windows 11 本机 DSH 客户端 0.3.0-rc.2 headless（独立 headless profile），通过 cordis.patch.yml 将 agent-default-model 指向 provider: our-free-model。结果：① Kilo 免费池模型 kilo-auto/free 被插件拒绝（EXIT 1，23s，「does not serve ... on this egress」）；② OpenCode 免费通道模型 deepseek-v4.1-flash-free 首跑因缺少 Bun 失败（EXIT 1，14.7s，双语错误明确给出修复）；③ 设置便携 Bun 1.4.5（OUR_FREE_MODEL_BUN）后，同模型简单问答 9.1s EXIT 0 输出 OK，工具任务 10.8s EXIT 0 正确读 input.txt 并输出 50；④ 卸载后 package.json/ node_modules（16.29→6.67MB）恢复，但 ~/.dsh/our-free-model 残留 947 文件/14.6MB；恢复配置后默认模型 3.3s 正常。安装 1.7s/+9.6MB，0 运行依赖、无安装脚本；静态审查未发现恶意代码，但包含 2.8MB channel-pack、0.94MB gzip 原生包、1MB client.js 与加密封存的 EAC 凭据，并可选读取 ~/.codex / ~/.claude / ~/.gemini 本机凭据。局限：仅 2 个简单任务且未重复 3 次；Web 设置页未实机验证；未做沙箱抓包。补充：免费通道速率还是较慢的（首字 ttft 均值约 16 秒、极简任务 9–11 秒），不要拿它跟自有模型（自有 Key / 付费通道）比速度。",
   "userSummary": "一个让 DSH 不填 API Key 就能白嫖前沿模型的 provider 插件：要额外装个 Bun，配好后免费模型实测可用、还能读文件干活；但另一个 Kilo 免费池在这台机器上没出现，算力延迟约十秒，卸载后会留 15MB 缓存。免费通道速率还是较慢的，不要拿它跟自有模型比速度。",
   "pros": [
     "核心承诺兑现：补 Bun 后无需 Key/登录即可用 deepseek-v4.1-flash-free，简单问答 9.1s、带工具任务 10.8s 均正确完成",

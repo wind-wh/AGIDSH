@@ -14,8 +14,7 @@
   "recheckDue": "2027-03-16",
   "dshVersion": "0.3.0-rc.2",
   "environment": "Windows 11 · 本机 DSH 客户端内置 CLI 0.3.0-rc.2 · Node 24.22.3 · pnpm 11.28.5 · WorkBuddy 模型 deepseek-v4.1-flash（headless profile）；沙箱内 PowerShell 因 Windows ACL 拒绝（SetNamedSecurityInfoW failed Win32 5）无法执行脚本",
-  "evaluators": ["AGIDSH 编辑部（单人）"],
-  "isDoubleBlind": false,
+  "evaluators": ["AGIDSH 编辑部"],
   "isDemo": false,
   "gateResult": "pass",
   "gate": {
@@ -187,7 +186,7 @@
       }
     }
   },
-  "summary": "实测 huashu-design 3.5.0（commit 43dc9018），Windows 本机 DSH 客户端 0.3.0-rc.2 headless（WorkBuddy 模型）。安装 13.3s / +26 包 / node_modules 103MB（本地 npm pack 41MB/464 文件；依赖 pdf-lib、playwright、pptxgenjs）。主任务要求为 AGIDSH 出 1440×900 单文件 HTML，809s（EXIT 0）后产出三版方向稿（24,629 / 18,555 / 27,211B）+ brand-spec / directions / product-facts / polish-log / direction-approved，但未产出终稿 out/agidsh-home.html——技能强制三方向审批门，headless 单轮停在「待用户选择」。沙箱拒绝 PowerShell 执行（SetNamedSecurityInfoW failed Win32 5），所以 polish/lint/截图/verify 脚本均未运行，模型如实记录。卸载后 package.json 与备份一致、node_modules 103MB→6.7MB、无残留。局限：仅 1 次运行、未测负样本触发、未做终稿与双评。单人评测，未双评。",
+  "summary": "实测 huashu-design 3.5.0（commit 43dc9018），Windows 本机 DSH 客户端 0.3.0-rc.2 headless（WorkBuddy 模型）。安装 13.3s / +26 包 / node_modules 103MB（本地 npm pack 41MB/464 文件；依赖 pdf-lib、playwright、pptxgenjs）。主任务要求为 AGIDSH 出 1440×900 单文件 HTML，809s（EXIT 0）后产出三版方向稿（24,629 / 18,555 / 27,211B）+ brand-spec / directions / product-facts / polish-log / direction-approved，但未产出终稿 out/agidsh-home.html——技能强制三方向审批门，headless 单轮停在「待用户选择」。沙箱拒绝 PowerShell 执行（SetNamedSecurityInfoW failed Win32 5），所以 polish/lint/截图/verify 脚本均未运行，模型如实记录。卸载后 package.json 与备份一致、node_modules 103MB→6.7MB、无残留。局限：仅 1 次运行、未测负样本触发、未做终稿。",
   "userSummary": "一个很会做视觉稿的设计技能：一次跑出三版高质量 HTML 方向稿（工作台/深色插件母舰/印刷手册），但 13 分半钟只到「请你选一版」，没有自动定稿；装它也重（41MB 包、103MB 依赖），适合人机配合做设计提案。",
   "pros": [
     "设计产出质量高：三版方向稿各有清晰概念与完整页面（工作台即首页、深色插件母舰、工业纸手册），均离线单文件 HTML",

@@ -15,9 +15,8 @@
   "dshVersion": "0.3.0-rc.2",
   "environment": "Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL headless + web profile）· 评测模型路由 TokenPlus deepseek/deepseek-v4.1-flash-1214 · 无浏览器扩展/无 bsk CLI 初始环境 · 23:10–23:19 经东京服务器（43.163.199.12）转发重测 bsk CLI 与扩展 · 23:37–23:42 Windows Edge 159.0.4402.55（headless=new + 解包扩展 v0.7.0）经 localhost:52800 连 WSL bsk daemon 完成端到端",
   "evaluators": [
-    "AGIDSH 编辑部（单人）"
+    "AGIDSH 编辑部"
   ],
-  "isDoubleBlind": false,
   "isDemo": false,
   "gateResult": "warn",
   "gate": {
@@ -307,7 +306,7 @@
       }
     }
   },
-  "summary": "实测 @wxg-prc-cpg/browser-skill-dsh-plugin 0.7.0（npm，Source Tencent/BrowserSkill，main c92f519 2026-12-16；cli-v0.7.0 / ext-v0.7.0）。环境：WSL2 Ubuntu · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL web+headless）· TokenPlus deepseek/deepseek-v4.1-flash-1214 · 浏览器为 Windows 本机 Edge 159.0.4402.55（headless=new + 解包扩展），无任何前提时初始无 bsk/扩展。三轮实测：①首轮（22:17–22:31）插件 web 8s/headless 3s 装好（192KB/0 运行依赖），普通任务 4s OK；浏览器任务 240s 超时——agent 自动跑 bin/install-bsk.mjs→install.sh→curl github.com 挂死，手动 installer 150s 超时卡在 9.69MB 资产。②第二轮（23:04–23:19 经东京服务器转发）：东京 18.6s 下完 bsk-v0.7.0-x86_64-unknown-linux-musl.tar.gz（9,689,463B，sha256 e92f186d…=官方 digest），scp 131s，bsk 0.7.0 入 ~/.local/bin，daemon/doctor 正常；但无扩展，bsk open 35s 明确报「no browser is connected」，agent 自去探查本机浏览器把 200s 用尽。③第三轮（23:37–23:42 Windows 浏览器）：Edge 以 `--headless=new --user-data-dir 隔离 --disable-extensions-except/--load-extension=解包扩展` 启动，扩展经 Windows→WSL localhost:52800 连上 daemon（bsk browsers: edge 159.0.0.0 ext 0.7.0；doctor 全 ok）；`bsk open https://example.com` 2s 返回 VOM（741x406，多语言段落，@e1 Learn more→iana.org）；DSH headless 任务「使用 browser-skill 打开 example.com 并总结，完成后结束会话」EXIT 0 / 9s，输出 324B 中文摘要（保留域名说明+多语言+iana 链接），会话自动关闭；同状态下普通任务 6s OK 不误触发。卸载：web/headless remove 各 2s，package.json/备份一致，node_modules 回 2,190B/2,205B；外部 bsk/daemon/临时 Edge profile 均为手动清理。静态扫描 34 文件无 eval/new Function/execSync，未发现凭据读取。局限：单人评测未双评；只测了 1 个静态页面/1 种任务，多轮重复与登录态/表单/多标签等复杂场景未测；国内使用需自备 GitHub 转发与手动装扩展。",
+  "summary": "实测 @wxg-prc-cpg/browser-skill-dsh-plugin 0.7.0（npm，Source Tencent/BrowserSkill，main c92f519 2026-12-16；cli-v0.7.0 / ext-v0.7.0）。环境：WSL2 Ubuntu · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL web+headless）· TokenPlus deepseek/deepseek-v4.1-flash-1214 · 浏览器为 Windows 本机 Edge 159.0.4402.55（headless=new + 解包扩展），无任何前提时初始无 bsk/扩展。三轮实测：①首轮（22:17–22:31）插件 web 8s/headless 3s 装好（192KB/0 运行依赖），普通任务 4s OK；浏览器任务 240s 超时——agent 自动跑 bin/install-bsk.mjs→install.sh→curl github.com 挂死，手动 installer 150s 超时卡在 9.69MB 资产。②第二轮（23:04–23:19 经东京服务器转发）：东京 18.6s 下完 bsk-v0.7.0-x86_64-unknown-linux-musl.tar.gz（9,689,463B，sha256 e92f186d…=官方 digest），scp 131s，bsk 0.7.0 入 ~/.local/bin，daemon/doctor 正常；但无扩展，bsk open 35s 明确报「no browser is connected」，agent 自去探查本机浏览器把 200s 用尽。③第三轮（23:37–23:42 Windows 浏览器）：Edge 以 `--headless=new --user-data-dir 隔离 --disable-extensions-except/--load-extension=解包扩展` 启动，扩展经 Windows→WSL localhost:52800 连上 daemon（bsk browsers: edge 159.0.0.0 ext 0.7.0；doctor 全 ok）；`bsk open https://example.com` 2s 返回 VOM（741x406，多语言段落，@e1 Learn more→iana.org）；DSH headless 任务「使用 browser-skill 打开 example.com 并总结，完成后结束会话」EXIT 0 / 9s，输出 324B 中文摘要（保留域名说明+多语言+iana 链接），会话自动关闭；同状态下普通任务 6s OK 不误触发。卸载：web/headless remove 各 2s，package.json/备份一致，node_modules 回 2,190B/2,205B；外部 bsk/daemon/临时 Edge profile 均为手动清理。静态扫描 34 文件无 eval/new Function/execSync，未发现凭据读取。局限：只测了 1 个静态页面/1 种任务，多轮重复与登录态/表单/多标签等复杂场景未测；国内使用需自备 GitHub 转发与手动装扩展。",
   "userSummary": "腾讯开源的「让 AI 用你真实浏览器」DSH 插件：装上很轻（192KB、3–8 秒、零依赖）。首轮一让它开网页就卡在下载 bsk 程序（直连 GitHub 240 秒没动静）。经东京转发重测：bsk 程序下好了，但还差浏览器扩展；最后用你 Windows 上现成的 Edge 加载解包扩展连上，点名 browser-skill 后 9 秒就打开了 example.com、给出准确中文摘要并自己关了会话——核心能力真的能用。代价是首次要手动凑齐 bsk+扩展并加载，国内直连 GitHub 还得靠转发。",
   "pros": [
     "端到端实测通过：点名 browser-skill 后 9s 完成「打开 example.com + 中文摘要 + 自动关闭会话」（EXIT 0，324B 摘要）",

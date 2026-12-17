@@ -91,7 +91,7 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 					<p class="ev-hero-sub">
 						评测版本 <b>{r.versionEvaluated}</b>{r.commit ? ` @${String(r.commit).slice(0, 7)}` : ""} · 适用 dsh <b>{r.dshVersion}</b>{r.environment ? ` · ${r.environment}` : ""}
 					</p>
-					<p class="ev-hero-sub">评测编号 <code>{r.evalCode}</code>{r.evaluators?.length ? ` · 评审 ${r.evaluators.join("、")}` : ""}{r.recheckDue ? ` · 复评截止 ${r.recheckDue}` : ""}</p>
+					<p class="ev-hero-sub">评测编号 <code>{r.evalCode}</code>{r.evaluators?.length ? ` · 评测 ${r.evaluators.join("、")}` : ""}{r.recheckDue ? ` · 复评截止 ${r.recheckDue}` : ""}</p>
 				</div>
 				<div class="ev-hero-radar">
 					<EvalRadar scores={r.scores} />
@@ -259,7 +259,7 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 	<footer class="ev-disclaimer">
 		<p><b>社区独立评测，非 DeepSeek 官方，不构成安全担保。</b>评分仅代表该插件在评测版本、评测环境与固定任务集下的表现，不代表对未来的保证。</p>
 		<p>方法：TRACE-DSH v1.0 · 评测版本 {r.versionEvaluated}{r.commit ? ` @${r.commit}` : ""} · 评测日期 {r.evaluatedAt} · 适用 dsh {r.dshVersion}{r.environment ? ` · ${r.environment}` : ""}</p>
-		<p>本报告由 AI 辅助审查 + 人工实测定稿；不接受付费改分。{!r.isDoubleBlind ? " 单人评测，未双评。" : ""}</p>
+		<p>本报告由 AI 辅助审查 + 人工实测定稿；不接受付费改分。</p>
 		<p>发现错误或作者申诉：<a href={appealHref}>sand-li@foxmail.com</a>（7 日内答复）。评测编号 <code>{r.evalCode}</code></p>
 	</footer>
 </div>

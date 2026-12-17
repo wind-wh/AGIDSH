@@ -17,7 +17,6 @@ CREATE TABLE IF NOT EXISTS ec_eval_reports (
   dsh_version TEXT NOT NULL,
   environment TEXT,
   evaluators TEXT,
-  is_double_blind INTEGER NOT NULL DEFAULT 0,
   is_demo INTEGER NOT NULL DEFAULT 0,
   gate_result TEXT NOT NULL DEFAULT 'pass',
   gate_json TEXT,
