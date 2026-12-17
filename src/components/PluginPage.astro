@@ -13,7 +13,11 @@ import { catLabel, kindLabel, platformLabel } from "../utils/categories";
 import { normalizePortableMarkdown } from "../utils/portable-markdown";
 import EvalReport from "./EvalReport.astro";
 import EvalState from "./EvalState.astro";
+import L0Panel from "./L0Panel.astro";
 import { getPublishedByRef } from "../lib/eval/repo";
+import { roundStampSvg } from "../lib/eval/stamp.js";
+import { getL0Result } from "../lib/l0/repo.js";
+import { l0VerdictLabel } from "../lib/l0/labels.js";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
@@ -24,6 +28,16 @@ const zh = locale === "zh-CN";
 // TRACE-DSH 评测报告：仅中文详情页；读不到/坏 JSON 一律降级为 null（未评测态），绝不 500
 const evalReport = zh ? getPublishedByRef(slug) : null;
 const hasEvalSplit = !!(zh && evalReport);
+// 圆形等级印章：仅已发布评测（有总分与星级）的中文详情页盖印；盖在封面左上角，可覆盖图片与文字
+const stampOk = !!(hasEvalSplit && evalReport.total != null && Number.isFinite(Number(evalReport.stars)));
+const stampSvg = stampOk
+	? roundStampSvg({ stars: evalReport.stars, total: evalReport.total, code: evalReport.evalCode, uid: "hero-stamp" })
+	: "";
+const stampLabel = stampOk
+	? `TRACE-DSH 实测评测：${Number(evalReport.total).toFixed(1)} 分，${evalReport.stars} 星（点击查看评测报告）`
+	: "";
+// L0 安全体检结论：仅中文详情页展示；缺表/坏数据降级为 null，绝不 500
+const l0 = zh ? getL0Result(slug) : null;
 
 const { entry: plugin, error, cacheHint } = await getEmDashEntry("plugins", slug, { locale });
 if (error) throw error;
@@ -164,6 +178,11 @@ const breadcrumbLd = {
 						<a class="ds-pill is-accent" href={catHref}>{catLabel(primaryCat, locale)}</a>
 						<span class="ds-pill">{kindLabel(d.plugin_kind, locale)}</span>
 						{archived && <span class="ds-pill is-warn">{zh ? "已归档" : "Archived"}</span>}
+						{l0 && (
+							<a class:list={["ds-pill", "ds-l0-pill", `is-${l0.verdict}`]} href="#l0" title={zh ? "查看 L0 安全体检结论" : "L0 security screening"}>
+								L0 {l0VerdictLabel(l0.verdict, zh)}
+							</a>
+						)}
 						{d.language && <span class="ds-pill">{d.language}</span>}
 					</div>
 
@@ -211,7 +230,17 @@ const breadcrumbLd = {
 				{d.preview && (
 					<div class="ds-hero-media" {...plugin.edit.preview}>
 						<Image image={d.preview} width={1280} height={720} priority alt={d.title} />
+						{stampOk && (
+							<a class="ds-hero-stamp" href="#evaluation" title="查看 TRACE-DSH 评测报告" aria-label={stampLabel}>
+								<span class="ds-hero-stamp-art" set:html={stampSvg} />
+							</a>
+						)}
 					</div>
+				)}
+				{!d.preview && stampOk && (
+					<a class="ds-hero-stamp is-fallback" href="#evaluation" title="查看 TRACE-DSH 评测报告" aria-label={stampLabel}>
+						<span class="ds-hero-stamp-art" set:html={stampSvg} />
+					</a>
 				)}
 
 				<dl class="ds-hero-stats">
@@ -314,6 +343,9 @@ const breadcrumbLd = {
 						: "Requires DeepSeek Harness (DSH). The first command needs a host that supports the github: prefix; otherwise use the second one to clone locally."}
 				</p>
 			</section>
+
+			{/* ========== L0 安全体检 ========== */}
+			{l0 && <L0Panel result={l0} zh={true} />}
 
 
 			{/* ========== 正文 ========== */}
@@ -590,12 +622,18 @@ const breadcrumbLd = {
 	.ds-crumb a { color: inherit; text-decoration: none; }
 	.ds-crumb a:hover { color: var(--color-accent-ink); text-decoration: underline; }
 
-	.ds-hero-card { display: grid; gap: 1.4rem; grid-template-columns: 1fr; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); padding: 1.35rem; }
+	.ds-hero-card { position: relative; display: grid; gap: 1.4rem; grid-template-columns: 1fr; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); padding: 1.35rem; }
 	@media (min-width: 900px) { .ds-hero-card { grid-template-columns: 1.4fr 0.85fr; padding: 1.8rem; } }
+	.ds-hero-main { position: relative; min-width: 0; }
 	.ds-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.6rem; }
 	.ds-pill { display: inline-flex; align-items: center; font-size: 0.72rem; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--color-surface-2); color: var(--color-text-secondary); border: 1px solid var(--color-border); text-decoration: none; }
 	.ds-pill.is-accent { background: var(--color-accent-soft); color: var(--color-accent-ink); border-color: transparent; font-weight: 600; }
 	.ds-pill.is-warn { background: color-mix(in srgb, #ff6b35 12%, transparent); color: #ff6b35; border-color: transparent; }
+	.ds-pill.ds-l0-pill { font-weight: 700; }
+	.ds-pill.ds-l0-pill.is-pass { color: #4ade80; border-color: rgba(74, 222, 128, 0.5); background: rgba(74, 222, 128, 0.12); }
+	.ds-pill.ds-l0-pill.is-warn { color: #ff8a5c; border-color: rgba(255, 107, 53, 0.55); background: rgba(255, 107, 53, 0.14); }
+	.ds-pill.ds-l0-pill.is-risk { color: #ff6b81; border-color: rgba(255, 92, 122, 0.6); background: rgba(255, 92, 122, 0.16); }
+	.ds-pill.ds-l0-pill.is-unchecked { color: rgba(255, 255, 255, 0.6); border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.05); }
 
 	.ds-hero-card h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.22; letter-spacing: -0.02em; font-weight: 750; }
 
@@ -625,7 +663,19 @@ const breadcrumbLd = {
 	.ds-btn-primary:hover { background: var(--color-accent-ink); }
 	.ds-btn.is-copied { border-color: #a0c4e8; color: #a0c4e8; }
 
+	.ds-hero-media { position: relative; }
 	.ds-hero-media :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.7rem; border: 1px solid var(--color-border); }
+
+	/* 圆形等级印章：盖在封面左上角，允许压住图片与左侧文字；点击跳转评测面板 */
+	.ds-hero-stamp { position: absolute; z-index: 4; left: -54px; top: 12px; width: 124px; height: 124px; display: block; text-decoration: none; transform: rotate(-11deg); transform-origin: 50% 50%; filter: drop-shadow(0 8px 16px rgba(4, 12, 24, 0.5)); transition: transform 0.18s ease, filter 0.18s ease; }
+	.ds-hero-stamp:hover { transform: rotate(-6deg) scale(1.04); filter: drop-shadow(0 10px 20px rgba(4, 12, 24, 0.6)); }
+	.ds-hero-stamp:focus-visible { outline: 2px solid #ff6b35; outline-offset: 4px; }
+	.ds-hero-stamp-art, .ds-hero-stamp-art :global(svg) { display: block; width: 100%; height: 100%; }
+	.ds-hero-stamp.is-fallback { left: auto; right: 10px; top: 10px; width: 96px; height: 96px; }
+	@media (max-width: 899px) {
+		.ds-hero-stamp { width: 92px; height: 92px; left: -10px; top: 10px; }
+		.ds-hero-stamp.is-fallback { left: auto; right: 8px; top: 8px; }
+	}
 
 	.ds-hero-stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin: 0; padding-top: 1rem; border-top: 1px solid var(--color-border); }
 	@media (min-width: 700px) { .ds-hero-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

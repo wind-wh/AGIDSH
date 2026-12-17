@@ -101,6 +101,7 @@ const zhUrl = basePath === "/" ? "/zh-CN/" : "/zh-CN" + basePath + "/";
 const NAV = [
 	{ path: "", en: "Home", cn: "首页" },
 	{ path: "plugins", en: "Plugins", cn: "插件" },
+	{ path: "l0", en: "L0 Screening", cn: "L0 体检" },
 	{ path: "blog", en: "Reading Corridor", cn: "阅读走廊" },
 	{ path: "dsharness-guide", en: "DeepSeek Harness Guide", cn: "DeepSeek Harness 指南" },
 ];
@@ -205,6 +206,7 @@ const isActive = (href: string) => {
 					<h3>{t("Resources", "资源")}</h3>
 					<ul>
 						<li><a href={L("dsh-plugin-index")}>{t("DSH index source guide", "DSH 索引源指南")}</a></li>
+						<li><a href={L("l0")}>{t("L0 security screening", "L0 安全体检（全站）")}</a></li>
 						<li><a href="https://www.agidsh.com/feed.xml" rel="noopener">{t("RSS Feed", "RSS 订阅")}</a></li>
 						<li><a href="/sitemap.xml">{t("Sitemap", "站点地图")}</a></li>
 						<li><a href="https://github.com/deepseek-ai/deepseek-harness" rel="noopener">{t("DSH Official Repo", "DSH 官方仓库")}</a></li>

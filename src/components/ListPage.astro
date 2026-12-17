@@ -6,6 +6,8 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import CategorySidebar from "./CategorySidebar.astro";
+import L0Badge from "./L0Badge.astro";
+import { getL0ForRefs } from "../lib/l0/repo.js";
 import { PLUGIN_TOTAL, AUTHOR_TOTAL } from "../utils/categories";
 import {
 	PLATFORM_FILTERS,
@@ -73,6 +75,7 @@ if (localFilter) {
 }
 
 const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const l0Map = kind === "plugins" ? getL0ForRefs(entries.map((e: any) => e.slug)) : new Map();
 
 const seg = kind === "news" ? "ai-news" : kind;
 const hrefOf = (s: string) =>
@@ -208,7 +211,12 @@ const metaOf = (e: any) => {
 									<div class="ds-card-body">
 										<h2 class="ds-card-title">{e.data.title || e.slug}</h2>
 										{descOf(e) && <p class="ds-card-desc">{String(descOf(e)).slice(0, 160)}</p>}
-										<p class="ds-card-meta">{metaOf(e)}</p>
+										<p class="ds-card-meta">
+											{metaOf(e)}
+											{kind === "plugins" && l0Map.get(e.slug) && (
+												<L0Badge verdict={l0Map.get(e.slug)!.verdict} zh={zh} compact />
+											)}
+										</p>
 									</div>
 								</a>
 							</li>

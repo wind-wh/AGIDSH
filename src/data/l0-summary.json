@@ -1,0 +1,450 @@
+{
+  "generatedAt": "2026-12-17T09:49:46.340Z",
+  "method": "TRACE-DSH L0 自动安全体检（静态阶段）",
+  "rule": "locale=zh-CN, deleted_at is null, order by stars desc/last_push desc/slug asc, top all per category, dedup by slug",
+  "scope": "全站",
+  "isFull": true,
+  "total": 9727,
+  "verdicts": {
+    "pass": 7100,
+    "warn": 2588,
+    "unchecked": 32,
+    "risk": 7
+  },
+  "finalCounts": {
+    "pass": 7340,
+    "warn": 2353,
+    "unchecked": 32,
+    "risk": 2
+  },
+  "coverage": {
+    "sampled": 2220,
+    "full": 7475,
+    "none": 32
+  },
+  "summary": {
+    "scannedFiles": 287657,
+    "scannedBytes": 3354749974,
+    "fullCoverage": 7475,
+    "sampledCoverage": 2252,
+    "archived": 22,
+    "noLicense": 566,
+    "binary": 189,
+    "keyFiles": 27,
+    "newOwner": 44
+  },
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "aiReview": {
+    "reviewed": 1834,
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "hist": {
+      "warn": 1589,
+      "pass": 240,
+      "risk": 5
+    }
+  },
+  "categories": [
+    {
+      "key": "session-context",
+      "total": 2257,
+      "selected": 2257,
+      "minStars": 2,
+      "pass": 1817,
+      "warn": 432,
+      "risk": 0,
+      "unchecked": 8,
+      "sampled": 410
+    },
+    {
+      "key": "dev-workflow",
+      "total": 2205,
+      "selected": 2205,
+      "minStars": 2,
+      "pass": 1598,
+      "warn": 597,
+      "risk": 0,
+      "unchecked": 10,
+      "sampled": 587
+    },
+    {
+      "key": "preset-prompt",
+      "total": 1477,
+      "selected": 1477,
+      "minStars": 2,
+      "pass": 1147,
+      "warn": 327,
+      "risk": 0,
+      "unchecked": 3,
+      "sampled": 336
+    },
+    {
+      "key": "client-launcher",
+      "total": 1276,
+      "selected": 1276,
+      "minStars": 2,
+      "pass": 869,
+      "warn": 404,
+      "risk": 0,
+      "unchecked": 3,
+      "sampled": 356
+    },
+    {
+      "key": "vision-media",
+      "total": 1147,
+      "selected": 1147,
+      "minStars": 2,
+      "pass": 882,
+      "warn": 257,
+      "risk": 0,
+      "unchecked": 8,
+      "sampled": 246
+    },
+    {
+      "key": "model-routing",
+      "total": 1116,
+      "selected": 1116,
+      "minStars": 2,
+      "pass": 888,
+      "warn": 225,
+      "risk": 1,
+      "unchecked": 2,
+      "sampled": 265
+    },
+    {
+      "key": "ui-theme",
+      "total": 1094,
+      "selected": 1094,
+      "minStars": 2,
+      "pass": 808,
+      "warn": 283,
+      "risk": 0,
+      "unchecked": 3,
+      "sampled": 250
+    },
+    {
+      "key": "notify-remote",
+      "total": 1022,
+      "selected": 1022,
+      "minStars": 2,
+      "pass": 709,
+      "warn": 310,
+      "risk": 0,
+      "unchecked": 3,
+      "sampled": 249
+    },
+    {
+      "key": "approval-security",
+      "total": 983,
+      "selected": 983,
+      "minStars": 2,
+      "pass": 718,
+      "warn": 257,
+      "risk": 1,
+      "unchecked": 7,
+      "sampled": 221
+    },
+    {
+      "key": "memory-knowledge",
+      "total": 878,
+      "selected": 878,
+      "minStars": 2,
+      "pass": 673,
+      "warn": 203,
+      "risk": 0,
+      "unchecked": 2,
+      "sampled": 294
+    },
+    {
+      "key": "productivity",
+      "total": 811,
+      "selected": 811,
+      "minStars": 2,
+      "pass": 627,
+      "warn": 184,
+      "risk": 0,
+      "unchecked": 0,
+      "sampled": 215
+    },
+    {
+      "key": "subagent-multi",
+      "total": 766,
+      "selected": 766,
+      "minStars": 2,
+      "pass": 591,
+      "warn": 171,
+      "risk": 0,
+      "unchecked": 4,
+      "sampled": 261
+    },
+    {
+      "key": "docs-writing",
+      "total": 760,
+      "selected": 760,
+      "minStars": 2,
+      "pass": 600,
+      "warn": 155,
+      "risk": 1,
+      "unchecked": 4,
+      "sampled": 184
+    },
+    {
+      "key": "search-web",
+      "total": 699,
+      "selected": 699,
+      "minStars": 2,
+      "pass": 527,
+      "warn": 170,
+      "risk": 0,
+      "unchecked": 2,
+      "sampled": 136
+    },
+    {
+      "key": "data-analysis",
+      "total": 576,
+      "selected": 576,
+      "minStars": 2,
+      "pass": 434,
+      "warn": 139,
+      "risk": 0,
+      "unchecked": 3,
+      "sampled": 163
+    },
+    {
+      "key": "usage-cost",
+      "total": 520,
+      "selected": 520,
+      "minStars": 2,
+      "pass": 416,
+      "warn": 100,
+      "risk": 0,
+      "unchecked": 4,
+      "sampled": 89
+    },
+    {
+      "key": "market-collection",
+      "total": 426,
+      "selected": 426,
+      "minStars": 2,
+      "pass": 284,
+      "warn": 141,
+      "risk": 0,
+      "unchecked": 1,
+      "sampled": 106
+    },
+    {
+      "key": "runtime-inject",
+      "total": 413,
+      "selected": 413,
+      "minStars": 2,
+      "pass": 313,
+      "warn": 99,
+      "risk": 0,
+      "unchecked": 1,
+      "sampled": 87
+    },
+    {
+      "key": "pet-fun",
+      "total": 339,
+      "selected": 339,
+      "minStars": 2,
+      "pass": 236,
+      "warn": 103,
+      "risk": 0,
+      "unchecked": 0,
+      "sampled": 109
+    },
+    {
+      "key": "migrate-compat",
+      "total": 230,
+      "selected": 230,
+      "minStars": 2,
+      "pass": 174,
+      "warn": 56,
+      "risk": 0,
+      "unchecked": 0,
+      "sampled": 48
+    },
+    {
+      "key": "learn-tutorial",
+      "total": 76,
+      "selected": 76,
+      "minStars": 2,
+      "pass": 51,
+      "warn": 25,
+      "risk": 0,
+      "unchecked": 0,
+      "sampled": 17
+    },
+    {
+      "key": "other",
+      "total": 7,
+      "selected": 7,
+      "minStars": 2,
+      "pass": 6,
+      "warn": 1,
+      "risk": 0,
+      "unchecked": 0,
+      "sampled": 2
+    }
+  ],
+  "reasonFrequency": [
+    {
+      "code": "dynamic_exec",
+      "label": "动态执行 eval/Function",
+      "level": "warn",
+      "repos": 1156,
+      "hits": 2765
+    },
+    {
+      "code": "sensitive_path",
+      "label": "访问敏感路径",
+      "level": "warn",
+      "repos": 647,
+      "hits": 2331
+    },
+    {
+      "code": "flag:noLicense",
+      "label": "无许可证",
+      "level": "warn",
+      "repos": 566,
+      "hits": 0
+    },
+    {
+      "code": "flag:binary",
+      "label": "含二进制可执行文件",
+      "level": "warn",
+      "repos": 189,
+      "hits": 0
+    },
+    {
+      "code": "flag:noManifest",
+      "label": "缺少包清单/技能清单",
+      "level": "warn",
+      "repos": 165,
+      "hits": 0
+    },
+    {
+      "code": "system_mod",
+      "label": "修改系统配置",
+      "level": "warn",
+      "repos": 84,
+      "hits": 186
+    },
+    {
+      "code": "install_script",
+      "label": "安装生命周期脚本",
+      "level": "warn",
+      "repos": 72,
+      "hits": 72
+    },
+    {
+      "code": "remote_pipe_shell",
+      "label": "脚本远程管道执行",
+      "level": "warn",
+      "repos": 65,
+      "hits": 136
+    },
+    {
+      "code": "flag:newOwner",
+      "label": "作者账号较新（<30 天）",
+      "level": "warn",
+      "repos": 44,
+      "hits": 0
+    },
+    {
+      "code": "flag:keyFiles",
+      "label": "仓库含私钥/敏感文件",
+      "level": "warn",
+      "repos": 27,
+      "hits": 0
+    },
+    {
+      "code": "flag:archived",
+      "label": "仓库已归档",
+      "level": "warn",
+      "repos": 22,
+      "hits": 0
+    },
+    {
+      "code": "malware_string",
+      "label": "恶意/挖矿/反弹Shell特征",
+      "level": "risk",
+      "repos": 6,
+      "hits": 10
+    },
+    {
+      "code": "credential_literal",
+      "label": "疑似硬编码凭据",
+      "level": "warn",
+      "repos": 6,
+      "hits": 19
+    },
+    {
+      "code": "eval_decoded_payload",
+      "label": "eval 执行 Base64",
+      "level": "warn",
+      "repos": 5,
+      "hits": 5
+    },
+    {
+      "code": "obfuscation",
+      "label": "代码混淆特征",
+      "level": "warn",
+      "repos": 2,
+      "hits": 1005
+    },
+    {
+      "code": "private_key_literal",
+      "label": "硬编码私钥",
+      "level": "risk",
+      "repos": 1,
+      "hits": 1
+    }
+  ],
+  "risks": [
+    {
+      "slug": "hffjjfjfqcxkxjxj-glitch-laowang-pojia",
+      "repo": "hffjjfjfqcxkxjxj-glitch/laowang-pojia",
+      "title": "laowang-pojia",
+      "stars": 55,
+      "categories": [
+        "approval-security",
+        "docs-writing"
+      ],
+      "reasons": [],
+      "aiReview": {
+        "verdict": "risk",
+        "confidence": 0.78,
+        "reason": "破甲/越狱整合插件含开机自启持久化、解码执行、shell 与网络外联，且超大 client.js 未扫描，疑似绕过安全限制",
+        "advice": "不建议安装；如必须使用，先审计 client.js 与持久化模块并断网测试"
+      },
+      "manualReview": {
+        "verdict": "risk",
+        "note": "人工抽查：破甲/越狱整合插件（修改 DSH 宿主文件与请求边界，知识库包含持久化/C2/凭据导出等内容模块），271 个候选文件仅抽样 80 个，超大 client.js 未扫描；L0 阶段按高风险处理，建议人工复核。"
+      },
+      "coverage": "sampled"
+    },
+    {
+      "slug": "consolesun-gemini-eyes",
+      "repo": "ConsoleSun/Gemini-Eyes",
+      "title": "Gemini-Eyes",
+      "stars": 14,
+      "categories": [
+        "model-routing"
+      ],
+      "reasons": [],
+      "aiReview": {
+        "verdict": "risk",
+        "confidence": 0.78,
+        "reason": "插件读取Chrome本地状态与Cookie并访问Google账号域，含解码执行与凭据外传组合，疑似窃取会话凭据",
+        "advice": "不建议安装；如确需使用，先审计cookie_extractor.py并隔离运行"
+      },
+      "manualReview": {
+        "verdict": "risk",
+        "note": "人工抽查：逆向 Gemini 网页端 MCP，解密本机 Chrome/Edge 的 google.com Cookie 并自动续期；请求仅指向 accounts.google.com / gemini.google.com / push.clients6.google.com，未见第三方外传。但属浏览器凭据解密 + 非官方接口，封号/凭据面风险高，L0 维持风险，建议仅用专用小号并审计后隔离运行。"
+      },
+      "coverage": "full"
+    }
+  ],
+  "manualReviewCount": 5
+}

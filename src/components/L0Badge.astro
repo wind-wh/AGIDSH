@@ -1,0 +1,52 @@
+---
+/** L0 结论徽章：通过 / 注意 / 风险 / 未检（蓝图为深色底，四态用高对比色） */
+import { L0_VERDICT, l0VerdictLabel } from "../lib/l0/labels.js";
+
+interface Props {
+	verdict: string;
+	zh?: boolean;
+	href?: string;
+	compact?: boolean;
+}
+const { verdict, zh = true, href, compact = false } = Astro.props;
+const key = verdict in L0_VERDICT ? verdict : "unchecked";
+const v = L0_VERDICT[key];
+const text = compact ? `L0 ${l0VerdictLabel(key, zh)}` : `L0 安全体检 · ${l0VerdictLabel(key, zh)}`;
+const title = zh ? v.descZh : v.descEn;
+const cls = `l0-badge is-${key}`;
+---
+{href ? (
+	<a class={cls} href={href} title={title}>{text}</a>
+) : (
+	<span class={cls} title={title}>{text}</span>
+)}
+
+<style>
+	.l0-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.28rem;
+		padding: 0.14rem 0.5rem;
+		border: 1px solid currentColor;
+		border-radius: 999px;
+		font-size: 0.68rem;
+		font-weight: 700;
+		line-height: 1.5;
+		letter-spacing: 0.02em;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.l0-badge::before {
+		content: "";
+		width: 0.38rem;
+		height: 0.38rem;
+		border-radius: 50%;
+		background: currentColor;
+		flex: none;
+	}
+	.l0-badge.is-pass { color: #4ade80; border-color: rgba(74, 222, 128, 0.55); background: rgba(74, 222, 128, 0.12); }
+	.l0-badge.is-warn { color: #ff8a5c; border-color: rgba(255, 107, 53, 0.6); background: rgba(255, 107, 53, 0.14); }
+	.l0-badge.is-risk { color: #ff6b81; border-color: rgba(255, 92, 122, 0.65); background: rgba(255, 92, 122, 0.16); }
+	.l0-badge.is-unchecked { color: rgba(255, 255, 255, 0.58); border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.05); }
+	a.l0-badge:hover { filter: brightness(1.12); }
+</style>

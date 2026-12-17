@@ -63,6 +63,32 @@ const STARS = [
 		</div>
 	</section>
 
+	<section class="method-card" id="l0">
+		<h2>{t("L0 automated screening (all plugins)", "L0 自动安全体检（全站插件）")}</h2>
+		<p class="method-p">
+			{t(
+				"Before any TRACE-DSH evaluation, every plugin listed on the site goes through L0: a read-only static screen built from GitHub metadata, the repository file tree, sampled source code scanning, AI review of high-signal findings and manual spot checks. It answers one question only — is there anything obvious to watch out for before installing?",
+				"在进入 TRACE-DSH 评测之前，站内每个插件都会先过一遍 L0：基于 GitHub 元数据核验、仓库文件树核查、源码静态抽样扫描、高信号命中的 AI 复核与人工抽查的只读初筛。它只回答一个问题——安装之前，有没有明显的注意项或高危面？",
+			)}
+		</p>
+		<div class="method-l0">
+			<div class="method-l0-item is-pass"><b>✓ {t("Pass · pass", "通过 · pass")}</b><span>{t("No caution or risk items found in the scanned scope.", "扫描范围内未见注意/风险项。")}</span></div>
+			<div class="method-l0-item is-warn"><b>! {t("Caution · warn", "注意 · warn")}</b><span>{t("Something to review first: dynamic execution, sensitive paths, install scripts, bundled binaries, missing license, sampled coverage, etc.", "有需留意的项：动态执行、敏感路径、安装脚本、捆绑二进制、缺许可证、抽样覆盖等。")}</span></div>
+			<div class="method-l0-item is-risk"><b>✕ {t("Risk · risk", "风险 · risk")}</b><span>{t("High-risk rule hit or escalated on AI/manual review — read the evidence before installing.", "命中高危规则或经 AI/人工复核升级——安装前请先读证据。")}</span></div>
+			<div class="method-l0-item is-none"><b>? {t("Unchecked · unchecked", "未检 · unchecked")}</b><span>{t("Repository unreachable, disabled, or no scannable text files.", "仓库不可达、被禁用或没有可扫描文本文件。")}</span></div>
+		</div>
+		<p class="method-p" style="margin-top:.65rem">
+			{t(
+				"Coverage is labelled separately: full means all eligible text source files were scanned; sampled means the repo exceeded the per-repo quota (80 files / 1.2 MB) and was screened by priority. Findings are pinned to a snapshot (treeSha / pushedAt). L0 does not run npm/pnpm install, does not load the plugin in a DSH sandbox, does not monitor runtime network/file access, and is not a security guarantee.",
+				"覆盖度单独标注：全量 full 表示扫描了全部符合条件的文本源码；抽样 sampled 表示仓库超过单仓配额（80 文件 / 1.2 MB），按清单与入口优先级抽样。结论锁定默认分支快照（treeSha / pushedAt）。L0 不执行 npm/pnpm 安装、不在 DSH 沙箱加载运行、不做动态网络/文件监控，也不构成安全担保。",
+			)}
+		</p>
+		<p class="method-p" style="margin-bottom:0">
+			<a href={zh ? "/zh-CN/l0/" : "/l0/"}>{t("Browse all L0 screening results →", "查看全站 L0 体检结果 →")}</a>
+			· <span>{t("L0 verdicts are shown on each plugin page; the five-dimension score below is L1.", "L0 结论展示在每个插件详情页；下面的五维评分是 L1 评测。")}</span>
+		</p>
+	</section>
+
 	<section class="method-card">
 		<h2>{t("Hard gates come before scores", "硬门槛先于分数")}</h2>
 		<ul class="method-gates">
@@ -140,6 +166,15 @@ const STARS = [
 	.method-stars span[data-stars="3"] b { color: #c084fc; }
 	.method-stars span[data-stars="4"] b { color: #fbbf24; }
 	.method-stars span[data-stars="5"] b { background: linear-gradient(90deg,#ff8fab,#ffd166 28%,#7ef0b2 52%,#6cc6ff 76%,#c79bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+	.method-l0 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin-top: 0.55rem; }
+	@media (max-width: 640px) { .method-l0 { grid-template-columns: 1fr; } }
+	.method-l0-item { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.5rem 0.6rem; border: 1px solid var(--color-border); border-left-width: 2px; border-radius: 0.55rem; background: var(--color-surface-2); font-size: 0.74rem; line-height: 1.55; color: var(--color-text-secondary); }
+	.method-l0-item b { font-size: 0.78rem; }
+	.method-l0-item.is-pass { border-left-color: #4ade80; } .method-l0-item.is-pass b { color: #4ade80; }
+	.method-l0-item.is-warn { border-left-color: #ff6b35; } .method-l0-item.is-warn b { color: #ff8b5c; }
+	.method-l0-item.is-risk { border-left-color: #ff5c7a; } .method-l0-item.is-risk b { color: #ff6b81; }
+	.method-l0-item.is-none { border-left-color: rgba(255, 255, 255, 0.35); } .method-l0-item.is-none b { color: rgba(255, 255, 255, 0.65); }
+	.method-p a { color: var(--color-accent-ink); }
 	.method-steps { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.82rem; line-height: 1.65; color: var(--color-text-secondary); }
 	.method-steps b { color: var(--color-text); margin-right: 0.4rem; }
 	.method-honest ul { margin: 0; padding-left: 1.15rem; font-size: 0.82rem; line-height: 1.75; color: var(--color-text-secondary); }

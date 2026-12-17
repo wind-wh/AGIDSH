@@ -1,0 +1,458 @@
+---
+/** /l0 与 /zh-CN/l0：TRACE-DSH L0 全站安全体检总览 + 可筛选结果表（SSR 分页）。 */
+import { getRelativeLocaleUrl } from "astro:i18n";
+import L0Badge from "./L0Badge.astro";
+import { queryL0, getL0Counts } from "../lib/l0/repo.js";
+import { L0_VERDICT, l0CoverageLabel, l0ReasonLabel, l0VerdictLabel } from "../lib/l0/labels.js";
+import { catLabel } from "../utils/categories";
+import summary from "../data/l0-summary.json";
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const L = (p: string) => {
+	const clean = p.replace(/^\/+|\/+$/g, "");
+	const url = getRelativeLocaleUrl(locale, clean, { normalizeLocale: false });
+	return url.endsWith("/") ? url : url + "/";
+};
+
+const sp = Astro.url.searchParams;
+const VERDICTS = ["pass", "warn", "risk", "unchecked"] as const;
+const verdict = VERDICTS.includes((sp.get("verdict") || "") as any) ? (sp.get("verdict") as string) : "";
+const category = sp.get("category") || "";
+const q = sp.get("q") || "";
+const sort = ["stars", "risk", "scanned"].includes(sp.get("sort") || "") ? sp.get("sort")! : "stars";
+const page = Math.max(1, Number(sp.get("page") || "1") || 1);
+
+const res = queryL0({ verdict, category, q, sort, page, perPage: 40 });
+const dbCounts = getL0Counts();
+const total = summary.total || dbCounts.total;
+const fc: Record<string, number> = { ...(summary.finalCounts || {}), ...(dbCounts.total ? { pass: dbCounts.pass, warn: dbCounts.warn, risk: dbCounts.risk, unchecked: dbCounts.unchecked } : {}) };
+const fullCount = Number(summary.summary?.fullCoverage ?? dbCounts.full ?? 0);
+const sampledCount = Number(summary.coverage?.sampled ?? dbCounts.sampled ?? 0);
+const noneCount = Number(dbCounts.none || 0);
+const generatedDate = String(summary.generatedAt || "").slice(0, 10);
+const pct = (n: number, d: number) => (d ? ((n / d) * 100).toFixed(1) + "%" : "—");
+const fmt = (n: number) => Number(n || 0).toLocaleString("en-US");
+
+const cats: any[] = Array.isArray((summary as any).categories) ? (summary as any).categories : [];
+const reasons: any[] = Array.isArray((summary as any).reasonFrequency) ? (summary as any).reasonFrequency : [];
+const risks: any[] = Array.isArray((summary as any).risks) ? (summary as any).risks : [];
+const ai: any = (summary as any).aiReview || {};
+const maxReason = Math.max(1, ...reasons.map((r) => Number(r.repos || 0)));
+
+const pluginHref = (slug: string) => L(`plugins/${slug}`);
+const buildHref = (changes: Record<string, string | null>) => {
+	const merged: Record<string, string> = { q, verdict, category, sort: sort === "stars" ? "" : sort };
+	for (const [k, v] of Object.entries(changes)) merged[k] = v || "";
+	const p = new URLSearchParams();
+	for (const k of ["q", "verdict", "category", "sort"]) if (merged[k]) p.set(k, merged[k]);
+	const qs = p.toString();
+	return L("l0") + (qs ? `?${qs}` : "");
+};
+const pageHref = (n: number) => {
+	const p = new URLSearchParams();
+	if (q) p.set("q", q);
+	if (verdict) p.set("verdict", verdict);
+	if (category) p.set("category", category);
+	if (sort !== "stars") p.set("sort", sort);
+	if (n > 1) p.set("page", String(n));
+	const qs = p.toString();
+	return L("l0") + (qs ? `?${qs}` : "");
+};
+
+const sortOptions = [
+	{ key: "stars", zh: "按星标", en: "Stars" },
+	{ key: "risk", zh: "按结论", en: "Verdict" },
+	{ key: "scanned", zh: "按扫描文件数", en: "Files scanned" },
+];
+const verdictMeta: Record<string, { color: string; bg: string }> = {
+	pass: { color: "#4ade80", bg: "rgba(74,222,128,.1)" },
+	warn: { color: "#ff8b5c", bg: "rgba(255,107,53,.12)" },
+	risk: { color: "#ff6b81", bg: "rgba(255,92,122,.13)" },
+	unchecked: { color: "rgba(255,255,255,.62)", bg: "rgba(255,255,255,.05)" },
+};
+---
+
+<div class="l0-page">
+		<header class="l0-hero">
+			<nav class="l0-crumb" aria-label={zh ? "面包屑" : "Breadcrumb"}>
+				<a href={L("")}>{t("Home", "首页")}</a><span>›</span>
+				<a href={L("evaluation")}>{t("Evaluation method", "评测方法")}</a><span>›</span>
+				<span>{t("L0 screening", "L0 安全体检")}</span>
+			</nav>
+			<span class="l0-kicker">TRACE-DSH · L0 AUTOMATED SCREENING · {generatedDate}</span>
+			<h1>
+				{zh ? "L0 安全体检：全站插件初筛" : "L0 security screening: every plugin"}
+			</h1>
+			<p class="l0-sub">
+				{zh
+					? `覆盖全站 ${fmt(total)} 个插件（按仓库去重）：GitHub 元数据核验 + 仓库树核查 + 源码静态扫描 + AI 复核 + 人工抽查。结论只有四态，逐插件展示在详情页；这是「敢不敢装」的初筛，不是 L1 评测评分，也不构成安全担保。`
+					: `All ${fmt(total)} plugins (deduped by repo): GitHub metadata check + repo tree audit + static source scan + AI review + manual spot check. Four verdicts shown on each plugin page — an initial "is it safe to try" screen, not an L1 score and not a security guarantee.`}
+			</p>
+			<div class="l0-tags">
+				<span class="l0-tag">{t("Read-only · code never executed", "只读 · 不运行插件代码")}</span>
+				<span class="l0-tag">{t("Snapshot pinned: treeSha / pushedAt", "快照锁定：treeSha / pushedAt")}</span>
+				<span class="l0-tag is-warn">{t("Sandbox install / runtime not executed", "未执行沙箱安装/运行动态阶段")}</span>
+			</div>
+		</header>
+
+		<section class="l0-stats" aria-label={t("Verdict summary", "结论分布")}>
+			<a class="l0-stat is-total" href={L("l0")}>
+				<span class="l0-stat-n">{fmt(total)}</span>
+				<span class="l0-stat-l">{t("Plugins screened", "体检插件总数")}</span>
+				<span class="l0-stat-s">{t("22 categories · deduped by repo", "22 个分类 · 按仓库去重")}</span>
+			</a>
+			{VERDICTS.map((v) => (
+				<a class:list={["l0-stat", `is-${v}`]} href={buildHref({ verdict: v })} aria-current={verdict === v ? "true" : undefined}>
+					<span class="l0-stat-n">{fmt(fc[v] || 0)}</span>
+					<span class="l0-stat-l">
+						<i aria-hidden="true">{L0_VERDICT[v].icon}</i>
+						{zh ? `${L0_VERDICT[v].zh} ${v}` : `${L0_VERDICT[v].en} ${v}`}
+					</span>
+					<span class="l0-stat-s">{pct(fc[v] || 0, total)} · {zh ? L0_VERDICT[v].descZh : L0_VERDICT[v].descEn}</span>
+				</a>
+			))}
+			<div class="l0-stat is-cov">
+				<span class="l0-stat-n">{fmt(fullCount)}<small> / {fmt(total)}</small></span>
+				<span class="l0-stat-l">{t("Full scan coverage", "全量扫描 / 总数")}</span>
+				<span class="l0-stat-s">{t(`Sampled ${fmt(sampledCount)}`, `抽样 ${fmt(sampledCount)}`)} · {t(`Unscanned ${fmt(noneCount || total - fullCount - sampledCount)}`, `未检 ${fmt(noneCount || total - fullCount - sampledCount)}`)}</span>
+			</div>
+		</section>
+
+		<nav class="l0-jump" aria-label={t("Sections", "页面导航")}>
+			<a href="#matrix">{t("Category matrix", "分类矩阵")}</a>
+			<a href="#reasons">{t("Why caution", "注意项频次")}</a>
+			<a href="#risks">{t("Risk list", "高危风险清单")}</a>
+			<a href="#results">{t("All results", "全部结果")}</a>
+			<a href={zh ? "/zh-CN/evaluation/#l0" : "/evaluation/#l0"}>{t("What L0 means", "L0 口径说明")} →</a>
+		</nav>
+
+		<div class="l0-cols">
+			<section class="l0-card" id="matrix">
+				<div class="l0-card-head">
+					<h2>{t("Verdict by category", "分类 × 结论矩阵")}</h2>
+					<span class="l0-card-hint">{t("A plugin may belong to several categories", "同一插件可属于多个分类；点击分类名查看该分类")}</span>
+				</div>
+				<div class="l0-tablewrap">
+					<table class="l0-table l0-matrix">
+						<thead>
+							<tr>
+								<th>{t("Category", "分类")}</th>
+								<th class="num">{t("Total", "全站")}</th>
+								<th>{t("Distribution", "结论分布")}</th>
+								<th class="num">{t("Pass", "通过")}</th>
+								<th class="num">{t("Caution", "注意")}</th>
+								<th class="num">{t("Risk", "风险")}</th>
+								<th class="num">{t("Unchecked", "未检")}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{cats.map((c) => {
+								const sel = Number(c.selected ?? c.total ?? 0) || 1;
+								const p = Number(c.pass || 0), w = Number(c.warn || 0), r = Number(c.risk || 0), u = Number(c.unchecked || 0);
+								return (
+									<tr>
+										<td>
+											<a href={buildHref({ category: c.key })}>{catLabel(c.key, locale)}</a>
+											<span class="l0-cat-key">{c.key}</span>
+										</td>
+										<td class="num">{fmt(c.total)}</td>
+										<td>
+											<span class="l0-bar" title={`${t("Pass", "通过")} ${p} · ${t("Caution", "注意")} ${w} · ${t("Risk", "风险")} ${r} · ${t("Unchecked", "未检")} ${u}`}>
+												<i class="is-pass" style={`width:${(p * 100) / sel}%`}></i>
+												<i class="is-warn" style={`width:${(w * 100) / sel}%`}></i>
+												<i class="is-risk" style={`width:${(r * 100) / sel}%`}></i>
+												<i class="is-unchecked" style={`width:${(u * 100) / sel}%`}></i>
+											</span>
+										</td>
+										<td class="num is-pass">{fmt(p)}</td>
+										<td class="num is-warn">{fmt(w)}</td>
+										<td class="num is-risk">{fmt(r)}</td>
+										<td class="num is-unchecked">{fmt(u)}</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<section class="l0-card" id="reasons">
+				<div class="l0-card-head">
+					<h2>{t("Why caution", "注意 / 风险原因频次")}</h2>
+					<span class="l0-card-hint">{t("One repo may hit several rules; info-level capabilities are excluded", "同一仓库可命中多条；信息级能力标签不计入结论")}</span>
+				</div>
+				<div class="l0-reasons">
+					{reasons.slice(0, 16).map((r) => (
+						<div class="l0-reason">
+							<div class="l0-reason-top">
+								<b>{l0ReasonLabel(r.code, r.label, zh)}</b>
+								<span class="l0-reason-code">{r.code}</span>
+								<span class="l0-reason-n">{t(`${fmt(r.repos)} repos · ${fmt(r.hits)} hits`, `${fmt(r.repos)} 仓库 · ${fmt(r.hits)} 次`)}</span>
+							</div>
+							<span class="l0-rbar"><i class:list={[r.level === "risk" ? "is-risk" : "is-warn"]} style={`width:${(Number(r.repos || 0) * 100) / maxReason}%`}></i></span>
+						</div>
+					))}
+				</div>
+				{ai.reviewed ? (
+					<p class="l0-ai-line">
+						<b>{t("AI review", "AI 复核")}</b>
+						{zh
+							? `对 ${fmt(ai.reviewed)} 个静态风险/高信号注意仓库送审（${summary.model || "deepseek-v4.1-flash"}）：risk ${fmt(ai.hist?.risk || 0)} · warn ${fmt(ai.hist?.warn || 0)} · pass ${fmt(ai.hist?.pass || 0)}；另有 ${fmt(summary.manualReviewCount || 0)} 条人工抽查改正。`
+							: `${fmt(ai.reviewed)} static risk / high-signal caution repos reviewed by AI (${summary.model || "deepseek-v4.1-flash"}): risk ${fmt(ai.hist?.risk || 0)} · warn ${fmt(ai.hist?.warn || 0)} · pass ${fmt(ai.hist?.pass || 0)}; plus ${fmt(summary.manualReviewCount || 0)} manual spot corrections.`}
+					</p>
+				) : null}
+			</section>
+		</div>
+
+		<section class="l0-card" id="risks">
+			<div class="l0-card-head">
+				<h2>{t(`Risk list (${risks.length})`, `高危风险清单（${risks.length}）`)}</h2>
+				<span class="l0-card-hint">{t("High-risk rules or escalated on review; read the evidence before installing", "命中高危规则或复核升级；安装前请先阅读证据与复核意见")}</span>
+			</div>
+			{risks.length === 0 ? (
+				<p class="l0-empty">{t("No high-risk findings in this run.", "本次未命中高危规则。")}</p>
+			) : (
+				<div class="l0-tablewrap">
+					<table class="l0-table">
+						<thead>
+							<tr>
+								<th>{t("Plugin / repo", "插件 / 仓库")}</th>
+								<th class="num">★</th>
+								<th>{t("Findings", "命中规则")}</th>
+								<th>{t("Review note", "复核意见")}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{risks.map((p) => (
+								<tr>
+									<td>
+										<a href={pluginHref(p.slug)}><b>{p.title || p.slug}</b></a>
+										<div class="l0-small">{p.repo} · <L0Badge verdict="risk" zh={zh} compact /></div>
+									</td>
+									<td class="num">{fmt(p.stars)}</td>
+									<td>
+										{(p.reasons || []).map((r: any) => (
+											<span class="l0-reason-pill">{l0ReasonLabel(r.code, r.label, zh)}{Number(r.hits) > 1 ? ` ×${r.hits}` : ""}</span>
+										))}
+									</td>
+									<td class="l0-small">{p.manualReview?.note || p.aiReview?.reason || "—"}{p.aiReview?.advice ? ` ${zh ? "建议：" : "Advice: "}${p.aiReview.advice}` : ""}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)}
+		</section>
+
+		<section class="l0-card" id="results">
+			<div class="l0-card-head">
+				<h2>{t("All screening results", "全部体检结果")}</h2>
+				<span class="l0-card-hint">{t("Filter and search; click a plugin for the full evidence panel", "筛选/搜索全部插件；点击插件名查看详情页命中证据")}</span>
+			</div>
+
+			<form class="l0-filters" method="get" action={L("l0")}>
+				<input type="search" name="q" value={q} placeholder={t("Search slug / repo / title…", "搜索 slug / 仓库 / 标题…")} aria-label={t("Search", "搜索")} />
+				<select name="verdict" aria-label={t("Verdict", "结论")}>
+					<option value="">{t("All verdicts", "全部结论")}</option>
+					{VERDICTS.map((v) => (
+						<option value={v} selected={verdict === v}>{zh ? `${L0_VERDICT[v].zh} ${v}` : `${L0_VERDICT[v].en} ${v}`}</option>
+					))}
+				</select>
+				<select name="category" aria-label={t("Category", "分类")}>
+					<option value="">{t("All categories", "全部分类")}</option>
+					{cats.map((c) => (
+						<option value={c.key} selected={category === c.key}>{catLabel(c.key, locale)}</option>
+					))}
+				</select>
+				<select name="sort" aria-label={t("Sort", "排序")}>
+					{sortOptions.map((s) => (
+						<option value={s.key} selected={sort === s.key}>{zh ? s.zh : s.en}</option>
+					))}
+				</select>
+				<button type="submit" class="l0-btn">{t("Filter", "筛选")}</button>
+				{(q || verdict || category || sort !== "stars") && <a class="l0-reset" href={L("l0")}>{t("Reset", "重置")}</a>}
+				<span class="l0-count">{t(`Showing ${fmt(res.rows.length ? (res.page - 1) * res.perPage + 1 : 0)}–${fmt((res.page - 1) * res.perPage + res.rows.length)} of ${fmt(res.total)}`, `显示 ${fmt(res.rows.length ? (res.page - 1) * res.perPage + 1 : 0)}–${fmt((res.page - 1) * res.perPage + res.rows.length)} / ${fmt(res.total)} 条`)}</span>
+			</form>
+
+			{res.rows.length === 0 ? (
+				<p class="l0-empty">{t("No plugins match these filters.", "没有符合当前筛选条件的插件。")}</p>
+			) : (
+				<div class="l0-tablewrap">
+					<table class="l0-table l0-results">
+						<thead>
+							<tr>
+								<th>{t("Plugin / repo", "插件 / 仓库")}</th>
+								<th class="num">★</th>
+								<th>{t("Categories", "分类")}</th>
+								<th>{t("Verdict", "结论")}</th>
+								<th>{t("Coverage", "覆盖")}</th>
+								<th>{t("Findings", "命中项")}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{res.rows.map((p) => (
+								<tr>
+									<td>
+										<a href={pluginHref(p.slug)}><b>{p.title || p.slug}</b></a>
+										<div class="l0-small">{p.repo}</div>
+									</td>
+									<td class="num">{fmt(p.stars)}</td>
+									<td class="l0-small">{p.categories.slice(0, 2).map((c: string) => catLabel(c, locale)).join(" · ") || "—"}</td>
+									<td>
+										<L0Badge verdict={p.verdict} zh={zh} compact />
+										{p.aiVerdict && p.aiVerdict !== p.staticVerdict && (
+											<div class="l0-small" title={p.aiReason}>{t("AI", "AI 复核")}：{l0VerdictLabel(p.aiVerdict, zh)}</div>
+										)}
+									</td>
+									<td class="l0-small">
+										{l0CoverageLabel(p.coverage, zh)}
+										<div class="l0-num">{fmt(p.scannedFiles)}/{fmt(p.candidateFiles)} {t("files", "文件")}</div>
+									</td>
+									<td class="l0-small">
+										{p.reasons.slice(0, 2).map((r: any) => l0ReasonLabel(r.code, r.label, zh)).join("；") || "—"}
+										{p.reasons.length > 2 && <span class="l0-more"> +{p.reasons.length - 2}</span>}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)}
+
+			{res.pages > 1 && (
+				<nav class="l0-pager" aria-label={t("Pagination", "分页")}>
+					{res.page > 1 ? <a href={pageHref(res.page - 1)}>{t("← Previous", "← 上一页")}</a> : <span class="is-off">{t("← Previous", "← 上一页")}</span>}
+					<span class="l0-pageinfo">{t(`Page ${res.page} / ${res.pages}`, `第 ${res.page} / ${res.pages} 页`)}</span>
+					{res.page < res.pages ? <a href={pageHref(res.page + 1)}>{t("Next →", "下一页 →")}</a> : <span class="is-off">{t("Next →", "下一页 →")}</span>}
+				</nav>
+			)}
+		</section>
+
+		<section class="l0-card l0-method" id="method">
+			<h2>{t("How to read L0", "怎么读 L0 结论")}</h2>
+			<div class="l0-method-grid">
+				<div>
+					<b>{t("Four verdicts", "四态结论")}</b>
+					<p>{zh ? "通过：扫描范围内未见注意/风险项；注意：有需留意项（动态执行、敏感路径、安装脚本、缺许可证等）；风险：命中高危规则或复核升级；未检：仓库不可达/禁用/无可扫描文件。" : "Pass: no caution/risk in scanned scope. Caution: items to review (dynamic execution, sensitive paths, install scripts, missing license…). Risk: high-risk rule or escalated on review. Unchecked: repo unreachable/disabled/no scannable files."}</p>
+				</div>
+				<div>
+					<b>{t("Coverage is separate", "覆盖度单独标注")}</b>
+					<p>{zh ? "全量 full = 扫描了全部符合条件的文本源码；抽样 sampled = 仓库文件超过单仓配额（80 文件 / 1.2 MB），按清单与入口优先抽样。抽样不代表看全了仓库。" : "Full = all eligible text source files scanned; sampled = repo exceeded per-repo quota (80 files / 1.2 MB), prioritized manifests and entrypoints. Sampled is not the whole repo."}</p>
+				</div>
+				<div>
+					<b>{t("What we did not do", "未做的部分（如实披露）")}</b>
+					<p>{zh ? "未执行 npm/pnpm install、未在 DSH 沙箱加载/启动/卸载、未做动态网络与文件监控、未比对依赖漏洞库。L0 是「敢不敢装」的初筛，不是 L1 评测，也不构成安全担保。" : "No npm/pnpm install, no DSH sandbox load/start/uninstall, no runtime network/file monitoring, no dependency CVE lookup. L0 is an initial screen, not an L1 evaluation and not a security guarantee."}</p>
+				</div>
+				<div>
+					<b>{t("Snapshot & re-check", "快照与复评")}</b>
+					<p>{zh ? `结论锁定 ${generatedDate} 的默认分支快照（treeSha / pushedAt）。仓库更新后结论可能变化；发现误报或作者申诉可邮件联系编辑部。` : `Pinned to the default-branch snapshot on ${generatedDate} (treeSha / pushedAt). Findings may change after repo updates; report false positives or appeal by email.`}</p>
+					<p><a href={zh ? "/zh-CN/evaluation/#l0" : "/evaluation/#l0"}>{t("Full method & limitations →", "完整口径与局限 →")}</a> · <a href="mailto:sand-li@foxmail.com?subject=L0%20feedback">{t("Feedback / appeal", "申诉与反馈")}</a></p>
+				</div>
+			</div>
+		</section>
+
+		<p class="l0-foot">
+			AGIDSH 编辑部 · TRACE-DSH L0 {zh ? `（${summary.scope || "全站"}）` : ""} · {t("Generated", "生成于")} {String(summary.generatedAt || "").slice(0, 16).replace("T", " ")} UTC · {t("Independent personal site, not affiliated with DeepSeek", "个人独立站点，非 DeepSeek 官方")}
+		</p>
+	</div>
+
+<style>
+	.l0-page { max-width: 1240px; margin: 0 auto; padding: 1rem 1.1rem 3.5rem; }
+	.l0-crumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.76rem; color: var(--color-text-muted); margin-bottom: 0.65rem; }
+	.l0-crumb a { color: inherit; text-decoration: none; }
+	.l0-crumb a:hover { text-decoration: underline; }
+	.l0-hero { margin-bottom: 1rem; }
+	.l0-kicker { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: #ff6b35; margin-bottom: 0.4rem; }
+	.l0-hero h1 { margin: 0 0 0.45rem; font-size: clamp(1.5rem, 3vw, 2.05rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.22; }
+	.l0-sub { margin: 0; max-width: 980px; font-size: 0.88rem; line-height: 1.75; color: var(--color-text-secondary); }
+	.l0-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+	.l0-tag { font-size: 0.68rem; padding: 0.16rem 0.5rem; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-secondary); background: var(--color-surface); }
+	.l0-tag.is-warn { color: #ff8b5c; border-color: rgba(255, 107, 53, 0.5); background: rgba(255, 107, 53, 0.1); }
+
+	.l0-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; margin: 0.9rem 0 0.8rem; }
+	@media (min-width: 900px) { .l0-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+	.l0-stat { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.65rem 0.75rem 0.6rem; border: 1px solid var(--color-border); border-radius: 0.65rem; background: var(--color-surface); color: inherit; text-decoration: none; min-width: 0; }
+	a.l0-stat:hover { border-color: var(--color-text-muted); }
+	a.l0-stat[aria-current="true"] { border-color: currentColor; }
+	.l0-stat-n { font-size: 1.32rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+	.l0-stat-n small { font-size: 0.68rem; font-weight: 500; color: var(--color-text-muted); }
+	.l0-stat-l { display: flex; align-items: center; gap: 0.25rem; font-size: 0.72rem; font-weight: 700; color: var(--color-text-secondary); }
+	.l0-stat-l i { font-style: normal; font-size: 0.68rem; }
+	.l0-stat-s { font-size: 0.64rem; line-height: 1.45; color: var(--color-text-muted); }
+	.l0-stat.is-total .l0-stat-n { color: #ffffff; }
+	.l0-stat.is-pass { border-top: 2px solid #4ade80; } .l0-stat.is-pass .l0-stat-n, .l0-stat.is-pass .l0-stat-l { color: #4ade80; }
+	.l0-stat.is-warn { border-top: 2px solid #ff6b35; } .l0-stat.is-warn .l0-stat-n, .l0-stat.is-warn .l0-stat-l { color: #ff8b5c; }
+	.l0-stat.is-risk { border-top: 2px solid #ff5c7a; } .l0-stat.is-risk .l0-stat-n, .l0-stat.is-risk .l0-stat-l { color: #ff6b81; }
+	.l0-stat.is-unchecked { border-top: 2px solid rgba(255, 255, 255, 0.35); } .l0-stat.is-unchecked .l0-stat-n, .l0-stat.is-unchecked .l0-stat-l { color: rgba(255, 255, 255, 0.62); }
+	.l0-stat.is-cov { border-top: 2px solid #4a90d9; } .l0-stat.is-cov .l0-stat-n { color: #a0c4e8; }
+
+	.l0-jump { display: flex; flex-wrap: wrap; gap: 0.35rem 0.75rem; padding: 0.45rem 0 0.65rem; border-bottom: 1px solid var(--color-border); margin-bottom: 0.8rem; font-size: 0.74rem; }
+	.l0-jump a { color: var(--color-text-secondary); text-decoration: none; }
+	.l0-jump a:hover { color: var(--color-accent-ink); text-decoration: underline; }
+
+	.l0-cols { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 0.75rem; align-items: start; }
+	@media (max-width: 1020px) { .l0-cols { grid-template-columns: 1fr; } }
+	.l0-card { border: 1px solid var(--color-border); border-radius: 0.85rem; background: var(--color-surface); padding: 0.95rem 1rem 1rem; margin-bottom: 0.75rem; scroll-margin-top: 4.5rem; }
+	.l0-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.75rem; margin-bottom: 0.6rem; }
+	.l0-card h2 { margin: 0; font-size: 0.96rem; font-weight: 750; }
+	.l0-card-hint { font-size: 0.66rem; color: var(--color-text-muted); }
+
+	.l0-tablewrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: 0.55rem; }
+	.l0-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+	.l0-table th, .l0-table td { padding: 0.42rem 0.55rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border); }
+	.l0-table th { font-size: 0.64rem; letter-spacing: 0.04em; color: var(--color-text-muted); font-weight: 600; white-space: nowrap; background: var(--color-surface-2); position: sticky; top: 0; }
+	.l0-table tbody tr:last-child td { border-bottom: 0; }
+	.l0-table tbody tr:hover { background: rgba(160, 196, 232, 0.05); }
+	.l0-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.l0-table a { color: var(--color-text); text-decoration: none; }
+	.l0-table a:hover { color: var(--color-accent-ink); text-decoration: underline; }
+	.l0-table td.is-pass { color: #4ade80; } .l0-table td.is-warn { color: #ff8b5c; } .l0-table td.is-risk { color: #ff6b81; } .l0-table td.is-unchecked { color: rgba(255, 255, 255, 0.55); }
+	.l0-cat-key { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.6rem; color: var(--color-text-muted); }
+	.l0-small { font-size: 0.66rem; line-height: 1.5; color: var(--color-text-muted); }
+	.l0-num { font-variant-numeric: tabular-nums; }
+	.l0-more { color: var(--color-text-muted); }
+
+	.l0-bar { display: flex; height: 0.42rem; min-width: 84px; border: 1px solid var(--color-border); border-radius: 999px; overflow: hidden; }
+	.l0-bar i { display: block; height: 100%; }
+	.l0-bar .is-pass, .l0-rbar .is-pass { background: #4ade80; }
+	.l0-bar .is-warn, .l0-rbar .is-warn { background: #ff6b35; }
+	.l0-bar .is-risk, .l0-rbar .is-risk { background: #ff5c7a; }
+	.l0-bar .is-unchecked { background: rgba(255, 255, 255, 0.3); }
+
+	.l0-reasons { display: flex; flex-direction: column; gap: 0.42rem; }
+	.l0-reason-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.55rem; font-size: 0.75rem; }
+	.l0-reason-top b { font-weight: 650; }
+	.l0-reason-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.6rem; color: var(--color-text-muted); }
+	.l0-reason-n { margin-left: auto; font-size: 0.66rem; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+	.l0-rbar { display: block; height: 0.3rem; margin-top: 0.18rem; background: rgba(255, 255, 255, 0.07); border-radius: 999px; overflow: hidden; }
+	.l0-rbar i { display: block; height: 100%; }
+	.l0-ai-line { margin: 0.7rem 0 0; padding-top: 0.55rem; border-top: 1px dashed var(--color-border); font-size: 0.7rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.l0-ai-line b { color: var(--color-text); margin-right: 0.35rem; }
+
+	.l0-reason-pill { display: inline-block; margin: 0 0.25rem 0.25rem 0; padding: 0.08rem 0.4rem; border: 1px solid rgba(255, 92, 122, 0.5); border-radius: 0.3rem; font-size: 0.66rem; color: #ff8b9b; background: rgba(255, 92, 122, 0.1); }
+
+	.l0-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.65rem; }
+	.l0-filters input, .l0-filters select { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: 0.4rem; color: var(--color-text); padding: 0.36rem 0.5rem; font: inherit; font-size: 0.74rem; outline: none; }
+	.l0-filters input { min-width: 220px; flex: 1 1 220px; max-width: 340px; }
+	.l0-filters input:focus, .l0-filters select:focus { border-color: #a0c4e8; }
+	.l0-btn { padding: 0.36rem 0.8rem; border: 1px solid #ff6b35; border-radius: 0.4rem; background: rgba(255, 107, 53, 0.15); color: #ff8b5c; font: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+	.l0-btn:hover { background: rgba(255, 107, 53, 0.25); }
+	.l0-reset { font-size: 0.72rem; color: var(--color-text-muted); }
+	.l0-count { margin-left: auto; font-size: 0.68rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.l0-empty { margin: 0.4rem 0; font-size: 0.78rem; color: var(--color-text-muted); }
+
+	.l0-pager { display: flex; align-items: center; justify-content: center; gap: 0.85rem; margin-top: 0.7rem; font-size: 0.74rem; }
+	.l0-pager a { color: var(--color-accent-ink); text-decoration: none; }
+	.l0-pager a:hover { text-decoration: underline; }
+	.l0-pager .is-off { color: var(--color-text-muted); opacity: 0.5; }
+	.l0-pageinfo { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+
+	.l0-method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem 1.2rem; }
+	@media (max-width: 760px) { .l0-method-grid { grid-template-columns: 1fr; } }
+	.l0-method-grid b { display: block; font-size: 0.78rem; margin-bottom: 0.2rem; }
+	.l0-method-grid p { margin: 0 0 0.3rem; font-size: 0.74rem; line-height: 1.68; color: var(--color-text-secondary); }
+	.l0-method-grid a { color: var(--color-accent-ink); }
+	.l0-foot { margin-top: 0.8rem; font-size: 0.66rem; line-height: 1.7; color: var(--color-text-muted); }
+</style>

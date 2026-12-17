@@ -31,6 +31,8 @@ export const GET: APIRoute = async () => {
 		["/zh-CN/picks/", "0.8"],
 		["/evaluation/", "0.6"],
 		["/zh-CN/evaluation/", "0.6"],
+		["/l0/", "0.7"],
+		["/zh-CN/l0/", "0.7"],
 		["/sitemap.xml", "0.5"],
 	];
 	for (const [p, priority] of statics) urls.push({ loc: SITE_ORIGIN + p, priority });

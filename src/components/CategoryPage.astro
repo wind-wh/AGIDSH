@@ -5,6 +5,8 @@ import { Image } from "emdash/ui";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Base from "../layouts/Base.astro";
 import CategorySidebar from "./CategorySidebar.astro";
+import L0Badge from "./L0Badge.astro";
+import { getL0ForRefs } from "../lib/l0/repo.js";
 import { CATEGORY_LABELS, catLabel } from "../utils/categories";
 import { PLUGIN_SORTS, compareBy, resolveSort } from "../utils/list-query";
 
@@ -60,6 +62,7 @@ const entries = filtered.slice(startIdx, startIdx + PAGE_SIZE);
 const nextCursor =
 	startIdx + PAGE_SIZE < filtered.length ? String(startIdx + PAGE_SIZE) : undefined;
 const totalCount = filtered.length;
+const l0Map = getL0ForRefs(entries.map((e: any) => e.slug));
 
 const title = catLabel(slug, locale);
 ---
@@ -119,6 +122,9 @@ const title = catLabel(slug, locale);
 											</p>
 											<div class="ds-card-meta">
 												<span>⭐ {(p.data.stars ?? 0).toLocaleString("en-US")}</span>
+												{l0Map.get(p.slug) && (
+													<L0Badge verdict={l0Map.get(p.slug)!.verdict} zh={zh} compact />
+												)}
 												{p.data.license && <span class="ds-pill">{p.data.license}</span>}
 											</div>
 										</div>

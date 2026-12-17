@@ -1,0 +1,172 @@
+---
+/** 插件详情页 L0 安全体检面板（只读展示；结论锁定快照，不构成安全担保）。 */
+import {
+	L0_VERDICT,
+	l0CoverageLabel,
+	l0ReasonLabel,
+	l0VerdictLabel,
+} from "../lib/l0/labels.js";
+
+interface Props {
+	result: any;
+	zh?: boolean;
+}
+const { result, zh = true } = Astro.props;
+const v = L0_VERDICT[result.verdict] || L0_VERDICT.unchecked;
+const reasons = (result.reasons || []).filter((r: any) => r && r.level !== "info");
+const notes = (result.notes || []).filter(Boolean);
+const ai = result.aiReview;
+const man = result.manualReview;
+const snap = String(result.snapshotAt || "").slice(0, 10);
+const cov = l0CoverageLabel(result.coverage, zh);
+const methodHref = zh ? "/zh-CN/evaluation/#l0" : "/evaluation/#l0";
+const hubHref = zh ? "/zh-CN/l0/" : "/l0/";
+const verdictText = l0VerdictLabel(result.verdict, zh);
+const fmt = (n: number) => Number(n || 0).toLocaleString("en-US");
+
+const lead = zh
+	? result.verdict === "pass"
+		? `自动静态体检未发现注意/风险项（${cov} ${fmt(result.scannedFiles)} / ${fmt(result.candidateFiles)} 个候选文件）。`
+		: result.verdict === "warn"
+			? `自动静态体检发现 ${reasons.length || 1} 项需要留意；安装前建议先看下面的命中项与复核意见。`
+			: result.verdict === "risk"
+				? "命中高危规则或复核升级，建议先阅读证据与复核意见，谨慎安装。"
+				: "暂未取得可扫描内容，尚未完成自动体检。"
+	: result.verdict === "pass"
+		? `Automated static screening found no caution/risk items (${cov}, ${fmt(result.scannedFiles)}/${fmt(result.candidateFiles)} candidate files).`
+		: result.verdict === "warn"
+			? `Automated static screening flagged ${reasons.length || 1} item(s) to review before installing.`
+			: result.verdict === "risk"
+				? "High-risk pattern or escalated on review — read the evidence and review notes before installing."
+				: "No scannable content yet — automated screening could not be completed.";
+---
+
+<section class:list={["ds-panel", "ds-l0", `is-${result.verdict}`]} id="l0" data-l0-verdict={result.verdict}>
+	<div class="ds-l0-head">
+		<h2>
+			{zh ? "L0 安全体检" : "L0 security screening"}
+			<small>TRACE-DSH · L0 AUTOMATED SCREENING</small>
+		</h2>
+		<span class={`ds-l0-verdict is-${result.verdict}`}>
+			<i aria-hidden="true">{v.icon}</i>{verdictText}
+		</span>
+	</div>
+
+	<p class="ds-l0-lead">{lead}</p>
+
+	<dl class="ds-l0-meta">
+		<div><dt>{zh ? "覆盖度" : "Coverage"}</dt><dd>{cov} · {fmt(result.scannedFiles)}/{fmt(result.candidateFiles)} {zh ? "文件" : "files"}</dd></div>
+		{snap && <div><dt>{zh ? "快照" : "Snapshot"}</dt><dd>{snap}</dd></div>}
+		{result.license && <div><dt>{zh ? "许可证" : "License"}</dt><dd>{result.license}</dd></div>}
+		{result.treeSha && <div><dt>{String(result.treeSha).startsWith("tarball:") ? "tarball" : "treeSha"}</dt><dd title={result.treeSha}>{String(result.treeSha).startsWith("tarball:") ? String(result.treeSha).slice(8, 18) : String(result.treeSha).slice(0, 10)}</dd></div>}
+	</dl>
+
+	{reasons.length > 0 && (
+		<div class="ds-l0-block">
+			<h3>{zh ? `命中项（${reasons.length}）` : `Findings (${reasons.length})`}</h3>
+			<ul class="ds-l0-reasons">
+				{reasons.map((r: any) => (
+					<li>
+						<div class="ds-l0-reason-line">
+							<b>{l0ReasonLabel(r.code, r.label, zh)}</b>
+							<span class="ds-l0-reason-code">{r.code}{Number(r.hits) > 1 ? ` ×${r.hits}` : ""}</span>
+						</div>
+						{r.evidence && r.evidence.length > 0 && (
+							<details class="ds-l0-ev">
+								<summary>{zh ? "查看证据" : "Show evidence"}</summary>
+								{r.evidence.slice(0, 2).map((e: any) => (
+									<div class="ds-l0-ev-item">
+										<code>{e.file}:{e.line}</code>
+										<pre>{String(e.snippet || "").slice(0, 200)}</pre>
+									</div>
+								))}
+							</details>
+						)}
+					</li>
+				))}
+			</ul>
+		</div>
+	)}
+
+	{ai && (
+		<div class="ds-l0-block ds-l0-ai">
+			<h3>
+				{zh ? "AI 复核" : "AI review"}
+				<span class="ds-l0-ai-tag">
+					{l0VerdictLabel(ai.verdict, zh)}{ai.confidence != null ? ` · ${zh ? "置信度" : "confidence"} ${Number(ai.confidence).toFixed(2)}` : ""}
+				</span>
+			</h3>
+			{ai.reason && <p>{ai.reason}</p>}
+			{ai.advice && <p class="ds-l0-advice">{zh ? "建议：" : "Advice: "}{ai.advice}</p>}
+		</div>
+	)}
+
+	{man && (
+		<div class="ds-l0-block ds-l0-manual">
+			<h3>{zh ? "人工抽查改正" : "Manual review"}</h3>
+			<p>
+				{l0VerdictLabel(man.verdict, zh)}{man.note ? ` — ${man.note}` : ""}
+			</p>
+		</div>
+	)}
+
+	{notes.length > 0 && (
+		<details class="ds-l0-notes">
+			<summary>{zh ? `扫描备注（${notes.length}）` : `Scan notes (${notes.length})`}</summary>
+			<ul>
+				{notes.map((n: string) => <li>{n}</li>)}
+			</ul>
+		</details>
+	)}
+
+	<p class="ds-l0-foot">
+		{zh
+			? "L0 只做只读静态筛查（元数据 + 仓库树 + 源码抽样 + AI 复核），未执行仓库代码；结论只对快照版本负责，不构成安全担保。"
+			: "L0 is read-only static screening (metadata + repo tree + sampled source + AI review); repo code is never executed. Findings apply to the pinned snapshot and are not a security guarantee."}
+		<a href={methodHref}>{zh ? "L0 方法说明" : "L0 method"}</a>
+		<span aria-hidden="true">·</span>
+		<a href={`${hubHref}?q=${encodeURIComponent(result.slug || "")}`}>{zh ? "全部体检结果" : "All results"}</a>
+	</p>
+</section>
+
+<style>
+	.ds-l0 { border-left: 2px solid rgba(255, 255, 255, 0.28); }
+	.ds-l0.is-pass { border-left-color: #4ade80; }
+	.ds-l0.is-warn { border-left-color: #ff6b35; }
+	.ds-l0.is-risk { border-left-color: #ff5c7a; }
+	.ds-l0-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--color-border); margin-bottom: 0.75rem; }
+	.ds-l0-head h2 { margin: 0; padding: 0; border: 0; font-size: 0.98rem; font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem; }
+	.ds-l0-head h2 small { font-size: 0.6rem; font-weight: 400; letter-spacing: 0.12em; color: var(--color-text-muted); }
+	.ds-l0-verdict { display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.12rem 0.55rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.72rem; font-weight: 700; line-height: 1.55; white-space: nowrap; }
+	.ds-l0-verdict i { font-style: normal; font-size: 0.68rem; }
+	.ds-l0-verdict.is-pass { color: #4ade80; background: rgba(74, 222, 128, 0.12); }
+	.ds-l0-verdict.is-warn { color: #ff8a5c; background: rgba(255, 107, 53, 0.14); }
+	.ds-l0-verdict.is-risk { color: #ff6b81; background: rgba(255, 92, 122, 0.16); }
+	.ds-l0-verdict.is-unchecked { color: rgba(255, 255, 255, 0.58); background: rgba(255, 255, 255, 0.05); }
+	.ds-l0-lead { margin: 0 0 0.7rem; font-size: 0.84rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.ds-l0-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0 0 0.7rem; padding: 0; }
+	.ds-l0-meta div { display: flex; align-items: baseline; gap: 0.32rem; font-size: 0.72rem; }
+	.ds-l0-meta dt { color: var(--color-text-muted); }
+	.ds-l0-meta dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+	.ds-l0-block { margin-top: 0.65rem; padding-top: 0.6rem; border-top: 1px dashed var(--color-border); }
+	.ds-l0-block h3 { margin: 0 0 0.4rem; font-size: 0.76rem; font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; }
+	.ds-l0-reasons { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.38rem; }
+	.ds-l0-reasons li { padding: 0.42rem 0.55rem; border: 1px solid var(--color-border); border-radius: 0.45rem; background: var(--color-surface-2); }
+	.ds-l0-reason-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 0.6rem; }
+	.ds-l0-reason-line b { font-size: 0.78rem; font-weight: 650; }
+	.ds-l0-reason-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.64rem; color: var(--color-text-muted); }
+	.ds-l0-ev { margin-top: 0.28rem; }
+	.ds-l0-ev summary { cursor: pointer; font-size: 0.68rem; color: var(--color-accent-ink); }
+	.ds-l0-ev-item { margin-top: 0.3rem; }
+	.ds-l0-ev-item code { font-size: 0.66rem; color: var(--color-text-muted); word-break: break-all; }
+	.ds-l0-ev-item pre { margin: 0.18rem 0 0; padding: 0.38rem 0.45rem; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--color-border); border-radius: 0.3rem; font-size: 0.66rem; line-height: 1.5; white-space: pre-wrap; word-break: break-all; color: var(--color-text-secondary); overflow: hidden; max-height: 6.5rem; }
+	.ds-l0-ai p { margin: 0 0 0.25rem; font-size: 0.78rem; line-height: 1.6; color: var(--color-text-secondary); }
+	.ds-l0-advice { color: var(--color-text-muted) !important; }
+	.ds-l0-ai-tag { font-size: 0.66rem; font-weight: 600; color: #a0c4e8; }
+	.ds-l0-notes { margin-top: 0.6rem; font-size: 0.74rem; color: var(--color-text-secondary); }
+	.ds-l0-notes summary { cursor: pointer; font-size: 0.7rem; color: var(--color-text-muted); }
+	.ds-l0-notes ul { margin: 0.35rem 0 0; padding-left: 1.1rem; line-height: 1.6; }
+	.ds-l0-foot { margin: 0.7rem 0 0; padding-top: 0.55rem; border-top: 1px dashed var(--color-border); font-size: 0.68rem; line-height: 1.6; color: var(--color-text-muted); }
+	.ds-l0-foot a { color: var(--color-accent-ink); text-decoration: none; }
+	.ds-l0-foot a:hover { text-decoration: underline; }
+</style>
