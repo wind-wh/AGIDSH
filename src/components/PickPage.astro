@@ -1,0 +1,70 @@
+---
+/** /picks 精选插件页：必装候补（编辑提名）+ 徽章双态。 */
+import VerifyStamp from "./VerifyStamp.astro";
+import PickBoard from "./PickBoard.astro";
+import { PICKS, PICKS_META } from "../data/picks";
+import { getPickCards } from "../utils/picks-data";
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const mustHave = getPickCards(PICKS.mustHave);
+const scenarios = PICKS.scenarios.map((s) => ({ ...s, cards: getPickCards(s.items) })).filter((s) => s.cards.length > 0);
+const newStars = getPickCards(PICKS.newStars);
+---
+
+<div class="pick-page">
+	<header class="pick-hero">
+		<nav class="pick-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Editor picks", "编辑精选")}</span></nav>
+		<span class="pick-kicker">EDITOR'S PICKS</span>
+		<h1>{t("What to install first — editor picks", "编辑精选：先装什么")}</h1>
+		<p class="pick-sub">
+			{t("Not a star ranking. We nominate the plugins worth a first look; badges only turn into a score after a published TRACE-DSH evaluation. Everything else stays 'nomination · untested'.", "不是 star 排行。编辑只提名值得先看的插件；只有出了已发布的 TRACE-DSH 评测报告，徽章才会换成评分——没测过的一律标「编辑提名 · 待评测」，不编分数。")}
+		</p>
+		<VerifyStamp version="dsh 0.3.x" verifiedAt={PICKS_META.updatedAt} source={t("Editor nomination + published evaluations", "编辑提名 + 已发布评测")} verifiedBy={PICKS_META.verifiedBy} zh={zh} />
+	</header>
+
+	<PickBoard cards={mustHave} zh={zh} locale={locale} id="must-have" />
+
+	{scenarios.map((s) => (
+		<section class="pick-scenario" id={`scenario-${s.key}`}>
+			<h2>{zh ? s.zh : s.en}</h2>
+			<p>{zh ? s.descZh : s.descEn}</p>
+			<PickBoard cards={s.cards} zh={zh} locale={locale} id={`picks-${s.key}`} />
+		</section>
+	))}
+
+	{newStars.length > 0 && (
+		<section class="pick-scenario" id="new-stars">
+			<h2>{t("New stars", "本周新星")}</h2>
+			<p>{t("New or recently updated — 'new' is not the same as 'recommended'.", "新入库或刚更新——「新」不等于「推荐」。")}</p>
+			<PickBoard cards={newStars} zh={zh} locale={locale} id="picks-new-stars" />
+		</section>
+	)}
+
+	{!mustHave.length && (
+		<p class="pick-empty">{t("The list is being rebuilt. Check the plugin library in the meantime.", "榜单正在重排，先去插件库逛逛。")}</p>
+	)}
+
+	<p class="pick-foot">
+		{t("How we evaluate →", "评测方法 →")} <a href={zh ? "/zh-CN/evaluation/" : "/evaluation/"}>{t("TRACE-DSH v1.0", "TRACE-DSH v1.0")}</a>
+		· {t("Think a plugin is missing? ", "想提名一个插件？")}<a href="mailto:sand-li@foxmail.com?subject=%E7%B2%BE%E9%80%89%E6%8F%90%E5%90%8D">sand-li@foxmail.com</a>
+	</p>
+</div>
+
+<style>
+	.pick-page { max-width: 1120px; margin: 0 auto; padding: 1.1rem 0 3rem; }
+	.pick-hero { padding: 0 1rem; display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.6rem; }
+	.pick-crumb { display: flex; gap: 0.4rem; font-size: 0.78rem; color: var(--color-text-muted); }
+	.pick-crumb a { color: inherit; text-decoration: none; }
+	.pick-crumb a:hover { text-decoration: underline; }
+	.pick-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.pick-hero h1 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+	.pick-sub { margin: 0; max-width: 52rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.pick-scenario { padding: 0 1rem; margin-top: 0.8rem; }
+	.pick-scenario > h2 { margin: 0; font-size: 1.05rem; font-weight: 750; }
+	.pick-scenario > p { margin: 0.15rem 0 0; font-size: 0.8rem; color: var(--color-text-muted); }
+	.pick-empty { padding: 0 1rem; font-size: 0.85rem; color: var(--color-text-muted); }
+	.pick-foot { margin: 1.4rem 1rem 0; padding-top: 0.8rem; border-top: 1px solid var(--color-border); font-size: 0.76rem; color: var(--color-text-muted); line-height: 1.7; }
+	.pick-foot a { color: var(--color-accent-ink); }
+</style>

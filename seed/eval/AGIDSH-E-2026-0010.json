@@ -1,0 +1,254 @@
+{
+  "evalCode": "AGIDSH-E-2026-0010",
+  "pluginRef": "anywhere-labs-dsh-desktop",
+  "pluginName": "dsh-desktop",
+  "repo": "https://github.com/anywhere-labs/dsh-desktop",
+  "npm": "无 npm 包：发布形态为 Electron 桌面客户端安装包（本评测用 Release v2.0.29-next 的 DSH-NEXT-2.0.29-next-linux-x64.tar.gz，536,979,739B，sha256 9d04a3ce…；ModelScope 国内镜像 t4wefan/deepseek-harness-desktop 同文件同哈希）",
+  "author": "anywhere-labs（社区开源项目；仓库声明非 DeepSeek 官方）",
+  "license": "MIT",
+  "versionEvaluated": "2.0.29-next",
+  "commit": "Release tag v2.0.29-next（published 2026-12-16T15:05:12Z）；tar.gz sha256 9d04a3ce306641d47d7c3b5758c0f1921ec22dc6facb65c8d8d21d546705bdf3 与 GitHub asset digest、仓库 SHA256SUMS.txt（sha256 2543b1de…）及 ModelScope 镜像清单一致",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-17",
+  "recheckDue": "2027-03-17",
+  "dshVersion": "内置 @deepseek-ai/dsh 0.3.0-rc.3（Desktop 2.0.29-next 自带 Electron + Node 24.22.3 + pnpm 11.28.5 + Python 3.12.14）",
+  "environment": "Ubuntu (WSL2) · WSLg X11 显示 · 隔离 HOME 运行 Electron 桌面包 · Playwright 经 CDP 9335 巡检（1280×813 / 1040×693 窗口）· 未登录 DeepSeek 账号（未测模型对话）",
+  "evaluators": ["AGIDSH 编辑部（单人）"],
+  "isDoubleBlind": false,
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "tar.gz 静态与界面审查未见恶意行为：app.asar 为 Electron + 官方 @deepseek-ai/dsh 0.3.0-rc.3 + @agents-anywhere 桥梁，214 个依赖；未发现外部偷取凭据/SSH/浏览器数据；渲染层为 dsh-app:// 沙箱页面（无 nodeIntegration），外链由主进程导航白名单控制。默认隐私面偏保守但合规：引导页中插件市场/远程控制/Computer Use/Browser access 默认关闭（prefs: browserAccess=false, networkExposure=loopback, port=0），但「Join User Experience Improvement Program」默认开启（prefs experienceProgram=true，页面声明发匿名功能交互指标、云控特性预览，称不收集对话/代码/路径/密钥），Plugins 页 Agent Bridge 与 Tokens Anywhere 默认 ON，启动后本机监听 ephemeral web 端口与 MeshCall Router 127.0.0.1:40445/37707；另发现其无视 HOME 隔离在真实家目录创建 ~/.agents-anywhere/dsh-agent-bridge（52KB）。无 P0/P1 证据。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "Linux x64 tar.gz 536,979,739B 国内镜像 47.3s（11.36MB/s）下完，sha256 与 GitHub digest 逐位一致；解压 7s 得 1.5GB 独立目录，无系统写入；WSL 需补 5 个共享库（libasound.so.2 / libnspr4 / libnss3 / libnssutil3 / libsmime3，LD_LIBRARY_PATH 指向 sysroot）并使用 WSLg DISPLAY=:0、--no-sandbox 启动；首启用独立 HOME：6 页引导（Welcome/Plugin market/Remote control/Computer Use/Browser access/Recovery）→「Finish and start」→ 进入主界面，Host 启动 durationMs=2189，插件 241 条目 / 210 enabled / 210 active / 0 failed；CDP 9335 可连，Electron 窗口 1280×813 正常渲染。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "界面、引导、设置全中文/英文可切换（本次 locale=en），README.zh 与 PRIVACY.zh（23,685B）齐备；安装包/更新站点走国内可访问的 dshdesktop.cn + ModelScope CN CDN，本次 537MB 下载 47.3s；Add plugin 对话框内置「Mainland China mirror」镜像选项；手动检查更新（dshdesktop.cn/api/desktop/version）返回 Up to date；核心功能本机运行。扣分：Linux 版更新仍外链 GitHub Release 手动下载（WSL 直连 GitHub 不稳定，需镜像/转发），官方 Linux 下载入口只有 GitHub。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "tar.gz 为免安装绿色形态：结束进程后删目录即可，实测清理后无进程/无端口；在真实家目录发现评测期被创建的 ~/.agents-anywhere/dsh-agent-bridge（52KB，已手删）；应用 UI 内卸载插件（BrowserSkill）后 profile package.json 依赖与 bundles 还原、插件计数 242/211→241/210，但残留空目录 node_modules/@wxg-prc-cpg 与 .plugin-manager/logs（profile 约 80KB）；Electron user-data 约 14MB 在独立 HOME 内；无系统级注册表/服务写入（Linux tar.gz）。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶。warn 级：默认开启 UEIP 匿名交互指标、Agent Bridge/Tokens Anywhere 默认启用、在真实 HOME 写入 ~/.agents-anywhere、卸载插件残留空目录/日志。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可核验性高：37,828 星 MIT 仓库 anywhere-labs/dsh-desktop（1,703 fork / 409 open issues / 2026-08-13 建仓 / 2026-12-16T16:45Z 仍在推送 / 1.45GB 仓库），Release v2.0.29-next 六个平台 12 个资产均带 sha256 digest，Linux tar.gz 的 9d04a3ce… 与仓库 SHA256SUMS.txt、ModelScope 镜像一致；包内 214 依赖锁版本（官方 @deepseek-ai/dsh* 0.3.0-rc.3、@agents-anywhere 桥接 1.1.0-2.2.0 等），app-update.yml 指向 anywhere-labs/deepseek-harness-desktop。权限面：默认关闭远程控制/浏览器访问/局域网/市场/Computer Use，网络仅 loopback，update check 只带 X-DSH-Desktop-Version/Channel/Installation-Id。扣分：① UEIP「匿名功能交互指标」默认开启（experienceProgram=true，引导第 6 页默认 ON）；② Agent Bridge / Tokens Anywhere 默认启用并监听 MeshCall Router 本地端口；③ 不遵守隔离 HOME，在真实用户主目录写入 ~/.agents-anywhere；④ app.asar 390MB / 1.5GB 打包容纳 214 依赖与 sherpa-onnx、node-pty、meshcall-router 等原生件，仅做 URL/字符串级静态扫描，未逐行动态审计。",
+      "userReason": "这是 3.7 万星的开源桌面客户端，安装包哈希和发布页对得上，默认不乱开远程和局域网；但它默认会加入「用户体验改进计划」发匿名交互统计，两个桥接插件默认开着，还会在真实主目录写一个 ~/.agents-anywhere 小目录，介意的人要手动关/清。",
+      "items": {
+        "scan": {
+          "score": 3.5,
+          "reason": "对 app.asar（390,472,726B）做字符串/URL 扫描：外联域名绝大多数来自依赖自带的文档/schema（github.com、core.telegram.org、json-schema.org、agentclientprotocol.com、openrouter.ai 等），应用自有端点为 dshdesktop.cn/api/v1、/api/desktop/version、/api/downloads/windows|mac；214 个依赖含 @deepseek-ai/dsh-session-telemetry、@agents-anywhere/{dsh-agent-bridge,dsh-bridge-next 2.2.0,dsh-organize,dsh-tokens-anywhere}、sherpa-onnx（本地语音）、meshcall-router、pnpm、node-pty、quickjs-wasi；Electron 渲染进程加载 dsh-app:// 沙箱页面、外链与导航由主进程 frame-navigation 限制。扣分：未发现恶意 eval/隐藏后门，但仅做静态扫描未动态抓包；390MB asar + 1.5GB 解包无法逐行审计；含原生二进制（meshcall-router、sherpa-onnx、node-pty、pnpm）与自研 telemetry/connectors 面。",
+          "userReason": "静态翻了一遍安装包：没有发现偷密码或使坏的代码，外部地址大多是依赖里自带的文档链接；但包太大、原生程序不少，不可能逐行看完，只能算「没看到问题」。"
+        },
+        "permission": {
+          "score": 3.5,
+          "reason": "权限与功能基本对应：本地 Web 服务默认 127.0.0.1 回环随机端口（prefs port=0, networkExposure=loopback, browserAccess=false），LAN 暴露需在设置中确认危险提示（默认 Local-network HTTPS status Off）；远程控制、Computer Use、插件市场引导页默认关闭；密码/凭据由 DSH 自身写 ~/.dsh/.credentials.yaml；插件安装前有黄色警告「Install only plugins you trust…」。扣分：① 引导第 6 页「Join User Experience Improvement Program」默认 ON（experienceProgram=true，页面称发匿名特征交互指标与云控特性预览）；② 安装完成即默认启用 Agent Bridge 与 Tokens Anywhere（Plugins 页两个开关 ON，desktopNextAgentBridgeDefault=1、desktopNextTokensAnywhereDefault=1），启动 MeshCall Router 监听 127.0.0.1:40445 与另一随机端口；③ 写 ~/.agents-anywhere/dsh-agent-bridge 未随 HOME 隔离（52KB，含 bridge 日志/endpoints/startup.json）。",
+          "userReason": "它的权限大体合理：默认只听本机、不给局域网和浏览器开门；但一装好就默认开着两个桥接服务，还默认参加匿名体验计划，会让在意隐私的人不舒服。"
+        },
+        "supplyChain": {
+          "score": 4.0,
+          "reason": "来源可追溯：GitHub anywhere-labs/dsh-desktop（37,828 stars / 1,703 forks / MIT / created 2026-08-13T16:30:50Z / pushed 2026-12-16T16:45:00Z / default master / homepage https://dshdesktop.cn / archived=false）；Release v2.0.29-next（published 2026-12-16T15:05:12Z）提供 13 个资产含 12 平台包 + SHA256SUMS.txt（1,215B，digest 2543b1de…）；本次资产 DSH-NEXT-2.0.29-next-linux-x64.tar.gz 536,979,739B，GitHub digest sha256:9d04a3ce306641d47d7c3b5758c0f1921ec22dc6facb65c8d8d21d546705bdf3 与下载文件实测一致；仓库 app-update.yml 指向 owner anywhere-labs / repo deepseek-harness-desktop；built runtime.json 记录 desktopVersion 2.0.29-next、payloadDigest 203b9b83…、node 24.22.3、pnpm 11.28.5、python 3.12.14 与 11 个 python 包版本；app.asar/package.json 214 个依赖基本精确锁定（@deepseek-ai/dsh* 全部 0.3.0-rc.3）。扣分：发布节奏快（v2.0.26-next→v2.0.29-next 在 12-12 至 12-16 连续发布），next 预发布通道名称带 -next，仓库体量 1.45GB 且 409 个 open issues，仅做静态检查未审全量源码；发布者身份是第三方社区非 DeepSeek 官方（仓库 README 已声明）。",
+          "userReason": "版本、哈希、发布页三处对得上，还是 MIT 开源、3.7 万星，包里的依赖也都锁了版本；就是它属于社区项目、更新挺勤，装之前知道不是官方出的就行。",
+          "evidence": [
+            { "type": "run", "label": "GitHub API + ModelScope CDN + sha256sum", "quote": "repo anywhere-labs/dsh-desktop stars=37828 forks=1703 license=MIT created=2026-08-13T16:30:50Z pushed=2026-12-16T16:45:00Z; release v2.0.29-next published 2026-12-16T15:05:12Z asset DSH-NEXT-2.0.29-next-linux-x64.tar.gz size=536979739 digest sha256:9d04a3ce306641d47d7c3b5758c0f1921ec22dc6facb65c8d8d21d546705bdf3; downloaded 47.3s @11.36MB/s from cdn-lfs-cn-1.modelscope.cn (namespace t4wefan, repository deepseek-harness-desktop); local sha256=9d04a3ce306641d47d7c3b5758c0f1921ec22dc6facb65c8d8d21d546705bdf3" }
+          ]
+        },
+        "domestic": {
+          "score": 3.5,
+          "reason": "中文与国内可用性强面：官方站点 dshdesktop.cn 与 ModelScope CN CDN 直连可用（本次 537MB 47.3s / 11.36MB/s；dshdesktop.cn/api/downloads/windows?channel=next 也指向同版本 2.0.29-next Setup），README/文档/PRIVACY 均有中文版（PRIVACY.zh.md 23,685B、README.md 27,137B），Add plugin 对话框自带「Mainland China mirror」；手动「Check for updates」5s 内返回 Up to date（dshdesktop.cn/api/desktop/version 可达）；核心运行全部本机。扣分：Linux 安装包官方入口仅 GitHub Release（WSL 直连 GitHub 下载超时/13KB/s，需 ModelScope 镜像或东京转发），Linux 版更新不内嵌、Release notes/下载按钮指向 GitHub；未测登录 DeepSeek 账号通道（需账号/API Key）。",
+          "userReason": "官网和镜像下载很快、文档界面都有中文，检查更新也通；但 Linux 版安装包和更新页只给了 GitHub，国内下不动时要自己找镜像。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "在 WSL2 + WSLg X11 环境下完整跑通：验证哈希→解压 7s（1.5GB）→启动 Electron（需补 5 个共享库 + --no-sandbox）→6 页引导→主界面→Plugins/设置/恢复模式全流程，0 崩溃 0 pageerror（Playwright 巡检 9 张界面截图）；Host 启动 2,189ms，241 插件条目 210 active 0 failed；UI 安装插件 6s 生效、启用即写入 bundles、卸载还原。扣分：① 单轮巡检、未做 3 次重复（stability 3.0）；② WSL 裸环境缺 libnspr4/libnss3/libasound 等、无显示时行为不直观（无 DISPLAY 仍起 Host 并打印带 token 的 web 链接后挂起）；③ 恢复模式「Quit and restart」点击后仍回到恢复页、「Quit」关闭窗口但 6 个后台进程未退出，最终人工结束进程；④ `--export-diagnostics` 在 Linux tar.gz 包下 60s 超时且未产出诊断 zip；⑤ 未登录账号，未进行模型对话与 Agent 任务（核心聊天能力未验证）。",
+      "userReason": "整条链路能走通：装上、看引导、进主界面、装插件、开设置、进恢复模式都没崩；但 WSL 要自己补几个库，恢复模式里「退出并重启」又回到了恢复页，退出按钮也没把后台进程关干净，最后手动结束。另外没登录，没试真正聊天和干活。",
+      "items": {
+        "install": {
+          "score": 3.5,
+          "reason": "Linux x64 tar.gz 536,979,739B（sha256 9d04a3ce… 校验通过），国内镜像 47.3s 下载完成，tar 解压 7s 得 1.5GB 独立目录（免系统安装；主程序 dsh-desktop-next 229,203,272B、resources/app.asar 390,472,726B、runtime 内置 node 24.22.3/pnpm 11.28.5/python 3.12.14 与 numpy/pandas/python-docx/pptx/openpyxl/Pillow 等）；首次启动在本机 WSL 需 LD_LIBRARY_PATH 指向 5 个 sysroot 库（libasound.so.2、libnspr4.so、libnss3.so、libnssutil3.so、libsmime3.so）并 DISPLAY=:0 + --no-sandbox --disable-gpu --ozone-platform=x11；独立 HOME 下首启进 6 页引导→完成→主界面，Host host.start.complete durationMs=2189，插件 68 首次加载 518ms，plugins.summary entries=241 enabled=210 active=210 failed=0 notLoaded=0 pending=0。",
+          "userReason": "下载解压就能用，不用装系统依赖、不用预装 Node；不过 WSL 里要自己补 5 个常见 Electron 共享库，还得带 --no-sandbox 才能起来。",
+          "evidence": [
+            { "type": "run", "label": "t01-launch/app.log + t05-evidence/desktop-next.log + ldd 检查", "quote": "ldd missing: libasound.so.2, libnspr4.so, libnss3.so, libnssutil3.so, libsmime3.so (5); extract_s=7, app dir 1.5G; host.start.complete durationMs=2189; plugins.summary entries=241 enabled=210 active=210 failed=0 notLoaded=0 pending=0; boot.summary pluginsLoaded=68 slowestLoadMs=132 observedMs=518; CDP 127.0.0.1:9335 200, page title 'DeepSeek Harness' url dsh-app://app/" }
+          ]
+        },
+        "stability": {
+          "score": 3.0,
+          "reason": "单轮实测稳定：同一进程运行约 18 分钟，先后完成引导 6 页、主界面、Plugins 页、Add plugin 安装/启用/卸载、设置 4 页签、恢复模式进入，全程无崩溃、Playwright 无 pageerror/失败请求（context 1 page，页面重载后均正常恢复）；两次「启用/重启」插件计数 241→242→241 一致；Host 停止日志 host.stop complete 215ms。扣分：只测 1 轮、未做同任务 3 次重复；恢复模式「Quit and restart」后仍停在 recovery（未验证能否通过 UI 回到普通模式），「Quit」点击后 6 个进程仍在；应用层多进程（10 进程）未做长时间稳定性/泄漏观察。",
+          "userReason": "这一轮把界面、装插件、设置、恢复模式都点过，一次没崩；但也只测了一轮，退出恢复模式的按钮表现不稳，长期稳不稳还没法下结论。"
+        },
+        "errorHandling": {
+          "score": 3.5,
+          "reason": "多个失败面有可读提示：① DISPLAY=:99 无效显示：0s 退出 exit 1，stderr `ERROR:ui/ozone/platform_x11/ozone_platform_x11.cc:257] Missing X server or $DISPLAY` + `The platform failed to initialize. Exiting.`；② 裸 WSL 缺库：ld.so 明确 `error while loading shared libraries: libnspr4.so: cannot open shared object file`；③ 二次启动：同数据目录 0s 退出（日志 113B），另一次无显示重入打印「DSH NEXT is already running…」；④ 引导/插件安装/卸载均有状态文案（Preparing→Installing→Installed / Uninstall 确认框 What it provides goes away…）；⑤ 恢复模式明确列出「Recovery Mode opened manually」、当前 Profile、folder 路径与 6 个修复 tab。扣分：① 无显示但新 HOME 时不报错反而后台起 Host 并打印 `dsh web: http://127.0.0.1:<port>/?token=…` 后挂起等待（行为易误解）；② `--export-diagnostics`（文档援引的独立诊断命令）在 Linux tar.gz 下 60s 超时且无 zip/输出；③ 「Quit and restart」/「Quit」在 WSLg 下行为不符预期（见 stability）；④ 未做插件安装失败/断网失败面测试。",
+          "userReason": "报错大多看得懂：没显示器、缺库、重复启动都直接说原因；但 `--export-diagnostics` 卡住不出文件，没显示器时反而偷偷在后台起服务并打印链接，容易让人误会。",
+          "evidence": [
+            { "type": "run", "label": "t04-neg/{bad-display.log,no-sysroot.log,no-display2.log,diag.out}", "quote": "bad-display: exit=1 elapsed=0s '[ERROR:ui/ozone/platform_x11/ozone_platform_x11.cc:257] Missing X server or $DISPLAY' '[ERROR:ui/aura/env.cc:262] The platform failed to initialize. Exiting.'; no-sysroot exit=127 'error while loading shared libraries: libnspr4.so: cannot open shared object file'; no-display2: 'dsh web: http://127.0.0.1:35469/?token=<redacted>' then timeout 124 at 20s; export-diagnostics exit=124 elapsed=60s log only Gtk errors, no zip path, zip_path=" }
+          ]
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "应用层面可逆：tar.gz 免安装，结束后删除目录与隔离 HOME（清理后 0 进程、0 端口、无系统安装痕迹）；UI 卸载插件：确认框后 profile package.json dependencies 清空、bundles 从 5 回到 4 个内置 bundle，plugins.summary 242/211→241/210，Host 无残留组件（卸载前详情页 Components 1 total · 1 running）。扣分：① UI 卸载后残留空目录 `node_modules/@wxg-prc-cpg`、`.bin`、`.pnpm` 与 `.plugin-manager/logs/operation-*`（90KB）；② 应用违反隔离 HOME，在真实 `~/.agents-anywhere/dsh-agent-bridge` 写入 52KB（含 logs/bridge-000001.ndjson、endpoints、startup.json），需手工删除；③ Electron user-data/缓存 ~14MB 在 HOME；④ 手动「Quit」未终止全部后台进程，需外部 kill（6 procs）；⑤ 恢复模式下「Quit and restart」未回到正常模式。",
+          "userReason": "客户端本身删文件夹就干净，插件也能在界面里一键卸载并还原配置；但卸插件会留几个空文件夹和日志，程序还在真实主目录建了 ~/.agents-anywhere，退出按钮有时关不干净进程。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "定位清晰、文档与界面自解释：面向想用桌面包形态跑 DSH 的用户，把官方 Web UI + Host + 插件体系 + 恢复模式 + 托盘打成一个桌面应用（docs/architecture.md 7,647B 说明薄 Electron 宿主与 Host carrier，user-guide 9,754B 覆盖安装/Profile/端口/插件/终端/更新/排查，PRIVACY.zh 23,685B，faq 6,453B）；实测引导 6 步、Plugins 页、Desktop settings 4 tabs、Add plugin 窗口、插件详情（README+Components+Versions）与恢复模式（6 tabs）入口显眼、文案清楚。扣分：Linux 仅兼容模式、无内置更新；模型对话需登录 DeepSeek 或 API Key（本次未登录，未验证对话/工作区主流程）；默认 241 个插件条目信息密度偏高；首次引导后弹「Sign in to DeepSeek / Not now」（可用 API Key 路径的说明存在但未实测）。",
+      "userReason": "它就是一个把 DeepSeek Harness 包装成桌面应用的客户端，能做什么、怎么用、隐私怎么处理都写得很细；引导、插件管理、设置和恢复界面都很直观。但我没登录账号，没真正用它聊天干活；而且 Linux 上只能兼容模式、还得手动更新。",
+      "items": {
+        "boundary": {
+          "score": 4.0,
+          "reason": "文档把边界交代得很细：README.md（27,137B）+ README.en.md（28,900B）含各平台安装形态表、Linux 只能手动更新/仅兼容模式（L314-320、用户指南 L34）；docs/architecture.md 7,647B 解释 Electron/宿主/Profile/服务边界；user-guide.md 9,754B 写明数据目录、端口（0 随机/固定端口 YAML）、profile 切换、插件管理、终端入口、更新机制（macOS/Windows 后台检查 dshdesktop.cn/api/desktop/version，Linux 只通知并外链 GitHub）、恢复窗口 4 tabs 与诊断导出；PRIVACY.zh.md 23,685B 专述数据处理；已知限制明确（Windows 拖放任务栏不支持、Linux 仅命令行、docs 提示局域网开放需危险确认）。",
+          "userReason": "能做啥、不能做啥、每条平台差异（Linux 不自动更新、只能用兼容窗口）都写清楚了，连隐私政策都单独写了两万多字，装之前心里有数。"
+        },
+        "trigger": {
+          "score": 3.5,
+          "reason": "桌面客户端无「触发词」概念，改看入口可发现性与是否喧宾夺主：实测侧边栏常驻 Plugins（x=11,y=122）、Automation tasks（y=156）、More（y=770），主区新会话空态「Choose workspace / Standard mode」，设置通过 Ctrl+, 或 More→Settings 可达，Desktop settings 内 4 tabs 与 Plugins 市场/Remote 入口均可见；默认不改用户系统（无开机自启/服务）；引导 6 页每页可 Skip。扣分：本形态未设计/未测负样本与误触发；引导第 6 页默认加入 UEIP、完成后强制弹登录模态（需「Not now」跳过）；首次启动会同时进入默认 desktop profile，若用户已有 ~/.dsh 需确认共享；未测托盘菜单（WSLg 无托盘实现）。",
+          "userReason": "入口不难找：侧边栏直接有插件、自动化任务、更多，设置里四个页签和插件市场都在明面上；但它没有「触发词」这种概念，而且首次引导最后会默认勾上体验计划、还会弹登录框。"
+        },
+        "ioClarity": {
+          "score": 4.0,
+          "reason": "界面与设置项表述清楚：引导 6 步每步标题+一句人话+开关作用说明（如「Plugin market / Make room for more possibilities」「Remote control / Keep going. Away from your desk.」「Browser access」警告局域网暴露风险）；Desktop settings 中每个开关带解释（App icon、Show reload and restart button、Enable Desktop notifications、Join User Experience Improvement Program 说明「收集匿名功能交互指标，不收集对话/代码/本地路径/API keys」）；Add plugin 对话框明确输入类型（包名/GitHub 地址/本地路径）、Registry 与 Mainland China mirror 选择、信任警告；插件详情页显示 Components 1 total·1 running、Versions（Check again/Up to date/Last checked 01:44）、Source/Current version；恢复页给出原因、Profile folder 与 6 个修复入口；Profiles & data 显示数据目录实际路径并可打开/备份。",
+          "userReason": "每个选项旁边都有说明，开关默认值和后果写得直白；插件添加框会告诉你填什么、从哪个源装；装完插件能看到它是否在跑、版本多少，以及卸载说明。"
+        },
+        "scenarioMatch": {
+          "score": 3.5,
+          "reason": "桌面端场景匹配度高：把官方 DSH Web UI 与 Host 装进 Electron，内置 runtime（Node 24.22.3/pnpm/Python 3.12.14）免用户装环境，自带 6 页首次引导、Profile 管理/备份、插件市场网关、插件管理 UI（安装/启用/详情/版本检查/卸载）、恢复模式、托盘/后台运行、远程控制与本地浏览器访问开关——实测管理浏览器端图标、看板等场景不依赖命令行；Playwright 截图为证（hub、Plugins、Desktop settings 4 tabs、Add plugin、插件详情、恢复页）。扣分：核心「对话/执行任务」本次未验证（登录门阻止：Sign in to DeepSeek / Not now；未测 API Key 路径）；仅测 Linux 兼容模式；WSL 下无托盘；`unable to create default workspace` 提示出现一次。",
+          "userReason": "如果你的目标就是「用桌面应用的方式跑 DSH」——装好即引导、能管插件和配置、出问题有恢复模式——它完全对口；但这轮没登录，真正聊天做任务那段没跑过。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程规范度高：monorepo 含 dsh-desktop-next、dsh-plugin-desktop、dsh-plugin-desktop-beta、dsh-community-fabric、dsh-community-market、deepseek-harness 子模块与 .agents 设计记录；docs/ 下有架构、用户指南、FAQ、插件生态/开发、隐私政策中英双语；打包产物 runtime.json 记录版本/payloadDigest/Node/pnpm/Python 与包版本清单；app-update.yml 与 Electron builder 产物一致。扣分：next 预发布通道更新快（4 天 4 个 -next 版本），状态文案在个别边界不一致（Quit/Quit and restart、插件已存在判定误报「already installed」、导出诊断在 Linux 不生效），部分诊断/托盘仅 Windows/macOS 覆盖。",
+      "userReason": "项目工程化程度高：文档、架构说明、隐私政策、运行时版本清单都齐全；只是 -next 版本发得很快，个别退出/诊断按钮在 Linux 上不太灵。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "仓库分层清楚：dsh-desktop-next 为 Next 应用主包（app.asar 390MB，main lib/main.js，214 依赖，内置 host.cordis.patch.yml / cordis.patch.yml 挂 desktop-next-capabilities / desktop-im-telegram / computer-use 等），dsh-plugin-desktop 与 dsh-plugin-desktop-beta 分别承载稳定/Beta 通道，dsh-community-market 与 dsh-community-fabric 独立文档与实现，deepseek-harness 为 pinned 上游子模块；打包 resources/runtime/x64/primary-runtime/runtime.json 列明 desktopVersion 2.0.29-next、platform linux、payloadDigest 203b9b83…、node 24.22.3、pnpm 11.28.5、python 3.12.14、11 个 python 包（numpy 2.3.5 / pandas 3.0.1 / python-docx 1.1.2 / python-pptx 1.0.2 / openpyxl 3.1.5 / Pillow 12.3.0 / lxml 6.1.3 / pypdf 6.21.4 等）；app.asar.unpacked 分离 node-pty、pnpm、sherpa-onnx、meshcall-router、quickjs-wasi、@agents-anywhere 等原生/需解包依赖；文档体系在 docs/（architecture.md、user-guide.md、faq.md、plugin-development.md、plugin-ecosystem.md、why-desktop.md）。",
+          "userReason": "目录分得清：应用、插件、市场、桥接、上游引擎各归各的；打包时把 Node、pnpm、Python 和原生模块也都塞齐了，运行时清单写得明明白白。"
+        },
+        "docs": {
+          "score": 4.5,
+          "reason": "文档质量高且与实测吻合：README.md 27,137B / README.en.md 28,900B、docs/user-guide.md 9,754B / .en.md 10,785B、docs/architecture.md 7,647B、docs/faq.md 6,453B、docs/plugin-development.md 10,951B、docs/plugin-ecosystem.md 2,991B、PRIVACY.zh.md 23,685B / PRIVACY.md 27,821B、CONTRIBUTING/CODE_OF_CONDUCT 双语、AGENTS.md 7,815B；核对实测：架构文档所述「薄 Electron 宿主 + 官方 Host HTTP/WS carrier + loopback + 6 页面板/恢复 assistant」与实测一致；用户指南列出的 Linux 手动更新、仅兼容模式、端口默认 0、profile 目录、托盘退出行为、诊断命令与实测/代码相符；引导 6 步顺序（Welcome→Plugin market→Remote control→Computer Use→Browser access→Recovery）与 README 图/文案一致；设置项「Join User Experience Improvement Program」说明与 prefs（experienceProgram=true）一致；Plugin market 展示 dsh-community-market 与 dsh-market 与 README 一致。",
+          "userReason": "说明书非常全：中英文 README、用户指南、FAQ、架构、隐私政策和贡献指南都有，而且里面写的引导步骤、设置项、更新方式和实际看到的基本对得上。",
+          "evidence": [
+            { "type": "doc", "label": "docs/user-guide.md L20-83 + README.md「Linux 安装」「插件生态」 + PRIVACY.zh.md", "quote": "user-guide.md: 'Profile ... 选择一个 profile ... Windows 拖放 / 命令行 ... 本地 Web 端口默认 port: 0 ... 打开 DSH 终端 ... 更新：macOS/Windows 在后台检查 https://www.dshdesktop.cn/api/desktop/version ... Linux 不发送安装 UUID、从 GitHub 发布页手动更新'; 实测对应：引导 6 步、设置 tabs General/Profiles & data/Browser access/Diagnostics、App updates 'Up to date' + 'Linux builds update manually'、recovery '#recovery' 6 tabs; 文档体积 README.md 27,137B、PRIVACY.zh.md 23,685B、architecture.md 7,647B" }
+          ]
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "新手路径设计完整：首启 6 步引导（每步可 Skip，2/6 带可视化插图），危险功能默认关闭；完成后进入主界面并弹「Desktop setup is complete / Sign in to DeepSeek」可 Not now 跳过；设置按左侧 5 个主题（General/Models/Agent presets/Tokens Anywhere/Desktop settings）分栏，「Desktop settings」再分 4 个 tab，高级项（hostStartupTimeout 60-600s、diagnostic level、app icon、UEIP）都收在深处。扣分：首启信息量很大（plugins.summary 241 条目、210 enabled，Plugins 页列出几十张卡片 + 实验列表）；默认引导还带一个弹窗登录拦截；引导第 6 页 UEIP 开关默认 ON，不是最保守默认；一次提示「Unable to create default workspace. Use Choose workspace to select a folder」。",
+          "userReason": "第一次打开有 6 步向导，每步都能跳，设置也分层收纳；但 241 个内置插件的开关列表对新手有点吓人，向导结束还要先处理一个登录弹窗，体验计划默认还是开着的。"
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "版本信息透明且自洽：桌面端 2.0.29-next（package.json name dsh-desktop-next / version 2.0.29-next；runtime.json desktopVersion 2.0.29-next；设置页 DSH NEXT · 2.0.29-next Up to date）；内置宿主 @deepseek-ai/dsh 0.3.0-rc.3，设置「Version and updates Current version: 0.3.0-rc.3」；GitHub Release v2.0.29-next、SHA256SUMS、ModelScope 文件哈希三方一致；runtime.json 含 payloadDigest 与全部 runtime 版本。扣分：next 通道更新频繁（v2.0.26-next 2026-12-12、v2.0.27-next 12-12、v2.0.28-next 12-14、v2.0.29-next 12-16），无独立 CHANGELOG 文件（靠 GitHub Release/Release notes）；Electron builder 的 app-update.yml 指向 anywhere-labs/deepseek-harness-desktop（与主仓名不同），Linux 不内嵌更新；版本号带 -next 预发布后缀，不是稳定语义化正式版。",
+          "userReason": "版本号在应用里、设置里、发布页、哈希清单里都对得上，内置 Node/Python/DSH 版本也都列出来了；不过它几乎两天一版还是预发布通道，Linux 也不帮你自动更新。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "作为「DSH 桌面壳」，实测核心价值成立：WSLg 下真实启动 Electron 窗口并走完产品主流程——6 页引导（Welcome/Plugin market/Remote control/Computer Use/Browser access/Recovery）→ 跳过登录 → 主界面；Plugins 页 241 条目 210 enabled 0 failed；Add plugin 真装真启用真卸：@wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0 6 秒完成安装 → Enable now 写入 bundles → plugins.summary 241→242/210→211 → 详情页 Components 1 running、Versions Up to date → Uninstall 确认后 242→241/210；Desktop settings 4 页签（General/Profiles & data/Browser access/Diagnostics）数据齐全，Update check 5s 返回 Up to date；恢复模式 6 个 tab 渲染完整；内置 runtime 免 Node/Python 安装。扣分：体量重（537MB 包 / 1.5GB 解包 / 10 进程 ~1.27GB RSS / 390MB asar）；未登录未测模型对话与真实 Agent 任务；`--export-diagnostics`、Linux 退出路径有缺陷；单轮单次未双评。",
+      "userReason": "当桌面客户端用，它把 DSH 该有的东西封装齐了：装好就引导，插件能搜能装能卸，设置很全，出问题还能进恢复模式；代价是装上 1.5GB、常驻占 1.3GB 内存，而且没登录所以没法确认聊天干活到底顺不顺。",
+      "items": {
+        "completion": {
+          "score": 3.5,
+          "reason": "固定验证 9 项通过 7 项：① tar.gz 下载+sha256 校验（47.3s，9d04a3ce…）与解压 7s；② WSLg X11 启动 Electron、CDP 9335/page dsh-app://shell#onboarding 标题 DSH NEXT；③ 引导 6 页逐页 Continue 到 Finish and start，Host 重启（host.start.complete 2189ms）、plugins.summary 241/210/0、主界面标题 DeepSeek Harness、Sign in 弹窗可 Not now；④ Plugins 页 241 条/210 开、Add plugin 安装 BrowserSkill 6s→Installed、Enable now→bundles 追加+242/211/0 failed；⑤ 插件详情 Components 1 running、Versions Up to date（01:44）；⑥ UI 卸载→package.json 还原、242→241/210；⑦ Desktop settings 4 tabs + update check Up to date；⑧ 恢复模式 #recovery 打开 6 tabs；⑨ 清理后无进程无端口。失败/未完成：`--export-diagnostics` 60s 超时无 zip；恢复模式「Quit and restart」后仍在 recovery、「Quit」后 6 进程残留；未登录 DeepSeek（对话/模型调用/Task 执行未测）。",
+          "userReason": "从安装包校验到引导、装插件、启用、看详情、卸载、改设置、进恢复模式都真的跑通了；没能完成的是：独立导出诊断命令超时，恢复模式的退出按钮不灵，以及没登录所以没试真正的聊天和执行任务。"
+        },
+        "gain": {
+          "score": 4.0,
+          "reason": "相比手工搭 DSH CLI + DSH Web + 自备 Node/pnpm/Python：桌面版一个包内置运行时（Node 24.22.3 / pnpm 11.28.5 / Python 3.12.14 + 11 个常用库），开箱提供 6 步引导（Skill 市场/远程控制/Computer Use/Browser access/Recovery 选择）、Profile 管理与数据目录备份、插件管理 GUI（Registry/Mainland China mirror、安装进度、组件运行状态、版本检查、卸载确认）、Desktop settings（图标/托栏行为/通知/后台驻留/启动超时/诊断级别）、恢复模式（Safe Mode/Profile 修复/回滚/切换/导出诊断 6 tabs）、系统托盘与单实例、更新检查、局域网/浏览器访问安全开关——把 CLI 里零散配置变成可视化管理，适合不想敲命令的用户。",
+          "userReason": "不用自己装 Node 和一堆依赖，也不用记 dsh 命令：引导点一点、插件在界面上装、设错或插件弄坏了还有恢复模式兜底，比纯命令行省心不少。",
+          "evidence": [
+            { "type": "run", "label": "t02-ui/{main-02-hub.png,main-03-plugins.png,main-08-desktop-settings.png,main-12-addplugin.png,main-19-plugin-detail.png,main-22-recovery.png} + t05-evidence", "quote": "主界面 1280×813 渲染 DeepSeek Harness（New Session/Plugins/Automation tasks/More/Workspaces）；Plugins 页 241 条/210 enabled/0 failed；Add plugin 装 BrowserSkill 6s Installed Version 0.7.0 → Enable now → bundles 5 个 → 详情 'Components 1 total · 1 running … Versions Check again Up to date Last checked at 01:44'；Desktop settings tabs General/Profiles & data/Browser access/Diagnostics；Recovery '#recovery' 6 tabs + 'Quit and restart'/'Quit'" }
+          ]
+        },
+        "cost": {
+          "score": 2.5,
+          "reason": "体量与资源占用偏重：安装包 536,979,739B（512MiB），下载 47.3s（国内镜像 11.36MB/s），解压 7s 得 1.5GB（主程序 229MB + app.asar 390MB + resources 1.3GB，含 pnpm、node-pty、sherpa-onnx、meshcall-router、quickjs-wasi、Python 3.12.14 + numpy/pandas 等）；214 个 package 依赖；运行时 10 个进程总 RSS 约 1,270MB（Host 进程 pid 1045 ~345-410MB、renderer ~256-265MB、GPU/utility/zygote/meshcall-router 若干）；磁盘残留：Electron user-data + 缓存约 14MB/首次、插件 UI 卸载后空目录与日志约 90KB；Linux 无自动更新，每次升级要重下整包。虽内置完整运行时且换来功能齐全，但相对「只是壳+Web UI」的定位成本显著。",
+          "userReason": "装完占 1.5GB 硬盘，开起来 10 个进程加起来要 1.3GB 内存，安装包 537MB；换来的是连 Node/Python 都不用装，但这资源代价不小。",
+          "evidence": [
+            { "type": "run", "label": "t00-probe/releases.json + extract 结果 + ps RSS", "quote": "asset size=536979739B download 47.3s @11,362,647B/s; extracted 1.5G: dsh-desktop-next 229,203,272B, app.asar 390,472,726B, resources 1.3G; runtime.json node 24.22.3 pnpm 11.28.5 python 3.12.14; ps: procs=10 total_rss=1270MB (Host pid 1045 RSS 345-410MB); tar 7s; after UI uninstall profile dir 80K with empty node_modules dirs + .plugin-manager/logs" }
+          ]
+        },
+        "delight": {
+          "score": 4.0,
+          "reason": "产品完成度与第一印象好：6 页引导有统一排版和插图（Welcome 有 Default/Classic 图标选择、Plugin market 卡片列 dsh-community-market(Beta) 与 dsh-market、Remote control 手机配图、Computer Use 权限图标、Browser access 两档选项、Recovery 步骤说明与开关），不是简陋安装器；主界面/Plugins/设置/恢复页克制清爽，1080 宽截图无乱码；恢复模式的橙色原因提示条 + 6 个 tab + 「Current Profile: desktop / Profile folder」信息明确；Add plugin 的黄色安全警告和镜像选择；插件详情把 README 渲染进来并显示 Components/Versions/Source；默认关闭高风险开关体现克制。扣分：241 个插件条目页面长、实验性标签多；「Unable to create default workspace」提示偶发；演示环境无托盘图标/通知（WSLg 无 libnotify），惊喜感在 Linux 受限。",
+          "userReason": "第一眼不像草台 Electron 壳：引导页有设计感、选项解释清楚，主界面和恢复模式都挺精致，装插件还有安全提示和国内镜像；小扣分是插件列表太长、WSL 里没托盘和系统通知。",
+          "evidence": [
+            { "type": "run", "label": "t02-ui/{onb-1.png..onb-6.png, main-08-desktop-settings.png, main-12-addplugin.png, main-22-recovery.png}", "quote": "onb-1..6.png 引导 6 页完整（Welcome to DSH NEXT / Make room for more possibilities / Keep going. Away from your desk. / Let AI work on your desktop. / Open in a browser, when you need to. / A way back, when you need it.）；main-22-recovery.png 恢复页 Reason banner + 6 tabs + Enter Safe Mode/Quit and restart/Quit；main-12-addplugin.png Add plugin 对话框含 Registry 与 Mainland China mirror" }
+          ]
+        }
+      }
+    }
+  },
+  "summary": "实测 DeepSeek Harness 社区桌面客户端 dsh-desktop 2.0.29-next（仓库 anywhere-labs/dsh-desktop，37,828 星 MIT；Linux x64 tar.gz 536,979,739B，sha256 9d04a3ce… 与 GitHub digest/SHA256SUMS/ModelScope 镜像三方一致，国内 CDN 47.3s 下完 11.36MB/s，解压 7s 得 1.5GB）。架构为薄 Electron 宿主 + 内置官方 @deepseek-ai/dsh 0.3.0-rc.3 Host + 自备 runtime（Node 24.22.3 / pnpm 11.28.5 / Python 3.12.14 + 11 包），214 依赖。在 WSL2+WSLg 下：需 LD_LIBRARY_PATH 补 5 个 Electron 共享库 + DISPLAY=:0 + --no-sandbox 启动；独立 HOME 首启进入 6 页引导（Welcome/Plugin market/Remote control/Computer Use (Next)/Browser access/Recovery，默认关闭市场/远程/Computer Use/Browser access，UEIP 匿名交互指标默认 ON）→ Finish and start → Host 219ms 停止/重启、host.start.complete durationMs=2189、plugins.summary 241 entries/210 enabled/210 active/0 failed → 主界面 1280×813（DeepSeek Harness，未登录弹窗可 Not now）。实测功能：Plugins 页 241 条；Add plugin 装 @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0 仅 6s → Enable now 入 bundles → 242/211/0 failed → 详情页 Components 1 running、Versions Up to date → UI Uninstall 确认后回 241/210、package.json/bundles 干净（残留空 node_modules 目录与 .plugin-manager/logs ~90KB）；Desktop settings 4 页签（General/Profiles & data/Browser access/Diagnostics），Update check 5s 返回 Up to date（dshdesktop.cn），Linux 需手动升级；恢复模式 #recovery 可手动打开 6 tabs（Quick recovery/Plugin management/Rollback/Switch Profile/Reset & data/Diagnostics）。失败/局限：`--export-diagnostics` 60s 超时无 zip；恢复模式「Quit and restart」仍回恢复页、「Quit」后 6 进程残留；无 DISPLAY 时反而起 Host 打印带 token 的 web 链接后挂起（有效 DISPLAY=:99 则 exit 1 明确报 Missing X server）；裸 WSL 缺 libnspr4 等；真实 HOME 被写入 ~/.agents-anywhere/dsh-agent-bridge 52KB（违反 HOME 隔离，已清）；未登录 DeepSeek 账号，模型对话/Agent 任务未测；10 进程总 RSS ~1,270MB、UI 卸载留空目录、pnpm/asar 体量大。硬门槛：security pass（默认高风险开关多关闭，但 UEIP 默认 ON、Agent Bridge/Tokens Anywhere 默认 ON、写真实 HOME）；installable pass；domestic pass（CN CDN 下载/中文文档/更新可达，Linux 下载入口仅 GitHub）；uninstallable warn；gateResult=warn，无封顶。单人 L1 单轮未双评，Node/Electron 运行时与结论针对 2.0.29-next（next 通道）。",
+  "userSummary": "一句话：这是把 DeepSeek Harness 装成「桌面 App」的 3.7 万星开源客户端——自带 Node/pnpm/Python，装好有 6 步向导，侧边栏插件能真装真卸（实测 6 秒），设置和恢复模式都齐全，国内镜像下载 537MB 只要 47 秒。注意事项：解压后 1.5GB、运行约 1.3GB 内存，WSL 里要自己补 5 个库；Linux 更新要手动下整包；隐私上默认加入匿名体验计划，Agent Bridge 默认开，还会在真实主目录写 ~/.agents-anywhere；恢复模式的退出按钮不太灵；没登录所以没测聊天和干活。整体可试，适合想用桌面形态跑 DSH、不想折腾命令行环境的人。",
+  "pros": [
+    "供应链可核验：37,828 星 MIT 仓库、Release v2.0.29-next 12 个平台资产带 sha256 digest，Linux tar.gz 9d04a3ce… 与仓库 SHA256SUMS/ModelScope 镜像逐位一致；内置官方 @deepseek-ai/dsh 0.3.0-rc.3 与完整 runtime（Node 24.22.3/pnpm 11.28.5/Python 3.12.14），免装环境",
+    "安装/启动链路完整：国内镜像 47.3s 下完 537MB，解压 7s，独立 HOME 首启进 6 页引导并顺利到主界面；host.start.complete 2,189ms；241 插件条目 210 enabled/active 0 failed",
+    "插件管理做实了：Add plugin 对话框（包名/GitHub/本地路径 + Registry/Mainland China mirror + 信任提示）实测 6s 装好 BrowserSkill 0.7.0 → Enable now 写 bundles → 详情页 Components 1 running、Versions Up to date → UI 一键卸载还原 package.json/bundles（242/211→241/210）",
+    "设置体系完整清晰：Desktop settings 4 页签（General/Profiles & data/Browser access/Diagnostics），引导与设置每项均有说明；默认关闭市场/远程控制/Computer Use/Browser access 与局域网，仅监听回环",
+    "恢复模式可用：可从 Diagnostics 手动打开 #recovery，展示原因/Profile 路径与 6 个修复 tab（Safe Mode/回滚/切换 Profile/重置数据/诊断），橙色警示与说明完整",
+    "中文与国内可用：README/文档/PRIVACY 均有中文版（PRIVACY.zh 23.7KB），界面中英可切，官网 dshdesktop.cn 与 ModelScope CN CDN 直连 11MB/s，手动检查更新 5s 返回 Up to date",
+    "UI 完成度高：引导 6 页有统一版式/插图、插件详情渲染 README、恢复页信息清楚；单实例锁生效（重复启动 0s 退出），无效 DISPLAY 明确报 Missing X server"
+  ],
+  "cons": [
+    "体量重：安装包 537MB、解压后 1.5GB（app.asar 390MB、主程序 229MB、resources 1.3GB），10 进程总 RSS 约 1.27GB（Host 345-410MB），214 依赖；Linux 无应用内更新，升级要重下整包",
+    "WSL/裸 Linux 有前置：缺 libasound.so.2 / libnspr4 / libnss3 / libnssutil3 / libsmime3（需 sysroot 或安装发行版依赖），须 --no-sandbox + 有效 X/Wayland 显示；文档未提 WSL 适配",
+    "隐私默认不够保守：引导第 6 页「Join User Experience Improvement Program」（experienceProgram）默认 ON；Plugins 页 Agent Bridge 与 Tokens Anywhere 默认启用并起 MeshCall Router 本地端口 127.0.0.1:40445/37707",
+    "不遵守 HOME 隔离：在真实用户主目录创建 ~/.agents-anywhere/dsh-agent-bridge（52KB 日志/endpoints/startup.json），评测/沙箱场景会污染宿主，需手工删除",
+    "恢复模式退出路径有问题：点「Quit and restart」后仍回到 #recovery（未回到普通模式）；点「Quit」关闭窗口但 6 个后台进程仍在，需外部 kill；无 X 显示时反而起 Host 打印带 token 的 web 链接并挂起",
+    "`--export-diagnostics` 在 Linux tar.gz 包下 60s 超时且不产出 zip（文档以 Windows EXE/npm 为例，Linux 实际不可用）",
+    "未登录 DeepSeek 账号（启动后弹 Sign in to DeepSeek / Not now），模型对话、Agent 任务、工作区实际执行未验证；核心聊天体验无证据",
+    "插件市场（dsh-community-market/dsh-market）本次默认关闭未启用，市场检索/一键安装未验证；GUI 内 dshmarket@1.88.3 被误报「already installed」",
+    "UI 卸载插件残留空目录（node_modules/@wxg-prc-cpg、.bin、.pnpm）与 .plugin-manager/logs（profile ~90KB）；Electron user-data/缓存约 14MB",
+    "首启信息密度高：241 插件条目/210 enabled 与大量 Experimental 标签对新手偏重；偶发「Unable to create default workspace」提示；next 通道 4 天 4 版（v2.0.26→2.0.29-next）且无独立 CHANGELOG",
+    "单人 L1 单轮实测未双评；仅测 Linux x64 兼容模式（未测 Windows/macOS 托盘、拖放打开文件夹、系统通知）；WSLg 无 libnotify 通知不可用"
+  ],
+  "fitFor": [
+    "想要「桌面 App」形态运行 DeepSeek Harness、又不想自己装 Node/pnpm/Python 的用户（内置运行时一步到位）",
+    "需要可视化插件管理/Profile 管理/恢复模式（Safe Mode/回滚）的普通用户与团队",
+    "国内用户：官网/ModelScope 镜像下载快、中文文档与界面、Add plugin 支持 Mainland China mirror",
+    "需要桌面托盘常驻、断点恢复（恢复助手）与「出问题能回滚」的长期使用者",
+    "想尝试 Computer Use (Next)、远程控制（Agents Anywhere）、浏览器访问等桌面增强能力的用户（需自行开启并评估隐私）",
+    "能接受 537MB 安装包 / 1.5GB 磁盘 / ~1.3GB 内存的机器（建议 ≥8GB 可用内存）"
+  ],
+  "notFitFor": [
+    "轻量/低配机器或不愿为「壳」付出 1GB+ 内存的用户：直接用官方 dsh CLI/Web 更省资源",
+    "隐私洁癖/受控环境：不愿手动关闭 UEIP、Agent Bridge、Tokens Anywhere 或清理 ~/.agents-anywhere 的用户",
+    "纯 headless/服务器/CI 场景：无法提供显示环境（无 DISPLAY 时虽有 web 链接但未验证完整 UI）；应直接用 DSH headless",
+    "要求自动更新、零手工维护的用户：Linux 版只能手动下载整包替换",
+    "只用 Linux 且依赖恢复模式退出/诊断导出等平台功能的用户（本轮发现问题）",
+    "只想要极简聊天窗口的用户：241 个内置插件条目、多层设置与实验功能可能过重"
+  ],
+  "advice": "值得试。安装（Linux/WSL）：优先从国内镜像/官方网站（dshdesktop.cn 或 ModelScope t4wefan/deepseek-harness-desktop）获取与 GitHub Release 同哈希的 tar.gz（本次 537MB 47s），校验 sha256（GitHub digest 或 SHA256SUMS.txt）后解压；WSL 需准备 libasound.so.2、libnspr4、libnss3、libnssutil3、libsmime3（发行版安装或 LD_LIBRARY_PATH 指向 sysroot）+ WSLg DISPLAY=:0，并用 `--no-sandbox --disable-gpu --ozone-platform=x11` 启动 `dsh-desktop-next`；Windows/macOS 建议用官方 Setup.exe/DMG 或便携版。首次使用：走 6 步引导时，建议先把第 6 页「Join User Experience Improvement Program」关掉（如不想上报匿名交互指标）；完成后登录 DeepSeek 或按登录弹窗的 API Key 选项配置模型再开始对话。安全建议：Plugins 页的 Remote Control、Computer Use、Browser access、Plugin market 保持默认关闭，只在需要时逐项开启；Agent Bridge 与 Tokens Anywhere 如不用可在 Plugins 里关闭；Browser access 开启时确认「Local-network access」的风险提示；不要把敏感凭据交给未审计的第三方插件。维护：Linux 没有自动更新，看到新版本需手动重新下载同格式包替换；卸载插件后检查 ~/.dsh/profiles/desktop/node_modules 残留空目录；若曾运行过，清理真实主目录的 ~/.agents-anywhere/dsh-agent-bridge；遇到无法正常启动，可从 Diagnostics → Open recovery assistant 或托盘 Recovery Assistant 进入恢复模式（本版 WSLg 下「Quit and restart」可能回到恢复页，必要时外部结束进程重启）。升级/复评提醒：本项目为 next 预发布通道且更新频繁（4 天 4 版），本报告针对 2.0.29-next（内置 DSH 0.3.0-rc.3），请以最新 Release 复测。",
+  "alternatives": [],
+  "tests": [
+    { "id": "T-01", "task": "从国内镜像下载 DSH-NEXT-2.0.29-next-linux-x64.tar.gz（537MB），核对 sha256 与 GitHub digest/ModelScope 清单一致后解压到独立目录并统计体积", "result": "pass", "wallMs": 54300, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0010/T-01" },
+    { "id": "T-02", "task": "在 WSL2+WSLg 以隔离 HOME 启动 Electron 桌面端（补 5 个共享库、DISPLAY=:0、--no-sandbox、CDP 9335），确认窗口加载 onboarding 页面与标题", "result": "pass", "wallMs": 15000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0010/T-02" },
+    { "id": "T-03", "task": "用 Playwright 逐页走完 6 步引导（Welcome/Plugin market/Remote control/Computer Use/Browser access/Recovery）并点击 Finish and start，确认进入主界面与 Host/插件统计", "result": "pass", "wallMs": 60000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0010/T-03" },
+    { "id": "T-04", "task": "打开 Plugins → Add plugin（输入 @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0）安装→Enable now，记录耗时、插件计数与 bundles 变化，检查插件详情页（Components/Versions/Source）", "result": "pass", "wallMs": 22000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0010/T-04" },
+    { "id": "T-05", "task": "打开 Settings → Desktop settings 四个页签（General/Profiles & data/Browser access/Diagnostics），记录默认开关/数据目录，并点击 Check for updates 验证返回 Up to date", "result": "pass", "wallMs": 25000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0010/T-05" },
+    { "id": "T-06", "task": "在插件详情页点击 Uninstall 并确认，核对 profile package.json 依赖/bundles 还原与 plugins.summary 242/211→241/210", "result": "pass", "wallMs": 12000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0010/T-06" },
+    { "id": "T-07", "task": "异常面：二次启动单实例锁、无效 DISPLAY=:99、裸环境缺 libnspr4、无 DISPLAY 独立 HOME、`--export-diagnostics` 独立导出诊断", "result": "partial", "wallMs": 125000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0010/T-07" },
+    { "id": "T-08", "task": "从 Diagnostics → Open recovery assistant 打开恢复模式（#recovery 6 tabs 与原因），尝试 Quit and restart / Quit 返回普通模式", "result": "partial", "wallMs": 60000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0010/T-08" },
+    { "id": "T-09", "task": "收尾可逆性：结束全部进程、删除应用与隔离 HOME、清理真实 HOME 的 ~/.agents-anywhere，确认无残留进程/端口", "result": "pass", "wallMs": 30000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0010/T-09" }
+  ]
+}

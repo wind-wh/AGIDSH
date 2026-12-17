@@ -1,0 +1,97 @@
+---
+/** 作者详情页共享组件（原生 i18n：语言由 Astro.currentLocale 决定）。
+ *  档案来自 authors 集合；插件墙由 where:{owner} 实时聚合，永不过期。 */
+import { getEmDashEntry, getEmDashCollection, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { Image } from "emdash/ui";
+import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
+import Base from "../layouts/Base.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import { SITE_LOCALES } from "../site-locales";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+
+const { entry: author, error, cacheHint } = await getEmDashEntry("authors", slug, { locale });
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (!author) return Astro.rewrite("/404");
+
+// 插件墙：按 owner 实时聚合（owner 是真实列，where 精确过滤）
+// 不传 locale —— 由 i18n 请求上下文（Astro.currentLocale）自动按当前语言过滤
+const { entries: plugins } = await getEmDashCollection("plugins", {
+	where: { owner: (author.data as any).handle },
+	limit: 200,
+	orderBy: { stars: "desc" },
+});
+
+const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const rawPath = Astro.url.pathname.replace(/\/$/, "");
+const path = pathHasLocale(rawPath) ? rawPath.replace(/^\/[^/]+/, "") || "/" : rawPath;
+const seo = getSeoMeta(author, { siteTitle, siteUrl: Astro.url.origin, path });
+
+const langLinks = SITE_LOCALES.map((l) => ({
+	...l,
+	url: getRelativeLocaleUrl(l.code, path.replace(/^\//, ""), { normalizeLocale: false }),
+}));
+// 插件详情链接带语言前缀
+const pluginHref = (s: string) => getRelativeLocaleUrl(locale, `plugins/${s}`, { normalizeLocale: false });
+
+const d = author.data as any;
+const t = (en: string, cn: string) => (zh ? cn : en);
+const fmt = (n: number) => n.toLocaleString("en-US");
+const short = (n: number) => n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
+---
+
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description}
+	image={seo.ogImage}
+	content={{ collection: "authors", id: author.data.id, slug }}
+>
+	<article>
+		<nav class="lang-switch" aria-label={t("Language", "语言")}>
+			{langLinks.map((l, i) => (
+				<Fragment>
+					{i > 0 && <span aria-hidden="true"> · </span>}
+					<a href={l.url} hreflang={l.code} aria-current={l.code === locale ? "true" : undefined}>{l.label}</a>
+				</Fragment>
+			))}
+		</nav>
+
+		<header class="author-profile">
+			{d.avatar && (
+				<div {...author.edit.avatar}>
+					<Image image={d.avatar} />
+				</div>
+			)}
+			<h1 {...author.edit.title}>{d.title}</h1>
+			<div class="author-stats">
+				<span><strong>{fmt(d.plugin_count || 0)}</strong> {t("plugins", "收录插件")}</span>
+				<span><strong>{fmt(d.stars || 0)}</strong> {t("stars", "累计星标")}</span>
+			</div>
+		</header>
+
+		<section class="author-plugins">
+			<h2>{t("Plugins by this author", "该作者的插件")} ({plugins.length})</h2>
+			<ul>
+				{plugins.map((p) => {
+					const pd = p.data as any;
+					return (
+						<li>
+							<a href={pluginHref(p.slug)}>{pd.title || p.slug}</a>
+							{pd.stars !== undefined && <span class="plugin-stars">⭐ {short(pd.stars)}</span>}
+							{pd.description && <span class="plugin-desc">{pd.description}</span>}
+						</li>
+					);
+				})}
+			</ul>
+			{plugins.length === 0 && (
+				<p>{t("No plugins for this author yet.", "该作者暂无插件。")}</p>
+			)}
+		</section>
+	</article>
+</Base>

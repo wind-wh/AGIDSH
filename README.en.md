@@ -1,36 +1,40 @@
-# agidsh
+# AGIDSH · DeepSeek Harness, from here
 
-#### Description
-AGIDSH 项目资料与 emdash 站点改造备份（小深蓝助手 / 阅读走廊等）
+AGIDSH (agidsh.com) is a Chinese-language plugin directory and review site for DeepSeek Harness (DSH). It lists DSH plugins and Agent Skills, publishes hands-on L1 evaluations using the TRACE-DSH rubric, and includes the "小深蓝" (Xiao Shenlan) AI guide assistant, guides and articles, rankings, and evaluation process chronicles.
 
-#### Software Architecture
-Software architecture description
+> This repository is a private source backup of the site. Runtime data (`data.db`), credentials (`.secrets/`), and uploads (`uploads/`) are not tracked.
 
-#### Installation
+## Stack
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+- Astro 7 (SSR, `@astrojs/node`) + EmDash CMS + SQLite (`node:sqlite`)
+- Node.js 22; single Blueprint theme (`src/styles/theme-blueprint.css`)
+- 小深蓝 assistant: `public/assets/xsl-assistant.js` (Shadow DOM) + `src/lib/xsl/*` + `/api/chat`
+- TRACE-DSH: `src/lib/eval/score.js` (5 dimensions, 20 items, caps and grades), `seed/eval/*.json`, `scripts/seed-eval.mjs`
 
-#### Instructions
+## Quick start
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+```bash
+npm install
+npm run build        # ~2m25s
+PORT=4321 node ./dist/server/entry.mjs
+# or: npm run dev
+```
 
-#### Contribution
+Local credentials (not tracked): `.secrets/credentials.yaml` and `.env`.
 
-1.  Fork the repository
-2.  Create Feat_xxx branch
-3.  Commit your code
-4.  Create Pull Request
+## Layout
 
+| Path | Description |
+|---|---|
+| `src/pages/` | Home, plugin directory, evaluation pages, `/start`, `/picks`, etc. |
+| `src/components/` | Page components (`EvalReport`, `EvalChronicle`, `HomePage`, ...) |
+| `src/lib/eval/` | TRACE-DSH scoring and data access |
+| `src/lib/xsl/` | Xiao Shenlan retrieval / chat engine |
+| `src/data/` | Chronicles (`eval-chronicles.ts`), artifacts registry, etc. |
+| `seed/eval/` | Published evaluation seed JSON files |
+| `public/artifacts/` | Archived evaluation artifacts and screenshots |
+| `scripts/` | Seed validation, embeddings, metrics reports |
 
-#### Gitee Feature
+## License
 
-1.  You can use Readme\_XXX.md to support different languages, such as Readme\_en.md, Readme\_zh.md
-2.  Gitee blog [blog.gitee.com](https://blog.gitee.com)
-3.  Explore open source project [https://gitee.com/explore](https://gitee.com/explore)
-4.  The most valuable open source project [GVP](https://gitee.com/gvp)
-5.  The manual of Gitee [https://gitee.com/help](https://gitee.com/help)
-6.  The most popular members  [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+See `LICENSE`.

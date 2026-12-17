@@ -1,0 +1,56 @@
+---
+/** 博客/快讯详情页共享组件（原生 i18n：语言由 Astro.currentLocale 决定）。 */
+import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { PortableText } from "emdash/ui";
+import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
+import Base from "../layouts/Base.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import { SITE_LOCALES } from "../site-locales";
+
+const { collection = "blog_posts" } = Astro.props as { collection?: string };
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+
+const { entry: post, error, cacheHint } = await getEmDashEntry(collection as any, slug, { locale });
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (!post) return Astro.rewrite("/404");
+
+const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const rawPath = Astro.url.pathname.replace(/\/$/, "");
+const path = pathHasLocale(rawPath) ? rawPath.replace(/^\/[^/]+/, "") || "/" : rawPath;
+const seo = getSeoMeta(post, { siteTitle, siteUrl: Astro.url.origin, path });
+
+const langLinks = SITE_LOCALES.map((l) => ({
+	...l,
+	url: getRelativeLocaleUrl(l.code, path.replace(/^\//, ""), { normalizeLocale: false }),
+}));
+
+const d = post.data as any;
+---
+
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description}
+	image={seo.ogImage}
+	content={{ collection, id: post.data.id, slug }}
+>
+	<article>
+		<nav class="lang-switch" aria-label={zh ? "语言" : "Language"}>
+			{langLinks.map((l, i) => (
+				<Fragment>
+					{i > 0 && <span aria-hidden="true"> · </span>}
+					<a href={l.url} hreflang={l.code} aria-current={l.code === locale ? "true" : undefined}>{l.label}</a>
+				</Fragment>
+			))}
+		</nav>
+		<h1 {...post.edit.title}>{d.title}</h1>
+		{d.excerpt && <p {...post.edit.excerpt}>{d.excerpt}</p>}
+		{d.source_date && <time>{String(d.source_date)}</time>}
+		{d.content && <PortableText value={d.content} />}
+	</article>
+</Base>

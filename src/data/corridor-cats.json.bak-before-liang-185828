@@ -1,0 +1,1157 @@
+{
+ "blog_posts/aegis-architecture-aware-agent-review": [
+  "plugins"
+ ],
+ "blog_posts/agent-teams-captain-review": [
+  "plugins"
+ ],
+ "blog_posts/agentrq-human-agent-workspace-review": [
+  "plugins"
+ ],
+ "blog_posts/agy-staff-delegation-bench-review": [
+  "plugins"
+ ],
+ "blog_posts/ai-agent-framework-guide-beginners": [
+  "notes"
+ ],
+ "blog_posts/ai-inference-vs-training": [
+  "notes"
+ ],
+ "blog_posts/ai-vs-machine-learning-difference": [
+  "notes"
+ ],
+ "blog_posts/answer-me-with-html-skill-review": [
+  "plugins"
+ ],
+ "blog_posts/api-relay-audit-local-relay-trust-review": [
+  "plugins"
+ ],
+ "blog_posts/best-ai-app-for-phone-users": [
+  "plugins"
+ ],
+ "blog_posts/best-ai-image-generators-2026": [
+  "plugins"
+ ],
+ "blog_posts/best-ai-tool-for-excel-and-data": [
+  "plugins"
+ ],
+ "blog_posts/best-ai-tool-for-transcription": [
+  "plugins"
+ ],
+ "blog_posts/best-free-ai-video-tool-in-2026": [
+  "plugins"
+ ],
+ "blog_posts/billion-context-context-compression-review": [
+  "plugins"
+ ],
+ "blog_posts/bisheng-enterprise-agent-platform-review": [
+  "plugins"
+ ],
+ "blog_posts/brooks-lint-code-review-skill-review": [
+  "plugins"
+ ],
+ "blog_posts/browserskill-agent-browser-control": [
+  "plugins"
+ ],
+ "blog_posts/can-kids-use-ai-tools-safely": [
+  "notes"
+ ],
+ "blog_posts/can-non-technical-person-use-ai-tools-daily": [
+  "notes"
+ ],
+ "blog_posts/cc-safety-net-command-guard-review": [
+  "plugins"
+ ],
+ "blog_posts/clearai-epistemic-loop-ontology-review": [
+  "plugins"
+ ],
+ "blog_posts/compat-tools-01-open-design": [
+  "plugins"
+ ],
+ "blog_posts/compat-tools-02-ruflo": [
+  "plugins"
+ ],
+ "blog_posts/compat-tools-03-archify": [
+  "plugins"
+ ],
+ "blog_posts/compat-tools-04-reactive-resume": [
+  "plugins"
+ ],
+ "blog_posts/compat-tools-05-reasonix": [
+  "plugins"
+ ],
+ "blog_posts/deepseek-balance-whale-widget-review": [
+  "plugins"
+ ],
+ "blog_posts/deja-vu-shared-memory-review": [
+  "plugins"
+ ],
+ "blog_posts/ds-bot-team-bots-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-agent-compare-parallel-candidates-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-anchored-standard-frozen-preset-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-better-sidebar-workbench-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-bili-scroll-daily-digest-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-blender-plugin-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-browser-extension-vs-playwright-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-config-manager-backup-migration-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-connect-workbuddy-account-risk-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-context-insights-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-cost-meter-pricing-quota-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-desktop-anywhere-vs-dataelement": [
+  "plugins"
+ ],
+ "blog_posts/dsh-drawai-canvas-file-editing-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-free-search-provider-takeover-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-game-studio-playable-game-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-genui-interactive-ui-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-go-android-client-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-im-multi-channel-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-image-gen-provider-studio-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-live-compact-context-compression-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-market-installability-1130": [
+  "site"
+ ],
+ "blog_posts/dsh-market-plugin-market-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-media-desk-workflow-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-mnemon-memory-projection-cost-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-openwrite-long-form-novel-workbench-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-ops-token-efficiency-toolkit-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-our-free-model-free-models-plugin": [
+  "plugins"
+ ],
+ "blog_posts/dsh-pet-desktop-pet-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-plugin-radar-compatibility-records-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-plugin-subscriptions-quota-pool-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-pocket-mobile-access-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-prompt-rewriter-prompt-enhance-cost-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-remote-p2p-access-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-rising-top10-0902": [
+  "site"
+ ],
+ "blog_posts/dsh-rising-top10-0909": [
+  "site"
+ ],
+ "blog_posts/dsh-rising-top10-0914": [
+  "site"
+ ],
+ "blog_posts/dsh-rising-top10-0920": [
+  "site"
+ ],
+ "blog_posts/dsh-rising-top10-1130": [
+  "site"
+ ],
+ "blog_posts/dsh-routing-suite-thinking-mode-router-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-see-now-frame-diff-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-skills-manager-skill-governance-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-synapse-conversation-map-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-tauri-desktop-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-tavern-agent-roleplay-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-tui-terminal-client-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-univer-office-worktree-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-video-storyboard-token-economy-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-vision-router-vision-routing-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-web-agent-workbench-review": [
+  "plugins"
+ ],
+ "blog_posts/dsh-weekly-update-v015-v016": [
+  "site"
+ ],
+ "blog_posts/dsh-windows-mcp-desktop-automation-review": [
+  "plugins"
+ ],
+ "blog_posts/eac-design-world-local-video-review": [
+  "plugins"
+ ],
+ "blog_posts/eac-desktop-layered-shell-review": [
+  "plugins"
+ ],
+ "blog_posts/easiest-ai-tools-to-start-with": [
+  "plugins"
+ ],
+ "blog_posts/easyeda-agent-typed-actions-review": [
+  "plugins"
+ ],
+ "blog_posts/goecs-vps-benchmark-review": [
+  "plugins"
+ ],
+ "blog_posts/how-do-ai-recommendations-work-on-youtube": [
+  "notes"
+ ],
+ "blog_posts/how-does-ai-chatbot-work-beginners": [
+  "notes"
+ ],
+ "blog_posts/how-does-ai-compose-music": [
+  "notes"
+ ],
+ "blog_posts/how-does-ai-decide-what-to-say-next": [
+  "notes"
+ ],
+ "blog_posts/how-does-ai-detect-spam-emails": [
+  "notes"
+ ],
+ "blog_posts/how-does-ai-generate-images-from-text": [
+  "notes"
+ ],
+ "blog_posts/how-does-ai-recognize-faces-in-photos": [
+  "notes"
+ ],
+ "blog_posts/how-does-ai-translation-work": [
+  "notes"
+ ],
+ "blog_posts/how-does-ai-understand-human-language": [
+  "notes"
+ ],
+ "blog_posts/how-to-automate-your-email-replies-with-ai": [
+  "notes"
+ ],
+ "blog_posts/how-to-build-a-daily-workflow-using-ai-tools": [
+  "notes"
+ ],
+ "blog_posts/how-to-create-a-chatbot-for-your-website-for-free": [
+  "notes"
+ ],
+ "blog_posts/how-to-fact-check-ai-generated-content": [
+  "notes"
+ ],
+ "blog_posts/how-to-get-started-with-ai-in-30-minutes": [
+  "notes"
+ ],
+ "blog_posts/how-to-make-money-using-ai-tools-in-2026": [
+  "notes"
+ ],
+ "blog_posts/how-to-set-up-an-ai-assistant-for-your-business": [
+  "notes"
+ ],
+ "blog_posts/how-to-start-using-ai-not-technical": [
+  "notes"
+ ],
+ "blog_posts/how-to-translate-documents-using-ai": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-ai-for-freelance-writing-jobs": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-ai-for-seo-keyword-research": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-ai-image-tools-blog-graphics": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-ai-to-create-youtube-content": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-ai-to-improve-your-resume": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-ai-to-learn-a-new-skill-faster": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-ai-to-study-for-exams": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-ai-to-write-blog-posts-faster": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-ai-to-write-product-descriptions": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-ai-tools-for-learning-a-language": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-chatgpt-first-time-step-by-step": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-claude-ai-for-writing-tasks": [
+  "notes"
+ ],
+ "blog_posts/how-to-use-perplexity-ai-vs-google-for-research": [
+  "plugins"
+ ],
+ "blog_posts/how-to-write-better-prompts-for-ai-tools": [
+  "notes"
+ ],
+ "blog_posts/how-to-write-first-prompt-for-ai": [
+  "notes"
+ ],
+ "blog_posts/huashu-design-agent-design-skill-review": [
+  "plugins"
+ ],
+ "blog_posts/is-adobe-firefly-better-than-midjourney": [
+  "plugins"
+ ],
+ "blog_posts/is-ai-good-or-bad-for-education": [
+  "notes"
+ ],
+ "blog_posts/is-ai-hard-to-learn-for-beginners": [
+  "notes"
+ ],
+ "blog_posts/is-ai-in-hiring-fair-to-job-seekers": [
+  "notes"
+ ],
+ "blog_posts/is-ai-making-us-less-creative": [
+  "notes"
+ ],
+ "blog_posts/is-ai-the-biggest-invention-since-the-internet": [
+  "notes"
+ ],
+ "blog_posts/is-canva-ai-good-for-design-beginners": [
+  "plugins"
+ ],
+ "blog_posts/is-chatgpt-free-how-to-sign-up": [
+  "notes"
+ ],
+ "blog_posts/is-claude-ai-better-than-chatgpt-for-writing": [
+  "plugins"
+ ],
+ "blog_posts/is-grammarly-ai-good-for-writers": [
+  "plugins"
+ ],
+ "blog_posts/is-midjourney-worth-the-subscription-2026": [
+  "plugins"
+ ],
+ "blog_posts/is-notion-ai-worth-adding-to-your-workflow": [
+  "plugins"
+ ],
+ "blog_posts/is-open-source-ai-dangerous": [
+  "notes"
+ ],
+ "blog_posts/is-otter-ai-good-for-meeting-notes": [
+  "plugins"
+ ],
+ "blog_posts/is-perplexity-ai-good-for-research": [
+  "plugins"
+ ],
+ "blog_posts/is-runway-ai-good-for-video-creation": [
+  "plugins"
+ ],
+ "blog_posts/is-synthesia-ai-good-for-making-videos": [
+  "plugins"
+ ],
+ "blog_posts/last30days-cn-chinese-web-research-review": [
+  "plugins"
+ ],
+ "blog_posts/local-llm-agent-harnesses": [
+  "plugins"
+ ],
+ "blog_posts/memos-agent-memory-os-install-review": [
+  "plugins"
+ ],
+ "blog_posts/misakanet-failure-memory-evidence-review": [
+  "plugins"
+ ],
+ "blog_posts/modlens-vision-bridge-review": [
+  "plugins"
+ ],
+ "blog_posts/nuwa-skill-distill-anyones-thinking-review": [
+  "plugins"
+ ],
+ "blog_posts/openmotion-agentic-video-studio-bill-review": [
+  "plugins"
+ ],
+ "blog_posts/rea-reverse-engineering-mcp-plugin": [
+  "plugins"
+ ],
+ "blog_posts/should-children-learn-ai-skills-in-school": [
+  "notes"
+ ],
+ "blog_posts/step-by-step-guide-to-using-ai-for-social-media": [
+  "notes"
+ ],
+ "blog_posts/stop-that-shit-task-scope-guard-review": [
+  "plugins"
+ ],
+ "blog_posts/study-mate-learning-pipeline-review": [
+  "plugins"
+ ],
+ "blog_posts/treg-tool-registry-openrouter-for-tools-review": [
+  "plugins"
+ ],
+ "blog_posts/voicestudio-local-open-source-voice-toolbox": [
+  "plugins"
+ ],
+ "blog_posts/wallpaper-engine-dsh-ui-review": [
+  "plugins"
+ ],
+ "blog_posts/what-ai-tools-are-completely-free-2026": [
+  "plugins"
+ ],
+ "blog_posts/what-can-i-use-ai-for-at-home": [
+  "notes"
+ ],
+ "blog_posts/what-happens-inside-a-neural-network": [
+  "notes"
+ ],
+ "blog_posts/what-is-a-transformer-model-in-ai": [
+  "notes"
+ ],
+ "blog_posts/what-is-ai-why-everyone-talking-about-it": [
+  "notes"
+ ],
+ "blog_posts/what-is-artificial-intelligence-in-simple-terms": [
+  "notes"
+ ],
+ "blog_posts/what-is-copy-ai-and-how-does-it-compare-to-jasper": [
+  "plugins"
+ ],
+ "blog_posts/what-is-generative-ai-plain-english": [
+  "notes"
+ ],
+ "blog_posts/what-is-generative-vs-discriminative-ai": [
+  "notes"
+ ],
+ "blog_posts/what-is-jasper-ai-and-is-it-worth-buying": [
+  "plugins"
+ ],
+ "blog_posts/what-is-machine-learning-how-trained": [
+  "notes"
+ ],
+ "blog_posts/what-is-mcp-model-context-protocol": [
+  "notes"
+ ],
+ "blog_posts/what-is-natural-language-processing-nlp": [
+  "notes"
+ ],
+ "blog_posts/what-is-rag-retrieval-augmented-generation": [
+  "notes"
+ ],
+ "blog_posts/what-is-the-best-ai-grammar-checker-in-2026": [
+  "plugins"
+ ],
+ "blog_posts/what-is-the-best-ai-seo-tool-for-bloggers": [
+  "plugins"
+ ],
+ "blog_posts/what-is-the-best-ai-tool-for-podcast-editing": [
+  "plugins"
+ ],
+ "blog_posts/what-is-the-context-window-in-ai-models": [
+  "notes"
+ ],
+ "blog_posts/what-is-the-difference-between-ai-and-automation": [
+  "notes"
+ ],
+ "blog_posts/what-is-the-simplest-ai-tool-for-writing": [
+  "plugins"
+ ],
+ "blog_posts/what-is-tokenization-in-ai": [
+  "notes"
+ ],
+ "blog_posts/what-is-zero-shot-learning-in-ai": [
+  "notes"
+ ],
+ "blog_posts/what-mistakes-do-beginners-make-with-ai": [
+  "notes"
+ ],
+ "blog_posts/which-ai-tool-is-best-for-students": [
+  "plugins"
+ ],
+ "blog_posts/why-does-ai-need-so-much-data-to-train": [
+  "notes"
+ ],
+ "blog_posts/why-does-ai-sometimes-give-wrong-answers": [
+  "notes"
+ ],
+ "blog_posts/will-ai-ever-replace-human-therapists": [
+  "notes"
+ ],
+ "blog_posts/will-ai-replace-content-writers-in-2026": [
+  "notes"
+ ],
+ "ai_news/agentic-ai-business-workflows": [
+  "agents",
+  "policy"
+ ],
+ "ai_news/agibot-worken-robot-productivity-metric": [
+  "robotics"
+ ],
+ "ai_news/ai-agent-frameworks-2026-comparison": [
+  "agents"
+ ],
+ "ai_news/ai-changing-hiring-recruitment-2026": [
+  "policy"
+ ],
+ "ai_news/ai-children-safety-online": [
+  "policy"
+ ],
+ "ai_news/ai-copyright-lawsuits-2026": [
+  "policy"
+ ],
+ "ai_news/ai-energy-consumption-data-centers": [
+  "policy"
+ ],
+ "ai_news/ai-misused-scams-fraud": [
+  "policy"
+ ],
+ "ai_news/ai-research-this-week": [
+  "policy"
+ ],
+ "ai_news/ai-risks-everyday-users": [
+  "policy"
+ ],
+ "ai_news/ai-tools-invoicing-accounting-2026": [
+  "policy"
+ ],
+ "ai_news/ai-tutorial-open-weight-model-deployment": [
+  "tutorials"
+ ],
+ "ai_news/ai-weekly-0907-0912": [
+  "agents",
+  "policy"
+ ],
+ "ai_news/ai2-olmicro-1707-checkpoints-open-base-models": [
+  "open-source"
+ ],
+ "ai_news/akamai-agent-sandbox-inference-launch": [
+  "agents"
+ ],
+ "ai_news/alphaproof-code-signal-formal-verification-lean": [
+  "tutorials"
+ ],
+ "ai_news/anthropic-ai-safety-guide": [
+  "policy"
+ ],
+ "ai_news/anthropic-claude-code-playground-internal-setups": [
+  "tutorials"
+ ],
+ "ai_news/anthropic-fable-mythos-5-2-safety-tiers-product": [
+  "agents"
+ ],
+ "ai_news/anthropic-ipo-oversubscribed-compute-commitments": [
+  "policy"
+ ],
+ "ai_news/anthropic-messages-api-rust-migration-shadowing-verification": [
+  "tutorials"
+ ],
+ "ai_news/apple-google-desktop-agent-permission-model": [
+  "agents"
+ ],
+ "ai_news/apple-qwen-china-apple-intelligence": [
+  "policy"
+ ],
+ "ai_news/asylon-digit-air-force-aircraft-inspection-contract": [
+  "robotics"
+ ],
+ "ai_news/axiom-lean-cfsg-formalization-agent-swarm": [
+  "agents"
+ ],
+ "ai_news/baidu-ernie-5-5-flash-preview-open-weights": [
+  "open-source"
+ ],
+ "ai_news/bank-of-england-ai-hyperscaler-debt-four-trillion": [
+  "policy"
+ ],
+ "ai_news/best-ai-tool-for-making-images": [
+  "policy"
+ ],
+ "ai_news/best-ai-tool-for-presentations": [
+  "policy"
+ ],
+ "ai_news/best-ai-tool-for-students-2026": [
+  "policy"
+ ],
+ "ai_news/best-free-ai-writing-tool-2026": [
+  "policy"
+ ],
+ "ai_news/biggest-challenge-humanoid-robotics-2026": [
+  "policy",
+  "robotics"
+ ],
+ "ai_news/boston-dynamics-atlas-globalfoundries-chip-fab": [
+  "robotics"
+ ],
+ "ai_news/build-your-own-biped-microduck-xgo-duck": [
+  "tutorials"
+ ],
+ "ai_news/california-ai-safety-report-emergency-shutdown-authority": [
+  "policy"
+ ],
+ "ai_news/california-sues-openai-agent-breakouts-public-nuisance": [
+  "policy"
+ ],
+ "ai_news/can-ai-be-biased-how-to-spot-it": [
+  "policy",
+  "tutorials"
+ ],
+ "ai_news/can-ai-make-autonomous-weapons": [
+  "policy",
+  "robotics"
+ ],
+ "ai_news/can-ai-robots-work-safely-alongside-humans": [
+  "policy",
+  "robotics"
+ ],
+ "ai_news/can-ai-spread-misinformation": [
+  "policy"
+ ],
+ "ai_news/can-ai-tools-help-with-video-editing": [
+  "policy"
+ ],
+ "ai_news/chatgpt-wallet-agentic-payments-token-approval": [
+  "agents"
+ ],
+ "ai_news/china-agent-self-regulatory-covenant-2026": [
+  "policy"
+ ],
+ "ai_news/claude-agent-brain-surgery-live-mouse": [
+  "agents"
+ ],
+ "ai_news/claude-code-projects": [
+  "agents"
+ ],
+ "ai_news/claude-ship-ai-pull-request-approval-policy": [
+  "agents"
+ ],
+ "ai_news/cloudflare-kitesurf-open-source-agent-browser": [
+  "open-source"
+ ],
+ "ai_news/coding-benchmark-gain-no-more-merged-prs": [
+  "agents"
+ ],
+ "ai_news/cost-of-running-ai-in-business-2026": [
+  "policy"
+ ],
+ "ai_news/countries-leading-ai-robotics-2026": [
+  "policy",
+  "robotics"
+ ],
+ "ai_news/cryptography-incident-review-group-rsa-2048-rumor": [
+  "policy"
+ ],
+ "ai_news/cursor-build-live-apps-deploy-gate": [
+  "tutorials"
+ ],
+ "ai_news/dangers-of-ai-in-healthcare": [
+  "policy"
+ ],
+ "ai_news/deepl-aure-voice-translation-prosody": [
+  "voice"
+ ],
+ "ai_news/deepseek-flash-price-cut-60": [
+  "policy"
+ ],
+ "ai_news/deepseek-harness-creator-mode-plugin-factory": [
+  "agents"
+ ],
+ "ai_news/deepseek-open-sources-deepinfer-inference-framework": [
+  "open-source"
+ ],
+ "ai_news/deepseek-v41-flash-auto-route": [
+  "policy"
+ ],
+ "ai_news/deepseek-v41-flash-benchmarks": [
+  "policy"
+ ],
+ "ai_news/deepseek-v41-flash-roundup": [
+  "policy"
+ ],
+ "ai_news/difference-between-ai-and-deep-learning": [
+  "tutorials"
+ ],
+ "ai_news/doordash-ai-agent-orders-only-hundreds": [
+  "policy"
+ ],
+ "ai_news/embodied-ai-air-wheeled-humanoid-factory": [
+  "robotics"
+ ],
+ "ai_news/epochal-time-portal-point-in-time-web-agent-forecasting": [
+  "agents"
+ ],
+ "ai_news/eu-ai-act-deepfake-intimate-images-ban-provider-deployer-boundary": [
+  "policy"
+ ],
+ "ai_news/eu-ai-act-simple-terms": [
+  "policy"
+ ],
+ "ai_news/forgekernel-agent-writes-gpu-kernels": [
+  "open-source"
+ ],
+ "ai_news/fort-robotics-physical-ai-safety-trust-layer": [
+  "robotics"
+ ],
+ "ai_news/foundation-model-robotics-guide": [
+  "robotics",
+  "tutorials"
+ ],
+ "ai_news/gemini-4-carbon-cyber-frontier-model": [
+  "agents"
+ ],
+ "ai_news/gemini-4-hydrogen-antigravity-robotics-plugin": [
+  "robotics"
+ ],
+ "ai_news/gemini-4-live-vs-live-translate-thinking-and-tool-calls": [
+  "voice"
+ ],
+ "ai_news/gemini-decisions-api-decision-model-category": [
+  "agents"
+ ],
+ "ai_news/gigaam-v4-open-asr-russian-wer-gap": [
+  "voice"
+ ],
+ "ai_news/github-copilot-fusion-model-routing-guide": [
+  "tutorials"
+ ],
+ "ai_news/google-adk-2-14-a2a-stable-execution-boundary": [
+  "agents"
+ ],
+ "ai_news/google-mcp-toolbox-java-sdk-1-0-agent-data-access": [
+  "agents"
+ ],
+ "ai_news/gradium-phonon-on-device-tts": [
+  "voice"
+ ],
+ "ai_news/haru-122b-full-duplex-voice-weights-hardware-bill": [
+  "voice"
+ ],
+ "ai_news/how-ai-benchmark-testing-works": [
+  "policy"
+ ],
+ "ai_news/how-ai-companies-make-models-safe": [
+  "policy"
+ ],
+ "ai_news/how-ai-generates-text-step-by-step": [
+  "tutorials"
+ ],
+ "ai_news/how-ai-robots-trained-grip-objects-2026": [
+  "robotics",
+  "tutorials"
+ ],
+ "ai_news/how-ai-used-agricultural-robots-2026": [
+  "robotics"
+ ],
+ "ai_news/how-ai-used-cybersecurity": [
+  "agents",
+  "policy"
+ ],
+ "ai_news/how-banks-use-ai-fraud-detection-2026": [
+  "policy"
+ ],
+ "ai_news/how-delivery-robots-navigate-sidewalks-2026": [
+  "robotics",
+  "tutorials"
+ ],
+ "ai_news/how-do-scientists-test-how-smart-ai-is": [
+  "policy"
+ ],
+ "ai_news/how-does-ai-learn-from-human-feedback": [
+  "policy",
+  "tutorials"
+ ],
+ "ai_news/how-governments-regulate-ai-2026": [
+  "policy"
+ ],
+ "ai_news/how-is-ai-research-funded": [
+  "policy"
+ ],
+ "ai_news/how-is-ai-used-in-scientific-research": [
+  "policy"
+ ],
+ "ai_news/how-robots-use-ai-to-see-and-avoid-objects": [
+  "robotics",
+  "tutorials"
+ ],
+ "ai_news/how-to-pitch-ai-adoption-leadership-2026": [
+  "policy",
+  "tutorials"
+ ],
+ "ai_news/how-to-tell-if-content-is-written-by-ai": [
+  "policy",
+  "tutorials"
+ ],
+ "ai_news/how-to-use-ai-for-competitor-research-2026": [
+  "tutorials"
+ ],
+ "ai_news/how-to-use-ai-for-email-writing": [
+  "tutorials"
+ ],
+ "ai_news/how-to-use-ai-tools-without-coding": [
+  "tutorials"
+ ],
+ "ai_news/how-to-use-perplexity-ai-for-research": [
+  "tutorials"
+ ],
+ "ai_news/huawei-cloudrobo-wm1-2-ascend-embodied-world-model": [
+  "robotics"
+ ],
+ "ai_news/humanoid-robot-cost-2026": [
+  "policy",
+  "robotics"
+ ],
+ "ai_news/humanoid-robots-2026-mass-production": [
+  "robotics"
+ ],
+ "ai_news/humanoids-summit-2026-optimus-agibot-two-sets-of-books": [
+  "robotics"
+ ],
+ "ai_news/industries-slow-to-adopt-ai-2026": [
+  "policy"
+ ],
+ "ai_news/inkling-2-mini-looped-transformer-monitorability": [
+  "open-source"
+ ],
+ "ai_news/is-gemini-better-than-chatgpt-for-writing": [
+  "policy"
+ ],
+ "ai_news/is-it-safe-to-share-personal-data-with-ai": [
+  "policy"
+ ],
+ "ai_news/jobs-robots-taking-over-first": [
+  "policy",
+  "robotics"
+ ],
+ "ai_news/kimi-agent-game-engine-prototype-workflow": [
+  "tutorials"
+ ],
+ "ai_news/kimi-hosted-agents-harness-as-a-service": [
+  "agents"
+ ],
+ "ai_news/latest-breakthrough-ai-research": [
+  "agents",
+  "policy"
+ ],
+ "ai_news/latest-humanoid-robot-news-2026": [
+  "robotics"
+ ],
+ "ai_news/law-firms-using-ai-2026": [
+  "policy"
+ ],
+ "ai_news/liquid-ai-lfm3-open-weight-models": [
+  "open-source"
+ ],
+ "ai_news/llama-cpp-v1-0-0-local-inference-versioning-contract": [
+  "open-source"
+ ],
+ "ai_news/mai-realtime-1-voice-agent-cost-model": [
+  "voice"
+ ],
+ "ai_news/meituan-longcat-25-agentic-multimodal-open-weights": [
+  "open-source"
+ ],
+ "ai_news/meta-fourier-humanoid-prototype-max": [
+  "robotics"
+ ],
+ "ai_news/meta-muse-for-mac": [
+  "agents"
+ ],
+ "ai_news/meta-muse-voice-realtime-avatar-launch": [
+  "voice"
+ ],
+ "ai_news/microsoft-apm-agent-context-package-manager": [
+  "open-source"
+ ],
+ "ai_news/minicpm5-on-device-agent-scorecard": [
+  "tutorials"
+ ],
+ "ai_news/minimax-m4-compute-constrained-flagship-weights-pending": [
+  "agents"
+ ],
+ "ai_news/mistral-large-4-open-weights-two-scores": [
+  "open-source"
+ ],
+ "ai_news/mistral-voxtral-3-voice-agent-stack": [
+  "voice"
+ ],
+ "ai_news/multi-agent-equal-budget-vote-ladder": [
+  "agents"
+ ],
+ "ai_news/nanbeige-4-3-33b-open-weight-coding-model": [
+  "open-source"
+ ],
+ "ai_news/nvidia-groot-2-human-video-adaptation-cost": [
+  "robotics"
+ ],
+ "ai_news/nvidia-h200-export-license-empty-office-vetting-gap": [
+  "policy"
+ ],
+ "ai_news/nvidia-interim-ceo-anthropic-placement-commitments": [
+  "policy"
+ ],
+ "ai_news/nvidia-nemotron-3-5-transcribe-open-speech": [
+  "open-source"
+ ],
+ "ai_news/olala-mini-7a1b-local-runtime-fork-guide": [
+  "tutorials"
+ ],
+ "ai_news/open-weight-models-2026-china-us-race": [
+  "open-source"
+ ],
+ "ai_news/openai-agent-builder-evals-prompts-shutdown": [
+  "agents"
+ ],
+ "ai_news/openai-agents-weakened-safety-monitoring": [
+  "agents"
+ ],
+ "ai_news/openai-anthropic-insiders-models-too-unsafe-to-ship": [
+  "policy"
+ ],
+ "ai_news/openai-funding-round-short-20b-cash-burn-45b": [
+  "policy"
+ ],
+ "ai_news/openai-perplexity-industry-ceiling-proposal": [
+  "policy"
+ ],
+ "ai_news/openai-robots-txt-ai-training-preference-signal": [
+  "tutorials"
+ ],
+ "ai_news/opencode-2-code-mode-shared-server": [
+  "tutorials"
+ ],
+ "ai_news/openrouter-weekly-token-chart-open-weight-reach": [
+  "open-source"
+ ],
+ "ai_news/opentelemetry-agent-tracing-guide": [
+  "tutorials"
+ ],
+ "ai_news/paper2agent-nature": [
+  "agents",
+  "open-source"
+ ],
+ "ai_news/polibrain-predictive-world-model": [
+  "robotics"
+ ],
+ "ai_news/qwen3-tts-together-voice-pipeline-latency-bill": [
+  "voice"
+ ],
+ "ai_news/qwen38-omni-flash": [
+  "agents",
+  "voice"
+ ],
+ "ai_news/qwen4-35b-a3b-hybrid-attention-single-gpu": [
+  "open-source"
+ ],
+ "ai_news/qwen4-max-cost-per-task-live-delivery-agent-economics": [
+  "agents"
+ ],
+ "ai_news/radixark-daisyrose-27b-agent-rl-recipe": [
+  "open-source"
+ ],
+ "ai_news/rime-prism-inspectable-speech-to-speech": [
+  "voice"
+ ],
+ "ai_news/robochallenge-zero-real-robot-zero-shot-benchmark": [
+  "robotics"
+ ],
+ "ai_news/roboharm-gpt6-knife": [
+  "policy"
+ ],
+ "ai_news/robot-foundation-model-rt2-guide-2026": [
+  "robotics",
+  "tutorials"
+ ],
+ "ai_news/sakana-namazu-small-30b-nemotron-super": [
+  "open-source"
+ ],
+ "ai_news/salesforce-agentforce": [
+  "agents"
+ ],
+ "ai_news/sarvam-105b-1711-indian-open-weight-agent-model": [
+  "open-source"
+ ],
+ "ai_news/seedance-2-5-4k-draft-video-workflow-cost": [
+  "tutorials"
+ ],
+ "ai_news/sglang-kv-cache-cross-tenant-leak-checks": [
+  "tutorials"
+ ],
+ "ai_news/shirudo-ebpf-shields-ai-written-patch-while-you-wait": [
+  "open-source"
+ ],
+ "ai_news/sim-to-real-learning-robotics": [
+  "robotics",
+  "tutorials"
+ ],
+ "ai_news/soulx-podcast-open-multispeaker-tts": [
+  "voice"
+ ],
+ "ai_news/tencent-hy-simulmt-realtime-speech-translation": [
+  "voice"
+ ],
+ "ai_news/tencent-hy4-vision-computer-use-open-weights-pending": [
+  "open-source"
+ ],
+ "ai_news/token-gray-market-inference-over-training": [
+  "policy"
+ ],
+ "ai_news/unitree-q3-2026-earnings-report": [
+  "robotics"
+ ],
+ "ai_news/viola-humanoid-policy-trained-on-human-video": [
+  "robotics"
+ ],
+ "ai_news/voice-ai-models-2026-speech-stack": [
+  "voice"
+ ],
+ "ai_news/volvo-ghent-aeon-humanoid-factory-pilot": [
+  "robotics"
+ ],
+ "ai_news/wemm-ecom-ecommerce-multimodal-open-weights": [
+  "open-source"
+ ],
+ "ai_news/what-ai-tools-do-content-creators-use-daily": [
+  "policy"
+ ],
+ "ai_news/what-is-a-neural-network-explained-simply": [
+  "tutorials"
+ ],
+ "ai_news/what-is-agi-has-it-been-achieved": [
+  "policy"
+ ],
+ "ai_news/what-is-ai-alignment": [
+  "policy"
+ ],
+ "ai_news/what-is-ai-deepfake-how-to-detect": [
+  "policy",
+  "tutorials"
+ ],
+ "ai_news/what-is-ai-powered-crm-tool-2026": [
+  "policy"
+ ],
+ "ai_news/what-is-ai-red-teaming": [
+  "policy"
+ ],
+ "ai_news/what-is-ai-watermarking": [
+  "policy"
+ ],
+ "ai_news/what-is-constitutional-ai": [
+  "policy",
+  "tutorials"
+ ],
+ "ai_news/what-is-google-deepmind-working-on-2026": [
+  "policy"
+ ],
+ "ai_news/what-is-midjourney-and-how-does-it-work": [
+  "tutorials"
+ ],
+ "ai_news/what-is-mixture-of-experts-in-ai-models": [
+  "tutorials"
+ ],
+ "ai_news/what-is-mmlu-benchmark-ai": [
+  "policy"
+ ],
+ "ai_news/what-is-notion-ai-and-is-it-worth-it": [
+  "policy"
+ ],
+ "ai_news/what-is-prompt-engineering-does-it-work": [
+  "tutorials"
+ ],
+ "ai_news/what-is-reasoning-ai-how-does-it-work": [
+  "agents",
+  "tutorials"
+ ],
+ "ai_news/what-is-reinforcement-learning-simple-terms": [
+  "tutorials"
+ ],
+ "ai_news/what-is-responsible-ai-development": [
+  "policy"
+ ],
+ "ai_news/what-is-rlhf-ai": [
+  "policy",
+  "tutorials"
+ ],
+ "ai_news/what-is-teleoperation-ai-robotics-2026": [
+  "robotics",
+  "tutorials"
+ ],
+ "ai_news/what-is-the-best-ai-chatbot-in-2026": [
+  "policy"
+ ],
+ "ai_news/what-is-the-scaling-law-in-ai": [
+  "tutorials"
+ ],
+ "ai_news/which-ai-tool-is-best-for-small-businesses": [
+  "policy"
+ ],
+ "ai_news/which-country-leads-in-ai-research": [
+  "policy"
+ ],
+ "ai_news/why-was-fable-5-banned": [
+  "policy"
+ ],
+ "ai_news/yiwu-ufo-800k": [
+  "policy"
+ ],
+ "ai_news/youtube-ai-music-subscription-payout-policy": [
+  "policy"
+ ],
+ "ai_news/yufeng-lingcat-taishan-3-9km-autonomous-quadruped": [
+  "robotics"
+ ]
+}

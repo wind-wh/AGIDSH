@@ -1,0 +1,60 @@
+---
+/** 插件分类侧栏（工作台模式）：左侧常驻导航，插件列表页与分类页共用。 */
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { PLUGIN_CATEGORIES, PLUGIN_TOTAL, catLabel } from "../utils/categories";
+
+interface Props {
+	/** 当前分类 slug；留空表示「全部插件」。 */
+	activeSlug?: string;
+}
+
+const { activeSlug = "" } = Astro.props;
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+
+/** 已收录作者数（与首页 STATS 同源）。 */
+const AUTHOR_TOTAL = 373;
+
+const linkTo = (path: string) => {
+	const u = getRelativeLocaleUrl(locale, path, { normalizeLocale: false });
+	return u.endsWith("/") ? u : u + "/";
+};
+const url = (slug: string) => linkTo(slug ? `category/${slug}` : "plugins");
+---
+
+<aside class="ds-sidebar" aria-label={t("Plugin categories", "插件分类")}>
+	<p class="ds-side-title">{t("Browse", "浏览")}</p>
+	<ul class="ds-side-list">
+		<li>
+			<a class="ds-side-item" href={url("")} aria-current={activeSlug ? undefined : "page"}>
+				<span>{t("All plugins", "全部插件")}</span>
+				<span class="ds-side-count">{PLUGIN_TOTAL.toLocaleString("en-US")}</span>
+			</a>
+		</li>
+		<li>
+			<a class="ds-side-item" href={linkTo("authors")}>
+				<span>{t("Authors", "作者")}</span>
+				<span class="ds-side-count">{AUTHOR_TOTAL.toLocaleString("en-US")}</span>
+			</a>
+		</li>
+	</ul>
+
+	<p class="ds-side-title">{t("Categories", "分类")}</p>
+	<ul class="ds-side-list">
+		{
+			PLUGIN_CATEGORIES.map((c) => (
+				<li>
+					<a
+						class="ds-side-item"
+						href={url(c.slug)}
+						aria-current={activeSlug === c.slug ? "page" : undefined}
+					>
+						<span>{catLabel(c.slug, locale)}</span>
+						<span class="ds-side-count">{c.count.toLocaleString("en-US")}</span>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</aside>

@@ -1,0 +1,332 @@
+---
+/**
+ * 阅读走廊 —— 一条拐着弯的通道，两侧开着不同的门。
+ *
+ * 两种视图共用这一页（由 ?door= 决定）：
+ * 1) 走廊视图：SVG 折线画出蜿蜒路径，七扇门贴着路径左右错落排布。
+ * 2) 房间视图：?door=<key> 时走廊推近，当前门打开，房间墙上挂着这一门的文章目录。
+ *
+ * 内容分区的规则见 utils/corridor-doors.ts —— 数据库里没有主题 taxonomy，
+ * 所以门是按语义关键词把现有条目就近归类的，规则和取舍理由都写在那里。
+ */
+import { getEmDashCollection } from "emdash";
+import { Image } from "emdash/ui";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Base from "../layouts/Base.astro";
+import { fetchAllEntries } from "../utils/list-query";
+import {
+	DOORS,
+	DOOR_BY_KEY,
+	doorsOf,
+	doorOfTitle,
+	siteStats,
+	type DoorKey,
+} from "../utils/corridor-doors";
+
+interface Props {
+	/** 旧入口指定默认打开的门 */
+	initialDoor?: DoorKey;
+}
+const { initialDoor } = Astro.props;
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+
+const params = Astro.url.searchParams;
+const rawDoor = params.get("door");
+const doorKey: DoorKey | null =
+	rawDoor && DOOR_BY_KEY[rawDoor] ? (rawDoor as DoorKey) : (initialDoor ?? null);
+const openDoor = doorKey ? DOOR_BY_KEY[doorKey] : null;
+
+const setCache = (hint: unknown) => {
+	if (Astro.cache?.enabled && hint) Astro.cache.set(hint as any);
+};
+const orderBy = { source_date: "desc" } as Record<string, "asc" | "desc">;
+/* 只取当前语言的条目：中英各 180 / 198 篇严格配对（translation_group 相同）。
+   早先两侧都取回来混排，导致中文页上混进英文标题，总数也被算成两倍。 */
+const [deepRows, flashRows] = await Promise.all([
+	fetchAllEntries(getEmDashCollection as any, "blog_posts", orderBy, setCache, { locale }),
+	fetchAllEntries(getEmDashCollection as any, "ai_news", orderBy, setCache, { locale }),
+]);
+
+type Kind = "deep" | "flash";
+type Item = {
+	kind: Kind;
+	doors: DoorKey[];
+	url: string;
+	title: string;
+	excerpt: string;
+	cover: any;
+	stamp: number;
+	dateLabel: string;
+	monthKey: string;
+	monthLabel: string;
+};
+
+const toItem = (e: any, kind: Kind): Item => {
+	const d = e?.data ?? {};
+	const raw = d.source_date ? String(d.source_date) : "";
+	const parsed = raw ? new Date(raw) : null;
+	const dt = parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date(0);
+	const y = dt.getUTCFullYear();
+	const m = dt.getUTCMonth();
+	const day = dt.getUTCDate();
+	const u = getRelativeLocaleUrl(
+		locale,
+		`${kind === "deep" ? "blog" : "ai-news"}/${e.slug}`,
+		{ normalizeLocale: false },
+	);
+	const title = String(d.title ?? e.slug ?? "");
+	const excerpt = String(d.excerpt ?? "");
+	/* 栏目一律以线上站已定好的归属为准（线上 27 篇跨栏，所以是数组）。
+	   查不到时才退回标题关键词 —— 实际只有 2 条空标题占位会走到这条路。 */
+	const collection = kind === "deep" ? "blog_posts" : "ai_news";
+	const doors = doorsOf(collection, String(e.slug ?? ""));
+	return {
+		kind,
+		doors: doors.length ? doors : [doorOfTitle(title, excerpt)],
+		url: u.endsWith("/") ? u : u + "/",
+		title,
+		excerpt,
+		cover: d.cover ?? null,
+		stamp: dt.getTime(),
+		dateLabel: `${y}.${String(m + 1).padStart(2, "0")}.${String(day).padStart(2, "0")}`,
+		monthKey: `${y}-${String(m + 1).padStart(2, "0")}`,
+		monthLabel: zh
+			? `${y} 年 ${m + 1} 月`
+			: dt.toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone: "UTC" }),
+	};
+};
+
+const all: Item[] = [
+	...(deepRows as any[]).map((e) => toItem(e, "deep")),
+	...(flashRows as any[]).map((e) => toItem(e, "flash")),
+]
+	.filter((x) => x.title)
+	.sort((a, b) => b.stamp - a.stamp);
+
+/* 一篇稿子可能同时属于多个门，所以按门分发，每个门各存一份引用。 */
+const byDoor = new Map<string, Item[]>();
+for (const item of all) {
+	for (const key of item.doors) {
+		const arr = byDoor.get(key) ?? [];
+		arr.push(item);
+		byDoor.set(key, arr);
+	}
+}
+/* 每门内的条目按时间倒序（byDoor 是按 all 顺序 push 的，all 已排好，无需重复排序） */
+
+/* 站点的真实读数，只用于入口牌与「本站动态」房间的侧栏。
+   插件数与作者数用与首页同一套取数函数实测，不写死常量。 */
+const [pluginRows, authorRows] = await Promise.all([
+	fetchAllEntries(getEmDashCollection as any, "plugins", { title: "asc" }, setCache, { locale }),
+	fetchAllEntries(getEmDashCollection as any, "authors", { title: "asc" }, setCache, { locale }),
+]);
+
+const stats = siteStats({
+	plugins: (pluginRows as any[]).length,
+	authors: (authorRows as any[]).length,
+	reads: all.length,
+	stars: 1868680,
+	latest: all[0]?.dateLabel ?? "—",
+});
+
+/** 九扇门，每扇门的篇数与最近一篇文章。 */
+const doors = DOORS.map((d, i) => {
+	const items = byDoor.get(d.key) ?? [];
+	return {
+		...d,
+		index: i + 1,
+		count: items.length,
+		latest: items[0] ?? null,
+	};
+}).filter((d) => d.count > 0);
+
+const totalReads = all.length;
+const fullRooms = doors.filter((d) => d.count >= 20).length;
+
+/** 指向某个门的 URL：保留语言前缀，清掉分页参数。 */
+const doorHref = (key: DoorKey | null) => {
+	const base = Astro.url.pathname;
+	return key ? `${base}?door=${key}` : base;
+};
+
+/** 房间视图：打开那扇门的目录，按月分段。 */
+const roomItems = openDoor ? (byDoor.get(openDoor.key) ?? []) : [];
+const roomMonths: { key: string; label: string; items: Item[] }[] = [];
+for (const item of roomItems) {
+	const last = roomMonths[roomMonths.length - 1];
+	if (last && last.key === item.monthKey) last.items.push(item);
+	else roomMonths.push({ key: item.monthKey, label: item.monthLabel, items: [item] });
+}
+
+const pageTitle = openDoor
+	? `${zh ? openDoor.zh : openDoor.en} · ${t("Reading Corridor", "阅读走廊")}`
+	: t("Reading Corridor", "阅读走廊");
+const pageDesc = openDoor
+	? t("Articles on the shelf of this room.", "这个房间书架上的文章。")
+	: t(
+			"One bent corridor, seven doors. Each door opens into a room of reads.",
+			"一条拐着弯的走廊，七扇门。每扇门后是一个放满阅读的房间。",
+		);
+
+/* 走廊的“弯”由样式层负责：每扇门用 ::after 往下一扇门的方向画一段虚线，
+   线跟着门的真实位置走，不会像 SVG 按比例缩放那样越往下越偏。
+   见 theme-neo.css §13 .gate::after。 */
+---
+
+<Base title={pageTitle} pageTitle={pageTitle} description={pageDesc}>
+	{!openDoor ? (
+		/* ============ 走廊视图 ============ */
+		<div class="corridor">
+			<header class="corridor-sign">
+				<div class="corridor-kicker">
+					<span>READING CORRIDOR</span>
+					<span class="corridor-kicker-cn">阅读走廊</span>
+				</div>
+				<h1>{t("Reading Corridor", "阅读走廊")}</h1>
+				<div class="corridor-gauge">
+					<span>
+						<strong>{String(totalReads).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</strong>
+						{t("reads", "篇阅读")}
+					</span>
+					<span><strong>{doors.length}</strong>{t("doors", "扇门")}</span>
+					<span><strong>{fullRooms}</strong>{t("rooms well stocked", "间已满架")}</span>
+				</div>
+			</header>
+
+			<div class="corridor-walls">
+				<div class="corridor-bend">
+					{doors.map((d, i) => (
+						<a
+							class={`gate tone-${d.tone} ${i % 2 === 0 ? "gate-left" : "gate-right"}`}
+							href={doorHref(d.key)}
+						>
+							<span class="gate-plate">
+								<span class="gate-no">{String(d.index).padStart(2, "0")}</span>
+								<span class="gate-name">{zh ? d.zh : d.en}</span>
+							</span>
+							<span class="gate-door" aria-hidden="true">
+								<span class="gate-code">{d.code}</span>
+								<span class="gate-handle"></span>
+							</span>
+							<span class="gate-foot">
+								<span class="gate-count">{d.count} {t("reads", "篇")}</span>
+								<span class="gate-latest">{d.latest?.title ?? t("Empty room", "空房间")}</span>
+							</span>
+						</a>
+					))}
+				</div>
+
+				<p class="corridor-end">
+					<span aria-hidden="true">◆</span>
+					{t("End of the corridor. Pick a door and go back in.", "走廊到头了。挑一扇门，再走回去。")}
+				</p>
+			</div>
+		</div>
+	) : (
+		/* ============ 房间视图 ============ */
+		<div class="room">
+			<nav class="room-crumb" aria-label={t("Breadcrumb", "面包屑")}>
+				<a href={doorHref(null)}>← {t("Reading Corridor", "阅读走廊")}</a>
+				<span aria-hidden="true">/</span>
+				<span>{zh ? openDoor.zh : openDoor.en}</span>
+			</nav>
+
+			<nav class="room-doors" aria-label={t("Other doors", "其他门")}>
+				{doors.map((d) => (
+					<a
+						class={`room-tab tone-${d.tone}`}
+						href={doorHref(d.key)}
+						aria-current={d.key === openDoor.key ? "true" : undefined}
+					>
+						<span class="room-tab-no">{String(d.index).padStart(2, "0")}</span>
+						<span class="room-tab-name">{zh ? d.zh : d.en}</span>
+						<span class="room-tab-count">{d.count}</span>
+					</a>
+				))}
+			</nav>
+
+			<header class={`room-head tone-${openDoor.tone}`}>
+				<div class="room-head-meta">
+					<span class="room-head-no">{String(doors.find((d) => d.key === openDoor.key)?.index ?? 0).padStart(2, "0")}</span>
+					<span class="room-head-label">ROOM · {openDoor.en.toUpperCase()}</span>
+				</div>
+				<div class="room-head-main">
+					<h1>{zh ? openDoor.zh : openDoor.en}</h1>
+					{openDoor.key === "site" && (
+						<ul class="room-head-stats" aria-label={t("Site stats", "站点读数")}>
+							{stats.map((row) => (
+								<li class="room-head-stat">
+									<span class="room-head-stat-label">{zh ? row.labelZh : row.labelEn}</span>
+									<strong class="room-head-stat-value">{row.value}</strong>
+								</li>
+							))}
+						</ul>
+					)}
+				</div>
+				<div class="room-head-foot">
+					<span>
+						<strong>{roomItems.length}</strong>
+						{t("reads on the shelf", "篇在架上")}
+					</span>
+					<span><strong>{roomMonths.length}</strong> {t("months", "个月份")}</span>
+				</div>
+			</header>
+
+
+			{roomItems.length === 0 ? (
+				<p class="room-empty">
+					{t(
+						"This room is still empty. The corridor keeps it open for what comes next.",
+						"这间房还空着。走廊给它留着，等下一批内容搬进来。",
+					)}
+				</p>
+			) : (
+				<div class="room-shelf">
+					{roomMonths.map((m) => (
+						<section class="room-month">
+							<h2 class="room-month-h">
+								<span>{m.label}</span>
+								<span class="room-month-n">{m.items.length}</span>
+							</h2>
+							<ol class="room-list">
+								{m.items.map((item) => (
+									<li class={`room-item kind-${item.kind}`}>
+										<a class="room-link" href={item.url}>
+											<div class="room-link-body">
+												<div class="room-link-top">
+													<span class="room-kind">
+														{item.kind === "deep" ? t("DEPTH", "深度") : t("FLASH", "快讯")}
+													</span>
+													<span class="room-date">{item.dateLabel}</span>
+													{/* 这篇同时挂在别的门里时点出来，读者知道还能去哪儿找它。
+												    用 span 不用 a：外层整块已经是链接，嵌链接不合法。 */}
+													{item.doors
+														.filter((k) => k !== openDoor.key)
+														.map((k) => (
+															<span class="room-also">
+																+ {zh ? DOOR_BY_KEY[k].zh : DOOR_BY_KEY[k].en}
+															</span>
+														))}
+												</div>
+												<h3>{item.title}</h3>
+												{item.excerpt && <p>{item.excerpt.slice(0, 120)}</p>}
+											</div>
+											{item.cover && (
+												<figure class="room-thumb">
+													<Image image={item.cover} alt={item.title} width={128} height={86} />
+												</figure>
+											)}
+										</a>
+									</li>
+								))}
+							</ol>
+						</section>
+					))}
+				</div>
+			)}
+		</div>
+	)}
+</Base>

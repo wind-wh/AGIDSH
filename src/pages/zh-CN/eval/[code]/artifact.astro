@@ -1,0 +1,22 @@
+---
+/** 评测过程记实页：/zh-CN/eval/{code}/artifact/（仅已发布评测且登记了产物或过程记实时存在） */
+import EvalArtifactPage from "../../../../components/EvalArtifactPage.astro";
+import { getPublishedByCode } from "../../../../lib/eval/repo";
+import { artifactsForCode } from "../../../../data/eval-artifacts";
+import { chronicleForCode } from "../../../../data/eval-chronicles";
+
+export const prerender = false;
+
+const code = Astro.params.code ?? "";
+const report = getPublishedByCode(code);
+const artifacts = artifactsForCode(code);
+const chronicle = chronicleForCode(code);
+if (!report || (!artifacts.length && !chronicle)) {
+	return new Response(
+		'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>404 · 评测过程记实不存在 | AGIDSH</title></head><body style="font-family:system-ui,sans-serif;padding:2rem"><h1>404</h1><p>没有找到这份评测的过程记实或产物（可能评测未发布，或该评测尚未登记过程记录）。</p><p><a href="/zh-CN/evaluation/">了解 TRACE-DSH 评测方法 →</a></p></body></html>',
+		{ status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } },
+	);
+}
+---
+
+<EvalArtifactPage report={report} artifacts={artifacts} chronicle={chronicle} />

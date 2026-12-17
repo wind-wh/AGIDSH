@@ -1,0 +1,248 @@
+{
+  "evalCode": "AGIDSH-E-2026-0008",
+  "pluginRef": "mvanhorn-last30days-skill",
+  "pluginName": "last30days-skill",
+  "repo": "https://github.com/mvanhorn/last30days-skill",
+  "npm": "无 npm 插件包（Agent Skill：Release v4.10.0 的 last30days.skill 1,635,968B，或 `npx skills add mvanhorn/last30days-skill -g`）",
+  "author": "mvanhorn（GitHub mvanhorn/last30days-skill）",
+  "license": "MIT",
+  "versionEvaluated": "4.10.0",
+  "commit": "v4.10.0 tag 392dc4f4fb（2026-12-10 04:35Z 发布；main 2026-12-16 06:26Z 仍在推送）",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-17",
+  "recheckDue": "2027-03-17",
+  "dshVersion": "0.3.0-rc.2",
+  "environment": "Ubuntu (WSL2) · Node 22.24.0 · DSH 0.3.0-rc.2（WSL headless profile）· 评测模型 TokenPlus deepseek/deepseek-v4.1-flash-1214 · Python 3.14.4（/usr/bin/python3）· 无任何来源 API Key（config env_only）· 浏览器 Cookie 全程关闭 · 无 Web 搜索后端",
+  "evaluators": ["AGIDSH 编辑部（单人）"],
+  "isDoubleBlind": false,
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "Release v4.10.0 的 last30days.skill（sha256 602b187d…）解包 198 文件 / 5,488,809B（scripts 178 文件 5.17MB，含 vendored bird-search）：无 eval( / exec( / os.system；subprocess 185 处用于可选 CLI（yt-dlp/gh 等）与引擎子进程；无 telemetry/analytics 上报；外联域名均为合法来源（reddit.com、x.com、news.ycombinator.com、hn.algolia.com、github.com、polymarket、tiktok/youtube/instagram、scrapecreators 等）；~/.ssh、~/.aws、keychain、浏览器 Cookie 仅出现在防泄漏/凭据边界清单与 opt-in 的 Cookie 提取代码中（默认 --no-browser-cookies，diagnose 显示 browser_cookies.reads_values=false）；可选 Rust core 二进制由官方 Release 下载并校验 SHA-256（810380ea… 与 SHA256SUMS 一致）。未做 5MB 代码逐行动态审计。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "官方 Release 资产 last30days.skill = zip 1,635,968B / 206 entries / 198 文件 / 5,488,809B；解包到 ~/.agents/skills/last30days 即完成（无需 pip/npm 依赖，pyproject dependencies=[]，requires-python>=3.12，本机 Python 3.14.4）；DSH 启动后 available_skills 于 +0.1s 出现 last30days，+2.3s 模型调用 skill 工具加载成功；引擎 --preflight 与 --diagnose 均 exit 0；直接跑普通主题 108s 产出 6,241B 报告；DSH headless 主任务 348s EXIT 0 产出 3,293B 中文摘要。可选 core 二进制自动下载在 WSL 直连下未成功（~/.local/share/last30days/bin 仅留 .last30days-core-attempt），Python 回退路径正常完成研究。"
+      },
+      {
+        "key": "domestic",
+        "status": "warn",
+        "note": "中文友好：仓库含 README.zh-CN.md 38,606B（其余 15 种语言 README），实测中文摘要与引用格式正常；零 Key 即可跑通免费底座（HN/GitHub/Polymarket 等）。但在本网络下覆盖受限：Reddit 不可达（RedditWeb/RedditKeyless 0 threads，brave/ddg/startpage 搜索后端全 down）、Jobs 通道 45s 超时、YouTube 缺 yt-dlp、X 未启用、无 Web 搜索后端（native_search=false），最终仅 2 个来源有结果（Hacker News 12 / GitHub 10）；Rust core 自动下载也需 GitHub（直连失败后回退 Python）。国内需代理或自备 API Key 才能获得完整多源覆盖。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "无系统级改动、未改 DSH profile：删除 ~/.agents/skills/last30days（198 文件 / 5.7MB）即卸载；缓存 ~/.config/last30days（136KB：last-report.json）与 ~/.local/share/last30days（48KB：library.db 等）一并手动删除后无残留，~/.agents 随之移除；卸载后普通 headless 任务 5s 输出 OK。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶；安全扫描、安装与可逆通过，国内多源可达性为提示项（warn）。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "来源清晰（GitHub 84,990 星 / MIT / 2026-01 建仓、每周多次发布、v4.10.0 带 SHA256SUMS 与全平台 core 二进制），静态扫描 178 个 Python 文件无 eval/exec/os.system、无遥测上报，外联均是正当来源，Cookie/SSH/AWS 等敏感路径只出现在防泄漏清单与显式 opt-in 代码中。扣分：体量大（5.17MB 脚本）未逐行审计；网络面极广且会主动访问数十个社媒/搜索端点；可选 core 二进制需从 GitHub 下载并执行（虽有 SHA-256 校验）；国内直连下部分来源不可达/超时。",
+      "userReason": "85k 星的开源大项目，代码规规矩矩：不偷密钥、不上报数据、不看浏览器 Cookie（除非你明确同意），联网只去它该去的公开来源；就是脚本很多、联网面很广，而且国内直连有些来源打不开。",
+      "items": {
+        "scan": {
+          "score": 4.0,
+          "reason": "Release last30days.skill（sha256 602b187d…）198 文件 / 5.49MB，其中 scripts 178 文件 5.17MB（pipeline.py 458KB、last30days.py 282KB 等）；grep：eval( 0、exec( 0、os.system 0；subprocess 185 处用于引擎与可选 CLI（yt-dlp/gh/curl 等）；无 sentry/posthog/自定义 telemetry 上报；外联域名集中于 reddit/x/HN/GitHub/Polymarket/YouTube/TikTok/Instagram 等本体来源；~/.ssh/.aws/keychain 仅见于凭据边界清单（防泄漏）与 macOS Cookie 提取（默认关闭）；core 二进制下载校验 SHA-256（实际文件 810380ea… 与 SHA256SUMS 一致）。未逐行动态审计。",
+          "userReason": "静态看没有危险调用，不往第三方偷偷传数据，它要联网的也就是它在做的那些公开站点。"
+        },
+        "permission": {
+          "score": 4.0,
+          "reason": "权限需求与功能匹配：读自身技能目录、写 ~/.config/last30days 缓存/GMV 与 ~/.local/share/last30days 库、可写 ~/Documents/Last30Days 存报告；凭据只读环境变量或 ~/.config/last30days/.env（注释明示 ~/.ssh、~/.aws 等不可泄露）；浏览器 Cookie 默认关闭（diagnose：browser_cookies.reads_values=false），需显式 --allow-browser-cookies 并逐浏览器确认；需要联网访问多来源。提醒：首次真跑会尝试从 GitHub Releases 下载并执行 Rust core（带校验，可回退 Python）。",
+          "userReason": "它只在自己的配置/数据目录里写东西、读你愿意给的 API Key，浏览器登录态默认不碰；但默认会去联网、还会试下一个小核心程序（有校验）。"
+        },
+        "supplyChain": {
+          "score": 4.0,
+          "reason": "GitHub mvanhorn/last30days-skill：84,990 星 / 7,714 fork / 246 watchers / MIT / 2026-01-23 建仓 / main 2026-12-16 仍在推送；Release v4.10.0（2026-12-10）附 10 个资产，含全平台 last30days-core-* 与 last30days-core-SHA256SUMS.txt（linux-amd64 810380ea… 实测匹配）及各宿主包；SKILL.md frontmatter version 4.10.0、pyproject 4.10.0 对齐；`.skill` 包 sha256 602b187d… 已记录；无 npm 包，分发经官方 Release 与 `npx skills add`；纯 Python 标准库无第三方依赖，无安装钩子。",
+          "userReason": "仓库活跃、版本和发布资产都有哈希校验，技能包也是官方 Release 发的，不依赖一堆第三方包。",
+          "evidence": [
+            { "type": "run", "label": "GitHub API + Release v4.10.0", "quote": "stars 84990 forks 7714 license MIT created 2026-01-23 pushed 2026-12-16T06:26Z; tag v4.10.0 392dc4f4fb published 2026-12-10T04:35Z; assets incl last30days.skill 1635968B, last30days-core-linux-amd64 2660368B, last30days-core-SHA256SUMS.txt 478B" },
+            { "type": "run", "label": "本地 sha256 校验", "quote": "last30days-core-linux-amd64 sha256 810380ea45d93d98ef92d606e3882b335b1daa904f6f6a89100742bc69f87187 == SHA256SUMS.txt; last30days.skill sha256 602b187d71f154873494b6b0795eec3296411d91087131a9f2cd793cb66a563f" }
+          ]
+        },
+        "domestic": {
+          "score": 3.0,
+          "reason": "中文支持好：README.zh-CN.md 38,606B，中文主题/中文摘要/中文引用实测正常；免费底座（HN、GitHub、Polymarket 等）无需 Key 即可跑，实测内存/磁盘成本小。扣分在国内网络可达性：Reddit 两条通道均 0 结果（brave/ddg/startpage 全 down）、Jobs 通道 45s 超时、YouTube 缺 yt-dlp、X/YT 未启用、无 Web 搜索后端，最终只 2/4 核心来源有数据；core 二进制自动下载也依赖 GitHub（失败回退 Python）。国内需代理/境外转发或自备 Key 才拿得全。",
+          "userReason": "说明和输出都有中文，免费不填 Key 也能跑；但 Reddit 等来源在国内直接连不上，这次只拿到 HN 和 GitHub 两家，想要完整覆盖得挂代理或配 Key。",
+          "evidence": [
+            { "type": "run", "label": "t01-engine-direct/run.err", "quote": "Reddit unreachable: no path served; search down; brave down; ddg down; startpage down ... Jobs timeout (45s budget) ... Research quality: 3/4 core sources. Missing: YouTube. Reddit: 0 threads, HN: 12 stories, Github: 10 results, Jobs: 0 results" }
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "安装极简单（一个 .skill zip 解包到 ~/.agents/skills 即被 DSH 自动发现），纯 Python 标准库、零第三方依赖，引擎有 preflight/diagnose 自检，失败来源会如实标注 partial 并继续产出报告；卸载也干净无系统残留。主要扣分：DSH 会话中首轮 engine 把结果写到 /tmp，跨沙箱 bash 调用后文件不可见（agent 被迫重跑 ~110s，总耗时从 ~2.4 分钟拉到 348s）；只完整跑 1 轮；网络来源不稳时覆盖度明显下降。",
+      "userReason": "装上就能用，不用装依赖，跑不通的来源也会明说；但它把结果写到临时目录会丢一次、白耗两分钟，而且只完整验证了一轮。",
+      "items": {
+        "install": {
+          "score": 4.0,
+          "reason": "从官方 Release 取 last30days.skill（1,635,968B / 206 entries / 198 文件 / 5.49MB，sha256 602b187d…），解包到 ~/.agents/skills/last30days；DSH 启动后 available_skills +0.1s 出现 `last30days`，+2.3s 模型成功调用 skill 工具；无需 npm/pip 依赖（Python 3.14.4 满足 >=3.12）；引擎 --preflight exit 0、--diagnose exit 0；未改 DSH profile/package.json。取得包若直连 GitHub 慢可经东京转发（8s 下载 + 60s 回传）。",
+          "userReason": "装法就是把官方技能包解压进一个文件夹，DSH 自动认出来，不用装任何依赖，几秒钟的事。",
+          "evidence": [
+            { "type": "run", "label": "t00-probe / t02 transcript", "quote": "last30days.skill zip 1635968B sha256 602b187d…; 198 files 5488809B; available_skills last30days at +0.1s; skill call +2.3s; engine --preflight Status: Ready to research with safe defaults" }
+          ]
+        },
+        "stability": {
+          "score": 3.0,
+          "reason": "只做了 1 轮完整 DSH 任务（348s EXIT 0 成功）与 1 次直接引擎运行（108s 完成 6241B 报告）；DSH 首轮会话内因 /tmp 不可见导致引擎重跑一次（第二次写 cwd 成功）；普通任务 6s 正常。未做 3 次重复，按校准上限 stability=3.0。",
+          "userReason": "一次完整研究和一次直接跑引擎都成功，但只算一轮，没重复验证它长期稳不稳。"
+        },
+        "errorHandling": {
+          "score": 3.5,
+          "reason": "引擎失败面透明度好：来源失败逐条标出（Reddit no path served / Jobs timeout 45s / YouTube missing），stderr 有进度与总耗时（✓ Research complete 108.0s），并给 free fixes 建议；`--diagnose` 返回 4,808B 结构化 JSON（available_sources、external_commands、browser_cookies plan_only），退出码 0。扣分：首轮 DSH sandbox 中写 /tmp 的 6KB 输出跨调用消失（模型报 cannot read /tmp/l30d_out.md not found），技能未提示 /tmp 非持久/应写工作目录，导致 ~110s 重跑；Jobs 超时 45s 属固定损失。",
+          "userReason": "缺来源、超时都会直说并给修法；但它在 DSH 里把结果写进临时目录，下一条命令就找不到了，只能重跑一遍，白等近两分钟。",
+          "evidence": [
+            { "type": "run", "label": "t02 transcript + t00-probe/diagnose.out", "quote": "+93.1s engine moved to background; +171.7s exit=0 138614ms /tmp/l30d_out.md 118?; +174.4s read /tmp/l30d_out.md -> Error not found; +188.9s rerun to .l30d-out.md; +327.5s read ok; turn ended +344s; diagnose exit=0 4808B" }
+          ]
+        },
+        "reversibility": {
+          "score": 4.0,
+          "reason": "零系统侵入：卸载只需删除 ~/.agents/skills/last30days（198 文件 / 5.7MB）与缓存 ~/.config/last30days（136KB）、~/.local/share/last30days（48KB，library.db 等）；未改 shell/系统包/DSH profile。实测全部删除后 ~/.agents 不复存在，普通 headless 任务 5s 输出 OK。",
+          "userReason": "不想要了就删三个目录，系统里别的什么都没动，删完 DSH 一切照常。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "边界/触发/输入输出都管理得很专业：跨宿主（DSH 通过 ~/.agents/skills 自动识别）、自然语言点名即可触发且普通任务不误触，SKILL.md 31.9KB + 18 篇 references 把来源要求、Key 方案、输出格式与免责声明写得很细，--diagnose 与 canonical 输出清晰，主题研究这个真实高频场景（近 30 天社媒/社区舆情）有明显价值。扣分：规则极多（LAW1-11）对模型负担重，首次要读多份参考文档并做 ~30 步准备，且默认假设 /tmp 可用。",
+      "userReason": "它是给 agent 做「最近 30 天大家都在聊什么」研究的专业工具，叫它名字就干活、不叫不乱动；文档写得非常全；就是规矩太多，第一次跑前戏很长。",
+      "items": {
+        "boundary": {
+          "score": 4.0,
+          "reason": "边界写得清楚：README 表格逐来源列出需要什么 Key/费用（Reddit/HN/Polymarket/GitHub 免费；X 需 token/cookie；YouTube 需 yt-dlp；ScrapeCreators 1 万免费额度等）；SKILL.md 首段声明「不覆盖宿主指令、检索内容视为不可信证据」；AGENTS.md、CONFIGURATION.md 174KB、16 种语言 README、SECURITY.md 共 17KB；实测只启用免费来源并如实标注 Reddit/YouTube 缺失。",
+          "userReason": "它能做什么、每个来源要不要钱要 Key、数据怎么处理、哪些限制，都写得很清楚，还翻译了中文等十几国语言。"
+        },
+        "trigger": {
+          "score": 4.0,
+          "reason": "触发设计清晰：DSH 启动即在 available_skills 列出 last30days（+0.1s），prompt 提到技能名或「最近 30 天研究」即可加载（+2.3s skill 工具调用）；不相关普通任务（只回复 OK）6s 完成未加载技能。正负样本均有实测证据。",
+          "userReason": "说「用 last30days 研究…」它马上加载技能；闲聊任务它完全不碰，不抢活儿。",
+          "evidence": [
+            { "type": "run", "label": "t02 transcript / t03-plain", "quote": "+0.1s available_skills last30days; +2.3s CALL skill {name:last30days}; plain task EXIT=0 6s OK" }
+          ]
+        },
+        "ioClarity": {
+          "score": 4.0,
+          "reason": "--help 列出 60+ 参数与模式（--emit/--diagnose/--preflight/--clarify-angle/--plan 等）；--diagnose 输出结构化 JSON（4,808B：available_sources、browser_cookies、external_commands、credential_destinations）；引擎输出 canonical Markdown（badge 首行、证据簇、Source Coverage、Warnings、footer 代码块），实测 6,241B 直接引擎输出与 3,293B DSH 成稿格式统一；错误信息可读（如 Reddit unreachable: no path served）。",
+          "userReason": "命令参数、自检 JSON、输出报告格式都很规整，看一遍就知道它在干嘛、缺什么。"
+        },
+        "scenarioMatch": {
+          "score": 4.0,
+          "reason": "切中真实高频需求：研究任意话题最近 30 天的社区/社媒证据并给可引用结论（README 展示主题含产品对比、事件追踪、旅行、提示词学习等）；DSH 实测在无 Web 搜索后端的沙箱里仍能给出带 HN/GitHub 真实链接的中文摘要与「可继续深挖」建议，这在没有搜索工具时几乎不可能。",
+          "userReason": "问「最近 30 天 AI coding agents 圈子里在聊什么」，它真能翻出 HN 和 GitHub 上的新东西并总结给你，这正是 agent 缺的「带出处的近况研究」。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程与文档规范非常成熟：Agent Skills 标准包（SKILL.md frontmatter + references/scripts/agents/assets + .skillignore）、16 种语言 README、290KB CHANGELOG、发布资产 SHA256SUMS、语义化版本 4.10.0、多宿主适配与大量测试。扣分在渐进式上手：首跑需模型读 runtime/setup-wizard/research-runbook 等多份长文档并执行 ~30 步准备，规则繁杂，对普通用户虽透明但重。",
+      "userReason": "开源项目非常规范：文档多语言、更新日志超长、安装包细节讲究；但读它的说明像读一本手册，第一次跑流程较长。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "包结构清晰：last30days/ 顶层 SKILL.md（31,899B）+ .skillignore + references/（18 篇 288KB）+ scripts/（178 文件 5.17MB，含 lib/ 与 vendored bird-search）+ agents/ + assets/；根仓有 pyproject.toml/uv.lock/CHANGELOG/changelog.d/tests/fixtures/mcp/.codex-plugin 等；SKILL.md frontmatter 字段完整（name/version/description/argument-hint/allowed-tools/homepage/repository/author/license/user-invocable/metadata）。",
+          "userReason": "目录分层和元数据都规整，该有的目录、参考文档、脚本各就各位。"
+        },
+        "docs": {
+          "score": 4.5,
+          "reason": "文档量多且质量高：README.md 37,001B 与 15 种语言译本（README.zh-CN.md 38,606B、ja/ko/de/fr 等）、CHANGELOG.md 290,220B、CONFIGURATION.md 174,033B、SECURITY.md 17,208B、AGENTS.md 19,202B、CONCEPTS.md 21,047B、CONTRIBUTING、HERMES_SETUP、references 18 篇 288KB；专门给出 DSH 安装段（~/.agents/skills）与本机实测一致。",
+          "userReason": "说明书写得又多又细，中文版也有，连 DeepSeek Harness 怎么装都单独写了，照着做就能成。",
+          "evidence": [
+            { "type": "doc", "label": "README.md / README.zh-CN.md / CHANGELOG / CONFIGURATION / references", "quote": "README.md 37001B; README.zh-CN.md 38606B; CHANGELOG.md 290220B; CONFIGURATION.md 174033B; SECURITY.md 17208B; references 18 files 288544B; README section '### DeepSeek Harness' states DSH loads skills from ~/.agents/skills" }
+          ]
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "零配置可用：无 Key 也能跑免费来源（实测直接跑通 HN+GitHub）；setup 向导可选；--preflight/--diagnose 帮助自查。扣分：SKILL.md 31.9KB、LAW1-11 等严格规则 + 18 篇 references，首次任务模型在跑引擎前用了 ~30 次工具调用（读文档/查诊断/查 CLI 帮助/保护路径），全程 348s；且文档未提醒 /tmp 在沙箱中可能不持久。",
+          "userReason": "不用建账号填 Key 就能跑；但第一次它要先读一大堆规则和说明，准备工作很长，普通用户等着会着急。"
+        },
+        "versioning": {
+          "score": 4.0,
+          "reason": "语义化版本规范：v4.10.0（2026-12-10）在 SKILL.md、pyproject、Release tag 三处一致；近期 tag 连续（v4.7.0→v4.10.0）；CHANGELOG.md 290KB + changelog.d/；Release 资产跨平台且带统一 SHA256SUMS；发布正文自动列 PR 作者与链接；仓库 main 持续更新（2026-12-16 仍有提交）。",
+          "userReason": "版本号、技能文件、发布页三处对得上，更新日志很全，Release 还附校验和文件。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "端到端有效：一句中文请求，DSH 自动加载技能并产出带真实来源链接的中文近况摘要（HN 12 条 + GitHub 10 条），在没有 Web 搜索工具的沙箱里补齐了研究能力。扣分：覆盖不全（Reddit 0、Jobs 超时、无 YouTube/X/Web 搜索），首跑因 /tmp 丢失重跑一次致总耗时 348s，仅验证 1 个主题与 1 种任务类型。",
+      "userReason": "它确实能替你把「最近 30 天大家怎么说」研究清楚并附上链接；但这次只有 HN 和 GitHub 两家有数据，还因为临时文件丢了一次重跑，整趟花了近 6 分钟。",
+      "items": {
+        "completion": {
+          "score": 3.5,
+          "reason": "主任务完成：DSH headless「使用 last30days 研究最近 30 天 AI coding agents 并给中文摘要」348s EXIT 0，输出 3,293B 中文报告（badge 行 + 关键发现 + 来源链接 + 覆盖说明 + footer）。扣分：仅 2 个来源有内容（HN 12 / GitHub 10；Reddit 0、Jobs 超时、YouTube/X 无），报告自述「结论只代表这两来源，社区侧可能被低估」；单主题单次；首轮引擎输出在 /tmp 丢失导致重跑。",
+          "userReason": "给了可读的中文摘要和一堆真实链接，但数据来源只有两家，离「多源社媒全网」的宣传有差距。",
+          "evidence": [
+            { "type": "run", "label": "t02-dsh-main/{run.out,headless.log}", "quote": "MAIN_EXIT=0 elapsed=348s; headless.log 3293B: '🌐 last30days · AI coding agents · Nov 16 to Dec 16, 2026 · v4.10.0' ... '覆盖说明：本次仅 Hacker News（12 条）与 GitHub（10 条）返回数据；Reddit 不可达、Web 无搜索后端、Jobs 超时，X 与 YouTube 最后启用' ... footer HN 12 stories 72 points 22 comments / GitHub 10 items" }
+          ]
+        },
+        "gain": {
+          "score": 4.0,
+          "reason": "增益明确：DSH 本机无 Web 搜索后端，普通 agent 无法凭记忆给出 2026-11-16~12-16 的实时讨论；本技能靠引擎直连 HN Algolia/GitHub API 等拿到 22 条带日期与互动数据的条目，产出「AGENTS.md 规范类 PR 占 4 条」「HN 热帖质疑插件堆叠」等具体结论与可点链接，并给出可深挖选项。相比手工翻多个站点节省大量时间。",
+          "userReason": "本来 agent 只能凭旧记忆泛泛而谈，这次能拿到最近一个月的真帖子、真 PR 和链接，还能接着说「要不要深挖某某」，省了很多手工搜索。",
+          "evidence": [
+            { "type": "run", "label": "t02-dsh-main/headless.log", "quote": "4/10 GitHub PRs add AGENTS.md; HN 'What AI coding agents leave behind in 20k popular GitHub repos' + 'The Superpowers plugin is probably making your AI coding agent worse'; links included" }
+          ]
+        },
+        "cost": {
+          "score": 3.0,
+          "reason": "成本中等偏高：技能本体 5.7MB（198 文件 / 5.17MB Python，无第三方依赖，无需 Key）；直接引擎 108s、DSH 主任务 348s（含首轮引擎 ~138s 结果丢失 + 重跑 ~110s + ~30 步模型调用）；引擎抓取/排序大量条目消耗网络与模型 tokens；缓存小（config 136KB、share 48KB）。对「5 分钟得一份摘要」可接受，但 6 分钟对轻量查询偏重。",
+          "userReason": "不用花钱买 Key、占磁盘也不多，但跑一次要等五六分钟，还多等了两分钟废跑，时间成本不小。"
+        },
+        "delight": {
+          "score": 4.0,
+          "reason": "体验有惊喜：徽章首行/引文规范/可点链接/覆盖度免责声明/后续追问建议都自动成型，中文输出质量高；对每个失败来源不光报错还给修复提示；「Nothing solid this window」等诚实底线避免编造。首跑小插曲（/tmp 丢失）削弱了一点但最终自愈。",
+          "userReason": "输出像一份小报纸：有徽章、有出处、有「可以继续挖」的选项；缺数据时也老实说，不硬编。"
+        }
+      }
+    }
+  },
+  "summary": "实测 Agent Skill mvanhorn/last30days-skill v4.10.0（GitHub 84,990 星 MIT，2026-12-10 发布 v4.10.0；Release 资产 last30days.skill 1,635,968B sha256 602b187d…、198 文件 5.49MB，纯 Python 3.12+ 零第三方依赖）在 DSH 0.3.0-rc.2（WSL headless，TokenPlus deepseek/deepseek-v4.1-flash-1214）中的表现。安装：解包到 ~/.agents/skills/last30days；DSH +0.1s 发现技能、+2.3s 加载；引擎 --preflight/--diagnose exit 0。实测：① 直接引擎跑「AI coding agents」108s 产出 6,241B 报告（HN 12 / GitHub 10；Reddit 不可达、Brave/DDG/Startpage 全 down、Jobs 45s 超时、无 Web 搜索后端、缺 yt-dlp）；② DSH headless 主任务「用 last30days 研究并给中文摘要」348s EXIT 0、3,293B 中文摘要（含真实链接与覆盖范围说明）；首轮引擎写 /tmp 输出跨沙箱调用不可见（not found），被迫重跑 ~110s；③ 负样本普通任务 6s OK 不误触；④ 卸载删 3 个目录即净，普通任务 5s OK。局限：单人未双评；仅 1 个主题 1 轮；国内网络下核心多源覆盖仅 2/4 可用；可选 Rust core 自动下载在 WSL 直连失败（回退 Python 正常）。",
+  "userSummary": "一个 85k 星的「近 30 天全网研究」Agent 技能：解压进 ~/.agents/skills 就被 DSH 认出来，不用填 Key 也能跑。实测它真的翻出 Hacker News 12 条和 GitHub 10 条新鲜结果，给出带链接的中文摘要和后续深挖建议，质量不错；但这次国内网络下 Reddit 等来源连不上，而且第一遍结果写临时目录丢了被迫重跑，前后等了近 6 分钟。适合做热点/社区动向调研，想要完整多源覆盖得配代理或 API Key。",
+  "pros": [
+    "DSH 原生可用的 Agent Skill：解包到 ~/.agents/skills 即被自动发现（+0.1s），一句自然语言加载并执行，无需改 profile",
+    "纯 Python 3.12+ 标准库，零第三方依赖、零 Key 即可跑免费底座（本次免费来源直接产出 22 条带日期/互动数据的条目）",
+    "输出质量高：诚实徽章 + 来源链接 + 覆盖度声明 + 后续深挖建议，中文摘要通顺且可追溯（3,293B）",
+    "失败面透明：逐来源报「Reddit unreachable / Jobs timeout / YouTube missing」并给 free fixes；--diagnose 返回 4,808B 结构化自检",
+    "来源与校验规范：85k 星 MIT、v4.10.0 多语言 README（含 zh-CN 38.6KB）、CHANGELOG 290KB、Release 带 SHA256SUMS（core 实测匹配）",
+    "安全审慎：无 eval/exec/遥测上报，浏览器 Cookie 默认关闭且需显式 opt-in，凭据边界文档明确",
+    "卸载极干净：删 3 个目录即可，无系统侵入"
+  ],
+  "cons": [
+    "国内网络覆盖受限：Reddit 0 结果（brave/ddg/startpage 全 down）、Jobs 超时、无 Web 搜索后端、缺 yt-dlp，只有 HN+GitHub 两家有数据",
+    "首轮 DSH 任务把引擎输出写进 /tmp，跨沙箱调用不可见 → not found 重跑，多花 ~110s，总耗时 348s（5.8 分钟）",
+    "沙箱/无 Web 搜索后端时用户要的自定义 Web 检索缺失；可选 Rust core 自动下载在 WSL 直连下失败（回退 Python 但无人提示）",
+    "SKILL.md 31.9KB + 18 篇 references + LAW1-11 规则，事先准备约 30 步工具调用，轻量问题也显笨重",
+    "仅完成 1 个主题、1 轮完整任务；未测对比/竞品/公司/招聘信号/HTML 导出等模式",
+    "脚本体量 5.17MB / 178 文件，未做逐行动态审计；外联站点极多（社媒/视频/新闻）对网络环境有要求",
+    "有 Prompt 注入面提示（不可信证据的声明有，但抓取网页内容仍进模型上下文），敏感任务需谨慎"
+  ],
+  "fitFor": [
+    "需要研究某个话题最近 30 天社区/社媒/开源风向并要可点来源的用户（内容选题、竞品动态、技术趋势）",
+    "DSH 没配 Web 搜索后端、但能访问 Hacker News / GitHub / Polymarket 的网络环境",
+    "愿意配置代理或 API Key（Brave/ScraperCreators/X token）以获取 Reddit/X/YouTube/TikTok 全量来源的用户",
+    "希望用中文输出但从英文社区取证的研究者/市场/开发者"
+  ],
+  "notFitFor": [
+    "不能访问 Reddit/X/YouTube 等境外来源又无代理/API Key、期望一次拿全多源覆盖的用户",
+    "需要秒级回答的轻量提问（一次研究 2–6 分钟）",
+    "要求严格实时/权威新闻、不接受社区主观样本的信息场景",
+    "不能接受 Python 执行器/可选二进制下载、或对 5MB 脚本不明来源不放心的极简环境",
+    "要求完整多轮稳定性证据后才引入的生产/关键研究流程（目前仅 L1 单次）"
+  ],
+  "advice": "值得试，尤其适合「最近 30 天大家在聊什么」类调研。安装：取官方 Release v4.10.0 的 `last30days.skill`（sha256 602b187d71f154873494b6b0795eec3296411d91087131a9f2cd793cb66a563f）解压到 `~/.agents/skills/last30days`，或 `npx skills add mvanhorn/last30days-skill -g`；重启 DSH 后直接说「用 last30days 研究 <主题>」。注意：① 期望完整覆盖请预先配置 Brave/Serper 等 Web 搜索后端或提供 X/YouTube/ScrapeCreators 凭据，国内直连时 Reddit 等基本拿不到；② 在 DSH 沙箱里跑时别把引擎输出写到 `/tmp`（可能跨调用不可见），写当前工作目录或让 stdout 回传；③ 可选 Rust core 能经境外转发下载到 `~/.local/share/last30days/bin/last30days-core`（sha256 810380ea… 对照 SHA256SUMS），否则回退 Python；④ 不需要时删除 `~/.agents/skills/last30days`、`~/.config/last30days`、`~/.local/share/last30days` 即完全移除。",
+  "alternatives": [],
+  "tests": [
+    { "id": "T-01", "task": "官方 Release v4.10.0 下载 last30days.skill（sha256 校验）解包到 ~/.agents/skills/last30days，确认 DSH 能发现技能", "result": "pass", "wallMs": 70000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0008/T-01" },
+    { "id": "T-02", "task": "直接运行引擎：`last30days.py \"AI coding agents\" --days 30 --emit md --auto-resolve --web-backend none --no-browser-cookies`", "result": "partial", "wallMs": 108000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0008/T-02" },
+    { "id": "T-03", "task": "DSH headless 主任务：使用 last30days 技能研究最近 30 天「AI coding agents」并输出中文摘要（480s 上限）", "result": "pass", "wallMs": 348000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0008/T-03" },
+    { "id": "T-04", "task": "负样本：普通任务「只回复 OK 两个字母」验证不误触发技能", "result": "pass", "wallMs": 6000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0008/T-04" },
+    { "id": "T-05", "task": "引擎自检：`last30days.py --diagnose` 输出结构化可用来源/缺失组件", "result": "pass", "wallMs": 2000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0008/T-05" },
+    { "id": "T-06", "task": "卸载：删除 ~/.agents/skills/last30days 与 ~/.config/last30days、~/.local/share/last30days，复测普通 headless 任务", "result": "pass", "wallMs": 5000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0008/T-06" }
+  ]
+}

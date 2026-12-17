@@ -1,0 +1,48 @@
+/* ============================================================
+   暗色补充：插件详情页安装终端块
+   深炭底 + 低对比标题条 + 浅色等宽命令字，避免亮绿条与黑字。
+   ============================================================ */
+html[data-theme="neo"][data-mode="dark"] .ds-term {
+	background: #14171b !important;
+	border: var(--neo-line) !important;
+	box-shadow: var(--neo-sh-4) !important;
+	color: #e6ebf1;
+}
+html[data-theme="neo"][data-mode="dark"] .ds-term-bar {
+	background: #1e2329 !important;
+	border-bottom: 2px solid #333a43 !important;
+	color: #8b95a2 !important;
+}
+html[data-theme="neo"][data-mode="dark"] .ds-term-bar .ds-dots i {
+	opacity: 0.45;
+}
+html[data-theme="neo"][data-mode="dark"] .ds-term-bar .ds-term-title {
+	color: #aeb7c2;
+}
+html[data-theme="neo"][data-mode="dark"] .ds-term-copy {
+	background: #262c34 !important;
+	border: 2px solid #3d4650 !important;
+	color: #d3dae3 !important;
+	box-shadow: none;
+}
+html[data-theme="neo"][data-mode="dark"] .ds-term-copy:hover {
+	background: #c07dff !important;
+	border-color: #c07dff !important;
+	color: #14181d !important;
+}
+html[data-theme="neo"][data-mode="dark"] .ds-term pre {
+	color: #e6ebf1;
+}
+html[data-theme="neo"][data-mode="dark"] .ds-term pre code {
+	color: #e6ebf1 !important;
+}
+html[data-theme="neo"][data-mode="dark"] .ds-term-alt {
+	border-top: 1px dashed #343b44 !important;
+	color: #929ca8 !important;
+}
+html[data-theme="neo"][data-mode="dark"] .ds-term-alt code {
+	color: #9aa5b1 !important;
+}
+html[data-theme="neo"][data-mode="dark"] .ds-hint {
+	color: rgba(233, 236, 241, 0.64) !important;
+}

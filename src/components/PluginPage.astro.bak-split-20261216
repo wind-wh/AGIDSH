@@ -1,0 +1,566 @@
+---
+/** 插件详情页共享组件（原生 i18n：语言由 Astro.currentLocale 决定）。
+ *  设计依据：migration-samples/BENCHMARK-DETAIL-PAGE.md（7 个同类站尽调）
+ *  模块顺序：面包屑 → Hero → Stats → 安装 → 元数据 → 正文 → Topics → Sources → 相关推荐
+ */
+import { getEmDashEntry, getEmDashCollection, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { Image, PortableText } from "emdash/ui";
+import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
+import Base from "../layouts/Base.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import { SITE_LOCALES } from "../site-locales";
+import { catLabel, kindLabel, platformLabel } from "../utils/categories";
+import { normalizePortableMarkdown } from "../utils/portable-markdown";
+import EvalReport from "./EvalReport.astro";
+import EvalState from "./EvalState.astro";
+import { getPublishedByRef } from "../lib/eval/repo";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+
+// TRACE-DSH 评测报告：仅中文详情页；读不到/坏 JSON 一律降级为 null（未评测态），绝不 500
+const evalReport = zh ? getPublishedByRef(slug) : null;
+const initTab = Astro.url.searchParams.get("tab") === "evaluation" && evalReport ? "evaluation" : "overview";
+
+const { entry: plugin, error, cacheHint } = await getEmDashEntry("plugins", slug, { locale });
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (!plugin) return Astro.rewrite("/404");
+
+const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const rawPath = Astro.url.pathname.replace(/\/$/, "");
+const logicalPath = pathHasLocale(rawPath) ? rawPath.replace(/^\/[^/]+/, "") || "/" : rawPath;
+const seo = getSeoMeta(plugin, { siteTitle, siteUrl: Astro.url.origin, path: logicalPath });
+
+// 原生语言切换
+const langLinks = SITE_LOCALES.map((l) => ({
+	...l,
+	url: getRelativeLocaleUrl(l.code, logicalPath.replace(/^\//, ""), { normalizeLocale: false }),
+}));
+
+const d = plugin.data as any;
+const bodyContent = normalizePortableMarkdown(d.content);
+const cats: string[] = Array.isArray(d.categories) ? d.categories : [];
+const stars: number | undefined = typeof d.stars === "number" ? d.stars : undefined;
+const platformList: string[] = Array.isArray(d.platform) ? d.platform : [];
+const topics: string[] = typeof d.topics === "string" && d.topics ? d.topics.split(",").filter(Boolean) : [];
+const archived = d.archived === true || d.archived === 1;
+
+// 作者档案：标题卡头像 + 内链作者页（authors 集合按 handle 精确匹配）
+let authorEntry: any = null;
+try {
+	const { entries: authorRows } = await getEmDashCollection("authors", {
+		where: { handle: d.owner },
+		limit: 1,
+	});
+	authorEntry = authorRows?.[0] ?? null;
+} catch {
+	authorEntry = null;
+}
+const authorHref = authorEntry?.slug
+	? getRelativeLocaleUrl(locale, `authors/${authorEntry.slug}`, { normalizeLocale: false })
+	: null;
+const authorName = (authorEntry?.data as any)?.title || d.owner || "";
+const authorAvatar = (authorEntry?.data as any)?.avatar || null;
+
+const fmtNum = (n: number) => n.toLocaleString("en-US");
+const fmtDate = (s: string | undefined) => {
+	if (!s) return "";
+	const t = new Date(s);
+	return isNaN(t.getTime()) ? String(s).slice(0, 10) : t.toISOString().slice(0, 10);
+};
+const lastPush = fmtDate(d.last_push);
+const listed = fmtDate(d.source_date || plugin.publishedAt || plugin.createdAt);
+
+const primaryCat = cats[0] || "other";
+const catHref = getRelativeLocaleUrl(locale, `category/${primaryCat}`, { normalizeLocale: false });
+const pluginsHref = getRelativeLocaleUrl(locale, "plugins", { normalizeLocale: false });
+const homeHref = getRelativeLocaleUrl(locale, "", { normalizeLocale: false });
+const canonical = Astro.url.href.replace(/\/?$/, "/");
+
+// 安装命令（真实可用：dsh 支持 github: 前缀；intro 里已出现该写法）
+const installCmd = `dsh plugin add github:${d.repo}`;
+const cloneCmd = `git clone https://github.com/${d.repo}.git`;
+
+// 相关推荐：同类热门（全站七家站都缺这块，是我们的差异化）
+let related: any[] = [];
+try {
+	const { entries: pool } = await getEmDashCollection("plugins", {
+		limit: 1200,
+		orderBy: { stars: "desc" },
+	});
+	related = (pool || [])
+		.filter(
+			(e: any) =>
+				e.slug !== slug &&
+				Array.isArray(e.data?.categories) &&
+				e.data.categories.some((c: string) => cats.includes(c)),
+		)
+		.slice(0, 6);
+} catch {
+	related = [];
+}
+
+// 结构化数据
+const softwareLd: Record<string, unknown> = {
+	"@context": "https://schema.org",
+	"@type": "SoftwareApplication",
+	name: d.title,
+	description: (d.description || "").slice(0, 500),
+	applicationCategory: "DeveloperApplication",
+	operatingSystem: "DeepSeek Harness",
+	url: canonical,
+	codeRepository: d.source_url || `https://github.com/${d.repo}`,
+	author: { "@type": "Person", name: d.owner || "unknown" },
+	offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+if (d.license) softwareLd.license = d.license;
+if (lastPush) softwareLd.dateModified = lastPush;
+
+const breadcrumbLd = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: [
+		{ "@type": "ListItem", position: 1, name: zh ? "首页" : "Home", item: new URL(homeHref, canonical).href },
+		{ "@type": "ListItem", position: 2, name: zh ? "插件" : "Plugins", item: new URL(pluginsHref, canonical).href },
+		{ "@type": "ListItem", position: 3, name: catLabel(primaryCat, locale), item: new URL(catHref, canonical).href },
+		{ "@type": "ListItem", position: 4, name: d.title, item: canonical },
+	],
+};
+
+---
+
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description}
+	image={seo.ogImage}
+	content={{ collection: "plugins", id: plugin.data.id, slug }}
+>
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={JSON.stringify(softwareLd)} />
+		<script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+	</Fragment>
+
+	<div class="ds-detail">
+		<nav class="ds-crumb" aria-label={zh ? "面包屑" : "Breadcrumb"}>
+			<a href={homeHref}>{zh ? "首页" : "Home"}</a>
+			<span aria-hidden="true">›</span>
+			<a href={pluginsHref}>{zh ? "插件" : "Plugins"}</a>
+			<span aria-hidden="true">›</span>
+			<a href={catHref}>{catLabel(primaryCat, locale)}</a>
+			<span aria-hidden="true">›</span>
+			<span aria-current="page">{d.title}</span>
+		</nav>
+
+		<article class="ds-detail-body">
+			{/* ========== Hero ========== */}
+			<header class="ds-hero-card">
+				<div class="ds-hero-main">
+					<div class="ds-pills">
+						<a class="ds-pill is-accent" href={catHref}>{catLabel(primaryCat, locale)}</a>
+						<span class="ds-pill">{kindLabel(d.plugin_kind, locale)}</span>
+						{archived && <span class="ds-pill is-warn">{zh ? "已归档" : "Archived"}</span>}
+						{d.language && <span class="ds-pill">{d.language}</span>}
+					</div>
+
+					<h1 {...plugin.edit.title}>{d.title}</h1>
+
+					<h2 class="ds-repo">
+						<span class="ds-repo-owner">{d.owner}</span>
+						<span class="ds-repo-sep"> / </span>
+						<span class="ds-repo-name">{d.repo?.split("/")[1] || d.repo}</span>
+					</h2>
+
+					{d.description && (
+						<p class="ds-lede" {...plugin.edit.description}>{d.description}</p>
+					)}
+
+					<dl class="ds-dates">
+						{listed && (
+							<div><dt>{zh ? "收录" : "Listed"}</dt><dd>{listed}</dd></div>
+						)}
+						{lastPush && (
+							<div><dt>{zh ? "仓库更新" : "Last push"}</dt><dd>{lastPush}</dd></div>
+						)}
+					</dl>
+
+					<div class="ds-actions">
+						<a
+							class="ds-btn ds-btn-primary"
+							href={d.source_url || `https://github.com/${d.repo}`}
+							target="_blank"
+							rel="nofollow noopener noreferrer"
+						>
+							{zh ? "GitHub 仓库" : "GitHub repo"} ↗
+						</a>
+						<button type="button" class="ds-btn" data-copy={installCmd} data-copy-label={zh ? "复制安装命令" : "Copy install command"}>
+							<span>{zh ? "复制安装命令" : "Copy install command"}</span>
+						</button>
+						{d.homepage && (
+							<a class="ds-btn" href={d.homepage} target="_blank" rel="nofollow noopener noreferrer">
+								{zh ? "官网" : "Homepage"} ↗
+							</a>
+						)}
+					</div>
+				</div>
+
+				{d.preview && (
+					<div class="ds-hero-media" {...plugin.edit.preview}>
+						<Image image={d.preview} width={1280} height={720} priority alt={d.title} />
+					</div>
+				)}
+
+				<dl class="ds-hero-stats">
+					{/* 作者小卡：头像 + 内链作者页 */}
+					<div class="ds-hero-stat ds-hero-stat-author">
+						{authorHref ? (
+							<a class="ds-hero-author" href={authorHref} aria-label={zh ? `查看作者 ${authorName} 的主页` : `View author profile of ${authorName}`}>
+								<span class="ds-hero-author-avatar">
+									{authorAvatar ? (
+										<Image image={authorAvatar} width={64} height={64} alt={authorName} />
+									) : (
+										<span class="ds-hero-author-initial" aria-hidden="true">{String(authorName || "?").slice(0, 1).toUpperCase()}</span>
+									)}
+								</span>
+								<span class="ds-hero-author-body">
+									<span class="ds-hero-author-name">{authorName}</span>
+									<span class="ds-hero-author-sub">{zh ? "作者主页" : "Profile"} ›</span>
+								</span>
+							</a>
+						) : (
+							<a class="ds-hero-author is-ext" href={`https://github.com/${d.owner}`} target="_blank" rel="nofollow noopener noreferrer">
+								<span class="ds-hero-author-avatar">
+									<span class="ds-hero-author-initial" aria-hidden="true">{String(authorName || "?").slice(0, 1).toUpperCase()}</span>
+								</span>
+								<span class="ds-hero-author-body">
+									<span class="ds-hero-author-name">{authorName}</span>
+									<span class="ds-hero-author-sub">GitHub ↗</span>
+								</span>
+							</a>
+						)}
+					</div>
+					{stars !== undefined && (
+						<div class="ds-hero-stat"><dt class="ds-hero-stat-lbl">{zh ? "星标" : "Stars"}</dt><dd class="ds-hero-stat-val">{fmtNum(stars)}</dd></div>
+					)}
+					{d.license && (
+						<div class="ds-hero-stat"><dt class="ds-hero-stat-lbl">{zh ? "许可证" : "License"}</dt><dd class="ds-hero-stat-val">{d.license}</dd></div>
+					)}
+					{d.language && (
+						<div class="ds-hero-stat"><dt class="ds-hero-stat-lbl">{zh ? "语言" : "Language"}</dt><dd class="ds-hero-stat-val">{d.language}</dd></div>
+					)}
+					{lastPush && (
+						<div class="ds-hero-stat"><dt class="ds-hero-stat-lbl">{zh ? "最后推送" : "Last push"}</dt><dd class="ds-hero-stat-val">{lastPush}</dd></div>
+					)}
+					{cats.length > 0 && (
+						<div class="ds-hero-stat"><dt class="ds-hero-stat-lbl">{zh ? "分类数" : "Categories"}</dt><dd class="ds-hero-stat-val">{cats.length}</dd></div>
+					)}
+					<div class="ds-hero-stat"><dt class="ds-hero-stat-lbl">{zh ? "类型" : "Type"}</dt><dd class="ds-hero-stat-val">{kindLabel(d.plugin_kind, locale)}</dd></div>
+				</dl>
+			</header>
+
+			{zh && evalReport && (
+				<nav class="ds-eval-tabs" role="tablist" aria-label="详情页标签">
+					<a class="ds-eval-tab" role="tab" href="?tab=overview" data-eval-tab="overview" aria-selected={initTab === "overview"} aria-controls="panel-overview">概述</a>
+					<a class="ds-eval-tab" role="tab" href="?tab=evaluation#evaluation" data-eval-tab="evaluation" aria-selected={initTab === "evaluation"} aria-controls="evaluation" data-px="eval_tab_view">评测报告</a>
+				</nav>
+			)}
+
+			{zh && !evalReport && <EvalState name={d.title} />}
+
+			<div class="ds-eval-panel" id="panel-overview" data-eval-panel="overview" hidden={initTab !== "overview"}>
+
+			{/* ========== 安装 ========== */}
+			<section class="ds-panel">
+				<h2>{zh ? "安装" : "Install"}</h2>
+				<div class="ds-term">
+					<div class="ds-term-bar">
+						<span class="ds-dots" aria-hidden="true"><i style="background:#ff6b35"></i><i style="background:#a0c4e8"></i><i style="background:#4a90d9"></i></span>
+						<span class="ds-term-title">terminal</span>
+						<span class="ds-term-spacer"></span>
+						<button type="button" class="ds-term-copy" data-copy={installCmd} data-copy-label={zh ? "复制" : "Copy"}>
+							{zh ? "复制" : "Copy"}
+						</button>
+					</div>
+					<pre><code>{installCmd}</code></pre>
+					<pre class="ds-term-alt"><code>{cloneCmd}</code></pre>
+				</div>
+				<p class="ds-hint">
+					{zh
+						? "需要已安装 DeepSeek Harness（DSH）。第一条命令要求宿主支持 github: 前缀；否则用第二条克隆到本地安装。"
+						: "Requires DeepSeek Harness (DSH). The first command needs a host that supports the github: prefix; otherwise use the second one to clone locally."}
+				</p>
+			</section>
+
+
+			{/* ========== 正文 ========== */}
+			{d.content && (
+				<section class="ds-panel ds-prose">
+					<h2>{zh ? "插件简介" : "About this plugin"}</h2>
+					<PortableText value={bodyContent} />
+				</section>
+			)}
+
+			{/* ========== Topics ========== */}
+			{topics.length > 0 && (
+				<section class="ds-panel">
+					<h2>{zh ? "标签" : "Topics"}</h2>
+					<div class="ds-topics">
+						{topics.slice(0, 18).map((t) => <span class="ds-topic">#{t}</span>)}
+					</div>
+				</section>
+			)}
+
+			{/* ========== Sources ========== */}
+			<section class="ds-panel">
+				<h2>{zh ? "来源" : "Sources"}</h2>
+				<ul class="ds-src">
+					<li>
+						<span>{zh ? "GitHub 仓库" : "GitHub repository"}</span>
+						<a href={d.source_url || `https://github.com/${d.repo}`} target="_blank" rel="nofollow noopener noreferrer">{d.repo}</a>
+					</li>
+					<li>
+						<span>README</span>
+						<a href={`${d.source_url || `https://github.com/${d.repo}`}#readme`} target="_blank" rel="nofollow noopener noreferrer">{d.repo}#readme</a>
+					</li>
+					{d.homepage && (
+						<li>
+							<span>{zh ? "项目主页" : "Homepage"}</span>
+							<a href={d.homepage} target="_blank" rel="nofollow noopener noreferrer">{d.homepage.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a>
+						</li>
+					)}
+				</ul>
+			</section>
+
+			{/* ========== 相关推荐（差异化） ========== */}
+			{related.length > 0 && (
+				<section class="ds-related">
+					<div class="ds-section-head">
+						<h2>{zh ? "同类插件" : "Related plugins"}</h2>
+						<a href={catHref}>{zh ? "查看全部" : "View all"} →</a>
+					</div>
+					<div class="ds-cards">
+						{related.map((r: any) => (
+							<a class="ds-card" href={getRelativeLocaleUrl(locale, `plugins/${r.slug}`, { normalizeLocale: false })}>
+								{r.data?.preview && (
+									<span class="ds-card-media"><Image image={r.data.preview} width={320} height={180} alt={r.data.title} /></span>
+								)}
+								<span class="ds-card-body">
+									<span class="ds-card-title">{r.data?.title}</span>
+									<span class="ds-card-desc">{r.data?.description}</span>
+									<span class="ds-card-meta">
+										{typeof r.data?.stars === "number" && <span>⭐ {fmtNum(r.data.stars)}</span>}
+										{r.data?.license && <span>{r.data.license}</span>}
+									</span>
+								</span>
+							</a>
+						))}
+					</div>
+				</section>
+			)}
+
+			</div>{/* /panel-overview */}
+
+			{zh && evalReport && (
+				<div class="ds-eval-panel" id="evaluation" data-eval-panel="evaluation" hidden={initTab !== "evaluation"}>
+					<EvalReport report={evalReport} />
+				</div>
+			)}
+		</article>
+	</div>
+
+	<script is:inline>
+		document.addEventListener("click", function (e) {
+			var btn = e.target && e.target.closest ? e.target.closest("[data-copy]") : null;
+			if (!btn) return;
+			var text = btn.getAttribute("data-copy") || "";
+			var label = btn.getAttribute("data-copy-label") || "Copied";
+			var done = function () {
+				var span = btn.querySelector("span");
+				var prev = span ? span.textContent : btn.textContent;
+				if (span) span.textContent = "✓ " + label;
+				else btn.textContent = "✓ " + label;
+				btn.classList.add("is-copied");
+				setTimeout(function () {
+					if (span) span.textContent = prev;
+					else btn.textContent = prev;
+					btn.classList.remove("is-copied");
+				}, 1600);
+			};
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text).then(done).catch(done);
+			} else {
+				done();
+			}
+		});
+		// 评测报告 Tab（渐进增强；无 JS 时走 href="?tab=..." 整页刷新）
+		document.querySelectorAll("[data-eval-tab]").forEach(function (tab) {
+			tab.addEventListener("click", function (e) {
+				var panels = document.querySelectorAll("[data-eval-panel]");
+				if (!panels.length) return;
+				e.preventDefault();
+				var name = tab.getAttribute("data-eval-tab");
+				panels.forEach(function (p) {
+					p.hidden = p.getAttribute("data-eval-panel") !== name;
+				});
+				document.querySelectorAll("[data-eval-tab]").forEach(function (t) {
+					t.setAttribute("aria-selected", t === tab ? "true" : "false");
+				});
+				history.replaceState(null, "", name === "evaluation" ? "?tab=evaluation#evaluation" : location.pathname);
+			});
+		});
+	</script>
+</Base>
+
+<style>
+	.ds-detail { max-width: 1080px; margin: 0 auto; padding: 1rem 1.1rem 3.5rem; }
+	.ds-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--color-text-muted); padding: 0.4rem 0 0.9rem; }
+	.ds-crumb a { color: inherit; text-decoration: none; }
+	.ds-crumb a:hover { color: var(--color-accent-ink); text-decoration: underline; }
+
+	.ds-hero-card { display: grid; gap: 1.4rem; grid-template-columns: 1fr; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); padding: 1.35rem; }
+	@media (min-width: 900px) { .ds-hero-card { grid-template-columns: 1.4fr 0.85fr; padding: 1.8rem; } }
+	.ds-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.6rem; }
+	.ds-pill { display: inline-flex; align-items: center; font-size: 0.72rem; padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--color-surface-2); color: var(--color-text-secondary); border: 1px solid var(--color-border); text-decoration: none; }
+	.ds-pill.is-accent { background: var(--color-accent-soft); color: var(--color-accent-ink); border-color: transparent; font-weight: 600; }
+	.ds-pill.is-warn { background: color-mix(in srgb, #ff6b35 12%, transparent); color: #ff6b35; border-color: transparent; }
+
+	.ds-hero-card h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.22; letter-spacing: -0.02em; font-weight: 750; }
+
+	.ds-hero-stat-author { padding: 0.35rem 0.5rem; justify-content: center; }
+	.ds-hero-author { display: flex; align-items: center; gap: 0.45rem; min-width: 0; width: 100%; color: inherit; text-decoration: none; }
+	.ds-hero-author-avatar { width: 2rem; height: 2rem; flex: 0 0 2rem; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface-2); }
+	.ds-hero-author-avatar :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+	.ds-hero-author-initial { font-size: 0.8rem; font-weight: 800; line-height: 1; color: var(--color-text-secondary); }
+	.ds-hero-author-body { display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; line-height: 1.15; }
+	.ds-hero-author-name { font-size: 0.78rem; font-weight: 700; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.ds-hero-author-sub { font-size: 0.6rem; color: var(--color-text-muted); white-space: nowrap; }
+	.ds-hero-author:hover .ds-hero-author-name { color: var(--color-accent-ink); text-decoration: underline; }
+	.ds-repo { margin-top: 0.55rem; padding-top: 0.55rem; border-top: 1px solid var(--color-border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.95rem; font-weight: 500; }
+	.ds-repo-owner { color: var(--color-text-muted); }
+	.ds-repo-sep { color: var(--color-text-muted); }
+	.ds-repo-name { font-weight: 700; }
+	.ds-lede { margin-top: 0.85rem; font-size: 0.95rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.ds-dates { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 0.9rem; }
+	.ds-dates div { display: flex; align-items: baseline; gap: 0.4rem; font-size: 0.78rem; }
+	.ds-dates dt { color: var(--color-text-muted); }
+	.ds-dates dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+	.ds-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.1rem; }
+	.ds-btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.48rem 0.85rem; border-radius: 0.55rem; font-size: 0.82rem; font-weight: 600; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-decoration: none; cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.15s; }
+	.ds-btn:hover { background: var(--color-surface-2); border-color: var(--color-text-muted); }
+	.ds-btn-primary { background: var(--color-accent); border-color: transparent; color: #fff; }
+	.ds-btn-primary:hover { background: var(--color-accent-ink); }
+	.ds-btn.is-copied { border-color: #a0c4e8; color: #a0c4e8; }
+
+	.ds-hero-media :global(img) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.7rem; border: 1px solid var(--color-border); }
+
+	.ds-hero-stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin: 0; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+	@media (min-width: 700px) { .ds-hero-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+	@media (min-width: 1000px) { .ds-hero-stats { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+	.ds-hero-stat { display: flex; flex-direction: column; gap: 0.28rem; min-width: 0; padding: 0.45rem 0.65rem 0.5rem; border: 1px solid var(--color-border); border-radius: 0.45rem; background: var(--color-surface); }
+	.ds-hero-stat-lbl { font-size: 0.66rem; color: var(--color-text-muted); letter-spacing: 0.04em; line-height: 1.25; }
+	.ds-hero-stat-val { margin: 0; font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+	.ds-panel { margin-top: 0.9rem; border: 1px solid var(--color-border); border-radius: 0.9rem; background: var(--color-surface); padding: 1.1rem 1.2rem; }
+	.ds-panel h2 { font-size: 0.98rem; font-weight: 700; padding-bottom: 0.6rem; border-bottom: 1px solid var(--color-border); margin-bottom: 0.8rem; }
+
+	.ds-term { border: 1px solid var(--color-border); border-radius: 0.65rem; overflow: hidden; background: var(--color-surface-2); }
+	.ds-term-bar { display: flex; align-items: center; gap: 0.55rem; padding: 0.4rem 0.7rem; border-bottom: 1px solid var(--color-border); font-size: 0.7rem; color: var(--color-text-muted); font-family: ui-monospace, monospace; }
+	.ds-dots { display: inline-flex; gap: 0.28rem; }
+	.ds-dots i { width: 0.58rem; height: 0.58rem; border-radius: 50%; display: inline-block; }
+	.ds-term-title { font-family: ui-monospace, monospace; }
+	.ds-term-spacer { flex: 1; }
+	.ds-term-copy { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 0.35rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-secondary); cursor: pointer; }
+	.ds-term-copy:hover { color: var(--color-text); border-color: var(--color-text-muted); }
+	.ds-term-copy.is-copied { color: #a0c4e8; border-color: #a0c4e8; }
+	.ds-term pre { margin: 0; padding: 0.75rem 0.9rem; overflow-x: auto; font-size: 0.83rem; line-height: 1.55; }
+	.ds-term pre code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+	.ds-term-alt { border-top: 1px dashed var(--color-border); color: var(--color-text-secondary); }
+	.ds-hint { margin-top: 0.65rem; font-size: 0.78rem; line-height: 1.6; color: var(--color-text-muted); }
+
+
+	.ds-prose :global(p) { font-size: 0.92rem; line-height: 1.75; color: var(--color-text-secondary); margin: 0.6rem 0; }
+	.ds-prose :global(h2), .ds-prose :global(h3) { font-size: 0.95rem; font-weight: 700; margin: 1rem 0 0.4rem; }
+	.ds-prose :global(ul), .ds-prose :global(ol) { padding-left: 1.2rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.ds-prose :global(li) { margin: 0.25rem 0; }
+	.ds-prose :global(code) { font-size: 0.82em; background: var(--color-surface-2); padding: 0.1rem 0.3rem; border-radius: 0.25rem; }
+	.ds-prose :global(a) { color: var(--color-accent-ink); }
+
+	.ds-topics { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+	.ds-topic { font-size: 0.75rem; padding: 0.18rem 0.55rem; border-radius: 999px; background: var(--color-surface-2); color: var(--color-text-secondary); font-family: ui-monospace, monospace; }
+
+	.ds-src { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+	.ds-src li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; font-size: 0.82rem; }
+	.ds-src li > span { color: var(--color-text-muted); min-width: 7.5rem; }
+	.ds-src a { color: var(--color-text-secondary); text-decoration: underline; text-decoration-color: var(--color-border); text-underline-offset: 2px; word-break: break-all; }
+	.ds-src a:hover { color: var(--color-text); }
+
+	.ds-faq details { border-bottom: 1px solid var(--color-border); padding: 0.55rem 0; }
+	.ds-faq details:last-child { border-bottom: 0; }
+	.ds-faq summary { cursor: pointer; font-size: 0.87rem; font-weight: 600; list-style: none; display: flex; gap: 0.5rem; align-items: baseline; }
+	.ds-faq summary::before { content: "+"; color: var(--color-accent-ink); font-weight: 700; }
+	.ds-faq details[open] summary::before { content: "−"; }
+	.ds-faq summary::-webkit-details-marker { display: none; }
+	.ds-faq p { margin: 0.5rem 0 0.1rem 1rem; font-size: 0.84rem; line-height: 1.7; color: var(--color-text-secondary); }
+
+	.ds-related { margin-top: 1.4rem; }
+	.ds-related .ds-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.8rem; }
+	.ds-related h2 { font-size: 1.02rem; font-weight: 700; }
+	.ds-related .ds-section-head a { font-size: 0.8rem; color: var(--color-accent-ink); text-decoration: none; }
+
+	/* 同类插件：紧凑横向卡片 —— 小缩略图 + 文字，不再是大图墙 */
+	.ds-related .ds-cards {
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+		gap: 0.75rem;
+	}
+	.ds-related .ds-card {
+		display: grid;
+		grid-template-columns: 90px minmax(0, 1fr);
+		align-items: stretch;
+		height: auto;
+		text-decoration: none;
+	}
+	.ds-related .ds-card-media {
+		display: block;
+		width: 90px;
+		height: 84px;
+		aspect-ratio: auto;
+		border-bottom: 0;
+		border-right: 2px solid var(--ds-border);
+		overflow: hidden;
+	}
+	.ds-related .ds-card-media img {
+		width: 90px;
+		height: 84px;
+		object-fit: cover;
+	}
+	.ds-related .ds-card-body {
+		padding: 0.45rem 0.6rem;
+		gap: 0.15rem;
+		min-width: 0;
+	}
+	.ds-related .ds-card-title {
+		font-size: 0.82rem;
+		line-height: 1.25;
+	}
+	.ds-related .ds-card-desc {
+		-webkit-line-clamp: 2;
+		font-size: 0.72rem;
+		line-height: 1.4;
+	}
+	.ds-related .ds-card-meta {
+		padding-top: 0.15rem;
+		font-size: 0.66rem;
+	}
+
+	/* 评测报告 Tab（渐进增强） */
+	.ds-eval-tabs { display: flex; gap: 0.25rem; margin: 0.9rem 0 0.2rem; border-bottom: 1px solid var(--color-border); padding: 0 0.15rem; overflow-x: auto; }
+	.ds-eval-tab { padding: 0.5rem 0.8rem; font-size: 0.84rem; font-weight: 600; color: var(--color-text-secondary); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+	.ds-eval-tab:hover { color: var(--color-text); }
+	.ds-eval-tab[aria-selected="true"] { color: var(--color-accent-ink); border-bottom-color: var(--color-accent); }
+	.ds-eval-panel { margin-top: 0.1rem; }
+</style>

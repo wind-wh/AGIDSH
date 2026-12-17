@@ -1,0 +1,34 @@
+---
+/** 未评测插件页的轻量状态条（不出现任何分数）。 */
+interface Props {
+	name: string;
+	ask?: string;
+}
+const { name, ask } = Astro.props;
+const mail = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent("评测申请：" + name)}&body=${encodeURIComponent("我想申请评测这个插件：" + name + "\n\n（请附上插件链接/使用场景）")}`;
+const question = ask || `${name} 怎么样？有评测吗`;
+---
+
+<div class="eval-state-bar" data-eval-state="unreviewed">
+	<span class="es-ico" aria-hidden="true">⏳</span>
+	<span class="es-text">
+		<b>该插件暂未评测</b>
+		<span class="es-sub">我们只写实测过的结论，不猜。</span>
+	</span>
+	<span class="es-actions">
+		<a class="es-link" href={mail}>申请评测</a>
+		<button type="button" class="es-ask" data-fish-ask={question}>问小鱼</button>
+	</span>
+</div>
+
+<style>
+	.eval-state-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.75rem; margin-top: 0.9rem; padding: 0.65rem 0.9rem; border: 1px dashed var(--color-border); border-radius: 0.75rem; background: var(--color-surface-2); font-size: 0.8rem; color: var(--color-text-secondary); }
+	.es-ico { flex: none; }
+	.es-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; min-width: 0; }
+	.es-text b { color: var(--color-text); font-weight: 700; }
+	.es-sub { color: var(--color-text-muted); }
+	.es-actions { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; flex: none; }
+	.es-link, .es-ask { display: inline-flex; align-items: center; padding: 0.28rem 0.7rem; border-radius: 0.45rem; font-size: 0.75rem; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-secondary); }
+	.es-link:hover, .es-ask:hover { border-color: var(--color-text-muted); color: var(--color-text); }
+	@media (max-width: 575px) { .es-actions { margin-left: 0; width: 100%; } }
+</style>

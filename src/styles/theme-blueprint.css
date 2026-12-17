@@ -1,0 +1,5212 @@
+/* ============================================================
+   Blueprint (工程蓝图) — StyleKit v1.0.0 adapted to AGIDSH
+   https://www.stylekit.top/zh/styles/blueprint
+   ------------------------------------------------------------
+   Palette
+     Blueprint Blue  #1e3a5f   page / base surface
+     White           #ffffff   primary line & ink
+     Pale Blue       #a0c4e8   secondary line / muted text
+     Mid Blue        #4a90d9   links & selected states
+     Callout Orange  #ff6b35   annotations / dimension markers
+     Revision Violet #b071e4   revision notes (rare)
+   Rules
+     - grid: 8px minor (white 5%) + 80px major (white 10%)
+     - cards: rgba(30,58,95,.60) + blur(12px) + 1px white 30%, sharp
+     - borders: 1px; focus 1px; dashed for auxiliary relation lines
+     - typography: JetBrains Mono everywhere; tracking on uppercase labels
+     - no rounded corners, no drop shadows, no decorative gradients
+   Single theme, no light/dark switch (html[data-theme="blueprint"] only).
+   ============================================================ */
+
+:root[data-theme="blueprint"] {
+	/* ---- Blueprint palette ---- */
+	--bp-blue: #1e3a5f;
+	--bp-blue-deep: #142b47;
+	--bp-blue-lift: #24486f;
+	--bp-white: #ffffff;
+	--bp-pale: #a0c4e8;
+	--bp-mid: #4a90d9;
+	--bp-orange: #ff6b35;
+	--bp-violet: #b071e4;
+
+	/* ---- legacy theme slots remapped onto the blueprint palette ---- */
+	--neo-ink: #ffffff;
+	--neo-paper: #1e3a5f;
+	--neo-paper-2: rgba(11, 28, 48, 0.55);
+	--neo-paper-3: #2a4e79;
+	--neo-on-ink: #ffffff;
+	--neo-pink: #2f6db3;
+	--neo-lime: #24486f;
+	--neo-cyan: #2b5c8f;
+	--neo-orange: #3b6f9c;
+	--neo-yellow: #2f6db3;
+	--neo-purple: #7a4fa3;
+	--neo-mint: #a0c4e8;
+	--neo-mute: rgba(255, 255, 255, 0.62);
+	--neo-mute-inv: rgba(255, 255, 255, 0.72);
+	--neo-paper-texture: none;
+
+	--neo-line: 1px solid rgba(255, 255, 255, 0.3);
+	--neo-line-thick: 1px solid rgba(255, 255, 255, 0.55);
+
+	--neo-sh-4: none;
+	--neo-sh-6: none;
+	--neo-sh-8: none;
+	--neo-sh-10: none;
+	--neo-sh-12: none;
+	--neo-sh-pink-4: none;
+	--neo-sh-pink-6: none;
+	--neo-sh-pink-10: none;
+	--neo-sh-lime-6: none;
+	--neo-sh-white-8: none;
+
+	--neo-snap:
+		color 0.12s linear, background-color 0.12s linear, border-color 0.12s linear;
+
+	/* ---- design-system bridge ---- */
+	--ds-bg: #1e3a5f;
+	--ds-surface: rgba(30, 58, 95, 0.6);
+	--ds-surface-2: rgba(255, 255, 255, 0.05);
+	--ds-text: #ffffff;
+	--ds-text-secondary: #cfe1f4 !important;
+	--ds-text-muted: rgba(190, 215, 240, 0.68) !important;
+	--ds-border: rgba(255, 255, 255, 0.28);
+	--ds-accent: #4a90d9;
+	--ds-accent-soft: rgba(74, 144, 217, 0.16);
+	--ds-accent-ink: #a0c4e8;
+	--ds-radius: 0px;
+	--ds-radius-lg: 0px;
+	--ds-max: 1280px;
+	--ds-font:
+		"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas,
+		"Liberation Mono", "Courier New", "Noto Sans SC", "Microsoft YaHei",
+		monospace;
+	--ds-font-display: var(--ds-font);
+}
+
+/* ============================================================
+   0. 画布与排版基线
+   ============================================================ */
+html[data-theme="blueprint"],
+html[data-theme="blueprint"] body {
+	overflow-x: clip;
+}
+
+html[data-theme="blueprint"] body {
+	margin: 0;
+	
+	background-color: var(--neo-paper) !important;
+	background-image: var(--neo-paper-texture) !important;
+	background-size: 180px 180px;
+	background-repeat: repeat;
+	color: #ffffff !important;
+	font-family: var(--ds-font);
+	font-size: 0.875rem;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+
+html[data-theme="blueprint"] h1,
+html[data-theme="blueprint"] h2,
+html[data-theme="blueprint"] h3,
+html[data-theme="blueprint"] h4,
+html[data-theme="blueprint"] .ds-brand,
+html[data-theme="blueprint"] .ds-card-title,
+html[data-theme="blueprint"] .ds-stat strong,
+html[data-theme="blueprint"] .ds-hero h1,
+html[data-theme="blueprint"] .ds-cap-name,
+html[data-theme="blueprint"] .ds-stat-val {
+	font-family: var(--ds-font-display);
+	font-weight: 900;
+	letter-spacing: -0.02em;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-main {
+	--neo-gutter: 1.75rem;
+	--neo-bleed: max(
+		var(--neo-gutter),
+		calc((100vw - var(--ds-max)) / 2 + var(--neo-gutter))
+	);
+}
+
+/* ============================================================
+   1. Header —— 白底 + 4px 黑边，导航做成分格条
+   ============================================================ */
+html[data-theme="blueprint"] .ds-header {
+	background-color: var(--neo-paper);
+	background-image: var(--neo-paper-texture);
+	background-size: 180px 180px;
+	border-bottom: var(--neo-line-thick);
+	backdrop-filter: none;
+}
+html[data-theme="blueprint"] .ds-nav {
+	height: 64px;
+	gap: 1rem;
+}
+
+
+html[data-theme="blueprint"] .ds-brand {
+	display: inline-flex;
+	align-items: stretch;
+	gap: 0;
+	padding: 0;
+	border: var(--neo-line);
+	background: #142b47;
+	color: var(--neo-on-ink);
+	font-size: 0.82rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.16em;
+	text-decoration: none;
+}
+html[data-theme="blueprint"] .ds-brand > * {
+	padding: 0.55rem 0.7rem;
+	display: inline-flex;
+	align-items: center;
+}
+html[data-theme="blueprint"] .ds-brand::after {
+	content: "";
+	display: block;
+	width: 0.85rem;
+	background: #2f6db3;
+	border-left: var(--neo-line);
+}
+html[data-theme="blueprint"] .ds-brand img {
+	height: 18px;
+	width: auto;
+	display: block;
+	filter: invert(1);
+}
+
+
+
+html[data-theme="blueprint"] .ds-brand img.ds-brand-mark {
+	display: block;
+	align-self: stretch;
+	
+	width: 2.15rem;
+	height: 2.15rem;
+	flex: 0 0 auto;
+	padding: 0.3rem;
+	background: #24486f;
+	border-right: var(--neo-line);
+	filter: none;
+	box-sizing: border-box;
+	object-fit: contain;
+	transition: background 0.15s ease-out;
+}
+html[data-theme="blueprint"] .ds-brand:hover .ds-brand-mark {
+	background: #2b5c8f;
+}
+
+
+html[data-theme="blueprint"] .ds-nav-links {
+	gap: 0;
+	border: var(--neo-line);
+}
+html[data-theme="blueprint"] .ds-nav-link {
+	border: 0;
+	border-radius: 0;
+	padding: 0.42rem 0.85rem;
+	font-family: var(--ds-font);
+	font-size: 0.7rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: #ffffff;
+	background: var(--neo-paper);
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+html[data-theme="blueprint"] .ds-nav-link + .ds-nav-link {
+	border-left: var(--neo-line);
+}
+html[data-theme="blueprint"] .ds-nav-link:hover {
+	background: #142b47;
+	color: var(--neo-on-ink);
+}
+html[data-theme="blueprint"] .ds-nav-link[aria-current="page"] {
+	background: #2f6db3;
+	color: var(--neo-on-ink);
+}
+
+
+html[data-theme="blueprint"] .ds-lang {
+	gap: 0;
+	border: var(--neo-line);
+	border-radius: 0;
+	overflow: hidden;
+}
+html[data-theme="blueprint"] .ds-lang a,
+html[data-theme="blueprint"] .ds-lang-inline a {
+	border: 0;
+	border-radius: 0;
+	background: var(--neo-paper);
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	padding: 0.38rem 0.6rem;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+html[data-theme="blueprint"] .ds-lang a + a {
+	border-left: var(--neo-line);
+}
+html[data-theme="blueprint"] .ds-lang a:hover {
+	background: #142b47;
+	color: var(--neo-on-ink);
+}
+html[data-theme="blueprint"] .ds-lang a[aria-current="true"] {
+	background: #142b47;
+	color: #a0c4e8;
+}
+
+
+html[data-theme="blueprint"] .ds-theme-toggle {
+	min-width: 54px;
+	height: 32px;
+	padding: 0 0.6rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #142b47;
+	color: var(--neo-on-ink);
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	box-shadow: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .ds-theme-toggle:hover {
+	background: #142b47;
+	color: #a0c4e8;
+	transform: translate(-2px, -2px);
+	box-shadow: none;
+}
+
+html[data-theme="blueprint"] .ds-theme-toggle:active {
+	transform: translate(4px, 4px);
+	box-shadow: none;
+}
+
+
+html[data-theme="blueprint"] .emdash-live-search {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .emdash-live-search-input {
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.78rem;
+}
+html[data-theme="blueprint"] .emdash-live-search-input::placeholder {
+	color: var(--neo-mute);
+}
+html[data-theme="blueprint"] .emdash-live-search-result {
+	border-radius: 0;
+	background: var(--neo-paper);
+	border-bottom: var(--neo-line);
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .emdash-live-search-result:hover {
+	background: #24486f;
+	color: #ffffff;
+}
+
+/* ============================================================
+   2. Hero —— 满铺酸性绿 + 4px 黑边收底
+   ============================================================ */
+html[data-theme="blueprint"] .ds-hero {
+	position: relative;
+	text-align: left;
+	overflow: visible;
+	margin: 0 calc(var(--neo-bleed) * -1);
+	padding: 3rem var(--neo-bleed) 3rem;
+	background: #24486f;
+	border: 0;
+	border-bottom: var(--neo-line-thick);
+	border-radius: 0;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-hero::before,
+html[data-theme="blueprint"] .ds-hero-glow,
+html[data-theme="blueprint"] .ds-hero-glow span {
+	display: none;
+}
+
+
+
+html[data-theme="blueprint"] .ds-hero .ds-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0.3rem 0.7rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #142b47;
+	color: #a0c4e8;
+	font-family: var(--ds-font);
+	font-size: 0.66rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.3em;
+}
+html[data-theme="blueprint"] .ds-hero .ds-badge i {
+	width: 9px;
+	height: 9px;
+	border-radius: 0;
+	background: #24486f;
+	box-shadow: none;
+}
+
+html[data-theme="blueprint"] .ds-hero h1 {
+	margin: 1.2rem 0 0;
+	font-size: clamp(2.4rem, 6vw, 5.25rem);
+	font-weight: 900;
+	line-height: 0.92;
+	letter-spacing: -0.04em;
+	text-transform: uppercase;
+	color: #ffffff;
+}
+
+html[data-theme="blueprint"] .ds-hero-brand {
+	display: inline-flex;
+	align-items: stretch;
+	gap: 0;
+	border: var(--neo-line);
+	background: var(--neo-paper);
+}
+
+
+html[data-theme="blueprint"] .ds-hero-mark {
+	display: block;
+	width: 4.2rem;
+	height: auto;
+	align-self: stretch;
+	background: #24486f;
+	padding: 0.35rem;
+	box-sizing: border-box;
+	object-fit: contain;
+}
+
+
+html[data-theme="blueprint"] .ds-hero-brandtext {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.55rem 1.05rem 0.7rem 0.85rem;
+	border-left: var(--neo-line);
+}
+
+
+html[data-theme="blueprint"] .ds-hero-tagline {
+	font-family: var(--ds-font);
+	font-size: 0.6rem;
+	font-weight: 900;
+	line-height: 1;
+	text-transform: uppercase;
+	letter-spacing: 0.18em;
+	color: #ffffff;
+	
+	margin-top: 0.22rem;
+}
+
+
+html[data-theme="blueprint"] .ds-hero-site {
+	display: inline-flex;
+	align-items: stretch;
+	gap: 0.3rem;
+	font-family: var(--ds-font-display);
+	font-size: 1.02rem;
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.01em;
+}
+html[data-theme="blueprint"] .ds-hero-site b {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.22rem 0.42rem;
+	border: 1px solid rgba(255,255,255,0.30);
+	box-shadow: none;
+	font-weight: 900;
+	letter-spacing: 0.01em;
+}
+html[data-theme="blueprint"] .ds-hero-site .k-agi {
+	background: #2f6db3;
+	color: var(--neo-on-ink);
+}
+html[data-theme="blueprint"] .ds-hero-site .k-dsh {
+	background: #2b5c8f;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-hero-site .k-com {
+	background: #3b6f9c;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-hero-brand + h1 {
+	margin-top: 1.5rem;
+}
+
+html[data-theme="blueprint"] .ds-hero p.ds-sub {
+	margin: 1.1rem 0 0;
+	max-width: 44rem;
+	font-family: var(--ds-font);
+	font-size: 0.9rem;
+	line-height: 1.7;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-search {
+	max-width: 34rem;
+	margin: 2rem 0 0;
+}
+html[data-theme="blueprint"] .ds-search form {
+	display: flex;
+	gap: 0;
+	padding: 0;
+	border: var(--neo-line-thick);
+	border-radius: 0;
+	background: var(--neo-paper);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-search form:focus-within {
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-search input {
+	flex: 1;
+	min-width: 0;
+	padding: 0.6rem 0.75rem;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.84rem;
+}
+html[data-theme="blueprint"] .ds-search input::placeholder {
+	color: var(--neo-mute);
+}
+html[data-theme="blueprint"] .ds-search button {
+	padding: 0.6rem 1.15rem;
+	border: 0;
+	border-left: var(--neo-line-thick);
+	border-radius: 0;
+	background: #142b47;
+	color: var(--neo-on-ink);
+	font-family: var(--ds-font);
+	font-size: 0.72rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	cursor: pointer;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+
+html[data-theme="blueprint"] .ds-search button:hover {
+	background: #2b5c8f;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-stats {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	align-items: stretch;
+	gap: 0;
+	margin: 3rem calc(var(--neo-bleed) * -1) 0;
+	border: 0;
+	border-top: var(--neo-line-thick);
+	border-radius: 0;
+	background: transparent;
+}
+html[data-theme="blueprint"] .ds-stat {
+	text-align: left;
+	padding: 1.35rem var(--neo-gutter);
+	border-right: var(--neo-line-thick);
+	background: transparent;
+	cursor: default;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+html[data-theme="blueprint"] .ds-stat:last-child {
+	border-right: 0;
+}
+html[data-theme="blueprint"] .ds-stat:hover {
+	background: transparent;
+}
+html[data-theme="blueprint"] .ds-stat strong {
+	display: block;
+	font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	color: #ffffff;
+	transition: color 0.15s ease-out;
+}
+html[data-theme="blueprint"] .ds-stat span {
+	display: block;
+	margin-top: 0.35rem;
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.16em;
+	color: #ffffff;
+	transition: color 0.15s ease-out;
+}
+html[data-theme="blueprint"] .ds-stat:hover span {
+	color: #ffffff;
+}
+
+/* ============================================================
+   3. 区块 —— 满铺色域交替，4px 黑边分割
+   ============================================================ */
+html[data-theme="blueprint"] .ds-main > .ds-section {
+	margin: 0 calc(var(--neo-bleed) * -1);
+	padding: 4rem var(--neo-bleed);
+	border-bottom: var(--neo-line-thick);
+	
+	background-color: var(--neo-paper);
+	background-image: var(--neo-paper-texture);
+	background-size: 180px 180px;
+}
+
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) {
+	background: #142b47;
+	color: var(--neo-on-ink);
+}
+
+html[data-theme="blueprint"] .ds-section-head {
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-bottom: 0.75rem;
+	margin-bottom: 1.75rem;
+	border-bottom: var(--neo-line-thick);
+}
+html[data-theme="blueprint"] .ds-section-head h2 {
+	margin: 0;
+	font-family: var(--ds-font-display);
+	font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+	font-weight: 900;
+	letter-spacing: -0.03em;
+	line-height: 1;
+	text-transform: uppercase;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head {
+	border-bottom-color: rgba(255,255,255,0.55);
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head h2 {
+	color: var(--neo-on-ink);
+}
+html[data-theme="blueprint"] .ds-section-head a {
+	font-family: var(--ds-font);
+	font-size: 0.72rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: #ff6b35;
+	text-decoration: none;
+}
+html[data-theme="blueprint"] .ds-section-head a:hover {
+	background: #142b47;
+	color: #a0c4e8;
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head a {
+	color: #a0c4e8;
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head a:hover {
+	background: #24486f;
+	color: #ffffff;
+}
+
+/* ============================================================
+   4. 卡片 —— 04 Heavy Focus：hover 阴影变大且换粉
+   ============================================================ */
+html[data-theme="blueprint"] .ds-cards {
+	gap: 1.5rem;
+}
+html[data-theme="blueprint"] .ds-card,
+html[data-theme="blueprint"] .ds-workbench .ds-card {
+	background: var(--neo-paper);
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: none;
+	overflow: hidden;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .ds-card:hover,
+html[data-theme="blueprint"] .ds-workbench .ds-card:hover {
+	transform: translate(-4px, -4px);
+	box-shadow: none;
+	border-color: rgba(255,255,255,0.30);
+	background: #24486f;
+}
+
+html[data-theme="blueprint"] .ds-card:active,
+html[data-theme="blueprint"] .ds-workbench .ds-card:active {
+	transform: translate(6px, 6px);
+	box-shadow: none;
+}
+
+
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-card {
+	background: var(--neo-paper);
+	border: var(--neo-line-thick);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-card:hover {
+	background: #24486f;
+	box-shadow: none;
+}
+
+html[data-theme="blueprint"] .ds-card-media {
+	border-bottom: var(--neo-line);
+	background: var(--neo-paper);
+}
+html[data-theme="blueprint"] .ds-card-media::after {
+	display: none;
+}
+html[data-theme="blueprint"] .ds-workbench .ds-card .ds-card-body {
+	padding: 0.7rem 0.75rem 0.8rem;
+}
+html[data-theme="blueprint"] .ds-card-title {
+	font-size: 0.9rem;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-card-desc {
+	font-family: var(--ds-font);
+	font-size: 0.74rem;
+	line-height: 1.5;
+	color: rgba(255, 255, 255, 0.8);
+}
+html[data-theme="blueprint"] .ds-card-meta {
+	font-family: var(--ds-font);
+	font-size: 0.66rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-pill {
+	display: inline-block;
+	padding: 0.1rem 0.45rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.6rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+}
+html[data-theme="blueprint"] .ds-pill.is-accent {
+	background: #2f6db3;
+	color: var(--neo-on-ink);
+}
+html[data-theme="blueprint"] .ds-pill.is-warn {
+	background: #3b6f9c;
+	color: #ffffff;
+}
+
+/* ============================================================
+   5. 工作台侧栏 —— 4px 黑框 + 8px 黑影
+   ============================================================ */
+html[data-theme="blueprint"] .ds-workbench {
+	gap: 2rem;
+}
+html[data-theme="blueprint"] .ds-sidebar {
+	background: var(--neo-paper);
+	border: var(--neo-line-thick);
+	border-radius: 0;
+	box-shadow: none;
+	padding: 0.6rem;
+	backdrop-filter: none;
+}
+
+html[data-theme="blueprint"] .ds-side-title {
+	margin: 0 0 0.4rem;
+	padding: 0.3rem 0.5rem;
+	border: 0;
+	background: #142b47;
+	color: var(--neo-on-ink);
+	font-family: var(--ds-font);
+	font-size: 0.62rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+}
+html[data-theme="blueprint"] .ds-side-title:not(:first-child) {
+	margin-top: 1rem;
+}
+html[data-theme="blueprint"] .ds-side-list {
+	margin: 0;
+}
+html[data-theme="blueprint"] .ds-side-item {
+	padding: 0.36rem 0.5rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.76rem;
+	font-weight: 700;
+	transform: none;
+	box-shadow: none;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out,
+		box-shadow 0.15s ease-out,
+		transform 0.15s ease-out;
+}
+html[data-theme="blueprint"] .ds-side-item:hover {
+	background: #24486f;
+	color: #ffffff;
+	transform: translate(-2px, -2px);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-side-item:active {
+	transform: translate(3px, 3px);
+	box-shadow: none;
+}
+
+html[data-theme="blueprint"] .ds-side-item[aria-current="page"] {
+	background: #2f6db3;
+	border-color: rgba(255,255,255,0.30);
+	color: var(--neo-on-ink);
+	font-weight: 900;
+	transform: translate(-2px, -2px);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-side-item[aria-current="page"] .ds-side-count {
+	color: var(--neo-on-ink);
+	opacity: 1;
+}
+html[data-theme="blueprint"] .ds-side-count {
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	color: inherit;
+	opacity: 1;
+}
+
+/* ============================================================
+   6. 工具条 —— 分格条，2px 分隔
+   ============================================================ */
+html[data-theme="blueprint"] .ds-list-count {
+	margin: 0 0 1rem;
+	font-family: var(--ds-font);
+	font-size: 0.72rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-toolbar {
+	gap: 0.75rem 1.5rem;
+	margin-bottom: 1.5rem;
+	padding-bottom: 1rem;
+	border-bottom: var(--neo-line-thick);
+}
+html[data-theme="blueprint"] .ds-toolbar-label {
+	font-family: var(--ds-font);
+	font-size: 0.62rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-toolbar-group {
+	gap: 0;
+	border: var(--neo-line);
+}
+html[data-theme="blueprint"] .ds-chip {
+	padding: 0.3rem 0.7rem;
+	border: 0;
+	border-radius: 0;
+	background: var(--neo-paper);
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	box-shadow: none;
+	transform: none;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+html[data-theme="blueprint"] .ds-chip + .ds-chip {
+	border-left: var(--neo-line);
+}
+html[data-theme="blueprint"] .ds-chip:hover {
+	background: #24486f;
+	color: #ffffff;
+	transform: none;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-chip:active {
+	transform: none;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-chip[aria-current="true"] {
+	background: #142b47;
+	color: var(--neo-on-ink);
+	box-shadow: none;
+}
+
+/* ============================================================
+   7. 作者胶囊 —— 方形头像 + 硬影
+   ============================================================ */
+html[data-theme="blueprint"] .ds-caps {
+	gap: 1rem;
+}
+html[data-theme="blueprint"] .ds-cap > a {
+	padding: 0.45rem 0.85rem 0.45rem 0.45rem;
+	background: var(--neo-paper);
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: none;
+	backdrop-filter: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .ds-cap > a:hover {
+	background: #24486f;
+	border-color: rgba(255,255,255,0.30);
+	transform: translate(-3px, -3px);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-cap > a:active {
+	transform: translate(4px, 4px);
+	box-shadow: none;
+}
+
+html[data-theme="blueprint"] .ds-cap-avatar,
+html[data-theme="blueprint"] .ds-cap-initial {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-cap-initial {
+	background: #2b5c8f;
+	color: #ffffff;
+	font-family: var(--ds-font-display);
+	font-weight: 900;
+}
+html[data-theme="blueprint"] .ds-cap-name {
+	font-family: var(--ds-font-display);
+	font-size: 0.86rem;
+	font-weight: 900;
+	letter-spacing: -0.01em;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-cap-meta {
+	font-family: var(--ds-font);
+	font-size: 0.66rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: #ffffff;
+}
+
+/* ============================================================
+   8. 无限滚动
+   ============================================================ */
+html[data-theme="blueprint"] .ds-infinite {
+	padding: 2.5rem 0 1rem;
+	opacity: 1;
+}
+html[data-theme="blueprint"] .ds-infinite:hover {
+	opacity: 1;
+}
+html[data-theme="blueprint"] .ds-infinite-icon {
+	width: 42px;
+	height: 42px;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+	color: #ffffff;
+	box-shadow: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .ds-infinite:hover .ds-infinite-icon {
+	background: #24486f;
+	transform: translate(-2px, -2px);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-infinite.is-loading .ds-infinite-icon {
+	background: #2f6db3;
+	color: var(--neo-on-ink);
+}
+
+/* ============================================================
+   9. 详情页
+   ============================================================ */
+html[data-theme="blueprint"] .ds-detail {
+	padding-top: 1.5rem;
+}
+html[data-theme="blueprint"] .ds-crumb {
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: #ffffff;
+	padding-bottom: 1rem;
+}
+html[data-theme="blueprint"] .ds-crumb a {
+	color: #ffffff;
+	text-decoration: none;
+	border-bottom: var(--neo-line);
+}
+html[data-theme="blueprint"] .ds-crumb a:hover {
+	background: #24486f;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-hero-card {
+	background: var(--neo-paper) !important;
+	border: var(--neo-line-thick) !important;
+	border-radius: 0;
+	box-shadow: none;
+	backdrop-filter: none !important;
+}
+html[data-theme="blueprint"] .ds-hero-card h1 {
+	font-family: var(--ds-font-display) !important;
+	font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+	font-weight: 900 !important;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+	text-transform: uppercase;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-hero-media img {
+	border: var(--neo-line);
+	border-radius: 0;
+}
+html[data-theme="blueprint"] .ds-hero-stat-author {
+	padding: 0.35rem 0.5rem;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .ds-hero-stat-author:hover {
+	transform: translate(-3px, -3px);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-hero-author-avatar {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+}
+html[data-theme="blueprint"] .ds-hero-author-initial {
+	font-family: var(--ds-font-display);
+	font-weight: 900;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-hero-author-name {
+	font-family: var(--ds-font-display);
+	font-size: 0.76rem;
+	font-weight: 900;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-hero-author-sub {
+	font-family: var(--ds-font);
+	font-size: 0.56rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--neo-mute);
+}
+html[data-theme="blueprint"] .ds-hero-author:hover .ds-hero-author-name {
+	color: #ffffff;
+	text-decoration: none;
+}
+html[data-theme="blueprint"] .ds-repo {
+	border-top: var(--neo-line);
+	padding-top: 0.55rem;
+	font-family: var(--ds-font);
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-repo a {
+	color: #ff6b35;
+	font-weight: 900;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-thickness: 2px;
+}
+html[data-theme="blueprint"] .ds-lede {
+	font-family: var(--ds-font);
+	font-size: 0.84rem;
+	line-height: 1.7;
+	color: rgba(255, 255, 255, 0.85);
+}
+html[data-theme="blueprint"] .ds-dates dt {
+	font-family: var(--ds-font);
+	font-size: 0.64rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-dates dd {
+	font-family: var(--ds-font);
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-btn {
+	padding: 0.5rem 1rem;
+	border: var(--neo-line-thick);
+	border-radius: 0;
+	background: var(--neo-paper);
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.72rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	box-shadow: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .ds-btn:hover {
+	background: #2b5c8f;
+	color: #ffffff;
+	transform: translate(-4px, -4px);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-btn:active {
+	transform: translate(6px, 6px);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-btn-primary {
+	background: #2f6db3;
+	color: var(--neo-on-ink);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-btn-primary:hover {
+	background: #142b47;
+	color: #a0c4e8;
+}
+
+html[data-theme="blueprint"] .ds-hero-stats {
+	grid-column: 1 / -1;
+	gap: 0.55rem;
+	padding-top: 1rem;
+	border-top: var(--neo-line);
+}
+html[data-theme="blueprint"] .ds-hero-stat {
+	border: var(--neo-line);
+	border-top: 1px solid rgba(255,255,255,0.30);
+	border-radius: 0;
+	background-color: var(--neo-paper);
+	box-shadow: none;
+	padding: 0.45rem 0.65rem 0.5rem;
+}
+html[data-theme="blueprint"] .ds-hero-stat:nth-child(1) { border-top-color: var(--neo-lime); }
+html[data-theme="blueprint"] .ds-hero-stat:nth-child(2) { border-top-color: var(--neo-pink); }
+html[data-theme="blueprint"] .ds-hero-stat:nth-child(3) { border-top-color: var(--neo-cyan); }
+html[data-theme="blueprint"] .ds-hero-stat:nth-child(4) { border-top-color: var(--neo-orange); }
+html[data-theme="blueprint"] .ds-hero-stat:nth-child(5) { border-top-color: rgba(255,255,255,0.30); }
+html[data-theme="blueprint"] .ds-hero-stat:nth-child(6) { border-top-color: var(--neo-lime); }
+html[data-theme="blueprint"] .ds-hero-stat:nth-child(7) { border-top-color: var(--neo-pink); }
+html[data-theme="blueprint"] .ds-hero-stat-lbl {
+	color: var(--neo-mute);
+	font-family: var(--ds-font);
+	font-size: 0.64rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	line-height: 1.25;
+}
+html[data-theme="blueprint"] .ds-hero-stat-val {
+	margin: 0;
+	color: #ffffff;
+	font-family: var(--ds-font-display);
+	font-size: 1.05rem;
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+
+html[data-theme="blueprint"] .ds-term {
+	background: var(--neo-paper) !important;
+	border: var(--neo-line) !important;
+	border-radius: 0;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-term-bar {
+	background: #142b47 !important;
+	border-bottom: var(--neo-line) !important;
+	border-radius: 0;
+	color: #a0c4e8;
+}
+html[data-theme="blueprint"] .ds-term-copy {
+	background: #142b47 !important;
+	border: var(--neo-line) !important;
+	border-radius: 0;
+	color: #a0c4e8 !important;
+	font-family: var(--ds-font);
+}
+html[data-theme="blueprint"] .ds-term-copy:hover {
+	background: #24486f !important;
+	color: #ffffff !important;
+}
+
+
+html[data-theme="blueprint"] .ds-panel {
+	background: var(--neo-paper) !important;
+	border: var(--neo-line-thick) !important;
+	border-radius: 0;
+	box-shadow: none;
+	backdrop-filter: none !important;
+	padding: 1.25rem 1.35rem;
+}
+html[data-theme="blueprint"] .ds-panel h2 {
+	padding: 0.35rem 0.5rem;
+	margin: 0 0 0.9rem;
+	border: 0;
+	background: #142b47;
+	color: var(--neo-on-ink);
+	font-family: var(--ds-font-display) !important;
+	font-size: 0.9rem !important;
+	font-weight: 900 !important;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+
+html[data-theme="blueprint"] .ds-topic {
+	padding: 0.16rem 0.5rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.66rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+html[data-theme="blueprint"] .ds-topic:hover {
+	background: #2b5c8f;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-prose,
+html[data-theme="blueprint"] .ds-prose p,
+html[data-theme="blueprint"] .ds-prose li,
+html[data-theme="blueprint"] .portable-text p {
+	font-family: var(--ds-font);
+	color: rgba(255, 255, 255, 0.88);
+}
+html[data-theme="blueprint"] .ds-prose a,
+html[data-theme="blueprint"] .portable-text a {
+	color: #ff6b35;
+	font-weight: 900;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-thickness: 2px;
+}
+html[data-theme="blueprint"] .ds-prose h2,
+html[data-theme="blueprint"] .ds-prose h3 {
+	margin-top: 1.8rem;
+	padding: 0.3rem 0.5rem;
+	background: #142b47;
+	color: var(--neo-on-ink);
+	font-family: var(--ds-font-display);
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+}
+
+
+html[data-theme="blueprint"] .ds-pager a,
+html[data-theme="blueprint"] .ds-pager span {
+	padding: 0.25rem 0.65rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+	font-family: var(--ds-font);
+	font-size: 0.7rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: #ffffff;
+	text-decoration: none;
+}
+html[data-theme="blueprint"] .ds-pager a:hover {
+	background: #24486f;
+}
+
+/* ============================================================
+   10. 页脚 —— 黑底白字，小标题酸性绿
+   ============================================================ */
+html[data-theme="blueprint"] .ds-footer {
+	background: #142b47;
+	color: var(--neo-on-ink);
+	border-top: var(--neo-line-thick);
+	margin-top: 0;
+}
+html[data-theme="blueprint"] .ds-footer-inner {
+	padding-top: 3rem;
+	padding-bottom: 2.5rem;
+}
+html[data-theme="blueprint"] .ds-footer h2 {
+	font-family: var(--ds-font-display);
+	font-size: 1.25rem;
+	font-weight: 900;
+	color: var(--neo-on-ink);
+	letter-spacing: -0.02em;
+	text-transform: uppercase;
+}
+html[data-theme="blueprint"] .ds-footer h3 {
+	font-family: var(--ds-font);
+	font-size: 0.62rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+	color: #a0c4e8;
+}
+html[data-theme="blueprint"] .ds-footer a {
+	color: var(--neo-on-ink);
+	text-decoration: none;
+	border-bottom: 1px solid transparent;
+}
+html[data-theme="blueprint"] .ds-footer a:hover {
+	color: #a0c4e8;
+	border-bottom-color: rgba(160,196,232,0.55);
+}
+html[data-theme="blueprint"] .ds-footer p {
+	font-family: var(--ds-font);
+	font-size: 0.76rem;
+	color: var(--neo-mute-inv);
+}
+html[data-theme="blueprint"] .ds-footer-bottom {
+	border-top: 1px solid rgba(255,255,255,0.55);
+	color: var(--neo-mute-inv);
+}
+
+/* ============================================================
+   11. 响应式
+   ============================================================ */
+@media (max-width: 960px) {
+	html[data-theme="blueprint"] .ds-hero {
+		padding-top: 2.25rem;
+	}
+	html[data-theme="blueprint"] .ds-hero h1 {
+		font-size: clamp(2rem, 8vw, 3rem);
+	}
+	html[data-theme="blueprint"] .ds-stats {
+		width: 100%;
+	}
+	
+	html[data-theme="blueprint"] .ds-stat {
+		flex: 1 1 45%;
+		border-top: var(--neo-line-thick);
+	}
+	html[data-theme="blueprint"] .ds-stat:nth-child(-n + 2) {
+		border-top: 0;
+	}
+	html[data-theme="blueprint"] .ds-stat:nth-child(2n) {
+		border-right: 0;
+	}
+	html[data-theme="blueprint"] .ds-main > .ds-section {
+		padding-top: 3rem;
+		padding-bottom: 3rem;
+	}
+	html[data-theme="blueprint"] .ds-workbench {
+		gap: 1.1rem;
+	}
+	html[data-theme="blueprint"] .ds-sidebar {
+		box-shadow: none;
+	}
+	html[data-theme="blueprint"] .ds-cards {
+		gap: 1.1rem;
+	}
+}
+
+@media (max-width: 640px) {
+	html[data-theme="blueprint"] .ds-hero h1 {
+		font-size: 1.9rem;
+	}
+	html[data-theme="blueprint"] .ds-card,
+	html[data-theme="blueprint"] .ds-workbench .ds-card {
+		box-shadow: none;
+	}
+	html[data-theme="blueprint"] .ds-card:hover,
+	html[data-theme="blueprint"] .ds-workbench .ds-card:hover {
+		transform: translate(-2px, -2px);
+		box-shadow: none;
+	}
+	html[data-theme="blueprint"] .ds-nav-link {
+		padding: 0.36rem 0.44rem;
+		letter-spacing: 0.04em;
+		font-size: 0.64rem;
+	}
+}
+
+
+@media (max-width: 560px) {
+	html[data-theme="blueprint"] .ds-nav {
+		height: auto;
+		min-height: 56px;
+		flex-wrap: wrap;
+		row-gap: 0.4rem;
+		padding-block: 0.5rem;
+	}
+	html[data-theme="blueprint"] .ds-nav-links {
+		order: 3;
+		width: 100%;
+		max-width: none;
+		overflow-x: auto;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+	html[data-theme="blueprint"] .ds-nav-links::-webkit-scrollbar {
+		display: none;
+	}
+	html[data-theme="blueprint"] .ds-nav-link {
+		flex: none;
+		white-space: nowrap;
+	}
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-theme="blueprint"] .ds-card,
+	html[data-theme="blueprint"] .ds-workbench .ds-card,
+	html[data-theme="blueprint"] .ds-cap > a,
+	html[data-theme="blueprint"] .ds-chip,
+	html[data-theme="blueprint"] .ds-btn,
+	html[data-theme="blueprint"] .ds-theme-toggle,
+	html[data-theme="blueprint"] .ds-nav-link,
+	html[data-theme="blueprint"] .ds-side-item,
+	html[data-theme="blueprint"] .ds-infinite-icon {
+		transition:
+			background 0.15s ease-out,
+			color 0.15s ease-out;
+	}
+	html[data-theme="blueprint"] .ds-card:hover,
+	html[data-theme="blueprint"] .ds-cap > a:hover,
+	html[data-theme="blueprint"] .ds-btn:hover,
+	html[data-theme="blueprint"] .ds-theme-toggle:hover,
+	html[data-theme="blueprint"] .ds-side-item:hover,
+	html[data-theme="blueprint"] .ds-infinite:hover .ds-infinite-icon {
+		transform: none;
+	}
+}
+
+/* ============================================================
+   色彩再平衡 —— 黑色只做边框与文字，四色点状分布
+   依据用户反馈：不要大片黑、不要批量同色、灵活用色
+   ============================================================ */
+
+
+html[data-theme="blueprint"] .ds-nav-link:hover {
+	background: #24486f;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-lang a:hover {
+	background: #3b6f9c;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-lang a[aria-current="true"] {
+	background: #2b5c8f;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-theme-toggle {
+	background: #2b5c8f;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-theme-toggle:hover {
+	background: #3b6f9c;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-hero .ds-badge {
+	background: #3b6f9c;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-hero .ds-badge i {
+	background: #142b47;
+}
+
+
+html[data-theme="blueprint"] .ds-search button {
+	background: #2f6db3;
+	color: var(--neo-on-ink);
+}
+html[data-theme="blueprint"] .ds-search button:hover {
+	background: #24486f;
+	color: #ffffff;
+}
+
+/* ============================================================
+   统计格：四色色块常驻显示（原先只有 hover 才显色）
+   —— 每格的颜色块直接可见，不再等鼠标移上去
+   —— 数字与标签各自成为一个色块，四色点状分布，不刷大面积
+   ============================================================ */
+html[data-theme="blueprint"] .ds-stat strong {
+	display: inline-block;
+	min-width: 3.4rem;
+	text-align: center;
+	padding: 0.18rem 0.7rem;
+	margin-bottom: 0.35rem;
+	border: var(--neo-line);
+	box-shadow: none;
+	background: #2f6db3;
+	color: var(--neo-on-ink);
+}
+html[data-theme="blueprint"] .ds-stat:nth-child(2) strong {
+	background: #2b5c8f;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-stat:nth-child(3) strong {
+	background: #3b6f9c;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-stat:nth-child(4) strong {
+	background: #24486f;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-stat span {
+	margin-top: 0;
+}
+
+html[data-theme="blueprint"] .ds-stat:hover {
+	background: transparent;
+}
+html[data-theme="blueprint"] .ds-stat:hover strong {
+	transform: translate(-2px, -2px);
+	box-shadow: none;
+}
+
+
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) {
+	background: var(--neo-paper);
+	color: #ffffff;
+	border-top: 1px solid #ff6b35;
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head {
+	border-bottom-color: rgba(255,255,255,0.30);
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head h2 {
+	color: #ff6b35;
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head a {
+	color: #ff6b35;
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-card {
+	border-color: rgba(255,255,255,0.30);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-card:hover {
+	background: #24486f;
+	box-shadow: none;
+}
+
+
+html[data-theme="blueprint"] .ds-section-head a:hover {
+	background: #2b5c8f;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-card:nth-child(4n + 1):hover,
+html[data-theme="blueprint"] .ds-workbench .ds-card:nth-child(4n + 1):hover {
+	background: #24486f;
+}
+html[data-theme="blueprint"] .ds-card:nth-child(4n + 2):hover,
+html[data-theme="blueprint"] .ds-workbench .ds-card:nth-child(4n + 2):hover {
+	background: #2b5c8f;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-card:nth-child(4n + 3):hover,
+html[data-theme="blueprint"] .ds-workbench .ds-card:nth-child(4n + 3):hover {
+	background: #3b6f9c;
+}
+html[data-theme="blueprint"] .ds-card:nth-child(4n + 4):hover,
+html[data-theme="blueprint"] .ds-workbench .ds-card:nth-child(4n + 4):hover {
+	background: #2f6db3;
+}
+html[data-theme="blueprint"] .ds-card:nth-child(4n + 4):hover .ds-card-title,
+html[data-theme="blueprint"] .ds-card:nth-child(4n + 4):hover .ds-card-desc {
+	color: var(--neo-on-ink);
+}
+
+
+html[data-theme="blueprint"] .ds-side-title {
+	background: #2b5c8f;
+	color: #ffffff;
+	border: 1px solid rgba(255,255,255,0.30);
+}
+html[data-theme="blueprint"] .ds-side-title:nth-of-type(2) {
+	background: #3b6f9c;
+}
+html[data-theme="blueprint"] .ds-side-title:nth-of-type(3) {
+	background: #2f6db3;
+	color: var(--neo-on-ink);
+}
+html[data-theme="blueprint"] .ds-side-title:nth-of-type(4) {
+	background: #24486f;
+}
+
+
+html[data-theme="blueprint"] .ds-chip[aria-current="true"] {
+	background: #3b6f9c;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-cap:nth-child(3n + 1) > a:hover {
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-cap:nth-child(3n + 3) > a:hover {
+	box-shadow: none;
+}
+
+
+html[data-theme="blueprint"] .ds-btn-primary:hover {
+	background: #3b6f9c;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-panel h2 {
+	background: #2b5c8f;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-prose h2,
+html[data-theme="blueprint"] .ds-prose h3 {
+	background: #24486f;
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .ds-term-bar {
+	background: #2f6db3 !important;
+	color: var(--neo-on-ink);
+}
+html[data-theme="blueprint"] .ds-term-copy {
+	background: var(--neo-paper) !important;
+	color: #ffffff !important;
+}
+
+
+html[data-theme="blueprint"] .ds-footer {
+	background: var(--neo-paper);
+	color: #ffffff;
+	border-top: 1px solid rgba(255,255,255,0.30);
+}
+html[data-theme="blueprint"] .ds-footer h2 {
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-footer h3 {
+	color: #ff6b35;
+}
+html[data-theme="blueprint"] .ds-footer h3:nth-of-type(2) {
+	color: #a0c4e8;
+}
+html[data-theme="blueprint"] .ds-footer h3:nth-of-type(3) {
+	color: #a0c4e8;
+}
+html[data-theme="blueprint"] .ds-footer a {
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-footer a:hover {
+	color: #ff6b35;
+	border-bottom-color: #ff6b35;
+}
+html[data-theme="blueprint"] .ds-footer p {
+	color: rgba(255, 255, 255, 0.68);
+}
+html[data-theme="blueprint"] .ds-footer-bottom {
+	border-top: 1px solid rgba(255,255,255,0.30);
+	color: rgba(255, 255, 255, 0.68);
+}
+
+
+html[data-theme="blueprint"] .ds-prose h2 {
+	background: #24486f;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-prose h3 {
+	background: #2b5c8f;
+	color: #ffffff;
+}
+
+/* ============================================================
+   作者个人页 —— 完整 Neo 装修
+   四色点状分布：青头像框 / 绿橙粉统计 / 黄标题 / 卡片 hover 轮换
+   黑色只做边框与文字，不铺大块
+   ============================================================ */
+
+
+html[data-theme="blueprint"] main > article:has(.author-profile) {
+	max-width: var(--ds-max);
+	margin: 0 auto;
+	padding: 2rem 1.75rem 4rem;
+}
+
+
+html[data-theme="blueprint"] .lang-switch {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-bottom: 1.5rem;
+}
+html[data-theme="blueprint"] .lang-switch span[aria-hidden] {
+	display: none;
+}
+html[data-theme="blueprint"] .lang-switch a {
+	display: inline-block;
+	padding: 0.28rem 0.75rem;
+	border: var(--neo-line);
+	background: var(--neo-paper);
+	box-shadow: none;
+	color: #ffffff;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	text-decoration: none;
+	text-transform: uppercase;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .lang-switch a[aria-current="true"] {
+	background: var(--neo-cyan);
+}
+html[data-theme="blueprint"] .lang-switch a:hover {
+	background: var(--neo-orange);
+	transform: translate(-1px, -1px);
+	box-shadow: none;
+}
+
+
+html[data-theme="blueprint"] .author-profile {
+	display: grid;
+	grid-template-columns: 190px minmax(0, 1fr);
+	gap: 1.75rem;
+	align-items: start;
+	padding: 1.75rem;
+	border: var(--neo-line-thick);
+	background: var(--neo-paper);
+	box-shadow: none;
+}
+
+html[data-theme="blueprint"] .author-profile > div:first-child {
+	grid-row: 1 / span 3;
+	box-sizing: border-box;
+	width: 190px;
+	height: 190px;
+	padding: 8px;
+	border: var(--neo-line-thick);
+	background: var(--neo-cyan);
+	box-shadow: none;
+	overflow: hidden;
+}
+html[data-theme="blueprint"] .author-profile > div:first-child img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+	image-rendering: auto;
+}
+html[data-theme="blueprint"] .author-profile h1 {
+	grid-column: 2;
+	margin: 0 0 0.85rem;
+	font-family: var(--ds-font-display);
+	font-size: clamp(1.9rem, 4vw, 3rem);
+	font-weight: 900;
+	line-height: 1.02;
+	letter-spacing: -0.02em;
+	color: #ffffff;
+	word-break: break-word;
+}
+
+html[data-theme="blueprint"] .author-profile h1::after {
+	content: "";
+	display: block;
+	width: min(100%, 9rem);
+	height: 6px;
+	margin-top: 0.5rem;
+	background: var(--neo-pink);
+	border: 1px solid rgba(255,255,255,0.30);
+}
+html[data-theme="blueprint"] .author-profile p {
+	grid-column: 2;
+	margin: 0 0 1.4rem;
+	max-width: 68ch;
+	color: var(--neo-mute);
+	font-size: 0.92rem;
+	line-height: 1.65;
+}
+
+
+html[data-theme="blueprint"] .author-stats {
+	grid-column: 2;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.8rem;
+}
+html[data-theme="blueprint"] .author-stats span {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	min-width: 0;
+	padding: 0.65rem 0.8rem;
+	border: var(--neo-line);
+	box-shadow: none;
+	color: #ffffff;
+	font-size: 0.7rem;
+	font-weight: 800;
+	letter-spacing: 0.03em;
+	line-height: 1.2;
+}
+html[data-theme="blueprint"] .author-stats span:nth-child(1) {
+	background: var(--neo-lime);
+}
+html[data-theme="blueprint"] .author-stats span:nth-child(2) {
+	background: var(--neo-orange);
+}
+html[data-theme="blueprint"] .author-stats span:nth-child(3) {
+	background: var(--neo-pink);
+}
+html[data-theme="blueprint"] .author-stats strong {
+	font-family: var(--ds-font-display);
+	font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+	font-weight: 900;
+	line-height: 1;
+}
+
+
+html[data-theme="blueprint"] .author-plugins {
+	margin-top: 2.5rem;
+}
+html[data-theme="blueprint"] .author-plugins h2 {
+	display: inline-block;
+	margin: 0 0 1.3rem;
+	padding: 0.35rem 0.85rem;
+	border: var(--neo-line);
+	background: var(--neo-yellow);
+	box-shadow: none;
+	color: #ffffff;
+	font-family: var(--ds-font-display);
+	font-size: 0.95rem;
+	font-weight: 900;
+	letter-spacing: 0.02em;
+}
+html[data-theme="blueprint"] .author-plugins ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+html[data-theme="blueprint"] .author-plugins li {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.5rem;
+	min-width: 0;
+	padding: 0.9rem 1rem;
+	border: var(--neo-line);
+	background: var(--neo-paper);
+	box-shadow: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .author-plugins li:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .author-plugins li:nth-child(4n + 1):hover {
+	background: var(--neo-lime);
+}
+html[data-theme="blueprint"] .author-plugins li:nth-child(4n + 2):hover {
+	background: var(--neo-cyan);
+}
+html[data-theme="blueprint"] .author-plugins li:nth-child(4n + 3):hover {
+	background: var(--neo-orange);
+}
+html[data-theme="blueprint"] .author-plugins li:nth-child(4n + 4):hover {
+	background: var(--neo-pink);
+}
+html[data-theme="blueprint"] .author-plugins li a {
+	display: inline-block;
+	max-width: 100%;
+	padding-bottom: 1px;
+	border-bottom: 1px solid rgba(255,255,255,0.30);
+	color: #ffffff;
+	font-family: var(--ds-font-display);
+	font-size: 0.92rem;
+	font-weight: 900;
+	line-height: 1.25;
+	text-decoration: none;
+	word-break: break-word;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .author-plugins li a:hover {
+	background: #142b47;
+	border-bottom-color: rgba(255,255,255,0.30);
+	color: var(--neo-on-ink);
+}
+html[data-theme="blueprint"] .plugin-stars {
+	align-self: flex-start;
+	padding: 0.1rem 0.5rem;
+	border: var(--neo-line);
+	background: var(--neo-orange);
+	color: #ffffff;
+	font-size: 0.68rem;
+	font-weight: 800;
+}
+html[data-theme="blueprint"] .plugin-desc {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	color: var(--neo-mute);
+	font-size: 0.76rem;
+	line-height: 1.45;
+}
+html[data-theme="blueprint"] .author-plugins > p {
+	padding: 1rem;
+	border: var(--neo-line);
+	background: var(--neo-cyan);
+	box-shadow: none;
+	color: #ffffff;
+	font-weight: 700;
+}
+
+
+@media (max-width: 760px) {
+	html[data-theme="blueprint"] main > article:has(.author-profile) {
+		padding: 1.5rem 1rem 3rem;
+	}
+	html[data-theme="blueprint"] .author-profile {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem;
+		padding: 1.25rem;
+	}
+	html[data-theme="blueprint"] .author-profile > div:first-child {
+		grid-row: auto;
+		width: 140px;
+		height: 140px;
+	}
+	html[data-theme="blueprint"] .author-profile h1,
+	html[data-theme="blueprint"] .author-profile p,
+	html[data-theme="blueprint"] .author-stats {
+		grid-column: 1;
+	}
+	html[data-theme="blueprint"] .author-stats {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.6rem;
+	}
+	html[data-theme="blueprint"] .author-stats span {
+		flex-direction: row;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+}
+
+/* ============================================================
+   12. 文章详情页 —— 居中阅读走廊
+   ------------------------------------------------------------
+   参考线上站文章页的宽度策略：
+     <1280px  .wrap 锁在 min(880px, 100% - 48px)
+     ≥1280px  放宽到 min(1200px, ...) 但把目录抽成右侧 300px 吸顶列
+   结论一致的地方：正文永远不贴屏幕两边，两侧始终留白。
+   这里把断点列宽调到 256px，正文列约 900px，适配 Neo 的大字标题。
+   DOM 顺序刻意是「目录在前、正文在后」：
+     窄屏 → 目录落在正文上方（和线上站一致）
+     宽屏 → grid 把目录挪到第二列，正文仍在第一列
+   ============================================================ */
+html[data-theme="blueprint"] main > .ds-article-wrap {
+	box-sizing: border-box;
+	width: min(880px, calc(100% - 2.5rem));
+	margin-inline: auto;
+	padding: 2rem 0 4.5rem;
+}
+
+
+html[data-theme="blueprint"] .ds-article-topbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1rem;
+	margin-bottom: 1.25rem;
+}
+html[data-theme="blueprint"] .ds-crumb {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.45rem;
+	font-size: 0.7rem;
+	font-weight: 900;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--neo-mute);
+}
+html[data-theme="blueprint"] .ds-crumb a {
+	color: #ffffff;
+	text-decoration: none;
+	border-bottom: 1px solid rgba(255,255,255,0.30);
+}
+html[data-theme="blueprint"] .ds-crumb a:hover {
+	background: var(--neo-lime);
+}
+html[data-theme="blueprint"] .ds-crumb [aria-current="page"] {
+	padding: 0.1rem 0.45rem;
+	border: var(--neo-line);
+	background: var(--neo-cyan);
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-article-topbar .lang-switch {
+	margin-bottom: 0;
+}
+
+
+html[data-theme="blueprint"] .ds-article-head {
+	margin-bottom: 1.75rem;
+	padding: 1.75rem;
+	
+	background-color: var(--neo-paper);
+	background-image: var(--neo-paper-texture);
+	background-size: 180px 180px;
+	border: var(--neo-line-thick);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-article-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 1.1rem;
+}
+html[data-theme="blueprint"] .ds-article-badge {
+	padding: 0.2rem 0.6rem;
+	border: var(--neo-line);
+	background: var(--neo-paper);
+	color: #ffffff;
+	font-size: 0.66rem;
+	font-weight: 900;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+html[data-theme="blueprint"] .ds-article-badge.is-pink {
+	background: var(--neo-pink);
+}
+html[data-theme="blueprint"] .ds-article-badge.is-lime {
+	background: var(--neo-lime);
+}
+html[data-theme="blueprint"] .ds-article-head h1 {
+	margin: 0;
+	font-family: var(--ds-font-display);
+	font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+	font-weight: 900;
+	line-height: 1.14;
+	letter-spacing: -0.025em;
+	color: #ffffff;
+	word-break: break-word;
+}
+
+html[data-theme="blueprint"] .ds-article-head h1::after {
+	content: "";
+	display: block;
+	width: min(100%, 8rem);
+	height: 6px;
+	margin-top: 0.8rem;
+	border: var(--neo-line);
+	background: var(--neo-pink);
+}
+html[data-theme="blueprint"] .ds-article-standfirst {
+	max-width: 64ch;
+	margin: 1.2rem 0 0;
+	padding-left: 0.9rem;
+	border-left: 1px solid rgba(255,255,255,0.30);
+	color: #ffffff;
+	font-size: 0.98rem;
+	line-height: 1.7;
+}
+html[data-theme="blueprint"] .ds-article-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.55rem;
+	margin-top: 1.3rem;
+	font-size: 0.76rem;
+	color: var(--neo-mute);
+}
+html[data-theme="blueprint"] .ds-article-meta strong,
+html[data-theme="blueprint"] .ds-article-author strong {
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-article-av {
+	display: grid;
+	place-items: center;
+	flex: 0 0 auto;
+	width: 28px;
+	height: 28px;
+	border: var(--neo-line);
+	background: var(--neo-cyan);
+	color: #ffffff;
+	font-size: 0.8rem;
+	font-weight: 900;
+}
+html[data-theme="blueprint"] .ds-dot {
+	opacity: 0.5;
+}
+
+
+html[data-theme="blueprint"] .ds-article-figure {
+	float: right;
+	width: min(38%, 320px);
+	margin: 0.35rem 0 0.85rem 1.25rem;
+	border: var(--neo-line);
+	box-shadow: none;
+	overflow: hidden;
+}
+html[data-theme="blueprint"] .ds-article-figure img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+}
+
+
+html[data-theme="blueprint"] .ds-article-toc {
+	margin: 0 0 1.75rem;
+	padding: 1rem 1.1rem;
+	border: var(--neo-line-thick);
+	border-left-width: 8px;
+	background-color: var(--neo-paper);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-toc-h {
+	margin-bottom: 0.75rem;
+	padding-bottom: 0.5rem;
+	border-bottom: var(--neo-line);
+	color: #ffffff;
+	font-size: 0.68rem;
+	font-weight: 900;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+html[data-theme="blueprint"] .ds-article-toc ol {
+	display: grid;
+	gap: 0.3rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+html[data-theme="blueprint"] .ds-article-toc a {
+	display: flex;
+	align-items: baseline;
+	gap: 0.65rem;
+	padding: 0.25rem 0.35rem;
+	color: #ffffff;
+	font-size: 0.8rem;
+	line-height: 1.45;
+	text-decoration: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .ds-article-toc a span {
+	flex: 0 0 auto;
+	padding: 0.05rem 0.35rem;
+	border: var(--neo-line);
+	background: var(--neo-lime);
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+}
+html[data-theme="blueprint"] .ds-article-toc a:hover {
+	background: var(--neo-orange);
+}
+html[data-theme="blueprint"] .ds-article-toc a[aria-current="true"] {
+	background: var(--neo-cyan);
+}
+
+
+html[data-theme="blueprint"] .ds-article-body {
+	min-width: 0;
+	font-size: 0.92rem;
+	line-height: 1.8;
+}
+html[data-theme="blueprint"] .ds-article-body p {
+	margin: 0 0 1rem;
+	color: rgba(255, 255, 255, 0.88);
+}
+html[data-theme="blueprint"] .ds-article-body h2 {
+	margin: 2rem 0 0.9rem;
+	padding: 0.4rem 0.6rem;
+	border: var(--neo-line);
+	background: var(--neo-lime);
+	color: #ffffff;
+	font-family: var(--ds-font-display);
+	font-size: 1.12rem;
+	font-weight: 900;
+	letter-spacing: 0.01em;
+	text-transform: uppercase;
+	scroll-margin-top: 88px;
+}
+html[data-theme="blueprint"] .ds-article-body h3 {
+	scroll-margin-top: 88px;
+}
+
+html[data-theme="blueprint"] .ds-article-body p code {
+	display: block;
+	overflow-x: auto;
+	padding: 0.85rem 0.9rem;
+	border: var(--neo-line);
+	background: var(--neo-paper-2);
+	color: #ffffff;
+	font-size: 0.75rem;
+	line-height: 1.55;
+	white-space: pre;
+}
+html[data-theme="blueprint"] .ds-article-body img {
+	max-width: 100%;
+	height: auto;
+	border: var(--neo-line);
+}
+
+
+html[data-theme="blueprint"] .ds-article-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-top: 2.5rem;
+	padding-top: 1.25rem;
+	border-top: var(--neo-line-thick);
+}
+html[data-theme="blueprint"] .ds-article-author {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+}
+html[data-theme="blueprint"] .ds-article-author p {
+	margin: 0;
+	font-size: 0.74rem;
+	color: var(--neo-mute);
+}
+html[data-theme="blueprint"] .ds-article-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+}
+html[data-theme="blueprint"] .ds-article-actions a {
+	padding: 0.35rem 0.75rem;
+	border: var(--neo-line);
+	background: var(--neo-paper);
+	box-shadow: none;
+	color: #ffffff;
+	font-size: 0.74rem;
+	font-weight: 900;
+	text-decoration: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .ds-article-actions a:hover {
+	background: var(--neo-lime);
+	transform: translate(-1px, -1px);
+	box-shadow: none;
+}
+
+
+@media (min-width: 1280px) {
+	html[data-theme="blueprint"] main > .ds-article-wrap {
+		width: min(1200px, calc(100% - 3rem));
+	}
+	html[data-theme="blueprint"] .ds-article-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 256px;
+		column-gap: 2.5rem;
+		align-items: start;
+	}
+	html[data-theme="blueprint"] .ds-article-toc {
+		grid-column: 2;
+		grid-row: 1;
+		position: sticky;
+		top: 88px;
+		max-height: calc(100vh - 120px);
+		margin: 0;
+		overflow-y: auto;
+	}
+	html[data-theme="blueprint"] .ds-article-body {
+		grid-column: 1;
+		grid-row: 1;
+	}
+	
+	html[data-theme="blueprint"] .ds-article-body:only-child {
+		grid-column: 1 / -1;
+	}
+}
+
+
+@media (max-width: 640px) {
+	html[data-theme="blueprint"] main > .ds-article-wrap {
+		width: min(880px, calc(100% - 2rem));
+		padding: 1.5rem 0 3rem;
+	}
+	html[data-theme="blueprint"] .ds-article-head {
+		padding: 1.25rem;
+		box-shadow: none;
+	}
+	html[data-theme="blueprint"] .ds-article-figure {
+		float: none;
+		width: min(100%, 280px);
+		margin: 0 0 1rem;
+	}
+	html[data-theme="blueprint"] .ds-article-toc {
+		box-shadow: none;
+	}
+}
+
+/* ============================================================
+   13. 阅读走廊 —— 一条拐着弯的通道，两侧开着七扇门
+   ------------------------------------------------------------
+   空间隐喻：
+   - SVG 折线是走廊本身，逐段左右偏移，所以它真的是弯的。
+   - 门贴着折线交替出现在左右两侧，每扇门有自己的颜色与门牌号。
+   - 走廊视图是"站在路口往里看"，房间视图是"推门进去"，
+     房间墙上按月挂着这一门的文章目录。
+   配色仍守 Neo 铁律：颜色只出现在门板、门牌、小标签上，
+   大面积仍是纸面，黑只做边框与文字。
+   ============================================================ */
+
+
+html[data-theme="blueprint"] main > .corridor,
+html[data-theme="blueprint"] main > .room {
+	box-sizing: border-box;
+	width: min(1080px, calc(100% - 2.5rem));
+	margin-inline: auto;
+	padding: 2rem 0 4.5rem;
+}
+
+
+html[data-theme="blueprint"] .corridor-sign {
+	margin-bottom: 2.25rem;
+	padding: 2rem 2.25rem 1.75rem;
+	background-color: var(--neo-paper);
+	background-image: var(--neo-paper-texture);
+	background-size: 180px 180px;
+	border: var(--neo-line-thick);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .corridor-kicker {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 1rem;
+	padding-bottom: 0.6rem;
+	border-bottom: var(--neo-line);
+	color: #ffffff;
+	font-size: 0.68rem;
+	font-weight: 900;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+html[data-theme="blueprint"] .corridor-kicker-cn {
+	letter-spacing: 0.3em;
+}
+html[data-theme="blueprint"] .corridor-sign h1 {
+	margin: 0;
+	font-family: var(--ds-font-display);
+	font-size: clamp(2.4rem, 6vw, 3.8rem);
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.035em;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .corridor-lead {
+	max-width: 58ch;
+	margin: 0.85rem 0 1.1rem;
+	font-size: 0.9rem;
+	line-height: 1.7;
+	color: var(--neo-mute);
+}
+html[data-theme="blueprint"] .corridor-gauge {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.6rem;
+	padding-top: 0.75rem;
+	border-top: var(--neo-line);
+	color: var(--neo-mute);
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+}
+html[data-theme="blueprint"] .corridor-gauge strong {
+	margin-right: 0.25rem;
+	color: #ffffff;
+	font-family: var(--ds-font-display);
+	font-size: 1.1rem;
+	font-weight: 900;
+}
+
+
+html[data-theme="blueprint"] .corridor-walls {
+	padding: 2.25rem 1.5rem 1.5rem;
+	border-left: var(--neo-line-thick);
+	border-right: var(--neo-line-thick);
+	background-color: var(--neo-paper-2);
+}
+
+
+html[data-theme="blueprint"] .corridor-bend {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	padding: 0.5rem 0;
+}
+
+
+
+
+html[data-theme="blueprint"] .gate-door::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	width: 1.6rem;
+	border-top: 1px dashed rgba(255,255,255,0.30);
+	opacity: 0.45;
+	pointer-events: none;
+}
+html[data-theme="blueprint"] .gate-left .gate-door::after {
+	left: 100%;
+}
+html[data-theme="blueprint"] .gate-right .gate-door::after {
+	right: 100%;
+}
+
+
+html[data-theme="blueprint"] .gate::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	bottom: -3.4rem;
+	width: 0;
+	border-left: 1px dashed rgba(255,255,255,0.30);
+	opacity: 0.45;
+	pointer-events: none;
+}
+html[data-theme="blueprint"] .gate-left::after {
+	right: -1.6rem;
+}
+html[data-theme="blueprint"] .gate-right::after {
+	left: -1.6rem;
+}
+
+html[data-theme="blueprint"] .corridor-bend > .gate:last-of-type::after {
+	display: none;
+}
+
+
+html[data-theme="blueprint"] .gate {
+	position: relative;
+	box-sizing: border-box;
+	display: grid;
+	align-items: center;
+	column-gap: 0.9rem;
+	row-gap: 0.3rem;
+	width: min(430px, calc(50% - 2.4rem));
+	min-height: 0;
+	margin-block: 1.6rem;
+	color: #ffffff;
+	text-decoration: none;
+	transition: var(--neo-snap);
+}
+
+html[data-theme="blueprint"] .gate-left {
+	align-self: flex-start;
+	grid-template-columns: 1fr auto;
+	grid-template-areas: "plate door" "foot door";
+}
+
+html[data-theme="blueprint"] .gate-right {
+	align-self: flex-end;
+	grid-template-columns: auto 1fr;
+	grid-template-areas: "door plate" "door foot";
+}
+html[data-theme="blueprint"] .gate:hover {
+	transform: translate(-2px, -3px);
+}
+
+
+html[data-theme="blueprint"] .gate-door {
+	grid-area: door;
+	position: relative;
+	display: block;
+	flex: 0 0 62px;
+	width: 62px;
+	min-height: 96px;
+	align-self: stretch;
+	border: var(--neo-line-thick);
+	background-color: var(--neo-paper);
+	box-shadow: none;
+	background-image: linear-gradient(0deg, transparent 12%, rgba(6, 18, 33, 0.14) 12%, rgba(6, 18, 33, 0.14) calc(12% + 1px), transparent calc(12% + 1px)),
+		linear-gradient(0deg, transparent 88%, rgba(6, 18, 33, 0.14) 88%, rgba(6, 18, 33, 0.14) calc(88% + 1px), transparent calc(88% + 1px));
+}
+html[data-theme="blueprint"] .gate:hover .gate-door {
+	box-shadow: none;
+}
+
+html[data-theme="blueprint"] .gate-code {
+	position: absolute;
+	top: 8px;
+	left: 0;
+	right: 0;
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.56rem;
+	font-weight: 900;
+	letter-spacing: 0.1em;
+	text-align: center;
+	opacity: 0.72;
+}
+html[data-theme="blueprint"] .gate.tone-ink .gate-code,
+html[data-theme="blueprint"] .gate.tone-pink .gate-code {
+	color: var(--neo-on-ink);
+	opacity: 0.9;
+}
+
+html[data-theme="blueprint"] .gate-handle {
+	position: absolute;
+	top: 50%;
+	width: 10px;
+	height: 10px;
+	background: #142b47;
+	transform: translateY(-50%);
+}
+html[data-theme="blueprint"] .gate-left .gate-handle {
+	left: 7px;
+}
+html[data-theme="blueprint"] .gate-right .gate-handle {
+	right: 7px;
+}
+
+/* 门板底色：tone-* 决定这扇门的颜色（Neo 四色 + 黑门） */
+html[data-theme="blueprint"] .gate.tone-lime .gate-door { background-color: var(--neo-lime); }
+html[data-theme="blueprint"] .gate.tone-pink .gate-door { background-color: var(--neo-pink); }
+html[data-theme="blueprint"] .gate.tone-cyan .gate-door { background-color: var(--neo-cyan); }
+html[data-theme="blueprint"] .gate.tone-orange .gate-door { background-color: var(--neo-orange); }
+html[data-theme="blueprint"] .gate.tone-ink .gate-door {
+	background-color: #142b47;
+	
+	background-image: none;
+	border-color: rgba(255,255,255,0.30);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .gate.tone-ink:hover .gate-door {
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .gate.tone-ink .gate-handle { background: var(--neo-on-ink); }
+
+
+html[data-theme="blueprint"] .gate-plate {
+	grid-area: plate;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.45rem;
+}
+
+html[data-theme="blueprint"] .gate-left .gate-plate {
+	justify-content: flex-end;
+}
+html[data-theme="blueprint"] .gate-right .gate-plate {
+	justify-content: flex-start;
+}
+html[data-theme="blueprint"] .gate-no {
+	flex: none;
+	padding: 0.12rem 0.35rem;
+	border: var(--neo-line);
+	background: #142b47;
+	color: var(--neo-on-ink);
+	font-size: 0.66rem;
+	font-weight: 900;
+	line-height: 1.4;
+}
+html[data-theme="blueprint"] .gate-name {
+	font-family: var(--ds-font-display);
+	font-size: 1.08rem;
+	font-weight: 900;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+}
+html[data-theme="blueprint"] .gate:hover .gate-name {
+	text-decoration: underline;
+	text-decoration-thickness: 3px;
+	text-underline-offset: 3px;
+}
+
+
+html[data-theme="blueprint"] .gate-foot {
+	grid-area: foot;
+	display: flex;
+	flex-direction: column;
+	gap: 0.18rem;
+	min-width: 0;
+}
+html[data-theme="blueprint"] .gate-left .gate-foot {
+	align-items: flex-end;
+	text-align: right;
+}
+html[data-theme="blueprint"] .gate-count {
+	color: #ffffff;
+	font-size: 0.68rem;
+	font-weight: 900;
+	letter-spacing: 0.06em;
+}
+html[data-theme="blueprint"] .gate-latest {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	max-width: 26ch;
+	color: var(--neo-mute);
+	font-size: 0.75rem;
+	line-height: 1.45;
+}
+
+
+html[data-theme="blueprint"] .corridor-end {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	margin: 2rem 0 0;
+	padding-top: 1.25rem;
+	border-top: var(--neo-line);
+	color: var(--neo-mute);
+	font-size: 0.76rem;
+	font-weight: 800;
+}
+
+/* ============================================================
+   13b. 房间 —— 推门进去之后
+   ============================================================ */
+html[data-theme="blueprint"] .room-crumb {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 1.25rem;
+	font-size: 0.74rem;
+	font-weight: 800;
+	color: var(--neo-mute);
+}
+html[data-theme="blueprint"] .room-crumb a {
+	color: #ffffff;
+	text-decoration: none;
+	border-bottom: 1px solid rgba(255,255,255,0.30);
+}
+html[data-theme="blueprint"] .room-crumb a:hover {
+	background: var(--neo-lime);
+}
+
+
+html[data-theme="blueprint"] .room-doors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-bottom: 1.5rem;
+}
+html[data-theme="blueprint"] .room-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.4rem 0.7rem;
+	border: var(--neo-line);
+	background: var(--neo-paper);
+	box-shadow: none;
+	color: #ffffff;
+	font-size: 0.74rem;
+	font-weight: 900;
+	text-decoration: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .room-tab:hover {
+	transform: translate(-1px, -1px);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .room-tab[aria-current="true"] {
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .room-tab.tone-lime[aria-current="true"] { background: var(--neo-lime); }
+html[data-theme="blueprint"] .room-tab.tone-pink[aria-current="true"] { background: var(--neo-pink); color: var(--neo-on-ink); }
+html[data-theme="blueprint"] .room-tab.tone-cyan[aria-current="true"] { background: var(--neo-cyan); }
+html[data-theme="blueprint"] .room-tab.tone-orange[aria-current="true"] { background: var(--neo-orange); }
+html[data-theme="blueprint"] .room-tab.tone-ink[aria-current="true"] { background: #142b47; color: var(--neo-on-ink); }
+html[data-theme="blueprint"] .room-tab-no {
+	font-size: 0.62rem;
+	opacity: 0.6;
+}
+html[data-theme="blueprint"] .room-tab-count {
+	padding: 0 0.3rem;
+	background: #142b47;
+	color: var(--neo-on-ink);
+	font-size: 0.62rem;
+}
+html[data-theme="blueprint"] .room-tab[aria-current="true"] .room-tab-count {
+	background: var(--neo-on-ink);
+	color: #ffffff;
+}
+
+
+html[data-theme="blueprint"] .room-head {
+	position: relative;
+	margin-bottom: 2rem;
+	padding: 1.75rem 2rem 1.5rem;
+	border: var(--neo-line-thick);
+	border-left-width: 16px;
+	background-color: var(--neo-paper);
+	background-image: var(--neo-paper-texture);
+	background-size: 180px 180px;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .room-head.tone-lime { border-left-color: var(--neo-lime); }
+html[data-theme="blueprint"] .room-head.tone-pink { border-left-color: var(--neo-pink); }
+html[data-theme="blueprint"] .room-head.tone-cyan { border-left-color: var(--neo-cyan); }
+html[data-theme="blueprint"] .room-head.tone-orange { border-left-color: var(--neo-orange); }
+html[data-theme="blueprint"] .room-head.tone-ink { border-left-color: rgba(255,255,255,0.30); }
+
+html[data-theme="blueprint"] .room-head-meta {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	margin-bottom: 0.6rem;
+}
+html[data-theme="blueprint"] .room-head-no {
+	padding: 0.1rem 0.4rem;
+	background: #142b47;
+	color: var(--neo-on-ink);
+	font-size: 0.68rem;
+	font-weight: 900;
+}
+html[data-theme="blueprint"] .room-head-label {
+	color: var(--neo-mute);
+	font-size: 0.66rem;
+	font-weight: 900;
+	letter-spacing: 0.16em;
+}
+html[data-theme="blueprint"] .room-head h1 {
+	margin: 0;
+	font-family: var(--ds-font-display);
+	font-size: clamp(1.9rem, 4.2vw, 2.9rem);
+	font-weight: 900;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .room-head > p {
+	max-width: 56ch;
+	margin: 0.7rem 0 1rem;
+	font-size: 0.9rem;
+	line-height: 1.7;
+	color: var(--neo-mute);
+}
+html[data-theme="blueprint"] .room-head-foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+	padding-top: 0.7rem;
+	border-top: var(--neo-line);
+	font-size: 0.74rem;
+	font-weight: 800;
+	color: var(--neo-mute);
+}
+html[data-theme="blueprint"] .room-head-foot strong {
+	margin-right: 0.2rem;
+	color: #ffffff;
+	font-family: var(--ds-font-display);
+	font-size: 1rem;
+}
+
+
+html[data-theme="blueprint"] .room-month {
+	margin-bottom: 2rem;
+}
+html[data-theme="blueprint"] .room-month-h {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	margin: 0 0 0.85rem;
+	padding-bottom: 0.5rem;
+	border-bottom: var(--neo-line-thick);
+	color: #ffffff;
+	font-family: var(--ds-font-display);
+	font-size: 1rem;
+	font-weight: 900;
+	letter-spacing: 0.02em;
+}
+html[data-theme="blueprint"] .room-month-n {
+	padding: 0.05rem 0.4rem;
+	border: var(--neo-line);
+	background: var(--neo-paper-2);
+	font-size: 0.68rem;
+}
+html[data-theme="blueprint"] .room-list {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+html[data-theme="blueprint"] .room-link {
+	display: flex;
+	align-items: flex-start;
+	gap: 1rem;
+	padding: 1rem 1.15rem;
+	border: var(--neo-line);
+	background: var(--neo-paper);
+	box-shadow: none;
+	color: #ffffff;
+	text-decoration: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .room-link:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .room-link-body {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+html[data-theme="blueprint"] .room-link-top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.6rem;
+	margin-bottom: 0.35rem;
+}
+html[data-theme="blueprint"] .room-kind {
+	padding: 0.1rem 0.42rem;
+	border: var(--neo-line);
+	background: var(--neo-cyan);
+	color: #ffffff;
+	font-size: 0.6rem;
+	font-weight: 900;
+	letter-spacing: 0.08em;
+}
+html[data-theme="blueprint"] .kind-flash .room-kind {
+	background: var(--neo-orange);
+}
+html[data-theme="blueprint"] .room-date {
+	color: var(--neo-mute);
+	font-size: 0.68rem;
+	font-weight: 800;
+}
+
+html[data-theme="blueprint"] .room-also {
+	padding: 0.05rem 0.35rem;
+	border: 1px dashed rgba(255,255,255, 0.45);
+	color: var(--neo-mute);
+	font-size: 0.62rem;
+	font-weight: 800;
+}
+html[data-theme="blueprint"] .room-link h3 {
+	margin: 0 0 0.3rem;
+	font-family: var(--ds-font-display);
+	font-size: 1rem;
+	font-weight: 900;
+	line-height: 1.4;
+	word-break: break-word;
+}
+html[data-theme="blueprint"] .room-link:hover h3 {
+	color: #ff6b35;
+}
+html[data-theme="blueprint"] .room-link p {
+	margin: 0;
+	color: var(--neo-mute);
+	font-size: 0.8rem;
+	line-height: 1.6;
+}
+html[data-theme="blueprint"] .room-thumb {
+	flex: 0 0 128px;
+	margin: 0;
+	border: var(--neo-line);
+	overflow: hidden;
+}
+html[data-theme="blueprint"] .room-thumb img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 3 / 2;
+	object-fit: cover;
+}
+html[data-theme="blueprint"] .room-empty {
+	padding: 2rem;
+	border: var(--neo-line-thick);
+	background: var(--neo-paper-2);
+	color: var(--neo-mute);
+	font-size: 0.86rem;
+	font-weight: 800;
+	text-align: center;
+}
+
+
+html[data-theme="blueprint"] .room-head-main {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem 1.5rem;
+}
+html[data-theme="blueprint"] .room-head-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.55rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+html[data-theme="blueprint"] .room-head-stat {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	min-width: 5.7rem;
+	padding: 0.45rem 0.65rem 0.5rem;
+	border: var(--neo-line);
+	border-top: 1px solid rgba(255,255,255,0.30);
+	background-color: var(--neo-paper);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .room-head-stat:nth-child(1) { border-top-color: var(--neo-lime); }
+html[data-theme="blueprint"] .room-head-stat:nth-child(2) { border-top-color: var(--neo-pink); }
+html[data-theme="blueprint"] .room-head-stat:nth-child(3) { border-top-color: var(--neo-cyan); }
+html[data-theme="blueprint"] .room-head-stat:nth-child(4) { border-top-color: var(--neo-orange); }
+html[data-theme="blueprint"] .room-head-stat:nth-child(5) { border-top-color: rgba(255,255,255,0.30); }
+html[data-theme="blueprint"] .room-head-stat-label {
+	color: var(--neo-mute);
+	font-size: 0.64rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	line-height: 1.25;
+}
+html[data-theme="blueprint"] .room-head-stat-value {
+	font-family: var(--ds-font-display);
+	font-size: 1.05rem;
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	color: #ffffff;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+
+@media (max-width: 820px) {
+	html[data-theme="blueprint"] main > .corridor,
+	html[data-theme="blueprint"] main > .room {
+		width: min(1080px, calc(100% - 1.75rem));
+		padding: 1.5rem 0 3rem;
+	}
+	html[data-theme="blueprint"] .corridor-sign,
+	html[data-theme="blueprint"] .room-head {
+		padding: 1.4rem;
+		box-shadow: none;
+	}
+	html[data-theme="blueprint"] .corridor-walls {
+		padding: 1.1rem 0.75rem 0.9rem;
+		box-sizing: border-box;
+		overflow: hidden;
+	}
+	
+	html[data-theme="blueprint"] .corridor-bend {
+		align-items: stretch;
+		padding-left: 1.25rem;
+		border-left: var(--neo-line-thick);
+	}
+	
+	html[data-theme="blueprint"] .gate,
+	html[data-theme="blueprint"] .gate-left,
+	html[data-theme="blueprint"] .gate-right {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 100%;
+		min-height: 0;
+		align-self: stretch;
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-areas: "door plate" "door foot";
+		column-gap: 0.7rem;
+		margin-block: 0.55rem;
+		overflow: hidden;
+	}
+	
+	html[data-theme="blueprint"] .gate-left .gate-plate,
+	html[data-theme="blueprint"] .gate-right .gate-plate {
+		justify-content: flex-start;
+	}
+	html[data-theme="blueprint"] .gate-left .gate-foot,
+	html[data-theme="blueprint"] .gate-right .gate-foot {
+		align-items: flex-start;
+		text-align: left;
+	}
+	html[data-theme="blueprint"] .gate-door {
+		width: 42px;
+		min-height: 68px;
+	}
+	html[data-theme="blueprint"] .gate-latest {
+		max-width: 100%;
+		
+		word-break: break-word;
+		overflow-wrap: anywhere;
+	}
+	html[data-theme="blueprint"] .gate-name {
+		word-break: break-word;
+	}
+	html[data-theme="blueprint"] .gate {
+		min-width: 0;
+	}
+	html[data-theme="blueprint"] .gate-code {
+		font-size: 0.5rem;
+		letter-spacing: 0.04em;
+	}
+	
+	html[data-theme="blueprint"] .gate-door::after {
+		display: none;
+	}
+	html[data-theme="blueprint"] .gate-left::after,
+	html[data-theme="blueprint"] .gate-right::after {
+		left: -1.25rem;
+		right: auto;
+		top: 50%;
+		bottom: -1.4rem;
+	}
+	html[data-theme="blueprint"] .room-thumb {
+		flex-basis: 88px;
+	}
+	html[data-theme="blueprint"] .room-link {
+		padding: 0.85rem;
+	}
+	html[data-theme="blueprint"] .room-tab {
+		font-size: 0.7rem;
+		padding: 0.32rem 0.55rem;
+	}
+}
+
+/* ============================================================
+   14. DSHarness Guide —— 四个 Tab
+   ------------------------------------------------------------
+   四个入口平行，没有阅读先后 —— 所以是 Tab，不是书脊/章节。
+   一排四个等宽 Tab，选中态整块"按下"并染上该栏的颜色
+   （Physical Crushing：位移 == 阴影偏移，阴影归零）。
+   面板里只做一件事：通向对应文档的大号入口。
+   ============================================================ */
+html[data-theme="blueprint"] main > .harness-guide {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1080px;
+	margin-inline: auto;
+	padding: 2rem 0 4.5rem;
+}
+
+
+html[data-theme="blueprint"] .hg-sign {
+	margin-bottom: 2rem;
+	padding: 2rem 2.25rem 1.75rem;
+	background-color: var(--neo-paper);
+	background-image: var(--neo-paper-texture);
+	background-size: 180px 180px;
+	border: var(--neo-line-thick);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .hg-kicker {
+	display: block;
+	margin-bottom: 0.9rem;
+	padding-bottom: 0.55rem;
+	border-bottom: var(--neo-line);
+	color: #ffffff;
+	font-size: 0.66rem;
+	font-weight: 900;
+	letter-spacing: 0.2em;
+}
+html[data-theme="blueprint"] .hg-sign h1 {
+	margin: 0;
+	font-family: var(--ds-font-display);
+	font-size: clamp(2.2rem, 5.4vw, 3.5rem);
+	font-weight: 900;
+	line-height: 1.02;
+	letter-spacing: -0.035em;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .hg-lead {
+	max-width: 56ch;
+	margin: 0.9rem 0 0;
+	font-size: 0.9rem;
+	line-height: 1.75;
+	color: var(--neo-mute);
+}
+
+
+html[data-theme="blueprint"] .hg-tabs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+	gap: 0.75rem;
+	margin: 0 0 1.25rem;
+}
+html[data-theme="blueprint"] .hg-tab-input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+html[data-theme="blueprint"] .hg-tab {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	min-width: 0;
+	padding: 0.95rem 1rem;
+	border: var(--neo-line-thick);
+	box-shadow: none;
+	background-color: var(--neo-paper);
+	color: #ffffff;
+	cursor: pointer;
+	user-select: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .hg-tab:hover {
+	box-shadow: none;
+	transform: translate(-2px, -2px);
+}
+html[data-theme="blueprint"] .hg-tab-name {
+	min-width: 0;
+	font-family: var(--ds-font-display);
+	font-size: 0.98rem;
+	font-weight: 900;
+	letter-spacing: -0.02em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+html[data-theme="blueprint"] .hg-tab-go {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 1.6rem;
+	height: 1.6rem;
+	border: var(--neo-line);
+	background: #142b47;
+	color: #ffffff;
+	font-size: 0.9rem;
+	font-weight: 900;
+}
+
+
+
+html[data-theme="blueprint"] .hg-panels {
+	min-width: 0;
+	border: var(--neo-line-thick);
+	background-color: var(--neo-paper);
+	background-image: var(--neo-paper-texture);
+	background-size: 180px 180px;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .hg-panel {
+	display: none;
+	padding: 2rem 2.25rem 2.25rem;
+	border-top: 8px solid transparent;
+}
+html[data-theme="blueprint"] .hg-panel.tone-pink { border-top-color: var(--neo-pink); }
+html[data-theme="blueprint"] .hg-panel.tone-lime { border-top-color: var(--neo-lime); }
+html[data-theme="blueprint"] .hg-panel.tone-cyan { border-top-color: var(--neo-cyan); }
+html[data-theme="blueprint"] .hg-panel.tone-orange { border-top-color: var(--neo-orange); }
+html[data-theme="blueprint"] .hg-panel.tone-yellow { border-top-color: var(--neo-yellow); }
+html[data-theme="blueprint"] .hg-panel.tone-purple { border-top-color: var(--neo-purple); }
+html[data-theme="blueprint"] .hg-panel.tone-mint { border-top-color: var(--neo-mint); }
+
+html[data-theme="blueprint"] .hg-panel-head {
+	margin-bottom: 1.5rem;
+	padding-bottom: 1rem;
+	border-bottom: var(--neo-line);
+}
+html[data-theme="blueprint"] .hg-panel h2 {
+	margin: 0;
+	font-family: var(--ds-font-display);
+	font-size: clamp(1.5rem, 3.2vw, 2rem);
+	font-weight: 900;
+	line-height: 1.1;
+	letter-spacing: -0.025em;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .hg-panel-lead {
+	max-width: 52ch;
+	margin: 0.6rem 0 0;
+	font-size: 0.86rem;
+	line-height: 1.7;
+	color: var(--neo-mute);
+}
+
+
+html[data-theme="blueprint"] .hg-open {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 1.15rem 1.3rem;
+	border: var(--neo-line-thick);
+	box-shadow: none;
+	background-color: var(--neo-paper-2);
+	color: #ffffff;
+	text-decoration: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="blueprint"] .hg-open:hover {
+	background-color: var(--neo-yellow);
+	box-shadow: none;
+	transform: translate(-2px, -2px);
+}
+html[data-theme="blueprint"] .hg-open-url {
+	min-width: 0;
+	flex: 1;
+	font-size: 0.92rem;
+	font-weight: 800;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+html[data-theme="blueprint"] .hg-open-go {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 2.4rem;
+	height: 2.4rem;
+	border: var(--neo-line);
+	background: #142b47;
+	color: #ffffff;
+	font-size: 1.15rem;
+	font-weight: 900;
+}
+html[data-theme="blueprint"] .hg-panel-foot {
+	margin: 0.9rem 0 0;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	color: var(--neo-mute);
+}
+
+
+@media (max-width: 860px) {
+	
+	html[data-theme="blueprint"] main > .harness-guide {
+		width: 100%;
+		max-width: 100%;
+		box-sizing: border-box;
+		padding: 1.25rem 0 2.5rem;
+	}
+	html[data-theme="blueprint"] .hg-sign {
+		padding: 1.25rem;
+		box-shadow: none;
+	}
+	html[data-theme="blueprint"] .hg-tabs {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.6rem;
+		margin-bottom: 0.9rem;
+	}
+	html[data-theme="blueprint"] .hg-tab {
+		padding: 0.7rem 0.75rem;
+	}
+	html[data-theme="blueprint"] .hg-tab-name {
+		font-size: 0.84rem;
+	}
+	html[data-theme="blueprint"] .hg-tab-go {
+		width: 1.35rem;
+		height: 1.35rem;
+		font-size: 0.8rem;
+	}
+	html[data-theme="blueprint"] .hg-panels {
+		box-shadow: none;
+	}
+	html[data-theme="blueprint"] .hg-panel {
+		padding: 1.4rem 1.1rem 1.6rem;
+		border-top-width: 6px;
+	}
+	html[data-theme="blueprint"] .hg-open {
+		padding: 0.9rem 0.85rem;
+		box-shadow: none;
+	}
+	html[data-theme="blueprint"] .hg-open-go {
+		width: 2rem;
+		height: 2rem;
+	}
+}
+
+/* ============================================================
+   15. DSHarness Guide — 子文档站正文（quickstart 等）
+   set:html 注入的内容不带作用域属性，规则需显式限定 .docs-article
+   ============================================================ */
+html[data-theme="blueprint"] .docs-article { font-size: 1rem; line-height: 1.75; }
+html[data-theme="blueprint"] .docs-article > h1 {
+	margin: 0 0 1.1rem;
+	font-family: var(--ds-font-display);
+	font-size: clamp(1.7rem, 3vw, 2.3rem);
+	font-weight: 800;
+	line-height: 1.2;
+	letter-spacing: 0.02em;
+}
+html[data-theme="blueprint"] .docs-article > h2 {
+	margin: 2.1rem 0 0.7rem;
+	padding: 0.15rem 0 0.15rem 0.65rem;
+	border-left: 8px solid var(--neo-lime);
+	font-family: var(--ds-font-display);
+	font-size: 1.3rem;
+	font-weight: 800;
+	line-height: 1.35;
+}
+html[data-theme="blueprint"] .docs-article > h3 {
+	margin: 1.5rem 0 0.5rem;
+	font-size: 1.08rem;
+	font-weight: 800;
+}
+html[data-theme="blueprint"] .docs-article > p { margin: 0 0 0.95rem; }
+html[data-theme="blueprint"] .docs-article > p > strong { font-weight: 800; }
+html[data-theme="blueprint"] .docs-article > p code,
+html[data-theme="blueprint"] .docs-article li code {
+	padding: 0.05em 0.32em;
+	border: 1px solid color-mix(in srgb, var(--neo-ink) 35%, transparent);
+	background: color-mix(in srgb, var(--neo-cyan) 22%, transparent);
+	font-family: var(--ds-font);
+	font-size: 0.88em;
+	word-break: break-word;
+}
+html[data-theme="blueprint"] .docs-article > pre {
+	margin: 0 0 1.2rem;
+	padding: 0.95rem 1rem;
+	overflow-x: auto;
+	border: var(--neo-line-thick) solid var(--neo-ink);
+	background: #142b47;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .docs-article > pre code {
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.86rem;
+	line-height: 1.55;
+}
+html[data-theme="blueprint"] .docs-article > ul,
+html[data-theme="blueprint"] .docs-article > ol {
+	margin: 0 0 1.1rem;
+	padding-left: 1.4rem;
+}
+html[data-theme="blueprint"] .docs-article > ul { list-style: square; }
+html[data-theme="blueprint"] .docs-article > ol { list-style: decimal; }
+html[data-theme="blueprint"] .docs-article li { margin: 0.28rem 0; }
+html[data-theme="blueprint"] .docs-article li.task { list-style: none; margin-left: -1.2rem; }
+html[data-theme="blueprint"] .docs-article .box {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.05rem;
+	height: 1.05rem;
+	margin-right: 0.45rem;
+	border: 1px solid var(--neo-ink);
+	font-size: 0.7rem;
+	font-weight: 800;
+	vertical-align: -0.15rem;
+}
+html[data-theme="blueprint"] .docs-article li.task.done .box { background: var(--neo-lime); }
+html[data-theme="blueprint"] .docs-article > blockquote {
+	margin: 0 0 1.2rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--neo-ink);
+	border-left: 8px solid var(--neo-pink);
+	background: color-mix(in srgb, var(--neo-pink) 10%, var(--neo-paper));
+}
+html[data-theme="blueprint"] .docs-article > table {
+	width: 100%;
+	margin: 0 0 1.3rem;
+	border-collapse: collapse;
+	font-size: 0.92rem;
+}
+html[data-theme="blueprint"] .docs-article th,
+html[data-theme="blueprint"] .docs-article td {
+	padding: 0.5rem 0.65rem;
+	border: 1px solid var(--neo-ink);
+	text-align: left;
+	vertical-align: top;
+}
+html[data-theme="blueprint"] .docs-article th { background: color-mix(in srgb, var(--neo-cyan) 25%, var(--neo-paper)); font-weight: 800; }
+
+
+html[data-theme="blueprint"] .docs-article th:first-child,
+html[data-theme="blueprint"] .docs-article td:first-child {
+	white-space: normal;
+	min-width: 6.5rem;
+}
+
+html[data-theme="blueprint"] .docs-article table { width: 100%; table-layout: auto; }
+html[data-theme="blueprint"] .docs-article > hr { margin: 1.8rem 0; border: 0; border-top: 1px dashed color-mix(in srgb, var(--neo-ink) 45%, transparent); }
+html[data-theme="blueprint"] .docs-article a { color: var(--neo-ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+html[data-theme="blueprint"] .docs-article a:hover { color: var(--neo-pink); }
+
+html[data-theme="blueprint"] .hg-guide-entry {
+	display: inline-block;
+	margin-top: 0.85rem;
+	padding: 0.5rem 0.8rem;
+		border: var(--neo-line-thick) solid var(--neo-ink);
+	background: var(--neo-lime);
+	color: var(--neo-ink);
+	font-weight: 800;
+	text-decoration: none;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .hg-guide-entry:hover { transform: translate(2px, 2px); box-shadow: none; }
+
+
+
+
+html[data-theme="blueprint"] .doc-site {
+display: grid;
+grid-template-columns: 232px minmax(0, 1fr);
+gap: 0;
+width: min(100%, 1180px);
+margin: 0 auto;
+align-items: start;
+}
+html[data-theme="blueprint"] .docs-side {
+position: sticky;
+top: 1rem;
+padding: 1.1rem 1rem 1.25rem;
+border: var(--neo-line-thick, 1px) solid var(--neo-ink, rgba(255,255,255,0.30));
+background: var(--neo-paper, #1e3a5f);
+box-shadow: none;
+}
+html[data-theme="blueprint"] .docs-back {
+display: inline-flex;
+align-items: center;
+gap: 0.35rem;
+font-size: 0.82rem;
+font-weight: 700;
+text-decoration: none;
+color: var(--neo-ink, #ffffff);
+border-bottom: 1px solid var(--neo-ink, rgba(255,255,255,0.30));
+padding-bottom: 2px;
+}
+.docs-back:hover { color: var(--neo-pink, #ff6b35); }
+html[data-theme="blueprint"] .docs-side-title {
+margin: 1.1rem 0 0.65rem;
+font-family: var(--ds-font-display, inherit);
+font-size: 1.15rem;
+font-weight: 800;
+letter-spacing: 0.04em;
+}
+.docs-nav { display: flex; flex-direction: column; gap: 2px; }
+html[data-theme="blueprint"] .docs-nav-item {
+display: flex;
+align-items: baseline;
+gap: 0.55rem;
+padding: 0.42rem 0.5rem;
+font-size: 0.88rem;
+font-weight: 600;
+text-decoration: none;
+color: #ffffff;
+background: var(--neo-paper);
+border-left: 1px solid transparent;
+}
+.docs-nav-item:hover { background: color-mix(in srgb, var(--ds-vol, var(--neo-lime)) 32%, transparent); }
+html[data-theme="blueprint"] .docs-nav-item.current {
+border-left-color: var(--ds-vol, var(--neo-lime));
+background: color-mix(in srgb, var(--ds-vol, var(--neo-lime)) 45%, transparent);
+}
+html[data-theme="blueprint"] .docs-num {
+font-family: var(--ds-font, monospace);
+font-size: 0.72rem;
+opacity: 0.6;
+}
+html[data-theme="blueprint"] .docs-side-foot {
+margin-top: 1rem;
+padding-top: 0.6rem;
+border-top: 1px dashed color-mix(in srgb, var(--neo-ink, rgba(255,255,255,0.30)) 45%, transparent);
+font-size: 0.72rem;
+color: var(--neo-mute, #a7bfd8);
+}
+.docs-main { min-width: 0; padding: 1rem 0 3rem 2rem; }
+.docs-article { max-width: 74ch; }
+html[data-theme="blueprint"] .docs-pager {
+display: flex;
+justify-content: space-between;
+gap: 1rem;
+margin-top: 2.5rem;
+padding-top: 1rem;
+border-top: var(--neo-line-thick, 1px) solid var(--neo-ink, rgba(255,255,255,0.30));
+}
+html[data-theme="blueprint"] .docs-pager-link {
+display: flex;
+flex-direction: column;
+gap: 0.2rem;
+max-width: 45%;
+padding: 0.7rem 0.9rem;
+border: 1px solid var(--neo-ink, rgba(255,255,255,0.30));
+color: var(--neo-ink, #ffffff);
+text-decoration: none;
+box-shadow: none;
+}
+.docs-pager-link:hover { background: color-mix(in srgb, var(--neo-cyan, #2b5c8f) 35%, transparent); }
+.docs-pager-dir { font-size: 0.74rem; font-weight: 700; opacity: 0.7; }
+.docs-pager-title { font-weight: 800; }
+.docs-pager-link.next { margin-left: auto; text-align: right; }
+
+@media (max-width: 900px) {
+.doc-site { grid-template-columns: 1fr; }
+.docs-side { position: static; margin-bottom: 1.25rem; }
+.docs-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.docs-main { padding-left: 0; }
+}
+@media (max-width: 520px) {
+.docs-nav { grid-template-columns: 1fr; }
+}
+
+
+html[data-theme="blueprint"] .docs-article figure.docs-figure {
+	margin: 1.4rem 0 1.6rem;
+	padding: 0;
+	border: var(--neo-line-thick) solid var(--neo-ink);
+	background: var(--neo-paper);
+	box-shadow: none;
+	overflow: hidden;
+	max-width: 780px;
+}
+html[data-theme="blueprint"] .docs-article figure.docs-figure img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border: 0;
+}
+html[data-theme="blueprint"] .docs-article figure.docs-figure figcaption {
+	padding: 0.55rem 0.75rem;
+	border-top: 1px dashed color-mix(in srgb, var(--neo-ink) 45%, transparent);
+	background: color-mix(in srgb, var(--neo-cyan) 14%, var(--neo-paper));
+	color: color-mix(in srgb, var(--neo-ink) 78%, var(--neo-paper));
+	font-size: 0.86rem;
+	line-height: 1.55;
+}
+
+
+
+html[data-theme="blueprint"] .ds-prose .emdash-code {
+	margin: 0 0 1.2rem;
+}
+html[data-theme="blueprint"] .ds-prose .emdash-code pre {
+	margin: 0;
+	padding: 0.95rem 1rem;
+	overflow-x: auto;
+	border: var(--neo-line-thick) solid var(--neo-ink);
+	border-radius: 0;
+	background: #142b47;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-prose .emdash-code code {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.86rem;
+	line-height: 1.55;
+}
+
+
+/* integration rules merged */
+/* ============================================================
+   线上站整合区块样式（H1-H7 / P5 / N2）
+   基础样式走 --ds-* 变量 → 自动适配 Y2K / Neo 双主题
+   Neo 专属四色点状规则见文件末尾
+   ============================================================ */
+
+
+.ds-promo {
+	margin-top: 1.75rem;
+	padding: 1.1rem 1.25rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface-2);
+}
+.ds-promo-lead {
+	margin: 0 0 0.75rem;
+	line-height: 1.65;
+	color: var(--ds-text-secondary);
+	font-size: 0.88rem;
+}
+.ds-promo-cmd {
+	display: block;
+	overflow-x: auto;
+	padding: 0.7rem 0.9rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-bg);
+	color: var(--ds-text);
+	font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+	font-size: 0.8rem;
+	white-space: nowrap;
+}
+.ds-promo-links {
+	display: flex;
+	gap: 1rem;
+	margin-top: 0.7rem;
+}
+.ds-promo-links a {
+	color: var(--ds-accent-ink);
+	font-size: 0.8rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+.ds-promo-links a:hover { text-decoration: underline; }
+
+
+.ds-dsh-intro {
+	margin-top: 1.5rem;
+	padding: 1.25rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface);
+}
+.ds-dsh-intro h2 {
+	margin: 0 0 0.5rem;
+	font-size: 1.1rem;
+}
+.ds-dsh-intro h2 a { color: var(--ds-accent-ink); text-decoration: none; }
+.ds-dsh-intro h3 {
+	margin: 0 0 0.5rem;
+	font-size: 0.95rem;
+	color: var(--ds-accent-ink);
+}
+.ds-dsh-intro p {
+	margin: 0 0 0.75rem;
+	color: var(--ds-text-secondary);
+	font-size: 0.86rem;
+	line-height: 1.65;
+}
+.ds-dsh-features {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 0.5rem;
+	margin: 0.75rem 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-dsh-features li {
+	padding: 0.5rem 0.7rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface-2);
+	font-size: 0.78rem;
+}
+.ds-dsh-kg { font-size: 0.78rem !important; }
+.ds-dsh-kg a { color: var(--ds-accent-ink); text-decoration: none; }
+
+
+.ds-rail-tabs { display: inline-flex; gap: 0.4rem; margin-left: 0.75rem; }
+.ds-rail-tab {
+	padding: 0.3rem 0.7rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface-2);
+	color: var(--ds-text-secondary);
+	font-size: 0.75rem;
+	cursor: pointer;
+}
+.ds-rail-tab.active {
+	background: var(--ds-accent);
+	border-color: var(--ds-accent);
+	color: #ffffff;
+}
+.ds-rail-nav { margin-left: auto; display: flex; gap: 0.75rem; }
+.ds-rail-nav a { color: var(--ds-accent-ink); font-size: 0.78rem; text-decoration: none; }
+.ds-section-note {
+	margin: 0 0 1rem;
+	color: var(--ds-text-muted);
+	font-size: 0.8rem;
+}
+.ds-rail-wrap { display: flex; align-items: stretch; gap: 0.6rem; }
+.ds-rail-btn {
+	flex: 0 0 40px;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface-2);
+	color: var(--ds-text);
+	font-size: 1.4rem;
+	cursor: pointer;
+}
+.ds-rail-btn:hover { background: var(--ds-accent-soft); }
+.ds-rail {
+	flex: 1;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.ds-rail::-webkit-scrollbar { display: none; }
+.ds-rail-track {
+	display: flex;
+	gap: 0.9rem;
+	margin: 0;
+	padding: 0;
+	width: max-content;
+	list-style: none;
+}
+.ds-rail-card {
+	flex: 0 0 300px;
+	width: 300px;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface);
+	overflow: hidden;
+}
+.ds-rail-card a { color: inherit; text-decoration: none; }
+.ds-rail-card .ds-card-media { aspect-ratio: 16 / 9; overflow: hidden; }
+.ds-rail-card .ds-card-media img { width: 100%; height: 100%; object-fit: cover; }
+
+
+.ds-index-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 1rem;
+	margin-bottom: 1rem;
+}
+.ds-index-card {
+	padding: 1rem 1.1rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface);
+}
+.ds-index-card h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.ds-index-card p { margin: 0 0 0.7rem; color: var(--ds-text-secondary); font-size: 0.8rem; }
+.ds-index-url { display: flex; align-items: center; gap: 0.5rem; }
+.ds-index-url code {
+	flex: 1;
+	min-width: 0;
+	overflow-x: auto;
+	padding: 0.45rem 0.6rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-bg);
+	font-size: 0.72rem;
+	white-space: nowrap;
+}
+.ds-index-url button,
+.ds-guide-index-card button {
+	padding: 0.4rem 0.7rem;
+	border: 1px solid var(--ds-accent);
+	border-radius: 0;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent-ink);
+	font-size: 0.75rem;
+	cursor: pointer;
+}
+.ds-index-steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	margin: 0 0 1rem;
+	padding-left: 1.2rem;
+	color: var(--ds-text-secondary);
+	font-size: 0.82rem;
+}
+.ds-index-guide {
+	display: inline-block;
+	color: var(--ds-accent-ink);
+	font-size: 0.85rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+.ds-index-guide:hover { text-decoration: underline; }
+
+
+.ds-new-count {
+	padding: 0.2rem 0.6rem;
+	border-radius: 0;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent-ink);
+	font-size: 0.75rem;
+}
+.ds-new-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-new-list li {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0.7rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface);
+	font-size: 0.78rem;
+}
+.ds-new-list li a {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--ds-text);
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.ds-new-list li a:hover { color: var(--ds-accent-ink); }
+.ds-new-kind, .ds-new-star, .ds-new-badge { font-size: 0.68rem; white-space: nowrap; }
+.ds-new-kind { color: var(--ds-text-muted); }
+.ds-new-star { color: var(--ds-accent-ink); }
+.ds-new-badge {
+	padding: 0.1rem 0.35rem;
+	border-radius: 0;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent-ink);
+	font-weight: 700;
+}
+.ds-more-btn {
+	display: block;
+	margin: 1rem auto 0;
+	padding: 0.5rem 1.2rem;
+	border: 1px solid var(--ds-accent);
+	border-radius: 0;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent-ink);
+	font-size: 0.8rem;
+	cursor: pointer;
+}
+.ds-new-extra { margin-top: 0.5rem; }
+
+
+.ds-guide { max-width: 980px; margin: 0 auto; }
+.ds-guide h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 1rem; }
+.ds-guide-lead {
+	padding: 0.9rem 1rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface-2);
+	color: var(--ds-text-secondary);
+	font-size: 0.85rem;
+	line-height: 1.7;
+}
+.ds-guide-indexes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 1rem;
+	margin: 1.5rem 0;
+}
+.ds-guide-index-card {
+	padding: 1rem 1.1rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface);
+}
+.ds-guide-index-card h2 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.ds-guide-index-card p { margin: 0 0 0.7rem; color: var(--ds-text-secondary); font-size: 0.8rem; }
+.ds-guide-sec { margin: 2rem 0; }
+.ds-guide-sec h2 {
+	margin-bottom: 0.8rem;
+	padding-bottom: 0.4rem;
+	border-bottom: 1px solid var(--ds-accent-soft);
+	font-size: 1.15rem;
+}
+.ds-guide-steps { padding-left: 1.4rem; }
+.ds-guide-steps li { margin-bottom: 1.2rem; }
+.ds-guide-steps h3 { margin: 0 0 0.35rem; font-size: 0.95rem; }
+.ds-guide-steps p { margin: 0; color: var(--ds-text-secondary); font-size: 0.85rem; line-height: 1.7; }
+.ds-guide-warn {
+	margin-top: 0.5rem !important;
+	padding: 0.6rem 0.8rem;
+	border-left: 1px solid var(--ds-accent);
+	background: var(--ds-accent-soft);
+}
+.ds-guide-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.ds-guide-table th, .ds-guide-table td {
+	padding: 0.6rem 0.7rem;
+	border: 1px solid var(--ds-border);
+	text-align: left;
+	vertical-align: top;
+}
+.ds-guide-table th { background: var(--ds-surface-2); }
+.ds-guide-table code { font-size: 0.72rem; word-break: break-all; }
+.ds-guide-code {
+	overflow-x: auto;
+	padding: 1rem;
+	border-radius: 0;
+	background: var(--ds-surface-2);
+	font-size: 0.8rem;
+	line-height: 1.6;
+}
+.ds-guide-sec > p, .ds-guide-sec > ul { color: var(--ds-text-secondary); font-size: 0.85rem; line-height: 1.7; }
+.ds-guide-faq dt { margin-top: 0.9rem; font-weight: 700; font-size: 0.88rem; }
+.ds-guide-faq dd { margin: 0.25rem 0 0; color: var(--ds-text-secondary); font-size: 0.84rem; }
+.ds-guide-foot {
+	margin-top: 2rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--ds-border);
+	color: var(--ds-text-muted);
+	font-size: 0.78rem;
+}
+
+
+.ds-footer-inner > div ul { margin: 0; padding: 0; list-style: none; }
+.ds-footer-inner > div li { margin-bottom: 0.35rem; }
+.ds-footer-inner > div li a { font-size: 0.82rem; }
+
+/* ============================================================
+   Neo 专属：四色点状分布（黑只做边框与文字）
+   ============================================================ */
+html[data-theme="blueprint"] .ds-promo {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-cyan);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-promo-cmd {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+}
+html[data-theme="blueprint"] .ds-promo-links a {
+	padding: 0.1rem 0.4rem;
+	border: var(--neo-line);
+	background: var(--neo-lime);
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-dsh-intro {
+	border: var(--neo-line-thick);
+	border-radius: 0;
+	background: var(--neo-paper);
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-dsh-features li:nth-child(4n + 1) { background: var(--neo-lime); }
+html[data-theme="blueprint"] .ds-dsh-features li:nth-child(4n + 2) { background: var(--neo-cyan); }
+html[data-theme="blueprint"] .ds-dsh-features li:nth-child(4n + 3) { background: var(--neo-orange); }
+html[data-theme="blueprint"] .ds-dsh-features li:nth-child(4n + 4) { background: var(--neo-pink); }
+html[data-theme="blueprint"] .ds-dsh-features li {
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: none;
+}
+
+html[data-theme="blueprint"] .ds-rail-tab {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+	box-shadow: none;
+	font-weight: 700;
+}
+html[data-theme="blueprint"] .ds-rail-tab.active { background: var(--neo-pink); border-color: rgba(255,255,255,0.30); color: #ffffff; }
+html[data-theme="blueprint"] .ds-rail-btn {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-yellow);
+	box-shadow: none;
+	font-weight: 700;
+}
+html[data-theme="blueprint"] .ds-rail-card {
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-rail-card:hover { background: var(--neo-cyan); }
+
+html[data-theme="blueprint"] .ds-index-card {
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-index-card:nth-child(1) { background: var(--neo-lime); }
+html[data-theme="blueprint"] .ds-index-card:nth-child(2) { background: var(--neo-cyan); }
+html[data-theme="blueprint"] .ds-index-url code { border: var(--neo-line); border-radius: 0; background: var(--neo-paper); }
+html[data-theme="blueprint"] .ds-index-url button,
+html[data-theme="blueprint"] .ds-guide-index-card button {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-pink);
+	color: #ffffff;
+	box-shadow: none;
+	font-weight: 700;
+}
+html[data-theme="blueprint"] .ds-index-guide,
+html[data-theme="blueprint"] .ds-rail-nav a {
+	padding: 0.15rem 0.5rem;
+	border: var(--neo-line);
+	background: var(--neo-orange);
+	color: #ffffff;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+html[data-theme="blueprint"] .ds-new-count { border: var(--neo-line); border-radius: 0; background: var(--neo-pink); color: #ffffff; }
+html[data-theme="blueprint"] .ds-new-list li {
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-new-list li:nth-child(4n + 1):hover { background: var(--neo-lime); }
+html[data-theme="blueprint"] .ds-new-list li:nth-child(4n + 2):hover { background: var(--neo-cyan); }
+html[data-theme="blueprint"] .ds-new-list li:nth-child(4n + 3):hover { background: var(--neo-orange); }
+html[data-theme="blueprint"] .ds-new-list li:nth-child(4n + 4):hover { background: var(--neo-pink); }
+html[data-theme="blueprint"] .ds-new-badge { border: var(--neo-line); border-radius: 0; background: var(--neo-yellow); color: #ffffff; }
+html[data-theme="blueprint"] .ds-more-btn {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-paper);
+	box-shadow: none;
+	color: #ffffff;
+	font-weight: 700;
+}
+
+html[data-theme="blueprint"] .ds-guide h1::after {
+	content: "";
+	display: block;
+	width: min(100%, 10rem);
+	height: 6px;
+	margin-top: 0.5rem;
+	border: var(--neo-line);
+	background: var(--neo-pink);
+}
+html[data-theme="blueprint"] .ds-guide-lead { border: var(--neo-line); border-radius: 0; background: var(--neo-cyan); box-shadow: none; }
+html[data-theme="blueprint"] .ds-guide-index-card {
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .ds-guide-index-card:nth-child(1) { background: var(--neo-lime); }
+html[data-theme="blueprint"] .ds-guide-index-card:nth-child(2) { background: var(--neo-orange); }
+html[data-theme="blueprint"] .ds-guide-sec h2 {
+	display: inline-block;
+	padding: 0.3rem 0.7rem;
+	border: var(--neo-line);
+	background: var(--neo-yellow);
+	box-shadow: none;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-guide-steps h3 { color: #ffffff; }
+html[data-theme="blueprint"] .ds-guide-warn { border-left: var(--neo-line-thick); background: var(--neo-orange); }
+html[data-theme="blueprint"] .ds-guide-table th,
+html[data-theme="blueprint"] .ds-guide-table td { border: var(--neo-line); }
+html[data-theme="blueprint"] .ds-guide-table th { background: var(--neo-cyan); }
+html[data-theme="blueprint"] .ds-guide-code { border: var(--neo-line); border-radius: 0; background: var(--neo-paper); }
+html[data-theme="blueprint"] .ds-guide-faq dt { padding: 0.1rem 0.4rem; border-left: 1px solid var(--neo-pink); }
+
+
+@media (max-width: 760px) {
+	.ds-rail-nav { display: none; }
+	.ds-rail-card { flex-basis: 260px; width: 260px; }
+	.ds-index-url { flex-wrap: wrap; }
+	.ds-index-url code { flex-basis: 100%; }
+	.ds-guide-indexes { grid-template-columns: 1fr; }
+}
+
+
+[hidden] { display: none !important; }
+
+/* ============================================================
+   全局紧凑化：模块间距 / 文字间距 / 行距整体收紧
+   ============================================================ */
+body,
+.ds-main { line-height: 1.45; }
+.ds-main { padding: 1.25rem 1.5rem 2.5rem; }
+
+
+.ds-section { margin-top: 1.75rem; }
+.ds-section-head { margin-bottom: 0.6rem; gap: 0.75rem; }
+.ds-section-note { margin: 0 0 0.6rem; line-height: 1.45; }
+
+
+.ds-cards { gap: 0.8rem; }
+.ds-card-body { padding: 0.6rem 0.7rem 0.7rem; gap: 0.25rem; }
+.ds-card-title { line-height: 1.25; }
+.ds-card-desc { line-height: 1.4; }
+.ds-card-meta { padding-top: 0.25rem; }
+
+
+.ds-promo { margin-top: 1rem; padding: 0.75rem 0.9rem; }
+.ds-promo-lead { margin-bottom: 0.5rem; line-height: 1.45; }
+.ds-promo-cmd { padding: 0.5rem 0.7rem; }
+.ds-promo-links { margin-top: 0.5rem; gap: 0.75rem; }
+.ds-dsh-intro { margin-top: 1rem; padding: 0.9rem; }
+.ds-dsh-intro h2,
+.ds-dsh-intro h3 { margin-bottom: 0.35rem; }
+.ds-dsh-intro p { margin-bottom: 0.5rem; line-height: 1.45; }
+.ds-dsh-features { gap: 0.4rem; margin: 0.5rem 0; }
+.ds-dsh-features li { padding: 0.35rem 0.55rem; }
+.ds-rail-tab { padding: 0.2rem 0.55rem; }
+.ds-rail-track { gap: 0.6rem; }
+.ds-rail-card { flex-basis: 260px; width: 260px; }
+.ds-index-cards { gap: 0.7rem; margin-bottom: 0.7rem; }
+.ds-index-card { padding: 0.7rem 0.8rem; }
+.ds-index-card p { margin-bottom: 0.5rem; }
+.ds-index-steps { gap: 0.35rem 0.75rem; margin-bottom: 0.7rem; line-height: 1.45; }
+.ds-new-list { gap: 0.4rem; }
+.ds-new-list li { padding: 0.35rem 0.6rem; }
+.ds-more-btn { margin-top: 0.7rem; padding: 0.4rem 1rem; }
+
+
+.ds-footer { margin-top: 2rem; }
+.ds-footer-inner { padding: 1.4rem 1.25rem 1.1rem; gap: 1rem; }
+.ds-footer h2,
+.ds-footer h3 { margin-bottom: 0.4rem; }
+.ds-footer p { line-height: 1.45; }
+.ds-footer ul { gap: 0.22rem; }
+.ds-footer-bottom { padding: 0.7rem 1.25rem; }
+
+
+.ds-guide h1 { margin-bottom: 0.7rem; }
+.ds-guide-lead { padding: 0.65rem 0.8rem; margin-bottom: 0.7rem; line-height: 1.45; }
+
+
+html[data-theme="blueprint"] .ds-nav { height: 56px; gap: 0.75rem; }
+html[data-theme="blueprint"] .ds-hero { padding: 1.75rem var(--neo-bleed); }
+html[data-theme="blueprint"] .ds-hero h1 { margin-top: 0.8rem; }
+html[data-theme="blueprint"] .ds-hero p.ds-sub { margin-top: 0.7rem; line-height: 1.45; }
+html[data-theme="blueprint"] .ds-main > .ds-section { padding: 2.25rem var(--neo-bleed); }
+html[data-theme="blueprint"] .ds-section-head { padding-bottom: 0.5rem; margin-bottom: 0.9rem; }
+html[data-theme="blueprint"] .ds-cards { gap: 0.9rem; }
+html[data-theme="blueprint"] .ds-workbench .ds-card .ds-card-body { padding: 0.5rem 0.6rem 0.6rem; }
+html[data-theme="blueprint"] .ds-card-title { line-height: 1.2; }
+html[data-theme="blueprint"] .ds-card-desc { line-height: 1.35; }
+html[data-theme="blueprint"] .ds-footer { margin-top: 2rem; }
+html[data-theme="blueprint"] .ds-footer-inner { padding: 1.3rem 1.25rem 1rem; gap: 0.9rem; }
+
+/* ============================================================
+   M5: 索引源推广卡（线上 mi-promo 原版结构迁移）
+   左侧：徽章 / 标题 / 副标题 / 两份索引 URL / 接入三步
+   右侧：DSH 客户端「插件」页 + 索引源弹窗示意图（纯 CSS 绘制）
+   基础样式走 --ds-* 变量自动适配双主题；Neo 另叠四色点状
+   ============================================================ */
+.mi-promo { margin-top: 1.75rem; }
+.mi-promo-inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 336px;
+	gap: 1.6rem;
+	align-items: start;
+	padding: 1.5rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface-2);
+}
+.mi-promo-main { min-width: 0; }
+.mi-promo-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.25rem 0.7rem;
+	margin-bottom: 0.7rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent-ink);
+	font-size: 0.7rem;
+	font-weight: 700;
+}
+.mi-promo-title {
+	margin: 0 0 0.5rem;
+	font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+	font-weight: 800;
+	line-height: 1.3;
+	color: var(--ds-text);
+}
+.mi-promo-sub {
+	margin: 0 0 1rem;
+	font-size: 0.85rem;
+	line-height: 1.6;
+	color: var(--ds-text-secondary);
+}
+.mi-promo-guide {
+	color: var(--ds-accent-ink);
+	font-weight: 700;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.mi-promo-guide:hover { text-decoration: underline; }
+
+
+.mi-promo-urls {
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface);
+	padding: 0.15rem 1rem;
+}
+.mi-url-row { padding: 0.7rem 0; }
+.mi-url-row + .mi-url-row { border-top: 1px dashed var(--ds-border); }
+.mi-url-head {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+	margin-bottom: 0.4rem;
+}
+.mi-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.15rem 0.55rem;
+	border-radius: 0;
+	font-size: 0.7rem;
+	font-weight: 700;
+	color: var(--ds-accent-ink);
+	background: var(--ds-accent-soft);
+}
+.mi-url-desc { font-size: 0.75rem; color: var(--ds-text-muted); }
+.mi-url-body { display: flex; align-items: center; gap: 0.6rem; }
+.mi-url {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--ds-accent-ink);
+	overflow-wrap: anywhere;
+}
+.mi-copy {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.32rem 0.6rem;
+	font-size: 0.72rem;
+	font-weight: 600;
+	color: var(--ds-text-secondary);
+	background: var(--ds-bg);
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	cursor: pointer;
+	transition: color 0.15s ease, border-color 0.15s ease;
+}
+.mi-copy:hover { color: var(--ds-text); border-color: var(--ds-accent); }
+.mi-copy svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.mi-copy-done { display: none; }
+.mi-copy.is-copied .mi-copy-t { display: none; }
+.mi-copy.is-copied .mi-copy-done { display: inline; color: var(--ds-accent-ink); }
+
+
+.mi-promo-steps {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.7rem;
+	margin-top: 1rem;
+	padding-top: 0.8rem;
+	border-top: 1px solid var(--ds-border);
+	font-size: 0.76rem;
+	color: var(--ds-text-secondary);
+}
+.mi-steps-label { font-weight: 700; color: var(--ds-text); }
+.mi-step {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.35rem;
+	
+	color: var(--ds-text);
+}
+.mi-step i {
+	display: inline-grid;
+	place-items: center;
+	width: 1.05rem;
+	height: 1.05rem;
+	border-radius: 0;
+	font-style: normal;
+	font-size: 0.65rem;
+	font-weight: 700;
+	color: var(--ds-accent-ink);
+	background: var(--ds-accent-soft);
+}
+.mi-arrow { color: var(--ds-text-muted); }
+
+
+.mi-promo-mock { min-width: 0; }
+.mi-mock {
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface);
+	overflow: hidden;
+	box-shadow: none;
+}
+.mi-mock-bar {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.5rem 0.7rem;
+	border-bottom: 1px solid var(--ds-border);
+	background: var(--ds-bg);
+}
+.mi-mock-dot { width: 9px; height: 9px; border-radius: 0; }
+.mi-mock-dot.r { background: #ff6b35; }
+.mi-mock-dot.y { background: #a0c4e8; }
+.mi-mock-dot.g { background: #4a90d9; }
+.mi-mock-title {
+	flex: 1 1 auto;
+	text-align: center;
+	margin-right: 2rem;
+	font-size: 0.7rem;
+	font-weight: 700;
+	color: var(--ds-text-muted);
+}
+.mi-mock-body { position: relative; padding: 0.75rem 0.85rem 0.9rem; }
+.mi-mock-head { margin-bottom: 0.6rem; }
+.mi-mock-h1 {
+	display: block;
+	font-size: 0.95rem;
+	font-weight: 700;
+	color: var(--ds-text);
+	line-height: 1.3;
+}
+.mi-mock-h2 {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin-top: 0.15rem;
+	font-size: 0.68rem;
+	color: var(--ds-text-muted);
+}
+.mi-mock-info { font-style: normal; font-size: 0.68rem; opacity: 0.7; }
+.mi-mock-tabs {
+	display: flex;
+	gap: 1rem;
+	margin-bottom: 0.6rem;
+	font-size: 0.72rem;
+	color: var(--ds-text-muted);
+}
+.mi-mock-tab.is-on {
+	color: var(--ds-accent-ink);
+	font-weight: 700;
+	box-shadow: none;
+}
+.mi-mock-list { opacity: 0.42; min-height: 232px; }
+.mi-mock-row {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.45rem 0.6rem;
+	margin-bottom: 0.35rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-bg);
+}
+.mi-mock-row:last-child { margin-bottom: 0; }
+.mi-mock-row-main { flex: 1 1 auto; min-width: 0; }
+.mi-mock-name {
+	display: block;
+	font-size: 0.72rem;
+	font-weight: 700;
+	color: var(--ds-text);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.mi-mock-sub { display: block; font-size: 0.6rem; color: var(--ds-text-muted); }
+.mi-mock-btn {
+	flex: 0 0 auto;
+	padding: 0.15rem 0.5rem;
+	border: 1px solid var(--ds-accent);
+	border-radius: 0;
+	font-size: 0.64rem;
+	font-weight: 700;
+	color: var(--ds-accent-ink);
+	background: transparent;
+}
+.mi-mock-btn.is-on {
+	color: var(--ds-accent-ink);
+	background: var(--ds-accent-soft);
+}
+
+
+.mi-mock-dialog {
+	position: absolute;
+	left: 0.5rem;
+	right: 0.5rem;
+	top: 116px;
+	z-index: 3;
+	margin: 0;
+	padding: 0.7rem 0.75rem 0.8rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface-2);
+	box-shadow: none;
+}
+.mi-mock-dlg-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 0.45rem;
+}
+.mi-mock-dlg-title { font-size: 0.8rem; font-weight: 700; color: var(--ds-text); }
+.mi-mock-dlg-x { font-size: 0.9rem; line-height: 1; color: var(--ds-text-muted); }
+.mi-mock-dlg-desc {
+	margin: 0 0 0.6rem;
+	font-size: 0.66rem;
+	line-height: 1.6;
+	color: var(--ds-text-secondary);
+}
+.mi-mock-dlg-input { display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.6rem; }
+.mi-mock-dlg-url {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0.4rem 0.55rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 0;
+	background: var(--ds-surface);
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.6rem;
+	color: var(--ds-text);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.mi-mock-dlg-btn {
+	flex: 0 0 auto;
+	padding: 0.4rem 0.6rem;
+	border-radius: 0;
+	font-size: 0.66rem;
+	font-weight: 700;
+	color: var(--ds-accent-ink);
+	background: var(--ds-accent-soft);
+}
+.mi-mock-dlg-note {
+	padding: 0.45rem 0.6rem;
+	border: 1px solid rgba(200, 150, 40, 0.35);
+	border-radius: 0;
+	background: rgba(240, 180, 90, 0.12);
+	font-size: 0.6rem;
+	line-height: 1.55;
+	color: #ff6b35;
+}
+
+
+html[data-theme="blueprint"] .mi-promo-inner {
+	border: var(--neo-line-thick);
+	border-radius: 0;
+	box-shadow: none;
+	background: var(--neo-paper);
+	gap: 1.25rem;
+}
+html[data-theme="blueprint"] .mi-promo-badge {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #3b6f9c;
+	color: #ffffff;
+	box-shadow: none;
+}
+html[data-theme="blueprint"] .mi-promo-title { font-family: var(--neo-mono); text-transform: uppercase; }
+html[data-theme="blueprint"] .mi-promo-guide { color: #ffffff; background: #2b5c8f; padding: 0 0.2rem; }
+html[data-theme="blueprint"] .mi-promo-urls { border: var(--neo-line); border-radius: 0; background: var(--neo-paper); }
+html[data-theme="blueprint"] .mi-url-row + .mi-url-row { border-top-style: solid; }
+html[data-theme="blueprint"] .mi-pill { border: var(--neo-line); border-radius: 0; background: #2b5c8f; color: #ffffff; }
+html[data-theme="blueprint"] .mi-url { color: #ffffff; }
+html[data-theme="blueprint"] .mi-copy { border: var(--neo-line); border-radius: 0; background: #2f6db3; color: #ffffff; box-shadow: none; }
+html[data-theme="blueprint"] .mi-copy:hover { background: #24486f; }
+html[data-theme="blueprint"] .mi-copy.is-copied .mi-copy-done { color: #ffffff; }
+html[data-theme="blueprint"] .mi-step i { border: var(--neo-line); border-radius: 0; background: #24486f; color: #ffffff; }
+html[data-theme="blueprint"] .mi-mock { border: var(--neo-line-thick); border-radius: 0; box-shadow: none; }
+html[data-theme="blueprint"] .mi-mock-bar { background: #24486f; border-bottom: var(--neo-line-thick); }
+html[data-theme="blueprint"] .mi-mock-tab.is-on { color: #ffffff; box-shadow: none; }
+html[data-theme="blueprint"] .mi-mock-row { border: var(--neo-line); border-radius: 0; }
+html[data-theme="blueprint"] .mi-mock-btn,
+html[data-theme="blueprint"] .mi-mock-btn.is-on { border: var(--neo-line); border-radius: 0; color: #ffffff; background: #24486f; }
+html[data-theme="blueprint"] .mi-mock-dialog { border: var(--neo-line-thick); border-radius: 0; background: var(--neo-paper); box-shadow: none; }
+html[data-theme="blueprint"] .mi-mock-dlg-url { border: var(--neo-line); border-radius: 0; }
+html[data-theme="blueprint"] .mi-mock-dlg-btn { border: var(--neo-line); border-radius: 0; background: #2b5c8f; color: #ffffff; }
+html[data-theme="blueprint"] .mi-mock-dlg-note { border: var(--neo-line); border-radius: 0; background: #3b6f9c; color: #ffffff; }
+
+
+@media (max-width: 980px) {
+	.mi-promo-inner { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.1rem; }
+	.mi-promo-title { font-size: 1.25rem; }
+	.mi-promo-mock { display: none; }
+}
+
+/* ============================================================
+   统计条：宽屏不再把数字拉开
+   —— 原实现是 repeat(auto-fit, minmax(150px, 1fr)) 等分网格，
+      宽屏下每格独占 1/4 屏宽，数字被推到格子中线，与竖线之间
+      出现大片空白。
+   —— 改为 flex 按内容宽度排列、整体靠左，数字紧贴自己的竖线，
+      右侧剩余空间留白（不再用加大 padding 去掩盖）。
+   ============================================================ */
+html[data-theme="blueprint"] .ds-stats {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	align-items: stretch;
+}
+
+html[data-theme="blueprint"] .ds-stat {
+	flex: 0 1 auto;
+	min-width: 0;
+	box-sizing: border-box;
+	padding-left: var(--neo-bleed);
+	padding-right: 2.25rem;
+}
+html[data-theme="blueprint"] .ds-stat + .ds-stat {
+	padding-left: 2.25rem;
+}
+
+html[data-theme="blueprint"] .ds-stat:first-child {
+	padding-left: var(--neo-bleed);
+}
+
+html[data-theme="blueprint"] .ds-stat:last-child {
+	border-right: 0;
+}
+@media (max-width: 900px) {
+	html[data-theme="blueprint"] .ds-stat {
+		padding-left: 1.6rem;
+		padding-right: 1rem;
+	}
+}
+
+
+
+.ds-guide-entry { margin-top: 1.75rem; }
+.ds-guide-entry-head { margin-bottom: 0.9rem; }
+.ds-guide-kicker {
+	display: inline-block; font-size: 0.7rem; font-weight: 800;
+	letter-spacing: 0.14em; color: var(--ds-accent-ink);
+}
+.ds-guide-title {
+	margin: 0.3rem 0 0; font-family: var(--ds-font-display, var(--ds-font));
+	font-size: 1.2rem; font-weight: 900; color: var(--ds-text);
+}
+.ds-guide-sub {
+	margin: 0.35rem 0 0; font-size: 0.85rem; line-height: 1.6;
+	color: var(--ds-text-secondary);
+}
+.ds-guide-tabs {
+	display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.75rem;
+}
+a.hg-tab { text-decoration: none; }
+.ds-guide-tabs .hg-tab {
+	display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-width: 0;
+	padding: 0.95rem 1rem; border: 1px solid var(--ds-border); border-radius: 0;
+	background: var(--ds-surface); color: var(--ds-text); font-weight: 700; text-decoration: none;
+}
+.ds-guide-tabs .hg-tab:hover { border-color: var(--ds-accent); }
+.ds-guide-tabs .hg-tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-guide-tabs .hg-tab-go {
+	flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem;
+	border: 1px solid var(--ds-border); border-radius: 0;
+}
+
+
+/* ============================================================
+   BLUEPRINT DESIGN LAYER — hand-written (grid, type, surfaces,
+   dimension callouts, component overrides for scoped styles)
+   ============================================================ */
+
+@font-face {
+	font-family: "JetBrains Mono";
+	src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "JetBrains Mono";
+	src: url("/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+/* ---- 1. Canvas & foundation ------------------------------------ */
+html[data-theme="blueprint"] {
+	color-scheme: dark;
+	background-color: #1e3a5f;
+}
+html[data-theme="blueprint"] body {
+	margin: 0;
+	background-color: #1e3a5f !important;
+	background-image:
+		linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+		linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px) !important;
+	background-size: 8px 8px, 8px 8px, 80px 80px, 80px 80px !important;
+	background-attachment: fixed !important;
+	background-repeat: repeat !important;
+	color: #ffffff !important;
+	font-family: var(--ds-font) !important;
+	font-size: 13px;
+	line-height: 1.65;
+	-webkit-font-smoothing: antialiased;
+}
+html[data-theme="blueprint"] body *,
+html[data-theme="blueprint"] body *::before,
+html[data-theme="blueprint"] body *::after {
+	font-family: var(--ds-font) !important;
+}
+html[data-theme="blueprint"] *,
+html[data-theme="blueprint"] *::before,
+html[data-theme="blueprint"] *::after {
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+}
+html[data-theme="blueprint"] :focus-visible {
+	outline: 1px solid #ff6b35 !important;
+	outline-offset: 2px !important;
+}
+html[data-theme="blueprint"] ::selection {
+	background: rgba(74, 144, 217, 0.55);
+	color: #ffffff;
+}
+html[data-theme="blueprint"] a {
+	color: #a0c4e8;
+	text-underline-offset: 3px;
+}
+html[data-theme="blueprint"] a:hover {
+	color: #ffffff;
+}
+html[data-theme="blueprint"] h1,
+html[data-theme="blueprint"] h2,
+html[data-theme="blueprint"] h3,
+html[data-theme="blueprint"] h4 {
+	font-family: var(--ds-font) !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.06em;
+	color: #ffffff;
+}
+
+/* thin top instruction strip */
+html[data-theme="blueprint"] body::after {
+	content: "DSH.GUIDE · 工程蓝图 BLUEPRINT · REV 1.0 · SHEET 01 / 01";
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 40;
+	display: block;
+	padding: 3px 10px;
+	background: rgba(15, 33, 55, 0.92);
+	border-top: 1px solid rgba(255, 255, 255, 0.22);
+	color: rgba(160, 196, 232, 0.85);
+	font-size: 9px;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	pointer-events: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+@media print {
+	html[data-theme="blueprint"] body::after { display: none; }
+}
+
+/* ---- 2. Header / navigation -------------------------------- */
+html[data-theme="blueprint"] .ds-header {
+	background: rgba(21, 44, 73, 0.86) !important;
+	background-image: none !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+}
+html[data-theme="blueprint"] .ds-header::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	height: 3px;
+	background: repeating-linear-gradient(
+		90deg,
+		rgba(255, 255, 255, 0.55) 0 1px,
+		transparent 1px 80px
+	);
+	opacity: 0.55;
+	pointer-events: none;
+}
+html[data-theme="blueprint"] .ds-nav {
+	max-width: 1280px;
+	padding-left: 16px;
+	padding-right: 16px;
+	gap: 0.9rem;
+}
+html[data-theme="blueprint"] .ds-brand {
+	background: transparent !important;
+	border: 1px solid rgba(255, 255, 255, 0.35) !important;
+	color: #ffffff !important;
+	padding: 0 !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.14em !important;
+	text-transform: uppercase;
+}
+html[data-theme="blueprint"] .ds-brand::after {
+	width: 0.55rem !important;
+	background: #ff6b35 !important;
+	border-left: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+html[data-theme="blueprint"] .ds-brand > * {
+	padding: 0.42rem 0.6rem !important;
+}
+html[data-theme="blueprint"] .ds-brand img {
+	filter: none !important;
+}
+html[data-theme="blueprint"] .ds-nav-link {
+	color: rgba(255, 255, 255, 0.78) !important;
+	font-size: 11px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.14em !important;
+	text-transform: uppercase;
+	padding: 0.35rem 0.55rem !important;
+	border: 1px solid transparent !important;
+	background: transparent !important;
+}
+html[data-theme="blueprint"] .ds-nav-link:hover {
+	color: #ffffff !important;
+	border-color: rgba(255, 255, 255, 0.32) !important;
+	background: rgba(255, 255, 255, 0.06) !important;
+}
+html[data-theme="blueprint"] .ds-nav-link[aria-current="page"] {
+	color: #ffffff !important;
+	background: rgba(74, 144, 217, 0.28) !important;
+	border-color: #4a90d9 !important;
+}
+html[data-theme="blueprint"] .ds-lang {
+	border: 1px solid rgba(255, 255, 255, 0.3) !important;
+	background: transparent !important;
+}
+html[data-theme="blueprint"] .ds-lang a {
+	color: rgba(255, 255, 255, 0.72) !important;
+	font-size: 10px !important;
+	letter-spacing: 0.12em !important;
+	text-transform: uppercase;
+	background: transparent !important;
+}
+html[data-theme="blueprint"] .ds-lang a[aria-current="true"] {
+	background: #ffffff !important;
+	color: #1e3a5f !important;
+	font-weight: 700 !important;
+}
+html[data-theme="blueprint"] .ds-theme-toggle { display: none !important; }
+
+/* search box inside emdash live search */
+html[data-theme="blueprint"] .ds-search input,
+html[data-theme="blueprint"] input[type="search"],
+html[data-theme="blueprint"] input[type="text"],
+html[data-theme="blueprint"] input[type="email"],
+html[data-theme="blueprint"] textarea,
+html[data-theme="blueprint"] select {
+	background: rgba(10, 26, 46, 0.55) !important;
+	border: 1px solid rgba(255, 255, 255, 0.28) !important;
+	color: #ffffff !important;
+	letter-spacing: 0.02em;
+}
+html[data-theme="blueprint"] input::placeholder,
+html[data-theme="blueprint"] textarea::placeholder {
+	color: rgba(160, 196, 232, 0.65) !important;
+}
+
+/* ---- 3. Hero & section rhythm ----------------------------- */
+html[data-theme="blueprint"] .ds-main {
+	max-width: 1280px;
+}
+html[data-theme="blueprint"] .ds-hero {
+	background: transparent !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.35) !important;
+	margin-left: calc(var(--neo-bleed) * -1) !important;
+	margin-right: calc(var(--neo-bleed) * -1) !important;
+	position: relative;
+}
+html[data-theme="blueprint"] .ds-hero::after {
+	content: "FIG. 01 · SYSTEM ELEVATION";
+	position: absolute;
+	right: var(--neo-bleed);
+	bottom: 0.55rem;
+	font-size: 9px;
+	letter-spacing: 0.16em;
+	color: rgba(255, 255, 255, 0.45);
+	pointer-events: none;
+}
+html[data-theme="blueprint"] .ds-hero h1 {
+	color: #ffffff !important;
+	letter-spacing: 0.04em !important;
+	text-shadow: none !important;
+}
+html[data-theme="blueprint"] .ds-hero-sub {
+	color: rgba(207, 225, 244, 0.92) !important;
+	max-width: 46rem;
+}
+html[data-theme="blueprint"] .ds-hero-tagline {
+	color: #a0c4e8 !important;
+}
+html[data-theme="blueprint"] .ds-hero .ds-badge {
+	background: transparent !important;
+	border: 1px solid rgba(255, 255, 255, 0.4) !important;
+	color: #ff6b35 !important;
+	letter-spacing: 0.16em !important;
+}
+html[data-theme="blueprint"] .ds-hero .ds-badge i {
+	background: #ff6b35 !important;
+}
+html[data-theme="blueprint"] .ds-hero-brand {
+	border: 1px solid rgba(255, 255, 255, 0.35) !important;
+	background: rgba(20, 43, 71, 0.66) !important;
+}
+html[data-theme="blueprint"] .ds-hero-mark {
+	background: #2a4e79 !important;
+	border-right: 1px solid rgba(255, 255, 255, 0.28);
+}
+html[data-theme="blueprint"] .ds-hero-btn {
+	background: transparent !important;
+	border: 1px solid rgba(255, 255, 255, 0.5) !important;
+	color: #ffffff !important;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	font-size: 11px !important;
+	padding: 0.55rem 1rem !important;
+}
+html[data-theme="blueprint"] .ds-hero-btn.is-primary {
+	background: #ffffff !important;
+	border-color: #ffffff !important;
+	color: #1e3a5f !important;
+}
+html[data-theme="blueprint"] .ds-hero-btn:hover {
+	background: rgba(255, 255, 255, 0.12) !important;
+	border-color: #ffffff !important;
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] .ds-hero-btn.is-primary:hover {
+	background: #4a90d9 !important;
+	border-color: #4a90d9 !important;
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] .ds-hero-site b {
+	border: 1px solid rgba(255, 255, 255, 0.35) !important;
+	background: transparent !important;
+}
+
+/* sections: let the blueprint grid show through */
+html[data-theme="blueprint"] .ds-main > .ds-section {
+	background: transparent !important;
+	background-image: none !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+	padding-left: var(--neo-bleed) !important;
+	padding-right: var(--neo-bleed) !important;
+}
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) {
+	background: rgba(12, 30, 52, 0.4) !important;
+}
+html[data-theme="blueprint"] .ds-section-head {
+	border-bottom: 1px solid rgba(255, 255, 255, 0.3) !important;
+	align-items: flex-end;
+}
+html[data-theme="blueprint"] .ds-section-head h2,
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head h2 {
+	color: #ffffff !important;
+	letter-spacing: 0.07em !important;
+	text-transform: uppercase;
+	font-size: clamp(1.25rem, 2.2vw, 1.9rem) !important;
+}
+html[data-theme="blueprint"] .ds-section-head a,
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head a {
+	color: #a0c4e8 !important;
+	font-size: 10px !important;
+	letter-spacing: 0.14em !important;
+	text-transform: uppercase;
+	border: 1px solid rgba(255, 255, 255, 0.28);
+	padding: 0.28rem 0.55rem;
+}
+html[data-theme="blueprint"] .ds-section-head a:hover,
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head a:hover {
+	background: #ffffff !important;
+	border-color: #ffffff !important;
+	color: #1e3a5f !important;
+}
+
+/* ---- 4. Drafting cards & pills ---------------------------- */
+html[data-theme="blueprint"] .ds-card,
+html[data-theme="blueprint"] .ds-workbench .ds-card,
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-card {
+	background: rgba(30, 58, 95, 0.6) !important;
+	border: 1px solid rgba(255, 255, 255, 0.3) !important;
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	transform: none !important;
+	position: relative;
+}
+html[data-theme="blueprint"] .ds-card:hover,
+html[data-theme="blueprint"] .ds-workbench .ds-card:hover,
+html[data-theme="blueprint"] .ds-main > .ds-section:nth-of-type(3) .ds-card:hover {
+	background: rgba(30, 58, 95, 0.78) !important;
+	border-color: rgba(255, 255, 255, 0.62) !important;
+	transform: none !important;
+}
+html[data-theme="blueprint"] .ds-card::before {
+	content: "";
+	position: absolute;
+	top: -1px;
+	left: -1px;
+	width: 7px;
+	height: 7px;
+	border-top: 1px solid #ffffff;
+	border-left: 1px solid #ffffff;
+	pointer-events: none;
+	z-index: 2;
+	opacity: 0.75;
+}
+html[data-theme="blueprint"] .ds-card::after {
+	content: "";
+	position: absolute;
+	bottom: -1px;
+	right: -1px;
+	width: 7px;
+	height: 7px;
+	border-bottom: 1px solid #ffffff;
+	border-right: 1px solid #ffffff;
+	pointer-events: none;
+	z-index: 2;
+	opacity: 0.75;
+}
+html[data-theme="blueprint"] .ds-card-media {
+	background: rgba(12, 30, 52, 0.6) !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+html[data-theme="blueprint"] .ds-card-title {
+	color: #ffffff !important;
+	letter-spacing: 0.02em;
+}
+html[data-theme="blueprint"] .ds-card-desc {
+	color: rgba(207, 225, 244, 0.82) !important;
+}
+html[data-theme="blueprint"] .ds-card-meta {
+	color: #a0c4e8 !important;
+	letter-spacing: 0.12em !important;
+}
+html[data-theme="blueprint"] .ds-pill {
+	background: transparent !important;
+	border: 1px solid rgba(255, 255, 255, 0.32) !important;
+	color: #a0c4e8 !important;
+	letter-spacing: 0.12em !important;
+}
+html[data-theme="blueprint"] .ds-pill.is-accent {
+	background: rgba(74, 144, 217, 0.24) !important;
+	border-color: #4a90d9 !important;
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] .ds-pill.is-warn {
+	background: rgba(255, 107, 53, 0.16) !important;
+	border-color: #ff6b35 !important;
+	color: #ff6b35 !important;
+}
+
+/* ---- 5. Footer ------------------------------------------- */
+html[data-theme="blueprint"] .ds-footer {
+	background: rgba(13, 31, 53, 0.86) !important;
+	border-top: 1px solid rgba(255, 255, 255, 0.35) !important;
+	backdrop-filter: blur(12px);
+	padding-bottom: 2rem;
+}
+html[data-theme="blueprint"] .ds-footer h2,
+html[data-theme="blueprint"] .ds-footer h3 {
+	color: #ffffff !important;
+	letter-spacing: 0.1em !important;
+	text-transform: uppercase;
+}
+html[data-theme="blueprint"] .ds-footer h3 {
+	color: #a0c4e8 !important;
+	font-size: 10px !important;
+}
+html[data-theme="blueprint"] .ds-footer a {
+	color: rgba(207, 225, 244, 0.82) !important;
+}
+html[data-theme="blueprint"] .ds-footer a:hover {
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] .ds-footer-bottom {
+	border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
+	color: rgba(160, 196, 232, 0.72) !important;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	font-size: 10px !important;
+}
+
+/* ---- 6. Scoped component colour patches ------------------- */
+/* (StartPage / EvalReport / DocSite carry legacy literal colours) */
+html[data-theme="blueprint"] .start-page { color: #ffffff; }
+html[data-theme="blueprint"] .ev-card,
+html[data-theme="blueprint"] .ev-hero,
+html[data-theme="blueprint"] .ev-art,
+html[data-theme="blueprint"] .ev-art-row,
+html[data-theme="blueprint"] .ea-card,
+html[data-theme="blueprint"] .ea-frame-card,
+html[data-theme="blueprint"] .ea-shot {
+	background: rgba(30, 58, 95, 0.6) !important;
+	border-color: rgba(255, 255, 255, 0.3) !important;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ev-hero-sub,
+html[data-theme="blueprint"] .ev-art-desc,
+html[data-theme="blueprint"] .ea-sub,
+html[data-theme="blueprint"] .ea-about ul {
+	color: rgba(207, 225, 244, 0.82) !important;
+}
+html[data-theme="blueprint"] .ev-hero-meta,
+html[data-theme="blueprint"] .ev-art-meta,
+html[data-theme="blueprint"] .ev-art-count {
+	color: #a0c4e8 !important;
+}
+html[data-theme="blueprint"] .ea-frame { background: #1e3a5f !important; }
+html[data-theme="blueprint"] .ea-note {
+	background: rgba(255, 107, 53, 0.08) !important;
+	border-color: rgba(255, 107, 53, 0.55) !important;
+	color: #ffd7c6 !important;
+}
+html[data-theme="blueprint"] .ea-btn {
+	background: transparent !important;
+	color: #ffffff !important;
+	border: 1px solid rgba(255, 255, 255, 0.4) !important;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	font-size: 11px !important;
+}
+html[data-theme="blueprint"] .ea-btn-primary {
+	background: #ffffff !important;
+	color: #1e3a5f !important;
+	border-color: #ffffff !important;
+}
+html[data-theme="blueprint"] .ea-btn:hover {
+	background: rgba(255, 255, 255, 0.12) !important;
+	color: #ffffff !important;
+	border-color: #ffffff !important;
+}
+html[data-theme="blueprint"] .ea-btn-primary:hover {
+	background: #4a90d9 !important;
+	border-color: #4a90d9 !important;
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] .ea-frame-bar,
+html[data-theme="blueprint"] .ea-index a,
+html[data-theme="blueprint"] .ea-shot figcaption {
+	background: rgba(15, 33, 55, 0.72) !important;
+	border-color: rgba(255, 255, 255, 0.22) !important;
+}
+html[data-theme="blueprint"] .ea-index a { color: #a0c4e8 !important; }
+
+/* tables / code blocks */
+html[data-theme="blueprint"] .ds-guide-table th,
+html[data-theme="blueprint"] .ds-guide-table td {
+	border-color: rgba(255, 255, 255, 0.25) !important;
+	color: #ffffff;
+}
+html[data-theme="blueprint"] .ds-guide-table th {
+	background: rgba(74, 144, 217, 0.2) !important;
+	color: #a0c4e8 !important;
+}
+html[data-theme="blueprint"] .ds-guide-code,
+html[data-theme="blueprint"] .ds-term,
+html[data-theme="blueprint"] pre {
+	background: rgba(11, 27, 47, 0.72) !important;
+	border: 1px solid rgba(255, 255, 255, 0.25) !important;
+	color: #e8f1fb !important;
+}
+html[data-theme="blueprint"] code {
+	color: #a0c4e8;
+}
+
+/* guide / docs panels & tabs */
+html[data-theme="blueprint"] .ds-guide-tabs,
+html[data-theme="blueprint"] .hg-tabs,
+html[data-theme="blueprint"] .ds-guide-tabs a,
+html[data-theme="blueprint"] .ds-guide-tab {
+	border-color: rgba(255, 255, 255, 0.28) !important;
+	background: transparent !important;
+	color: #cfe1f4 !important;
+}
+html[data-theme="blueprint"] .ds-guide-tab.is-on,
+html[data-theme="blueprint"] .ds-guide-tab[aria-selected="true"] {
+	background: #ffffff !important;
+	color: #1e3a5f !important;
+}
+html[data-theme="blueprint"] .ds-guide-lead,
+html[data-theme="blueprint"] .ds-guide-entry,
+html[data-theme="blueprint"] .ds-guide-index-card {
+	background: rgba(30, 58, 95, 0.6) !important;
+	border: 1px solid rgba(255, 255, 255, 0.3) !important;
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] .ds-guide-sec h2,
+html[data-theme="blueprint"] .ds-guide h1,
+html[data-theme="blueprint"] .ds-guide h2,
+html[data-theme="blueprint"] .ds-guide h3 {
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] .ds-guide-warn {
+	border-left: 1px solid #ff6b35 !important;
+	background: rgba(255, 107, 53, 0.1) !important;
+	color: #ffd7c6 !important;
+}
+
+/* ---- 6b. Layout fixes & annotation accents ------------------ */
+html[data-theme="blueprint"] .ds-footer-inner {
+	grid-template-columns: 1.5fr 1fr 1fr 1.35fr !important;
+	gap: 2rem !important;
+}
+@media (max-width: 900px) {
+	html[data-theme="blueprint"] .ds-footer-inner { grid-template-columns: 1fr 1fr !important; gap: 1.5rem !important; }
+}
+@media (max-width: 560px) {
+	html[data-theme="blueprint"] .ds-footer-inner { grid-template-columns: 1fr !important; }
+}
+html[data-theme="blueprint"] .mi-mock-dlg-note {
+	background: rgba(255, 107, 53, 0.14) !important;
+	border: 1px solid rgba(255, 107, 53, 0.55) !important;
+	color: #ffd7c6 !important;
+}
+html[data-theme="blueprint"] .mi-copy,
+html[data-theme="blueprint"] .mi-mock-dlg-btn {
+	background: transparent !important;
+	border: 1px solid rgba(160, 196, 232, 0.55) !important;
+	color: #a0c4e8 !important;
+}
+html[data-theme="blueprint"] .mi-copy:hover,
+html[data-theme="blueprint"] .mi-mock-dlg-btn:hover {
+	background: #ffffff !important;
+	border-color: #ffffff !important;
+	color: #1e3a5f !important;
+}
+html[data-theme="blueprint"] .ds-new-badge {
+	background: transparent !important;
+	border: 1px solid #ff6b35 !important;
+	color: #ff6b35 !important;
+	letter-spacing: 0.12em;
+}
+html[data-theme="blueprint"] .mi-mock-dlg-x {
+	color: #a0c4e8 !important;
+}
+
+/* ---- 6c. Blueprint media treatment & callout accents -------- */
+html[data-theme="blueprint"] .ds-card-media,
+html[data-theme="blueprint"] .ds-rail-card .ds-card-media,
+html[data-theme="blueprint"] .ds-article-figure,
+html[data-theme="blueprint"] .ds-hero-media {
+	background: #3b6f9c !important;
+}
+html[data-theme="blueprint"] .ds-card-media img,
+html[data-theme="blueprint"] .ds-rail-card .ds-card-media img,
+html[data-theme="blueprint"] .ds-article-figure img,
+html[data-theme="blueprint"] .ds-hero-media img {
+	filter: grayscale(1) contrast(1.06) brightness(1.02);
+	mix-blend-mode: luminosity;
+	opacity: 0.86;
+	transition: opacity 0.15s linear;
+}
+html[data-theme="blueprint"] .ds-card:hover .ds-card-media img,
+html[data-theme="blueprint"] .ds-article-figure:hover img {
+	opacity: 0.98;
+}
+html[data-theme="blueprint"] .ds-stat:nth-child(3) strong {
+	background: transparent !important;
+	color: #ff6b35 !important;
+	border-color: #ff6b35 !important;
+}
+
+/* ---- 6d. Left-aligned hero / avatar duotone --------------- */
+html[data-theme="blueprint"] .ds-hero-sub {
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+	text-align: left;
+}
+html[data-theme="blueprint"] .ds-hero-cta {
+	justify-content: flex-start !important;
+}
+html[data-theme="blueprint"] .author-profile > div:first-child {
+	background: #3b6f9c !important;
+}
+html[data-theme="blueprint"] .author-profile > div:first-child img {
+	filter: grayscale(1) contrast(1.06) brightness(1.02);
+	mix-blend-mode: luminosity;
+	opacity: 0.9;
+}
+
+/* ---- 6e. Live search, marks, scrollbars, reduced motion ---- */
+html[data-theme="blueprint"] mark {
+	background: rgba(255, 107, 53, 0.28) !important;
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] {
+	scrollbar-color: rgba(255, 255, 255, 0.35) #142b47;
+	scrollbar-width: thin;
+}
+html[data-theme="blueprint"] .emdash-live-search {
+	background: rgba(10, 26, 46, 0.62) !important;
+	border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
+html[data-theme="blueprint"] .emdash-live-search-results {
+	background: #142b47 !important;
+	border: 1px solid rgba(255, 255, 255, 0.32) !important;
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] .emdash-live-search-result {
+	background: transparent !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] .emdash-live-search-result:hover {
+	background: rgba(74, 144, 217, 0.26) !important;
+}
+html[data-theme="blueprint"] .emdash-live-search-result-title {
+	color: #ffffff !important;
+}
+html[data-theme="blueprint"] .emdash-live-search-result-collection {
+	color: #a0c4e8 !important;
+}
+html[data-theme="blueprint"] .emdash-live-search-result-snippet,
+html[data-theme="blueprint"] .emdash-live-search-loading,
+html[data-theme="blueprint"] .emdash-live-search-no-results {
+	color: rgba(207, 225, 244, 0.8) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	html[data-theme="blueprint"] *,
+	html[data-theme="blueprint"] *::before,
+	html[data-theme="blueprint"] *::after {
+		transition: none !important;
+		animation: none !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* ---- 7. Small screens ------------------------------------ */
+@media (max-width: 760px) {
+	html[data-theme="blueprint"] body::after { display: none; }
+	html[data-theme="blueprint"] .ds-hero::after { display: none; }
+}

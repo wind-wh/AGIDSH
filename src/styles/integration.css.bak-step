@@ -1,0 +1,928 @@
+/* ============================================================
+   线上站整合区块样式（H1-H7 / P5 / N2）
+   基础样式走 --ds-* 变量 → 自动适配 Y2K / Neo 双主题
+   Neo 专属四色点状规则见文件末尾
+   ============================================================ */
+
+/* ---------- H2: 官方插件推广 ---------- */
+.ds-promo {
+	margin-top: 1.75rem;
+	padding: 1.1rem 1.25rem;
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius);
+	background: var(--ds-surface-2);
+}
+.ds-promo-lead {
+	margin: 0 0 0.75rem;
+	line-height: 1.65;
+	color: var(--ds-text-secondary);
+	font-size: 0.88rem;
+}
+.ds-promo-cmd {
+	display: block;
+	overflow-x: auto;
+	padding: 0.7rem 0.9rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 8px;
+	background: var(--ds-bg);
+	color: var(--ds-text);
+	font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+	font-size: 0.8rem;
+	white-space: nowrap;
+}
+.ds-promo-links {
+	display: flex;
+	gap: 1rem;
+	margin-top: 0.7rem;
+}
+.ds-promo-links a {
+	color: var(--ds-accent-ink);
+	font-size: 0.8rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+.ds-promo-links a:hover { text-decoration: underline; }
+
+/* ---------- H3: What is DSH ---------- */
+.ds-dsh-intro {
+	margin-top: 1.5rem;
+	padding: 1.25rem;
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius);
+	background: var(--ds-surface);
+}
+.ds-dsh-intro h2 {
+	margin: 0 0 0.5rem;
+	font-size: 1.1rem;
+}
+.ds-dsh-intro h2 a { color: var(--ds-accent-ink); text-decoration: none; }
+.ds-dsh-intro h3 {
+	margin: 0 0 0.5rem;
+	font-size: 0.95rem;
+	color: var(--ds-accent-ink);
+}
+.ds-dsh-intro p {
+	margin: 0 0 0.75rem;
+	color: var(--ds-text-secondary);
+	font-size: 0.86rem;
+	line-height: 1.65;
+}
+.ds-dsh-features {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 0.5rem;
+	margin: 0.75rem 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-dsh-features li {
+	padding: 0.5rem 0.7rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 8px;
+	background: var(--ds-surface-2);
+	font-size: 0.78rem;
+}
+.ds-dsh-kg { font-size: 0.78rem !important; }
+.ds-dsh-kg a { color: var(--ds-accent-ink); text-decoration: none; }
+
+/* ---------- H4: 最新文章横向轮播 ---------- */
+.ds-rail-tabs { display: inline-flex; gap: 0.4rem; margin-left: 0.75rem; }
+.ds-rail-tab {
+	padding: 0.3rem 0.7rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 999px;
+	background: var(--ds-surface-2);
+	color: var(--ds-text-secondary);
+	font-size: 0.75rem;
+	cursor: pointer;
+}
+.ds-rail-tab.active {
+	background: var(--ds-accent);
+	border-color: var(--ds-accent);
+	color: #fff;
+}
+.ds-rail-nav { margin-left: auto; display: flex; gap: 0.75rem; }
+.ds-rail-nav a { color: var(--ds-accent-ink); font-size: 0.78rem; text-decoration: none; }
+.ds-section-note {
+	margin: 0 0 1rem;
+	color: var(--ds-text-muted);
+	font-size: 0.8rem;
+}
+.ds-rail-wrap { display: flex; align-items: stretch; gap: 0.6rem; }
+.ds-rail-btn {
+	flex: 0 0 40px;
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius);
+	background: var(--ds-surface-2);
+	color: var(--ds-text);
+	font-size: 1.4rem;
+	cursor: pointer;
+}
+.ds-rail-btn:hover { background: var(--ds-accent-soft); }
+.ds-rail {
+	flex: 1;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.ds-rail::-webkit-scrollbar { display: none; }
+.ds-rail-track {
+	display: flex;
+	gap: 0.9rem;
+	margin: 0;
+	padding: 0;
+	width: max-content;
+	list-style: none;
+}
+.ds-rail-card {
+	flex: 0 0 300px;
+	width: 300px;
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius);
+	background: var(--ds-surface);
+	overflow: hidden;
+}
+.ds-rail-card a { color: inherit; text-decoration: none; }
+.ds-rail-card .ds-card-media { aspect-ratio: 16 / 9; overflow: hidden; }
+.ds-rail-card .ds-card-media img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- H5: 索引源引导 ---------- */
+.ds-index-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 1rem;
+	margin-bottom: 1rem;
+}
+.ds-index-card {
+	padding: 1rem 1.1rem;
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius);
+	background: var(--ds-surface);
+}
+.ds-index-card h3 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.ds-index-card p { margin: 0 0 0.7rem; color: var(--ds-text-secondary); font-size: 0.8rem; }
+.ds-index-url { display: flex; align-items: center; gap: 0.5rem; }
+.ds-index-url code {
+	flex: 1;
+	min-width: 0;
+	overflow-x: auto;
+	padding: 0.45rem 0.6rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 6px;
+	background: var(--ds-bg);
+	font-size: 0.72rem;
+	white-space: nowrap;
+}
+.ds-index-url button,
+.ds-guide-index-card button {
+	padding: 0.4rem 0.7rem;
+	border: 1px solid var(--ds-accent);
+	border-radius: 6px;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent-ink);
+	font-size: 0.75rem;
+	cursor: pointer;
+}
+.ds-index-steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	margin: 0 0 1rem;
+	padding-left: 1.2rem;
+	color: var(--ds-text-secondary);
+	font-size: 0.82rem;
+}
+.ds-index-guide {
+	display: inline-block;
+	color: var(--ds-accent-ink);
+	font-size: 0.85rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+.ds-index-guide:hover { text-decoration: underline; }
+
+/* ---------- H6: 当日新增 ---------- */
+.ds-new-count {
+	padding: 0.2rem 0.6rem;
+	border-radius: 999px;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent-ink);
+	font-size: 0.75rem;
+}
+.ds-new-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ds-new-list li {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0.7rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 8px;
+	background: var(--ds-surface);
+	font-size: 0.78rem;
+}
+.ds-new-list li a {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	color: var(--ds-text);
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.ds-new-list li a:hover { color: var(--ds-accent-ink); }
+.ds-new-kind, .ds-new-star, .ds-new-badge { font-size: 0.68rem; white-space: nowrap; }
+.ds-new-kind { color: var(--ds-text-muted); }
+.ds-new-star { color: var(--ds-accent-ink); }
+.ds-new-badge {
+	padding: 0.1rem 0.35rem;
+	border-radius: 4px;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent-ink);
+	font-weight: 700;
+}
+.ds-more-btn {
+	display: block;
+	margin: 1rem auto 0;
+	padding: 0.5rem 1.2rem;
+	border: 1px solid var(--ds-accent);
+	border-radius: 999px;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent-ink);
+	font-size: 0.8rem;
+	cursor: pointer;
+}
+.ds-new-extra { margin-top: 0.5rem; }
+
+/* ---------- P5: 指南页 ---------- */
+.ds-guide { max-width: 980px; margin: 0 auto; }
+.ds-guide h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); margin-bottom: 1rem; }
+.ds-guide-lead {
+	padding: 0.9rem 1rem;
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius);
+	background: var(--ds-surface-2);
+	color: var(--ds-text-secondary);
+	font-size: 0.85rem;
+	line-height: 1.7;
+}
+.ds-guide-indexes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 1rem;
+	margin: 1.5rem 0;
+}
+.ds-guide-index-card {
+	padding: 1rem 1.1rem;
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius);
+	background: var(--ds-surface);
+}
+.ds-guide-index-card h2 { margin: 0 0 0.3rem; font-size: 0.95rem; }
+.ds-guide-index-card p { margin: 0 0 0.7rem; color: var(--ds-text-secondary); font-size: 0.8rem; }
+.ds-guide-sec { margin: 2rem 0; }
+.ds-guide-sec h2 {
+	margin-bottom: 0.8rem;
+	padding-bottom: 0.4rem;
+	border-bottom: 2px solid var(--ds-accent-soft);
+	font-size: 1.15rem;
+}
+.ds-guide-steps { padding-left: 1.4rem; }
+.ds-guide-steps li { margin-bottom: 1.2rem; }
+.ds-guide-steps h3 { margin: 0 0 0.35rem; font-size: 0.95rem; }
+.ds-guide-steps p { margin: 0; color: var(--ds-text-secondary); font-size: 0.85rem; line-height: 1.7; }
+.ds-guide-warn {
+	margin-top: 0.5rem !important;
+	padding: 0.6rem 0.8rem;
+	border-left: 3px solid var(--ds-accent);
+	background: var(--ds-accent-soft);
+}
+.ds-guide-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.ds-guide-table th, .ds-guide-table td {
+	padding: 0.6rem 0.7rem;
+	border: 1px solid var(--ds-border);
+	text-align: left;
+	vertical-align: top;
+}
+.ds-guide-table th { background: var(--ds-surface-2); }
+.ds-guide-table code { font-size: 0.72rem; word-break: break-all; }
+.ds-guide-code {
+	overflow-x: auto;
+	padding: 1rem;
+	border-radius: var(--ds-radius);
+	background: var(--ds-surface-2);
+	font-size: 0.8rem;
+	line-height: 1.6;
+}
+.ds-guide-sec > p, .ds-guide-sec > ul { color: var(--ds-text-secondary); font-size: 0.85rem; line-height: 1.7; }
+.ds-guide-faq dt { margin-top: 0.9rem; font-weight: 700; font-size: 0.88rem; }
+.ds-guide-faq dd { margin: 0.25rem 0 0; color: var(--ds-text-secondary); font-size: 0.84rem; }
+.ds-guide-foot {
+	margin-top: 2rem;
+	padding-top: 1rem;
+	border-top: 1px solid var(--ds-border);
+	color: var(--ds-text-muted);
+	font-size: 0.78rem;
+}
+
+/* ---------- N2: 页脚新增列 ---------- */
+.ds-footer-inner > div ul { margin: 0; padding: 0; list-style: none; }
+.ds-footer-inner > div li { margin-bottom: 0.35rem; }
+.ds-footer-inner > div li a { font-size: 0.82rem; }
+
+/* ============================================================
+   Neo 专属：四色点状分布（黑只做边框与文字）
+   ============================================================ */
+html[data-theme="neo"] .ds-promo {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-cyan);
+	box-shadow: var(--neo-sh-6);
+}
+html[data-theme="neo"] .ds-promo-cmd {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #fff;
+}
+html[data-theme="neo"] .ds-promo-links a {
+	padding: 0.1rem 0.4rem;
+	border: var(--neo-line);
+	background: var(--neo-lime);
+	color: #000;
+}
+html[data-theme="neo"] .ds-dsh-intro {
+	border: var(--neo-line-thick);
+	border-radius: 0;
+	background: #fff;
+	box-shadow: var(--neo-sh-6);
+}
+html[data-theme="neo"] .ds-dsh-features li:nth-child(4n + 1) { background: var(--neo-lime); }
+html[data-theme="neo"] .ds-dsh-features li:nth-child(4n + 2) { background: var(--neo-cyan); }
+html[data-theme="neo"] .ds-dsh-features li:nth-child(4n + 3) { background: var(--neo-orange); }
+html[data-theme="neo"] .ds-dsh-features li:nth-child(4n + 4) { background: var(--neo-pink); }
+html[data-theme="neo"] .ds-dsh-features li {
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: var(--neo-sh-4);
+}
+
+html[data-theme="neo"] .ds-rail-tab {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #fff;
+	box-shadow: var(--neo-sh-4);
+	font-weight: 700;
+}
+html[data-theme="neo"] .ds-rail-tab.active { background: var(--neo-pink); border-color: #000; color: #000; }
+html[data-theme="neo"] .ds-rail-btn {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-yellow);
+	box-shadow: var(--neo-sh-4);
+	font-weight: 700;
+}
+html[data-theme="neo"] .ds-rail-card {
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: var(--neo-sh-4);
+}
+html[data-theme="neo"] .ds-rail-card:hover { background: var(--neo-cyan); }
+
+html[data-theme="neo"] .ds-index-card {
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: var(--neo-sh-4);
+}
+html[data-theme="neo"] .ds-index-card:nth-child(1) { background: var(--neo-lime); }
+html[data-theme="neo"] .ds-index-card:nth-child(2) { background: var(--neo-cyan); }
+html[data-theme="neo"] .ds-index-url code { border: var(--neo-line); border-radius: 0; background: #fff; }
+html[data-theme="neo"] .ds-index-url button,
+html[data-theme="neo"] .ds-guide-index-card button {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: var(--neo-pink);
+	color: #000;
+	box-shadow: var(--neo-sh-4);
+	font-weight: 700;
+}
+html[data-theme="neo"] .ds-index-guide,
+html[data-theme="neo"] .ds-rail-nav a {
+	padding: 0.15rem 0.5rem;
+	border: var(--neo-line);
+	background: var(--neo-orange);
+	color: #000;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+html[data-theme="neo"] .ds-new-count { border: var(--neo-line); border-radius: 0; background: var(--neo-pink); color: #000; }
+html[data-theme="neo"] .ds-new-list li {
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: var(--neo-sh-4);
+}
+html[data-theme="neo"] .ds-new-list li:nth-child(4n + 1):hover { background: var(--neo-lime); }
+html[data-theme="neo"] .ds-new-list li:nth-child(4n + 2):hover { background: var(--neo-cyan); }
+html[data-theme="neo"] .ds-new-list li:nth-child(4n + 3):hover { background: var(--neo-orange); }
+html[data-theme="neo"] .ds-new-list li:nth-child(4n + 4):hover { background: var(--neo-pink); }
+html[data-theme="neo"] .ds-new-badge { border: var(--neo-line); border-radius: 0; background: var(--neo-yellow); color: #000; }
+html[data-theme="neo"] .ds-more-btn {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #fff;
+	box-shadow: var(--neo-sh-4);
+	color: #000;
+	font-weight: 700;
+}
+
+html[data-theme="neo"] .ds-guide h1::after {
+	content: "";
+	display: block;
+	width: min(100%, 10rem);
+	height: 6px;
+	margin-top: 0.5rem;
+	border: var(--neo-line);
+	background: var(--neo-pink);
+}
+html[data-theme="neo"] .ds-guide-lead { border: var(--neo-line); border-radius: 0; background: var(--neo-cyan); box-shadow: var(--neo-sh-4); }
+html[data-theme="neo"] .ds-guide-index-card {
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: var(--neo-sh-4);
+}
+html[data-theme="neo"] .ds-guide-index-card:nth-child(1) { background: var(--neo-lime); }
+html[data-theme="neo"] .ds-guide-index-card:nth-child(2) { background: var(--neo-orange); }
+html[data-theme="neo"] .ds-guide-sec h2 {
+	display: inline-block;
+	padding: 0.3rem 0.7rem;
+	border: var(--neo-line);
+	background: var(--neo-yellow);
+	box-shadow: var(--neo-sh-4);
+	color: #000;
+}
+html[data-theme="neo"] .ds-guide-steps h3 { color: #000; }
+html[data-theme="neo"] .ds-guide-warn { border-left: var(--neo-line-thick); background: var(--neo-orange); }
+html[data-theme="neo"] .ds-guide-table th,
+html[data-theme="neo"] .ds-guide-table td { border: var(--neo-line); }
+html[data-theme="neo"] .ds-guide-table th { background: var(--neo-cyan); }
+html[data-theme="neo"] .ds-guide-code { border: var(--neo-line); border-radius: 0; background: #fff; }
+html[data-theme="neo"] .ds-guide-faq dt { padding: 0.1rem 0.4rem; border-left: 4px solid var(--neo-pink); }
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 760px) {
+	.ds-rail-nav { display: none; }
+	.ds-rail-card { flex-basis: 260px; width: 260px; }
+	.ds-index-url { flex-wrap: wrap; }
+	.ds-index-url code { flex-basis: 100%; }
+	.ds-guide-indexes { grid-template-columns: 1fr; }
+}
+
+/* hidden 兜底：grid/flex 的 display 会覆盖 HTML hidden 属性 */
+[hidden] { display: none !important; }
+
+/* ============================================================
+   全局紧凑化：模块间距 / 文字间距 / 行距整体收紧
+   ============================================================ */
+body,
+.ds-main { line-height: 1.45; }
+.ds-main { padding: 1.25rem 1.5rem 2.5rem; }
+
+/* 区块 */
+.ds-section { margin-top: 1.75rem; }
+.ds-section-head { margin-bottom: 0.6rem; gap: 0.75rem; }
+.ds-section-note { margin: 0 0 0.6rem; line-height: 1.45; }
+
+/* 卡片 */
+.ds-cards { gap: 0.8rem; }
+.ds-card-body { padding: 0.6rem 0.7rem 0.7rem; gap: 0.25rem; }
+.ds-card-title { line-height: 1.25; }
+.ds-card-desc { line-height: 1.4; }
+.ds-card-meta { padding-top: 0.25rem; }
+
+/* 首页整合区块 */
+.ds-promo { margin-top: 1rem; padding: 0.75rem 0.9rem; }
+.ds-promo-lead { margin-bottom: 0.5rem; line-height: 1.45; }
+.ds-promo-cmd { padding: 0.5rem 0.7rem; }
+.ds-promo-links { margin-top: 0.5rem; gap: 0.75rem; }
+.ds-dsh-intro { margin-top: 1rem; padding: 0.9rem; }
+.ds-dsh-intro h2,
+.ds-dsh-intro h3 { margin-bottom: 0.35rem; }
+.ds-dsh-intro p { margin-bottom: 0.5rem; line-height: 1.45; }
+.ds-dsh-features { gap: 0.4rem; margin: 0.5rem 0; }
+.ds-dsh-features li { padding: 0.35rem 0.55rem; }
+.ds-rail-tab { padding: 0.2rem 0.55rem; }
+.ds-rail-track { gap: 0.6rem; }
+.ds-rail-card { flex-basis: 260px; width: 260px; }
+.ds-index-cards { gap: 0.7rem; margin-bottom: 0.7rem; }
+.ds-index-card { padding: 0.7rem 0.8rem; }
+.ds-index-card p { margin-bottom: 0.5rem; }
+.ds-index-steps { gap: 0.35rem 0.75rem; margin-bottom: 0.7rem; line-height: 1.45; }
+.ds-new-list { gap: 0.4rem; }
+.ds-new-list li { padding: 0.35rem 0.6rem; }
+.ds-more-btn { margin-top: 0.7rem; padding: 0.4rem 1rem; }
+
+/* 页脚 */
+.ds-footer { margin-top: 2rem; }
+.ds-footer-inner { padding: 1.4rem 1.25rem 1.1rem; gap: 1rem; }
+.ds-footer h2,
+.ds-footer h3 { margin-bottom: 0.4rem; }
+.ds-footer p { line-height: 1.45; }
+.ds-footer ul { gap: 0.22rem; }
+.ds-footer-bottom { padding: 0.7rem 1.25rem; }
+
+/* 指南页 */
+.ds-guide h1 { margin-bottom: 0.7rem; }
+.ds-guide-lead { padding: 0.65rem 0.8rem; margin-bottom: 0.7rem; line-height: 1.45; }
+
+/* Neo 主题：用同特异性覆盖主题内的高特异性间距 */
+html[data-theme="neo"] .ds-nav { height: 56px; gap: 0.75rem; }
+html[data-theme="neo"] .ds-hero { padding: 1.75rem var(--neo-bleed); }
+html[data-theme="neo"] .ds-hero h1 { margin-top: 0.8rem; }
+html[data-theme="neo"] .ds-hero p.ds-sub { margin-top: 0.7rem; line-height: 1.45; }
+html[data-theme="neo"] .ds-main > .ds-section { padding: 2.25rem var(--neo-bleed); }
+html[data-theme="neo"] .ds-section-head { padding-bottom: 0.5rem; margin-bottom: 0.9rem; }
+html[data-theme="neo"] .ds-cards { gap: 0.9rem; }
+html[data-theme="neo"] .ds-workbench .ds-card .ds-card-body { padding: 0.5rem 0.6rem 0.6rem; }
+html[data-theme="neo"] .ds-card-title { line-height: 1.2; }
+html[data-theme="neo"] .ds-card-desc { line-height: 1.35; }
+html[data-theme="neo"] .ds-footer { margin-top: 2rem; }
+html[data-theme="neo"] .ds-footer-inner { padding: 1.3rem 1.25rem 1rem; gap: 0.9rem; }
+
+/* ============================================================
+   M5: 索引源推广卡（线上 mi-promo 原版结构迁移）
+   左侧：徽章 / 标题 / 副标题 / 两份索引 URL / 接入三步
+   右侧：DSH 客户端「插件」页 + 索引源弹窗示意图（纯 CSS 绘制）
+   基础样式走 --ds-* 变量自动适配双主题；Neo 另叠四色点状
+   ============================================================ */
+.mi-promo { margin-top: 1.75rem; }
+.mi-promo-inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 336px;
+	gap: 1.6rem;
+	align-items: start;
+	padding: 1.5rem;
+	border: 1px solid var(--ds-border);
+	border-radius: var(--ds-radius);
+	background: var(--ds-surface-2);
+}
+.mi-promo-main { min-width: 0; }
+.mi-promo-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.25rem 0.7rem;
+	margin-bottom: 0.7rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 999px;
+	background: var(--ds-accent-soft);
+	color: var(--ds-accent-ink);
+	font-size: 0.7rem;
+	font-weight: 700;
+}
+.mi-promo-title {
+	margin: 0 0 0.5rem;
+	font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+	font-weight: 800;
+	line-height: 1.3;
+	color: var(--ds-text);
+}
+.mi-promo-sub {
+	margin: 0 0 1rem;
+	font-size: 0.85rem;
+	line-height: 1.6;
+	color: var(--ds-text-secondary);
+}
+.mi-promo-guide {
+	color: var(--ds-accent-ink);
+	font-weight: 700;
+	text-decoration: none;
+	white-space: nowrap;
+}
+.mi-promo-guide:hover { text-decoration: underline; }
+
+/* 两份索引 URL */
+.mi-promo-urls {
+	border: 1px solid var(--ds-border);
+	border-radius: 10px;
+	background: var(--ds-surface);
+	padding: 0.15rem 1rem;
+}
+.mi-url-row { padding: 0.7rem 0; }
+.mi-url-row + .mi-url-row { border-top: 1px dashed var(--ds-border); }
+.mi-url-head {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+	margin-bottom: 0.4rem;
+}
+.mi-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.15rem 0.55rem;
+	border-radius: 5px;
+	font-size: 0.7rem;
+	font-weight: 700;
+	color: var(--ds-accent-ink);
+	background: var(--ds-accent-soft);
+}
+.mi-url-desc { font-size: 0.75rem; color: var(--ds-text-muted); }
+.mi-url-body { display: flex; align-items: center; gap: 0.6rem; }
+.mi-url {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 0.78rem;
+	font-weight: 600;
+	color: var(--ds-accent-ink);
+	overflow-wrap: anywhere;
+}
+.mi-copy {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.32rem 0.6rem;
+	font-size: 0.72rem;
+	font-weight: 600;
+	color: var(--ds-text-secondary);
+	background: var(--ds-bg);
+	border: 1px solid var(--ds-border);
+	border-radius: 6px;
+	cursor: pointer;
+	transition: color 0.15s ease, border-color 0.15s ease;
+}
+.mi-copy:hover { color: var(--ds-text); border-color: var(--ds-accent); }
+.mi-copy svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.mi-copy-done { display: none; }
+.mi-copy.is-copied .mi-copy-t { display: none; }
+.mi-copy.is-copied .mi-copy-done { display: inline; color: var(--ds-accent-ink); }
+
+/* 接入三步 */
+.mi-promo-steps {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.7rem;
+	margin-top: 1rem;
+	padding-top: 0.8rem;
+	border-top: 1px solid var(--ds-border);
+	font-size: 0.76rem;
+	color: var(--ds-text-secondary);
+}
+.mi-steps-label { font-weight: 700; color: var(--ds-text); }
+.mi-step { display: inline-flex; align-items: baseline; gap: 0.35rem; }
+.mi-step i {
+	display: inline-grid;
+	place-items: center;
+	width: 1.05rem;
+	height: 1.05rem;
+	border-radius: 50%;
+	font-style: normal;
+	font-size: 0.65rem;
+	font-weight: 700;
+	color: var(--ds-accent-ink);
+	background: var(--ds-accent-soft);
+}
+.mi-arrow { color: var(--ds-text-muted); }
+
+/* ---------- 右侧：DSH 插件界面示意图（红框部分） ---------- */
+.mi-promo-mock { min-width: 0; }
+.mi-mock {
+	border: 1px solid var(--ds-border);
+	border-radius: 10px;
+	background: var(--ds-surface);
+	overflow: hidden;
+	box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.35);
+}
+.mi-mock-bar {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.5rem 0.7rem;
+	border-bottom: 1px solid var(--ds-border);
+	background: var(--ds-bg);
+}
+.mi-mock-dot { width: 9px; height: 9px; border-radius: 50%; }
+.mi-mock-dot.r { background: #ff5f57; }
+.mi-mock-dot.y { background: #febc2e; }
+.mi-mock-dot.g { background: #28c840; }
+.mi-mock-title {
+	flex: 1 1 auto;
+	text-align: center;
+	margin-right: 2rem;
+	font-size: 0.7rem;
+	font-weight: 700;
+	color: var(--ds-text-muted);
+}
+.mi-mock-body { position: relative; padding: 0.75rem 0.85rem 0.9rem; }
+.mi-mock-head { margin-bottom: 0.6rem; }
+.mi-mock-h1 {
+	display: block;
+	font-size: 0.95rem;
+	font-weight: 700;
+	color: var(--ds-text);
+	line-height: 1.3;
+}
+.mi-mock-h2 {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin-top: 0.15rem;
+	font-size: 0.68rem;
+	color: var(--ds-text-muted);
+}
+.mi-mock-info { font-style: normal; font-size: 0.68rem; opacity: 0.7; }
+.mi-mock-tabs {
+	display: flex;
+	gap: 1rem;
+	margin-bottom: 0.6rem;
+	font-size: 0.72rem;
+	color: var(--ds-text-muted);
+}
+.mi-mock-tab.is-on {
+	color: var(--ds-accent-ink);
+	font-weight: 700;
+	box-shadow: inset 0 -2px 0 var(--ds-accent);
+}
+.mi-mock-list { opacity: 0.42; min-height: 232px; }
+.mi-mock-row {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.45rem 0.6rem;
+	margin-bottom: 0.35rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 6px;
+	background: var(--ds-bg);
+}
+.mi-mock-row:last-child { margin-bottom: 0; }
+.mi-mock-row-main { flex: 1 1 auto; min-width: 0; }
+.mi-mock-name {
+	display: block;
+	font-size: 0.72rem;
+	font-weight: 700;
+	color: var(--ds-text);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.mi-mock-sub { display: block; font-size: 0.6rem; color: var(--ds-text-muted); }
+.mi-mock-btn {
+	flex: 0 0 auto;
+	padding: 0.15rem 0.5rem;
+	border: 1px solid var(--ds-accent);
+	border-radius: 5px;
+	font-size: 0.64rem;
+	font-weight: 700;
+	color: var(--ds-accent-ink);
+	background: transparent;
+}
+.mi-mock-btn.is-on {
+	color: var(--ds-accent-ink);
+	background: var(--ds-accent-soft);
+}
+
+/* 索引源对话框 —— 示意图的视觉主体 */
+.mi-mock-dialog {
+	position: absolute;
+	left: 0.5rem;
+	right: 0.5rem;
+	top: 116px;
+	z-index: 3;
+	margin: 0;
+	padding: 0.7rem 0.75rem 0.8rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 9px;
+	background: var(--ds-surface-2);
+	box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.45);
+}
+.mi-mock-dlg-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 0.45rem;
+}
+.mi-mock-dlg-title { font-size: 0.8rem; font-weight: 700; color: var(--ds-text); }
+.mi-mock-dlg-x { font-size: 0.9rem; line-height: 1; color: var(--ds-text-muted); }
+.mi-mock-dlg-desc {
+	margin: 0 0 0.6rem;
+	font-size: 0.66rem;
+	line-height: 1.6;
+	color: var(--ds-text-secondary);
+}
+.mi-mock-dlg-input { display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.6rem; }
+.mi-mock-dlg-url {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0.4rem 0.55rem;
+	border: 1px solid var(--ds-border);
+	border-radius: 6px;
+	background: var(--ds-surface);
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.6rem;
+	color: var(--ds-text);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.mi-mock-dlg-btn {
+	flex: 0 0 auto;
+	padding: 0.4rem 0.6rem;
+	border-radius: 6px;
+	font-size: 0.66rem;
+	font-weight: 700;
+	color: var(--ds-accent-ink);
+	background: var(--ds-accent-soft);
+}
+.mi-mock-dlg-note {
+	padding: 0.45rem 0.6rem;
+	border: 1px solid rgba(200, 150, 40, 0.35);
+	border-radius: 6px;
+	background: rgba(240, 180, 90, 0.12);
+	font-size: 0.6rem;
+	line-height: 1.55;
+	color: #a86a10;
+}
+
+/* Neo：四色点状，黑只做边框文字 */
+html[data-theme="neo"] .mi-promo-inner {
+	border: var(--neo-line-thick);
+	border-radius: 0;
+	box-shadow: var(--neo-sh-6);
+	background: #ffffff;
+	gap: 1.25rem;
+}
+html[data-theme="neo"] .mi-promo-badge {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #ff9500;
+	color: #000;
+	box-shadow: 3px 3px 0 0 #000;
+}
+html[data-theme="neo"] .mi-promo-title { font-family: var(--neo-mono); text-transform: uppercase; }
+html[data-theme="neo"] .mi-promo-guide { color: #000; background: #00d9ff; padding: 0 0.2rem; }
+html[data-theme="neo"] .mi-promo-urls { border: var(--neo-line); border-radius: 0; background: #fff; }
+html[data-theme="neo"] .mi-url-row + .mi-url-row { border-top-style: solid; }
+html[data-theme="neo"] .mi-pill { border: var(--neo-line); border-radius: 0; background: #00d9ff; color: #000; }
+html[data-theme="neo"] .mi-url { color: #000; }
+html[data-theme="neo"] .mi-copy { border: var(--neo-line); border-radius: 0; background: #ff006e; color: #000; box-shadow: 3px 3px 0 0 #000; }
+html[data-theme="neo"] .mi-copy:hover { background: #ccff00; }
+html[data-theme="neo"] .mi-copy.is-copied .mi-copy-done { color: #000; }
+html[data-theme="neo"] .mi-step i { border: var(--neo-line); border-radius: 0; background: #ccff00; color: #000; }
+html[data-theme="neo"] .mi-mock { border: var(--neo-line-thick); border-radius: 0; box-shadow: var(--neo-sh-6); }
+html[data-theme="neo"] .mi-mock-bar { background: #ccff00; border-bottom: var(--neo-line-thick); }
+html[data-theme="neo"] .mi-mock-tab.is-on { color: #000; box-shadow: inset 0 -3px 0 #ff006e; }
+html[data-theme="neo"] .mi-mock-row { border: var(--neo-line); border-radius: 0; }
+html[data-theme="neo"] .mi-mock-btn,
+html[data-theme="neo"] .mi-mock-btn.is-on { border: var(--neo-line); border-radius: 0; color: #000; background: #ccff00; }
+html[data-theme="neo"] .mi-mock-dialog { border: var(--neo-line-thick); border-radius: 0; background: #fff; box-shadow: 8px 8px 0 0 #ff006e; }
+html[data-theme="neo"] .mi-mock-dlg-url { border: var(--neo-line); border-radius: 0; }
+html[data-theme="neo"] .mi-mock-dlg-btn { border: var(--neo-line); border-radius: 0; background: #00d9ff; color: #000; }
+html[data-theme="neo"] .mi-mock-dlg-note { border: var(--neo-line); border-radius: 0; background: #ff9500; color: #000; }
+
+/* 窄屏：示意图隐藏，与线上一致 */
+@media (max-width: 980px) {
+	.mi-promo-inner { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.1rem; }
+	.mi-promo-title { font-size: 1.25rem; }
+	.mi-promo-mock { display: none; }
+}
+
+/* ============================================================
+   统计条：宽屏不再把数字拉开
+   —— 原实现是 repeat(auto-fit, minmax(150px, 1fr)) 等分网格，
+      宽屏下每格独占 1/4 屏宽，数字被推到格子中线，与竖线之间
+      出现大片空白。
+   —— 改为 flex 按内容宽度排列、整体靠左，数字紧贴自己的竖线，
+      右侧剩余空间留白（不再用加大 padding 去掩盖）。
+   ============================================================ */
+html[data-theme="neo"] .ds-stats {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	align-items: stretch;
+}
+html[data-theme="neo"] .ds-stat {
+	flex: 0 1 auto;
+	min-width: 0;
+	box-sizing: border-box;
+	padding-left: 2.75rem;
+	padding-right: 2rem;
+}
+/* 竖线只在"确实紧邻下一格"时出现：最后一格无右边线，
+   换行时靠 grid 化的伪元素难以判断，这里统一用相邻选择器。 */
+html[data-theme="neo"] .ds-stat:last-child {
+	border-right: 0;
+}
+@media (max-width: 900px) {
+	html[data-theme="neo"] .ds-stat {
+		padding-left: 1.6rem;
+		padding-right: 1rem;
+	}
+}

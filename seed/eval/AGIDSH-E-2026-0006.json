@@ -1,0 +1,419 @@
+{
+  "evalCode": "AGIDSH-E-2026-0006",
+  "pluginRef": "tencent-browserskill",
+  "pluginName": "BrowserSkill",
+  "repo": "https://github.com/Tencent/BrowserSkill",
+  "npm": "@wxg-prc-cpg/browser-skill-dsh-plugin",
+  "author": "Tencent（wxg-prc-cpg，maintainer wxg_prc_cpg@tencent.com）",
+  "license": "MIT",
+  "versionEvaluated": "0.7.0",
+  "commit": "c92f519c1ad3ee1a3e3f030cc06b33547887e42b",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-16",
+  "recheckDue": "2027-03-16",
+  "dshVersion": "0.3.0-rc.2",
+  "environment": "Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL headless + web profile）· 评测模型路由 TokenPlus deepseek/deepseek-v4.1-flash-1214 · 无浏览器扩展/无 bsk CLI 初始环境 · 23:10–23:19 经东京服务器（43.163.199.12）转发重测 bsk CLI 与扩展 · 23:37–23:42 Windows Edge 159.0.4402.55（headless=new + 解包扩展 v0.7.0）经 localhost:52800 连 WSL bsk daemon 完成端到端",
+  "evaluators": [
+    "AGIDSH 编辑部（单人）"
+  ],
+  "isDoubleBlind": false,
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "npm tarball 34 文件 / 192,668B 静态扫描：无 eval / new Function / execSync；child_process 仅 4 处（守护进程/安装流程拉起 bsk 与 installer），未发现读取 ~/.ssh、id_rsa、.credentials、auth.json；网络地址集中于 github.com / raw.githubusercontent.com / Chrome Web Store / Edge Add-ons。插件本身不执行浏览器自动化，真正浏览器控制由 bsk CLI + 浏览器扩展完成（本次未能安装 bsk，未做动态抓包）。"
+      },
+      {
+        "key": "installable",
+        "status": "warn",
+        "note": "DSH 插件本体安装顺利：web 8s / headless 3s，+1 包 192KB，自动加入 bundles；普通 headless 任务 4s 通过。但核心「browser-skill」任务触发自动安装 bsk：agent 沙箱内跑 bin/install-bsk.mjs → install.sh → curl github.com 卡死，240s 超时零输出；手动在普通 shell 跑 installer 150s 超时（version.json 取到 0.7.0，下载 8.9MB 二进制时卡住），核心能力未验证。 重测（2026-12-16 23:10–23:19，经东京服务器转发）：bsk x86_64 musl 资产 9,689,463B 在东京 18.6s 下完、scp 回 WSL 131s，sha256 e92f186d… 与官方资产 digest 一致；解压 bsk 0.7.0（24.5MB）放 ~/.local/bin，daemon 自动启动（pid 645，ws://127.0.0.1:52800），bsk --version 与 bsk doctor 正常（仅 extension connected FAIL）。结论：网络下载可绕过，但插件自带安装器仍无镜像/无超时，且浏览器扩展仍是未装入状态。 端到端补测（23:37–23:42）：Windows 侧 Edge 159.0.4402.55 以 `--headless=new --user-data-dir=隔离目录 --disable-extensions-except/--load-extension=解包扩展(39 文件, MV3, min Chrome 125)` 启动，扩展成功连上 WSL 的 bsk daemon（Windows→WSL localhost:52800 转发）；`bsk browsers` 列出 edge 159.0.0.0 / ext 0.7.0，`bsk doctor` 全 ok（extension connected 1 browser）；直接 `bsk open https://example.com` 2s 返回 VOM 快照；DSH headless 任务「使用 browser-skill 打开 example.com 并总结」9s 完成（EXIT 0，输出 324B 中文摘要，会话自动 close）。核心浏览器任务现已实测通过。"
+      },
+      {
+        "key": "domestic",
+        "status": "warn",
+        "note": "中文文档/技能说明齐全（README.zh-CN 41.4KB，skill 中文参考文档），npm 安装 3–8s 可用；但 bsk CLI 二进制只从 github.com Releases 下载，安装脚本无超时/无国内镜像开关，本网络实测下载 version.json 偶发 3.4s，但下载 8.9MB 资产 150s 未完成、经 gh-proxy 90s 仅得 1.9MB；浏览器扩展需从 Chrome Web Store / Edge 加载，未实机验证国内可达性。 重测：经东京服务器转发下载同一资产仅 18.6s（~520KB/s），说明问题在直连链路而非资产不可达；插件发布物本身仍不提供国内镜像/代理开关，文档也未提及。 端到端补测：扩展无需访问商店，可直接在 Windows 既有 Edge/Chrome 里 `--load-extension` 解包目录；但 bsk CLI 仍需人工从 GitHub 取（本次经东京转发），无内置镜像/超时，仍属国内需人工兜底。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "web / headless 两 profile remove @wxg-prc-cpg/browser-skill-dsh-plugin 各 EXIT 0 / 2s，package.json 与备份逐字节一致，node_modules 回到 2,190B / 2,205B；无 bsk 或 ~/.local/bin 残留；仅剩空目录 node_modules/@wxg-prc-cpg。 补测后清理：WSL 插件 remove、bsk daemon stop、删 ~/.local/bin/bsk 与 ~/.bsk；Windows Edge 测试用隔离 profile/解包扩展目录随后删除，未触碰用户日常浏览器配置。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶；安全与可卸通过，安装（核心 CLI 链路）与国内可用为提示项。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "腾讯官方开源仓库（11,113 星、MIT、CHANGELOG 153KB），DSH 插件包仅 34 文件/192KB 纯 JS，无 eval/new Function、无凭据读取，安装脚本明确沿用官方 CLI+扩展架构；扣分：安装脚本从 github.com 拉二进制且无内置镜像，国内网络极易卡死，且插件首次触发即在 agent 沙箱里自动执行下载器，网络权限边界需用户知悉。",
+      "userReason": "来源是腾讯的官方仓库，插件本身很轻很干净；但它第一次用会自动去 GitHub 下载一个浏览器控制程序，国内网络很可能卡住，这点要提前知道。",
+      "items": {
+        "scan": {
+          "score": 4.0,
+          "reason": "npm tarball 解包 34 文件 / 192,668B：grep 未见 eval( / new Function / execSync；child_process 4 处（lib/daemon.mjs 等，用于拉起 bsk 与安装脚本/守护进程）；未发现 ~/.ssh、id_rsa、.credentials、auth.json 读取；cookies 仅出现在技能文档说明（浏览器会话归属）。插件本体不包含浏览器自动化代码，实际控制由 bsk CLI 与扩展完成，未做动态抓包。",
+          "userReason": "插件代码很短很透明，没有搞鬼的地方；浏览器操作本身交给外面的 bsk 程序和扩展，这次未能把它们装上验证。"
+        },
+        "permission": {
+          "score": 4.0,
+          "reason": "权限需求小而匹配：写入 DSH profile 注册 skill、把 ~/.local/bin（或 bskPath）加入宿主 PATH、在首次触发时引导安装 bsk 到 ~/.local/bin；Windows 下可选 manageDaemon 自动托管前台守护进程。不读凭据、不碰用户文档；唯一需要提醒的是插件会自动在 agent 会话中执行安装命令（本次 trace 中确实自动执行了 bin/install-bsk.mjs）。",
+          "userReason": "它要的权限很少：改个 PATH、装个 CLI、注册个技能；没翻你的密钥和文件；但第一次触发会自己跑安装程序，最好知情。"
+        },
+        "supplyChain": {
+          "score": 4.0,
+          "reason": "仓库 Tencent/BrowserSkill（11,113 星、828 fork、MIT、未归档，创建 2026-06-22，最新 commit c92f519 2026-12-16）；npm 官方 scope @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0（2026-12-14 发布，maintainer wxg_prc_cpg@tencent.com，15 个版本 0.1.0→0.7.0），0 运行依赖，无 install/postinstall 脚本；同仓 Release ext-v0.7.0（Chrome zip 1,323,606B / Firefox zip 1,380,998B）与 cli-v0.7.0（Linux x86_64 musl tgz 9,689,463B，sha256 e92f186d…；aarch64 为 8,914,201B / aa8effd8…，全平台资产带 sha256）；插件 skill 内容由仓库 canonical skill 生成（skill-content.generated.mjs）。",
+          "userReason": "来源很清楚：腾讯开源仓库、npm 上也有官方 scope 包、Release 资产带 sha256，版本 0.7.0 对得上；可以放心它是什么来路。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "npm view / GitHub API",
+              "quote": "version 0.7.0; dist.unpackedSize 192668; dist.fileCount 34; maintainers wxg-prc-cpg <wxg_prc_cpg@tencent.com>; 15 versions; repo Tencent/BrowserSkill stars 11113 forks 828 license MIT pushed 2026-12-16; cli-v0.7.0 x86_64 musl 9,689,463B sha256 e92f186d2d7ae8948e595e6e48fc5e5f526580c95554339848b7f80209ec8844 (matches GitHub asset digest)"
+            }
+          ]
+        },
+        "domestic": {
+          "score": 3.0,
+          "reason": "核心功能（记忆/浏览器任务）可以在本机离线组件间完成：浏览器用 Windows 现成 Edge/Chrome 加载解包扩展即可（无需访问 Chrome 商店），中文对话/中文页面摘要正常，BSK 文档中文参考齐全。扣分项：bsk CLI 只从 github.com Releases 下载，WSL 直连实测 ~27KB/s 级别不可用（首轮 150–240s 超时），必须人工用境外转发/代理取回（本次东京 18.6s）；npm 装插件本身 3–8s 国内可达；CLI/主文档英文，无内置镜像/超时开关。",
+          "userReason": "浏览器直接用你 Windows 上现成的 Edge 就行，不用翻墙装扩展；但 bsk 程序还得先从 GitHub 搞下来，直连下不动，得靠转发/代理帮一把。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "install-bsk.mjs 手动安装日志 t04-bsk-install/install-bsk.log",
+              "quote": "==> fetching latest version from https://github.com/Tencent/BrowserSkill/releases/latest/download/version.json; ==> latest version is 0.7.0; ==> downloading https://github.com/Tencent/BrowserSkill/releases/download/cli-v0.7.0/bsk-v0.7.0-x86_64-unknown-linux-musl.tar.gz; Terminated (EXIT=124 elapsed=150s)"
+            },
+            {
+              "type": "code",
+              "label": "bundled install.sh L131-169",
+              "quote": "manifest_json=\"$(curl -fsSL \"$manifest_url\")\" || die ...; curl -fsSL \"$download_url\" -o \"${tmp_dir}/${archive}\" # no --max-time / retry / mirror base"
+            },
+            {
+              "type": "run",
+              "label": "东京转发下载与校验 retest-notes/official-digest.txt",
+              "quote": "Tokyo: bsk.tgz dl_ms=18583 size=9689463; scp back elapsed=131s; local sha256 e92f186d2d7ae8948e595e6e48fc5e5f526580c95554339848b7f80209ec8844 == GitHub asset digest sha256:e92f186d…"
+            },
+            {
+              "type": "run",
+              "label": "retest-edge-t03/run.out + retest-notes/edge-evidence.txt",
+              "quote": "bsk browsers: edge 159.0.0.0 ext 0.7.0; doctor: ok extension connected 1 browser(s); T-03: EXIT=0 elapsed=9s log 324B Chinese summary; plain task 6s OK"
+            }
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "全链路实测打通：插件本体安装快（web 8s / headless 3s）、卸载干净，bsk CLI 经东京转发取回后 daemon/doctor 正常，Windows Edge 加载解包扩展连上 WSL daemon，headless DSH 点名 browser-skill 后 9s 打开 example.com 并产出 324B 中文摘要、会话自动关闭，普通任务 4–6s 不受影响。扣分：整条链路由 3 个外部组件（bsk CLI、浏览器扩展、常驻 daemon）拼成，首用需要人工跨 WSL/Windows 两步准备；插件自带安装器在直连 GitHub 环境仍会静默挂死 240s；核心任务只完整跑了 1 轮（另有 2 次 bsk open/close），按口径单轮上限未敢给高；多轮稳定性仍需复评。",
+      "userReason": "插件装上不拖慢 DSH，卸载也利索；但第一次真正要用它时，下载组件会卡死而且什么都不说，得自己判断。",
+      "items": {
+        "install": {
+          "score": 3.5,
+          "reason": "DSH 插件本体：`dsh plugin --profile web add @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0` EXIT 0 / 8s（pnpm 5.2s，+1 包），headless 2–3s；包 192,668B / 34 文件 / 0 运行依赖，bundle 自动加入，2 个 peer 警告。全链路前置：bsk CLI（经东京转发 18.6s 下载 9,689,463B + scp 131s + 解压 24.5MB 置入 ~/.local/bin）+ 浏览器扩展（解包 39 文件，在 Windows Edge 159 用 --load-extension 加载，无需商店）+ daemon（自动启动 pid 419 @ 127.0.0.1:52800）。端到端打通，但每个前置都需人工准备，自动安装器在直连 GitHub 时仍会超时，故 install 3.5。",
+          "userReason": "插件一条命令几秒就装好，很小；但装上不等于能用，还得有 bsk 程序和浏览器扩展，自动装 bsk 在咱们网络上卡住了。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "install-web.log / install-headless.log",
+              "quote": "web add EXIT=0 elapsed=8s pnpm Done in 5.2s (+1 package); headless add EXIT=0 elapsed=3s Done in 23ms; peer issues: @deepseek-ai/cordis and @deepseek-ai/schemastery; plugin dir 192,668B / 34 files"
+            },
+            {
+              "type": "run",
+              "label": "retest-dl / retest-notes/evidence.txt",
+              "quote": "tar tzf bsk.tgz -> bsk (24,474,992B); bsk 0.7.0; doctor: ok daemon running pid 645 at ws://127.0.0.1:52800; FAIL extension connected 0 browsers connected"
+            },
+            {
+              "type": "run",
+              "label": "retest2-plugin-headless.log + retest-edge-direct/open.out",
+              "quote": "plugin add headless exit=0 (28ms pnpm); bsk browsers: edge 159.0.0.0 ext 0.7.0; bsk open https://example.com: exit=0 elapsed=2s; view 741x406 Example Domain; @e1 link Learn more"
+            }
+          ]
+        },
+        "stability": {
+          "score": 3.5,
+          "reason": "连接稳定：Edge 扩展从 23:37 连上后持续在线（connected_at_ms 1797435519453，unresponsive=false，version_skew=false）；共 2 次 bsk open（直跑 2s、任务内 9s）均成功且会话自动 sort out/close（sessions 归空），2 次普通任务 4s / 6s 与卸载后 5s 均正常。但完整 DSH 浏览器任务只跑了 1 轮（同一 URL 类型），未做 3 次重复，按校准上限给 3.5。",
+          "userReason": "不碰浏览器时 DSH 一切正常；一碰浏览器任务就卡在装组件，而且没有第二次、第三次成功经验来证明它稳。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t01-headless / t02-plain",
+              "quote": "t01 browser task: EXIT=124 ELAPSED=240s LOG size=0b then 86b 'dsh: session ... flush on a closed handle'; t02 plain task: EXIT=0 ELAPSED=4s SIZE=3b 'OK'"
+            },
+            {
+              "type": "run",
+              "label": "retest-notes/edge-evidence.txt",
+              "quote": "browsers: 1 (edge 159.0.0.0, extension 0.7.0, protocol 2.1); sessions: [] after tasks; T-03c EXIT=0 9s 324B; plain EXIT=0 6s OK"
+            }
+          ]
+        },
+        "errorHandling": {
+          "score": 3.0,
+          "reason": "失败面与成功面对照清楚。好：无扩展时 `bsk open https://example.com` 35s 明确返回 `error: no browser is connected to the daemon / hint: open the browser-skill extension … / details: no browser is currently connected`（EXIT 1）；`bsk doctor` 9 项逐条 ok/FAIL 并直接给出商店链接，`bsk status --json` 可机读；装好扩展后同一命令 2s 成功，任务 9s 完成，说明报错可执行、可恢复。差：插件自带安装器在直连 GitHub 的 agent 沙箱里 curl 无超时无提示，240s 静默挂死（headless.log 86B）；模型收到 bsk 缺扩展报错后不收敛，曾自去探查本机浏览器/库把 200s 用尽（重测 T-03b）；这类编排层提示仍不足。",
+          "userReason": "卡住时它不吭声：没有报错、没有进度、没给换个下载源的办法，只能干等到超时；用户根本不知道卡在哪一步。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t03-trace 进程采样",
+              "quote": "t=10s..35s: node ~/.dsh/.../bin/install-bsk.mjs -> sh .../install.sh -> curl -fsSL https://github.com/Tencent/BrowserSkill/releases/latest/download/version.json (still running at 35s; killed with logbytes=0)"
+            },
+            {
+              "type": "run",
+              "label": "t04-bsk-install 手动安装",
+              "quote": "install-bsk EXIT=124 elapsed=150s; tail: downloading https://github.com/Tencent/BrowserSkill/releases/download/cli-v0.7.0/bsk-v0.7.0-x86_64-unknown-linux-musl.tar.gz; Terminated"
+            },
+            {
+              "type": "run",
+              "label": "retest-t03-noext/bsk-open-direct.out + transcript-summary",
+              "quote": "bsk open https://example.com -> EXIT=1 elapsed=35s: error: no browser is connected to the daemon; hint: open the browser-skill extension ...; later agent steps: bsk browsers, bsk doctor, tries chrome-headless-shell with LD libs, find libnspr4 -> TURN_END aborted at ~197s"
+            },
+            {
+              "type": "run",
+              "label": "retest-edge-direct / retest-edge-t03",
+              "quote": "with extension: bsk open exit=0 2s; DSH task EXIT=0 9s summary 324B, session auto closed"
+            }
+          ]
+        },
+        "reversibility": {
+          "score": 4.0,
+          "reason": "插件侧卸载干净：web/headless remove 各 2s，package.json 与备份逐字节一致，node_modules 回 2,190B / 2,205B，无 bsk 残留（仅空 @wxg-prc-cpg 目录，已 rmdir）。外部组件需手动：`bsk daemon stop`、rm ~/.local/bin/bsk 与 ~/.bsk（本次均执行，之后普通任务 5s OK）；Windows 测试用 Edge 以独立 `--user-data-dir` 启动，不触碰日常浏览器数据，关闭后删除临时 profile/扩展目录即可。",
+          "userReason": "卸载很干净：两条命令 2 秒卸完，配置和目录都回到原样；只剩一个空文件夹，没别的影响。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "remove 日志与 diff",
+              "quote": "web remove EXIT=0 elapsed=2s; headless remove EXIT=0 elapsed=2s; diff package.json identical; sizes after: web=2190 headless=2205; no ~/.local/bin; empty node_modules/@wxg-prc-cpg dirs remain"
+            },
+            {
+              "type": "run",
+              "label": "retest-post-clean + 手动清理记录",
+              "quote": "plugin remove EXIT 0; bsk daemon stop pid 645 -> stopped; rm ~/.local/bin/bsk ~/.bsk; plain headless EXIT 0 5s OK; isolated Windows profile tmp_chrome_prof/tmp_edge_prof removed"
+            }
+          ]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "腾讯对技能边界与平台要求写得非常清楚（多篇文档 + 12 份 skill references），触发词明确且实测能准确唤起技能、不误伤普通任务，场景也切中「让 agent 用你已登录的真实浏览器」的高频痛点；扣分在首次触发即自动执行下载安装、对用户来说缺少确认与可控感。",
+      "userReason": "它把能干什么、需要什么、有什么限制都写明白了，叫它名字就会动、不叫也不乱动；就是第一次叫它会自顾自去装东西。",
+      "items": {
+        "boundary": {
+          "score": 4.0,
+          "reason": "文档边界详尽：仓库 README.md 43,326B / README.zh-CN.md 41,401B、AGENT_INSTALL.md 9,524B、CHANGELOG 153KB、skill/references 12 篇（interaction-details、cooperation、step-and-cache、debugging、environment、tabs-and-profiles、help-and-recovery 等），明确支持平台矩阵（macOS/Linux/Windows CLI；Chrome/Edge Chromium 125+、Firefox 153+）、Agent 窗口与标签页归属规则、隐私与控制边界、Windows Job Object 守护进程限制。 端到端重测确认：WSL 的 DSH 插件可驱动 Windows 上的 Edge（跨 OS），由扩展在真实浏览器里开 Agent Window，任务结束自动归还/关闭；受支持的组合（Chromium 125+/Edge 159）实测工作。",
+          "userReason": "它把适用范围、浏览器版本要求、标签页会被怎么接管、哪些做不到，全都写在文档里；很少有项目交代得这么细。"
+        },
+        "trigger": {
+          "score": 4.0,
+          "reason": "触发设计清楚且正负样本均有证据：DSH 里以 browser-skill 技能注册，点名后模型立即加载技能并执行 `bsk open`（无扩展时 35s 报错，装扩展后 9s 完成并 close 会话）；不点名时普通任务 4s / 6s 输出 OK，不误触发、不抢内置能力（装了插件+扩展在线的状态下复测）。",
+          "userReason": "叫「browser-skill」它就会接活，不叫它也不抢戏；但它一接活就去装东西，没先问你同不同意。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t02-plain vs t03-trace",
+              "quote": "plain '只回复 OK' -> EXIT 0 4s OK; browser task -> process tree shows install-bsk.mjs -> install.sh -> curl version.json within 5s of start"
+            },
+            {
+              "type": "run",
+              "label": "retest-edge-t03 + retest-edge-plain",
+              "quote": "browser-skill task: EXIT=0 9s -> 中文摘要 324B; plain '只回复 OK': EXIT=0 6s -> OK (extension connected, not triggered)"
+            }
+          ]
+        },
+        "ioClarity": {
+          "score": 4.0,
+          "reason": "插件配置只有两个自解释选项（bskPath 默认 bsk、manageDaemon Windows 默认 true），README 对每个选项、首次运行流程、doctor 检查、CLI 示例（session start/navigate/observe/screenshot/session stop）都给出可照抄的命令；skill 内含多份场景 reference；第三方 CLI 输出含 --json 便于机器处理。扣分：首次安装挂起时没有任何可见输出（直到被 kill）。 端到端输出清晰：bsk open 返回 VOM 快照（@eN refs 可直接操作），任务侧输出 324B 摘要无噪音。",
+          "userReason": "配置项少且一听就懂，文档里的命令能直接抄；唯一问题是安装卡住时不显示任何信息。"
+        },
+        "scenarioMatch": {
+          "score": 4.0,
+          "reason": "切中真实高频需求：让任意支持 shell/MCP 的 agent 使用用户已登录的真实浏览器，可做网页总结、填表、调试抓包、录屏等；与 DSH 原生能力不冲突，作为技能注入；支持多 agent 共用（Claude Code、Codex、Cursor、OpenClaw、DSH）；但必须装浏览器扩展且只能操作扩展所在浏览器，纯无头服务器场景不适用。 实测「打开 example.com 并总结」在 9s 内完成，证明「让 agent 用真实浏览器做网页摘要」这一高频场景成立。",
+          "userReason": "想让 AI 帮你操作平时登录着的浏览器，这个需求很真实；但它得挂着浏览器扩展，纯服务器跑不了。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程规范到位：manifest 完整、包体极小、零运行依赖、skill 内容由 canonical 源自动生成，版本与 Release 资产校验完整、CHANGELOG 很厚；扣分在上手门槛（三个组件）与首次自装链路在弱网下不可用，使渐进披露体验打折。",
+      "userReason": "项目做得很规范、很轻、更新也有记录；就是第一次用要凑齐三样东西，还容易卡在下载。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "package.json 完整：name/version/license/main/types/bin（bsk-dsh-install）/exports/files 白名单/dsh.bundle.patch，peerDependencies 2 个（cordis ^4.0.2、schemastery ^3.18.2），无 runtime dependencies、无安装脚本；目录清晰：lib（index/skill/daemon/env/version）、bin/install-bsk.mjs、skill/SKILL.md + 12 篇 references、cordis.patch.yml、install.sh/ps1、AGENT_INSTALL.md；skill 内容由 skill-content.generated.mjs 生成，有生成校验脚本。",
+          "userReason": "包很小但清单、入口、技能目录、参考文档排列整齐，看起来是认真维护的工程。"
+        },
+        "docs": {
+          "score": 4.0,
+          "reason": "文档扎实且贴近使用：插件 README 6,164B 写明安装、按需首次设置、Windows GUI 宿主守护进程坑、两个配置项；仓库 README.md 43,326B / README.zh-CN.md 41,401B、AGENT_INSTALL.md 9,524B、skill 内含 12 篇针对具体操作的 references 与隐私说明；CHANGELOG.md 153,057B。扣分：install.sh 文档未声明下载超时/镜像替代方案，首次挂起时用户无指引。",
+          "userReason": "说明书写得很全，照着能装能用；就是没教人下载卡住时怎么办。"
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "设计分两层，文档齐全：一层是 192KB 插件（3–8s、0 依赖、自动注册 skill），一层是按需 bsk+扩展。按文档能走通：东京转发取 bsk → Windows Edge 加 `--load-extension` 解包目录 → `bsk doctor` 全 ok → 任务 9s 完成。扣分：新手仍要准备 3 样东西（CLI/扩展/daemon）并跨 WSL+Windows；自动安装器在国内直连下不会自动成功；能走通靠的是外部分析与本机既有浏览器，不是插件自助完成。",
+          "userReason": "它想让你「叫一声就自动装好」，思路很好；可一卡住就全停，新手不知道下一步该干嘛。"
+        },
+        "versioning": {
+          "score": 4.0,
+          "reason": "版本演进规范：插件 15 个版本 0.1.0→0.7.0，0.7.0 于 2026-12-14 发布；仓库同步发 ext-v0.7.0（Chrome/Firefox zip 带 sha256）与 cli-v0.7.0（全平台二进制 tgz 带 sha256），插件内置 EXPECTED_BSK_VERSION 检查并在 CLI 过旧时提示升级；CHANGELOG.md 153KB 持续记录；仓库 main c92f519 2026-12-16 仍活跃。",
+          "userReason": "版本号按规则升，Release 资产带哈希，插件还会提醒 bsk 版本旧了；更新日志也很厚，跟得上节奏。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "端到端价值已实测：点名 browser-skill 后 9s 打开 https://example.com 并给出 324B 准确中文摘要（含保留域名说明与 iana.org 链接），会话自动结束；普通任务 4–6s 无干扰。插件本体 192KB/0 依赖很轻，但完整能力依赖 bsk CLI（24.5MB）+ 浏览器扩展（1.3MB）+ 一台有浏览器的桌面/宿主，首用搭建 ~4 分钟且需境外转发，故成本与完成度未给满分。",
+      "userReason": "装上插件、叫它名字都没问题；但真让它开网页时卡在装 bsk 上，没走出第一步。",
+      "items": {
+        "completion": {
+          "score": 4.0,
+          "reason": "端到端通过：装好 bsk 0.7.0 + Windows Edge 159 解包扩展连上 WSL daemon 后，DSH headless 任务「使用 browser-skill 打开 https://example.com 并总结，完成后结束浏览器会话」：EXIT 0 / 9s，headless.log 324B「Example Domain（example.com）是一个保留的示例域名…页面提供了该说明的多种语言版本，并附有通往 iana.org 的 Learn more 链接。」；bsk sessions 归空（会话自动关闭），浏览器保持在线。扣 0.5 以上：仅测了一个简单静态页/一种任务类型，未测填表、登录态、多标签等复杂场景；且依赖手工搭好的 bsk+扩展。",
+          "userReason": "普通对话没问题；一让它开网页就卡在下载组件，网页没开成、总结也没有。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t01-headless / t03-trace / t04-bsk-install",
+              "quote": "t01: EXIT=124 ELAPSED=240s; ps at t=35s: node .../bin/install-bsk.mjs -> sh .../install.sh -> curl -fsSL https://github.com/Tencent/BrowserSkill/releases/latest/download/version.json; manual install-bsk EXIT=124 elapsed=150s at downloading bsk-v0.7.0-x86_64-unknown-linux-musl.tar.gz"
+            },
+            {
+              "type": "run",
+              "label": "retest-t03-noext/run.out + transcript-summary",
+              "quote": "T03_NOEXT_EXIT=124 elapsed=200s log 86B; step1 skill(browser-skill); +1.9s bash bsk open https://example.com; +37.0s error no browser is connected ...; +39s bsk browsers; +46s bsk doctor; +68s launch chrome-headless-shell; turn aborted ~197s"
+            },
+            {
+              "type": "run",
+              "label": "retest-edge-t03/run.out + headless.log",
+              "quote": "T03_EDGE_EXIT=0 elapsed=9s; log 324B: Example Domain（example.com）是一个保留的示例域名…附有通往 iana.org 的 Learn more 链接; sessions []"
+            }
+          ]
+        },
+        "gain": {
+          "score": 4.0,
+          "reason": "对照明显：没有该技能时 agent 只能靠文本/检索，无法操作用户已登录的真实浏览器。实测一句自然语言 → 9s 内真实 Edge 打开页面、返回语义摘要并自动收尾，用户零浏览器配置（复用系统里的 Edge），省去手工抄网页、登录态搬运和反复确认窗口。",
+          "userReason": "它想解决的是「让 AI 用你现成的浏览器」这个很爽的场景；可惜这次没亲眼看到它真的打开网页。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "retest-edge-direct/open.out",
+              "quote": "bsk open https://example.com -> exit 0 2s; VOM: RootWebArea 'Example Domain'; paragraphs multilingual; @e1 link 'Learn more' -> iana.org"
+            }
+          ]
+        },
+        "cost": {
+          "score": 3.5,
+          "reason": "插件本体 64.8KB tarball / 192.7KB 解包 / 34 文件 / 0 运行依赖，安装 3–8s；总占用：bsk 二进制 24.5MB（tgz 9.69MB）+ 扩展 1.3MB（39 文件）+ daemon 常驻（bsk 进程）；任务本身 9s、无额外模型 token 开销（摘要由模型一次生成）。扣分：首用需从 GitHub 取 9.69MB（直连不成，需境外转发）+ 手动装扩展/连 daemon，一次性约 4 分钟人工+网络成本；纯无桌面/无浏览器环境无法使用。",
+          "userReason": "插件本身几乎不占地方；但要下载近 10MB 的 bsk、装扩展、开守护进程，网络不好时时间全搭进去还看不到结果。"
+        },
+        "delight": {
+          "score": 4.0,
+          "reason": "实测有惊喜：WSL 里的 DSH agent 直接驱动 Windows 上现成的 Edge（跨系统借浏览器，不用在 Linux 装浏览器）；真实页面以语义 VOM 快照回传（含 @eN 引用可点可操作）；任务完成自动 close 会话归还浏览器；配置为 0 token。扣分：这份惊喜建立在手工搭好的 bsk/扩展上，自动化装配体验仍粗糙。",
+          "userReason": "看介绍它想得很周到：不抢你的窗口、用完还回来、还能调试录屏；可惜没跑起来，惊喜没体验到。"
+        }
+      }
+    }
+  },
+  "summary": "实测 @wxg-prc-cpg/browser-skill-dsh-plugin 0.7.0（npm，Source Tencent/BrowserSkill，main c92f519 2026-12-16；cli-v0.7.0 / ext-v0.7.0）。环境：WSL2 Ubuntu · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL web+headless）· TokenPlus deepseek/deepseek-v4.1-flash-1214 · 浏览器为 Windows 本机 Edge 159.0.4402.55（headless=new + 解包扩展），无任何前提时初始无 bsk/扩展。三轮实测：①首轮（22:17–22:31）插件 web 8s/headless 3s 装好（192KB/0 运行依赖），普通任务 4s OK；浏览器任务 240s 超时——agent 自动跑 bin/install-bsk.mjs→install.sh→curl github.com 挂死，手动 installer 150s 超时卡在 9.69MB 资产。②第二轮（23:04–23:19 经东京服务器转发）：东京 18.6s 下完 bsk-v0.7.0-x86_64-unknown-linux-musl.tar.gz（9,689,463B，sha256 e92f186d…=官方 digest），scp 131s，bsk 0.7.0 入 ~/.local/bin，daemon/doctor 正常；但无扩展，bsk open 35s 明确报「no browser is connected」，agent 自去探查本机浏览器把 200s 用尽。③第三轮（23:37–23:42 Windows 浏览器）：Edge 以 `--headless=new --user-data-dir 隔离 --disable-extensions-except/--load-extension=解包扩展` 启动，扩展经 Windows→WSL localhost:52800 连上 daemon（bsk browsers: edge 159.0.0.0 ext 0.7.0；doctor 全 ok）；`bsk open https://example.com` 2s 返回 VOM（741x406，多语言段落，@e1 Learn more→iana.org）；DSH headless 任务「使用 browser-skill 打开 example.com 并总结，完成后结束会话」EXIT 0 / 9s，输出 324B 中文摘要（保留域名说明+多语言+iana 链接），会话自动关闭；同状态下普通任务 6s OK 不误触发。卸载：web/headless remove 各 2s，package.json/备份一致，node_modules 回 2,190B/2,205B；外部 bsk/daemon/临时 Edge profile 均为手动清理。静态扫描 34 文件无 eval/new Function/execSync，未发现凭据读取。局限：单人评测未双评；只测了 1 个静态页面/1 种任务，多轮重复与登录态/表单/多标签等复杂场景未测；国内使用需自备 GitHub 转发与手动装扩展。",
+  "userSummary": "腾讯开源的「让 AI 用你真实浏览器」DSH 插件：装上很轻（192KB、3–8 秒、零依赖）。首轮一让它开网页就卡在下载 bsk 程序（直连 GitHub 240 秒没动静）。经东京转发重测：bsk 程序下好了，但还差浏览器扩展；最后用你 Windows 上现成的 Edge 加载解包扩展连上，点名 browser-skill 后 9 秒就打开了 example.com、给出准确中文摘要并自己关了会话——核心能力真的能用。代价是首次要手动凑齐 bsk+扩展并加载，国内直连 GitHub 还得靠转发。",
+  "pros": [
+    "端到端实测通过：点名 browser-skill 后 9s 完成「打开 example.com + 中文摘要 + 自动关闭会话」（EXIT 0，324B 摘要）",
+    "复用桌面浏览器：WSL 里的 agent 直接驱动 Windows 现成 Edge 159，无需在 Linux 装 Chrome，扩展用解包目录加载、不用访问商店",
+    "插件本体极轻：64.8KB tarball / 192.7KB 解包 / 34 文件 / 0 运行依赖，web 8s / headless 3s 装好，不干扰普通任务（4–6s OK 不误触发）",
+    "来源清晰：腾讯 Tencent/BrowserSkill（11,113 星，MIT），npm 官方 scope 包；bsk x86_64 tgz 9,689,463B sha256 e92f186d… 与 GitHub digest 一致（aarch64 才是 8,914,201B/aa8effd8…）",
+    "失败反馈清晰可恢复：无扩展时 bsk open 35s 报「no browser is connected」+ 商店链接；bsk doctor 9 项体检全 ok 后同一命令 2s 成功；会话结束自动归还浏览器",
+    "触发准确：点名才动、不点名不抢戏（扩展在线状态下普通任务 6s OK）；真实页面返回语义 VOM 快照（@eN 引用可继续操作）",
+    "文档边界极全：中英 README 40KB+、AGENT_INSTALL、12 篇 skill references、153KB CHANGELOG",
+    "卸载干净可逆：两 profile 各 2s，package.json 逐字节还原，外部 bsk/daemon 手动清理后普通任务 5s 恢复正常"
+  ],
+  "cons": [
+    "自带安装器只认 github.com 直连：curl 无 --max-time/重试/镜像，首轮在 agent 沙箱 240s 超时且日志仅 86B 零提示；手动 150s 也下不完 9.69MB 资产",
+    "国内直连 GitHub 不可用时必须人工兜底（本次经东京转发 18.6s 才下完；gh-proxy 90s 仅 1.9MB）",
+    "首次使用需凑齐 3 样外部组件（bsk CLI 24.5MB、浏览器扩展 1.3MB、常驻 daemon）并跨 WSL+Windows 配置，非开箱即用",
+    "无扩展场景下 agent 不收敛：收到「no browser is connected」后仍探查本机浏览器/共享库，把 200s 用尽",
+    "纯 WSL 无桌面浏览器环境不可用（chrome-headless-shell 不支持扩展；补装完整 Chromium 206MB 实测 ~100KB/s、需 ~35 分钟）",
+    "只验证了 1 个静态页、1 种任务，登录态/表单/多标签/长会话等未测；完整任务只跑了 1 轮，稳定性待复评",
+    "卸载后残留空的 node_modules/@wxg-prc-cpg 目录（微小非零残留）"
+  ],
+  "fitFor": [
+    "在桌面环境使用 DSH（或 Claude Code/Codex/Cursor/OpenClaw 等）并希望 agent 操作真实登录浏览器的用户",
+    "愿意按文档手动装一次 bsk CLI 与浏览器扩展、并具备 GitHub 转发/代理条件的用户",
+    "需要网页摘要、填表、调试抓包、截图录制等浏览器自动化场景的开发者",
+    "需要多 agent 共用同一浏览器会话、又不想被打断工作的使用者"
+  ],
+  "notFitFor": [
+    "国内直连 GitHub 且没有代理/转发、也不愿手动搬运 9.69MB 资产的用户",
+    "纯服务器/无图形浏览器环境或只使用 headless DSH 的用户",
+    "希望装上即用、不愿额外安装 CLI 与浏览器扩展的用户",
+    "要求首用自动装配、零静默等待的生产环境"
+  ],
+  "advice": "推荐在「有桌面浏览器 + 能取到 GitHub 资产」的机器上使用：① bsk CLI：取 cli-v0.7.0 的 x86_64-unknown-linux-musl.tar.gz（9,689,463B，sha256 e92f186d2d7ae8948e595e6e48fc5e5f526580c95554339848b7f80209ec8844），WSL 直连不通就经东京服务器（43.163.199.12）转发（实测 18.6s）再 scp，解压 bsk 到 ~/.local/bin（24.5MB），跑 `bsk doctor` 确认 daemon 起在 127.0.0.1:52800；② 扩展：取 ext-v0.7.0 的 browser-skill-extension-v0.7.0-chrome.zip（1,323,606B）解包到 Windows 目录，用既有 Chrome/Edge 以 `--headless=new --user-data-dir=<独立目录> --disable-extensions-except=<dir> --load-extension=<dir>`（或正常装进日常浏览器）加载，`bsk browsers` 看到 edge/chrome 即连上；③ 再让 DSH 点名 browser-skill 使用；实测 9s 完成 example.com 摘要并自动关闭会话。不要把未代理的直连网络交给自动安装器（240s 静默超时）；纯无头服务器环境不适用。",
+  "alternatives": [],
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "WSL：`dsh plugin --profile web|headless add @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0` 安装并记录耗时/体积",
+      "result": "pass",
+      "wallMs": 11000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0006/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "headless 装入插件后普通任务「只回复 OK」验证不干扰、不误触发",
+      "result": "pass",
+      "wallMs": 4000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0006/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "headless「使用 browser-skill 技能打开 https://example.com 并总结」完整任务（240s 上限）",
+      "result": "fail",
+      "wallMs": 240000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0006/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "手动运行插件自带 bin/install-bsk.mjs 安装 bsk CLI（150s 上限）",
+      "result": "fail",
+      "wallMs": 150000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0006/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "web/headless 卸载插件并对比 package.json / node_modules / 残留",
+      "result": "pass",
+      "wallMs": 4000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0006/T-05"
+    },
+    {
+      "id": "T-06",
+      "task": "重测（经东京服务器转发）：下载 bsk x86_64 musl tgz 并校验 sha256，安装到 ~/.local/bin，验证 bsk --version / daemon / doctor",
+      "result": "pass",
+      "wallMs": 152000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0006/T-06"
+    },
+    {
+      "id": "T-07",
+      "task": "重测（bsk CLI 已装、无浏览器扩展）：headless 再跑「使用 browser-skill 打开 https://example.com 并总结」，并直接运行 bsk open 观察失败面（200s 上限）",
+      "result": "partial",
+      "wallMs": 200000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0006/T-07"
+    },
+    {
+      "id": "T-08",
+      "task": "端到端（Windows Edge 159 + 解包扩展连 WSL bsk daemon）：headless DSH 使用 browser-skill 打开 https://example.com 并总结，完成后结束会话",
+      "result": "pass",
+      "wallMs": 9000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0006/T-08"
+    }
+  ]
+}

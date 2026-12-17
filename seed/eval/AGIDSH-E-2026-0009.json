@@ -1,0 +1,255 @@
+{
+  "evalCode": "AGIDSH-E-2026-0009",
+  "pluginRef": "zhu1090093659-dsh-web",
+  "pluginName": "dsh-web",
+  "repo": "https://github.com/zhu1090093659/dsh-web",
+  "npm": "@linxin666/dsh-web-all@0.4.28（74 文件 / 298,408B；聚合 23 个 @linxin666/dsh-* 家族包，实测解析安装 51 个 pnpm 包）",
+  "author": "zhu1090093659（npm 发布者 linxin666）",
+  "license": "Apache-2.0",
+  "versionEvaluated": "0.4.28",
+  "commit": "fbc14ca519d1f2258b43c4c6db1b16da67107d16（v0.4.28 tag = dev HEAD，2026-12-16T14:54:13Z；Release 2026-12-16T15:06:57Z）",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-17",
+  "recheckDue": "2027-03-17",
+  "dshVersion": "0.3.0-rc.3",
+  "environment": "Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.3（web profile :4388 + headless）· 评测模型 TokenPlus deepseek/deepseek-v4.1-flash-1214 · chrome-headless-shell 1259 1440×900 截图（补装 CJK 字体）",
+  "evaluators": ["AGIDSH 编辑部（单人）"],
+  "isDoubleBlind": false,
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "24 个已装 @linxin666 包 / 1944 文件 / 78.9MB 静态扫描：未见混淆/后门/恶意 eval；new Function 仅为 schemastery 的 schema.callback（cosmokit 样板）；child_process 用途与功能对应（ssh 连接、Chrome CDP、win-bash local runtime、git、电源保护、ps 探测）；敏感路径仅 dsh-ssh 明文凭据文件 ~/.dsh/dsh-ssh.json（README 披露 0600）与 opt-in 的 CDP 真实浏览器（realBrowserEnabled 默认 false）。无 P0/P1；默认开启匿名安装遥测（每天一次、可关）与 remote-bridge 本地 ingress gate（127.0.0.1:45981）+ 手机 App 公网中继默认可用，属已披露的隐私/暴露面提示，写入 Trust 扣分与 cons。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "DSH 0.3.0-rc.3（用户态需先由默认 rc.2 升级）+ profile 按 README 预写 allowBuilds 映射后安装成功：web 384s（解析 51 包、node_modules 84MB），headless 147s；dsh web :4388 启动后 /api 级页面 19 个 @linxin666 client 模块随 HTML 下发，9 个界面/页签 + 4 个设置页签渲染无报错（0 pageerror / 0 console error / 0 失败请求），创意工坊 9.0s 拉到 295 插件/67 皮肤/12 宠物/33 预设。直接按 README 三步不预写 allowBuilds 时首装 37s 失败于 ERR_PNPM_IGNORED_BUILDS（文档已给出修法）。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "中文优先：README.md 91,556B（另有英文 README.en.md 92,630B），25 个包均带 README.zh.md，界面全中文；核心（皮肤/宠物/任务看板/智能体/自动化/使用统计/插件管理）全部本地运行；唯一外部目录服务 dsh-market.com 在 WSL 直连 9.0s 拉到 295 插件/67 皮肤/12 宠物/33 预设；仅 GitHub 同步与 Cloudflare 隧道等可选扩展依赖境外服务。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "remove 两个 profile 均 0s（73ms/25ms）完成：package.json 回到 2 个内置 bundle、dump-config 中 linxin666 条目 25→0、node_modules 84MB→44K；但插件在 ~/.dsh 留下 task-board/、dsh-agents/、dsh-usage/、dsh-session-archive/、pet.json、skin-center-active.json（合计约 44KB）且未清理 profile pnpm-workspace.yaml 的 allowBuilds/minimumReleaseAgeExclude 改动，pnpm store 仍占 118MB；手工删除残留后普通 headless 任务 5s 输出 OK。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶；卸载残留状态与默认开启的遥测/远程入口为 warn 级提示。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链清晰：GitHub 10,836 星 / 656 fork / Apache-2.0 / 2026-08-12 建仓 / dev 分支 2026-12-16 仍在合并 PR，npm @linxin666/dsh-web-all@0.4.28 由维护者 linxin666 发布（74 文件 / 298,408B，npm integrity sha512-xCMHs3av…），版本与 Release v0.4.28 同日；已装 24 个家族包 1944 文件 78.9MB 静态扫描：无混淆/后门/恶意 eval，new Function 均为 schemastery schema.callback 样板；child_process 与功能对应，敏感数据仅 dsh-ssh 的 ~/.dsh/dsh-ssh.json（README 披露 0600）与默认关闭的真实浏览器 CDP。扣分：默认开启「匿名安装遥测」（每天心跳、列本机家族插件，设置里可关），remote-bridge 启动即监听 /ios/v1 与本地 ingress gate 127.0.0.1:45981 且 README 说明手机 App 默认走公网中继；1.5GB 仓库/25 包只做静态 grep 未逐行审计；含 cloudflared/ssh2/cpu-features 原生构建与 14MB win-bash runtime、9MB 宠物素材。",
+      "userReason": "10.8 万星的大项目，代码没发现偷密钥或使坏的东西；但它默认会每天发一次匿名安装心跳、手机远程入口也默认开着，介意的话记得去设置里关掉。",
+      "items": {
+        "scan": {
+          "score": 3.5,
+          "reason": "扫描已装 24 个 @linxin666 包（1944 文件 / 78,912,627B）：eval/ 恶意调用 0；7 处 new Function 全部为 schemastery `schema.callback` 反序列化样板（win-bash/lib/index.js:305 等）；11 个包含 child_process，逐处对应 ssh spawn、browser-view spawn Chrome、win-bash runtime、task-board caffeinate/powershell、git exec、remote-bridge ps；外联域名以 dsh-market.com（22）、api.deepseek.com（12）、api.kimi.com/zenmux.ai/openrouter.ai/opencode.ai、api.github.com、api.cloudflare.com 等业务端点为主；敏感词 ~/.ssh（29）集中于 dsh-ssh，password（83）为 SSH 凭据与设置文案；扫描非逐行动态审计，且含 14MB win-bash runtime 与 9MB 宠物素材二进制未逐字节审。",
+          "userReason": "静态翻了一遍：没有藏后门、没有混淆的坏代码，用到命令行的都是 SSH/浏览器/看板这些该用的功能；就是图片和运行时挺大，没法逐字节看完。"
+        },
+        "permission": {
+          "score": 3.5,
+          "reason": "权限基本与功能匹配：浏览器接管需要 realBrowserEnabled 显式开启（默认 false，CDP 9222）；SSH 凭据落本地 ~/.dsh/dsh-ssh.json（README 声明 0600）；任务看板/智能体/统计只写 ~/.dsh 下自有账本。扣分：① 匿名安装遥测默认 ON（设置原话「每天发一次匿名心跳，列出本机在用的家族插件」，可关）；② 装完 dsh web 即自动起 remote-bridge：除主端口 /ios/v1 外还监听 127.0.0.1:45981 ingress gate，README 称手机 App 默认已开公网中继；③ 25 包开启后带来 SSH/远程/浏览器/agent 团队等大能力面，默认权限面明显大于普通 GUI 插件。",
+          "userReason": "它要的权限和功能对得上：不主动碰你的浏览器登录态（除非你开），SSH 密码存在本地文件里；但装好就会开一个手机远程入口，还默认每天发匿名安装心跳，这两点要注意。"
+        },
+        "supplyChain": {
+          "score": 4.0,
+          "reason": "npm @linxin666/dsh-web-all@0.4.28：maintainers linxin666 <linxin@linux.do>，license Apache-2.0，dist.integrity sha512-xCMHs3avTB5kMPXvktIKi1G2w/OLY9vdEjgJ9W+sybQi2aV8CpFWIaCT7rU4/ceZDus38siscRGh1ZKXR2FXSg==，shasum 653067ad9e87c466df0d87259523f69f517eba87，74 文件 298,408B，23 个固定版本 0.4.28 依赖；仓库 zhu1090093659/dsh-web（Apache-2.0，homepage dsh-market.com，topics cordis/deepseek-harness/dsh-plugin），dev HEAD = tag v0.4.28 = fbc14ca5…；npm 49 个历史版本，近 5 个 Release v0.4.24–v0.4.28 在 8 天内发布，每日一版；发布资产为空，说明变更写在 Release body（2,545 字符，明确要求宿主 ≥0.3.0-rc.3、四卫星仓同号发布）。扣分：仓库 1.5GB（size 1,553,697KB）且为 25 包 monorepo，仅抽查部分源码；发布极高频，需锁定版本。",
+          "userReason": "包和仓库对得上，许可证正规，版本号、发布页、代码 tag 一致，安装前还告诉你必须先把 DSH 升级到 rc.3；就是一天一版的节奏有点快，装的时候最好锁死 0.4.28。",
+          "evidence": [
+            { "type": "run", "label": "npm view + GitHub API + git ref", "quote": "npm @linxin666/dsh-web-all@0.4.28: license Apache-2.0, unpackedSize 298408, fileCount 74, maintainers linxin666 <linxin@linux.do>, integrity sha512-xCMHs3av…; GitHub zhu1090093659/dsh-web stars=10836 forks=656 license=Apache-2.0 created=2026-08-12T05:15:20Z pushed=2026-12-16T14:54:34Z default_branch=dev; tag v0.4.28 -> fbc14ca519d1f2258b43c4c6db1b16da67107d16 (dev HEAD); release v0.4.28 published 2026-12-16T15:06:57Z assets 0 body 2545 chars ('本次发布将插件套装升级到 DSH 0.3.0-rc.3 … 低于该版本的宿主会在插件自动更新时被拦截')" }
+          ]
+        },
+        "domestic": {
+          "score": 4.0,
+          "reason": "中文体验是一等公民：根 README.md 91,556B（英文版 92,630B），每个家族包含 README.zh.md，Web UI 实测全中文（侧边栏 插件/自动化任务/任务看板/智能体，设置页 通用设置/模型/远程连接/Web 扩展，皮肤/宠物/创意工坊/使用统计）；全部核心功能跑在本机，不依赖境外 API；唯一在线内容源 dsh-market.com 在 WSL 直连 9.0s 完成加载（67 皮肤/12 宠物/295 插件/33 预设），使用统计也能直接读 DeepSeek 余额 ¥-0.03；只有任务看板 GitHub 同步、Cloudflare 隧道、Win 专属 win-bash 等可选扩展需要境外/特定平台。",
+          "userReason": "界面、文档、插件页全是中文，装上就能直接用，不用翻墙；创意工坊的皮肤和插件目录在国内也能打开并加载出来。",
+          "evidence": [
+            { "type": "run", "label": "t03-web/ui-tour4.out + ui-tab-创意工坊.png", "quote": "TAB 创意工坊 found=1 ms=9056 => 创意工坊 从 dsh-market.com 安装皮肤、宠物与社区插件。 编辑推荐6 皮肤67 宠物12 插件295 预设33 … 深海女仆工坊v0.3.2 18.8k 赞 1610 … 鲸鱼娘 · 未至之境v1.0.0 14.1k 赞 1340; FAILED_REQ [] ERRORS []" }
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "按 README 排障配置后安装成功且 Web 侧开箱即用：dsh web :4388 启动后自带 Blue Fantasy 皮肤、桌面宠物、今日消费卡，侧边栏出现 插件/自动化任务/任务看板/智能体/更多，设置里 Web 扩展面板有 Web 插件/皮肤/宠物/创意工坊/使用统计 5 个页签；9 个界面与 4 个设置页签均单次实测 0 pageerror / 0 console error / 0 失败请求。扣分：首次安装按 README 三步直接失败（37s，ERR_PNPM_IGNORED_BUILDS），必须在 profile pnpm-workspace.yaml 预写 allowBuilds 映射与 minimumReleaseAgeExclude（README 排障 <details> 内）；web 首装 6m22s、headless 2m16s、每 profile 84MB；13 个包声明 Node ^24.22.3（本机 22.24.0）、3 个 peer 警告、cpu-features 可选构建失败；DSH 0.3.0-rc.2 会拒载该 bundle，需先升级 rc.3；headless 下 13/23 条目 pending（GUI 包的合理表现）；卸载后留 6 处 ~/.dsh 状态/配置与 118MB pnpm store。",
+      "userReason": "装好后打开 dsh web 就是一套完整工作台：皮肤、宠物、看板、创意工坊全都在且没报错；但第一次装大概率会报错卡一下，得按排障改两行配置，装一次 6 分钟、占 84MB，卸载还会剩几个状态文件。",
+      "items": {
+        "install": {
+          "score": 3.0,
+          "reason": "DSH 0.3.0-rc.2 下 rc.2 启动会直接跳过 bundle（提示 incompatible with 0.3.0-rc.2，要求 ≥0.3.0-rc.3，可用 plugin allow-version 豁免）；升级 rc.3 后按 README 三步直接装：attempt1 37s 失败于 ERR_PNPM_IGNORED_BUILDS（cloudflared@0.7.3、cpu-features@0.0.10、ssh2@1.17.0 未审批；同时 pnpm 自动往 workspace yaml 加了 24 条 minimumReleaseAgeExclude）；按 README 在 web profile pnpm-workspace.yaml 预写 allowBuilds 映射后再装：attempt2 384s EXIT 0，解析 51 包，node_modules 84MB（@linxin666 24 包 1944 文件 78.9MB），输出 13 packages want Node ^24.22.3、3 peer issues、cpu-features 可选构建失败；headless 同样配置后 147s EXIT 0（cpu-features 失败、ssh2 走 side-effects cache）。卸载后每次都要恢复 env，重装成本偏高。",
+          "userReason": "装是能装，但要先升级 DSH、再手动改 profile 的两行 pnpm 配置，不然第一次肯定报错；装一次 6 分多钟、84MB，安静依赖原生编译还会冒出几个警告。",
+          "evidence": [
+            { "type": "run", "label": "t01-install/install-web-1.log, install-web-2.log, install-headless.log", "quote": "attempt1 EXIT=1 elapsed=37s: Error ERR_PNPM_IGNORED_BUILDS — Ignored build scripts: cloudflared@0.7.3, cpu-features@0.0.10, ssh2@1.17.0; attempt2 EXIT=0 elapsed=384s: Packages: +51 (100%), 2 dependencies built cloudflared and ssh2, 13 packages want Node ^24.22.3 || >=26.13.1, 3 peer dependencies have issues, 1 optional dependency failed (cpu-features@0.0.10); headless EXIT=0 elapsed=147s: node_modules 84M; package.json bundles [dsh-base, dsh-web-app, @linxin666/dsh-web-all]" }
+          ]
+        },
+        "stability": {
+          "score": 3.0,
+          "reason": "Web 服务两次启动均成功（首次运行约 420s 后按预设 timeout 结束、重启后继续；:4388 监听，启动即打 [remote-bridge] protocol v1 listening on /ios/v1、ingress gate 127.0.0.1:45981、push: off），9 个界面 + 4 个设置页签逐一打开全部成功，0 pageerror / 0 console error / 0 >=400 响应；headless 普通任务 3 次各 5s EXIT 0。仅 1 轮完整 UI 巡检、未做同任务 3 次重复，按校准 stability≤3。",
+          "userReason": "这轮把能点的界面都点了一遍，一次没崩；但只算跑了一轮，长期稳不稳还要多观察几次。"
+        },
+        "errorHandling": {
+          "score": 3.5,
+          "reason": "异常路径透明：rc.2 启动给出明确 incompatible 原因 + 修复指令（升级 rc.3 或 allow-version），普通任务仍 5s 回答 OK；pnpm 失败给 ERR_PNPM_IGNORED_BUILDS + 列出 3 个包名 + 指向 pnpm approve-builds，README 排障给出可直接照抄的 allowBuilds YAML；cpu-features 可选依赖失败不阻塞（skipped 提示），ssh2/cloudflared 构建结果明确列出；rc.3 headless 报「13 entries did not activate」并逐条列出条目、等待的 service（webServer/workspaceRegistry）；Web UI 全程 0 console error。扣分：普通用户按三步走会直接撞报错，排障藏在折叠段；headless 每次输出 13 行 pending 噪音。",
+          "userReason": "出错信息都挺说人话的：会告诉你版本太低要升级、缺哪三个建构审批、为什么某些按钮没加载；只是第一次装的人不看排障就会懵。",
+          "evidence": [
+            { "type": "run", "label": "t04-headless/t01-plain/headless.log + t02-plain-rc3/headless.log", "quote": "rc.2: 'dsh: skipping profile bundle @linxin666/dsh-web-all: Error: Plugin @linxin666/dsh-web-all@0.4.28 is incompatible with dsh 0.3.0-rc.2: requirements {@deepseek-ai/dsh >=0.3.0-rc.3} … grant the exact-version exemption …' then 'OK' (5s); rc.3: 'warning: 13 entries did not activate … pending (waiting for service: webServer)' then 'OK' (5s)" }
+          ]
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "remove 两个 profile 各 0s（Done in 73ms / 25ms）：package.json 回到 dsh-base+dsh-web-app / dsh-headless 两个内置 bundle，--dump-config 中 linxin666 相关 25 行归 0，node_modules 84MB→44K（每 profile），未改 shell/系统。扣分：~/.dsh 留下 6 处插件状态/配置：task-board/(12K，ledger-v2.json + scheduler-v2.json)、dsh-agents/(8K，ledger.json)、dsh-usage/(12K，usage-ledger.json + provider-snapshots.json)、dsh-session-archive/(8K，state.json)、pet.json、skin-center-active.json（合计约 44KB）；未还原 profile pnpm-workspace.yaml 的 allowBuilds 与 minimumReleaseAgeExclude（需手工改回）；pnpm store 缓存仍占 118MB；README 仅写 remove 命令未提这些残留。手工删除并还原 yaml 后普通 headless 5s 输出 OK。",
+          "userReason": "一条命令就能卸，卸完插件配置和模块都清了；但 ~/.dsh 里还会留下看板/宠物/用量等 6 个小文件，pnpm 缓存也回不来，得自己再清一下。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "定位与边界非常明确：README 兼容性表写清宿主（dsh web / 官方桌面客户端）、DSH ≥0.3.0-rc.3、三大 OS、四种浏览器、四种网络架构、多供应商；已知限制单列任务看板依赖宿主进程、SSH 凭据落盘、手机 App 中继延迟、源码构建 Node 要求。交互入口直观可发现：侧边栏 4 个常驻入口 + Web 扩展 5 个设置页签 + 插件页；普通 headless 任务不受干扰照常 5s OK。输入输出清晰：统计/创意工坊/任务看板/插件配置文案自解释，市场卡片含作者、版本、描述、安装量、点赞、预览、源码。该包把 DSH web 从聊天框升级为带任务编排/智能体/统计/工坊的工作台，场景匹配度高；但本次只验证了界面渲染与只读加载，未跑新建任务/定时触发/SSH/浏览器接管等执行流，故 scenarioMatch 给 4.0 不上 4.5。",
+      "userReason": "它就是为了把 DSH 网页版变成「全能工作台」而做的，说明书写清楚了能干什么、要什么版本、哪里有限制；装上侧边栏和设置里立刻多出一排入口，日常任务照常不添乱；就是这轮只看了界面和目录，没真的去建看板任务或连 SSH。",
+      "items": {
+        "boundary": {
+          "score": 4.0,
+          "reason": "README 兼容性与运行环境表（L372-384）列明宿主 dsh web/官方桌面、最低 DSH 0.3.0-rc.3、macOS/Windows/WSL2/Linux、Chrome/Edge/Safari/Firefox 与移动端、环回/LAN/隧道公网、多模型供应商；已知限制（L444-449）直言任务看板离线错过不补跑、SSH 凭据明文文件 0600 且重连可能重发命令、手机中继多一跳、源码构建需 Node ≥24.22.3；FAQ 8 条覆盖未显示入口、休眠、公网中继、梁神模式、真实浏览器 Cookie、智能体小队等。",
+          "userReason": "能做什么、不能做什么、最低要什么版本、哪些地方有坑，README 都摊开写了，上手前就知道边界在哪。"
+        },
+        "trigger": {
+          "score": 4.0,
+          "reason": "这是常驻型 Web UI 聚合包无「触发词」概念，以入口可发现性与不打扰衡量：实测侧边栏按钮 插件(x=11,y=122)、自动化任务(y=156)、任务看板(y=190)、智能体(y=224)、更多(y=258) 全部可见，设置弹层出现 5 个 Web 扩展页签；点击 任务看板/智能体/自动化任务/插件 均 2.2s 内进入对应页面，无错位跳转；同机 headless 普通任务（只回复 OK）3 次均 5s EXIT 0、未被插件干扰（rc.3 下仅 13 行 pending 提示）；默认皮肤/宠物不影响会话主业（截图中仍可正常看到新会话输入框）。",
+          "userReason": "装上后侧边栏就多出「任务看板/智能体/自动化任务」，设置里多出「Web 扩展」，点哪去哪；平时聊天完全不受影响。",
+          "evidence": [
+            { "type": "run", "label": "t03-web/ui-tour.out, ui-tour2.out, t04-headless/t02-plain-rc3", "quote": "LEFT_BUTTONS: 插件 x=11 y=122; 自动化任务 x=11 y=156; 任务看板 x=11 y=190; 智能体 x=11 y=224; 更多 x=8 y=258; ACCOUNT_MENU [设置, 意见反馈, 登录] -> SETTINGS ['通用设置','模型','Agent 预设','远程连接','已归档会话','Web 扩展']; CLICK 任务看板 true => '任务看板 Host 时区 Asia/Shanghai · revision 0 项目 全部项目 dsh-live 新建项目… 归档 (0) 新建任务 待规划 0 待办 0 进行中 0'; headless plain: EXIT=0 ELAPSED=5s OK" }
+          ]
+        },
+        "ioClarity": {
+          "score": 4.0,
+          "reason": "UI 信息架构清楚且自解释：Web 扩展面板分「通用 / 插件」两段，开关与说明一一对应（匿名安装遥测=每天发一次匿名心跳列出本机家族插件；真实浏览器=使用本机 Chrome/Edge 登录状态与全部标签页；任务看板=任务编排与 agent 播报；梁神模式=开关、工具面与调度身份；智能体小队=本插件对 agent 的公告）；皮肤/宠物/使用统计页签的数值项都写明含义与单位（背景遮挡 0%、模糊 px、气泡不透明度 %、轮询间隔秒、货币 CNY/USD）；任务看板的五列与空态提示（这个状态还没有任务）清晰；创意工坊卡片展示 作者/版本/安装量/赞数/预览/源码仓库/一键安装；插件页列出内置插件配置逐条说明。",
+          "userReason": "每个开关旁边都写了它是干嘛的，单位、默认值、空状态都讲得明白，基本不用猜；创意工坊里每个皮肤/插件也有作者、版本、点赞和预览。"
+        },
+        "scenarioMatch": {
+          "score": 4.0,
+          "reason": "高度契合 DSH Web 重度用户的真实工作流：任务看板五列（待规划/待办/进行中/已完成/已失败）+ 按项目过滤 + 归档 + 新建任务；智能体小队；自动化任务带推荐模板（每日简报·工作日 9:00、每周回顾）；使用统计直接读 DeepSeek 余额（实测显示 DeepSeek API ¥-0.03）；皮肤/宠物/创意工坊（295 插件/67 皮肤）；会话归档、Skill 中心、Mermaid 图示、真实浏览器视图、SSH 终端、插件增强、会话 ID 复制、俄语包等 23 个模块覆盖从外观到运维的高频需求。扣分：多为常驻大模块，对只想聊天的轻用户偏重；本轮只验证界面呈现与只读数据加载，未实跑新建/定时/SSH/浏览器接管等执行链。",
+          "userReason": "如果你天天用 dsh web 干活，它把看板、自动化、智能体小队、用量余额、皮肤宠物都配齐了，基本是「一站式工作台」；但轻量聊天用户会觉得塞得有点满。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程规范度高：25 个包通过 pnpm workspace + 自动生成的 web-all patch 聚合（id 统一 web-ui-* 命名空间去重），每包带 package.json/cordis.patch.yml/README(.zh).md/locale/图标/LICENSE；根仓有 packages/docs/locale/market/scripts/shared/team-hub/tests、pnpm-lock 317KB、playwright.config、CONTRIBUTING 16KB、AGENTS.md 9.3KB；Release 说明带升级前提醒与变更摘要。文档极其扎实（README 91.5KB + 英文 92.6KB，排障段精确命中本次实测的 ERR_PNPM_IGNORED_BUILDS 并给可照抄的 allowBuilds 映射）。扣分：按三步走首装会失败（修法在折叠排障里），25 包/多设置对新手偏重；版本 0.4.x 每天一版、根目录无 CHANGELOG、npm 刚发布 1.5 小时即被评测（日更 churn）。",
+      "userReason": "项目做得非常正规：目录、说明、版本、发布页都整整齐齐，README 写了两大篇还给了排障方子；但第一次装的人不看排障会踩坑，功能多到对新手有点压人，而且一天一版的节奏让人犹豫要不要追新。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "仓库顶层 25 个发布包分 21 家族包 + 4 卫星包（dsh-skins/dsh-pet/dsh-presets/dsh-community-plugins），packages/ 下按功能分层；聚合包 @linxin666/dsh-web-all 的 patch 由 scripts/aggregate.mjs 自动生成（注释明示 AUTO-GENERATED，行 id 统一 web-ui-*，与单包共存去重）；实测装后 node_modules/@linxin666 24 个目录 1944 文件 78,912,627B；每包含 cordis.patch.yml、contracts/src/lib、locale、README(.zh).md；仓库另有 docs/ locale/ market/ marketing/ satellites/ scripts/ shared/ team-hub/ tests/。",
+          "userReason": "一个仓库养了 25 个包，每个包该有的配置、源码、语言包、说明都齐，聚合包是脚本自动生成的不靠手抄，结构很清楚。"
+        },
+        "docs": {
+          "score": 4.5,
+          "reason": "文档量与准确度都出色：README.md 91,556B + README.en.md 92,630B，含功能矩阵、25 包一览表、三步上手、GitHub 直装、源码构建、排障（精确写明 pnpm build 脚本需预写 allowBuilds 映射：cloudflared/cpu-features/ssh2: true，以及 minimumReleaseAgeExclude '@linxin666/*'，并解释失败后补审批重跑会静默半挂载）、兼容性表、8 条 FAQ、已知限制、社区入口；另有 CONTRIBUTING 16KB、AGENTS 9.3KB、各包 README，Release body 2,545 字带升级前提醒。本次首装报错与排障所述完全一致，按方子修复后成功，文档可信度高。",
+          "userReason": "说明书写得又全又准：连「第一次装为什么会报错、要在哪个文件写哪三行」都写出来了，照着做一次就通；还有中英双语和每个插件的单独说明。",
+          "evidence": [
+            { "type": "doc", "label": "README.md L343-370（安装排障）与 t01-install 日志对照", "quote": "README: '构建脚本被拦截 (ERR_PNPM_IGNORED_BUILDS)：这三项审批必须在首次 add 之前就位…在 <profile>/pnpm-workspace.yaml 里把三项写成映射 allowBuilds: cloudflared: true / cpu-features: true / ssh2: true… minimumReleaseAgeExclude: - @linxin666/*'; 实测 attempt1 报 'Ignored build scripts: cloudflared@0.7.3, cpu-features@0.0.10, ssh2@1.17.0'，按 README 预写 allowBuilds + minimumReleaseAgeExclude 后 attempt2 EXIT=0；README.md 91,556B / README.en.md 92,630B" }
+          ]
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "配置好后体验友好：默认即启用 Blue Fantasy 皮肤、宠物、今日消费卡，侧边栏/设置入口自动出现，所有高级参数（背景模糊 px、气泡透明度、轮询间隔、SSH 凭据等）折叠在各自面板且都有默认值；Web 扩展面板用 开关+说明 逐项渐进披露。扣分：入门路径有隐藏门槛——README 三步「直接 add」在 pnpm 12 下必失败，修法埋在后面的 <details> 排障里，还要先把 DSH 升级到 0.3.0-rc.3；25 包/5 个设置页签/大量开关对首次使用者信息密度高。",
+          "userReason": "装好以后什么都不用设就能用，默认颜值和功能都到位；但第一次装的人照着三步走会报错，得翻到折叠的排障段才知道怎么改配置。"
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "版本一致性可核验：npm @linxin666/dsh-web-all@0.4.28（time modified 2026-12-16T14:59:45Z，74 文件 298KB）与仓库 package.json 0.4.28、GitHub Release tag v0.4.28、dev HEAD fbc14ca5…完全对应；npm 共 49 个版本，GitHub 近 5 个 Release v0.4.24–v0.4.28（12-08 至 12-16，8 天 5 版），Release notes 2,545 字写明升级 DSH rc.3 与四卫星仓同号发布；依赖锁定为 0.4.28 精确版（非 ^）。扣分：根目录无 CHANGELOG 文件（日志写在 GitHub Release body），0.4.x 日更频率高、1.5 小时前刚发 0.4.28，次日可能再出新版，评估结论时效短。",
+          "userReason": "版本号在 npm、仓库、发布页三处对得上，升级注意也写在发布页里；但它一天一版、没有独立更新日志文件，今天评的版本明天可能就旧了。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "实测效果出色：只装一个聚合包，dsh web 立刻从聊天框变成完整工作台——默认 Blue Fantasy 皮肤+壁纸、右下角宠物、左下角今日消费/DeepSeek 余额卡、侧边栏 插件/自动化任务/任务看板/智能体/更多，任务看板五列与项目过滤、智能体小队空态、自动化任务推荐模板（每日简报/每周回顾）、插件页、设置 Web 扩展五个页签（Web 插件/皮肤/宠物/创意工坊/使用统计）全部真实渲染；创意工坊 9.0s 拉到 dsh-market.com 的 67 皮肤/12 宠物/295 插件/33 预设；皮肤/宠物/统计页签各 3s 内加载；全程 0 pageerror / 0 console error / 0 失败请求。扣分：代价重（6m22s 首装、84MB/profile、118MB store、264MB RSS、需改 pnpm 配置与升级 DSH），本 pass 只验界面与只读数据、未执行新建任务/定时运行/SSH/浏览器接管等写操作。",
+      "userReason": "效果很直观：装一个好包，网页版马上多出整套看板、智能体、自动化、用量统计、皮肤宠物和插件商店，而且都能打开不报错；就是要先折腾一次安装，而且只看了界面没真去跑任务。",
+      "items": {
+        "completion": {
+          "score": 4.0,
+          "reason": "核心目标实测达成：① web :4388 启动后 HTML 带 data-dsh-skin=blue-fantasy 并一次下发 19 个 @linxin666 client 模块（web-all/plugin-manager/market/remote-bridge/session-archive/i18n/diagrams/preset-center/task-board/task-board-github/liangshen/usage/pet/skin-center/browser-view/web-ui-settings/task-board-team/agents/task-board-ssh）；② 用 Playwright 1440×900 依次打开 首页/任务看板/智能体/自动化任务/插件/设置/远程连接/Web 扩展，全部成功；③ 设置 4 个子页签实测拿到真实数据：皮肤（试穿/背景遮挡/气泡透明度）、宠物（4 只可选：蓝喉蜂虎/OUO Neko/鲸鱼娘原版/鲸鱼娘精致版）、创意工坊（67 皮肤/12 宠物/295 插件/33 预设）、使用统计（DeepSeek API ¥-0.03、轮询设置）；④ headless 普通任务 5s OK。局限：未执行 CRUD/定时/SSH/浏览器接管写操作，只读浏览与渲染验证完整。",
+          "userReason": "打开 dsh web 能看到整套工作台界面和真数据：皮肤、四只宠物、看板五列、自动化模板、295 个工坊插件、余额卡片，全都能点开且没有报错。"
+        },
+        "gain": {
+          "score": 4.0,
+          "reason": "相比原生 dsh web（聊天+内置插件页），单次安装即获得：4 个常驻侧边栏入口、5 个 Web 扩展设置页签、今日消费/余额卡、默认换肤与桌面宠物、五列任务看板、智能体小队、带模板的自动化任务、创意工坊 295 插件/67 皮肤目录、插件批量更新/开关、会话归档、Mermaid 图示、SSH/浏览器视图/Token 银行等能力；界面立刻从工具变工作台，省去逐个找装 23 个包的步骤。单包聚合也降低版本对齐成本（所有家族包精确锁定同版本 0.4.28）。",
+          "userReason": "不用自己一个个找插件装，一条命令把皮肤、宠物、看板、自动化、统计、插件市场全配齐，开箱就是成品的架势，省了很多折腾。",
+          "evidence": [
+            { "type": "run", "label": "t03-web/{index-auth.html,ui-tour.out,ui-tour2.out,ui-tour4.out}", "quote": "index-auth.html: <html lang=\"en\" data-dsh-skin=\"blue-fantasy\">, href=\"plugins/??…@linxin666/dsh-web-all/client.js,…(19 个 linxin666 client.js)…&rev=…\"; textHead: '新会话 插件 自动化任务 任务看板 智能体 更多 … 今日消费 ¥0.00 今日暂无用量 DeepSeek API ¥-0.03 … 梁神模式拨杆 … 鲸鱼娘（原版）'; WEB_EXT_TEXT: 'Web 扩展 / Web 插件 皮肤 宠物 创意工坊 使用统计 / 通用 / 匿名安装遥测 … / 插件 / 真实浏览器 任务看板 梁神模式 智能体小队'; TAB 创意工坊 ms=9056 → '皮肤67 宠物12 插件295 预设33'" }
+          ]
+        },
+        "cost": {
+          "score": 3.0,
+          "reason": "体量与耗时偏重：web 首装 384s + headless 147s（共 ~9 分钟；不含 npx 下载 DSH 0.3.0-rc.3 的 212s）；每 profile node_modules 84MB（@linxin666 24 包 1944 文件 78.9MB），pnpm store 118MB 缓存卸载后仍在；dsh web 进程 RSS 263.9MB（含全部 19 个 client/插件服务）；仓库 1.5GB，win-bash runtime 14MB、宠物素材 9MB、diagrams 5.5MB；13 个包声明 Node ^24.22.3 与 3 个 peer 警告、cpu-features 可选原生编译失败；安装需要手工写入 2 处 profile yaml 配置。换来 23 个模块的功能密度，但轻量/低配/洁癖用户会明显感到重。",
+          "userReason": "装一次要九分钟、每个 profile 84MB、后台内存 260 多 MB，还得改两行配置；换来的功能确实多，但如果只是偶尔聊聊天，这代价偏大。"
+        },
+        "delight": {
+          "score": 4.0,
+          "reason": "第一眼观感有惊喜：默认 Blue Fantasy 蓝发鲸鱼娘壁纸皮肤 + 右下角会站立的桌宠 + 左下角今日消费卡（DeepSeek API ¥-0.03），顶部品牌仍是 DeepSeek Harness 不破坏原貌；创意工坊卡片带封面图、作者、版本、安装量（18.8k/14.1k 赞）、预览/源码/一键安装，商业级完成度；插件配置页把 23 个模块的开关与说明排得整齐。扣分：半透明壁纸在设置/插件这类密集文字页会透出来——实测 1440×900 截图 ui-05-plugins.png 中插件列表文字与深色插画重叠、对比度偏低；宠物/壁纸风格偏二创圈层，不一定人人喜欢。",
+          "userReason": "装完第一眼挺惊艳：鲸鱼娘壁纸、角落桌宠、今日花费卡片，工坊里皮肤插件像应用商店一样带图带赞；但壁纸会透到插件设置文字后面，看密集选项时有点花。",
+          "evidence": [
+            { "type": "run", "label": "t03-web/ui-01-home.png, ui-05-plugins.png, ui-tab-创意工坊.png, ui-10-web-ext.png", "quote": "ui-01-home.png 1,181,650B (1440x900) 壁纸+宠物+今日消费卡; ui-05-plugins.png 1,420,886B 插件页半透明面板置于壁纸之上（文字与暗色插画重叠）; ui-tab-创意工坊.png 530,911B '创意工坊 从 dsh-market.com 安装皮肤、宠物与社区插件 … 深海女仆工坊v0.3.2 18.8k 赞 1610 … 鲸鱼娘 · 未至之境v1.0.0 14.1k 赞 1340'; ui-10-web-ext.png 466,683B 显示 5 个页签与开关" }
+          ]
+        }
+      }
+    }
+  },
+  "summary": "实测 DeepSeek Harness Web GUI 插件全家桶 @linxin666/dsh-web-all@0.4.28（仓库 zhu1090093659/dsh-web，10,836 星 Apache-2.0，v0.4.28 tag fbc14ca5… 2026-12-16 发布；聚合 23 个 @linxin666 家族包，实装 51 个 pnpm 包）。关键前置：要求 DSH ≥0.3.0-rc.3（rc.2 会跳 bundle 并给出提示，需升级），且须先在 web/headless profile 的 pnpm-workspace.yaml 预写 allowBuilds（cloudflared/cpu-features/ssh2: true）与 minimumReleaseAgeExclude（@linxin666/*），否则首装 37s 失败于 ERR_PNPM_IGNORED_BUILDS（README 排障有精确方子）。安装：web 384s/84MB、headless 147s/84MB（13 包要 Node ^24.22.3、3 peer 警告、cpu-features 可选构建失败）。实测 Web：:4388 启动后 HTML 含 data-dsh-skin=blue-fantasy 并下发 19 个 linxin666 client 模块；Playwright chrome-headless-shell 1440×900 巡检 首页/任务看板(5 列+项目过滤)/智能体/自动化任务(推荐模板)/插件页/设置/远程连接/Web 扩展 全部渲染，0 pageerror、0 console error、0 失败请求；Web 扩展 5 页签内 皮肤/宠物(4 只)/创意工坊(dsh-market.com 9.0s 拉到 67 皮肤/12 宠物/295 插件/33 预设)/使用统计(DeepSeek API ¥-0.03) 均加载真数据；RSS 263.9MB。headless rc.3 普通任务 5s OK 但 13/23 条目 pending（GUI 包合理）。静态扫描 24 包 1944 文件 78.9MB：无恶意 eval/后门，敏感读取仅 ssh 本地凭据文件与 opt-in CDP；发现默认开启匿名安装遥测、remote-bridge 默认起 /ios/v1 与本地 ingress gate 127.0.0.1:45981（README 称手机 App 默认公网中继）。卸载 remove 0s、package.json/dump-config 还原，但残留 6 处 ~/.dsh 状态文件（~44KB）+ pnpm store 118MB + profile yaml 改动需手工清理。局限：单人未双评；仅 1 轮 UI 巡检；未执行新建任务/定时/SSH/浏览器接管写操作；Node 22.24 未达包声明引擎 ^24.22.3。",
+  "userSummary": "一句话：这是把 dsh web 变成「全能工作台」的 10.8 万星插件全家桶——装上就多出皮肤壁纸、四只桌宠、今日消费卡、五列任务看板、智能体小队、自动化任务、插件管理和 295 个插件的创意工坊，界面全中文、打开不报错。代价是：要先把 DSH 升到 0.3.0-rc.3 并手动改两行 pnpm 配置，装一次约 6 分钟、占 84MB、后台 260 多 MB；默认还会开每天一次匿名心跳和手机远程入口（设置里可关），卸载后会留几个小状态文件和缓存。适合重度 dsh web 用户，只想聊天的轻用户不必上整套。",
+  "pros": [
+    "一站式全家桶：单包聚合 23 个家族模块（实装 51 包），装上 dsh web 立即多出任务看板五列、智能体小队、自动化任务模板、插件管理、皮肤/宠物/创意工坊/使用统计/会话归档/SSH/浏览器视图等",
+    "Web 首屏体验完整且稳：HTML 带 blue-fantasy 皮肤并下发 19 个 linxin666 client 模块，9 个界面+4 个设置页签实测 0 pageerror / 0 console error / 0 失败请求",
+    "创意工坊真能用：dsh-market.com 目录 9.0s 加载出 67 皮肤 / 12 宠物 / 295 插件 / 33 预设，卡片带封面、作者、版本、安装量、点赞、预览/源码/一键安装",
+    "中文优先：README 91.5KB + 英文版 92.6KB、25 个包都有 README.zh.md、界面与设置全中文，国内直连即可加载工坊",
+    "文档精准可照抄：排障段提前写清 ERR_PNPM_IGNORED_BUILDS 的三项 allowBuilds 映射与 minimumReleaseAgeExclude，实测与报错完全对应，照做即成功",
+    "版本门槛透明：rc.2 拒载时明确告知需 ≥0.3.0-rc.3 并给豁免命令；Release v0.4.28 notes 也提醒先升级 DSH；v0.4.28 三处版本/tag 一致",
+    "权限有克制选项：真实浏览器接管 realBrowserEnabled 默认 false、CDP 显式开启；匿名遥测有开关；SSH 凭据本地 0600 且 README 披露",
+    "卸载命令快：remove 仅 73ms/25ms，package.json 与 dump-config 还原干净（残留见 cons）"
+  ],
+  "cons": [
+    "首次安装按 README 三步直接失败：ERR_PNPM_IGNORED_BUILDS（cloudflared/cpu-features/ssh2），必须先在 profile pnpm-workspace.yaml 预写 allowBuilds 映射并加 minimumReleaseAgeExclude，且需 DSH 0.3.0-rc.3（rc.2 会跳过 bundle）",
+    "安装与运行成本高：web 384s + headless 147s（约 9 分钟）、每 profile 84MB、@linxin666 1944 文件 78.9MB、pnpm store 118MB、dsh web RSS 263.9MB",
+    "依赖杂音多：13 个包声明 Node ^24.22.3（本机 22.24.0）、3 个 peer 依赖问题、cpu-features 可选原生构建失败、ssh2 需 node-gyp；仓库 1.5GB 日更 0.4.x（8 天 5 版）且根目录无 CHANGELOG",
+    "默认隐私/暴露面：匿名安装遥测默认 ON（每天一次、上报本机家族插件清单）；装完该包即启动 remote-bridge：/ios/v1 + 本地 ingress gate 127.0.0.1:45981，README 称手机 App 默认公网中继（可关闭但需自行发现）",
+    "卸载有残留：6 处 ~/.dsh 状态/配置（task-board/、dsh-agents/、dsh-usage/、dsh-session-archive/、pet.json、skin-center-active.json，约 44KB）+ pnpm-workspace.yaml 的 allowBuilds/exclude 改动 + 118MB pnpm store，README 未说明",
+    "视觉干扰：Blue Fantasy 半透明壁纸在插件设置等密集文字页透出，1440×900 截图可见文字与深色插画重叠、对比度偏低；皮肤/宠物偏二次元圈层审美",
+    "本轮只验证界面渲染与只读数据（工坊/皮肤/宠物/统计），未执行新建任务、Cron 触发、智能体小队运行、SSH 连接、真实浏览器接管等写/执行流程",
+    "headless 不是它的主场：rc.3 下 13/23 条目 pending (waiting for webServer / workspaceRegistry)，并每次打印 13 行警告；仅 GUI 相关能力需 dsh web 才激活",
+    "单人 L1 单轮巡检（未双评、未 3 次重复）；Node 22.24 低于包声明引擎要求，未在 Node 24/26 复测"
+  ],
+  "fitFor": [
+    "重度 DeepSeek Harness Web 用户：想要看板式任务编排、智能体小队、自动化定时任务与一体化工作台",
+    "喜欢折腾外观的用户：想要一键换肤（含动态壁纸）、桌面宠物、自定义模糊/透明度/氛围",
+    "想一站装齐 23 个增强模块的人：不想逐个装 @linxin666/dsh-* 并手动对齐版本",
+    "需要用量/余额可视化的用户：首页今日消费卡 + 使用统计页可直接读 DeepSeek 余额与 30 天趋势",
+    "能接受手动改 profile pnpm 配置、DSH 升级到 rc.3、并自行清理卸载残留的进阶用户",
+    "中文用户/团队：全中文界面与文档，创意工坊目录国内直连可用"
+  ],
+  "notFitFor": [
+    "只想用 dsh web 聊天、在意启动体积/内存/安装时间的轻量用户",
+    "不愿改 profile 配置文件或无法升级 DSH 到 0.3.0-rc.3 的环境",
+    "对默认开启匿名安装遥测、默认远程配对入口/公网中继敏感且不愿逐项关闭的隐私洁癖用户",
+    "要求卸载零残留（状态文件、缓存、配置改动全部自动还原）的生产/受控环境",
+    "需要 headless/纯 CLI 场景使用这些能力的人（13/23 条目等 webServer，无法激活）",
+    "对二次元壁纸/桌宠审美不接受，或要求高对比度无障碍阅读的用户",
+    "只接受稳定版、不愿面对 0.4.x 每日一版 churn 的保守部署"
+  ],
+  "advice": "值得重度 dsh web 用户试。安装步骤（不要省）：① 先把 DSH Host 升到 0.3.0-rc.3（`npx -y @deepseek-ai/dsh@0.3.0-rc.3`；rc.2 会拒绝加载该 bundle）；② 在 `~/.dsh/profiles/web/pnpm-workspace.yaml`（要用 headless 则同样改 headless）写好 `allowBuilds: {cloudflared: true, cpu-features: true, ssh2: true}` 与 `minimumReleaseAgeExclude: ['@linxin666/*']`，并确保 `nodeLinker: hoisted`；③ `dsh plugin --profile web add @linxin666/dsh-web-all@0.4.28`（约 6 分钟）；④ 重启 `dsh web`，侧边栏出现 插件/自动化任务/任务看板/智能体，设置 → Web 扩展 有 5 个页签。使用注意：默认开启「匿名安装遥测」（Web 扩展→通用可关）；remote-bridge 会监听 /ios/v1 与 127.0.0.1:45981，不用手机远程可关；dsh-ssh 密码/口令存 ~/.dsh/dsh-ssh.json（0600）；真实浏览器接管默认关闭，需自己开 realBrowserEnabled（CDP 9222）。卸载：`dsh plugin --profile web remove @linxin666/dsh-web-all`（headless 同样）后，手工删 `~/.dsh/{task-board,dsh-agents,dsh-usage,dsh-session-archive,pet.json,skin-center-active.json}` 并还原 pnpm-workspace.yaml 的 allowBuilds/minimumReleaseAgeExclude 项；pnpm store 118MB 可保留作缓存或 `pnpm store prune`。如遇 GitHub 同步/Cloudflare 隧道慢，国内按既定方案经东京服务器转发。",
+  "alternatives": [],
+  "tests": [
+    { "id": "T-01", "task": "在 DSH 0.3.0-rc.3 下把 @linxin666/dsh-web-all@0.4.28 装进 web profile（先按 README 三步直装失败，再按排障预写 allowBuilds + minimumReleaseAgeExclude 重装）", "result": "pass", "wallMs": 384000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0009/T-01" },
+    { "id": "T-02", "task": "兼容性门禁（失败面）：用 DSH 0.3.0-rc.2 在 headless profile 运行普通任务「只回复 OK」，验证 bundle 被跳过且提示清晰", "result": "pass", "wallMs": 5000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0009/T-02" },
+    { "id": "T-03", "task": "启动 dsh web（--profile web --port 4388 --host 127.0.0.1 --no-open），验证 :4388 可达、HTML 含 19 个 @linxin666 client 模块与 blue-fantasy 皮肤、1440×900 首屏渲染", "result": "pass", "wallMs": 9686, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0009/T-03" },
+    { "id": "T-04", "task": "Web UI 主巡检：依次进入 任务看板 / 智能体 / 自动化任务 / 插件 / 设置 / Web 扩展，检查五列看板、空态与页面无报错", "result": "pass", "wallMs": 30000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0009/T-04" },
+    { "id": "T-05", "task": "Web 扩展子页签实测：皮肤（试穿/背景遮挡）/ 宠物（4 只）/ 创意工坊（dsh-market.com 目录）/ 使用统计（余额），记录加载耗时与失败请求", "result": "pass", "wallMs": 18000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0009/T-05" },
+    { "id": "T-06", "task": "DSH 0.3.0-rc.3 headless 普通任务「只回复 OK」（同配置 headless profile 安装 147s），检查 13 条目 pending 警告与任务不受影响", "result": "pass", "wallMs": 5000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0009/T-06" },
+    { "id": "T-07", "task": "卸载 web/headless profile 的 @linxin666/dsh-web-all（计时、核对 package.json/dump-config/node_modules 体积），手工清理 6 处残留后复测普通 headless 任务", "result": "pass", "wallMs": 5000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0009/T-07" }
+  ]
+}

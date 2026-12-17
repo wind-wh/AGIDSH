@@ -1,0 +1,404 @@
+---
+/** TRACE-DSH 评测报告（可嵌入详情页 Tab，也可独立页复用）。SSR 全量输出，无 JS 可读。 */
+import EvalRadar from "./EvalRadar.astro";
+import EvalArtifactsBlock from "./EvalArtifactsBlock.astro";
+import { DIMS, DIM_LABELS, ITEMS, ITEM_LABELS, GRADE_LABELS } from "../lib/eval/score.js";
+
+interface Props {
+	report: any;
+}
+const { report } = Astro.props;
+const r = report;
+
+const today = new Date().toISOString().slice(0, 10);
+const daysSince = (dateStr: string) => {
+	const t = new Date(dateStr + "T00:00:00Z").getTime();
+	if (!Number.isFinite(t)) return null;
+	return Math.max(0, Math.round((Date.now() - t) / 86400000));
+};
+const needsRecheck = !!(r.recheckDue && r.recheckDue < today && r.gateResult !== "risk" && r.gateResult !== "unavailable");
+const dSince = daysSince(r.evaluatedAt);
+const isBlocked = r.gateResult === "risk" || r.gateResult === "unavailable";
+
+const GATE_NAMES: Record<string, string> = {
+	security: "安全扫描",
+	installable: "安装 · 启动",
+	domestic: "国内直连",
+	uninstallable: "卸载可逆",
+};
+const GATE_STATUS: Record<string, string> = { pass: "通过", warn: "注意", fail: "不通过", unknown: "未检" };
+const TEST_RESULT: Record<string, string> = { pass: "通过", partial: "部分通过", fail: "失败" };
+const grade = r.grade;
+const gradeLabel = grade ? (GRADE_LABELS as any)[grade] || "" : "";
+const gateItems: any[] = Array.isArray(r.gate?.items) ? r.gate.items : [];
+const capNote = r.capped ? `因 ${r.gate?.gateCode || "硬门槛"} ${r.gate?.note || ""} 封顶至 ${Number(r.cap).toFixed(1)}` : "";
+const appealSubject = encodeURIComponent(`评测申诉 / 纠错：${r.pluginName}（${r.evalCode}）`);
+const appealHref = `mailto:sand-li@foxmail.com?subject=${appealSubject}&body=${encodeURIComponent("评测编号：" + r.evalCode + "\n我看到的问题 / 证据：\n")}`;
+const safeHref = (h: string) => (typeof h === "string" && (h.startsWith("/") || /^https?:\/\//.test(h)) ? h : "#");
+const dimList = DIMS.map((d) => ({
+	key: d,
+	meta: (DIM_LABELS as any)[d],
+	score: r.scores ? r.scores[d] : null,
+	dim: (r.dimensions || {})[d] || { items: {} },
+	items: (((r.dimensions || {})[d] || {}).items || {}),
+}));
+const tests: any[] = Array.isArray(r.tests) ? r.tests : [];
+const alternatives: any[] = Array.isArray(r.alternatives) ? r.alternatives : [];
+const versions: any[] = Array.isArray(r.versions) ? r.versions : [];
+const fmtScore = (s: any) => (s == null ? "未评" : Number(s).toFixed(1));
+const toneOf = (s: any) => (s == null ? "na" : s >= 4 ? "good" : s >= 3 ? "mid" : "bad");
+const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : String(n ?? "—"));
+---
+
+<div class="eval-report">
+	{r.isDemo && (
+		<div class="ev-banner ev-banner-demo" role="note">示例数据，非真实插件评测。</div>
+	)}
+	{needsRecheck && !isBlocked && (
+		<div class="ev-banner ev-banner-warn" role="note">
+			距上次评测已 {dSince ?? "多"} 天，插件可能已发新版，复评中。结论可能已变化。
+		</div>
+	)}
+
+	{isBlocked ? (
+		<section class={`ev-state ev-state-${r.gateResult === "risk" ? "risk" : "unavailable"}`}>
+			<h3>{r.gateResult === "risk" ? "⛔ 风险：不建议安装" : "暂不可用"}</h3>
+			<p>
+				{r.gateResult === "risk"
+					? "该插件在安全或硬门槛检查中触发了一票否决项，本页不提供任何评分。"
+					: "该插件在干净环境中未能完成安装 / 启动 / 核心功能验证，本页不提供任何评分。"}
+			</p>
+			<ul>
+				{gateItems.filter((i) => i.status === "fail" || i.status === "warn").map((i) => (
+					<li><b>{GATE_NAMES[i.key] || i.key}</b>：{GATE_STATUS[i.status] || i.status}{i.note ? ` — ${i.note}` : ""}</li>
+				))}
+			</ul>
+			<p class="ev-state-meta">评测编号 {r.evalCode} · 评测日期 {r.evaluatedAt} · 适用 dsh {r.dshVersion}</p>
+		</section>
+	) : (
+		<>
+			{/* ===== 总分卡 ===== */}
+			<section class="ev-hero">
+				<div class="ev-hero-main">
+					<div class="ev-score-line">
+						<span class={`ev-score tone-${grade ? String(grade).toLowerCase() : "na"}`}>{fmtScore(r.total)}<small>/ 5</small></span>
+						<span class={`ev-grade tone-${grade ? String(grade).toLowerCase() : "na"}`}>{grade || "—"} · {gradeLabel || "未评级"}</span>
+					</div>
+					<p class="ev-hero-meta">
+						TRACE-DSH v1.0 · 综合分（五维等权{r.capped ? " · 已封顶" : " · 无封顶"}）· 评测日期 {r.evaluatedAt}
+					</p>
+					{r.capped && <p class="ev-cap">⚠ {capNote}</p>}
+					<p class="ev-hero-sub">
+						评测版本 <b>{r.versionEvaluated}</b>{r.commit ? ` @${String(r.commit).slice(0, 7)}` : ""} · 适用 dsh <b>{r.dshVersion}</b>{r.environment ? ` · ${r.environment}` : ""}
+					</p>
+					<p class="ev-hero-sub">评测编号 <code>{r.evalCode}</code>{r.evaluators?.length ? ` · 评审 ${r.evaluators.join("、")}` : ""}{r.recheckDue ? ` · 复评截止 ${r.recheckDue}` : ""}</p>
+				</div>
+				<div class="ev-hero-radar">
+					<EvalRadar scores={r.scores} />
+				</div>
+			</section>
+
+			{/* ===== 结论卡 ===== */}
+			<section class="ev-card ev-verdict">
+				<h2 class="ev-kicker">结论</h2>
+				<p class="ev-lead">{r.userSummary}</p>
+				<p class="ev-summary"><span class="ev-label">评审摘要</span>{r.summary}</p>
+				<div class="ev-pc">
+					<div class="ev-pc-col ev-pc-pros">
+						<h3>✅ 亮点</h3>
+						<ul>{(r.pros || []).map((x: string) => <li>{x}</li>)}</ul>
+					</div>
+					<div class="ev-pc-col ev-pc-cons">
+						<h3>⚠️ 注意</h3>
+						<ul>{(r.cons || []).map((x: string) => <li>{x}</li>)}</ul>
+					</div>
+				</div>
+			</section>
+
+			{/* ===== 红线体检 ===== */}
+			<section class="ev-card">
+				<h2 class="ev-kicker">红线体检</h2>
+				<div class="ev-gates">
+					{gateItems.map((g) => (
+						<div class={`ev-gate st-${g.status}`}>
+							<span class="ev-gate-dot" aria-hidden="true"></span>
+							<span class="ev-gate-name">{GATE_NAMES[g.key] || g.key}</span>
+							<span class="ev-gate-state">{GATE_STATUS[g.status] || g.status}</span>
+							{g.note && <span class="ev-gate-note">{g.note}</span>}
+						</div>
+					))}
+				</div>
+				<p class="ev-gates-foot">{r.capped ? capNote : "无封顶 · 无 P0/P1 发现"}</p>
+			</section>
+
+			{/* ===== 五维评分 ===== */}
+			<section class="ev-card">
+				<h2 class="ev-kicker">五维评分 <span class="ev-count">每维 4 项 · 每项 0–5 分 · 点开看明细</span></h2>
+				{dimList.map((d) => (
+					<details class="ev-dim">
+						<summary>
+							<span class="ev-letter">{d.meta.letter}</span>
+							<span class="ev-dim-name">{d.meta.nameZh}<small>{d.meta.questionZh}</small></span>
+							<span class="ev-bar"><i style={`width:${d.score == null ? 0 : Math.max(0, Math.min(100, d.score * 20))}%`}></i></span>
+							<span class={`ev-dim-score tone-${toneOf(d.score)}`}>{fmtScore(d.score)}</span>
+							<span class="ev-chev" aria-hidden="true">▸</span>
+						</summary>
+						<div class="ev-dim-body">
+							{d.dim.reason && <p class="ev-reason">{d.dim.reason}</p>}
+							{d.dim.userReason && <p class="ev-plain"><b>说人话：</b>{d.dim.userReason}</p>}
+							<ul class="ev-items">
+								{ITEMS[d.key].map((key) => {
+									const it = d.items[key];
+									if (!it) return null;
+									const evs: any[] = Array.isArray(it.evidence) ? it.evidence : [];
+									return (
+										<li>
+											<div class="ev-item-head">
+												<span class="ev-item-name">{ITEM_LABELS[key]}<code>{key}</code></span>
+												<span class={`ev-item-score tone-${toneOf(it.score)}`}>{it.score == null ? "未评（无证据）" : Number(it.score).toFixed(1)}</span>
+											</div>
+											{it.reason && <p class="ev-item-reason">{it.reason}</p>}
+											{it.userReason && <p class="ev-item-plain"><b>说人话：</b>{it.userReason}</p>}
+											{evs.length ? (
+												<details class="ev-ev">
+													<summary data-px="eval_evidence_open">证据（{evs.length}）</summary>
+													<ul>
+														{evs.map((e) => (
+															<li><span class="ev-ev-label">{e.label || e.type || "证据"}</span>{e.quote ? <span class="ev-ev-quote"> — {e.quote}</span> : null}</li>
+														))}
+													</ul>
+												</details>
+											) : (
+												<span class="ev-noev">无证据</span>
+											)}
+										</li>
+									);
+								})}
+							</ul>
+						</div>
+					</details>
+				))}
+			</section>
+
+			{/* ===== 实测记录 ===== */}
+			<section class="ev-card ev-tests">
+				<h2 class="ev-kicker">实测记录 <span class="ev-count">{tests.length} 条固定任务 · 各 3 次重复</span></h2>
+				<div class="ev-table-wrap">
+					<table class="ev-table">
+						<thead><tr><th>#</th><th>任务</th><th>结果</th><th>耗时</th><th>Token 增量</th><th>人工干预</th><th>Trace</th></tr></thead>
+						<tbody>
+							{tests.map((t) => (
+								<tr>
+									<td><code>{t.id}</code></td>
+									<td>{t.task}</td>
+									<td><span class={`ev-res res-${t.result}`}>{TEST_RESULT[t.result] || t.result}</span></td>
+									<td>{t.wallMs != null ? `${(Number(t.wallMs) / 1000).toFixed(1)}s` : "—"}</td>
+									<td>{t.tokenDelta ? `+${fmtNum(t.tokenDelta)}` : "—"}</td>
+									<td>{t.manualIntervention ? "是" : "否"}</td>
+									<td><code class="ev-trace">{t.traceRef || "—"}</code></td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			{/* ===== 实测产物（无产物则整块隐藏） ===== */}
+			<EvalArtifactsBlock code={r.evalCode} />
+
+			{/* ===== 适合谁 / 不适合谁 ===== */}
+			<section class="ev-card">
+				<h2 class="ev-kicker">适合谁 / 不适合谁</h2>
+				<div class="ev-fit">
+					<div class="ev-fit-col ev-fit-yes">
+						<h3>👍 适合</h3>
+						<ul>{(r.fitFor || []).map((x: string) => <li>{x}</li>)}</ul>
+					</div>
+					<div class="ev-fit-col ev-fit-no">
+						<h3>👎 不适合</h3>
+						<ul>{(r.notFitFor || []).map((x: string) => <li>{x}</li>)}</ul>
+					</div>
+				</div>
+				{r.advice && <p class="ev-advice">使用建议：{r.advice}</p>}
+				{alternatives.length > 0 && (
+					<p class="ev-advice">替代插件：{alternatives.map((a: any, i: number) => (
+						<>
+							{i > 0 && "、"}
+							<a href={safeHref(a.href)} rel="noopener">{a.name}</a>
+						</>
+					))}</p>
+				)}
+			</section>
+
+			{/* ===== 版本记录（≥2 条才出现） ===== */}
+			{versions.length >= 2 && (
+				<section class="ev-card">
+					<h2 class="ev-kicker">评测版本记录</h2>
+					<div class="ev-table-wrap">
+						<table class="ev-table ev-ver-table">
+							<thead><tr><th>版本</th><th>综合分</th><th>等级</th><th>评测日期</th><th>主要变化</th></tr></thead>
+							<tbody>
+								{versions.map((v, idx) => (
+									<tr>
+										<td><code>{v.version}</code>{idx === 0 ? <span class="ev-cur">当前</span> : null}</td>
+										<td>{v.total == null ? "—" : Number(v.total).toFixed(1)}</td>
+										<td>{v.grade || "—"}</td>
+										<td>{v.evaluatedAt}</td>
+										<td>{v.note}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			)}
+		</>
+	)}
+
+	{/* ===== 7 条披露（不可省） ===== */}
+	<footer class="ev-disclaimer">
+		<p><b>社区独立评测，非 DeepSeek 官方，不构成安全担保。</b>评分仅代表该插件在评测版本、评测环境与固定任务集下的表现，不代表对未来的保证。</p>
+		<p>方法：TRACE-DSH v1.0 · 评测版本 {r.versionEvaluated}{r.commit ? ` @${r.commit}` : ""} · 评测日期 {r.evaluatedAt} · 适用 dsh {r.dshVersion}{r.environment ? ` · ${r.environment}` : ""}</p>
+		<p>本报告由 AI 辅助审查 + 人工实测定稿；不接受付费改分。{!r.isDoubleBlind ? " 单人评测，未双评。" : ""}</p>
+		<p>发现错误或作者申诉：<a href={appealHref}>sand-li@foxmail.com</a>（7 日内答复）。评测编号 <code>{r.evalCode}</code></p>
+	</footer>
+</div>
+
+<style>
+	.eval-report { --ev-good: #a0c4e8; --ev-mid: #ff6b35; --ev-bad: #d9a7f5; --ev-na: rgba(255,255,255,0.55); min-width: 0; }
+	:global(html[data-mode="dark"]) .eval-report { --ev-good: #a0c4e8; --ev-mid: #ff6b35; --ev-bad: #d9a7f5; --ev-na: rgba(255,255,255,0.55); }
+
+	.ev-banner { margin: 0 0 0.8rem; padding: 0.55rem 0.85rem; border-radius: 0.6rem; font-size: 0.8rem; font-weight: 600; }
+	.ev-banner-demo { background: color-mix(in srgb, #b071e4 14%, var(--color-surface)); color: #e6c9fb; border: 1px solid color-mix(in srgb, #b071e4 45%, transparent); }
+	:global(html[data-mode="dark"]) .ev-banner-demo { color: #e6c9fb; }
+	.ev-banner-warn { background: color-mix(in srgb, #ff6b35 14%, var(--color-surface)); color: #ffb59d; border: 1px solid color-mix(in srgb, #ff6b35 45%, transparent); }
+	:global(html[data-mode="dark"]) .ev-banner-warn { color: #ffb59d; }
+
+	.ev-hero { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 1rem; align-items: center; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); padding: 1.1rem 1.2rem; }
+	@media (max-width: 700px) { .ev-hero { grid-template-columns: 1fr; } .ev-hero-radar { display: none; } }
+	.ev-score-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.6rem; }
+	.ev-score { font-size: 2.6rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-accent-ink); }
+	.ev-score small { font-size: 0.9rem; font-weight: 500; color: var(--color-text-muted); letter-spacing: 0; margin-left: 0.2rem; }
+	.ev-score.tone-na { color: var(--ev-na); }
+	.ev-grade { display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; border: 1px solid transparent; }
+	.tone-s, .tone-a { background: color-mix(in srgb, var(--ev-good) 14%, transparent); color: var(--ev-good); }
+	.tone-b { background: color-mix(in srgb, var(--ev-mid) 14%, transparent); color: var(--ev-mid); }
+	.tone-c, .tone-d { background: color-mix(in srgb, var(--ev-bad) 14%, transparent); color: var(--ev-bad); }
+	.tone-na { background: var(--color-surface-2); color: var(--ev-na); }
+	.ev-hero-meta { margin: 0.5rem 0 0; font-size: 0.76rem; color: var(--color-text-muted); }
+	.ev-hero-sub { margin: 0.25rem 0 0; font-size: 0.76rem; color: var(--color-text-secondary); line-height: 1.6; }
+	.ev-cap { margin: 0.55rem 0 0; padding: 0.4rem 0.65rem; border-radius: 0.5rem; background: color-mix(in srgb, var(--ev-mid) 14%, transparent); color: var(--ev-mid); font-size: 0.78rem; font-weight: 600; }
+
+	.ev-card { margin-top: 0.9rem; border: 1px solid var(--color-border); border-radius: 0.9rem; background: var(--color-surface); padding: 1rem 1.1rem; }
+	.ev-kicker { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em; color: var(--color-text); margin: 0 0 0.7rem; display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+	.ev-count { font-weight: 400; font-size: 0.7rem; color: var(--color-text-muted); }
+	.ev-lead { margin: 0 0 0.6rem; font-size: 0.98rem; font-weight: 650; line-height: 1.6; }
+	.ev-summary { margin: 0; font-size: 0.84rem; line-height: 1.75; color: var(--color-text-secondary); }
+	.ev-label { display: inline-block; font-size: 0.68rem; color: var(--color-text-muted); border: 1px solid var(--color-border); border-radius: 0.3rem; padding: 0 0.35rem; margin-right: 0.4rem; vertical-align: 1px; }
+	.ev-pc { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.8rem; }
+	@media (max-width: 640px) { .ev-pc { grid-template-columns: 1fr; } }
+	.ev-pc-col { border-radius: 0.65rem; padding: 0.6rem 0.75rem; font-size: 0.8rem; }
+	.ev-pc-col h3 { margin: 0 0 0.3rem; font-size: 0.78rem; }
+	.ev-pc-col ul { margin: 0; padding-left: 1.05rem; }
+	.ev-pc-col li { margin: 0.18rem 0; line-height: 1.55; }
+	.ev-pc-pros { background: color-mix(in srgb, var(--ev-good) 10%, transparent); color: var(--color-text-secondary); }
+	.ev-pc-cons { background: color-mix(in srgb, var(--ev-mid) 12%, transparent); color: var(--color-text-secondary); }
+
+	.ev-gates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
+	@media (min-width: 800px) { .ev-gates { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+	.ev-gate { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.4rem; padding: 0.45rem 0.55rem; border-radius: 0.55rem; border: 1px solid var(--color-border); background: var(--color-surface-2); font-size: 0.74rem; }
+	.ev-gate-dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; flex: none; background: var(--ev-na); }
+	.ev-gate-name { font-weight: 650; color: var(--color-text); }
+	.ev-gate-state { margin-left: auto; font-weight: 600; }
+	.ev-gate.st-pass { border-color: color-mix(in srgb, var(--ev-good) 35%, transparent); } .ev-gate.st-pass .ev-gate-dot { background: var(--ev-good); } .ev-gate.st-pass .ev-gate-state { color: var(--ev-good); }
+	.ev-gate.st-warn { border-color: color-mix(in srgb, var(--ev-mid) 40%, transparent); } .ev-gate.st-warn .ev-gate-dot { background: var(--ev-mid); } .ev-gate.st-warn .ev-gate-state { color: var(--ev-mid); }
+	.ev-gate.st-fail { border-color: color-mix(in srgb, var(--ev-bad) 40%, transparent); } .ev-gate.st-fail .ev-gate-dot { background: var(--ev-bad); } .ev-gate.st-fail .ev-gate-state { color: var(--ev-bad); }
+	.ev-gate.st-unknown .ev-gate-state { color: var(--ev-na); }
+	.ev-gate-note { flex-basis: 100%; font-size: 0.68rem; color: var(--color-text-muted); line-height: 1.45; }
+	.ev-gates-foot { margin: 0.55rem 0 0; font-size: 0.72rem; color: var(--color-text-muted); }
+
+	.ev-dim { border: 1px solid var(--color-border); border-radius: 0.65rem; margin-bottom: 0.45rem; overflow: hidden; background: var(--color-surface); }
+	.ev-dim summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.55rem; padding: 0.55rem 0.65rem; }
+	.ev-dim summary::-webkit-details-marker { display: none; }
+	.ev-dim summary:hover { background: var(--color-surface-2); }
+	.ev-letter { flex: none; width: 1.55rem; height: 1.55rem; border-radius: 0.45rem; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.82rem; background: var(--color-accent-soft); color: var(--color-accent-ink); }
+	.ev-dim-name { font-size: 0.84rem; font-weight: 650; line-height: 1.3; }
+	.ev-dim-name small { display: block; font-weight: 400; font-size: 0.68rem; color: var(--color-text-muted); margin-top: 1px; }
+	.ev-bar { flex: none; width: 76px; height: 5px; border-radius: 999px; background: var(--color-surface-2); overflow: hidden; margin-left: auto; }
+	.ev-bar i { display: block; height: 100%; background: var(--color-accent); border-radius: 999px; }
+	.ev-dim-score { font-size: 0.98rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 2.4rem; text-align: right; }
+	.ev-chev { color: var(--color-text-muted); font-size: 0.7rem; transition: transform 0.15s; }
+	.ev-dim[open] .ev-chev { transform: rotate(90deg); }
+	.ev-dim-body { padding: 0 0.7rem 0.7rem; border-top: 1px dashed var(--color-border); }
+	.ev-reason { margin: 0.55rem 0 0; font-size: 0.8rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.ev-plain { margin: 0.45rem 0 0; padding: 0.45rem 0.6rem; background: var(--color-surface-2); border-left: 3px solid var(--color-accent-soft); border-radius: 0 0.4rem 0.4rem 0; font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.ev-plain b { color: var(--color-accent-ink); font-weight: 650; }
+	.ev-items { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+	.ev-items > li { padding: 0.55rem 0; border-top: 1px solid var(--color-border); }
+	.ev-item-head { display: flex; align-items: baseline; gap: 0.5rem; }
+	.ev-item-name { font-size: 0.82rem; font-weight: 650; }
+	.ev-item-name code { font-size: 0.68rem; font-weight: 400; color: var(--color-text-muted); margin-left: 0.3rem; }
+	.ev-item-score { margin-left: auto; font-size: 0.82rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+	.ev-item-reason { margin: 0.25rem 0 0; font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.ev-item-plain { margin: 0.2rem 0 0; font-size: 0.76rem; color: var(--color-text-muted); line-height: 1.55; }
+	.ev-item-plain b { font-weight: 500; color: var(--color-text-secondary); }
+	.ev-ev { margin-top: 0.3rem; font-size: 0.74rem; }
+	.ev-ev summary { cursor: pointer; color: var(--color-accent-ink); display: inline-block; }
+	.ev-ev ul { margin: 0.25rem 0 0; padding-left: 1.05rem; color: var(--color-text-secondary); }
+	.ev-ev li { margin: 0.15rem 0; line-height: 1.55; }
+	.ev-ev-label { font-weight: 600; }
+	.ev-noev { display: inline-block; margin-top: 0.25rem; font-size: 0.72rem; color: var(--ev-na); }
+	.ev-trace { word-break: break-all; font-size: 0.68rem; color: var(--color-text-muted); }
+
+	.ev-table-wrap { overflow-x: auto; }
+	.ev-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 620px; }
+	.ev-table th { text-align: left; font-weight: 500; font-size: 0.7rem; color: var(--color-text-muted); padding: 0.35rem 0.45rem; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+	.ev-table td { padding: 0.5rem 0.45rem; border-bottom: 1px solid var(--color-border); vertical-align: top; line-height: 1.55; color: var(--color-text-secondary); }
+	.ev-table tr:last-child td { border-bottom: 0; }
+	.ev-res { display: inline-block; padding: 0.05rem 0.4rem; border-radius: 0.3rem; font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+	.res-pass { background: color-mix(in srgb, var(--ev-good) 13%, transparent); color: var(--ev-good); }
+	.res-partial { background: color-mix(in srgb, var(--ev-mid) 14%, transparent); color: var(--ev-mid); }
+	.res-fail { background: color-mix(in srgb, var(--ev-bad) 13%, transparent); color: var(--ev-bad); }
+	.ev-cur { display: inline-block; margin-left: 0.3rem; padding: 0 0.3rem; border-radius: 0.25rem; font-size: 0.64rem; background: var(--color-accent-soft); color: var(--color-accent-ink); }
+
+	.ev-fit { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+	@media (max-width: 640px) { .ev-fit { grid-template-columns: 1fr; } }
+	.ev-fit-col { border-radius: 0.65rem; padding: 0.6rem 0.75rem; font-size: 0.8rem; border: 1px solid var(--color-border); }
+	.ev-fit-col h3 { margin: 0 0 0.3rem; font-size: 0.78rem; }
+	.ev-fit-col ul { margin: 0; padding-left: 1.05rem; }
+	.ev-fit-col li { margin: 0.2rem 0; line-height: 1.55; }
+	.ev-fit-yes { background: color-mix(in srgb, var(--ev-good) 8%, transparent); color: var(--color-text-secondary); }
+	.ev-fit-no { background: color-mix(in srgb, var(--ev-bad) 7%, transparent); color: var(--color-text-secondary); }
+	.ev-advice { margin: 0.55rem 0 0; font-size: 0.78rem; color: var(--color-text-secondary); line-height: 1.65; }
+
+	.ev-state { border: 1px solid var(--color-border); border-radius: 0.9rem; padding: 1rem 1.1rem; background: var(--color-surface); }
+	.ev-state h3 { margin: 0 0 0.4rem; font-size: 1rem; }
+	.ev-state p { margin: 0.3rem 0; font-size: 0.82rem; color: var(--color-text-secondary); line-height: 1.65; }
+	.ev-state ul { margin: 0.5rem 0; padding-left: 1.1rem; font-size: 0.8rem; color: var(--color-text-secondary); }
+	.ev-state-risk { border-color: color-mix(in srgb, var(--ev-bad) 45%, transparent); background: color-mix(in srgb, var(--ev-bad) 7%, var(--color-surface)); }
+	.ev-state-risk h3 { color: var(--ev-bad); }
+	.ev-state-meta { font-size: 0.72rem !important; color: var(--color-text-muted) !important; }
+
+	.ev-disclaimer { margin-top: 0.9rem; padding-top: 0.7rem; border-top: 1px solid var(--color-border); font-size: 0.72rem; line-height: 1.7; color: var(--color-text-muted); }
+	.ev-disclaimer p { margin: 0.2rem 0; }
+	.ev-disclaimer b { color: var(--color-text-secondary); font-weight: 600; }
+	.ev-disclaimer a { color: var(--color-accent-ink); }
+
+	/* 同屏分栏：评测栏按容器宽度（而非视口）自适应 */
+	@container ds-eval-col (max-width: 620px) {
+		.ev-hero { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; padding: 0.95rem 1rem; }
+		.ev-hero-radar { display: block; width: 100%; max-width: 240px; margin: 0 auto; }
+		.ev-gates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.ev-pc, .ev-fit { grid-template-columns: 1fr; }
+		.ev-card { padding: 0.9rem; }
+	}
+	@container ds-eval-col (max-width: 420px) {
+		.ev-hero { padding: 0.85rem; }
+		.ev-card { padding: 0.8rem; }
+		.ev-score { font-size: 2.2rem; }
+		.ev-gates { grid-template-columns: 1fr; }
+	}
+	@media (max-width: 700px) {
+		.ev-hero-radar { display: none; }
+	}
+</style>

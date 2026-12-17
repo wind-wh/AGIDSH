@@ -1,0 +1,34 @@
+---
+/** 页首四件套：适用版本 / 最后验证 / 来源 / 验证人（缺字段显示「未标注」）。 */
+interface Props {
+	version?: string;
+	verifiedAt?: string;
+	source?: string;
+	verifiedBy?: string;
+	zh?: boolean;
+}
+const { version, verifiedAt, source, verifiedBy, zh = true } = Astro.props;
+const na = zh ? "未标注" : "Unmarked";
+const items = [
+	{ k: zh ? "适用版本" : "Version", v: version || na },
+	{ k: zh ? "最后验证" : "Verified", v: verifiedAt || na },
+	{ k: zh ? "来源" : "Source", v: source || na },
+	{ k: zh ? "验证人" : "By", v: verifiedBy || na },
+];
+---
+
+<div class="verify-stamp">
+	{items.map((it) => (
+		<span class="vs-item">
+			<span class="vs-k">{it.k}</span>
+			<span class="vs-v">{it.v}</span>
+		</span>
+	))}
+</div>
+
+<style>
+	.verify-stamp { display: flex; flex-wrap: wrap; gap: 0.35rem 0.4rem; }
+	.vs-item { display: inline-flex; align-items: baseline; gap: 0.25rem; padding: 0.18rem 0.5rem; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface-2); font-size: 0.68rem; line-height: 1.5; max-width: 100%; }
+	.vs-k { color: var(--color-text-muted); flex: none; }
+	.vs-v { color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 15rem; }
+</style>

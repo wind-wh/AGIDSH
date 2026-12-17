@@ -1,0 +1,80 @@
+---
+/** 五维雷达（手写 SVG，零依赖）。任一维缺失分数时退化为 5 条分数条。 */
+interface Props {
+	scores?: Record<string, number | null> | null;
+}
+const { scores } = Astro.props;
+const dims = [
+	{ key: "trust", letter: "T", name: "可信任度", score: scores?.trust ?? null },
+	{ key: "reliability", letter: "R", name: "可靠性", score: scores?.reliability ?? null },
+	{ key: "adaptability", letter: "A", name: "适用性", score: scores?.adaptability ?? null },
+	{ key: "convention", letter: "C", name: "规范性", score: scores?.convention ?? null },
+	{ key: "effectiveness", letter: "E", name: "有效性", score: scores?.effectiveness ?? null },
+];
+const canDraw = dims.every((d) => d.score != null);
+const cx = 130, cy = 122, R = 84, MAX = 5;
+const pt = (i: number, v: number) => {
+	const ang = ((-90 + i * 72) * Math.PI) / 180;
+	const r = (R * v) / MAX;
+	return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+};
+const poly = (vals: number[]) => vals.map((v, i) => pt(i, v).map((n) => n.toFixed(1)).join(",")).join(" ");
+const rings = [1, 2, 3, 4, 5].map((r) => poly([r, r, r, r, r]));
+const axes = [0, 1, 2, 3, 4].map((i) => pt(i, 5));
+const valuePoints = canDraw ? poly(dims.map((d) => d.score as number)) : "";
+const aria = canDraw
+	? "五维雷达：" + dims.map((d) => `${d.letter} ${Number(d.score).toFixed(1)}`).join("、")
+	: "五维分数未齐，以下为分数条";
+---
+
+<div class="eval-radar">
+	{canDraw ? (
+		<svg viewBox="0 0 260 244" width="100%" role="img" aria-label={aria}>
+			{rings.map((points, i) => (
+				<polygon points={points} fill="none" stroke="var(--color-border)" stroke-width={i === 4 ? 1.2 : 0.8} />
+			))}
+			{axes.map((p) => (
+				<line x1={cx} y1={cy} x2={p[0]} y2={p[1]} stroke="var(--color-border)" stroke-width="0.8" />
+			))}
+			<polygon points={valuePoints} fill="var(--color-accent-soft)" stroke="var(--color-accent)" stroke-width="1.8" stroke-linejoin="round" />
+			{dims.map((d, i) => {
+				const p = pt(i, d.score as number);
+				const lp = pt(i, 5.62);
+				return (
+					<g>
+						<circle cx={p[0]} cy={p[1]} r="3" fill="var(--color-accent)" stroke="var(--color-surface)" stroke-width="1.2" />
+						<text x={lp[0]} y={lp[1]} text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="var(--color-text-secondary)">
+							{d.letter} {Number(d.score).toFixed(1)}
+						</text>
+					</g>
+				);
+			})}
+		</svg>
+	) : (
+		<ul class="eval-radar-bars">
+			{dims.map((d) => (
+				<li>
+					<span>{d.letter} {d.name}</span>
+					<strong>{d.score == null ? "未评" : Number(d.score).toFixed(1)}</strong>
+				</li>
+			))}
+		</ul>
+	)}
+	<table class="sr-only">
+		<caption>五维评分</caption>
+		<tbody>
+			{dims.map((d) => (
+				<tr><th>{d.name}</th><td>{d.score == null ? "未评" : Number(d.score).toFixed(1)}</td></tr>
+			))}
+		</tbody>
+	</table>
+</div>
+
+<style>
+	.eval-radar { width: 100%; max-width: 280px; margin: 0 auto; }
+	.eval-radar svg { display: block; width: 100%; height: auto; }
+	.eval-radar-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.78rem; }
+	.eval-radar-bars li { display: flex; justify-content: space-between; gap: 0.6rem; color: var(--color-text-secondary); }
+	.eval-radar-bars strong { color: var(--color-text); font-variant-numeric: tabular-nums; }
+	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

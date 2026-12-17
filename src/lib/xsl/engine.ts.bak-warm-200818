@@ -1,0 +1,354 @@
+/**
+ * 小深蓝 · 搜索后端（从旧站 stats/server.js 的 /api/search 移植到 Astro SSR）
+ *
+ * 链路与旧站保持一致：
+ *   1) BM25 检索层（retrieval.js 原样搬入，语料来自新站 SQLite 的 ec_plugins 中文条目）
+ *   2) 硅基流动重排序 BAAI/bge-reranker-v2-m3 精排（失败时降级为 BM25 顺序并标 degraded）
+ *   3) 5 分钟查询缓存 + 三层防刷（沿用旧站阈值）
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+// @ts-ignore 旧站预处理 JS，已改为 ESM 导出
+import { BM25Index } from "./retrieval.js";
+import CAT_LABELS from "../../data/xsl-cat-labels.json";
+
+const RECALL_TOPN = 20;
+const FINAL_TOPN = 12;
+const INTRO_CHARS = 400;
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const RERANK_TIMEOUT_MS = parseInt(process.env.RERANK_TIMEOUT_MS || "6000", 10);
+const RERANK_BASE = process.env.RERANK_BASE || "https://api.siliconflow.cn/v1";
+const RERANK_MODEL = process.env.RERANK_MODEL || "BAAI/bge-reranker-v2-m3";
+
+const LABELS = CAT_LABELS as { kind: Record<string, { zh: string; en: string }>; cat: Record<string, { zh: string; en: string }> };
+const catLabelOf = (c: string) => (LABELS.cat && LABELS.cat[c] && LABELS.cat[c].zh) || c;
+const kindLabelOf = (k: string) => (LABELS.kind && LABELS.kind[k] && LABELS.kind[k].zh) || k;
+
+type Candidate = {
+	slug: string;
+	repo: string;
+	name: string;
+	kind: string;
+	stars: number;
+	description: string;
+	categories: string[];
+	catText: string;
+	intro: string;
+	pluginClass: string;
+	ai_score?: number | null;
+	ai_reason?: string;
+};
+
+type RateEntry = { burst: number[]; minute: number[]; day: number[] };
+
+type XslState = {
+	retriever: { index: any; docs: Candidate[] } | null;
+	retrieverPromise: Promise<{ index: any; docs: Candidate[] }> | null;
+	cache: Map<string, { ts: number; data: any }>;
+	rate: Map<string, RateEntry>;
+	globalHits: number[];
+	buildMs: number;
+};
+
+const G = globalThis as any;
+const state: XslState =
+	G.__agidshXslState ||
+	(G.__agidshXslState = {
+		retriever: null,
+		retrieverPromise: null,
+		cache: new Map(),
+		rate: new Map(),
+		globalHits: [],
+		buildMs: 0,
+	});
+
+function findDbPath(): string {
+	const cands = [process.env.EMDASH_DB_PATH, path.join(process.cwd(), "data.db")].filter(Boolean) as string[];
+	for (const c of cands) {
+		try {
+			if (fs.existsSync(c)) return c;
+		} catch {}
+	}
+	return path.join(process.cwd(), "data.db");
+}
+
+function contentToPlain(raw: any): string {
+	if (!raw) return "";
+	try {
+		const blocks = typeof raw === "string" ? JSON.parse(raw) : raw;
+		if (!Array.isArray(blocks)) return "";
+		const parts: string[] = [];
+		for (const b of blocks) {
+			if (!b || !Array.isArray(b.children)) continue;
+			const t = b.children.map((c: any) => (c && typeof c.text === "string" ? c.text : "")).join("");
+			if (t.trim()) parts.push(t.trim());
+		}
+		return parts.join(" ").replace(/\s+/g, " ").trim();
+	} catch {
+		return "";
+	}
+}
+
+function buildRetriever(): { index: any; docs: Candidate[] } {
+	const t0 = Date.now();
+	const db = new DatabaseSync(findDbPath());
+	let rows: any[] = [];
+	try {
+		rows = db
+			.prepare(
+				"SELECT slug, repo, title, description, content, stars, categories, plugin_kind FROM ec_plugins WHERE locale = 'zh-CN' AND status = 'published' AND deleted_at IS NULL",
+			)
+			.all() as any[];
+	} finally {
+		try {
+			db.close();
+		} catch {}
+	}
+	const docs: Candidate[] = rows.map((r) => {
+		let cats: string[] = [];
+		try {
+			const parsed = JSON.parse(r.categories || "[]");
+			if (Array.isArray(parsed)) cats = parsed.map(String);
+		} catch {}
+		const catText = cats
+			.map((cc) => `${cc} ${(LABELS.cat[cc] || {}).zh || ""} ${(LABELS.cat[cc] || {}).en || ""}`.toLowerCase())
+			.join(" ");
+		const full = contentToPlain(r.content);
+		return {
+			slug: String(r.slug || ""),
+			repo: String(r.repo || ""),
+			name: String(r.title || ""),
+			kind: String(r.plugin_kind || "plugin"),
+			stars: Number(r.stars) || 0,
+			description: String(r.description || ""),
+			categories: cats,
+			catText,
+			intro: full.slice(0, 400),
+			pluginClass: r.plugin_kind === "plugin" || r.plugin_kind === "skin" ? "native" : "other",
+		};
+	});
+	const index = new BM25Index(docs);
+	state.buildMs = Date.now() - t0;
+	try {
+		const s = index.stats();
+		console.log(`[xsl-search] BM25 built docs=${s.docs} terms=${s.terms} postings=${s.postings} build=${s.buildMs}ms`);
+	} catch {}
+	return { index, docs };
+}
+
+function getRetriever(): Promise<{ index: any; docs: Candidate[] }> {
+	if (state.retriever) return Promise.resolve(state.retriever);
+	if (!state.retrieverPromise) {
+		state.retrieverPromise = Promise.resolve()
+			.then(() => buildRetriever())
+			.then((r) => {
+				state.retriever = r;
+				return r;
+			})
+			.catch((e) => {
+				state.retrieverPromise = null;
+				throw e;
+			});
+	}
+	return state.retrieverPromise;
+}
+
+function loadCredential(name: string): string {
+	if (process.env[name]) return String(process.env[name]).trim();
+	const home = process.env.HOME || process.env.USERPROFILE || "";
+	const files = [
+		path.join(process.cwd(), ".secrets", "credentials.yaml"),
+		home ? path.join(home, ".dsh", ".credentials.yaml") : "",
+	].filter(Boolean);
+	const re = new RegExp(name + "\\s*:\\s*['\"]?([^'\"\\s\\r\\n]+)");
+	for (const f of files) {
+		try {
+			const txt = fs.readFileSync(f, "utf8");
+			const m = txt.match(re);
+			if (m && m[1].trim()) return m[1].trim();
+		} catch {}
+	}
+	return "";
+}
+
+function clipIntro(text: string, max: number): string {
+	const s = String(text || "").trim();
+	if (s.length <= max) return s;
+	const cut = s.slice(0, max);
+	const m = cut.match(/[\s\S]*[。！？!?；;]/);
+	if (m && m[0].length >= max * 0.5) return m[0].trim();
+	return cut.trim();
+}
+
+function candidateDoc(p: Candidate, i: number): string {
+	const catsZh = (p.categories || []).map(catLabelOf).join("/");
+	const base = `${i + 1}. ${p.repo} (⭐${p.stars}, ${kindLabelOf(p.kind)}, [${catsZh}]): ${(p.description || "").slice(0, 80)}`;
+	return p.intro ? `${base}\n   介绍: ${clipIntro(p.intro, INTRO_CHARS)}` : base;
+}
+
+function toClientShape(p: Candidate) {
+	return {
+		slug: p.slug,
+		repo: p.repo,
+		stars: p.stars || 0,
+		kind: p.kind,
+		cat: (p.categories && p.categories[0]) || "other",
+		cats: p.categories || [],
+		d: (p.description || "").slice(0, 160),
+		n: p.pluginClass === "native" ? 1 : 0,
+		ai_score: p.ai_score == null ? null : p.ai_score,
+		ai_reason: p.ai_reason || "",
+	};
+}
+
+async function rerankCandidates(query: string, candidates: Candidate[], apiKey: string) {
+	if (!candidates.length) return { list: [] as Candidate[], degraded: false, error: "" };
+	const documents = candidates.map((p, i) => candidateDoc(p, i));
+	const url = String(RERANK_BASE).replace(/\/+$/, "") + "/rerank";
+	const ctrl = new AbortController();
+	const timer = setTimeout(() => ctrl.abort(), RERANK_TIMEOUT_MS);
+	try {
+		const resp = await fetch(url, {
+			method: "POST",
+			signal: ctrl.signal,
+			headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
+			body: JSON.stringify({ model: RERANK_MODEL, query, documents, top_n: FINAL_TOPN, return_documents: false }),
+		});
+		const text = await resp.text();
+		if (!resp.ok) throw new Error("HTTP " + resp.status + ": " + text.slice(0, 160));
+		const j = JSON.parse(text);
+		const results = Array.isArray(j.results) ? j.results : [];
+		if (!results.length) throw new Error("空结果");
+		const out: Candidate[] = [];
+		const seen = new Set<string>();
+		for (const r of results) {
+			const idx = Number(r.index);
+			const p = candidates[idx];
+			if (!p || seen.has(p.slug)) continue;
+			seen.add(p.slug);
+			const sc = Number(r.relevance_score);
+			out.push({ ...p, ai_score: Number.isFinite(sc) ? sc : null, ai_reason: "" });
+			if (out.length >= FINAL_TOPN) break;
+		}
+		if (!out.length) throw new Error("结果里没有可识别的候选");
+		return { list: out, degraded: false, error: "" };
+	} catch (e: any) {
+		const msg = String((e && e.message) || e);
+		console.warn("[xsl-search] rerank 失败:", msg);
+		return { list: candidates.slice(0, FINAL_TOPN), degraded: true, error: msg };
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+/* ---------------- 防刷（沿用旧站阈值，进程内计数） ---------------- */
+const XSL_RATE_BURST = { windowMs: 10_000, max: 5 };
+const XSL_RATE_MINUTE = { windowMs: 60_000, max: 15 };
+const XSL_RATE_DAY = { windowMs: 24 * 3600_000, max: 200 };
+const XSL_GLOBAL = { windowMs: 60_000, max: 300 };
+
+function prune(arr: number[], windowMs: number, now: number) {
+	while (arr.length && now - arr[0] > windowMs) arr.shift();
+}
+
+function checkXslRate(ip: string): { ok: boolean; reason?: string; retryAfter?: number } {
+	const now = Date.now();
+	prune(state.globalHits, XSL_GLOBAL.windowMs, now);
+	if (state.globalHits.length >= XSL_GLOBAL.max) {
+		return { ok: false, reason: "global", retryAfter: Math.max(1, Math.ceil((state.globalHits[0] + XSL_GLOBAL.windowMs - now) / 1000)) };
+	}
+	const key = ip || "unknown";
+	let ent = state.rate.get(key);
+	if (!ent) {
+		ent = { burst: [], minute: [], day: [] };
+		state.rate.set(key, ent);
+	}
+	prune(ent.burst, XSL_RATE_BURST.windowMs, now);
+	prune(ent.minute, XSL_RATE_MINUTE.windowMs, now);
+	prune(ent.day, XSL_RATE_DAY.windowMs, now);
+	const retryOf = (arr: number[], win: number) => Math.max(1, Math.ceil((arr[0] + win - now) / 1000));
+	if (ent.burst.length >= XSL_RATE_BURST.max) return { ok: false, reason: "burst", retryAfter: retryOf(ent.burst, XSL_RATE_BURST.windowMs) };
+	if (ent.minute.length >= XSL_RATE_MINUTE.max) return { ok: false, reason: "minute", retryAfter: retryOf(ent.minute, XSL_RATE_MINUTE.windowMs) };
+	if (ent.day.length >= XSL_RATE_DAY.max) return { ok: false, reason: "daily", retryAfter: retryOf(ent.day, XSL_RATE_DAY.windowMs) };
+	ent.burst.push(now);
+	ent.minute.push(now);
+	ent.day.push(now);
+	state.globalHits.push(now);
+	if (state.rate.size > 2000) {
+		for (const [k, v] of state.rate) if (!v.day.length || now - v.day[v.day.length - 1] > XSL_RATE_DAY.windowMs) state.rate.delete(k);
+	}
+	return { ok: true };
+}
+
+export interface XslResult {
+	status: number;
+	headers?: Record<string, string>;
+	body: any;
+}
+
+export async function handleXslSearch(rawQuery: any, ip: string): Promise<XslResult> {
+	const query = String(rawQuery || "").trim().slice(0, 200);
+	if (!query) return { status: 400, body: { error: "empty q" } };
+
+	const cacheKey = query.toLowerCase();
+	const hit = state.cache.get(cacheKey);
+	if (hit && Date.now() - hit.ts < CACHE_TTL_MS) {
+		return { status: 200, body: { ...hit.data, cached: true } };
+	}
+
+	const rl = checkXslRate(ip);
+	if (!rl.ok) {
+		console.log(`[xsl-search] 429 rate=${rl.reason} ip=${ip || "unknown"}`);
+		return {
+			status: 429,
+			headers: { "Retry-After": String(rl.retryAfter || 1) },
+			body: {
+				error: "rate limit",
+				reason: rl.reason,
+				retry_after: rl.retryAfter,
+				message:
+					rl.reason === "burst"
+						? "问得太快了，稍等几秒再试"
+						: rl.reason === "daily"
+							? "今日提问次数已达上限，请明天再来"
+							: "当前访问量过大，请稍后再试",
+			},
+		};
+	}
+
+	const t0 = Date.now();
+	const { index, docs } = await getRetriever();
+	const hits = index.search(query, RECALL_TOPN) as { idx: number; score: number }[];
+	const cands = hits.map((h) => docs[h.idx]).filter(Boolean);
+	if (!cands.length) {
+		return { status: 200, body: { q: query, total: 0, results: [], elapsed_ms: Date.now() - t0, cached: false, degraded: false } };
+	}
+
+	const apiKey = loadCredential("SILICONFLOW_API_KEY");
+	let rr: { list: Candidate[]; degraded: boolean; error: string };
+	if (!apiKey) {
+		rr = { list: cands.slice(0, FINAL_TOPN), degraded: true, error: "重排序未配置" };
+	} else {
+		rr = await rerankCandidates(query, cands, apiKey);
+	}
+	if (rr.degraded) console.warn("[xsl-search] degraded:", rr.error);
+
+	const data = {
+		q: query,
+		total: rr.list.length,
+		results: rr.list.map(toClientShape),
+		elapsed_ms: Date.now() - t0,
+		cached: false,
+		degraded: !!rr.degraded,
+		rank: { mode: "rerank", model: RERANK_MODEL, candidates: cands.length },
+	};
+	if (!rr.degraded) {
+		if (state.cache.size > 300) {
+			const first = state.cache.keys().next().value;
+			if (first !== undefined) state.cache.delete(first);
+		}
+		state.cache.set(cacheKey, { ts: Date.now(), data });
+	}
+	return { status: 200, body: data };
+}

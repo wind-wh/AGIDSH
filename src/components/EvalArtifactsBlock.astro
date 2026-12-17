@@ -1,0 +1,148 @@
+---
+/**
+ * 评测报告内的「评测过程记实」区块：列出过程时间线入口与该评测任务真实产出的交付物，
+ * 点击进入子页查看完整过程、产物与哈希指纹。
+ */
+import { artifactsForCode, formatBytes } from "../data/eval-artifacts";
+import { chronicleForCode } from "../data/eval-chronicles";
+
+interface Props {
+	code: string;
+}
+const { code } = Astro.props;
+const items = artifactsForCode(code);
+const chronicle = chronicleForCode(code);
+---
+
+{(items.length > 0 || chronicle) && (
+	<section class="ev-art" id="artifacts" aria-label="评测过程记实">
+		<h2 class="ev-art-kicker">
+			评测过程记实
+			<span class="ev-art-count">
+				{chronicle
+					? `${chronicle.steps.length} 步过程${items.length > 0 ? ` · ${items.length} 件实测产物` : ""} · 失败与重跑同样如实记录`
+					: `${items.length} 件 · 由被测插件在评测任务中生成，原样归档`}
+			</span>
+		</h2>
+		{chronicle && (
+			<article class="ev-art-row">
+				<div class="ev-art-body">
+					<div class="ev-art-head">
+						<span class="ev-art-tag">时间线</span>
+						<h3>{chronicle.title}</h3>
+					</div>
+					<p class="ev-art-desc">{chronicle.summary}</p>
+					<ul class="ev-art-meta">
+						<li>{chronicle.startedAt} → {chronicle.endedAt}</li>
+						<li>历时 {chronicle.duration}</li>
+						<li>{chronicle.verdict.label}</li>
+						<li>{chronicle.steps.length} 步过程</li>
+					</ul>
+				</div>
+				<a class="ev-art-open" href={`/zh-CN/eval/${code}/artifact/#process`}>查看评测过程记实 →</a>
+			</article>
+		)}
+		{items.map((a) => (
+			<article class="ev-art-row">
+				<div class="ev-art-body">
+					<div class="ev-art-head">
+						<span class="ev-art-tag">{a.taskId} 产物</span>
+						<h3>{a.title}</h3>
+					</div>
+					<p class="ev-art-desc">{a.summary}</p>
+					<ul class="ev-art-meta">
+						<li>{a.kind}</li>
+						<li>{formatBytes(a.bytes)}</li>
+						{a.screenshots && a.screenshots.length > 0 && <li>验收截图 {a.screenshots.length} 张</li>}
+						<li>SHA-256 <code>{a.sha256.slice(0, 12)}…</code></li>
+						{a.metrics.slice(0, 2).map((m) => (
+							<li>{m.label}：{m.value}</li>
+						))}
+					</ul>
+				</div>
+				<a class="ev-art-open" href={`/zh-CN/eval/${code}/artifact/#a-${a.id}`}>查看实测产物 →</a>
+			</article>
+		))}
+	</section>
+)}
+
+<style>
+	.ev-art {
+		margin-top: 0.9rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.9rem;
+		background: var(--color-surface);
+		padding: 1rem 1.1rem;
+	}
+	.ev-art-kicker {
+		font-size: 0.82rem;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		color: var(--color-text);
+		margin: 0 0 0.7rem;
+		display: flex;
+		align-items: baseline;
+		gap: 0.5rem;
+		flex-wrap: wrap;
+	}
+	.ev-art-count { font-weight: 400; font-size: 0.7rem; color: var(--color-text-muted); }
+	.ev-art-row + .ev-art-row { margin-top: 0.55rem; }
+	.ev-art-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.7rem 1rem;
+		padding: 0.8rem 0.9rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.7rem;
+		background: var(--color-surface-2);
+	}
+	.ev-art-body { min-width: 0; flex: 1 1 420px; }
+	.ev-art-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+	.ev-art-tag {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.1rem 0.45rem;
+		border-radius: 999px;
+		font-size: 0.66rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		color: var(--color-accent-ink);
+		background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+	}
+	.ev-art-head h3 { margin: 0; font-size: 0.92rem; font-weight: 750; color: var(--color-text); }
+	.ev-art-desc { margin: 0.35rem 0 0.45rem; font-size: 0.8rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.ev-art-meta {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.85rem;
+		font-size: 0.7rem;
+		color: var(--color-text-muted);
+	}
+	.ev-art-meta li { position: relative; }
+	.ev-art-meta li + li::before { content: "·"; position: absolute; left: -0.5rem; color: var(--color-text-muted); }
+	.ev-art-meta code { font-size: 0.68rem; }
+	.ev-art-open {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.48rem 0.85rem;
+		border-radius: 0.55rem;
+		background: var(--color-accent);
+		color: #fff;
+		font-size: 0.78rem;
+		font-weight: 700;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: transform 0.15s, background 0.15s;
+	}
+	.ev-art-open:hover { transform: translateY(-1px); background: var(--color-accent-ink); }
+	@media (max-width: 520px) {
+		.ev-art-open { width: 100%; }
+	}
+</style>

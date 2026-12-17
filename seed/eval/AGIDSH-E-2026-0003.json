@@ -1,0 +1,233 @@
+{
+  "evalCode": "AGIDSH-E-2026-0003",
+  "pluginRef": "alchaincyf-huashu-design",
+  "pluginName": "huashu-design",
+  "repo": "https://github.com/alchaincyf/huashu-design",
+  "npm": "",
+  "author": "alchaincyf",
+  "license": "MIT",
+  "versionEvaluated": "3.5.0",
+  "commit": "43dc901889c24750a5661fd8defdd98695c57155",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-16",
+  "recheckDue": "2027-03-16",
+  "dshVersion": "0.3.0-rc.2",
+  "environment": "Windows 11 · 本机 DSH 客户端内置 CLI 0.3.0-rc.2 · Node 24.22.3 · pnpm 11.28.5 · WorkBuddy 模型 deepseek-v4.1-flash（headless profile）；沙箱内 PowerShell 因 Windows ACL 拒绝（SetNamedSecurityInfoW failed Win32 5）无法执行脚本",
+  "evaluators": ["AGIDSH 编辑部（单人）"],
+  "isDoubleBlind": false,
+  "isDemo": false,
+  "gateResult": "pass",
+  "gate": {
+    "items": [
+      { "key": "security", "status": "pass", "note": "静态抽查 464 文件包：package.json 无 preinstall/install/postinstall 脚本；核心是 SKILL.md + references + 本地 Python/Node 脚本；未见 eval/new Function、读取 ~/.ssh/凭据或混淆代码。需要注意：scripts/render-video-seek.js 会 spawnSync('ffmpeg')；scripts/cloud/ai-review-video.py 可选上传视频到火山方舟（需 ARK_API_KEY，.env.example 已声明）；fetch_images.py / gen_image.py 需要用户显式提供 URL/API。未做全量逐文件审计与动态抓包。" },
+      { "key": "installable", "status": "pass", "note": "本地 npm pack 的 huashu-design-3.5.0.tgz（41MB / 464 文件）经 Windows 客户端 dsh plugin --profile headless add 安装成功，13.3s 拉入 26 个包（node_modules 103MB）；技能可被加载并进入完整设计流程（产出 brand-spec/directions/3 版 HTML 初稿）。Playwright 依赖已装但未下载浏览器；PowerShell 脚本执行被沙箱 ACL 拦截，属环境限制。" },
+      { "key": "domestic", "status": "pass", "note": "文档与 SKILL.md 全中文（另有英文 README），核心 HTML 设计流程离线即可产出（本次未联网也交付了 3 版单文件 HTML）；可选的云评审/音频/生图能力会访问国内服务（火山方舟、豆包 TTS）且需自备 Key，不影响核心功能。" },
+      { "key": "uninstallable", "status": "pass", "note": "dsh plugin --profile headless remove huashu-design 后 package.json 恢复为仅含评估用 dsh-connect-workbuddy；node_modules 103,130,223B → 6,667,806B；Get-ChildItem 过滤 *huashu* 无残留。" }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": ""
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "来源透明（MIT、公开仓库、固定 commit）、核心无安装脚本；但包体 41MB/464 文件、脚本面大（35 个脚本，含 ffmpeg/可选云评审/生图/抓图），未做全量逐文件审计与沙箱抓包，信任给中上不给高。",
+      "userReason": "是公开开源的技能包，来路清楚；但它自带上百个文件和不少可选联网能力，装前要知道它能跑本地命令。",
+      "items": {
+        "scan": {
+          "score": 3.5,
+          "reason": "tarball 464 文件（assets 350 / references 48 / scripts 35 / demos 23）；package.json 无安装钩子；抽查未见 eval/new Function/混淆/凭据路径。但扫描面大：render-video-seek.js 使用 child_process spawnSync 调 ffmpeg；scripts/cloud/ai-review-video.py 可把视频发到 https://ark.cn-beijing.volces.com（ARK_API_KEY，.env.example 有说明）；多个 Python 脚本涉及网络抓图/生图；未做逐文件全审与动态抓包。",
+          "userReason": "没看到后门或偷密码的代码；但它带了不少会调用本机命令和联网服务（可选）的脚本，无法一眼看全。",
+          "evidence": []
+        },
+        "permission": {
+          "score": 3.5,
+          "reason": "cordis.patch.yml 仅复用 DSH 的 skill-filesystem 提供方定位包目录；核心 HTML 设计不需要任何系统凭据。但为完成截图/导出/动画，技能需要本地执行 Python/Node/ffmpeg/Playwright，且可选功能会读取 API Key（ARK_API_KEY / DOUBAO_*）并发起外部请求；权限边界依赖用户是否主动启用这些可选脚本。",
+          "userReason": "做纯 HTML 设计不碰账号；但想用截图、导出视频或云评审，就要放它跑本地脚本和用你配置的 API Key。",
+          "evidence": []
+        },
+        "supplyChain": {
+          "score": 3.5,
+          "reason": "GitHub alchaincyf/huashu-design（MIT，审查时 32,377 星，最近提交 2026-12-10），固定 commit 43dc9018；package.json 3.5.0 与 SKILL.md 3.5.0 一致。扣分：未发布 npm，README 推荐 github: 安装不锁 commit；依赖 pdf-lib / playwright / pptxgenjs，安装后 +26 包 / 103MB；包体 41MB（464 文件，assets 47MB，压缩后 41MB）偏重。",
+          "userReason": "开源项目作者和来源清楚，版本号也对齐；但它是个 41MB 的大包，还要装 Playwright 等依赖，装完占 103MB。",
+          "evidence": []
+        },
+        "domestic": {
+          "score": 4.0,
+          "reason": "中文文档与中文说明完整，核心 HTML 设计流程可完全本地离线完成；本次在未联网设计的目标下产出了三版 1440×900 单文件 HTML、无任何外部请求；可选云评审/语音/生图只用国内服务（火山方舟、豆包）且需用户自备 Key。",
+          "userReason": "中文说明齐全，离线也能产出设计稿；额外联网能力都是可选的国内服务。",
+          "evidence": []
+        }
+      }
+    },
+    "reliability": {
+      "reason": "装得上、卸得干净，单次实跑 809s 正常退出；但一次完整任务没有走到终稿（停在强制方向审批），且环境脚本执行被 ACL 拦截，稳定性和错误处理只能给保守分。",
+      "userReason": "装卸都顺；一跑就是 13 分半，而且第一次只给了三版初稿没定稿，需要人来选一版。",
+      "items": {
+        "install": {
+          "score": 3.5,
+          "reason": "本地 tarball 经客户端 dsh plugin --profile headless add 安装 13.3s，+26 packages，node_modules 103MB；安装过程无报错。扣分：未在 npm 发布，README 的 github: 命令未复现（本环境用本地 pack）；package.json 未声明 engines/DSH 版本；Playwright 浏览器未随依赖自动安装。",
+          "userReason": "安装 13 秒就完成，但要等它拉 100MB 依赖；直接按 README 从 GitHub 装没验证。",
+          "evidence": []
+        },
+        "stability": {
+          "score": 3.0,
+          "reason": "只完整执行了 1 次主任务：809s 后 EXIT 0，过程无崩溃/卡死，产出 3 版 HTML 初稿 + 5 份定位文档；但没有跑完终稿流程，也没有做重复 3 次。单次成功、时长 13.5 分钟，按校准上限给 3。",
+          "userReason": "只跑了一次就花了 13 分半，最后停在「请选 A/B/C」；没反复验证，不能说很稳。",
+          "evidence": []
+        },
+        "errorHandling": {
+          "score": 3.0,
+          "reason": "遇到沙箱阻止 PowerShell 执行（Windows ACL SetNamedSecurityInfoW failed Win32 5）时，模型没有报假成功：在 polish-log.md / direction-approved.md 里如实写明截图、polish.py、lint、verify 未跑，并以代码审校替代；但没有任何自动降级绕过方式，也没有检验路径依赖/缺浏览器等错误输入。",
+          "userReason": "跑不了脚本时它老实承认、还记在文档里；但只能降级成人工看代码，没法自己绕过环境问题。",
+          "evidence": []
+        },
+        "reversibility": {
+          "score": 4.5,
+          "reason": "dsh plugin --profile headless remove huashu-design 后 package.json 与安装前备份一致，仅保留 dsh-connect-workbuddy；node_modules 从 103,130,223B 降到 6,667,806B，无 *huashu* 残留。",
+          "userReason": "卸完干干净净，占用从 103MB 回到 6.7MB，配置和装之前一样。",
+          "evidence": [
+            { "type": "trace", "label": "卸载回滚对比（Windows headless profile）", "quote": "remove huashu-design → package.json 恢复仅 dsh-connect-workbuddy；node_modules 103,130,223B→6,667,806B；Get-ChildItem -Filter '*huashu*' 无结果" }
+          ]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "能力边界、输入输出和工作方式写得非常清楚，场景匹配度高；但强制三方向审批让 headless 单轮使用需要人工介入，且未测负样本触发。",
+      "userReason": "说明书把能做什么、不能做什么写得很清楚；但它坚持让你先选方向，自动跑完的场景会卡住。",
+      "items": {
+        "boundary": {
+          "score": 4.0,
+          "reason": "SKILL.md 明确「适用范围：HTML 视觉产出（交互原型/设计变体/HTML deck/动画/信息图/App Store 图）」，并明确排除「生产级 Web App、SEO 网站、需要后端的系统」；references 中有大量边界/反模式与验证文档；方向审批门（direction-approved.md）写死必须先给三方向。",
+          "userReason": "知道自己只管视觉设计，不做后端/生产网站；还强制先看三个方向再动手。",
+          "evidence": []
+        },
+        "trigger": {
+          "score": 3.0,
+          "reason": "显式点名「使用花叔Design（huashu-design）技能」时成功加载并执行完整设计流程（产出了 directions.md/brand-spec.md/3 个 demo/direction-approved.md）；未做负样本触发测试，且 description 含很宽的中文触发词（「做个HTML页面」「做个好看的」），存在误触发风险，trigger 按校准上限以下给 3.0。",
+          "userReason": "你点名它时能用；但「做个好看的页面」这种宽泛说法也可能把它喊出来，容易误触发，且没测过。",
+          "evidence": []
+        },
+        "ioClarity": {
+          "score": 4.0,
+          "reason": "SKILL.md 明确输出形态（单文件 HTML、deck、动画）、交付流程、资源表与脚本用法；references 覆盖 48 个主题（方向、风格库、验证、打磨）；本次实测产物落盘在 design-demos/dir-1..3.html，并有 brand-spec / directions / direction-approved / polish-log 等可读过程文件。",
+          "userReason": "该交什么、怎么验收写得很细；产出的文件也能看懂在做什么。",
+          "evidence": []
+        },
+        "scenarioMatch": {
+          "score": 4.0,
+          "reason": "面向「用 HTML 做高保真原型、视觉稿、deck、动画、信息图」的高频创作场景；对站点/产品做视觉方向探索很实用；与普通代码生成相比是明显的垂直能力。",
+          "userReason": "做活动页、产品原型、演示稿这类视觉活非常对口，比直接让模型写页面更有设计章法。",
+          "evidence": []
+        }
+      }
+    },
+    "convention": {
+      "reason": "结构、文档和引导都扎实；版本号一致、目录规整；主要缺 CHANGELOG 与过大的资产包。",
+      "userReason": "东西很规整，说明书很厚；就是包太大，也没写更新日志。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "package.json 字段齐全（name/version/description/license/author/repo/keywords/files/dsh.bundle.patch/dependencies）；cordis.patch.yml 复用 DSH skill-filesystem；SKILL.md + 48 references + 35 scripts + 23 demos + 350 assets 分层清楚；版本 3.5.0 三处一致。扣分：assets 47MB 随包分发，整体 41MB。",
+          "userReason": "目录分层很清楚、清单完整、版本一致；就是资源素材太重，装起来占地。",
+          "evidence": []
+        },
+        "docs": {
+          "score": 4.0,
+          "reason": "README.md 36KB + README.en.md 36KB，含安装、触发、示例、适用场景；SKILL.md 21.7KB；参考文献 48 篇（方向库/风格库/验证/动画等）；SECURITY.md 7.4KB；不足：未见 CHANGELOG。",
+          "userReason": "文档又多又细，几乎是本设计手册；但没有更新日志，查版本变化不方便。",
+          "evidence": []
+        },
+        "progressive": {
+          "score": 4.0,
+          "reason": "SKILL.md 提供「放手做 / 照着走」两条路径，并按模型档位与上下文条件给出选择建议；开工三件事与脚本命令可直接照做；高级能力（deck、动画、PPTX）通过 references 按需查阅，不挡核心设计流程。",
+          "userReason": "新手可以按步骤走，老手可以直接发挥；想做的复杂类型也有对应手册。",
+          "evidence": []
+        },
+        "versioning": {
+          "score": 3.0,
+          "reason": "package.json 与 SKILL.md 均标 3.5.0（本次一致）；但仓库根目录未见 CHANGELOG，README 未给版本变更说明；仅能靠 commit 追溯（43dc9018，2026-12-10）。",
+          "userReason": "版本号本身对得上，但没有更新日志，升级后改了什么只能翻提交记录。",
+          "evidence": []
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "产出的三版方向稿设计完成度高、阅读感强；但主任务没有交付终稿（停在用户选择门），耗时 13.5 分钟、包体 103MB，效率与完成度受限。",
+      "userReason": "三个方向稿都做得挺有想法、能直接打开看；但它没给最终稿，还要人来选，等 13 分钟有点久。",
+      "items": {
+        "completion": {
+          "score": 2.5,
+          "reason": "T-01 运行 809s（EXIT 0）后没有产出要求的 ./out/agidsh-home.html；只在 design-demos/ 下交付三版 1440×900 单文件 HTML（24,629 / 18,555 / 27,211B）与 directions.md、brand-spec.md、product-facts.md、polish-log.md、direction-approved.md；direction-approved.md 状态仍为「待用户选择」，技能强制三方向审批门，headless 单轮未自动定稿。",
+          "userReason": "没拿到最终页面，只拿到三个方向初稿和一堆过程文档；它坚持要你先选一版才做终稿。",
+          "evidence": [
+            { "type": "run", "label": "win-r01 交付文件清单", "quote": "out/ 无文件；design-demos/dir-1..3.html 存在；direction-approved.md：状态＝待用户选择（本会话只交付三个方向初稿，方向选定前不进入最终打磨与定稿）" }
+          ]
+        },
+        "gain": {
+          "score": 3.5,
+          "reason": "即使未到终稿，三版方向稿的质量明显高于普通一句话生成：dir-1 深色「插件母舰」、dir-2 印刷手册、dir-3 工作台即首页，均有明确设计概念、真实 DSH 界面重绘、可交互输入框/复制命令；配 brand-spec、product-facts、directions 说明取舍。扣分：未做无技能 A/B，且没有终稿。",
+          "userReason": "三个方向的页面明显比一般 AI 生成的漂亮、有想法，能当真正的设计提案看；可惜还没到定稿。",
+          "evidence": []
+        },
+        "cost": {
+          "score": 2.5,
+          "reason": "单次主任务 809s（13m29s），输出 3 个 HTML + 5 个 md 约 96KB；安装 13.3s 但 node_modules 103MB / +26 包，包体 41MB / 464 文件、仓库 49MB；耗时与体积偏重。",
+          "userReason": "装完占 103MB，跑一次 13 分半；虽然出了三个方案，但成本明显偏高。",
+          "evidence": [
+            { "type": "run", "label": "实测耗时与体积", "quote": "T-01 EXIT=0 ELAPSED=809s；Windows headless node_modules BEFORE remove = 103,130,223B；tgz 41MB / 464 files" }
+          ]
+        },
+        "delight": {
+          "score": 4.0,
+          "reason": "三版方向稿有真实设计品味：工作台版把站点长成 DSH 界面本身（左频道栏/中央可输入社区提问框/右三步上手），插件母舰版把插件做成底部插槽卡带，并诚实标注「界面示意·按官方公开文案重绘」「AGIDSH 正在搭建」不编数字；在无脚本、无浏览器截图的受限环境里仍完成高质量代码交付。",
+          "userReason": "三版都有记忆点，尤其工作台那版和底部插件卡那版，看着不像套模板；受限环境还能做出这个完成度，算惊喜。",
+          "evidence": []
+        }
+      }
+    }
+  },
+  "summary": "实测 huashu-design 3.5.0（commit 43dc9018），Windows 本机 DSH 客户端 0.3.0-rc.2 headless（WorkBuddy 模型）。安装 13.3s / +26 包 / node_modules 103MB（本地 npm pack 41MB/464 文件；依赖 pdf-lib、playwright、pptxgenjs）。主任务要求为 AGIDSH 出 1440×900 单文件 HTML，809s（EXIT 0）后产出三版方向稿（24,629 / 18,555 / 27,211B）+ brand-spec / directions / product-facts / polish-log / direction-approved，但未产出终稿 out/agidsh-home.html——技能强制三方向审批门，headless 单轮停在「待用户选择」。沙箱拒绝 PowerShell 执行（SetNamedSecurityInfoW failed Win32 5），所以 polish/lint/截图/verify 脚本均未运行，模型如实记录。卸载后 package.json 与备份一致、node_modules 103MB→6.7MB、无残留。局限：仅 1 次运行、未测负样本触发、未做终稿与双评。单人评测，未双评。",
+  "userSummary": "一个很会做视觉稿的设计技能：一次跑出三版高质量 HTML 方向稿（工作台/深色插件母舰/印刷手册），但 13 分半钟只到「请你选一版」，没有自动定稿；装它也重（41MB 包、103MB 依赖），适合人机配合做设计提案。",
+  "pros": [
+    "设计产出质量高：三版方向稿各有清晰概念与完整页面（工作台即首页、深色插件母舰、工业纸手册），均离线单文件 HTML",
+    "有设计流程与事实核查：brand-spec / product-facts / directions / polish-log 过程文档齐全，不编造社区数据，诚实标注非官方与示意界面",
+    "适用范围写得清楚：明确 HTML 视觉产出场景，明确排除生产级 Web App/后端系统",
+    "中文文档与参考手册丰富（README 36KB 双语 + SKILL 21.7KB + 48 篇 references），支持「放手做/照着走」两档",
+    "卸载干净：package.json 恢复、node_modules 103MB→6.7MB、无文件残留"
+  ],
+  "cons": [
+    "强制三方向审批门（direction-approved.md 需记录用户原话），单轮 headless 无法自动定稿，仍需人工选方向",
+    "单次运行 809s（13m29s），包体 41MB/464 文件，依赖 103MB（Playwright 等），偏重",
+    "沙箱中 PowerShell 被 Windows ACL 拒绝，截图/polish/lint/verify 脚本无法执行（环境问题但让技能核心门禁失效）",
+    "没有 CHANGELOG；未在 npm 发布；安装依赖本地 tarball 而非文档的 github: 命令",
+    "仅 1 次实跑、未测负样本触发与 3 次重复，未做无技能 A/B"
+  ],
+  "fitFor": [
+    "需要做产品原型、落地页视觉探索、幻灯片、信息图、动画等 HTML 视觉产出的设计师/产品/内容团队",
+    "愿意进行「看三版方向→选一版→打磨」多轮交互的人机协作流程",
+    "本机有可用的 Python/Playwright/Chrome 环境，能跑技能脚本做截图、lint、导出的用户"
+  ],
+  "notFitFor": [
+    "想一次 headless 自动跑到终稿、无人值守的出图流程",
+    "只需要简单页面、希望几分钟内完成的小任务（包大、流程重）",
+    "生产级 Web App、SEO 网站、需要后端的系统（技能已明确排除）",
+    "环境无法执行 PowerShell/浏览器脚本且无法补环境的情况"
+  ],
+  "advice": "把它当成「设计工作室提案」来用：先看三版方向稿并明确选一版（把选择写进 direction-approved.md 再继续），在能执行脚本的环境里让它跑截图与 polish 打磨；不要把「直接给终稿」当默认行为。装前预留约 100MB 依赖空间。",
+  "alternatives": [
+    { "name": "archify（架构图技能）", "href": "/zh-CN/plugins/tt-a1i-archify/" },
+    { "name": "nuwa-skill（人物视角 Skill 蒸馏）", "href": "/zh-CN/plugins/alchaincyf-nuwa-skill/" }
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "使用花叔Design技能，为 AGIDSH 做 1440×900 单文件 HTML 落地页（三方向初稿 + 自选一版直接定稿到 ./out/agidsh-home.html）",
+      "result": "partial",
+      "wallMs": 809000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0003/T-01"
+    }
+  ]
+}

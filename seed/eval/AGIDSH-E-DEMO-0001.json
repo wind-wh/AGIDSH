@@ -1,0 +1,203 @@
+{
+  "evalCode": "AGIDSH-E-DEMO-0001",
+  "pluginRef": null,
+  "pluginName": "dsh-demo-notes",
+  "repo": "https://github.com/demo-author/dsh-demo-notes",
+  "npm": "dsh-demo-notes",
+  "author": "demo-author",
+  "license": "MIT",
+  "versionEvaluated": "0.2.1",
+  "commit": "a1b2c3d",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-15",
+  "recheckDue": "2027-03-15",
+  "dshVersion": "0.3.0-rc.2",
+  "environment": "Ubuntu 24.04 · Node 22.20 · DSH Web",
+  "evaluators": ["editor-a", "reviewer-b"],
+  "isDoubleBlind": false,
+  "isDemo": true,
+  "status": "published",
+  "gateResult": "pass",
+  "gate": {
+    "items": [
+      { "key": "security", "status": "pass", "note": "双通道扫描无 P0/P1 发现" },
+      { "key": "installable", "status": "pass", "note": "两条命令装好，兼容 0.3.0-rc.2" },
+      { "key": "domestic", "status": "pass", "note": "全本地运行，不依赖外部服务" },
+      { "key": "uninstallable", "status": "pass", "note": "卸载后 profile 无残留" }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": ""
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "双通道（静态规则 + AI 审查 + 沙箱实跑）未发现 P0/P1 问题；核心功能全本地运行，不依赖外部服务；仅在安装时需要放行一次构建脚本。",
+      "userReason": "查过了，没有偷数据、乱联网的行为；国内网络直接用，中文也顺。",
+      "items": {
+        "scan": {
+          "score": 5,
+          "reason": "静态规则 + AI 审查 + 沙箱运行三路交叉，无 P0/P1 发现；无网络外联、无读取凭据行为。",
+          "userReason": "翻过代码也跑过了，没发现小动作。",
+          "evidence": [
+            { "type": "report", "label": "安全体检 SE-2026-0012", "quote": "静态/AI/沙箱三通道：0 个 P0，0 个 P1" },
+            { "type": "trace", "label": "trace T-01 网络请求", "quote": "观测到的外联域名：0" }
+          ]
+        },
+        "permission": {
+          "score": 4.5,
+          "reason": "仅申请工作区内文件与本地数据库读写；未申请 shell 执行与网络权限，且与 README 声明一致。",
+          "userReason": "只碰它该碰的笔记文件，很守规矩。",
+          "evidence": [{ "type": "code", "label": "dsh.manifest.json L8-L14", "quote": "permissions: workspace-write, net: none, shell: none" }]
+        },
+        "supplyChain": {
+          "score": 4,
+          "reason": "仓库与 npm 包可追溯、MIT 许可、2 个依赖无已知漏洞；postinstall 需用户手动放行，降低开箱即用感。",
+          "userReason": "来源清楚、依赖很少；装的时候要你点一下放行。",
+          "evidence": [{ "type": "doc", "label": "package.json / npm audit", "quote": "dependencies: 2; vulnerabilities: 0" }]
+        },
+        "domestic": {
+          "score": 4.5,
+          "reason": "全本地运行，不依赖任何外部服务；中文触发与输出正常，英文输出也可用。",
+          "userReason": "不用折腾代理，中文直接说就行。",
+          "evidence": [{ "type": "trace", "label": "trace T-01 中文任务", "quote": "通过；无外网依赖" }]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "安装与重复运行稳定；卸载干净。主要短板在异常处理：断网、空输入时静默返回空结果，需要用户自行判断。",
+      "userReason": "平时靠谱，但出问题时它有时不吭声，得自己猜原因。",
+      "items": {
+        "install": {
+          "score": 4.5,
+          "reason": "干净环境两条命令装好；兼容 dsh 0.3.0-rc.2 与 0.2.1；Windows 抽检通过。",
+          "userReason": "按说明两步就能装上。",
+          "evidence": [{ "type": "run", "label": "install.log", "quote": "dsh plugin add dsh-demo-notes → installed in 6.4s" }]
+        },
+        "stability": {
+          "score": 4,
+          "reason": "3 次重复全部通过，无崩溃/泄漏；与 dsh-memory 同时启用时出现 1 次工具选择冲突。",
+          "userReason": "平时挺稳，同时装记忆类插件时偶尔抢活。",
+          "evidence": [{ "type": "trace", "label": "trace T-02 ×3", "quote": "3/3 通过" }]
+        },
+        "errorHandling": {
+          "score": 3.5,
+          "reason": "空输入与断网时返回空结果而不提示；参数错误有明确报错。未提供降级建议。",
+          "userReason": "出问题时有时不吭声，你得自己猜。",
+          "evidence": [{ "type": "trace", "label": "trace T-04 失败输入", "quote": "exit 0, output empty, 无错误提示" }]
+        },
+        "reversibility": {
+          "score": 4,
+          "reason": "卸载后 profile 与程序目录清理干净，dsh 正常启动；笔记数据保留在 ~/.dsh/notes 且文档有提示。",
+          "userReason": "卸得干净，笔记文件会留着由你决定删不删。",
+          "evidence": [{ "type": "run", "label": "uninstall diff", "quote": "profile diff: 0; 重启后 /zh-CN/ 200" }]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "能力边界写得清楚（只做本地笔记、不做同步/协作），触发覆盖中英文；负样本测试出现 1 次误触发，扣分。",
+      "userReason": "它很清楚自己是干嘛的，偶尔会瞎积极去接不该接的活。",
+      "items": {
+        "boundary": {
+          "score": 4.5,
+          "reason": "文档写明「只做本地笔记，不做同步/协作」，并给出单条 4000 字上限与平台限制。",
+          "userReason": "能干嘛、不能干嘛，说得很清楚。",
+          "evidence": [{ "type": "doc", "label": "README L18-L34", "quote": "Not for cloud sync / collaboration; max 4000 chars per note" }]
+        },
+        "trigger": {
+          "score": 4,
+          "reason": "触发词覆盖中英文 6 种说法；5 次负样本里 1 次被无关问题误触发。",
+          "userReason": "基本叫得动，偶尔会多管闲事。",
+          "evidence": [{ "type": "trace", "label": "trace T-05 负样本", "quote": "4/5 未误触发" }]
+        },
+        "ioClarity": {
+          "score": 4.5,
+          "reason": "3 个参数均有默认值与示例；输出为结构化 Markdown 列表，可直接读。",
+          "userReason": "要传什么、得到什么，一目了然。",
+          "evidence": [{ "type": "doc", "label": "README 用法表", "quote": "3 params, defaults documented" }]
+        },
+        "scenarioMatch": {
+          "score": 4.3,
+          "reason": "命中「记一下 / 上次说的」高频场景；与内置记忆部分重叠但更轻量，定位差异清楚。",
+          "userReason": "适合记零碎事，不抢大记忆插件的活。",
+          "evidence": [{ "type": "doc", "label": "场景清单", "quote": "quick notes / recall; not a knowledge base" }]
+        }
+      }
+    },
+    "convention": {
+      "reason": "结构清晰、元数据完整、版本记录规范；扣分在文档缺少输出示例，新用户看完仍不知道实际效果。",
+      "userReason": "文件摆得整齐、更新记录清楚，就是没给看效果图。",
+      "items": {
+        "structure": {
+          "score": 4.5,
+          "reason": "manifest 字段完整（name/version/description/author/license/repo）；目录为 src、docs、test 三层，无失联文件。",
+          "userReason": "该有的信息都有，找文件不费劲。",
+          "evidence": [{ "type": "code", "label": "dsh.manifest.json", "quote": "name/version/description/author/license/repo 全齐" }]
+        },
+        "docs": {
+          "score": 4,
+          "reason": "README 有安装、用法、限制与 FAQ；但缺少输出示例截图，且未写英文版。",
+          "userReason": "说明挺全，就是没见到长啥样。",
+          "evidence": [{ "type": "doc", "label": "README", "quote": "无输出示例/截图" }]
+        },
+        "progressive": {
+          "score": 4,
+          "reason": "默认配置即可用；高级配置（存储路径/条数上限）集中在附录，不挡新手。",
+          "userReason": "上手不用先把整本说明书读完。",
+          "evidence": [{ "type": "doc", "label": "README 目录", "quote": "Advanced config in appendix" }]
+        },
+        "versioning": {
+          "score": 4,
+          "reason": "语义化版本 + CHANGELOG；0.2.0 的不兼容变更给出迁移说明，但 0.1.x 早期记录不完整。",
+          "userReason": "升级前能看到改了啥，心里有底。",
+          "evidence": [{ "type": "doc", "label": "CHANGELOG.md", "quote": "0.2.0: breaking change + migration note" }]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "核心任务通过率高，确实把「记一条笔记」从 4 步压到 1 句；资源开销轻量。扣分在 T-04 的失败输入场景需人工重试。",
+      "userReason": "该干的活基本都干成了，比手动翻文件省事很多。",
+      "items": {
+        "completion": {
+          "score": 4.5,
+          "reason": "5 条任务 4.5 条通过（T-04 降级为部分通过）；结果正确、格式规整、可直接用。",
+          "userReason": "让它干的事，基本都干成了。",
+          "evidence": [{ "type": "trace", "label": "trace 总表", "quote": "5 条任务：4 pass / 1 partial" }]
+        },
+        "gain": {
+          "score": 4.5,
+          "reason": "相比手动编辑文件，记一条笔记从 4 步降到 1 句；跨会话召回旧笔记明显省时。",
+          "userReason": "比手动翻文件省事多了。",
+          "evidence": [{ "type": "run", "label": "A/B 对照记录", "quote": "4 步 → 1 句；约 35s → 6s" }]
+        },
+        "cost": {
+          "score": 4,
+          "reason": "工具描述每轮约 +260 tokens，单轮延迟 +0.3s，属轻量级；作者建议同时启用不超过 2 个记忆类插件。",
+          "userReason": "不占多少上下文，负担不大。",
+          "evidence": [{ "type": "run", "label": "token 估算", "quote": "tool schema ≈ 260 tokens/轮" }]
+        },
+        "delight": {
+          "score": 4.2,
+          "reason": "支持「上次说的」这类模糊回忆，交互自然，超出基础记事本的预期。",
+          "userReason": "偶尔会给你一点小惊喜。",
+          "evidence": [{ "type": "trace", "label": "trace T-02", "quote": "模糊回忆命中" }]
+        }
+      }
+    }
+  },
+  "summary": "dsh-demo-notes 通过一个 MCP 工具暴露本地 SQLite 笔记读写能力，工具描述短、触发词清晰。实测 5 条任务通过 4.5 条，3 次重复一致；卸载后 profile 无残留。主要扣分点在异常处理：空输入与断网时返回空结果而不报错，文档也未声明单条笔记长度上限。",
+  "userSummary": "这个插件相当于给 DSH 加了一个本地记事本：说一句「记一下」就能存，下次会话还能翻出来。中文很顺，数据只存在自己电脑上。小毛病是断网或输入为空时它不吭声，需要看提示重新来。",
+  "pros": ["本地 SQLite 存储，不外传、不联网", "工具描述短（每轮约 +260 tokens），轻量", "卸载干净、可回滚，profile 无残留"],
+  "cons": ["空输入 / 断网时静默失败，需要看提示重试", "未声明单条笔记长度上限（实测 4000 字边界通过）", "安装时需手动放行 allowBuilds"],
+  "fitFor": ["需要跨会话记零碎笔记、待办的开发者", "偏好本地存储、不想把笔记交给云端的用户", "已经用了很重的记忆插件、想要个轻量补充的人"],
+  "notFitFor": ["需要多端实时同步、云备份的用户", "需要多人共享、协作编辑笔记的团队", "希望插件自己整理长文档、做知识库的人"],
+  "advice": "同时启用记忆类插件不超过 2 个；空输入/断网后先看提示再重试。",
+  "alternatives": [],
+  "tests": [
+    { "id": "T-01", "task": "记一条笔记，重开会话后取回", "result": "pass", "wallMs": 4200, "tokenDelta": 1830, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-DEMO-0001/T-01" },
+    { "id": "T-02", "task": "中文模糊回忆「上次说的」", "result": "pass", "wallMs": 3800, "tokenDelta": 1610, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-DEMO-0001/T-02" },
+    { "id": "T-03", "task": "4000 字边界输入", "result": "pass", "wallMs": 5100, "tokenDelta": 2400, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-DEMO-0001/T-03" },
+    { "id": "T-04", "task": "断网 + 空输入（应给出错误提示）", "result": "partial", "wallMs": 2000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-DEMO-0001/T-04" },
+    { "id": "T-05", "task": "负样本：无关问题不该触发", "result": "pass", "wallMs": 1200, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-DEMO-0001/T-05" }
+  ]
+}

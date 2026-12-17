@@ -1,0 +1,247 @@
+{
+  "evalCode": "AGIDSH-E-2026-0002",
+  "pluginRef": "alchaincyf-nuwa-skill",
+  "pluginName": "nuwa-skill",
+  "repo": "https://github.com/alchaincyf/nuwa-skill",
+  "npm": "",
+  "author": "alchaincyf",
+  "license": "MIT",
+  "versionEvaluated": "2.0.1",
+  "commit": "f6bd92f972c79cf40b967551170be16c8b2b0e51",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-16",
+  "recheckDue": "2027-03-16",
+  "dshVersion": "0.3.0-rc.2",
+  "environment": "Ubuntu 26.04 (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 headless（主测/负样本）；补测另用 Windows 客户端内置 DSH 0.3.0-rc.2 / Node 24.22.3 / WorkBuddy 模型",
+  "evaluators": ["AGIDSH 编辑部（单人）"],
+  "isDoubleBlind": false,
+  "isDemo": false,
+  "gateResult": "pass",
+  "gate": {
+    "items": [
+      { "key": "security", "status": "pass", "note": "静态审查未发现恶意行为：0 运行依赖、无 preinstall/install/postinstall/prepare 脚本；package.json files 只打包 SKILL.md/references/scripts/examples/cordis.patch.yml/icon；4 个脚本只用 Python 标准库，唯一外部命令是可选字幕脚本调用 yt-dlp（用户显式输入 URL 时）；未见 eval/new Function、读取 ~/.ssh/凭据、静默外联或混淆代码。未做沙箱全量抓包。" },
+      { "key": "installable", "status": "pass", "note": "README 提供 dsh plugin --profile web add github:alchaincyf/nuwa-skill；本次因 WSL 连 GitHub 不稳定，用仓库源码 npm pack 出的 huashu-nuwa-2.0.1.tgz（1.1MB/178 文件）本地安装，headless 与 web 两个 profile 均 2s 内安装成功，DSH 0.3.0-rc.2 可加载并触发。" },
+      { "key": "domestic", "status": "pass", "note": "中文文档与中文/英文触发词齐全，核心流程只用模型与本地文件即可完成（本次实跑未联网也产出了完整 Skill）；可选字幕脚本依赖 yt-dlp 与 YouTube，属可选增强而非核心功能。" },
+      { "key": "uninstallable", "status": "pass", "note": "两个 WSL profile 与 Windows headless profile 执行 remove 后：package.json 与安装前备份逐字节一致，node_modules 3.1MB→20K，无 *nuwa* 残留；Windows 侧保留我们另装的 WorkBuddy 提供方插件，nuwa 依赖已移除。" }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": ""
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "来源可追溯、MIT 许可、零依赖、无安装脚本、脚本仅用标准库；入口 cordis patch 复用 DSH 内置 skill-filesystem 提供方定位包目录，不申请任何额外权限。扣分点是仓库含大量宣传素材（git 42MB vs 实际包 1.1MB）、README 的 github: 安装默认未锁 commit，以及技能元数据版本不一致。",
+      "userReason": "代码和脚本干净，不会偷读凭据或偷偷联网；它只是一个写文件教模型怎么「蒸馏人物」的技能包。",
+      "items": {
+        "scan": {
+          "score": 4.0,
+          "reason": "tarball 解包 178 文件、包内 0 依赖/0 安装脚本；grep 未发现 child_process/eval/new Function/process.env/密钥路径/混淆；4 个脚本（merge_research.py / quality_check.py / srt_to_transcript.py / download_subtitles.sh）只使用 Python 标准库；外联域名只出现在文档与作者推广链接中；download_subtitles.sh 仅在用户调用时对传入的 YouTube URL 调 yt-dlp。未做动态沙箱抓包，故不给 5。",
+          "userReason": "读过它的代码和脚本，没有发现偷数据、装后门或者偷偷联网的动作；唯一会联网的是一个你主动用的字幕下载脚本。",
+          "evidence": []
+        },
+        "permission": {
+          "score": 4.0,
+          "reason": "cordis.patch.yml 只注册 @deepseek-ai/dsh-skill-filesystem 提供方并把本包目录当 skill 根，不涉及任何系统权限；SKILL.md 规定产物写到宿主 skills 目录（DeepSeek Harness 为 .dsh/skills/…）；脚本不读取环境变量、凭据或浏览器数据。未声明额外权限，也没有声明需要规避。",
+          "userReason": "它只要读写你的技能目录，不碰系统设置、密码或浏览器数据。",
+          "evidence": []
+        },
+        "supplyChain": {
+          "score": 4.0,
+          "reason": "GitHub alchaincyf/nuwa-skill（MIT，审查时 40,560 星，未归档），本次固定 commit f6bd92f972c79cf40b967551170be16c8b2b0e51；package.json 版本 2.0.1，MIT，无依赖。扣分：未发布 npm，README 推荐 github:alchaincyf/nuwa-skill 安装未固定 ref；仓库 git 42MB（promo/ 11MB、assets/ 12MB、封面图 6.4MB）远大于实际交付包 1.1MB。",
+          "userReason": "开源项目来源清楚、有人维护；不过它没上 npm，官方让从 GitHub 直接装，记得装完看一眼版本号。",
+          "evidence": []
+        },
+        "domestic": {
+          "score": 4.0,
+          "reason": "SKILL.md 与 8 份 references 全为中文，触发词含中文「造skill/蒸馏XX/女娲」及英文；本次 WSL 实跑未联网、仅凭模型已有知识即产出 13 个文件；质量检查脚本本地 python3 可跑。可选字幕脚本依赖 yt-dlp 和 YouTube，国内直连可能受限，但不影响核心流程。",
+          "userReason": "中文用户直接能用，不联网也能做；只有想抓 YouTube 字幕时才会遇到网络和 yt-dlp 依赖。",
+          "evidence": []
+        }
+      }
+    },
+    "reliability": {
+      "reason": "安装快且卸载干净；主任务 277s 跑通并产出可用的 Skill。但只完整成功 1 次（其余 2 次分别被 API 余额与 10 分钟工具超时打断），没有错误处理实测，稳定性与异常处理只能给保守分。",
+      "userReason": "装得上、卸得掉，成功那次 4 分半钟产出完整成品；但它一次完整流程不短，中途被打断就得重来。",
+      "items": {
+        "install": {
+          "score": 3.5,
+          "reason": "本地 npm pack 的 huashu-nuwa-2.0.1.tgz 经 dsh plugin --profile headless/web add 安装各约 2s，node_modules 3.1MB；未声明 engines/DSH 版本区间；README 的 github: 命令未能在本环境复现（WSL 连接 GitHub 失败），Windows 客户端侧未测试直接 GitHub 安装；package.json 写 2.0.1 而 SKILL.md metadata 写 2.0.2。",
+          "userReason": "装起来很快（两秒），但我是用本地打包装的；直接按 README 从 GitHub 装这条没验证，且版本号有两处对不上。",
+          "evidence": []
+        },
+        "stability": {
+          "score": 3.0,
+          "reason": "同一「蒸馏段永平」任务共尝试 3 次：T-01 WSL headless 277s 成功（EXIT 0，日志 100,582B）；T-02a WSL 允许读手册做 3m40s 后遭遇 DeepSeek API 余额耗尽（QUOTA: Insufficient Balance）中断；T-02b Windows 客户端 headless 10 分钟仍未收尾被工具超时终止（只写出 5 份 research 底稿，无 SKILL.md）。后两次非插件崩溃，但只完整成功 1 次，按校准上限给 3。",
+          "userReason": "能跑通，但它不是几分钟收尾的轻技能；样本太少，稳定性只能说一般。",
+          "evidence": []
+        },
+        "errorHandling": {
+          "score": 3.0,
+          "reason": "SKILL.md 对受限环境（没有子代理、上下文小、不能联网）给了降级路线说明，FIDELITY.md 也如实写「未联网核验时标为未独立验证」；但本次未设计缺依赖/错误输入用例；第二次运行遇 API 余额错误直接中止，没有自动降级或续跑；跑完前不会主动输出部分产物。",
+          "userReason": "文档里写了环境不好时降级怎么做，但真遇到外部报错（比如余额/超时）时只能重来，不能接着跑。",
+          "evidence": []
+        },
+        "reversibility": {
+          "score": 4.5,
+          "reason": "WSL headless/web 两个 profile 执行 remove 后 package.json 与备份完全一致，node_modules 3.1MB→20K，find 无 *nuwa* 残留；Windows headless profile 移除后依赖只剩 dsh-connect-workbuddy，无 nuwa 残留。",
+          "userReason": "不想要了一行命令就卸干净，配置恢复到装之前的样子。",
+          "evidence": [
+            { "type": "trace", "label": "卸载回滚对比（WSL 两 profile）", "quote": "headless/web package.json after remove = profile-bak 逐字节一致；node_modules 3.1M→20K；find -iname '*nuwa*' 无结果" }
+          ]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "输入/输出与适用边界写得清楚，触发以显式「蒸馏/女娲」为主且简单负样本不误触发；未测模糊需求触发与多语言误触发，触发精确度不给高。",
+      "userReason": "说明书很清楚，知道什么时候该喊它；明确喊它时一定来，随口问个算术它也不会插嘴。",
+      "items": {
+        "boundary": {
+          "score": 4.0,
+          "reason": "SKILL.md 给出「两种走法」与资源表，说明上下文小/不能联网/无子代理时的降级；frontmatter 明确不在一般闲聊、事实查询自动触发；references/special-cases.md 覆盖主题 Skill、蒸馏自己、非公众人物、冷门人物等边界；FIDELITY.md 列出「未独立验证」「未联网核验」限制。",
+          "userReason": "它知道自己擅长蒸馏人物视角，也明说没联网时不能保证细节，丑话说在前面。",
+          "evidence": []
+        },
+        "trigger": {
+          "score": 3.5,
+          "reason": "正样本 T-01 显式写「使用女娲（huashu-nuwa）技能」即触发成功，日志出现女娲技能加载与完整流程；负样本 T-03 只让答 2+3=5（要求不调用任何工具），5.7s 直接回答、未加载技能、未建文件。未测模糊需求（如「我想提升决策质量」）是否误触发/漏触发，按校准上限 3.5。",
+          "userReason": "点名「女娲」时能用，问个简单算术它不会乱插一脚；但那种「我想要个思维顾问」的模糊说法还没测。",
+          "evidence": []
+        },
+        "ioClarity": {
+          "score": 4.0,
+          "reason": "SKILL.md 明确两种入口（明确人名/模糊需求）、产出一套可运行人物 Skill 的目录约定与 8 个参考文件；4 个脚本用途和调用方式列成表；README 给出安装、触发词、示例与卸载命令；本次实跑按说明在 .dsh/skills/duan-yongping-perspective/ 落地。",
+          "userReason": "告诉它要蒸馏谁，就知道会给出一套能直接用的 Skill；文件该放哪、长什么样都说得明白。",
+          "evidence": []
+        },
+        "scenarioMatch": {
+          "score": 4.0,
+          "reason": "把公众人物/主题蒸馏成可复用思维 Skill，适配「思维顾问/决策参考/内容创作」场景；与内置通用对话能力互补，不是重复造轮子；不足是受众偏内容/知识工作者，普通开发者日常不是高频刚需。",
+          "userReason": "做内容、想问题时很好用，能得出一套「按某人思路想事」的固定框架；但普通写代码的人不一定天天用。",
+          "evidence": []
+        }
+      }
+    },
+    "convention": {
+      "reason": "目录结构、文档与渐进式引导都做得好；扣分主要在版本一致性：没有 CHANGELOG，package.json 与 SKILL.md 版本号不一致。",
+      "userReason": "东西做得很规整，文档也舍得写；小毛病是版本号自己都没对齐，还没写更新日志。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "package.json 字段齐全（name/version/description/icon/license/author/homepage/repository/keywords/files/dsh.bundle.patch），cordis.patch.yml 用 DSH 官方 skill-filesystem 提供方；SKILL.md + references/8 文件 + scripts/4 文件 + examples/5 套 + README 多语言；不足：包版本 2.0.1 与 SKILL.md 2.0.2 不一致，仓库根大量宣传素材未列入 files（不随包发布）。",
+          "userReason": "该有的目录和清单都有，安装入口也按 DSH 规范写；就是包里包外版本号对不上。",
+          "evidence": []
+        },
+        "docs": {
+          "score": 4.0,
+          "reason": "README.md 约 14.7KB，有安装、runtime 对照表、使用方式、示例和卸载；SKILL.md 约 20KB（235 行）讲清流程与验收；8 份 references 共约 63KB；examples 给出 5 个人物成品。不足：未说明版本 2.0.1/2.0.2 差异，无 CHANGELOG。",
+          "userReason": "文档够厚，不是糊弄人的那种；从装到用照着看基本能走通。",
+          "evidence": []
+        },
+        "progressive": {
+          "score": 4.0,
+          "reason": "SKILL.md 把使用分成「放手走（按自己判断）」和「照着走（读对应手册）」两档，并给资源索引表；README 从一键安装到手动安装、再到触发词示例分层；新手只读 SKILL.md 即可起步，advanced 的自检脚本与保真度评分卡按需取用。",
+          "userReason": "新手能直接上手，想深究的也有手册和自检脚本，不会一上来就被术语淹没。",
+          "evidence": []
+        },
+        "versioning": {
+          "score": 2.5,
+          "reason": "仓库无 CHANGELOG；package.json 写 version 2.0.1，而 SKILL.md frontmatter metadata.version 写 2.0.2，同一提交内两个版本号不一致；无 git tag 信息可供版本追溯（GitHub 仅看到最近提交 2026-12-10）。",
+          "userReason": "版本号自相矛盾：安装包写 2.0.1、技能说明书里写 2.0.2，也没更新日志。",
+          "evidence": [
+            { "type": "code", "label": "package.json:3 vs SKILL.md metadata", "quote": "package.json \"version\": \"2.0.1\"；SKILL.md metadata version: \"2.0.2\"" }
+          ]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "主任务完成度高、产出结构完整；但自带质检仍有 5 项必须修未过，补测未完成，实际耗时偏长；没有做无技能 A/B，所以增益与惊喜只能给中上。",
+      "userReason": "确实能产出一套完整、能用的「段永平视角」Skill，但质检还有几项没过，得人工再打磨一轮。",
+      "items": {
+        "completion": {
+          "score": 3.5,
+          "reason": "T-01（277s）产出 13 个文件 / 136KB：SKILL.md 349 行（6 个心智模型、8 个招式、表达风格、边界）、references/casebook.md 17KB、voice.md 5.5KB、research/ 8 份 44KB、FIDELITY.md 6.9KB；但用技能自带 quality_check.py 复查仍有 5 项必须修：运行纪律缺项、常见误读 0 条、带出处原话样本仅 1 段、案例卡 0 张、未写调研时间；T-02 两次补测均未完成。按 1 条主任务 + 1 条负样本通过、综合上限 3.5。",
+          "userReason": "主任务成了：拿到了能用的段永平视角 Skill（13 个文件），但技能自带质检说还有 5 项要改，不是完美成品。",
+          "evidence": []
+        },
+        "gain": {
+          "score": 3.5,
+          "reason": "相比裸问模型，它强制走「先验→六路调研→提炼→成形→自检」流程，产出远多于一段回答：349 行 SKILL.md + 8 份调研底稿 + FIDELITY 自评；FIDELITY 还主动披露「未联网核验/未独立验证」。未做正式 A/B 对照，且质检未全过，给 3.5。",
+          "userReason": "比直接问模型强得多：给的是一整套方法和底稿，而不是一段泛泛的回答；但多花的功夫是否值得，还没和别人不用的版本正面对比。",
+          "evidence": []
+        },
+        "cost": {
+          "score": 3.0,
+          "reason": "成功一次 277s、输出 136KB/13 文件；安装体积 3.1MB（tarball 1.1MB）不大，但仓库克隆 42MB；第二次运行（允许读手册）10 分钟仍未结束，默认流程偏重；tokenDelta 未单独计量，按 0 记录。",
+          "userReason": "能用，但一次要跑四分半钟、产出十几万字级别文件；想快的人会觉得重。",
+          "evidence": []
+        },
+        "delight": {
+          "score": 3.5,
+          "reason": "最大亮点是过程诚实：FIDELITY.md 明说未独立验证与降级边界，且实测中「不联网/不子代理」也产出了结构完整、有使用手册风格的 SKILL；扣分在自检 5 项未过、部分证据靠模型已有知识（无出处原话），少了点「超出预期」。",
+          "userReason": "会老老实实承认自己没联网、没独立验证，这点挺加分；但成品离「惊艳」还差一轮打磨。",
+          "evidence": []
+        }
+      }
+    }
+  },
+  "summary": "实测版本 nuwa-skill（huashu-nuwa）2.0.1，commit f6bd92f9，DSH 0.3.0-rc.2（WSL headless 主测，Windows 客户端辅助补测）。安装 2s（本地 npm pack 1.1MB/178 文件），主任务 277s 产出 13 文件/136KB 的「段永平视角」Skill（SKILL.md 349 行 + 8 份调研 + casebook + voice + FIDELITY）；负样本 5.7s 未触发、未建文件；卸载后 profile 与备份逐字节一致。局限：只完整成功 1 次，补测因 DeepSeek API 余额耗尽（WSL）与 10 分钟超时（Windows）中断；技能自带 quality_check.py 判 5 项必须修未过（运行纪律、常见误读、原话样本、案例卡、调研时间）；未做 3 次重复、未测模糊触发、未做无技能 A/B；package.json 2.0.1 与 SKILL.md 2.0.2 版本不一致且无 CHANGELOG。单人评测，未双评。",
+  "userSummary": "一个能把「段永平」这类人物蒸馏成可用思维技能包的女娲插件：实跑 4 分半产出 13 个文件、能装能卸、负样本不误触；但插件自带质检还有 5 项必须修没过，重流程耗时偏长，适合想认真做人物 Skill 的人。",
+  "pros": [
+    "实跑产出完整：349 行 SKILL.md + 8 份调研底稿 + 案例库 + 表达风格 + FIDELITY，结构度远超一段普通回答",
+    "边界与诚实度好：明确不自动触发闲聊/事实查询，FIDELITY 主动披露未联网核验与未独立验证",
+    "安全面干净：0 运行依赖、无安装脚本、脚本只用 Python 标准库、不读凭据/环境变量",
+    "安装快、卸载彻底：本地 tarball 两个 profile 各约 2s；卸载后配置与备份完全一致",
+    "中文优先：文档、触发词、输出均为中文，且不强制依赖外部联网即可完成核心流程"
+  ],
+  "cons": [
+    "自带质量门未过：quality_check.py 仍报 5 项必须修（运行纪律/常见误读/原话样本/案例卡/调研时间）",
+    "重流程：成功一次 277s；允许读手册后的补测 10 分钟仍未收尾，默认标准档对时间敏感用户偏重",
+    "元数据不一致：package.json 2.0.1 vs SKILL.md 2.0.2，无 CHANGELOG；仓库 42MB 多为宣传素材",
+    "未发布 npm，官方 github: 安装不锁 commit；本环境 GitHub 不稳定，改用本地 npm pack 安装",
+    "只完整验证 1 次主任务；未测模糊需求触发，未做重复 3 次与 A/B 对照"
+  ],
+  "fitFor": [
+    "想沉淀「某位人物/主题的思维模型」并做成可复用 Skill 的内容创作者、研究者、知识工作者",
+    "愿意花几分钟到十几分钟做深度调研与结构化整理的人",
+    "使用 DSH / Claude Code 等支持 Agent Skills 的宿主、且能接受中文技能包的用户"
+  ],
+  "notFitFor": [
+    "想一分钟拿结果、只需要一段简短回答的快速问答场景",
+    "需要严格可溯源原话与出处（本环境未联网时只能凭已有知识，需要自己补核）",
+    "完全零配置的纯小白：需要把产物放到 `.dsh/skills/` 等宿主目录，并理解 Skill 机制"
+  ],
+  "advice": "把它用在值得认真研究的对象上（公众人物、领域专家、主题），并在联网环境下让它跑完整调研与 quality_check 自检；交付后按质检提示补齐案例卡、原话出处与调研时间，再放进 `.dsh/skills/` 使用。不要拿它做纯事实查询或快速闲聊。",
+  "alternatives": [
+    { "name": "archify（架构图/文档理解技能）", "href": "/zh-CN/plugins/tt-a1i-archify/" }
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "使用女娲技能把「段永平」蒸馏成可运行的人物视角 Skill，输出到当前目录 .dsh/skills/duan-yongping-perspective/（WSL headless 0.3.0-rc.2）",
+      "result": "pass",
+      "wallMs": 277000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0002/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "补测：同一任务，允许读取技能参考手册并执行 quality_check.py 自检（WSL 3m40s 遇 API 余额不足中断；Windows 客户端 10 分钟超时，只写出 5 份 research 底稿）",
+      "result": "partial",
+      "wallMs": 600000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0002/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "负样本：只回复一行 2+3=5，不调用任何技能或工具（Windows headless · WorkBuddy 模型）",
+      "result": "pass",
+      "wallMs": 5700,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0002/T-03"
+    }
+  ]
+}

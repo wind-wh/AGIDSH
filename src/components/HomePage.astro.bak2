@@ -1,0 +1,181 @@
+---
+/** 首页：Hero + 分类 + 热门插件 + 最新文章（参考 dsh-plugin.org 结构）。 */
+import { getEmDashCollection, getSiteSettings } from "emdash";
+import { Image } from "emdash/ui";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Base from "../layouts/Base.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const L = (p: string) => {
+	const clean = p.replace(/^\/+|\/+$/g, "");
+	const url = getRelativeLocaleUrl(locale, clean, { normalizeLocale: false });
+	return url.endsWith("/") ? url : url + "/";
+};
+
+const { entries: plugins, cacheHint: c1 } = await getEmDashCollection("plugins", {
+	orderBy: { stars: "desc" },
+	limit: 12,
+});
+const { entries: posts, cacheHint: c2 } = await getEmDashCollection("blog_posts", {
+	orderBy: { source_date: "desc" },
+	limit: 6,
+});
+for (const h of [c1, c2]) if (Astro.cache?.enabled) Astro.cache.set(h);
+
+const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
+
+const CATS = [
+	{ slug: "session-context", n: "2,257", en: "Sessions & Context", cn: "会话与上下文" },
+	{ slug: "dev-workflow", n: "2,205", en: "Dev Workflow", cn: "开发流程" },
+	{ slug: "preset-prompt", n: "1,477", en: "Preset Prompts", cn: "预设提示词" },
+	{ slug: "client-launcher", n: "1,276", en: "Client & Launcher", cn: "客户端与启动器" },
+	{ slug: "vision-media", n: "1,147", en: "Vision & Media", cn: "视觉与媒体" },
+	{ slug: "model-routing", n: "1,116", en: "Model Routing", cn: "模型路由" },
+	{ slug: "ui-theme", n: "1,094", en: "UI Themes", cn: "界面主题" },
+	{ slug: "notify-remote", n: "1,022", en: "Notify & Remote", cn: "通知与远程" },
+	{ slug: "approval-security", n: "983", en: "Approval & Security", cn: "审批与安全" },
+	{ slug: "memory-knowledge", n: "878", en: "Memory & Knowledge", cn: "记忆与知识" },
+	{ slug: "productivity", n: "811", en: "Productivity", cn: "效率增强" },
+	{ slug: "subagent-multi", n: "766", en: "Subagents", cn: "多智能体" },
+	{ slug: "docs-writing", n: "760", en: "Docs & Writing", cn: "文档与写作" },
+	{ slug: "search-web", n: "699", en: "Search & Web", cn: "搜索与网络" },
+	{ slug: "data-analysis", n: "576", en: "Data Analysis", cn: "数据分析" },
+	{ slug: "usage-cost", n: "520", en: "Usage & Cost", cn: "用量与成本" },
+	{ slug: "market-collection", n: "426", en: "Market & Collections", cn: "市场与合集" },
+	{ slug: "runtime-inject", n: "413", en: "Runtime Inject", cn: "运行时注入" },
+	{ slug: "pet-fun", n: "339", en: "Pets & Fun", cn: "宠物与趣味" },
+	{ slug: "migrate-compat", n: "230", en: "Migrate & Compat", cn: "迁移与兼容" },
+	{ slug: "learn-tutorial", n: "76", en: "Learn & Tutorials", cn: "学习与教程" },
+	{ slug: "other", n: "7", en: "Other", cn: "其他" },
+];
+
+const STATS = [
+	{ n: "9,727", en: "Plugins indexed", cn: "收录插件" },
+	{ n: "373", en: "Authors", cn: "作者" },
+	{ n: "376", en: "Articles", cn: "篇文章" },
+];
+---
+
+<Base title={siteTitle} description={siteTagline}>
+	<div class="ds-main">
+		<section class="ds-hero">
+			<div class="ds-hero-glow"><span></span><span></span></div>
+			<p class="ds-badge">
+				<i></i>{t("Community-maintained · Unofficial directory", "社区维护 · 非官方目录")}
+			</p>
+			<h1>{t("The DSH Plugin Directory", "DSH 插件目录")}</h1>
+			<p class="ds-sub">
+				{
+					t(
+						"Browse, search and discover community plugins for DeepSeek Harness — human-verified, traceable and updated daily.",
+						"浏览、搜索并发现 DeepSeek Harness 社区插件——人工核验、来源可溯、每日更新。",
+					)
+				}
+			</p>
+			<div class="ds-stats">
+				{
+					STATS.map((s) => (
+						<div class="ds-stat">
+							<strong>{s.n}</strong>
+							<span>{zh ? s.cn : s.en}</span>
+						</div>
+					))
+				}
+			</div>
+			<div class="ds-search">
+				<form action={L("plugins")} method="get">
+					<input name="q" placeholder={t("Search plugins, authors...", "搜索插件、作者…")} />
+					<button type="submit">{t("Search", "搜索")}</button>
+				</form>
+			</div>
+		</section>
+
+		<section class="ds-section">
+			<div class="ds-section-head">
+				<h2>{t("Browse by category", "按分类浏览")}</h2>
+			</div>
+			<div class="ds-cats">
+				{
+					CATS.map((c) => (
+						<a class="ds-cat" href={L(`category/${c.slug}`)}>
+							<strong>{zh ? c.cn : c.en}</strong>
+							<span>{c.n} {zh ? "个插件" : "plugins"}</span>
+						</a>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="ds-section">
+			<div class="ds-section-head">
+				<h2>{t("Top plugins", "热门插件")}</h2>
+				<a href={L("plugins")}>{t("View all →", "查看全部 →")}</a>
+			</div>
+			<ul class="ds-cards">
+				{
+					plugins.map((p: any) => (
+						<li class="ds-card">
+							<a href={L(`plugins/${p.slug}`)}>
+								{p.data.preview && (
+									<div class="ds-card-media">
+										<Image
+											image={p.data.preview}
+											alt={p.data.title ?? p.slug}
+											width={320}
+											height={180}
+										/>
+									</div>
+								)}
+								<div class="ds-card-body">
+									<h3 class="ds-card-title">{p.data.title || p.slug}</h3>
+									<p class="ds-card-desc">{String(p.data.description ?? "").slice(0, 140)}</p>
+									<div class="ds-card-meta">
+										<span>⭐ {(p.data.stars ?? 0).toLocaleString("en-US")}</span>
+										{p.data.license && <span class="ds-pill">{p.data.license}</span>}
+									</div>
+								</div>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="ds-section">
+			<div class="ds-section-head">
+				<h2>{t("Latest articles", "最新文章")}</h2>
+				<a href={L("blog")}>{t("View all →", "查看全部 →")}</a>
+			</div>
+			<ul class="ds-cards">
+				{
+					posts.map((p: any) => (
+						<li class="ds-card">
+							<a href={L(`blog/${p.slug}`)}>
+								{p.data.cover && (
+									<div class="ds-card-media">
+										<Image
+											image={p.data.cover}
+											alt={p.data.title ?? p.slug}
+											width={320}
+											height={180}
+										/>
+									</div>
+								)}
+								<div class="ds-card-body">
+									<h3 class="ds-card-title">{p.data.title || p.slug}</h3>
+									<p class="ds-card-desc">{String(p.data.excerpt ?? "").slice(0, 120)}</p>
+									<div class="ds-card-meta">
+										<span>{p.data.source_date ?? ""}</span>
+									</div>
+								</div>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</div>
+</Base>

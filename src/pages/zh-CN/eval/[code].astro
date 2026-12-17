@@ -1,0 +1,16 @@
+---
+import EvalPage from "../../../components/EvalPage.astro";
+import { getPublishedByCode } from "../../../lib/eval/repo";
+
+export const prerender = false;
+
+const code = Astro.params.code ?? "";
+const report = getPublishedByCode(code);
+if (!report) {
+	return new Response(
+		'<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>404 · 评测不存在 | AGIDSH</title></head><body style="font-family:system-ui,sans-serif;padding:2rem"><h1>404</h1><p>没有找到这份评测报告。</p><p><a href="/zh-CN/evaluation/">了解 TRACE-DSH 评测方法 →</a></p></body></html>',
+		{ status: 404, headers: { "Content-Type": "text/html; charset=utf-8" } },
+	);
+}
+---
+<EvalPage report={report} />

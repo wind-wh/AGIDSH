@@ -1,0 +1,73 @@
+---
+/** 精选插件榜（首页模块 / /picks 页共用）。徽章双态：有 published 报告才显示分数，否则「编辑提名 · 待评测」。 */
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+interface Props {
+	cards: any[];
+	zh: boolean;
+	locale: string;
+	id?: string;
+	compact?: boolean;
+}
+const { cards, zh, locale, id = "picks", compact = false } = Astro.props;
+const L = (p: string) => {
+	const url = getRelativeLocaleUrl(locale, p.replace(/^\/+|\/+$/g, ""), { normalizeLocale: false });
+	return url.endsWith("/") ? url : url + "/";
+};
+const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n));
+---
+
+{cards.length > 0 && (
+	<section class={`picks${compact ? " is-compact" : ""}`} id={id} aria-labelledby={`${id}-title`}>
+		<div class="picks-head">
+			<div>
+				<span class="picks-kicker">EDITOR'S PICKS</span>
+				<h2 id={`${id}-title`}>{zh ? "编辑提名 · 必装候补" : "Editor nomination"}</h2>
+			</div>
+			<p>
+				{zh
+					? "不是 star 排行，是编辑判断。没评测过的只标「编辑提名 · 待评测」，不编分数。"
+					: "Editorial judgment, not a star ranking. Unreviewed picks are marked as nominations — no made-up scores."}
+			</p>
+		</div>
+		<div class="picks-grid">
+			{cards.map((c, i) => (
+				<a class="pick-card" href={L(`plugins/${c.slug}`)} data-px="pick_click" data-px-props={JSON.stringify({ slug: c.slug, pos: i + 1 })}>
+					<span class="pick-rank">{i + 1}</span>
+					<div class="pick-body">
+						<h3><span>{c.title}</span>
+							{zh && c.badge.state === "score" ? (
+								<span class="pick-badge is-score">{Number(c.badge.total).toFixed(1)} · {c.badge.grade}</span>
+							) : (
+								<span class="pick-badge">{zh ? "编辑提名 · 待评测" : "Editor pick"}</span>
+							)}
+						</h3>
+						<p class="pick-note">{zh ? c.noteZh : c.noteEn}</p>
+						<span class="pick-meta">★ {short(c.stars)} · {c.owner}</span>
+					</div>
+				</a>
+			))}
+		</div>
+	</section>
+)}
+
+<style>
+	.picks { margin: 1.4rem auto 0; width: 100%; max-width: 1120px; padding: 0 1rem; }
+	.picks-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.4rem 1rem; margin-bottom: 0.8rem; }
+	.picks-kicker { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); margin-bottom: 0.15rem; }
+	.picks-head h2 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; color: var(--color-text); }
+	.picks-head p { margin: 0; font-size: 0.8rem; color: var(--color-text-muted); max-width: 34rem; }
+	.picks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+	@media (max-width: 760px) { .picks-grid { grid-template-columns: 1fr; } }
+	.pick-card { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.8rem 0.9rem; border: 1px solid var(--color-border); border-radius: 0.85rem; background: var(--color-surface); color: var(--color-text); text-decoration: none; transition: border-color 0.15s, transform 0.15s; }
+	.pick-card:hover { border-color: var(--color-accent); transform: translateY(-1px); }
+	.pick-rank { flex: none; width: 1.55rem; height: 1.55rem; border-radius: 0.45rem; display: inline-flex; align-items: center; justify-content: center; background: var(--color-accent-soft); color: var(--color-accent-ink); font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+	.pick-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
+	.pick-body h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.92rem; font-weight: 750; line-height: 1.35; }
+	.pick-badge { display: inline-flex; align-items: center; font-size: 0.64rem; font-weight: 600; padding: 0.08rem 0.42rem; border-radius: 999px; background: var(--color-surface-2); color: var(--color-text-muted); border: 1px solid var(--color-border); white-space: nowrap; }
+	.pick-badge.is-score { background: color-mix(in srgb, #a0c4e8 13%, transparent); color: #a0c4e8; border-color: transparent; }
+	:global(html[data-mode="dark"]) .pick-badge.is-score { color: #a0c4e8; }
+	.pick-note { margin: 0; font-size: 0.78rem; line-height: 1.55; color: var(--color-text-secondary); }
+	.pick-meta { font-size: 0.7rem; color: var(--color-text-muted); }
+	.is-compact .pick-card { padding: 0.65rem 0.75rem; }
+</style>

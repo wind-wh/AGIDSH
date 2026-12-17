@@ -1,0 +1,80 @@
+{
+  "_comment": "复制本文件为 seed/eval/AGIDSH-E-YYYY-NNNN.json 填写。不要提交本模板。total/grade 由服务端计算，不用填。",
+  "evalCode": "AGIDSH-E-2026-0001",
+  "pluginRef": "real-plugin-slug",
+  "pluginName": "plugin-name",
+  "repo": "https://github.com/owner/repo",
+  "npm": "package-name-or-empty",
+  "author": "owner",
+  "license": "MIT",
+  "versionEvaluated": "1.0.0",
+  "commit": "commit-sha-or-empty",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-16",
+  "recheckDue": "2027-03-16",
+  "dshVersion": "0.3.0-rc.2",
+  "environment": "Ubuntu 24.04 · Node 22 · DSH Web",
+  "evaluators": ["editor"],
+  "isDoubleBlind": false,
+  "isDemo": false,
+  "gateResult": "pass",
+  "gate": {
+    "items": [
+      { "key": "security", "status": "pass", "note": "说明证据" },
+      { "key": "installable", "status": "pass", "note": "说明证据" },
+      { "key": "domestic", "status": "pass", "note": "说明证据" },
+      { "key": "uninstallable", "status": "pass", "note": "说明证据" }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": ""
+  },
+  "dimensions": {
+    "trust": { "reason": "维度评审理由", "userReason": "维度说人话", "items": {
+      "scan": { "score": 4, "reason": "证据化理由", "userReason": "说人话", "evidence": [{ "type": "doc", "label": "README L1", "quote": "原文摘录" }] },
+      "permission": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "supplyChain": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "domestic": { "score": 4, "reason": "", "userReason": "", "evidence": [] }
+    } },
+    "reliability": { "reason": "", "userReason": "", "items": {
+      "install": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "stability": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "errorHandling": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "reversibility": { "score": 4, "reason": "", "userReason": "", "evidence": [] }
+    } },
+    "adaptability": { "reason": "", "userReason": "", "items": {
+      "boundary": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "trigger": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "ioClarity": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "scenarioMatch": { "score": 4, "reason": "", "userReason": "", "evidence": [] }
+    } },
+    "convention": { "reason": "", "userReason": "", "items": {
+      "structure": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "docs": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "progressive": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "versioning": { "score": 4, "reason": "", "userReason": "", "evidence": [] }
+    } },
+    "effectiveness": { "reason": "", "userReason": "", "items": {
+      "completion": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "gain": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "cost": { "score": 4, "reason": "", "userReason": "", "evidence": [] },
+      "delight": { "score": 4, "reason": "", "userReason": "", "evidence": [] }
+    } }
+  },
+  "summary": "评审摘要（给工程师看）",
+  "userSummary": "一句话结论（给普通用户看）",
+  "pros": ["亮点 1", "亮点 2"],
+  "cons": ["注意 1", "注意 2"],
+  "fitFor": ["适合谁 1"],
+  "notFitFor": ["不适合谁 1"],
+  "advice": "使用建议",
+  "alternatives": [{ "name": "替代插件名", "href": "/zh-CN/plugins/slug/" }],
+  "tests": [
+    { "id": "T-01", "task": "典型任务（中文）", "result": "pass", "wallMs": 0, "tokenDelta": 0, "manualIntervention": false, "traceRef": "" },
+    { "id": "T-02", "task": "典型任务（另一输入）", "result": "pass", "wallMs": 0, "tokenDelta": 0, "manualIntervention": false, "traceRef": "" },
+    { "id": "T-03", "task": "边界输入", "result": "pass", "wallMs": 0, "tokenDelta": 0, "manualIntervention": false, "traceRef": "" },
+    { "id": "T-04", "task": "失败输入", "result": "partial", "wallMs": 0, "tokenDelta": 0, "manualIntervention": false, "traceRef": "" },
+    { "id": "T-05", "task": "负样本：不该触发", "result": "pass", "wallMs": 0, "tokenDelta": 0, "manualIntervention": false, "traceRef": "" }
+  ]
+}

@@ -1,0 +1,1863 @@
+/* ============================================================
+   Neo-Brutalist — 色彩与节奏按 StyleKit showcase 示范页实测重写
+   https://www.stylekit.top/styles/neo-brutalist/showcase
+   ------------------------------------------------------------
+   实测色板（示范页 class 频次统计）：
+     bg-white        43   bg-black       38
+     bg-[#ff006e]    23   bg-[#ccff00]   19
+     bg-[#00d9ff]     5   bg-[#ffff00]    4   bg-[#ff9500] 1
+   边框：border-2 48 次 / border-4 43 次 —— 只有 2 和 4，没有 1、3
+   阴影：全部 0 模糊；白底黑影、黑底白影/粉影/绿影
+   结构：整块满铺色域 + 4px 黑边分割，无圆角、无渐变
+   ------------------------------------------------------------
+   四条铁律：
+     01 Physical Crushing  active 位移 == 阴影偏移，阴影归零
+     02 Brutal Snap        150ms ease-out 硬切底色，不淡入
+     03 Zero Rounding      全站 0 圆角
+     04 Heavy Focus        hover 阴影变大且换成 #ff006e
+   启用：<html data-theme="neo">
+   ============================================================ */
+
+:root[data-theme="neo"] {
+	/* ---- 色板：纸（暖米）+ 墨（暖黑）+ 四个强调色，没有中性灰 ----
+	   纸色不用纯白：#ffffff 是屏幕最亮底色，长时间读字伤眼。
+	   改用暖米纸面后，酸绿/玫红压在黑边上也比纯白更像印刷品。 */
+	--neo-ink: #1a1712;
+	--neo-paper: #f4efe4;
+	--neo-paper-2: #ebe4d5;
+	--neo-paper-3: #e0d7c3;
+	--neo-pink: #ff006e;
+	--neo-lime: #ccff00;
+	--neo-cyan: #00d9ff;
+	--neo-orange: #ff9500;
+	--neo-yellow: #ffff00; /* Brutal Snap 专用悬停色 */
+
+	/* 纸纤维纹理：SVG 噪声，压到 4% 透明度，180px 平铺。
+	   刻意做得几乎看不见 —— Neo 的张力来自纯色平涂 + 硬边，
+	   纹理一旦有存在感，粗黑边框和硬阴影就会显脏。 */
+	--neo-paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+
+	/* 唯一允许的"灰"：示范页用 opacity-60/70 表达弱化文字 */
+	--neo-mute: rgba(0, 0, 0, 0.68);
+	--neo-mute-inv: rgba(255, 255, 255, 0.72);
+
+	/* ---- 结构：只有 2px 与 4px ---- */
+	--neo-line: 2px solid #000000;
+	--neo-line-thick: 4px solid #000000;
+
+	/* ---- 阴影：0 模糊，偏移 4 / 6 / 8 / 10 / 12 ---- */
+	--neo-sh-4: 4px 4px 0 0 #000000;
+	--neo-sh-6: 6px 6px 0 0 #000000;
+	--neo-sh-8: 8px 8px 0 0 #000000;
+	--neo-sh-10: 10px 10px 0 0 #000000;
+	--neo-sh-12: 12px 12px 0 0 #000000;
+	--neo-sh-pink-4: 4px 4px 0 0 #ff006e;
+	--neo-sh-pink-6: 6px 6px 0 0 #ff006e;
+	--neo-sh-pink-10: 10px 10px 0 0 #ff006e;
+	--neo-sh-lime-6: 6px 6px 0 0 #ccff00;
+	--neo-sh-white-8: 8px 8px 0 0 #ffffff;
+
+	/* ---- 动效：只有 150ms ease-out ---- */
+	--neo-snap:
+		transform 0.15s ease-out, box-shadow 0.15s ease-out,
+		background 0.15s ease-out, color 0.15s ease-out;
+
+	/* ---- 设计系统桥接 ---- */
+	--ds-bg: #ffffff;
+	--ds-surface: #ffffff;
+	--ds-surface-2: #ffffff;
+	--ds-text: #000000;
+	--ds-text-secondary: #000000;
+	--ds-text-muted: rgba(0, 0, 0, 0.68);
+	--ds-border: #000000;
+	/* 覆盖 site.css 的 prefers-color-scheme: dark 分支：
+	   系统深色偏好下 :root 会把次级文字压成浅灰，
+	   这里用 !important 钉死，Neo 全程保持黑系。 */
+	--ds-text-secondary: #000000 !important;
+	--ds-text-muted: rgba(0, 0, 0, 0.68) !important;
+	--ds-accent: #ff006e;
+	--ds-accent-soft: #ccff00;
+	--ds-accent-ink: #ff006e;
+	--ds-radius: 0px;
+	--ds-radius-lg: 0px;
+	--ds-font:
+		ui-monospace, "SFMono-Regular", Menlo, Consolas, "PingFang SC",
+		"Noto Sans SC", monospace;
+	--ds-font-display:
+		Inter, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans SC", sans-serif;
+}
+
+/* ============================================================
+   0. 画布与排版基线
+   ============================================================ */
+html[data-theme="neo"],
+html[data-theme="neo"] body {
+	overflow-x: clip;
+}
+
+html[data-theme="neo"] body {
+	margin: 0;
+	background: #ffffff !important;
+	color: #000000 !important;
+	font-family: var(--ds-font);
+	font-size: 0.875rem;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+
+html[data-theme="neo"] h1,
+html[data-theme="neo"] h2,
+html[data-theme="neo"] h3,
+html[data-theme="neo"] h4,
+html[data-theme="neo"] .ds-brand,
+html[data-theme="neo"] .ds-card-title,
+html[data-theme="neo"] .ds-stat strong,
+html[data-theme="neo"] .ds-hero h1,
+html[data-theme="neo"] .ds-cap-name,
+html[data-theme="neo"] .ds-stat-val {
+	font-family: var(--ds-font-display);
+	font-weight: 900;
+	letter-spacing: -0.02em;
+	color: #000000;
+}
+
+/* 满铺色域：用 100vw 冲出 .ds-main 的栅格 */
+html[data-theme="neo"] .ds-main {
+	--neo-gutter: 1.75rem;
+	--neo-bleed: max(
+		var(--neo-gutter),
+		calc((100vw - var(--ds-max)) / 2 + var(--neo-gutter))
+	);
+}
+
+/* ============================================================
+   1. Header —— 白底 + 4px 黑边，导航做成分格条
+   ============================================================ */
+html[data-theme="neo"] .ds-header {
+	background: #ffffff;
+	border-bottom: var(--neo-line-thick);
+	backdrop-filter: none;
+}
+html[data-theme="neo"] .ds-nav {
+	height: 64px;
+	gap: 1rem;
+}
+
+/* 品牌：黑块 + 粉块双色牌，对应示范页 bg-black + bg-[#ff006e] */
+html[data-theme="neo"] .ds-brand {
+	display: inline-flex;
+	align-items: stretch;
+	gap: 0;
+	padding: 0;
+	border: var(--neo-line);
+	background: #000000;
+	color: #ffffff;
+	font-size: 0.82rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.16em;
+	text-decoration: none;
+}
+html[data-theme="neo"] .ds-brand > * {
+	padding: 0.55rem 0.7rem;
+	display: inline-flex;
+	align-items: center;
+}
+html[data-theme="neo"] .ds-brand::after {
+	content: "";
+	display: block;
+	width: 0.85rem;
+	background: #ff006e;
+	border-left: var(--neo-line);
+}
+html[data-theme="neo"] .ds-brand img {
+	height: 18px;
+	width: auto;
+	display: block;
+	filter: invert(1);
+}
+
+/* 品牌区鲸鱼图标：酸绿块 + 粗黑边，作为 .ds-brand 的首格 */
+/* 品牌区鲸鱼图标：酸绿块 + 粗黑边，作为 .ds-brand 的首格
+   注意：上方 .ds-brand img { height:18px } 会压扁它，这里必须显式覆盖 */
+html[data-theme="neo"] .ds-brand img.ds-brand-mark {
+	display: block;
+	align-self: stretch;
+	/* 固定方形：避免 width:auto 与 max-width 互相拉扯导致鲸鱼被裁 */
+	width: 2.15rem;
+	height: 2.15rem;
+	flex: 0 0 auto;
+	padding: 0.3rem;
+	background: #ccff00;
+	border-right: var(--neo-line);
+	filter: none;
+	box-sizing: border-box;
+	object-fit: contain;
+	transition: background 0.15s ease-out;
+}
+html[data-theme="neo"] .ds-brand:hover .ds-brand-mark {
+	background: #00d9ff;
+}
+
+/* 导航：一条 2px 黑框，内部 2px 分隔线，hover 反色 */
+html[data-theme="neo"] .ds-nav-links {
+	gap: 0;
+	border: var(--neo-line);
+}
+html[data-theme="neo"] .ds-nav-link {
+	border: 0;
+	border-radius: 0;
+	padding: 0.42rem 0.85rem;
+	font-family: var(--ds-font);
+	font-size: 0.7rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: #000000;
+	background: #ffffff;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+html[data-theme="neo"] .ds-nav-link + .ds-nav-link {
+	border-left: var(--neo-line);
+}
+html[data-theme="neo"] .ds-nav-link:hover {
+	background: #000000;
+	color: #ffffff;
+}
+html[data-theme="neo"] .ds-nav-link[aria-current="page"] {
+	background: #ff006e;
+	color: #ffffff;
+}
+
+/* 语言切换：同一套分格条 */
+html[data-theme="neo"] .ds-lang {
+	gap: 0;
+	border: var(--neo-line);
+	border-radius: 0;
+	overflow: hidden;
+}
+html[data-theme="neo"] .ds-lang a,
+html[data-theme="neo"] .ds-lang-inline a {
+	border: 0;
+	border-radius: 0;
+	background: #ffffff;
+	color: #000000;
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	padding: 0.38rem 0.6rem;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+html[data-theme="neo"] .ds-lang a + a {
+	border-left: var(--neo-line);
+}
+html[data-theme="neo"] .ds-lang a:hover {
+	background: #000000;
+	color: #ffffff;
+}
+html[data-theme="neo"] .ds-lang a[aria-current="true"] {
+	background: #000000;
+	color: #ccff00;
+}
+
+/* 主题切换：示范页 header CTA —— 黑底白字 + 粉影 */
+html[data-theme="neo"] .ds-theme-toggle {
+	min-width: 54px;
+	height: 32px;
+	padding: 0 0.6rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #000000;
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	box-shadow: var(--neo-sh-pink-4);
+	transition: var(--neo-snap);
+}
+html[data-theme="neo"] .ds-theme-toggle:hover {
+	background: #000000;
+	color: #ccff00;
+	transform: translate(-2px, -2px);
+	box-shadow: var(--neo-sh-pink-6);
+}
+/* 01 Physical Crushing：位移 4px == 阴影 4px */
+html[data-theme="neo"] .ds-theme-toggle:active {
+	transform: translate(4px, 4px);
+	box-shadow: none;
+}
+
+/* Header 内的实时搜索 */
+html[data-theme="neo"] .emdash-live-search {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #ffffff;
+	box-shadow: none;
+}
+html[data-theme="neo"] .emdash-live-search-input {
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: #000000;
+	font-family: var(--ds-font);
+	font-size: 0.78rem;
+}
+html[data-theme="neo"] .emdash-live-search-input::placeholder {
+	color: var(--neo-mute);
+}
+html[data-theme="neo"] .emdash-live-search-result {
+	border-radius: 0;
+	background: #ffffff;
+	border-bottom: var(--neo-line);
+	color: #000000;
+}
+html[data-theme="neo"] .emdash-live-search-result:hover {
+	background: #ccff00;
+	color: #000000;
+}
+
+/* ============================================================
+   2. Hero —— 满铺酸性绿 + 4px 黑边收底
+   ============================================================ */
+html[data-theme="neo"] .ds-hero {
+	position: relative;
+	text-align: left;
+	overflow: visible;
+	margin: 0 calc(var(--neo-bleed) * -1);
+	padding: 3rem var(--neo-bleed) 3rem;
+	background: #ccff00;
+	border: 0;
+	border-bottom: var(--neo-line-thick);
+	border-radius: 0;
+	box-shadow: none;
+}
+html[data-theme="neo"] .ds-hero::before,
+html[data-theme="neo"] .ds-hero-glow,
+html[data-theme="neo"] .ds-hero-glow span,
+html[data-theme="neo"] .ds-hero-card {
+	display: none;
+}
+
+/* 徽章：黑底绿字，宽字距 */
+html[data-theme="neo"] .ds-hero .ds-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0.3rem 0.7rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #000000;
+	color: #ccff00;
+	font-family: var(--ds-font);
+	font-size: 0.66rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.3em;
+}
+html[data-theme="neo"] .ds-hero .ds-badge i {
+	width: 9px;
+	height: 9px;
+	border-radius: 0;
+	background: #ccff00;
+	box-shadow: none;
+}
+
+html[data-theme="neo"] .ds-hero h1 {
+	margin: 1.2rem 0 0;
+	font-size: clamp(2.4rem, 6vw, 5.25rem);
+	font-weight: 900;
+	line-height: 0.92;
+	letter-spacing: -0.04em;
+	text-transform: uppercase;
+	color: #000000;
+}
+/* ------------------------------------------------------------
+   Hero 品牌层：鲸鱼块 + AGIDSH.COM + 标语 + 三色分断线
+   取自主横版（agidsh-banner）的视觉基因：
+   酸绿块里放黑鲸鱼，域名用黑体撑住，标语收在下方
+   ------------------------------------------------------------ */
+html[data-theme="neo"] .ds-hero-brand {
+	display: inline-flex;
+	align-items: stretch;
+	gap: 0;
+	border: var(--neo-line);
+	background: #ffffff;
+}
+
+/* 鲸鱼块：酸绿底，与站头 mark 完全同源 */
+html[data-theme="neo"] .ds-hero-mark {
+	display: block;
+	width: 4.2rem;
+	height: auto;
+	align-self: stretch;
+	background: #ccff00;
+	padding: 0.35rem;
+	box-sizing: border-box;
+	object-fit: contain;
+}
+
+/* 文字块 */
+html[data-theme="neo"] .ds-hero-brandtext {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.55rem 1.05rem 0.7rem 0.85rem;
+	border-left: var(--neo-line);
+}
+
+
+html[data-theme="neo"] .ds-hero-tagline {
+	font-family: var(--ds-font);
+	font-size: 0.6rem;
+	font-weight: 900;
+	line-height: 1;
+	text-transform: uppercase;
+	letter-spacing: 0.18em;
+	color: #000000;
+	/* 色块底部有 3px 硬阴影，这里留出避让空间 */
+	margin-top: 0.22rem;
+}
+
+/* AGIDSH.COM 三段色块：AGI / DSH / .COM
+   取站内统计数字色块的做法——每个词组自带底色 + 硬阴影，
+   不再用旁边的竖线分断 */
+html[data-theme="neo"] .ds-hero-site {
+	display: inline-flex;
+	align-items: stretch;
+	gap: 0.3rem;
+	font-family: var(--ds-font-display);
+	font-size: 1.02rem;
+	font-weight: 900;
+	line-height: 1;
+	letter-spacing: -0.01em;
+}
+html[data-theme="neo"] .ds-hero-site b {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.22rem 0.42rem;
+	border: 2px solid #000000;
+	box-shadow: 3px 3px 0 0 #000000;
+	font-weight: 900;
+	letter-spacing: 0.01em;
+}
+html[data-theme="neo"] .ds-hero-site .k-agi {
+	background: #ff006e;
+	color: #ffffff;
+}
+html[data-theme="neo"] .ds-hero-site .k-dsh {
+	background: #00d9ff;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-hero-site .k-com {
+	background: #ff9500;
+	color: #000000;
+}
+
+/* 品牌层与大标题之间留一档呼吸 */
+html[data-theme="neo"] .ds-hero-brand + h1 {
+	margin-top: 1.5rem;
+}
+
+html[data-theme="neo"] .ds-hero p.ds-sub {
+	margin: 1.1rem 0 0;
+	max-width: 44rem;
+	font-family: var(--ds-font);
+	font-size: 0.9rem;
+	line-height: 1.7;
+	color: #000000;
+}
+
+/* Hero 内搜索框：白底 4px 边 + 6px 黑影，按钮黑底 */
+html[data-theme="neo"] .ds-search {
+	max-width: 34rem;
+	margin: 2rem 0 0;
+}
+html[data-theme="neo"] .ds-search form {
+	display: flex;
+	gap: 0;
+	padding: 0;
+	border: var(--neo-line-thick);
+	border-radius: 0;
+	background: #ffffff;
+	box-shadow: var(--neo-sh-6);
+}
+html[data-theme="neo"] .ds-search form:focus-within {
+	box-shadow: var(--neo-sh-pink-6);
+}
+html[data-theme="neo"] .ds-search input {
+	flex: 1;
+	min-width: 0;
+	padding: 0.6rem 0.75rem;
+	border: 0;
+	outline: 0;
+	background: transparent;
+	color: #000000;
+	font-family: var(--ds-font);
+	font-size: 0.84rem;
+}
+html[data-theme="neo"] .ds-search input::placeholder {
+	color: var(--neo-mute);
+}
+html[data-theme="neo"] .ds-search button {
+	padding: 0.6rem 1.15rem;
+	border: 0;
+	border-left: var(--neo-line-thick);
+	border-radius: 0;
+	background: #000000;
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.72rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	cursor: pointer;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+/* 02 Brutal Snap：硬切到电光蓝 */
+html[data-theme="neo"] .ds-search button:hover {
+	background: #00d9ff;
+	color: #000000;
+}
+
+/* 统计条：满铺硬网格，4px 分隔，hover 整格反色 */
+html[data-theme="neo"] .ds-stats {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	align-items: stretch;
+	gap: 0;
+	margin: 3rem calc(var(--neo-bleed) * -1) 0;
+	border: 0;
+	border-top: var(--neo-line-thick);
+	border-radius: 0;
+	background: transparent;
+}
+html[data-theme="neo"] .ds-stat {
+	text-align: left;
+	padding: 1.35rem var(--neo-gutter);
+	border-right: var(--neo-line-thick);
+	background: transparent;
+	cursor: default;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+html[data-theme="neo"] .ds-stat:last-child {
+	border-right: 0;
+}
+html[data-theme="neo"] .ds-stat:hover {
+	background: transparent;
+}
+html[data-theme="neo"] .ds-stat strong {
+	display: block;
+	font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	color: #000000;
+	transition: color 0.15s ease-out;
+}
+html[data-theme="neo"] .ds-stat span {
+	display: block;
+	margin-top: 0.35rem;
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.16em;
+	color: #000000;
+	transition: color 0.15s ease-out;
+}
+html[data-theme="neo"] .ds-stat:hover span {
+	color: #000000;
+}
+
+/* ============================================================
+   3. 区块 —— 满铺色域交替，4px 黑边分割
+   ============================================================ */
+html[data-theme="neo"] .ds-main > .ds-section {
+	margin: 0 calc(var(--neo-bleed) * -1);
+	padding: 4rem var(--neo-bleed);
+	border-bottom: var(--neo-line-thick);
+	background: #ffffff;
+}
+/* 第二个内容区块翻成黑底：对应示范页 bg-black text-white */
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) {
+	background: #000000;
+	color: #ffffff;
+}
+
+html[data-theme="neo"] .ds-section-head {
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem;
+	padding-bottom: 0.75rem;
+	margin-bottom: 1.75rem;
+	border-bottom: var(--neo-line-thick);
+}
+html[data-theme="neo"] .ds-section-head h2 {
+	margin: 0;
+	font-family: var(--ds-font-display);
+	font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+	font-weight: 900;
+	letter-spacing: -0.03em;
+	line-height: 1;
+	text-transform: uppercase;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head {
+	border-bottom-color: #ffffff;
+}
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head h2 {
+	color: #ffffff;
+}
+html[data-theme="neo"] .ds-section-head a {
+	font-family: var(--ds-font);
+	font-size: 0.72rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: #ff006e;
+	text-decoration: none;
+}
+html[data-theme="neo"] .ds-section-head a:hover {
+	background: #000000;
+	color: #ccff00;
+}
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head a {
+	color: #ccff00;
+}
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head a:hover {
+	background: #ccff00;
+	color: #000000;
+}
+
+/* ============================================================
+   4. 卡片 —— 04 Heavy Focus：hover 阴影变大且换粉
+   ============================================================ */
+html[data-theme="neo"] .ds-cards {
+	gap: 1.5rem;
+}
+html[data-theme="neo"] .ds-card,
+html[data-theme="neo"] .ds-workbench .ds-card {
+	background: #ffffff;
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: var(--neo-sh-6);
+	overflow: hidden;
+	transition: var(--neo-snap);
+}
+html[data-theme="neo"] .ds-card:hover,
+html[data-theme="neo"] .ds-workbench .ds-card:hover {
+	transform: translate(-4px, -4px);
+	box-shadow: var(--neo-sh-pink-10);
+	border-color: #000000;
+	background: #ccff00;
+}
+/* 01 Physical Crushing：位移 6px == 阴影 6px */
+html[data-theme="neo"] .ds-card:active,
+html[data-theme="neo"] .ds-workbench .ds-card:active {
+	transform: translate(6px, 6px);
+	box-shadow: none;
+}
+
+/* 黑底区块里的卡片：白底 + 白影，hover 换粉影并翻绿 */
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-card {
+	background: #ffffff;
+	border: var(--neo-line-thick);
+	box-shadow: var(--neo-sh-white-8);
+}
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-card:hover {
+	background: #ccff00;
+	box-shadow: 14px 14px 0 0 #ff006e;
+}
+
+html[data-theme="neo"] .ds-card-media {
+	border-bottom: var(--neo-line);
+	background: #ffffff;
+}
+html[data-theme="neo"] .ds-card-media::after {
+	display: none;
+}
+html[data-theme="neo"] .ds-workbench .ds-card .ds-card-body {
+	padding: 0.7rem 0.75rem 0.8rem;
+}
+html[data-theme="neo"] .ds-card-title {
+	font-size: 0.9rem;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-card-desc {
+	font-family: var(--ds-font);
+	font-size: 0.74rem;
+	line-height: 1.5;
+	color: rgba(0, 0, 0, 0.8);
+}
+html[data-theme="neo"] .ds-card-meta {
+	font-family: var(--ds-font);
+	font-size: 0.66rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #000000;
+}
+
+/* 标签：2px 黑边 + 纯色块 */
+html[data-theme="neo"] .ds-pill {
+	display: inline-block;
+	padding: 0.1rem 0.45rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #ffffff;
+	color: #000000;
+	font-family: var(--ds-font);
+	font-size: 0.6rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+}
+html[data-theme="neo"] .ds-pill.is-accent {
+	background: #ff006e;
+	color: #ffffff;
+}
+html[data-theme="neo"] .ds-pill.is-warn {
+	background: #ff9500;
+	color: #000000;
+}
+
+/* ============================================================
+   5. 工作台侧栏 —— 4px 黑框 + 8px 黑影
+   ============================================================ */
+html[data-theme="neo"] .ds-workbench {
+	gap: 2rem;
+}
+html[data-theme="neo"] .ds-sidebar {
+	background: #ffffff;
+	border: var(--neo-line-thick);
+	border-radius: 0;
+	box-shadow: var(--neo-sh-8);
+	padding: 0.6rem;
+	backdrop-filter: none;
+}
+/* 侧栏小标题：黑底白字色带 */
+html[data-theme="neo"] .ds-side-title {
+	margin: 0 0 0.4rem;
+	padding: 0.3rem 0.5rem;
+	border: 0;
+	background: #000000;
+	color: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.62rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+}
+html[data-theme="neo"] .ds-side-title:not(:first-child) {
+	margin-top: 1rem;
+}
+html[data-theme="neo"] .ds-side-list {
+	margin: 0;
+}
+html[data-theme="neo"] .ds-side-item {
+	padding: 0.36rem 0.5rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #ffffff;
+	color: #000000;
+	font-family: var(--ds-font);
+	font-size: 0.76rem;
+	font-weight: 700;
+	transform: none;
+	box-shadow: none;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out,
+		box-shadow 0.15s ease-out,
+		transform 0.15s ease-out;
+}
+html[data-theme="neo"] .ds-side-item:hover {
+	background: #ccff00;
+	color: #000000;
+	transform: translate(-2px, -2px);
+	box-shadow: 3px 3px 0 0 #000000;
+}
+html[data-theme="neo"] .ds-side-item:active {
+	transform: translate(3px, 3px);
+	box-shadow: none;
+}
+/* 选中项：粉色 CTA 色块 + 黑影 */
+html[data-theme="neo"] .ds-side-item[aria-current="page"] {
+	background: #ff006e;
+	border-color: #000000;
+	color: #ffffff;
+	font-weight: 900;
+	transform: translate(-2px, -2px);
+	box-shadow: 3px 3px 0 0 #000000;
+}
+html[data-theme="neo"] .ds-side-item[aria-current="page"] .ds-side-count {
+	color: #ffffff;
+	opacity: 1;
+}
+html[data-theme="neo"] .ds-side-count {
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	color: inherit;
+	opacity: 1;
+}
+
+/* ============================================================
+   6. 工具条 —— 分格条，2px 分隔
+   ============================================================ */
+html[data-theme="neo"] .ds-list-count {
+	margin: 0 0 1rem;
+	font-family: var(--ds-font);
+	font-size: 0.72rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-toolbar {
+	gap: 0.75rem 1.5rem;
+	margin-bottom: 1.5rem;
+	padding-bottom: 1rem;
+	border-bottom: var(--neo-line-thick);
+}
+html[data-theme="neo"] .ds-toolbar-label {
+	font-family: var(--ds-font);
+	font-size: 0.62rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-toolbar-group {
+	gap: 0;
+	border: var(--neo-line);
+}
+html[data-theme="neo"] .ds-chip {
+	padding: 0.3rem 0.7rem;
+	border: 0;
+	border-radius: 0;
+	background: #ffffff;
+	color: #000000;
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	box-shadow: none;
+	transform: none;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+html[data-theme="neo"] .ds-chip + .ds-chip {
+	border-left: var(--neo-line);
+}
+html[data-theme="neo"] .ds-chip:hover {
+	background: #ccff00;
+	color: #000000;
+	transform: none;
+	box-shadow: none;
+}
+html[data-theme="neo"] .ds-chip:active {
+	transform: none;
+	box-shadow: none;
+}
+html[data-theme="neo"] .ds-chip[aria-current="true"] {
+	background: #000000;
+	color: #ffffff;
+	box-shadow: none;
+}
+
+/* ============================================================
+   7. 作者胶囊 —— 方形头像 + 硬影
+   ============================================================ */
+html[data-theme="neo"] .ds-caps {
+	gap: 1rem;
+}
+html[data-theme="neo"] .ds-cap > a {
+	padding: 0.45rem 0.85rem 0.45rem 0.45rem;
+	background: #ffffff;
+	border: var(--neo-line);
+	border-radius: 0;
+	box-shadow: var(--neo-sh-4);
+	backdrop-filter: none;
+	transition: var(--neo-snap);
+}
+html[data-theme="neo"] .ds-cap > a:hover {
+	background: #ccff00;
+	border-color: #000000;
+	transform: translate(-3px, -3px);
+	box-shadow: 8px 8px 0 0 #ff006e;
+}
+html[data-theme="neo"] .ds-cap > a:active {
+	transform: translate(4px, 4px);
+	box-shadow: none;
+}
+/* 03 Zero Rounding：头像也必须是方的 */
+html[data-theme="neo"] .ds-cap-avatar,
+html[data-theme="neo"] .ds-cap-initial {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #ffffff;
+	box-shadow: none;
+}
+html[data-theme="neo"] .ds-cap-initial {
+	background: #00d9ff;
+	color: #000000;
+	font-family: var(--ds-font-display);
+	font-weight: 900;
+}
+html[data-theme="neo"] .ds-cap-name {
+	font-family: var(--ds-font-display);
+	font-size: 0.86rem;
+	font-weight: 900;
+	letter-spacing: -0.01em;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-cap-meta {
+	font-family: var(--ds-font);
+	font-size: 0.66rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: #000000;
+}
+
+/* ============================================================
+   8. 无限滚动
+   ============================================================ */
+html[data-theme="neo"] .ds-infinite {
+	padding: 2.5rem 0 1rem;
+	opacity: 1;
+}
+html[data-theme="neo"] .ds-infinite:hover {
+	opacity: 1;
+}
+html[data-theme="neo"] .ds-infinite-icon {
+	width: 42px;
+	height: 42px;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #ffffff;
+	color: #000000;
+	box-shadow: var(--neo-sh-4);
+	transition: var(--neo-snap);
+}
+html[data-theme="neo"] .ds-infinite:hover .ds-infinite-icon {
+	background: #ccff00;
+	transform: translate(-2px, -2px);
+	box-shadow: var(--neo-sh-pink-6);
+}
+html[data-theme="neo"] .ds-infinite.is-loading .ds-infinite-icon {
+	background: #ff006e;
+	color: #ffffff;
+}
+
+/* ============================================================
+   9. 详情页
+   ============================================================ */
+html[data-theme="neo"] .ds-detail {
+	padding-top: 1.5rem;
+}
+html[data-theme="neo"] .ds-crumb {
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: #000000;
+	padding-bottom: 1rem;
+}
+html[data-theme="neo"] .ds-crumb a {
+	color: #000000;
+	text-decoration: none;
+	border-bottom: var(--neo-line);
+}
+html[data-theme="neo"] .ds-crumb a:hover {
+	background: #ccff00;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-hero-card {
+	background: #ffffff !important;
+	border: var(--neo-line-thick) !important;
+	border-radius: 0 !important;
+	box-shadow: var(--neo-sh-8) !important;
+	backdrop-filter: none !important;
+}
+html[data-theme="neo"] .ds-hero-card h1 {
+	font-family: var(--ds-font-display) !important;
+	font-size: clamp(1.5rem, 2.8vw, 2.2rem);
+	font-weight: 900 !important;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
+	text-transform: uppercase;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-hero-media img {
+	border: var(--neo-line);
+	border-radius: 0;
+}
+html[data-theme="neo"] .ds-repo {
+	border-top: var(--neo-line);
+	padding-top: 0.55rem;
+	font-family: var(--ds-font);
+	color: #000000;
+}
+html[data-theme="neo"] .ds-repo a {
+	color: #ff006e;
+	font-weight: 900;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-thickness: 2px;
+}
+html[data-theme="neo"] .ds-lede {
+	font-family: var(--ds-font);
+	font-size: 0.84rem;
+	line-height: 1.7;
+	color: rgba(0, 0, 0, 0.85);
+}
+html[data-theme="neo"] .ds-dates dt {
+	font-family: var(--ds-font);
+	font-size: 0.64rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-dates dd {
+	font-family: var(--ds-font);
+	color: #000000;
+}
+
+/* 按钮：示范页 Primary —— 粉底白字 + 4px 边 + 6px 黑影 */
+html[data-theme="neo"] .ds-btn {
+	padding: 0.5rem 1rem;
+	border: var(--neo-line-thick);
+	border-radius: 0;
+	background: #ffffff;
+	color: #000000;
+	font-family: var(--ds-font);
+	font-size: 0.72rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	box-shadow: var(--neo-sh-6);
+	transition: var(--neo-snap);
+}
+html[data-theme="neo"] .ds-btn:hover {
+	background: #00d9ff;
+	color: #000000;
+	transform: translate(-4px, -4px);
+	box-shadow: var(--neo-sh-10);
+}
+html[data-theme="neo"] .ds-btn:active {
+	transform: translate(6px, 6px);
+	box-shadow: none;
+}
+html[data-theme="neo"] .ds-btn-primary {
+	background: #ff006e;
+	color: #ffffff;
+	box-shadow: var(--neo-sh-6);
+}
+html[data-theme="neo"] .ds-btn-primary:hover {
+	background: #000000;
+	color: #ccff00;
+}
+
+/* 6 格元数据 */
+html[data-theme="neo"] .ds-stat-cell {
+	padding: 0.6rem 0.65rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #ffffff;
+	box-shadow: var(--neo-sh-4);
+}
+html[data-theme="neo"] .ds-stat-val {
+	font-family: var(--ds-font-display);
+	font-weight: 900;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-meta-ico {
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #ccff00;
+}
+
+/* 终端块：黑底白字 */
+html[data-theme="neo"] .ds-term {
+	background: #ffffff !important;
+	border: var(--neo-line) !important;
+	border-radius: 0 !important;
+	box-shadow: var(--neo-sh-4) !important;
+}
+html[data-theme="neo"] .ds-term-bar {
+	background: #000000 !important;
+	border-bottom: var(--neo-line) !important;
+	border-radius: 0;
+	color: #ccff00;
+}
+html[data-theme="neo"] .ds-term-copy {
+	background: #000000 !important;
+	border: var(--neo-line) !important;
+	border-radius: 0 !important;
+	color: #ccff00 !important;
+	font-family: var(--ds-font);
+}
+html[data-theme="neo"] .ds-term-copy:hover {
+	background: #ccff00 !important;
+	color: #000000 !important;
+}
+
+/* 面板 */
+html[data-theme="neo"] .ds-panel {
+	background: #ffffff !important;
+	border: var(--neo-line-thick) !important;
+	border-radius: 0 !important;
+	box-shadow: var(--neo-sh-8) !important;
+	backdrop-filter: none !important;
+	padding: 1.25rem 1.35rem;
+}
+html[data-theme="neo"] .ds-panel h2 {
+	padding: 0.35rem 0.5rem;
+	margin: 0 0 0.9rem;
+	border: 0;
+	background: #000000;
+	color: #ffffff;
+	font-family: var(--ds-font-display) !important;
+	font-size: 0.9rem !important;
+	font-weight: 900 !important;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+/* topics */
+html[data-theme="neo"] .ds-topic {
+	padding: 0.16rem 0.5rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #ffffff;
+	color: #000000;
+	font-family: var(--ds-font);
+	font-size: 0.66rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	transition:
+		background 0.15s ease-out,
+		color 0.15s ease-out;
+}
+html[data-theme="neo"] .ds-topic:hover {
+	background: #00d9ff;
+	color: #000000;
+}
+
+/* 正文 */
+html[data-theme="neo"] .ds-prose,
+html[data-theme="neo"] .ds-prose p,
+html[data-theme="neo"] .ds-prose li,
+html[data-theme="neo"] .portable-text p {
+	font-family: var(--ds-font);
+	color: rgba(0, 0, 0, 0.88);
+}
+html[data-theme="neo"] .ds-prose a,
+html[data-theme="neo"] .portable-text a {
+	color: #ff006e;
+	font-weight: 900;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-thickness: 2px;
+}
+html[data-theme="neo"] .ds-prose h2,
+html[data-theme="neo"] .ds-prose h3 {
+	margin-top: 1.8rem;
+	padding: 0.3rem 0.5rem;
+	background: #000000;
+	color: #ffffff;
+	font-family: var(--ds-font-display);
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+}
+
+/* 分页 */
+html[data-theme="neo"] .ds-pager a,
+html[data-theme="neo"] .ds-pager span {
+	padding: 0.25rem 0.65rem;
+	border: var(--neo-line);
+	border-radius: 0;
+	background: #ffffff;
+	font-family: var(--ds-font);
+	font-size: 0.7rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	color: #000000;
+	text-decoration: none;
+}
+html[data-theme="neo"] .ds-pager a:hover {
+	background: #ccff00;
+}
+
+/* ============================================================
+   10. 页脚 —— 黑底白字，小标题酸性绿
+   ============================================================ */
+html[data-theme="neo"] .ds-footer {
+	background: #000000;
+	color: #ffffff;
+	border-top: var(--neo-line-thick);
+	margin-top: 0;
+}
+html[data-theme="neo"] .ds-footer-inner {
+	padding-top: 3rem;
+	padding-bottom: 2.5rem;
+}
+html[data-theme="neo"] .ds-footer h2 {
+	font-family: var(--ds-font-display);
+	font-size: 1.25rem;
+	font-weight: 900;
+	color: #ffffff;
+	letter-spacing: -0.02em;
+	text-transform: uppercase;
+}
+html[data-theme="neo"] .ds-footer h3 {
+	font-family: var(--ds-font);
+	font-size: 0.62rem;
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+	color: #ccff00;
+}
+html[data-theme="neo"] .ds-footer a {
+	color: #ffffff;
+	text-decoration: none;
+	border-bottom: 2px solid transparent;
+}
+html[data-theme="neo"] .ds-footer a:hover {
+	color: #ccff00;
+	border-bottom-color: #ccff00;
+}
+html[data-theme="neo"] .ds-footer p {
+	font-family: var(--ds-font);
+	font-size: 0.76rem;
+	color: var(--neo-mute-inv);
+}
+html[data-theme="neo"] .ds-footer-bottom {
+	border-top: 2px solid #ffffff;
+	color: var(--neo-mute-inv);
+}
+
+/* ============================================================
+   11. 响应式
+   ============================================================ */
+@media (max-width: 960px) {
+	html[data-theme="neo"] .ds-hero {
+		padding-top: 2.25rem;
+	}
+	html[data-theme="neo"] .ds-hero h1 {
+		font-size: clamp(2rem, 8vw, 3rem);
+	}
+	html[data-theme="neo"] .ds-stats {
+		width: 100%;
+	}
+	/* 窄屏两列：按内容宽度排列，超出自动换行 */
+	html[data-theme="neo"] .ds-stat {
+		flex: 1 1 45%;
+		border-top: var(--neo-line-thick);
+	}
+	html[data-theme="neo"] .ds-stat:nth-child(-n + 2) {
+		border-top: 0;
+	}
+	html[data-theme="neo"] .ds-stat:nth-child(2n) {
+		border-right: 0;
+	}
+	html[data-theme="neo"] .ds-main > .ds-section {
+		padding-top: 3rem;
+		padding-bottom: 3rem;
+	}
+	html[data-theme="neo"] .ds-workbench {
+		gap: 1.1rem;
+	}
+	html[data-theme="neo"] .ds-sidebar {
+		box-shadow: var(--neo-sh-4);
+	}
+	html[data-theme="neo"] .ds-cards {
+		gap: 1.1rem;
+	}
+}
+
+@media (max-width: 640px) {
+	html[data-theme="neo"] .ds-hero h1 {
+		font-size: 1.9rem;
+	}
+	html[data-theme="neo"] .ds-card,
+	html[data-theme="neo"] .ds-workbench .ds-card {
+		box-shadow: var(--neo-sh-4);
+	}
+	html[data-theme="neo"] .ds-card:hover,
+	html[data-theme="neo"] .ds-workbench .ds-card:hover {
+		transform: translate(-2px, -2px);
+		box-shadow: var(--neo-sh-pink-6);
+	}
+	html[data-theme="neo"] .ds-nav-link {
+		padding: 0.36rem 0.55rem;
+		letter-spacing: 0.08em;
+	}
+}
+
+/* 尊重减少动效：只保留硬切底色，去掉位移 */
+@media (prefers-reduced-motion: reduce) {
+	html[data-theme="neo"] .ds-card,
+	html[data-theme="neo"] .ds-workbench .ds-card,
+	html[data-theme="neo"] .ds-cap > a,
+	html[data-theme="neo"] .ds-chip,
+	html[data-theme="neo"] .ds-btn,
+	html[data-theme="neo"] .ds-theme-toggle,
+	html[data-theme="neo"] .ds-nav-link,
+	html[data-theme="neo"] .ds-side-item,
+	html[data-theme="neo"] .ds-infinite-icon {
+		transition:
+			background 0.15s ease-out,
+			color 0.15s ease-out;
+	}
+	html[data-theme="neo"] .ds-card:hover,
+	html[data-theme="neo"] .ds-cap > a:hover,
+	html[data-theme="neo"] .ds-btn:hover,
+	html[data-theme="neo"] .ds-theme-toggle:hover,
+	html[data-theme="neo"] .ds-side-item:hover,
+	html[data-theme="neo"] .ds-infinite:hover .ds-infinite-icon {
+		transform: none;
+	}
+}
+
+/* ============================================================
+   色彩再平衡 —— 黑色只做边框与文字，四色点状分布
+   依据用户反馈：不要大片黑、不要批量同色、灵活用色
+   ============================================================ */
+
+/* 导航：hover 绿、active 粉（不刷黑） */
+html[data-theme="neo"] .ds-nav-link:hover {
+	background: #ccff00;
+	color: #000000;
+}
+
+/* 语言切换：hover 橙、active 青 */
+html[data-theme="neo"] .ds-lang a:hover {
+	background: #ff9500;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-lang a[aria-current="true"] {
+	background: #00d9ff;
+	color: #000000;
+}
+
+/* 主题按钮：青底 + 粉影，hover 橙 */
+html[data-theme="neo"] .ds-theme-toggle {
+	background: #00d9ff;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-theme-toggle:hover {
+	background: #ff9500;
+	color: #000000;
+}
+
+/* 徽章：橙底黑字 */
+html[data-theme="neo"] .ds-hero .ds-badge {
+	background: #ff9500;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-hero .ds-badge i {
+	background: #000000;
+}
+
+/* 搜索按钮：粉底白字，hover 绿 */
+html[data-theme="neo"] .ds-search button {
+	background: #ff006e;
+	color: #ffffff;
+}
+html[data-theme="neo"] .ds-search button:hover {
+	background: #ccff00;
+	color: #000000;
+}
+
+/* ============================================================
+   统计格：四色色块常驻显示（原先只有 hover 才显色）
+   —— 每格的颜色块直接可见，不再等鼠标移上去
+   —— 数字与标签各自成为一个色块，四色点状分布，不刷大面积
+   ============================================================ */
+html[data-theme="neo"] .ds-stat strong {
+	display: inline-block;
+	min-width: 3.4rem;
+	text-align: center;
+	padding: 0.18rem 0.7rem;
+	margin-bottom: 0.35rem;
+	border: var(--neo-line);
+	box-shadow: var(--neo-sh-4);
+	background: #ff006e;
+	color: #ffffff;
+}
+html[data-theme="neo"] .ds-stat:nth-child(2) strong {
+	background: #00d9ff;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-stat:nth-child(3) strong {
+	background: #ff9500;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-stat:nth-child(4) strong {
+	background: #ccff00;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-stat span {
+	margin-top: 0;
+}
+/* hover 改为轻微位移，不再换底色 */
+html[data-theme="neo"] .ds-stat:hover {
+	background: transparent;
+}
+html[data-theme="neo"] .ds-stat:hover strong {
+	transform: translate(-2px, -2px);
+	box-shadow: var(--neo-sh-6);
+}
+
+/* 第二个内容区块：白底 + 粉色顶边，取消黑底刷墙 */
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) {
+	background: #ffffff;
+	color: #000000;
+	border-top: 4px solid #ff006e;
+}
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head {
+	border-bottom-color: #000000;
+}
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head h2 {
+	color: #ff006e;
+}
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-section-head a {
+	color: #ff006e;
+}
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-card {
+	border-color: #000000;
+	box-shadow: var(--neo-sh-pink-6);
+}
+html[data-theme="neo"] .ds-main > .ds-section:nth-of-type(3) .ds-card:hover {
+	background: #ccff00;
+	box-shadow: var(--neo-sh-10);
+}
+
+/* 区块阅读更多：hover 青底 */
+html[data-theme="neo"] .ds-section-head a:hover {
+	background: #00d9ff;
+	color: #000000;
+}
+
+/* 卡片 hover 底色按序轮换：绿 / 青 / 橙 / 粉，避免整墙同色 */
+html[data-theme="neo"] .ds-card:nth-child(4n + 1):hover,
+html[data-theme="neo"] .ds-workbench .ds-card:nth-child(4n + 1):hover {
+	background: #ccff00;
+}
+html[data-theme="neo"] .ds-card:nth-child(4n + 2):hover,
+html[data-theme="neo"] .ds-workbench .ds-card:nth-child(4n + 2):hover {
+	background: #00d9ff;
+	box-shadow: var(--neo-sh-pink-10);
+}
+html[data-theme="neo"] .ds-card:nth-child(4n + 3):hover,
+html[data-theme="neo"] .ds-workbench .ds-card:nth-child(4n + 3):hover {
+	background: #ff9500;
+}
+html[data-theme="neo"] .ds-card:nth-child(4n + 4):hover,
+html[data-theme="neo"] .ds-workbench .ds-card:nth-child(4n + 4):hover {
+	background: #ff006e;
+}
+html[data-theme="neo"] .ds-card:nth-child(4n + 4):hover .ds-card-title,
+html[data-theme="neo"] .ds-card:nth-child(4n + 4):hover .ds-card-desc {
+	color: #ffffff;
+}
+
+/* 侧栏分组标题：四色轮转，黑字；粉色组白字 */
+html[data-theme="neo"] .ds-side-title {
+	background: #00d9ff;
+	color: #000000;
+	border: 2px solid #000000;
+}
+html[data-theme="neo"] .ds-side-title:nth-of-type(2) {
+	background: #ff9500;
+}
+html[data-theme="neo"] .ds-side-title:nth-of-type(3) {
+	background: #ff006e;
+	color: #ffffff;
+}
+html[data-theme="neo"] .ds-side-title:nth-of-type(4) {
+	background: #ccff00;
+}
+
+/* 工具条选中项：橙 */
+html[data-theme="neo"] .ds-chip[aria-current="true"] {
+	background: #ff9500;
+	color: #000000;
+}
+
+/* 作者胶囊 hover 阴影分色 */
+html[data-theme="neo"] .ds-cap:nth-child(3n + 1) > a:hover {
+	box-shadow: 8px 8px 0 0 #00d9ff;
+}
+html[data-theme="neo"] .ds-cap:nth-child(3n + 3) > a:hover {
+	box-shadow: 8px 8px 0 0 #ff9500;
+}
+
+/* 主按钮 hover：橙 */
+html[data-theme="neo"] .ds-btn-primary:hover {
+	background: #ff9500;
+	color: #000000;
+}
+
+/* 面板与正文标题：青 / 绿小色带 */
+html[data-theme="neo"] .ds-panel h2 {
+	background: #00d9ff;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-prose h2,
+html[data-theme="neo"] .ds-prose h3 {
+	background: #ccff00;
+	color: #000000;
+}
+
+/* 终端：粉标题条 + 白底正文 */
+html[data-theme="neo"] .ds-term-bar {
+	background: #ff006e !important;
+	color: #ffffff;
+}
+html[data-theme="neo"] .ds-term-copy {
+	background: #ffffff !important;
+	color: #000000 !important;
+}
+
+/* 页脚：白底黑字，四色小标题 */
+html[data-theme="neo"] .ds-footer {
+	background: #ffffff;
+	color: #000000;
+	border-top: 4px solid #000000;
+}
+html[data-theme="neo"] .ds-footer h2 {
+	color: #000000;
+}
+html[data-theme="neo"] .ds-footer h3 {
+	color: #ff006e;
+}
+html[data-theme="neo"] .ds-footer h3:nth-of-type(2) {
+	color: #00d9ff;
+}
+html[data-theme="neo"] .ds-footer h3:nth-of-type(3) {
+	color: #ff9500;
+}
+html[data-theme="neo"] .ds-footer a {
+	color: #000000;
+}
+html[data-theme="neo"] .ds-footer a:hover {
+	color: #ff006e;
+	border-bottom-color: #ff006e;
+}
+html[data-theme="neo"] .ds-footer p {
+	color: rgba(0, 0, 0, 0.68);
+}
+html[data-theme="neo"] .ds-footer-bottom {
+	border-top: 2px solid #000000;
+	color: rgba(0, 0, 0, 0.68);
+}
+
+/* 正文标题按层级分色：h2 绿、h3 青，避免同色批量色带 */
+html[data-theme="neo"] .ds-prose h2 {
+	background: #ccff00;
+	color: #000000;
+}
+html[data-theme="neo"] .ds-prose h3 {
+	background: #00d9ff;
+	color: #000000;
+}
+
+/* ============================================================
+   作者个人页 —— 完整 Neo 装修
+   四色点状分布：青头像框 / 绿橙粉统计 / 黄标题 / 卡片 hover 轮换
+   黑色只做边框与文字，不铺大块
+   ============================================================ */
+
+/* 容器：作者页直挂 <main>，没有 .ds-main，自行收进栅格 */
+html[data-theme="neo"] main > article:has(.author-profile) {
+	max-width: var(--ds-max);
+	margin: 0 auto;
+	padding: 2rem 1.75rem 4rem;
+}
+
+/* ---------- 语言切换：胶囊 chip ---------- */
+html[data-theme="neo"] .lang-switch {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin-bottom: 1.5rem;
+}
+html[data-theme="neo"] .lang-switch span[aria-hidden] {
+	display: none;
+}
+html[data-theme="neo"] .lang-switch a {
+	display: inline-block;
+	padding: 0.28rem 0.75rem;
+	border: var(--neo-line);
+	background: #ffffff;
+	box-shadow: var(--neo-sh-4);
+	color: #000000;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.04em;
+	text-decoration: none;
+	text-transform: uppercase;
+	transition: var(--neo-snap);
+}
+html[data-theme="neo"] .lang-switch a[aria-current="true"] {
+	background: var(--neo-cyan);
+}
+html[data-theme="neo"] .lang-switch a:hover {
+	background: var(--neo-orange);
+	transform: translate(-1px, -1px);
+	box-shadow: var(--neo-sh-6);
+}
+
+/* ---------- 档案头：头像 + 简介 ---------- */
+html[data-theme="neo"] .author-profile {
+	display: grid;
+	grid-template-columns: 190px minmax(0, 1fr);
+	gap: 1.75rem;
+	align-items: start;
+	padding: 1.75rem;
+	border: var(--neo-line-thick);
+	background: #ffffff;
+	box-shadow: var(--neo-sh-8);
+}
+/* 头像容器：青底板 + 硬影，方角；跨三行让文字全部落在右列 */
+html[data-theme="neo"] .author-profile > div:first-child {
+	grid-row: 1 / span 3;
+	box-sizing: border-box;
+	width: 190px;
+	height: 190px;
+	padding: 8px;
+	border: var(--neo-line-thick);
+	background: var(--neo-cyan);
+	box-shadow: var(--neo-sh-8);
+	overflow: hidden;
+}
+html[data-theme="neo"] .author-profile > div:first-child img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+	image-rendering: auto;
+}
+html[data-theme="neo"] .author-profile h1 {
+	grid-column: 2;
+	margin: 0 0 0.85rem;
+	font-family: var(--ds-font-display);
+	font-size: clamp(1.9rem, 4vw, 3rem);
+	font-weight: 900;
+	line-height: 1.02;
+	letter-spacing: -0.02em;
+	color: #000000;
+	word-break: break-word;
+}
+/* 名字下缘一道粉色硬标线，替代下划线 */
+html[data-theme="neo"] .author-profile h1::after {
+	content: "";
+	display: block;
+	width: min(100%, 9rem);
+	height: 6px;
+	margin-top: 0.5rem;
+	background: var(--neo-pink);
+	border: 2px solid #000000;
+}
+html[data-theme="neo"] .author-profile p {
+	grid-column: 2;
+	margin: 0 0 1.4rem;
+	max-width: 68ch;
+	color: var(--neo-mute);
+	font-size: 0.92rem;
+	line-height: 1.65;
+}
+
+/* ---------- 统计三格：绿 / 橙 / 粉 ---------- */
+html[data-theme="neo"] .author-stats {
+	grid-column: 2;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.8rem;
+}
+html[data-theme="neo"] .author-stats span {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	min-width: 0;
+	padding: 0.65rem 0.8rem;
+	border: var(--neo-line);
+	box-shadow: var(--neo-sh-4);
+	color: #000000;
+	font-size: 0.7rem;
+	font-weight: 800;
+	letter-spacing: 0.03em;
+	line-height: 1.2;
+}
+html[data-theme="neo"] .author-stats span:nth-child(1) {
+	background: var(--neo-lime);
+}
+html[data-theme="neo"] .author-stats span:nth-child(2) {
+	background: var(--neo-orange);
+}
+html[data-theme="neo"] .author-stats span:nth-child(3) {
+	background: var(--neo-pink);
+}
+html[data-theme="neo"] .author-stats strong {
+	font-family: var(--ds-font-display);
+	font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+	font-weight: 900;
+	line-height: 1;
+}
+
+/* ---------- 插件列表 ---------- */
+html[data-theme="neo"] .author-plugins {
+	margin-top: 2.5rem;
+}
+html[data-theme="neo"] .author-plugins h2 {
+	display: inline-block;
+	margin: 0 0 1.3rem;
+	padding: 0.35rem 0.85rem;
+	border: var(--neo-line);
+	background: var(--neo-yellow);
+	box-shadow: var(--neo-sh-4);
+	color: #000000;
+	font-family: var(--ds-font-display);
+	font-size: 0.95rem;
+	font-weight: 900;
+	letter-spacing: 0.02em;
+}
+html[data-theme="neo"] .author-plugins ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+html[data-theme="neo"] .author-plugins li {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.5rem;
+	min-width: 0;
+	padding: 0.9rem 1rem;
+	border: var(--neo-line);
+	background: #ffffff;
+	box-shadow: var(--neo-sh-4);
+	transition: var(--neo-snap);
+}
+html[data-theme="neo"] .author-plugins li:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: var(--neo-sh-8);
+}
+html[data-theme="neo"] .author-plugins li:nth-child(4n + 1):hover {
+	background: var(--neo-lime);
+}
+html[data-theme="neo"] .author-plugins li:nth-child(4n + 2):hover {
+	background: var(--neo-cyan);
+}
+html[data-theme="neo"] .author-plugins li:nth-child(4n + 3):hover {
+	background: var(--neo-orange);
+}
+html[data-theme="neo"] .author-plugins li:nth-child(4n + 4):hover {
+	background: var(--neo-pink);
+}
+html[data-theme="neo"] .author-plugins li a {
+	display: inline-block;
+	max-width: 100%;
+	padding-bottom: 1px;
+	border-bottom: 2px solid #000000;
+	color: #000000;
+	font-family: var(--ds-font-display);
+	font-size: 0.92rem;
+	font-weight: 900;
+	line-height: 1.25;
+	text-decoration: none;
+	word-break: break-word;
+	transition: var(--neo-snap);
+}
+html[data-theme="neo"] .author-plugins li a:hover {
+	background: #000000;
+	border-bottom-color: #000000;
+	color: #ffffff;
+}
+html[data-theme="neo"] .plugin-stars {
+	align-self: flex-start;
+	padding: 0.1rem 0.5rem;
+	border: var(--neo-line);
+	background: var(--neo-orange);
+	color: #000000;
+	font-size: 0.68rem;
+	font-weight: 800;
+}
+html[data-theme="neo"] .plugin-desc {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	color: var(--neo-mute);
+	font-size: 0.76rem;
+	line-height: 1.45;
+}
+html[data-theme="neo"] .author-plugins > p {
+	padding: 1rem;
+	border: var(--neo-line);
+	background: var(--neo-cyan);
+	box-shadow: var(--neo-sh-4);
+	color: #000000;
+	font-weight: 700;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 760px) {
+	html[data-theme="neo"] main > article:has(.author-profile) {
+		padding: 1.5rem 1rem 3rem;
+	}
+	html[data-theme="neo"] .author-profile {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem;
+		padding: 1.25rem;
+	}
+	html[data-theme="neo"] .author-profile > div:first-child {
+		grid-row: auto;
+		width: 140px;
+		height: 140px;
+	}
+	html[data-theme="neo"] .author-profile h1,
+	html[data-theme="neo"] .author-profile p,
+	html[data-theme="neo"] .author-stats {
+		grid-column: 1;
+	}
+	html[data-theme="neo"] .author-stats {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.6rem;
+	}
+	html[data-theme="neo"] .author-stats span {
+		flex-direction: row;
+		align-items: baseline;
+		gap: 0.5rem;
+	}
+}

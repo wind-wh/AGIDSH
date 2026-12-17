@@ -1,0 +1,302 @@
+---
+/**
+ * 评测过程记实页（/zh-CN/eval/{code}/artifact/）：
+ * 以一次评测的完整时间线（供应链审查 → 安装 → 主任务 → 异常/重跑 → 卸载 → 评分上线）为主线，
+ * 并原样嵌入被测插件生成的交付物、验收截图与哈希指纹，作为评测报告的过程证据页。
+ */
+import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
+import { formatBytes, type EvalArtifact } from "../data/eval-artifacts";
+import type { EvalChronicle as Chronicle } from "../data/eval-chronicles";
+import EvalChronicle from "./EvalChronicle.astro";
+
+interface Props {
+	report: any;
+	artifacts: EvalArtifact[];
+	chronicle?: Chronicle | null;
+}
+const { report, artifacts, chronicle = null } = Astro.props;
+const r = report;
+const primary = artifacts[0];
+const pageHeading = chronicle
+	? `评测过程记实：${chronicle.title}`
+	: primary
+		? `实测产物：${primary.title}`
+		: `评测过程记实：${r.pluginName}`;
+const title = `${chronicle ? `评测过程记实：${chronicle.title}` : primary?.title ?? r.pluginName} · ${r.pluginName} · TRACE-DSH | AGIDSH`;
+const desc = (
+	chronicle?.summary ??
+	`${r.pluginName} 在 TRACE-DSH L1 评测任务 ${primary?.taskId ?? ""} 中实测生成的产物：${primary?.summary ?? ""}`
+).slice(0, 150);
+const ogImage = primary?.poster ? `${SITE_ORIGIN}${primary.poster}` : null;
+const reportHref = `/zh-CN/plugins/${r.pluginRef}/?tab=evaluation#evaluation`;
+const standaloneHref = `/zh-CN/eval/${r.evalCode}/`;
+const appealHref = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent(`评测过程纠错：${r.pluginName}（${r.evalCode}）`)}`;
+---
+
+<Base title={title} description={desc} image={ogImage}>
+	<Fragment slot="head">
+		{r.isDemo && <meta name="robots" content="noindex,follow" />}
+	</Fragment>
+
+	<div class="ea-page">
+		<nav class="ea-crumb" aria-label="面包屑">
+			<a href="/zh-CN/">首页</a><span>›</span>
+			<a href={`/zh-CN/plugins/${r.pluginRef}/`}>{r.pluginName}</a><span>›</span>
+			<a href={reportHref}>评测报告</a><span>›</span>
+			<span aria-current="page">{chronicle ? "评测过程记实" : "实测产物"}</span>
+		</nav>
+
+		<header class="ea-head">
+			<span class="ea-kicker">TRACE-DSH · EVALUATION CHRONICLE · {r.evalCode}</span>
+			<h1>{pageHeading}</h1>
+			<p class="ea-sub">
+				{r.pluginName} @ {r.versionEvaluated} · 评测编号 <code>{r.evalCode}</code>
+				{chronicle && <> · {chronicle.startedAt} → {chronicle.endedAt} · 历时 {chronicle.duration}</>}
+				{!chronicle && primary && <> · 产物归档 {primary.generatedAt}</>}
+			</p>
+			<div class="ea-actions">
+				{chronicle && <a class="ea-btn ea-btn-primary" href="#process">过程时间线 ↓</a>}
+				{primary && (
+					<a class={`ea-btn ${chronicle ? "" : "ea-btn-primary"}`} href={primary.file} target="_blank" rel="noopener">全屏打开 ↗</a>
+				)}
+				{primary && <a class="ea-btn" href={primary.file} download>下载原始 HTML</a>}
+				{primary?.screenshots && primary.screenshots.length > 0 && (
+					<a class="ea-btn" href="#screenshots">验收截图 {primary.screenshots.length} 张 ↓</a>
+				)}
+				<a class="ea-btn ea-btn-ghost" href={reportHref}>返回评测报告</a>
+				<a class="ea-btn ea-btn-ghost" href={standaloneHref}>独立评测页</a>
+			</div>
+		</header>
+
+		{chronicle && <EvalChronicle chronicle={chronicle} />}
+
+		{chronicle && artifacts.length > 0 && (
+			<div class="ea-arthead">
+				<h2>实测产物</h2>
+				<span>{artifacts.length} 件 · 由被测插件在评测任务中生成，原样归档（含指纹与归档说明）</span>
+			</div>
+		)}
+
+		{artifacts.length > 1 && (
+			<nav class="ea-index" aria-label="产物列表">
+				{artifacts.map((a) => (
+					<a href={`#a-${a.id}`}><code>{a.taskId}</code> {a.title}</a>
+				))}
+			</nav>
+		)}
+
+		{artifacts.map((a, idx) => (
+			<article class="ea-art" id={`a-${a.id}`}>
+				<div class="ea-frame-card">
+					<div class="ea-frame-bar">
+						<span class="ea-frame-title">
+							<b>{a.title}</b>
+							<span>{a.kind} · 由 {r.pluginName} 生成，非本站页面模板</span>
+						</span>
+						<span class="ea-frame-size">{formatBytes(a.bytes)}</span>
+					</div>
+					<iframe
+						class="ea-frame"
+						src={a.file}
+						title={`${a.title}（${r.pluginName} 在评测任务 ${a.taskId} 中生成的实测产物）`}
+						loading={idx === 0 ? "eager" : "lazy"}
+						referrerpolicy="no-referrer"
+						sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+					{a.poster && (
+						<noscript>
+							<div class="ea-noscript">
+								<img src={a.poster} alt={`${a.title} 静态预览截图`} loading="lazy" />
+								<p>当前环境未启用 JavaScript，无法内嵌交互预览；点击上方「全屏打开」或「下载原始 HTML」查看完整交互图。</p>
+							</div>
+						</noscript>
+					)}
+				</div>
+
+				<div class="ea-grid">
+					<section class="ea-card" aria-label="产物信息">
+						<h2>产物信息</h2>
+						<dl class="ea-dl">
+							<div><dt>生成工具</dt><dd>{a.tool}</dd></div>
+							<div><dt>所属评测</dt><dd><a href={standaloneHref}><code>{r.evalCode}</code></a> · {r.pluginName} @ {r.versionEvaluated}</dd></div>
+							<div><dt>实测任务</dt><dd><code>{a.taskId}</code> · {a.task}</dd></div>
+							<div><dt>归档时间</dt><dd>{a.generatedAt}</dd></div>
+							<div><dt>文件大小</dt><dd>{formatBytes(a.bytes)}</dd></div>
+							<div><dt>格式与运行</dt><dd>{a.format} · {a.runtime}</dd></div>
+							<div><dt>SHA-256</dt><dd><code class="ea-hash">{a.sha256}</code></dd></div>
+						</dl>
+					</section>
+
+					<section class="ea-card" aria-label="实测与校验">
+						<h2>实测与校验</h2>
+						<ul class="ea-metrics">
+							{a.metrics.map((m) => (
+								<li><span>{m.label}</span><b>{m.value}</b></li>
+							))}
+						</ul>
+						<h3>归档说明</h3>
+						<ul class="ea-prov">
+							{a.provenance.map((p) => <li>{p}</li>)}
+						</ul>
+					</section>
+				</div>
+
+				{a.screenshots && a.screenshots.length > 0 && (
+					<section class="ea-shots" id="screenshots" aria-label="验收截图">
+						<div class="ea-shots-head">
+							<h2>验收截图</h2>
+							<span>{a.screenshots.length} 张 · 浏览器验收时由 {r.pluginName} 自动截取，原样归档 PNG</span>
+						</div>
+						<div class="ea-shots-grid">
+							{a.screenshots.map((s) => (
+								<figure class="ea-shot">
+									<a class="ea-shot-img" href={s.file} target="_blank" rel="noopener" title="打开原图">
+										<img
+											src={s.file}
+											width={s.width}
+											height={s.height}
+											loading="lazy"
+											decoding="async"
+											alt={`${r.pluginName} 实测产物验收截图：${s.width}×${s.height} ${s.theme === "dark" ? "深色" : "浅色"}主题`}
+										/>
+									</a>
+									<figcaption>
+										<span class="ea-shot-label">{s.width}×{s.height} · {s.theme === "dark" ? "深色主题" : "浅色主题"}</span>
+										<span class="ea-shot-meta">{formatBytes(s.bytes)} · <code>{s.sha256.slice(0, 10)}…</code></span>
+										<span class="ea-shot-links">
+											<a href={s.file} target="_blank" rel="noopener">打开原图 ↗</a>
+											<a href={s.file} download>下载 PNG</a>
+										</span>
+									</figcaption>
+								</figure>
+							))}
+						</div>
+					</section>
+				)}
+
+				{a.note && <p class="ea-note" role="note">{a.note}</p>}
+			</article>
+		))}
+
+		<section class="ea-card ea-about" aria-label="如何阅读这页">
+			<h2>怎么读这页</h2>
+			<ul>
+				<li><b>这是过程，不只是结果。</b>上方时间线记录了这次评测从供应链审查到上线验收的每一步（包括失败与重跑）；分数、20 个子项理由与适用范围看 <a href={reportHref}>评测报告</a>。</li>
+				{artifacts.length > 0 && <li><b>原样嵌入。</b>下方框里的图就是被测插件生成的同一个 HTML 文件（SHA-256 可与下载文件逐字节核对），本站未二次排版或改写其脚本。</li>}
+				{artifacts.some((a) => (a.screenshots?.length ?? 0) > 0) && (
+					<li><b>截图也是产物。</b>「验收截图」里的 PNG 是被测插件在浏览器验收阶段自己截的，原样归档、未裁剪也未调色；每张都可打开原图、下载并核对 SHA-256。</li>
+				)}
+				{artifacts.length > 0 && <li><b>内容由插件生成。</b>产物中的文字、节点与引用来自 {r.pluginName} 对源码的分析，可能包含 AI 生成的表述，不代表本站观点，也不构成安全担保。</li>}
+				<li><b>有异议？</b>发邮件到 <a href={appealHref}>sand-li@foxmail.com</a>，标题注明评测编号 {r.evalCode}，附上具体证据。</li>
+			</ul>
+		</section>
+
+		<p class="ea-back">
+			<a href={reportHref}>← 返回 {r.pluginName} 评测报告</a>
+			<span>·</span>
+			<a href={standaloneHref}>独立评测页</a>
+			<span>·</span>
+			<a href="/zh-CN/evaluation/">TRACE-DSH 评测方法</a>
+			<span>·</span>
+			<a href={appealHref}>申诉 / 纠错</a>
+		</p>
+	</div>
+</Base>
+
+<style>
+	.ea-page { max-width: 1180px; margin: 0 auto; padding: 1.1rem 1.1rem 3.2rem; }
+	.ea-crumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.7rem; }
+	.ea-crumb a { color: inherit; text-decoration: none; }
+	.ea-crumb a:hover { text-decoration: underline; }
+	.ea-head { margin-bottom: 0.95rem; }
+	.ea-kicker { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.ea-head h1 { margin: 0.18rem 0 0.35rem; font-size: clamp(1.35rem, 3vw, 1.95rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+	.ea-sub { margin: 0; font-size: 0.78rem; color: var(--color-text-muted); line-height: 1.65; }
+	.ea-sub code, .ea-dl code, .ea-index code { font-size: 0.74rem; }
+	.ea-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+	.ea-btn {
+		display: inline-flex; align-items: center; justify-content: center;
+		padding: 0.5rem 0.9rem; border-radius: 0.6rem; font-size: 0.8rem; font-weight: 700;
+		text-decoration: none; cursor: pointer; border: 1px solid var(--color-border);
+		background: var(--color-surface); color: var(--color-text);
+		transition: transform 0.15s, border-color 0.15s, background 0.15s, color 0.15s;
+	}
+	.ea-btn:hover { transform: translateY(-1px); border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.ea-btn-primary { background: var(--color-accent); border-color: transparent; color: #fff; }
+	.ea-btn-primary:hover { background: var(--color-accent-ink); color: #fff; }
+	.ea-btn-ghost { background: transparent; color: var(--color-text-secondary); }
+
+	.ea-index { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.8rem; }
+	.ea-index a { font-size: 0.74rem; text-decoration: none; color: var(--color-text-secondary); border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 999px; padding: 0.25rem 0.7rem; }
+	.ea-index a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
+
+	.ea-frame-card { border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); overflow: hidden; box-shadow: 0 14px 34px -26px rgba(0, 0, 0, 0.45); }
+	.ea-frame-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1rem; padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--color-border); background: var(--color-surface-2); }
+	.ea-frame-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.6rem; min-width: 0; }
+	.ea-frame-title b { font-size: 0.8rem; font-weight: 750; color: var(--color-text); }
+	.ea-frame-title span { font-size: 0.68rem; color: var(--color-text-muted); }
+	.ea-frame-size { font-size: 0.7rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.ea-frame { display: block; width: 100%; height: min(78vh, 860px); min-height: 540px; border: 0; background: #1e3a5f; }
+	@media (max-width: 640px) { .ea-frame { min-height: 430px; height: 70vh; } }
+	.ea-noscript { padding: 0.8rem; font-size: 0.78rem; color: var(--color-text-muted); }
+	.ea-noscript img { display: block; width: 100%; height: auto; border-radius: 0.5rem; margin-bottom: 0.5rem; }
+
+	.ea-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0.75rem; margin-top: 0.8rem; }
+	@media (max-width: 820px) { .ea-grid { grid-template-columns: 1fr; } }
+	.ea-card { border: 1px solid var(--color-border); border-radius: 0.9rem; background: var(--color-surface); padding: 0.9rem 1rem; }
+	.ea-card h2 { margin: 0 0 0.55rem; font-size: 0.82rem; font-weight: 700; color: var(--color-text); }
+	.ea-card h3 { margin: 0.8rem 0 0.35rem; font-size: 0.78rem; font-weight: 700; color: var(--color-text); }
+	.ea-dl { margin: 0; display: grid; gap: 0.35rem; }
+	.ea-dl > div { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 0.5rem; font-size: 0.76rem; line-height: 1.6; }
+	.ea-dl dt { color: var(--color-text-muted); }
+	.ea-dl dd { margin: 0; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+	.ea-dl a { color: var(--color-accent-ink); }
+	.ea-hash { display: inline-block; font-size: 0.68rem; line-height: 1.55; word-break: break-all; }
+
+	.ea-metrics { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+	.ea-metrics li { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; padding: 0.32rem 0.5rem; border-radius: 0.45rem; background: var(--color-surface-2); font-size: 0.74rem; }
+	.ea-metrics span { color: var(--color-text-muted); }
+	.ea-metrics b { font-weight: 700; color: var(--color-text); text-align: right; }
+	.ea-prov { margin: 0; padding-left: 1rem; font-size: 0.74rem; line-height: 1.65; color: var(--color-text-secondary); }
+
+	.ea-arthead {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.25rem 0.9rem;
+		margin: 1.1rem 0 0.55rem;
+		padding-bottom: 0.4rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+	.ea-arthead h2 { margin: 0; font-size: 0.86rem; font-weight: 750; color: var(--color-text); }
+	.ea-arthead span { font-size: 0.68rem; color: var(--color-text-muted); }
+
+	.ea-shots { margin-top: 0.8rem; border: 1px solid var(--color-border); border-radius: 0.9rem; background: var(--color-surface); padding: 0.9rem 1rem; }
+	.ea-shots-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.9rem; margin-bottom: 0.65rem; }
+	.ea-shots-head h2 { margin: 0; font-size: 0.82rem; font-weight: 700; color: var(--color-text); }
+	.ea-shots-head span { font-size: 0.7rem; color: var(--color-text-muted); }
+	.ea-shots-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+	@media (max-width: 640px) { .ea-shots-grid { grid-template-columns: 1fr; } }
+	.ea-shot { margin: 0; display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: 0.7rem; overflow: hidden; background: var(--color-surface-2); }
+	.ea-shot-img { display: block; line-height: 0; border-bottom: 1px solid var(--color-border); background: var(--color-surface-2); }
+	.ea-shot-img img { display: block; width: 100%; height: auto; transition: opacity 0.15s; }
+	.ea-shot-img:hover img { opacity: 0.9; }
+	.ea-shot figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; padding: 0.5rem 0.65rem; font-size: 0.7rem; }
+	.ea-shot-label { font-weight: 700; color: var(--color-text); }
+	.ea-shot-meta { color: var(--color-text-muted); }
+	.ea-shot-meta code { font-size: 0.66rem; }
+	.ea-shot-links { margin-left: auto; display: inline-flex; gap: 0.55rem; }
+	.ea-shot-links a { color: var(--color-accent-ink); text-decoration: none; }
+	.ea-shot-links a:hover { text-decoration: underline; }
+
+	.ea-note { margin: 0.75rem 0 0; padding: 0.55rem 0.8rem; border-radius: 0.6rem; font-size: 0.75rem; line-height: 1.6; color: var(--color-text-secondary); background: var(--color-surface-2); border: 1px dashed var(--color-border); }
+
+	.ea-about { margin-top: 0.8rem; }
+	.ea-about ul { margin: 0; padding-left: 1.05rem; font-size: 0.78rem; line-height: 1.75; color: var(--color-text-secondary); }
+	.ea-about li { margin: 0.15rem 0; }
+	.ea-about a, .ea-back a { color: var(--color-accent-ink); }
+	.ea-back { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; font-size: 0.78rem; color: var(--color-text-muted); }
+	.ea-back a { text-decoration: none; }
+	.ea-back a:hover { text-decoration: underline; }
+</style>

@@ -1,0 +1,23 @@
+node_modules
+dist
+.astro
+.emdash/migrations.json
+uploads
+data.db
+data.db*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Secrets / local-only state
+.secrets/
+.mcp.json
+.agents/
+.claude/
+.cursor/
+.vscode/
+.emdash/
+seed/*.bak-*
+*.log

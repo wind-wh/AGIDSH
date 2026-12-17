@@ -1,0 +1,206 @@
+---
+import Base from "../layouts/Base.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { VOLUMES, type VolumeKey } from "../data/guide-volumes";
+
+interface Props {
+  lang: "en" | "zh-CN";
+  volume: VolumeKey;
+  slug: string;
+  html: string;
+}
+
+const { lang, volume, slug, html } = Astro.props;
+const zh = lang === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+
+const vol = VOLUMES[volume];
+const NAV = vol.pages;
+
+const idx = NAV.findIndex((item) => item.slug === slug);
+const current = idx >= 0 ? NAV[idx] : NAV[0];
+const title = t(current.en, current.zh);
+const prev = idx > 0 ? NAV[idx - 1] : null;
+const next = idx >= 0 && idx < NAV.length - 1 ? NAV[idx + 1] : null;
+
+const pageUrl = (s: string) =>
+  getRelativeLocaleUrl(lang, `dsharness-guide/${volume}/${s}`, {
+    normalizeLocale: false,
+  });
+const guideUrl = getRelativeLocaleUrl(lang, "dsharness-guide", {
+  normalizeLocale: false,
+});
+
+const volTitle = t(vol.en, vol.zh);
+const pageDesc = t(vol.descEn, vol.descZh);
+---
+
+<Base
+  title={`${title} · ${volTitle}`}
+  pageTitle={`${title} · ${volTitle}`}
+  description={pageDesc}
+>
+  <div class="doc-site" data-doc-site={volume} data-tone={vol.tone}>
+    <aside class="docs-side" aria-label={t(`${vol.en} pages`, `${vol.zh}子页`)}>
+      <a class="docs-back" href={guideUrl}>
+        <span aria-hidden="true">←</span>
+        {t("All guides", "返回指南总览")}
+      </a>
+      <div class="docs-side-title">{volTitle}</div>
+      <nav class="docs-nav">
+        {
+          NAV.map((item, i) => (
+            <a
+              class:list={["docs-nav-item", { current: item.slug === slug }]}
+              href={pageUrl(item.slug)}
+              aria-current={item.slug === slug ? "page" : undefined}
+            >
+              <span class="docs-num">{String(i + 1).padStart(2, "0")}</span>
+              <span class="docs-label">{t(item.en, item.zh)}</span>
+            </a>
+          ))
+        }
+      </nav>
+      <div class="docs-side-foot">{t(vol.footEn, vol.footZh)}</div>
+    </aside>
+
+    <main class="docs-main" id="main-content">
+      <article class="docs-article" set:html={html}></article>
+
+      <nav class="docs-pager" aria-label={t("Page navigation", "子页导航")}>
+        {
+          prev ? (
+            <a class="docs-pager-link prev" href={pageUrl(prev.slug)}>
+              <span class="docs-pager-dir">← {t("Previous", "上一篇")}</span>
+              <span class="docs-pager-title">{t(prev.en, prev.zh)}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next ? (
+            <a class="docs-pager-link next" href={pageUrl(next.slug)}>
+              <span class="docs-pager-dir">{t("Next", "下一篇")} →</span>
+              <span class="docs-pager-title">{t(next.en, next.zh)}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+      </nav>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .doc-site {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 0;
+    width: min(100%, 1180px);
+    margin: 0 auto;
+    align-items: start;
+  }
+  .docs-side {
+    position: sticky;
+    top: 1rem;
+    padding: 1.1rem 1rem 1.25rem;
+    border: var(--neo-line-thick, 3px) solid var(--neo-ink, #111);
+    background: var(--neo-paper, #fffdf4);
+    box-shadow: 6px 6px 0 var(--neo-ink, #111);
+  }
+  .docs-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--neo-ink, #111);
+    border-bottom: 2px solid var(--neo-ink, #111);
+    padding-bottom: 2px;
+  }
+  .docs-back:hover { color: var(--neo-pink, #ff006e); }
+  .docs-side-title {
+    margin: 1.1rem 0 0.65rem;
+    font-family: var(--ds-font-display, inherit);
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .docs-nav { display: flex; flex-direction: column; gap: 2px; }
+  .docs-nav-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding: 0.42rem 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--neo-ink, #111);
+    border-left: 4px solid transparent;
+  }
+  .docs-nav-item:hover,
+  .docs-nav-item:focus-visible { background: color-mix(in srgb, var(--ds-vol, var(--neo-lime)) 32%, transparent); }
+  .docs-nav-item.current {
+    border-left-color: var(--ds-vol, var(--neo-lime));
+    background: color-mix(in srgb, var(--ds-vol, var(--neo-lime)) 45%, transparent);
+  }
+  .docs-num {
+    font-family: var(--ds-font, monospace);
+    font-size: 0.72rem;
+    opacity: 0.6;
+  }
+  .docs-side-foot {
+    margin-top: 1rem;
+    padding-top: 0.6rem;
+    border-top: 2px dashed color-mix(in srgb, var(--neo-ink, #111) 45%, transparent);
+    font-size: 0.72rem;
+    color: var(--neo-mute, #666);
+  }
+  .docs-main { min-width: 0; padding: 1rem 0 3rem 2rem; }
+  .docs-article { max-width: 74ch; }
+  .docs-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: var(--neo-line-thick, 3px) solid var(--neo-ink, #111);
+  }
+  .docs-pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: 45%;
+    padding: 0.7rem 0.9rem;
+    border: 2px solid var(--neo-ink, #111);
+    color: var(--neo-ink, #111);
+    text-decoration: none;
+    box-shadow: 3px 3px 0 var(--neo-ink, #111);
+  }
+  .docs-pager-link:hover { background: color-mix(in srgb, var(--ds-vol, var(--neo-cyan)) 30%, transparent); }
+  .docs-pager-dir { font-size: 0.74rem; font-weight: 700; opacity: 0.7; }
+  .docs-pager-title { font-weight: 800; }
+  .docs-pager-link.next { margin-left: auto; text-align: right; }
+
+  /* 卷的 tone → 侧栏与翻页的强调色 */
+  .doc-site[data-tone="lime"] { --ds-vol: var(--neo-lime); }
+  .doc-site[data-tone="cyan"] { --ds-vol: var(--neo-cyan); }
+  .doc-site[data-tone="orange"] { --ds-vol: var(--neo-orange); }
+  .doc-site[data-tone="yellow"] { --ds-vol: var(--neo-yellow); }
+  .doc-site[data-tone="purple"] { --ds-vol: var(--neo-purple); }
+  .doc-site[data-tone="mint"] { --ds-vol: var(--neo-mint); }
+  .doc-site[data-tone="pink"] { --ds-vol: var(--neo-pink); }
+
+  @media (max-width: 900px) {
+    .doc-site { grid-template-columns: 1fr; }
+    .docs-side { position: static; margin-bottom: 1.25rem; }
+    .docs-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .docs-main { padding-left: 0; }
+  }
+  @media (max-width: 520px) {
+    .docs-nav { grid-template-columns: 1fr; }
+  }
+</style>

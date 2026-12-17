@@ -1,0 +1,220 @@
+---
+/**
+ * 博客 / 快讯详情页共享组件（原生 i18n：语言由 Astro.currentLocale 决定）。
+ *
+ * 版式参考线上站文章页：面包屑 → 标题/摘要/元信息 → 封面 → 目录 + 正文 → 作者/返回。
+ * 关键约束：整页收进一条居中的阅读走廊，宽屏不铺满（宽度规则见 theme-neo.css §12）。
+ */
+import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { PortableText, Image } from "emdash/ui";
+import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
+import Base from "../layouts/Base.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import { SITE_LOCALES } from "../site-locales";
+import { normalizePortableMarkdown } from "../utils/portable-markdown";
+
+const { collection = "blog_posts" } = Astro.props as { collection?: string };
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+
+const { entry: post, error, cacheHint } = await getEmDashEntry(collection as any, slug, { locale });
+if (error) throw error;
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (!post) return Astro.rewrite("/404");
+
+const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+const rawPath = Astro.url.pathname.replace(/\/$/, "");
+const path = pathHasLocale(rawPath) ? rawPath.replace(/^\/[^/]+/, "") || "/" : rawPath;
+const seo = getSeoMeta(post, { siteTitle, siteUrl: Astro.url.origin, path });
+
+/** 语言感知链接，统一带尾斜杠 */
+const L = (p: string) => {
+	const clean = p.replace(/^\/+|\/+$/g, "");
+	const u = getRelativeLocaleUrl(locale, clean, { normalizeLocale: false });
+	return u.endsWith("/") ? u : u + "/";
+};
+
+const langLinks = SITE_LOCALES.map((l) => ({
+	...l,
+	url: getRelativeLocaleUrl(l.code, path.replace(/^\//, ""), { normalizeLocale: false }),
+}));
+
+const d = post.data as any;
+const blocks: any[] = normalizePortableMarkdown(d.content);
+
+/** 章节目录：只取 PortableText 里的 h2，顺序与正文渲染顺序严格一致。 */
+const toc = blocks
+	.filter((b) => b && b._type === "block" && b.style === "h2")
+	.map((b) => (b.children ?? []).map((c: any) => c.text ?? "").join("").trim())
+	.filter(Boolean);
+
+/** 阅读时长：中文按字、英文按词粗估，给个诚实的近似值。 */
+const plain = blocks
+	.map((b) => (b.children ?? []).map((c: any) => c.text ?? "").join(""))
+	.join("");
+const cjk = (plain.match(/[\u3400-\u9fff]/g) ?? []).length;
+const words = (plain.match(/[A-Za-z0-9]+/g) ?? []).length;
+const minutes = Math.max(1, Math.round(cjk / 400 + words / 220));
+
+const rawDate = d.source_date ? String(d.source_date) : "";
+const dateObj = rawDate ? new Date(rawDate) : null;
+const dateLabel =
+	dateObj && !Number.isNaN(dateObj.getTime())
+		? dateObj.toLocaleDateString(zh ? "zh-CN" : "en-US", {
+				year: "numeric",
+				month: "long",
+				day: "numeric",
+				timeZone: "UTC",
+			})
+		: rawDate.slice(0, 10);
+
+const authorRaw = d.author ? String(d.author) : "";
+const authorMatch = authorRaw.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+const byline = authorMatch
+	? (zh ? authorMatch[1] : authorMatch[2])
+	: (authorRaw || t("Editorial", "编辑部"));
+
+/** 两类文章统一回到「阅读走廊」，并保留各自栏目作为默认筛选。 */
+const laneLabel = collection === "ai_news" ? t("FLASH / DISPATCH", "AI 快讯") : t("DEPTH / REVIEW", "深度评测");
+const laneKey = collection === "ai_news" ? "flash" : "deep";
+const listLabel = t("Reading Corridor", "阅读走廊");
+const listHref = `${L("blog")}?lane=${laneKey}`;
+---
+
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description}
+	image={seo.ogImage}
+	content={{ collection, id: post.data.id, slug }}
+>
+	<div class="ds-article-wrap">
+		<div class="ds-article-topbar">
+			<nav class="ds-crumb" aria-label={t("Breadcrumb", "面包屑")}>
+				<a href={L("")}>{t("Home", "首页")}</a>
+				<span aria-hidden="true">/</span>
+				<a href={listHref}>{listLabel}</a>
+				<span aria-hidden="true">/</span>
+				<span aria-current="page">{t("Article", "文章")}</span>
+			</nav>
+			<nav class="lang-switch" aria-label={zh ? "语言" : "Language"}>
+				{langLinks.map((l, i) => (
+					<Fragment>
+						{i > 0 && <span aria-hidden="true"> · </span>}
+						<a href={l.url} hreflang={l.code} aria-current={l.code === locale ? "true" : undefined}>{l.label}</a>
+					</Fragment>
+				))}
+			</nav>
+		</div>
+
+		<header class="ds-article-head">
+			<div class="ds-article-badges">
+				<span class="ds-article-badge is-pink">{laneLabel}</span>
+				<span class="ds-article-badge is-lime">{dateLabel}</span>
+				<span class="ds-article-badge">{minutes} {t("MIN READ", "分钟阅读")}</span>
+			</div>
+			<h1 {...post.edit.title}>{d.title}</h1>
+			{d.excerpt && (
+				<p class="ds-article-standfirst" {...post.edit.excerpt}>{d.excerpt}</p>
+			)}
+			<div class="ds-article-meta">
+				<span class="ds-article-av" aria-hidden="true">{byline.slice(0, 1)}</span>
+				<strong>{byline}</strong>
+				<span class="ds-dot" aria-hidden="true">·</span>
+				<time datetime={rawDate}>{dateLabel}</time>
+				<span class="ds-dot" aria-hidden="true">·</span>
+				<span>{minutes} {t("min read", "分钟阅读")}</span>
+			</div>
+		</header>
+
+		<div class="ds-article-layout">
+			{toc.length > 1 && (
+				<nav class="ds-article-toc" aria-label={t("On this page", "本页目录")}>
+					<div class="ds-toc-h">{t("ON THIS PAGE", "本页目录")}</div>
+					<ol>
+						{toc.map((h, i) => (
+							<li>
+								<a href={`#ds-sec-${i + 1}`} data-sec={i + 1}>
+									<span>{String(i + 1).padStart(2, "0")}</span>{h}
+								</a>
+							</li>
+						))}
+					</ol>
+				</nav>
+			)}
+			<div class="ds-article-body ds-prose portable-text">
+				{d.cover && (
+					<figure class="ds-article-figure">
+						<Image image={d.cover} alt={d.title ?? slug} width={320} height={180} />
+					</figure>
+				)}
+				{blocks.length > 0 && <PortableText value={blocks} />}
+			</div>
+		</div>
+
+		<footer class="ds-article-foot">
+			<div class="ds-article-author">
+				<span class="ds-article-av" aria-hidden="true">{byline.slice(0, 1)}</span>
+				<div>
+					<strong>{byline}</strong>
+					<p>{t("Editorial · AGI DSH", "编辑部 · AGI DSH")}</p>
+				</div>
+			</div>
+			<div class="ds-article-actions">
+				<a href={listHref}>← {t("Back to", "返回")} {listLabel}</a>
+				{d.source_url && (
+					<a href={d.source_url} rel="noopener">{t("Source", "原文")} ↗</a>
+				)}
+			</div>
+		</footer>
+	</div>
+
+	<script is:inline>
+		(function () {
+			function init() {
+				var body = document.querySelector(".ds-article-body");
+				if (!body) return;
+				var heads = body.querySelectorAll("h2");
+				for (var i = 0; i < heads.length; i++) {
+					heads[i].id = "ds-sec-" + (i + 1);
+					heads[i].style.scrollMarginTop = "88px";
+				}
+				/* 章节 id 由脚本生成，浏览器初次解析带 hash 的链接时还找不到目标，
+				   补一次定位，让外部分享的 #ds-sec-N 链接也能直达对应章节。 */
+				if (location.hash.indexOf("#ds-sec-") === 0) {
+					var target = document.getElementById(location.hash.slice(1));
+					if (target) target.scrollIntoView();
+				}
+				var toc = document.querySelector(".ds-article-toc");
+				if (!toc || !("IntersectionObserver" in window)) return;
+				var links = toc.querySelectorAll("a[data-sec]");
+				var map = {};
+				for (var j = 0; j < links.length; j++) {
+					map[links[j].getAttribute("data-sec")] = links[j];
+				}
+				var seen = {};
+				var io = new IntersectionObserver(function (entries) {
+					entries.forEach(function (e) {
+						seen[e.target.id.replace("ds-sec-", "")] = e.isIntersecting;
+					});
+					var active = null;
+					for (var k = 1; k <= heads.length; k++) {
+						if (seen[k]) { active = k; break; }
+					}
+					for (var m = 0; m < links.length; m++) links[m].removeAttribute("aria-current");
+					if (active && map[active]) map[active].setAttribute("aria-current", "true");
+				}, { rootMargin: "-88px 0px -70% 0px" });
+				for (var n = 0; n < heads.length; n++) io.observe(heads[n]);
+			}
+			if (document.readyState === "loading") {
+				document.addEventListener("DOMContentLoaded", init);
+			} else {
+				init();
+			}
+		})();
+	</script>
+</Base>

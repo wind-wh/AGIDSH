@@ -1,0 +1,32 @@
+{
+  "name": "emdash-trial",
+  "version": "0.0.3",
+  "private": true,
+  "type": "module",
+  "emdash": {
+    "label": "Starter",
+    "seed": "seed/seed.json"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "start": "node ./dist/server/entry.mjs",
+    "typecheck": "astro check",
+    "eval:init": "node scripts/seed-eval.mjs --schema-only",
+    "seed:eval": "node scripts/seed-eval.mjs",
+    "test:eval": "node --test src/lib/eval/score.test.mjs",
+    "px:report": "node scripts/metrics-report.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.1.5",
+    "@astrojs/react": "^7.0.0",
+    "astro": "^7.3.2",
+    "emdash": "^1.7.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10"
+  }
+}

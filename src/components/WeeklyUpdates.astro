@@ -1,0 +1,57 @@
+---
+/** 首页「本周更新」（手工配置；无条目则整块不渲染）。 */
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+interface Props {
+	items: any[];
+	zh: boolean;
+	locale: string;
+}
+const { items, zh, locale } = Astro.props;
+const L = (p: string) => {
+	if (/^https?:\/\//.test(p) || p.startsWith("#")) return p;
+	const url = getRelativeLocaleUrl(locale, p.replace(/^\/+|\/+$/g, ""), { normalizeLocale: false });
+	return url.endsWith("/") ? url : url + "/";
+};
+const list = (items || []).slice(0, 5);
+---
+
+{list.length > 0 && (
+	<section class="weekly" aria-labelledby="weekly-title">
+		<div class="weekly-head">
+			<span class="weekly-kicker">THIS WEEK</span>
+			<h2 id="weekly-title">{zh ? "本周更新" : "This week"}</h2>
+		</div>
+		<ul class="weekly-list">
+			{list.map((w) => (
+				<li>
+					<a class="weekly-item" href={L(w.link || "/")}>
+						<span class="weekly-date">{w.date}</span>
+						<span class="weekly-body">
+							<b>{zh ? w.titleZh : w.titleEn}</b>
+							<span class="weekly-sum">{zh ? w.summaryZh : w.summaryEn}</span>
+							<span class="weekly-impact">{zh ? "对你有啥用：" : "Why it matters: "}{zh ? w.impactZh : w.impactEn}</span>
+							<span class="weekly-src">{w.source} · {w.verifiedAt} · {zh ? "最后验证" : "verified"}：{w.verifiedBy}</span>
+						</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	</section>
+)}
+
+<style>
+	.weekly { margin: 1.4rem auto 0; width: 100%; max-width: 1120px; padding: 0 1rem; }
+	.weekly-kicker { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); margin-bottom: 0.15rem; }
+	.weekly-head h2 { margin: 0 0 0.7rem; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; color: var(--color-text); }
+	.weekly-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+	.weekly-item { display: flex; gap: 0.8rem; padding: 0.7rem 0.9rem; border: 1px solid var(--color-border); border-radius: 0.8rem; background: var(--color-surface); color: var(--color-text); text-decoration: none; transition: border-color 0.15s; }
+	.weekly-item:hover { border-color: var(--color-accent); }
+	.weekly-date { flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; color: var(--color-text-muted); padding-top: 0.12rem; }
+	.weekly-body { display: flex; flex-direction: column; gap: 0.18rem; min-width: 0; }
+	.weekly-body b { font-size: 0.88rem; font-weight: 700; line-height: 1.45; }
+	.weekly-sum { font-size: 0.78rem; line-height: 1.55; color: var(--color-text-secondary); }
+	.weekly-impact { font-size: 0.76rem; line-height: 1.55; color: var(--color-accent-ink); }
+	.weekly-src { font-size: 0.66rem; color: var(--color-text-muted); }
+	@media (max-width: 560px) { .weekly-item { flex-direction: column; gap: 0.2rem; } }
+</style>

@@ -1,0 +1,343 @@
+---
+/**
+ * 评测过程记实区块：把一次 TRACE-DSH 评测的阶段时间线、失败/重跑、环境前置与复盘要点
+ * 完整展示在产物子页顶部，让页面从「产物陈列」升级为「可复核的评测过程」。
+ */
+import type { EvalChronicle, ChronicleStatus } from "../data/eval-chronicles";
+
+interface Props {
+	chronicle: EvalChronicle;
+}
+const { chronicle } = Astro.props;
+const statusLabel: Record<ChronicleStatus, string> = { ok: "通过", warn: "注意", fail: "失败", info: "记录" };
+const statusGlyph: Record<ChronicleStatus, string> = { ok: "✓", warn: "!", fail: "✕", info: "i" };
+---
+
+<section class="ec" id="process" aria-label="评测过程记实">
+	<header class="ec-head">
+		<div class="ec-head-main">
+			<span class="ec-kicker">PROCESS RECORD · 评测过程记实</span>
+			<h2>过程总览</h2>
+			<p class="ec-summary">{chronicle.summary}</p>
+		</div>
+		<div class={`ec-verdict st-${chronicle.verdict.tone}`}>
+			<span>评测结论</span>
+			<b>{chronicle.verdict.label}</b>
+			<small>{chronicle.verdict.note}</small>
+		</div>
+	</header>
+
+	<dl class="ec-meta">
+		<div><dt>开始</dt><dd>{chronicle.startedAt}</dd></div>
+		<div><dt>结束</dt><dd>{chronicle.endedAt}</dd></div>
+		<div><dt>历时</dt><dd>{chronicle.duration}</dd></div>
+		<div><dt>评审</dt><dd>{chronicle.reviewers}</dd></div>
+	</dl>
+
+	<div class="ec-env">
+		<span class="ec-env-label">环境与前置</span>
+		<ul>
+			{chronicle.environment.map((e) => <li>{e}</li>)}
+		</ul>
+	</div>
+
+	<div class="ec-subhead">
+		<h3>过程时间线</h3>
+		<span>{chronicle.steps.length} 步 · 失败与重跑同样如实记录</span>
+	</div>
+	<ol class="ec-timeline">
+		{chronicle.steps.map((s, i) => (
+			<li class={`ec-step st-${s.status}`}>
+				<div class="ec-rail" aria-hidden="true">
+					<span class="ec-dot">{statusGlyph[s.status]}</span>
+					{i < chronicle.steps.length - 1 && <span class="ec-line"></span>}
+				</div>
+				<div class="ec-body">
+					<div class="ec-top">
+						<time>{s.time}</time>
+						<span class="ec-phase">{s.phase}</span>
+						<span class="ec-badge">{statusLabel[s.status]}</span>
+					</div>
+					<h4>{s.title}</h4>
+					<p class="ec-detail">{s.detail}</p>
+					{s.metrics && s.metrics.length > 0 && (
+						<ul class="ec-metrics">
+							{s.metrics.map((m) => (
+								<li><span>{m.label}</span><b>{m.value}</b></li>
+							))}
+						</ul>
+					)}
+					{(s.evidence || s.href) && (
+						<p class="ec-evidence">
+							{s.evidence && <><b>证据</b> <span>{s.evidence}</span></>}
+							{s.href && <a href={s.href}>{s.hrefLabel ?? "查看证据 →"}</a>}
+						</p>
+					)}
+				</div>
+			</li>
+		))}
+	</ol>
+
+	{chronicle.takeaways.length > 0 && (
+		<section class="ec-takeaways" aria-label="复盘要点">
+			<h3>这次评测留下的经验</h3>
+			<ul>
+				{chronicle.takeaways.map((t) => <li>{t}</li>)}
+			</ul>
+		</section>
+	)}
+</section>
+
+<style>
+	.ec {
+		border: 1px solid var(--color-border);
+		background: var(--color-surface);
+		padding: 1rem 1.1rem;
+		margin-top: 0.9rem;
+	}
+	.ec-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(190px, 240px);
+		gap: 0.8rem 1rem;
+		align-items: start;
+	}
+	@media (max-width: 720px) {
+		.ec-head { grid-template-columns: 1fr; }
+	}
+	.ec-kicker {
+		display: block;
+		font-size: 0.64rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		color: var(--color-text-muted);
+	}
+	.ec-head h2 {
+		margin: 0.18rem 0 0.35rem;
+		font-size: 1.02rem;
+		font-weight: 800;
+		color: var(--color-text);
+	}
+	.ec-summary {
+		margin: 0;
+		font-size: 0.8rem;
+		line-height: 1.7;
+		color: var(--color-text-secondary);
+	}
+	.ec-verdict {
+		border: 1px solid var(--color-border);
+		border-left: 3px solid var(--color-text);
+		background: var(--color-surface-2);
+		padding: 0.55rem 0.7rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+	.ec-verdict.st-warn, .ec-verdict.st-fail { border-left-color: var(--bp-orange, #ff6b35); }
+	.ec-verdict.st-info { border-left-color: var(--bp-violet, #b071e4); }
+	.ec-verdict span {
+		font-size: 0.64rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		color: var(--color-text-muted);
+	}
+	.ec-verdict b {
+		font-size: 1.25rem;
+		font-weight: 800;
+		line-height: 1.25;
+		color: var(--color-text);
+	}
+	.ec-verdict small {
+		font-size: 0.68rem;
+		line-height: 1.55;
+		color: var(--color-text-muted);
+	}
+
+	.ec-meta {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.45rem;
+		margin: 0.75rem 0 0;
+	}
+	@media (max-width: 760px) { .ec-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	.ec-meta > div {
+		border: 1px solid var(--color-border);
+		background: var(--color-surface-2);
+		padding: 0.4rem 0.55rem;
+		min-width: 0;
+	}
+	.ec-meta dt {
+		font-size: 0.62rem;
+		letter-spacing: 0.08em;
+		font-weight: 700;
+		color: var(--color-text-muted);
+	}
+	.ec-meta dd {
+		margin: 0.12rem 0 0;
+		font-size: 0.74rem;
+		line-height: 1.5;
+		color: var(--color-text-secondary);
+		overflow-wrap: anywhere;
+	}
+
+	.ec-env {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 0.5rem 0.7rem;
+		align-items: start;
+		margin-top: 0.55rem;
+		border: 1px dashed var(--color-border);
+		padding: 0.5rem 0.65rem;
+	}
+	@media (max-width: 560px) { .ec-env { grid-template-columns: 1fr; } }
+	.ec-env-label {
+		font-size: 0.64rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--color-text-muted);
+		white-space: nowrap;
+	}
+	.ec-env ul { margin: 0; padding-left: 0.95rem; }
+	.ec-env li {
+		font-size: 0.72rem;
+		line-height: 1.65;
+		color: var(--color-text-secondary);
+	}
+
+	.ec-subhead {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.25rem 0.8rem;
+		margin: 1rem 0 0.55rem;
+		padding-bottom: 0.4rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+	.ec-subhead h3 {
+		margin: 0;
+		font-size: 0.86rem;
+		font-weight: 750;
+		color: var(--color-text);
+	}
+	.ec-subhead span { font-size: 0.68rem; color: var(--color-text-muted); }
+
+	.ec-timeline { list-style: none; margin: 0; padding: 0; }
+	.ec-step { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.65rem; }
+	.ec-rail { display: flex; flex-direction: column; align-items: center; }
+	.ec-dot {
+		flex: none;
+		width: 1.35rem;
+		height: 1.35rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.7rem;
+		font-weight: 800;
+		border: 1px solid var(--color-border);
+		background: var(--color-surface-2);
+		color: var(--color-text);
+	}
+	.st-ok .ec-dot { border-color: var(--color-text); }
+	.st-warn .ec-dot, .st-fail .ec-dot { border-color: var(--bp-orange, #ff6b35); color: var(--bp-orange, #ff6b35); }
+	.st-info .ec-dot { border-color: var(--bp-violet, #b071e4); color: var(--bp-violet, #b071e4); }
+	.ec-line { flex: 1; width: 1px; background: var(--color-border); margin: 0.2rem 0; min-height: 0.6rem; }
+	.ec-body { min-width: 0; padding-bottom: 0.95rem; }
+	.ec-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; }
+	.ec-top time {
+		font-size: 0.68rem;
+		font-weight: 700;
+		color: var(--color-text);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.ec-phase {
+		font-size: 0.64rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		padding: 0.08rem 0.4rem;
+		border: 1px solid var(--color-border);
+		color: var(--color-text-secondary);
+		background: var(--color-surface-2);
+	}
+	.ec-badge {
+		margin-left: auto;
+		font-size: 0.62rem;
+		font-weight: 700;
+		padding: 0.06rem 0.4rem;
+		border: 1px solid var(--color-border);
+		color: var(--color-text-muted);
+		white-space: nowrap;
+	}
+	.st-warn .ec-badge, .st-fail .ec-badge { border-color: var(--bp-orange, #ff6b35); color: var(--bp-orange, #ff6b35); }
+	.st-info .ec-badge { border-color: var(--bp-violet, #b071e4); color: var(--bp-violet, #b071e4); }
+	.ec-body h4 {
+		margin: 0.25rem 0 0.25rem;
+		font-size: 0.82rem;
+		font-weight: 750;
+		line-height: 1.45;
+		color: var(--color-text);
+	}
+	.ec-detail {
+		margin: 0;
+		font-size: 0.76rem;
+		line-height: 1.72;
+		color: var(--color-text-secondary);
+	}
+	.ec-metrics {
+		list-style: none;
+		margin: 0.4rem 0 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.4rem;
+	}
+	.ec-metrics li {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.35rem;
+		border: 1px solid var(--color-border);
+		background: var(--color-surface-2);
+		padding: 0.12rem 0.45rem;
+		font-size: 0.68rem;
+		line-height: 1.5;
+	}
+	.ec-metrics span { color: var(--color-text-muted); }
+	.ec-metrics b { font-weight: 700; color: var(--color-text); }
+	.ec-evidence {
+		margin: 0.4rem 0 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.5rem;
+		font-size: 0.68rem;
+		line-height: 1.55;
+		color: var(--color-text-muted);
+	}
+	.ec-evidence b {
+		font-size: 0.62rem;
+		letter-spacing: 0.06em;
+		color: var(--color-text-secondary);
+	}
+	.ec-evidence a { color: var(--color-accent-ink); text-decoration: none; font-weight: 700; white-space: nowrap; }
+	.ec-evidence a:hover { text-decoration: underline; }
+
+	.ec-takeaways {
+		margin-top: 0.3rem;
+		border-top: 1px dashed var(--color-border);
+		padding-top: 0.7rem;
+	}
+	.ec-takeaways h3 {
+		margin: 0 0 0.35rem;
+		font-size: 0.8rem;
+		font-weight: 750;
+		color: var(--color-text);
+	}
+	.ec-takeaways ul {
+		margin: 0;
+		padding-left: 1.05rem;
+		font-size: 0.75rem;
+		line-height: 1.7;
+		color: var(--color-text-secondary);
+	}
+	.ec-takeaways li + li { margin-top: 0.25rem; }
+</style>

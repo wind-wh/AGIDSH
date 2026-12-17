@@ -1,0 +1,170 @@
+---
+import Base from "../layouts/Base.astro";
+import InlineDocs from "./InlineDocs.astro";
+
+const zh = Astro.currentLocale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+
+// 栏目表：加一栏只需在此追加一项，选中态 / 面板 / 暗色规则由下方按表生成。
+// tone 需与 theme-neo.css 的 --neo-* 变量同名；DEEP 为该色在暗色下的同色相深调。
+const TABS = [
+	{
+		key: "impression",
+		en: "Impression",
+		zh: "印象",
+		url: "https://www.deepseek.com/harness/",
+		host: "deepseek.com/harness/",
+		leadEn: "What Harness is, and why it is built this way.",
+		leadZh: "Harness 是什么，以及它为什么这样设计。",
+		tone: "pink",
+		volume: "impression",
+	},
+	{
+		key: "quickstart",
+		en: "Quick start",
+		zh: "快速入门",
+		url: "https://deepseek-harness.github.io/deepseek-harness/guide/quickstart",
+		host: "deepseek-harness.github.io /guide/quickstart",
+		leadEn: "Install, configure a model, and run your first task.",
+		leadZh: "安装、配置模型，跑通第一个任务。",
+		tone: "lime",
+		volume: "quickstart",
+	},
+	{
+		key: "development",
+		en: "Development",
+		zh: "上手开发",
+		url: "https://deepseek-harness.github.io/deepseek-harness/develop/basic/",
+		host: "deepseek-harness.github.io /develop/basic/",
+		leadEn: "Project layout, config surface, and where your own logic hooks in.",
+		leadZh: "工程结构、配置面，以及你自己的逻辑挂在哪里。",
+		tone: "cyan",
+		volume: "development",
+	},
+	{
+		key: "cases",
+		en: "Cases",
+		zh: "案例",
+		url: "https://github.com/deepseek-ai/deepseek-harness/discussions/1351",
+		host: "github.com /discussions/1351",
+		leadEn: "Real builds: from a problem to a working plugin.",
+		leadZh: "真实例子：从一个问题到一个能用的插件。",
+		tone: "yellow",
+		volume: "cases",
+	},
+	{
+		key: "reference",
+		en: "Reference",
+		zh: "实战深入",
+		url: "https://deepseek-harness.github.io/deepseek-harness/reference/",
+		host: "deepseek-harness.github.io /reference/",
+		leadEn: "The full reference — every surface, option, and edge case.",
+		leadZh: "完整参考 —— 所有接口、选项与边界情况。",
+		tone: "orange",
+		volume: "reference",
+	},
+	{
+		key: "ecosystem",
+		en: "Ecosystem",
+		zh: "生态",
+		url: "https://www.agidsh.com/",
+		host: "agidsh.com / 插件索引",
+		leadEn: "Plugins, skins, clients — our own index of 9,877 projects.",
+		leadZh: "插件、皮肤、客户端 —— 本站索引收录 9,877 个项目。",
+		tone: "purple",
+		volume: "ecosystem",
+	},
+	{
+		key: "glossary",
+		en: "Glossary",
+		zh: "术语",
+		url: "https://deepseek-harness.github.io/deepseek-harness/reference/",
+		host: "deepseek-harness.github.io /reference/",
+		leadEn: "Cordis, profile, seam, ctx — the words you will keep meeting.",
+		leadZh: "Cordis、profile、seam、ctx —— 你会反复遇到的词。",
+		tone: "mint",
+		volume: "glossary",
+	},
+];
+
+const DEEP = {
+	pink: "#124a36",
+	lime: "#3d2557",
+	cyan: "#5c2820",
+	yellow: "#2a2d5c",
+	orange: "#1c3557",
+	purple: "#324d18",
+	mint: "#5c2039",
+};
+const DARK_ON = "#f4f6f9";
+
+const tabCss = TABS.map((tab) => `
+html[data-theme="neo"] #hg-tab-${tab.key}:checked ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { transform: translate(4px, 4px); box-shadow: none; background: var(--neo-${tab.tone}); ${tab.tone === "lime" ? "color: var(--neo-ink);" : ""} }
+html[data-theme="neo"] #hg-tab-${tab.key}:focus-visible ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { outline: 3px solid var(--neo-pink); outline-offset: 3px; }
+html[data-theme="neo"] #hg-tab-${tab.key}:checked ~ .hg-panels #hg-panel-${tab.key} { display: block; }
+html[data-theme="neo"][data-mode="dark"] #hg-tab-${tab.key}:checked ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { background: ${DEEP[tab.tone] || "#2a2d5c"}; color: ${DARK_ON}; }
+`).join("");
+
+const n = TABS.length;
+const pageTitle = t("DeepSeek Harness Guide", "DeepSeek Harness 使用指南");
+const pageDesc = t(
+	`${n} tabs into DeepSeek Harness: ${TABS.map((tab) => tab.en.toLowerCase()).join(", ")}.`,
+	`DeepSeek Harness ${n} 个入口：${TABS.map((tab) => tab.zh).join("、")}。`,
+);
+---
+
+<Base title={pageTitle} pageTitle={pageTitle} description={pageDesc}>
+	<Fragment set:html={`<style>${tabCss}</style>`} />
+	<div class="harness-guide">
+		<header class="hg-sign">
+			<span class="hg-kicker">DEEPSEEK HARNESS · GUIDE</span>
+			<h1>{t("DeepSeek Harness Guide", "DeepSeek Harness 使用指南")}</h1>
+			<p class="hg-lead">
+				{t(
+					`${n} tabs, one page. Pick a tab — its full guide opens right below, no second click.`,
+					`${n} 个 Tab，就在这一页。点一个，整卷正文直接展开在下面，不用再点第二下。`,
+				)}
+			</p>
+		</header>
+
+		<div class="hg-switch">
+			{TABS.map((tab, i) => (
+				<input
+					class="hg-tab-input"
+					type="radio"
+					name="hg-tab"
+					id={`hg-tab-${tab.key}`}
+					checked={i === 0}
+				/>
+			))}
+
+			<nav class="hg-tabs" aria-label={t("Guide sections", "指南栏目")}>
+				{TABS.map((tab) => (
+					<label class={`hg-tab tone-${tab.tone}`} for={`hg-tab-${tab.key}`}>
+						<span class="hg-tab-name">{zh ? tab.zh : tab.en}</span>
+						<span class="hg-tab-go" aria-hidden="true">›</span>
+					</label>
+				))}
+			</nav>
+
+			<div class="hg-panels">
+				{TABS.map((tab) => (
+					<section
+						class={`hg-panel tone-${tab.tone}`}
+						id={`hg-panel-${tab.key}`}
+						data-slot={tab.key}
+					>
+						{tab.volume ? (
+							<InlineDocs lang={zh ? "zh-CN" : "en"} volume={tab.volume} />
+						) : (
+							<header class="hg-panel-head">
+								<h2>{zh ? tab.zh : tab.en}</h2>
+								<p class="hg-panel-lead">{zh ? tab.leadZh : tab.leadEn}</p>
+							</header>
+						)}
+					</section>
+				))}
+			</div>
+		</div>
+	</div>
+</Base>

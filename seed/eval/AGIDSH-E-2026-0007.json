@@ -1,0 +1,244 @@
+{
+  "evalCode": "AGIDSH-E-2026-0007",
+  "pluginRef": "rohitg00-agentmemory",
+  "pluginName": "agentmemory",
+  "repo": "https://github.com/rohitg00/agentmemory",
+  "npm": "@agentmemory/agentmemory",
+  "author": "rohitg00（GitHub rohitg00/agentmemory，Apache-2.0）",
+  "license": "Apache-2.0",
+  "versionEvaluated": "0.9.36",
+  "commit": "main（2026-12-16 13:21Z pushed；npm 0.9.36 于 2026-12-13 发布）",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-16",
+  "recheckDue": "2027-03-16",
+  "dshVersion": "0.3.0-rc.2",
+  "environment": "Ubuntu (WSL2) · Node 22.24.0 · DSH 0.3.0-rc.2（WSL headless profile）· 评测模型路由 TokenPlus deepseek/deepseek-v4.1-flash-1214 · 无任何 LLM/向量 API Key（agentmemory 走默认 noop provider + bm25-only）",
+  "evaluators": ["AGIDSH 编辑部（单人）"],
+  "isDoubleBlind": false,
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "npm 包 391 文件 / 13,251,874B，dist 87 文件 / 11,179,278B 静态扫描：无 new Function；eval( 仅 4 处且均出现在文档/技能文本里；child_process/execSync 多处（CLI 控守护进程、拉起 iii-engine、探针）；未发现读取 ~/.ssh、~/.aws 等凭据路径的行为，反而在隐私过滤里把 id_rsa/.pem/.env 列进脱敏清单；外联域名集中于 localhost/127.0.0.1、github.com、npm 镜像与大模型厂商 API（默认均不启用）。默认仅本机 3111 REST / 3113 查看器，无云端强制上报；未做动态抓包与全量依赖审计（依赖含 @anthropic-ai/claude-agent-sdk 等）。"
+      },
+      {
+        "key": "installable",
+        "status": "warn",
+        "note": "connect dsh --with-hooks 1s 写入 ~/.dsh/cordis.patch.yml + AGENTS.md；daemon 首启需要自动下载 iii-engine v0.25.1（14.29MB tgz / 32.8MB 二进制）：直连 github.com 实测约 25KB/s（4.8MB 后停留在 300s max-time 边缘），本次未跑通自动安装；改用 gh-proxy 镜像 2.7s 拉取并按内置 SHA-256（0f486f0f…）校验、手动落 ~/.agentmemory/bin/iii 后 28s 就绪。MCP 与 hooks 实测可用（保存/跨会话召回/自动采集）。"
+      },
+      {
+        "key": "domestic",
+        "status": "warn",
+        "note": "npm 安装（2 个 npx 缓存共 ~703MB）与 REST/查看器均本机可用；但首启引擎二进制只从 github.com Releases 拉取，直连极慢，文档未给国内镜像开关（仅 GitHub 直链）；CLI/文档/查看器为英文，无中文界面或中文文档；npx 拉 @agentmemory/mcp 时还带出 262MB 依赖。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "agentmemory stop --force 立即停掉 worker/engine，3111/3113 端口释放；remove --force 删除 preferences 与 32.8MB 二进制，但数据目录 ~/.local/share/agentmemory（28MB）是单独询问、非交互下保留；DSH 侧 ~/.dsh/cordis.patch.yml 与 ~/.dsh/AGENTS.md 不会自动移除（残留悬空 hooks 路径）。手动 rm 这 2 文件 + 2 目录后，普通 headless 任务 6s 输出 OK；~/.npm/_npx 里 ~703MB 缓存仍在。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶；安全扫描通过，安装（首启 GitHub 下载）、国内可用与可逆性为提示项。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "来源可靠（30,956 星 Apache-2.0 开源、npm 官方 scope @agentmemory、引擎 iii 0.25.1 SHA-256 写死校验），静态扫描未见凭据窃取或远程代码，默认只用本地 3111/3113、无需任何 API Key，隐私过滤自带 .env/id_rsa/.ssh 脱敏清单。扣分：首启引擎二进制只认 github.com，国内直连实测约 25KB/s 卡在 300s 上限；依赖树很重（node_modules 含 onnxruntime、@anthropic-ai/claude-agent-sdk 等）；hooks 默认自动采集提示词与工具结果进本地库，用户需知情。",
+      "userReason": "来路清楚的大开源项目，默认只把记忆存在你自己电脑上、不用填任何 API Key，还会自动帮你把密钥类文件挡在记忆外；但第一次启动要从 GitHub 下一个 33MB 的引擎，国内直连基本卡死。",
+      "items": {
+        "scan": {
+          "score": 4.0,
+          "reason": "包 391 文件 / 13.25MB，dist 87 文件 / 11.18MB：grep 未见 new Function；eval( 4 处均为文档/技能文本；child_process/execSync 用于守护进程与引擎管理；~/.ssh/.aws 零命中，id_rsa/.pem/.env 只出现在采集脱敏规则里；外联域名以 localhost/127.0.0.1/github.com 及可选模型厂商 API 为主；无安装前/后钩子脚本（package.json 仅测试/构建类 scripts，prepack 之外无 install 钩子）。未做动态抓包与依赖全审。",
+          "userReason": "代码里没查到偷密钥或乱传数据的行为，反倒是把 SSH 私钥、.env 这类文件列入过滤名单；依赖很多，没有逐个审计。"
+        },
+        "permission": {
+          "score": 4.0,
+          "reason": "权限面与功能匹配：只写 ~/.dsh/cordis.patch.yml 与 ~/.dsh/AGENTS.md（可逆，均为连接器生成）、~/.agentmemory（preferences/secret/bin）、~/.local/share/agentmemory（状态库）、~/.npm/_npx 缓存；守护进程只监听 127.0.0.1:3111/3113 与引擎端口；不索取任何模型/向量 API Key（默认 noop + bm25）。提醒：--with-hooks 后提示词、回复、工具结果会自动写入本地记忆库，属高敏数据，需知情。",
+          "userReason": "要的权限就是写它自己的目录和两个 DSH 配置文件，不碰别的软件；但它会自动记下你对话的内容，存在本机，敏感场合要留意。"
+        },
+        "supplyChain": {
+          "score": 4.0,
+          "reason": "来源可追溯：GitHub rohitg00/agentmemory（30,956 星 / 2,768 fork / Apache-2.0 / 2026-02-25 建仓、2026-12-16 仍在推送，未归档），npm @agentmemory/agentmemory@0.9.36（2026-12-13，13.25MB 解包，391 文件，maintainer 与仓库一致）；引擎 iii v0.25.1 由 CLI 内置 SHA-256 表校验（本次镜像下载实测 sha256 0f486f0f… 与内置值一致）；依赖含 @anthropic-ai/claude-agent-sdk、iii-sdk、onnxruntime 等重型传递依赖，node_modules 合计约 703MB。",
+          "userReason": "仓库和 npm 包对得上、活跃维护，连它要下载的引擎都带哈希校验；缺点是装起来体积很大。"
+        },
+        "domestic": {
+          "score": 2.5,
+          "reason": "核心功能（记忆保存/召回）在本机离线状态下即可完成，不依赖境外服务；npm 拉包与镜像拉引擎都很快（gh-proxy 2.7s）。但：首启自动安装 iii-engine 只从 github.com Releases 直连（实测 ~25KB/s，14.29MB 包 300s 内下不完）；npm 安装需拉 ~703MB 依赖；CLI/README/查看器全英文，无中文文档或语言切换。",
+          "userReason": "装好之后完全在本机跑，中文对话没问题，记忆也认中文字句；但首次安装要从 GitHub 拉引擎，不加代理几乎下不动，界面和文档也没有中文。",
+          "evidence": [
+            { "type": "run", "label": "首启自动下载进程与速率", "quote": "ps: curl -fsSL ... github.com/iii-hq/iii/releases/download/iii/v0.25.1/iii-x86_64-unknown-linux-gnu.tar.gz; size 380,928B → 4,796,416B over ~150s (~27KB/s); script max-time 300" },
+            { "type": "run", "label": "镜像直下与校验", "quote": "gh-proxy: http=200 size=14292474 t=2.68s; sha256 0f486f0fb175013fdebd482735228a47de5fd5014d375a9720cb4f958341208a 与内置 0.25.1 linux-gnu 值一致" }
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "装上后实际表现稳定：守护进程 3111 健康、MCP 保存与跨会话召回一次通过、hooks 自动采集产生了 1 个会话 2 条 observation，普通任务不干扰。但首次启动的引擎下载在弱 GitHub 网络下会卡到超时、264MB 的 MCP 依赖让首个 DSH 会话耗时 ~74s；卸载自动化不完整（数据目录询问保留、DSH 配置残留）。",
+      "userReason": "用起来之后它挺可靠：存进去的暗号，新开一个会话 8 秒就答出来了，还自动把聊天记了下来；但第一次装/第一次开会话要下很多东西，网络不好会一直等，卸载也得手动扫尾。",
+      "items": {
+        "install": {
+          "score": 3.0,
+          "reason": "connect dsh --with-hooks 1s 成功写入 DSH 配置；但 daemon 首启自动下载 iii-engine 直连 github 实测约 25KB/s 未在 300s 内完成；手动镜像 2.7s 落盘 + SHA 校验后 28s 就绪。首会话拉 npx @agentmemory/mcp 形成 262MB 缓存，整轮 T-03 耗时 ~74s；总体 ~703MB npx 缓存 + 32.8MB 二进制 + 28MB 状态。文档未声明国内镜像/离线放置办法。",
+          "userReason": "连接 DSH 只要 1 秒，但守护进程第一次启动要去 GitHub 下 33MB 引擎，直连下不动；还要拉几百 MB 依赖。",
+          "evidence": [
+            { "type": "run", "label": "t01-connect / t02-daemon", "quote": "connect exit=0 elapsed=1s; dry-run 0s; first boot: auto-installing iii-engine; direct download stalled ~27KB/s; after mirror binary: boot to healthy ~28s; status: connected v0.9.36 at http://localhost:3111" }
+          ]
+        },
+        "stability": {
+          "score": 3.0,
+          "reason": "守护进程连续运行约 2 分钟无崩溃、状态健康（heap 25MB，worker RSS 84MB）；T-03 保存+召回、T-04 跨会话召回均一次通过，无泄漏迹象。但只跑了一轮会话，未做 3 次重复与长时间运行测试，按校准单次稳定性上限 3.0。",
+          "userReason": "跑过的这一小段时间里很稳，两次测试都成了；但只试了一轮，没长时间挂着观察。"
+        },
+        "errorHandling": {
+          "score": 3.0,
+          "reason": "有可读的回执：status 给出 health/端口/进程就绪状态，connect --dry-run 可预演，REST 未授权返回 401 JSON，引擎下载带 SHA-256 校验失败会删档。但：直连下载极慢时无进度/速率提示，只能干等到 300s 超时；remove --force 在非交互环境对数据目录默认保留且无显式参数；hooks 路径悬空时未提示失效。",
+          "userReason": "状态和体检输出都挺好懂，还能先演练；就是下载卡住时不给进度，卸载时数据目录会不会删也没说清。",
+          "evidence": [
+            { "type": "run", "label": "t06-uninstall/remove.out", "quote": "remove --force deleted preferences.json and bin/iii (31.3MB); then prompt 'Delete memory data directory ... really delete ...? Yes/No' kept in non-interactive; cordis.patch.yml and AGENTS.md remain; data dir 28MB remains" }
+          ]
+        },
+        "reversibility": {
+          "score": 3.0,
+          "reason": "stop --force 干净停服（3111/3113 端口释放，进程归零）；remove --force 删除偏好与 32.8MB 二进制。但数据目录 28MB 被保留（非交互），~/.dsh/cordis.patch.yml（含指向 npx 缓存的 hooks 路径）与 ~/.dsh/AGENTS.md 不被移除，需手动 rm 2 文件 + 2 目录；清理后普通 headless 任务 6s 输出 OK、tokenplus 配置未受影响；~/.npm/_npx 约 703MB 缓存仍在。",
+          "userReason": "停服很干脆；卸载能删掉主程序，但聊天记忆库、DSH 里的配置和几百 MB 缓存会留下，得自己动手清理。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "边界写得清楚且适配到位：官方文档专门有 DeepSeek Harness 页，一行 connect 即接入（MCP + 原生 hooks 双通路），AGENTS.md 指导模型何时该回忆/保存；实测模型能按自然语言准确调用 memory_save / memory_recall。扣分在触发负样本未测、hooks 路径写死 npx 缓存导致可迁移性一般。",
+      "userReason": "它专门适配了 DeepSeek Harness，一条命令就接上，还写了说明教 AI 什么时候主动记、什么时候去查；中文说的暗号也能准确存准取。",
+      "items": {
+        "boundary": {
+          "score": 4.0,
+          "reason": "docs/dsh.md 明确写出测试过的 DSH 版本（0.2.1-rc.2，本机 0.3.0-rc.2 实际可用）、connect 写法、AGENTS.md 行为、自动采集范围（提示词/回复/工具结果/权限提示/压缩摘要，排除图片与合成消息）、AGENTMEMORY_CAPTURE_ALLOW/DENY/OUTPUT_MAX 控制项；README 说明默认无 LLM（noop provider）与 bm25-only 检索，功能边界一目了然。",
+          "userReason": "文档把支持哪些 DSH 版本、能记什么、不记什么、默认关掉哪些高级功能都说明了；没发现越界行为。"
+        },
+        "trigger": {
+          "score": 3.5,
+          "reason": "工具命名空间 mcp__agentmemory__*（memory_save/memory_recall/memory_smart_search/memory_sessions）；T-03 明确要求后，模型连续正确调用 memory_save 再 memory_recall 并复述结果；T-04 新会话仅凭提示即召回暗号；AGENTS.md 引导先召回。未构造「不该触发记忆」的负样本对照（仅观察到卸载后普通任务 6s 正常），按口径 trigger ≤ 3.5。",
+          "userReason": "你让它记、让它查，它都照做而且结果准确；新会话也能自己去查；没专门测过「它会不会乱记东西」。",
+          "evidence": [
+            { "type": "run", "label": "t03-mcp-save/headless.log", "quote": "memory_save -> mem_mxq8yhwx_5dfe00a497de; memory_recall 蓝鲸-47 -> layer memory score 1 facts 用户在 AGIDSH 的评测暗号是 蓝鲸-47" }
+          ]
+        },
+        "ioClarity": {
+          "score": 4.0,
+          "reason": "CLI help 列出全部子命令与参数（connect/status/doctor/stop/remove/import-jsonl 等），connect --dry-run 逐项列出将改动的文件；status 面板含健康、会话/观察/记忆计数、provider/embeddings 状态、存储路径与查看器地址；memory_save/recall 返回结构化 JSON（id、facts、score、layer）。小瑕疵：connect --help 打印的是全局帮助而非子命令专属。",
+          "userReason": "命令和参数说明很全，还能先看它会改哪些文件；保存/查询返回的 JSON 也很规整，一看就懂。"
+        },
+        "scenarioMatch": {
+          "score": 4.0,
+          "reason": "切中高频痛点：编码 agent 跨会话记不住偏好与结论。实测保存一句中文暗号后，新会话 8 秒内召回成功；采集钩子自动把提示记成 observation；与 DSH 原生能力不冲突，作为 MCP 工具与 hooks 挂载；适合需要长期偏好/项目约定的用户。",
+          "userReason": "「上个会话说过的事，下个会话它还记得」，这正是长期用 AI 编码最烦的问题；实测确实做到了。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程规范度高：包结构清晰（CLI/MCP/integrations/compose worker）、语义化版本持续迭代、有独立测试与基准脚本、发布校验齐全。扣分：依赖包体积大（数百 MB 缓存）、首启静默下载体验不渐进、hooks 路径绑定 npx 缓存目录。",
+      "userReason": "项目做得很规整：命令行、MCP、DSH 适配各就各位，版本一直在更新；就是装起来太占地方。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "package.json 完整（name/version/type/main/types/exports/bin/optionalDependencies），dist 87 文件按功能分层（cli/config/connect/auth/integrations/dsh.mjs 等），独立 integrations 目录与 d.mts 类型声明，connect 适配器按 agent 分文件（dsh.mjs 42.8KB）；可选依赖 @huggingface/transformers、@node-rs/jieba 等做了隔离。缺点是传递依赖过重。",
+          "userReason": "目录和清单排得很清楚，DSH 适配单独成文件；就是依赖装完体积巨大。"
+        },
+        "docs": {
+          "score": 4.0,
+          "reason": "README 与 docs 体系齐（docs/dsh.md 专页说明测试版本、connect 命令、自动采集、变量开关、排障步骤）；AGENTS.md 注入的记忆使用指引简洁可执行；npm 包内含 AGENTS.md 与 integrations 源码；未提供中文文档。",
+          "userReason": "英文文档写得清楚，DSH 接入还有专门一页，照着做就能接上；可惜没有中文版。"
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "最短路很友好：npx 起服务 + 一条 connect，默认零配置、零 API Key、bm25 即可用，status/doctor 帮自检。但首次启动要下 33MB 引擎（直连卡）、首个 MCP 会话带 262MB 依赖下载，用户会面对无提示的长等待；高级能力（向量/LLM 压缩/图抽取/整合）需自配 key 与 flags。",
+          "userReason": "上手步骤确实只有两步，不用填 Key；就是第一次会在后台悄悄下很多内容，等得莫名其妙。"
+        },
+        "versioning": {
+          "score": 4.0,
+          "reason": "0.9.36 于 2026-12-13 发布，版本号语义化，npm 与 GitHub main 同步活跃（2026-12-16 仍在推送）；CLI 内置 iii 引擎多版本 SHA-256 表（含 0.25.0/0.25.1 全平台资产），支持 upgrade 子命令；integrations 适配层随主包发版。",
+          "userReason": "版本号规律、更新勤快，连内置引擎的哈希都按版本记着，升级有专门命令。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "核心承诺兑现：跨会话记住并召回中文事实，自动采集也生效。但代价很高：全过程占用约 703MB npm 缓存 + 33MB 引擎 + 28MB 状态、守护进程约 107MB 内存，首次链路耗时长，且默认关掉向量检索只靠 bm25。",
+      "userReason": "「记住暗号，下个会话还记得」这件事它真做到了，而且不用你教；但装它占空间很大，第一次也挺费时间。",
+      "items": {
+        "completion": {
+          "score": 4.0,
+          "reason": "T-03：要求保存「评测暗号 蓝鲸-47」并召回，memory_save 生成记忆 mem_mxq8yhwx_5dfe00a497de，memory_recall 命中 layer=memory、score=1；T-04：全新 headless 会话只问暗号，8s 内正确输出「蓝鲸-47」。hooks 自动产生 1 个 session、2 条 observation（prompt_submit）。核心任务全部通过，但只验证了记忆这一类场景。",
+          "userReason": "存进去的暗号，新开一个会话真的答出来了；还自动把这次对话记成了笔记。",
+          "evidence": [
+            { "type": "run", "label": "t03-mcp-save / t04-recall", "quote": "T-03 memory_save success=true id=mem_mxq8yhwx_5dfe00a497de; recall facts=[用户在 AGIDSH 的评测暗号是 蓝鲸-47。]; T-04 fresh session elapsed=8s answer=蓝鲸-47 (log bytes UTF-8 garbled as 钃濋哺-47)" },
+            { "type": "run", "label": "agentmemory status", "quote": "Sessions: 1; Observations: 2; Memories: 1; Health healthy; Provider noop; Embeddings bm25-only" }
+          ]
+        },
+        "gain": {
+          "score": 4.0,
+          "reason": "有记忆前后差异直接可见：无记忆时新会话不可能答出随机暗号；实测新会话 8s 内召回，且 AGENTS.md 让模型无需特别提示就先去查。省去用户重复交代偏好/约定的步骤。",
+          "userReason": "以前每开新会话都得从头交代背景，现在一句话就能让它想起之前说过的；省事是实打实的。",
+          "evidence": [
+            { "type": "run", "label": "t04-recall", "quote": "fresh headless session task '我在 AGIDSH 的评测暗号是什么？...' elapsed=8s output 蓝鲸-47" }
+          ]
+        },
+        "cost": {
+          "score": 2.5,
+          "reason": "成本偏高：npx 两个缓存合计约 703MB（agentmemory 441MB + mcp 262MB，含 onnxruntime、@anthropic-ai sdk 等）+ 引擎二进制 32.8MB + 状态库 28MB；守护进程常驻约 107MB RSS；首启引擎直连下载卡在 300s 上限、首个 MCP 会话 ~74s；每次召回返回约 346 tokens；默认 noop + bm25-only 使重型依赖多数用不上。",
+          "userReason": "为了记几句话，要占掉七八百 MB 硬盘、常驻一百来 MB 内存，第一次用还等很久，成本不太划算。",
+          "evidence": [
+            { "type": "run", "label": "du / ps 快照", "quote": "~/.npm/_npx/7dca643ec1f39b2a 441M; ~/.npm/_npx/ba4b5775a0ab44e2 262M; ~/.agentmemory 32M; ~/.local/share/agentmemory 28M; iii supervisor rss=23MB + worker rss=84MB; recall tokens_used=346" }
+          ]
+        },
+        "delight": {
+          "score": 3.5,
+          "reason": "有巧思：connect 一行同时接上 MCP 与 hooks 并写 AGENTS.md 指引；采集自动落 observation，按需存成记忆；无需任何 API Key 即可用；默认脱敏 .env/id_rsa 等敏感文件；自带 3113 查看器。惊喜被首启下载与体积拖累。",
+          "userReason": "接入不用写配置、自动记对话、还自带查看器，确实有超出预期的地方；就是装的过程太磨人。"
+        }
+      }
+    }
+  },
+  "summary": "实测 @agentmemory/agentmemory 0.9.36（GitHub rohitg00/agentmemory，30,956 星，Apache-2.0，npm 2026-12-13 发布）与 DSH 0.3.0-rc.2 集成。环境：WSL2 Ubuntu · Node 22.24.0 · WSL headless profile · TokenPlus deepseek/deepseek-v4.1-flash-1214 · 无 LLM/向量 Key（默认 noop + bm25）。接入：`agentmemory connect dsh --with-hooks` 1s，生成 ~/.dsh/cordis.patch.yml（MCP：npx -y @agentmemory/mcp；hooks：dist/integrations/dsh.mjs）与 ~/.dsh/AGENTS.md。守护进程：首启自动安装 iii-engine v0.25.1（14.29MB）直连 github.com 实测 ~27KB/s 未跑通，经 gh-proxy 2.7s 拉取并按内置 sha256 0f486f0f… 校验后手动落盘，28s 健康（3111 REST / 3113 viewer，worker RSS 84MB）。实测：T-03 headless 会话 memory_save 生成 mem_mxq8yhwx_5dfe00a497de 并 memory_recall 命中，T-04 全新会话 8s 正确回答暗号「蓝鲸-47」；hooks 自动采集 1 session/2 observations。成本：~/.npm/_npx 两缓存 ~703MB + 34MB 二进制/偏好 + 28MB 状态。卸载：stop --force 干净，remove --force 删除偏好与二进制，但数据目录 28MB 与 DSH 两配置文件残留，手动清理后普通任务 6s 恢复正常。局限：单人评测未双评；仅覆盖记忆保存/召回/自动采集，未测向量与 LLM 压缩、图谱、查看器 UI、长时运行与负样本触发；仅 1 轮运行未重复。",
+  "userSummary": "一个能让 DSH 跨会话记住你的大开源记忆插件：一条命令接上，实测在新会话里 8 秒答出了旧会话存的暗号，还自动帮忙记下聊天内容、默认不用任何 API Key。但代价不小：首次启动要从 GitHub 下 33MB 引擎（国内直连卡到超时，我是用镜像拉下来才跑通的），装完约 700MB 依赖缓存，卸载时还得手动清配置与记忆库。",
+  "pros": [
+    "核心能力真实可用：保存一句中文暗号，全新 headless 会话 8s 正确召回（蓝鲸-47）",
+    "接入简单：agentmemory connect dsh --with-hooks 1s 完成，自动写 MCP 配置 + hooks + AGENTS.md 指引",
+    "自动采集生效：无需显式保存，会话即产生 1 session / 2 observations",
+    "默认零凭据：不填任何 LLM/向量 API Key，noop provider + bm25-only 本机即可用，数据不出本机",
+    "来源与校验清晰：30,956 星 Apache-2.0，npm 0.9.36；内置 iii 引擎多版本 SHA-256 校验",
+    "卸载主流程可用：stop --force 立即停服释放端口，remove 删除 32.8MB 二进制"
+  ],
+  "cons": [
+    "首启自动下载 iii-engine 只走 github.com 直连：实测 ~27KB/s，300s 上限内下不完，需手动改走镜像",
+    "首次整体成本高：npx 缓存约 703MB + 引擎 32.8MB + 状态 28MB，守护进程常驻约 107MB 内存",
+    "首个 MCP 会话因 npx 拉 @agentmemory/mcp 耗时约 74s，无进度提示",
+    "hooks 路径写死 npx 缓存绝对路径（/home/uwind/.npm/_npx/…/dsh.mjs），缓存被清后即失效",
+    "卸载不彻底：remove --force 非交互下保留 28MB 数据目录；~/.dsh/cordis.patch.yml 与 ~/.dsh/AGENTS.md 残留需手删；~703MB npx 缓存留存",
+    "全英文 CLI 与文档，无中文界面或中文说明；默认关闭向量检索，语义召回未启用",
+    "只验证了 1 轮记忆保存/召回，未测长时运行、负样本触发与查看器界面"
+  ],
+  "fitFor": [
+    "经常用 DSH 编码、希望跨会话记住偏好/约定/暗号类耐久事实的用户",
+    "能接受 GitHub 直连慢、可预先用镜像放置引擎二进制或自备代理的用户",
+    "重视本地隐私、不想给记忆服务配任何 API Key 的用户",
+    "需要自动记录会话轨迹并偶尔检索的开发者（仓库≥700MB 空间充裕）"
+  ],
+  "notFitFor": [
+    "磁盘紧张或对常驻内存敏感的环境（约 700MB 缓存 + ~107MB RSS）",
+    "完全无法访问 GitHub Releases 且不会手动镜像三件套的新手",
+    "需要中文界面或中文文档的用户",
+    "要求一键卸载、零残留的生产环境（需手动清理配置、数据与缓存）",
+    "需要向量语义检索或 LLM 压缩整合的用户（默认关闭，需另配 Key 与 flags）"
+  ],
+  "advice": "值得一试，但不要在网络受限环境里直接 `npx @agentmemory/agentmemory` 等它自动装引擎。稳妥做法：① 先把 `~/.agentmemory/bin/iii` 从可信镜像取到并核对内置 sha256（v0.25.1 / 0.25.1 linux-gnu = 0f486f0fb175013fdebd482735228a47de5fd5014d375a9720cb4f958341208a）；② 运行 `agentmemory connect dsh --with-hooks` 并确认 `~/.dsh/AGENTS.md` 已写入；③ 熟悉 `agentmemory status` 看 3111 健康；④ 若在意自动采集隐私，用 AGENTMEMORY_CAPTURE_ALLOW/DENY 限制；⑤ 不再使用时依次 `agentmemory stop --force`、`agentmemory remove --force`，再手动删除 ~/.dsh/cordis.patch.yml、~/.dsh/AGENTS.md、~/.agentmemory、~/.local/share/agentmemory。不建议把它当唯一记忆源存关键机密。",
+  "alternatives": [],
+  "tests": [
+    { "id": "T-01", "task": "运行 `agentmemory connect dsh --dry-run` 与 `--with-hooks`，检查写入 ~/.dsh/cordis.patch.yml 与 ~/.dsh/AGENTS.md", "result": "pass", "wallMs": 1500, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0007/T-01" },
+    { "id": "T-02", "task": "启动 agentmemory 守护进程并等待 3111 健康（首启自动安装 iii-engine v0.25.1）", "result": "partial", "wallMs": 250000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0007/T-02" },
+    { "id": "T-03", "task": "headless DSH 会话调用 memory_save 保存暗号「蓝鲸-47」并 memory_recall 召回", "result": "pass", "wallMs": 74500, "tokenDelta": 346, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0007/T-03" },
+    { "id": "T-04", "task": "全新 headless 会话仅凭记忆回答 AGIDSH 评测暗号", "result": "pass", "wallMs": 8000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0007/T-04" },
+    { "id": "T-05", "task": "agentmemory stop --force、remove --force，手动清理残留并复测普通 headless 任务", "result": "partial", "wallMs": 20000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0007/T-05" }
+  ]
+}

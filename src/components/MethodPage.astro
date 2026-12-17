@@ -1,0 +1,141 @@
+---
+/** /evaluation 评测方法页（TRACE-DSH v1.0 公开版）。纯静态、无 JS 依赖。 */
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const DIMS = [
+	{ k: "T", zh: "Trust 可信任度", en: "Trust", q: zh ? "能不能放心用？" : "Can I trust it?", items: zh ? ["安全扫描", "最小权限", "供应链", "国内可用与中文"] : ["Security scan", "Least privilege", "Supply chain", "Accessible in China / Chinese"] },
+	{ k: "R", zh: "Reliability 可靠性", en: "Reliability", q: zh ? "能不能稳定用？" : "Does it work reliably?", items: zh ? ["安装与兼容", "稳定与一致", "异常处理", "卸载与恢复"] : ["Install & compatibility", "Stability & consistency", "Error handling", "Uninstall & recovery"] },
+	{ k: "A", zh: "Adaptability 适用性", en: "Adaptability", q: zh ? "该不该在这个场景用？" : "Is it the right fit?", items: zh ? ["能力边界", "触发精确度", "输入输出清晰", "场景匹配"] : ["Boundaries", "Trigger precision", "Clear I/O", "Scenario match"] },
+	{ k: "C", zh: "Convention 规范性", en: "Convention", q: zh ? "能不能被理解、维护、复用？" : "Can it be understood & maintained?", items: zh ? ["结构与元数据", "文档质量", "渐进式披露", "版本与变更"] : ["Structure & metadata", "Docs quality", "Progressive disclosure", "Versioning"] },
+	{ k: "E", zh: "Effectiveness 有效性", en: "Effectiveness", q: zh ? "用了以后问题真的解决了吗？" : "Does it solve the problem?", items: zh ? ["任务完成质量", "体验增益", "成本效率", "惊喜感"] : ["Task quality", "Experience gain", "Cost efficiency", "Delight"] },
+];
+const GATES = zh
+	? [
+			["安全 P0", "恶意代码 / 后门 / 窃取凭据等 → 不发布评分，标风险或下架"],
+			["安全 P1", "越权 / 明显安全缺陷 → 综合分封顶 3.0"],
+			["不可用", "干净环境装不上 / 启动失败 / 核心功能不可用 → 不入榜、不评分"],
+			["来源不可验证", "无公开源码且来源无法核实 → 封顶 3.5 + 标签"],
+			["国内不可直连", "核心功能依赖不可直连服务且无替代 → 封顶 3.5 + 提示"],
+		]
+	: [
+			["Security P0", "Malice / backdoor / credential theft → no score; flagged or delisted"],
+			["Security P1", "High-risk permissions or clear security defect → overall score capped at 3.0"],
+			["Unusable", "Cannot install / start / core feature broken in a clean environment → no score"],
+			["Unverifiable source", "No public source and origin can't be verified → capped at 3.5"],
+			["Not reachable in China", "Core feature depends on blocked services with no alternative → capped at 3.5"],
+		];
+const GRADES = [
+	["S", "4.5–5.0", zh ? "闭眼入" : "Install without hesitation"],
+	["A", "4.0–4.4", zh ? "推荐" : "Recommended"],
+	["B", "3.5–3.9", zh ? "可试" : "Worth a try"],
+	["C", "3.0–3.4", zh ? "谨慎" : "Use with care"],
+	["D", "< 3.0", zh ? "不推荐" : "Not recommended"],
+];
+---
+
+<div class="method-page">
+	<header class="method-hero">
+		<nav class="method-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Evaluation method", "评测方法")}</span></nav>
+		<span class="method-kicker">TRACE-DSH v1.0</span>
+		<h1>{t("How we evaluate DSH plugins", "我们怎么评 DSH 插件")}</h1>
+		<p class="method-sub">
+			{t("TRACE-DSH is a quality coordinate, not a final verdict. We publish what we tested, with evidence and dates — so you can decide whether a plugin deserves a try.", "TRACE-DSH 不是「终局裁判」，而是一套质量坐标：我们把测过的东西、证据和日期摆出来，帮你判断一个插件值不值得试。")}
+		</p>
+	</header>
+
+	<section class="method-card">
+		<h2>{t("Five dimensions, 20 items", "五维 20 项")}</h2>
+		<p class="method-p">{t("Each item is scored 0–5. Dimension score = average of its 4 items; overall score = equal-weight average of the five dimensions (both rounded to one decimal).", "每项 0–5 分。维度分 = 4 个子项的均值；综合分 = 五个维度的等权均值（均保留 1 位小数）。")}</p>
+		<div class="method-dims">
+			{DIMS.map((d) => (
+				<div class="method-dim">
+					<span class="method-letter">{d.k}</span>
+					<div>
+						<b>{zh ? d.zh : d.en}</b>
+						<span class="method-q">{d.q}</span>
+						<p>{d.items.join(zh ? " · " : " · ")}</p>
+					</div>
+				</div>
+			))}
+		</div>
+	</section>
+
+	<section class="method-card">
+		<h2>{t("Hard gates come before scores", "硬门槛先于分数")}</h2>
+		<ul class="method-gates">
+			{GATES.map((g) => (
+				<li><b>{g[0]}</b><span>{g[1]}</span></li>
+			))}
+		</ul>
+		<h2 style="margin-top:1.1rem">{t("Grades", "等级")}</h2>
+		<div class="method-grades">
+			{GRADES.map((g) => (
+				<span><b>{g[0]}</b><em>{g[1]}</em>{g[2]}</span>
+			))}
+		</div>
+	</section>
+
+	<section class="method-card">
+		<h2>{t("How an evaluation is done", "一次评测怎么做")}</h2>
+		<ol class="method-steps">
+			<li><b>{t("Lock the version", "锁版")}</b>{t("We pin the npm version / commit being reviewed. A report only speaks for that version.", "评测锁定 npm 版本 / commit；报告只对该版本负责。")}</li>
+			<li><b>{t("Safety check", "安全体检")}</b>{t("Static scan + AI review + sandbox run. P0/P1 findings trigger the gates above.", "静态扫描 + AI 审查 + 沙箱实跑；P0/P1 发现直接触发硬门槛。")}</li>
+			<li><b>{t("Run the fixed task set", "固定任务集实跑")}</b>{t("Five tasks: typical (zh), typical (other input), boundary, failure input, negative sample (should not trigger). Each runs three times.", "五条任务：典型（中文）、典型（另一输入）、边界、失败输入、负样本（不该触发）；每条重复 3 次。")}</li>
+			<li><b>{t("Two reviewers & evidence", "双人评分 + 证据")}</b>{t("Each score carries a reason and evidence (doc / code / trace / run). High and low scores must have evidence. In this first release, some reports are single-reviewer and say so explicitly.", "每个分数都带理由与证据（文档 / 代码 / trace / 运行记录）；高分与低分必须有证据。首版部分报告为单人评测，会在页面上明确写出「未双评」。")}</li>
+			<li><b>{t("Appeal & re-check", "申诉与复评")}</b>{t("Authors can appeal within 7 days. A new plugin version triggers a re-check; reports older than 90 days are marked 'due for re-check'.", "作者 7 日内可申诉；插件发新版触发复评；超过 90 天未复评标「待复评」。")}</li>
+		</ol>
+	</section>
+
+	<section class="method-card method-honest">
+		<h2>{t("Honest list — what we don't claim", "诚实清单——我们不声称的事")}</h2>
+		<ul>
+			<li>{t("Not official, not a security guarantee, not a final verdict.", "不是官方认证，不构成安全担保，也不是终局裁判。")}</li>
+			<li>{t("Not every report is double-reviewed (each report states its review mode).", "并非每份报告都双人背叉（每份报告会写明评审模式）。")}</li>
+			<li>{t("We do not score plugins we haven't tested — untested plugins show 'not evaluated'.", "没测过的插件不打分——显示「暂未评测」。")}</li>
+			<li>{t("We do not accept payment to change a score. A report only describes its version, environment and task set.", "不接受付费改分；报告只描述该版本、该环境、该任务集下的表现。")}</li>
+			<li>{t("Reproduction kits and full traces are on the roadmap (not public yet in this first release).", "复现包与完整 trace 在路线图中（首版尚未公开）。")}</li>
+		</ul>
+		<p class="method-appeal">{t("Found an error or want to appeal? Email ", "发现错误或作者申诉：")}<a href="mailto:sand-li@foxmail.com?subject=%E8%AF%84%E6%B5%8B%E7%94%B3%E8%AF%89">sand-li@foxmail.com</a>{t(" (we reply within 7 days).", "（7 日内答复）。")}</p>
+	</section>
+
+	<p class="method-foot">
+		{t("Method version v1.0 · last updated 2026-12-16 · published by AGIDSH 编辑部 (community, not DeepSeek).", "方法版本 v1.0 · 最后更新 2026-12-16 · 由 AGIDSH 编辑部发布（社区，非 DeepSeek 官方）。")}
+		<a href={zh ? "/zh-CN/picks/" : "/picks/"}>{t("See editor picks →", "去看编辑精选 →")}</a>
+	</p>
+</div>
+
+<style>
+	.method-page { max-width: 900px; margin: 0 auto; padding: 1.1rem 1.1rem 3rem; }
+	.method-crumb { display: flex; gap: 0.4rem; font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.7rem; }
+	.method-crumb a { color: inherit; text-decoration: none; }
+	.method-crumb a:hover { text-decoration: underline; }
+	.method-hero { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1rem; }
+	.method-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.method-hero h1 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+	.method-sub { margin: 0; font-size: 0.9rem; line-height: 1.75; color: var(--color-text-secondary); }
+	.method-card { border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); padding: 1rem 1.15rem; margin-bottom: 0.7rem; }
+	.method-card h2 { margin: 0 0 0.55rem; font-size: 0.98rem; font-weight: 750; }
+	.method-p { margin: 0 0 0.6rem; font-size: 0.82rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.method-dims { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+	@media (max-width: 640px) { .method-dims { grid-template-columns: 1fr; } }
+	.method-dim { display: flex; gap: 0.55rem; padding: 0.55rem 0.6rem; border: 1px solid var(--color-border); border-radius: 0.65rem; background: var(--color-surface-2); }
+	.method-letter { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 0.45rem; display: inline-flex; align-items: center; justify-content: center; background: var(--color-accent-soft); color: var(--color-accent-ink); font-weight: 800; font-size: 0.84rem; }
+	.method-dim b { display: block; font-size: 0.82rem; font-weight: 700; }
+	.method-q { display: block; font-size: 0.72rem; color: var(--color-text-muted); margin-top: 0.05rem; }
+	.method-dim p { margin: 0.25rem 0 0; font-size: 0.72rem; color: var(--color-text-secondary); line-height: 1.55; }
+	.method-gates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.8rem; }
+	.method-gates li { display: flex; gap: 0.5rem; line-height: 1.6; }
+	.method-gates b { flex: none; min-width: 8.5rem; color: var(--color-text); }
+	.method-gates span { color: var(--color-text-secondary); }
+	.method-grades { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+	.method-grades span { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.25rem 0.6rem; border: 1px solid var(--color-border); border-radius: 999px; font-size: 0.74rem; color: var(--color-text-secondary); background: var(--color-surface-2); }
+	.method-grades b { font-size: 0.8rem; color: var(--color-text); }
+	.method-grades em { font-style: normal; font-size: 0.68rem; color: var(--color-text-muted); }
+	.method-steps { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.82rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.method-steps b { color: var(--color-text); margin-right: 0.4rem; }
+	.method-honest ul { margin: 0; padding-left: 1.15rem; font-size: 0.82rem; line-height: 1.75; color: var(--color-text-secondary); }
+	.method-appeal { margin: 0.6rem 0 0; padding-top: 0.6rem; border-top: 1px dashed var(--color-border); font-size: 0.8rem; color: var(--color-text-secondary); }
+	.method-appeal a, .method-foot a { color: var(--color-accent-ink); }
+	.method-foot { margin-top: 0.9rem; font-size: 0.74rem; color: var(--color-text-muted); line-height: 1.7; }
+</style>

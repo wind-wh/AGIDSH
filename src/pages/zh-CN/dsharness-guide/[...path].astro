@@ -1,0 +1,22 @@
+---
+/** DSHarness Guide 子文档站（中文入口，多卷）。路径形如 /zh-CN/dsharness-guide/<volume>/<slug>/ */
+import DocSite from "../../../components/DocSite.astro";
+import { VOLUMES, isVolumeKey } from "../../../data/guide-volumes";
+import { GUIDE_CONTENT } from "../../../data/guide-content";
+
+const path = Astro.params.path ?? "";
+const parts = path.split("/").filter(Boolean);
+const [volume, slug] = parts;
+
+if (!volume || !isVolumeKey(volume)) {
+  return Astro.redirect("/zh-CN/dsharness-guide", 302);
+}
+const vol = VOLUMES[volume];
+if (!slug || !vol.pages.some((p) => p.slug === slug)) {
+  return Astro.redirect(`/zh-CN/dsharness-guide/${volume}/${vol.pages[0].slug}`, 302);
+}
+
+const html = GUIDE_CONTENT[`${volume}/${slug}`] ?? "<p>内容整理中。</p>";
+---
+
+<DocSite lang="zh-CN" volume={volume} slug={slug} html={html} />

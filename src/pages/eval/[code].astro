@@ -1,0 +1,6 @@
+---
+// 英文侧不提供独立评测页（V1.0 评测仅中文；en 详情页也不输出评测 Tab）
+export const prerender = false;
+
+return new Response("Not Found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+---

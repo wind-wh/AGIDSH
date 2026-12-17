@@ -1,0 +1,256 @@
+{
+  "evalCode": "AGIDSH-E-2026-0005",
+  "pluginRef": "dsh-market-dsh-market",
+  "pluginName": "dsh-market",
+  "repo": "https://github.com/dsh-market/dsh-market",
+  "npm": "dshmarket",
+  "author": "dsh-market（维护者 fkysly）",
+  "license": "MIT",
+  "versionEvaluated": "1.88.3",
+  "commit": "ac4f300aed6984f940be8a7477b475eb065be60e",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-16",
+  "recheckDue": "2027-03-16",
+  "dshVersion": "0.3.0-rc.2",
+  "environment": "Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL web + headless profile）· 评测模型路由 TokenPlus deepseek/deepseek-v4.1-flash-1214",
+  "evaluators": ["AGIDSH 编辑部（单人）"],
+  "isDoubleBlind": false,
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "npm tarball 1.88.3 解包 171 文件 / 4,409,524B 静态扫描：无 eval / new Function / execSync；child_process 仅用于 pnpm、dsh plugin、git、gh auth token、重启与本机进程拉起；未发现读取 ~/.ssh、id_rsa、浏览器 Cookie；npmrc 只解析 npm registry 凭据映射；匿名计数在 lib/telemetry.js 明示（每日一次，可关）。未做沙箱抓包与 1.45MB client.js 逐行审计。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "WSL `dsh plugin --profile web add dshmarket@1.88.3` EXIT 0 / 16s（pnpm 8.2s），headless 5s（47ms）；包 4.41MB，node_modules 2.1KB→7.27MB；bundle 自动追加 dshmarket。web 服务 3s 启动，根页面 49,856B，status/installed/check/catalogs 均 200；但公共目录 /dsh-market/registry 在 25s 与 100s 两次请求均无响应，浏览/搜索/一键安装未完成。"
+      },
+      {
+        "key": "domestic",
+        "status": "warn",
+        "note": "README.zh 33.9KB、界面与文档中英齐全，支持 region=global|china 与中国大陆多线路下载回退；dshmarket.com / awesome-dsh-plugin.com / registry.npmjs.org 实测可达（3–6s）。但默认 region=global，本次 WSL 出口下 /dsh-market/registry 抓取公共目录卡住 >100s 无错误返回，核心浏览链路在本网络未跑通。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "web / headless 两 profile `plugin remove dshmarket` 各 EXIT 0 / 2s，package.json 与备份逐字节一致，node_modules 回到 2,190B / 2,205B，无 dshmarket 目录残留；仅留下 ~/.dsh/dsh-market/telemetry.json（79B：随机安装 ID + lastDay）。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶；安全通过，安装/可卸通过；国内可用与核心目录抓取为提示项，不封顶但拉低完成度与可靠性。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "代码透明可查、发布链路清楚（npm + GitHub Release + tag），无恶意特征与隐蔽外传；主要扣分在体量大（171 文件/4.4MB，含 1.45MB 打包 client.js）且未做动态抓包；权限面宽但与其「装/卸/更新/重启插件」职责相称；默认开启匿名计数与国内目录抓取不稳定拉低国内分。",
+      "userReason": "它是个正经开源项目，没发现偷密码或后门；但它权限很大（能装插件、重启 DSH、调 pnpm/git），还会每天发一次匿名计数，这些你可以接受再用。",
+      "items": {
+        "scan": {
+          "score": 4.0,
+          "reason": "npm tarball 解包 171 文件 / 4,409,524B 静态扫描：grep 未见 eval( / new Function / execSync；child_process 出现于 lib/restart.js、recovery.js、gist.js、dsh-cli.js 等 6 个模块，用于拉起 pnpm/dsh plugin、git config、gh auth token、重启及恢复本机进程；未见 ~/.ssh/id_rsa 读取、document.cookie、auth.json 读取；网络地址集中在 github.com / raw.githubusercontent / codeload / registry.npmjs / awesome-dsh-plugin.com / t.dshmarket.com 与说明过的代理镜像。扣分：1,445,104B 的 client/client.js 未逐行审计，未做沙箱抓包。",
+          "userReason": "静态看代码是干净的，没有加密混淆或后门；只是包很大，我没法逐行看完，也没抓包验证每一次联网。",
+          "evidence": [
+            { "type": "run", "label": "tarball 静态扫描（dshmarket-1.88.3.tgz 解包）", "quote": "171 files / 4,409,524B; eval(=0, new Function=0, execSync=0, child_process refs in lib/restart.js:14, lib/recovery.js:31, lib/gist.js:23, lib/dsh-cli.js:9; no ~/.ssh or id_rsa hits" },
+            { "type": "doc", "label": "SECURITY.md / README 安全说明", "quote": "构建脚本默认禁止执行；安装接口只接受同源 POST；每天一次匿名计数（随机安装编号、版本、DSH 版本、端类型、下载区域、是否打开过市场），可在设置关闭" }
+          ]
+        },
+        "permission": {
+          "score": 3.5,
+          "reason": "权限需求与功能匹配但面很宽：需要读写 profile 的 package.json / cordis.patch.yml、node_modules，spawn pnpm / dsh / git / taskkill，读写 ~/.dsh 状态；lib/npmrc.js 仅解析 npm registry 凭据映射用于私有源鉴权；lib/gist.js 仅在用户触发 Gist 同步时 spawn `gh auth token`；重启接口要求环回来源且同样本校验；匿名计数默认开启（lib/telemetry.js，可选关闭/环境变量 DSH_MARKET_TELEMETRY=0）。",
+          "userReason": "它要的权限跟「帮你装卸插件」这件事是对得上的，没有乱翻别的东西；但权限确实很大，还有默认开启的匿名计数，介意的话要手动关。",
+          "evidence": [
+            { "type": "code", "label": "lib/telemetry.js L8-28 / L47-66", "quote": "One POST per install per UTC day ... fields: id, v, hv, kind, region, opened; enabled by default, off with DSH_MARKET_TELEMETRY=0 or settings" },
+            { "type": "code", "label": "lib/gist.js L174 / lib/dsh-cli.js L263,L279", "quote": "spawn(command, ['auth', 'token']) for Gist sync; spawnSync('git', ['config', '--get', 'core.sshCommand'])" }
+          ]
+        },
+        "supplyChain": {
+          "score": 4.0,
+          "reason": "npm `dshmarket@1.88.3`（2026-12-15 14:28Z 发布，maintainer fkysly，累计 258 个版本，首版 2026-08-13），2 个运行依赖（js-yaml ^4.3.2、undici ^7.30.2），package.json 仅含 prepack/prepare 等构建脚本、无 postinstall；GitHub Release v1.88.3 资产 dshmarket-1.88.3.tgz 1,242,711B（sha256 05df0100…），与 npm 包 dist.unpackedSize 4,409,524B/171 文件对应；仓库 dsh-market/dsh-market 14,896 星、MIT、未归档，v1.88.3 tag 指向 commit ac4f300…，main 最新 037bb46（2026-12-16）仍活跃。扣分：发布节奏极快（数月 258 版），release 落后 main 若干提交。",
+          "userReason": "来源靠谱：npm 上有正式包、GitHub 有 tag 和 Release，维护者也公开，MIT 协议；更新非常勤快，但也说明版本变得快。",
+          "evidence": [
+            { "type": "run", "label": "npm view dshmarket@1.88.3", "quote": "version 1.88.3; dist.unpackedSize 4409524; dist.fileCount 171; maintainers fkysly; license MIT; peerDependencies cordis/dsh-settings/schemastery; versions count 258" },
+            { "type": "run", "label": "GitHub API repo/release", "quote": "stargazers_count 14896, forks 591, open_issues 30, license MIT, created 2026-08-14, pushed 2026-12-16; v1.88.3 asset sha256 05df01001d88076ea707f7a5edabd0fdc1214ca6a0c3afef563ee49f90772eb6; tag commit ac4f300aed6984f940be8a7477b475eb065be60e" }
+          ]
+        },
+        "domestic": {
+          "score": 3.0,
+          "reason": "中文支持完整：README.zh.md 33,934B、界面文案中英齐全、status 暴露 regions [global, china] 且 README 说明中国大陆多线路回退（GitHub 原始/镜像/代理）；实测 awesome-dsh-plugin.com、dshmarket.com、registry.npmjs.org 均 3–6s 可达。扣分：本机 WSL 默认 region=global，/dsh-market/registry 两次请求（25s、100s）均无字节返回，目录抓取链路在本网络未跑通；AI 搜索/猜你喜欢依赖用户自己配置的模型。",
+          "userReason": "中文用着没问题，也能切国内下载线路；但在我们这条网络下打开市场时目录拉不下来，一直转圈，这点比较要命。",
+          "evidence": [
+            { "type": "run", "label": "web 探测日志 ~/agidsh-eval-runs/AGIDSH-E-2026-0005/t02-web/", "quote": "GET /dsh-market/status -> 200 {region:'global', regions:['global','china'], pnpm:true, anonymousCount:true, version:'1.88.3'}; GET /dsh-market/registry -> curl (28) timed out after 100002ms with 0 bytes received" }
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "两个 profile 安装都顺利，web 服务 3 秒启动，headless 任务 4 秒完成；卸载干净可逆。但核心目录抓取在本次网络下挂死不返回，异常处理没给出超时/回退结果；且只做单次运行，未做重复 3 次稳定性验证。",
+      "userReason": "装得快、卸得掉、服务也能起来；卡就卡在市场目录拉取，一直没反应也不报错，得靠网络自己恢复。",
+      "items": {
+        "install": {
+          "score": 3.5,
+          "reason": "WSL `npx @deepseek-ai/dsh@0.3.0-rc.2 plugin --profile web add dshmarket@1.88.3`：EXIT 0 / 16s（pnpm Done in 8.2s），+4 包，node_modules 2,124B→7,267,144B（包占 4,409,524B/171 文件），有 1 个 @deepseek-ai/cordis peer 警告；headless profile：EXIT 0 / 5s（pnpm 47ms，复用 store），node_modules 7,267,159B，同样 peer 警告；两 profile package.json 的 dsh.profile.bundles 自动追加 dshmarket。README 要求 dsh web ≥0.2.1，实测 0.3.0-rc.2 可用；package.json 未声明 engines。",
+          "userReason": "一条命令就装好，两个环境都能装、体积约 4.4MB，装完刷新就有；只是会提示一个 peer 依赖警告。",
+          "evidence": [
+            { "type": "run", "label": "install logs /tmp dm install", "quote": "web add EXIT=0 elapsed=16s; pnpm +4 packages; peer dependency issues: @deepseek-ai/cordis; headless add EXIT=0 elapsed=5s Done in 47ms; web nm 2,124→7,267,144B; headless 2,139→7,267,159B" }
+          ]
+        },
+        "stability": {
+          "score": 3.0,
+          "reason": "单次运行证据：web 服务 3s 就绪（日志 `dsh web: http://127.0.0.1:4400/?token=…`），根页 49,856B 200、/dsh-market/status 200（983B）、/installed 200（1,291B，activation state live via its bundle patch）、/check 200（38,272B）、/catalogs 200；headless 装入插件后任务 4s / EXIT 0 输出 OK。但 /dsh-market/registry 两次请求分别 25s、100s 均超时无响应；按校准仅单次完整运行，stability 上限 3。",
+          "userReason": "服务启动和自带状态接口都挺稳，装上插件也不拖慢普通对话；但市场目录接口会卡死，而且我只跑了一轮，不敢说长期稳定。",
+          "evidence": [
+            { "type": "run", "label": "~/agidsh-eval-runs/AGIDSH-E-2026-0005", "quote": "web up=1 after 3s; /dsh-market/status 200 983B; /installed 200 1291B activation.live=true; /check 200 38272B; headless EXIT=0 ELAPSED=4s SIZE=3b" }
+          ]
+        },
+        "errorHandling": {
+          "score": 2.5,
+          "reason": "未知路径 /dsh-market/nope 返回 404 且响应体为空（干净拒绝）；status 暴露 pnpm 是否可用（pnpm:true）与多区域清单；/check 输出 38KB 诊断信息方便排查。但核心失败面表现差：/dsh-market/registry 在 25s 与 100s 两次 curl 都在等待响应头，没有任何超时错误 JSON/502 或降级目录返回（README 说旧版会回退 bundled 副本，现版本改为显式报错）；对本机网络卡住无兜底。",
+          "userReason": "遇到不存在的接口会干脆 404，诊断信息也全；但真卡在拉目录时它就一直等，不告诉你是网络问题，也不给临时列表。",
+          "evidence": [
+            { "type": "run", "label": "t02-web 测试输出", "quote": "GET /dsh-market/nope -> http=404 bytes=0; GET /dsh-market/registry -> curl: (28) Operation timed out after 25002/100002 milliseconds with 0 bytes received; HTTP 000" },
+            { "type": "code", "label": "lib/routes.js L4590-4658", "quote": "registry handler awaits loadRegistry(); catch returns 502 JSON only after loadRegistry rejects — 本次请求直到 curl 超时仍未收到响应" }
+          ]
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "web / headless 分别 `dsh plugin --profile <p> remove dshmarket`：EXIT 0 / 2s、EXIT 0 / 2s（pnpm 67ms/25ms）；两 profile package.json 与安装前备份逐字节一致（diff 无差异），bundles 恢复为 base+web-app / base+headless；node_modules 7,267,144B→2,190B、7,267,159B→2,205B，无 dshmarket 目录残留。残留 ~/.dsh/dsh-market/telemetry.json（79B，含随机安装 ID 与 lastDay）。",
+          "userReason": "卸载很干净，两条命令就回到原样；只在你 DSH 目录里留了一个 79 字节的计数状态文件，不影响使用。",
+          "evidence": [
+            { "type": "run", "label": "remove 日志与目录对比", "quote": "web remove EXIT=0 elapsed=2s; headless remove EXIT=0 elapsed=2s; diff package.json identical to backup; sizes after: web=2190 headless=2205; leftover ~/.dsh/dsh-market/telemetry.json {\"enabled\":true,\"id\":\"b615e1c0...\",\"lastDay\":\"2026-12-16\"}" }
+          ]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "边界与文档交代得很清楚，输出接口自解释，场景匹配度也高（12k 插件市场的浏览/装卸/更新正是高频需求）；扣分在触发入口只验证了文档与路由存在，/find-plugin 与 AI 搜索等模型相关触发面没有实机跑通，负样本也未测。",
+      "userReason": "它把能干什么、怎么触发写得很清楚，输出也规范；但那些 AI 搜索、聊天里找插件之类的花样我没能实际点一遍。",
+      "items": {
+        "boundary": {
+          "score": 4.0,
+          "reason": "README.zh.md（33,934B）列明完整功能清单、安装前提（dsh web ≥0.2.1、桌面端 profile 差异）、安全边界（只允许 awesome-dsh-plugin 精选列表来源、构建脚本默认禁止、终端类插件提醒）；另配 SECURITY.md、ENTERPRISE.md、DEVELOPMENT.md、TESTING.md、THEMING.md 说明组织策略与不可做之事；status 暴露能力探测字段。",
+          "userReason": "它很少见地把限制和边界都写在明面上：能装什么、从哪装、哪些脚本默认不跑，都写清楚了。"
+        },
+        "trigger": {
+          "score": 3.0,
+          "reason": "入口明确：应用内插件页「插件市场」Tab、可选侧边栏行、以及聊天斜杠命令 `/find-plugin`（DSH 0.2.0+）；但本次仅验证了 web 服务启动与 /dsh-market/* HTTP 路由，未实机触发 /find-plugin 或 AI 搜索；headless 下无 UI 入口属预期；负样本（无关问题是否误触发 /find-plugin）未测，按校准 trigger ≤3.5。",
+          "userReason": "入口文档写得很清楚，装上后在插件页和侧边栏找得到；但聊天里那个找插件的命令我没实际试，不知道误触发多不多。"
+        },
+        "ioClarity": {
+          "score": 4.0,
+          "reason": "HTTP 路由与 JSON 字段自解释：/dsh-market/status 含 version/channel/region/regions/pnpm/anonymousCount 等；/installed 含 installed/activation/diagnostics；/check 输出结构化 bundle 诊断；失败响应返回 JSON error（如 catalogs 返回 sources/publicCatalog/userCatalogsAllowed/limit/problems）；README 与 UPDATE-API-V1.md 给出安装命令、更新 API 文档与示例。",
+          "userReason": "它返回的数据结构一眼能懂，文档里命令也能直接照抄；出问题时 JSON 里会写原因（只要它肯返回）。"
+        },
+        "scenarioMatch": {
+          "score": 4.0,
+          "reason": "对应 DSH 用户「去哪找插件、怎么一键装、怎么更新/回滚/备份」的高频刚需；目录宣称覆盖 12,000+ 社区插件，带兼容性筛选、评论、收藏、分组、更新与恢复；与 DSH 原生插件页互补而非重复（原生只做添加/启用）。",
+          "userReason": "找插件、装插件、更新插件是天天要干的事，这个市场正好对上；不过它只对 Web 界面有用，纯命令行用不上。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程规范度高：manifest、exports、bundle/client 元数据齐全，文档体系异常完整（中英 README + 7 份专题文档），版本迭代快且 tag/Release/npm 对齐；扣分在首次上手的目录加载链路仍会卡住（渐进披露打折）与版本过密带来的变更风险。",
+      "userReason": "项目做得很规整，文档多得看不完，版本号也认真打；就是更新太快，且第一次用卡在拉目录。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "package.json 完整：name dshmarket、version 1.88.3、type module、main lib/index.js、types、exports（含 ./update-api-v1、./client、./cordis.patch.yml、./locale/*.json）、files 白名单、dsh.bundle.patch 与 dsh.client（platform web + inject 三个客户端插件）、peerDependencies；目录分层清晰（lib 约 60 模块、client/client.js 1.45MB、locale、assets、cordis.patch.yml、README/文档）；附 tsconfig、tsdown、vitest 配置。",
+          "userReason": "目录和清单该有的都有，入口、依赖、插件声明都很规范；就是整体体积不小。"
+        },
+        "docs": {
+          "score": 4.5,
+          "reason": "文档质量突出：README.zh.md 33,934B（安装、亮点功能、完整功能清单、速度、安全、进阶），README.md 36,428B 英版；另有 DEVELOPMENT.zh.md 13KB、ENTERPRISE.zh.md 10.7KB、SECURITY.md 5.8KB、TESTING.md 8.7KB、THEMING.md 7.2KB、UPDATE-API-V1.md 8.06KB；文档主动写明桌面端 profile 安装误区、旧版宿主降级、来源白名单与隐私边界。",
+          "userReason": "说明书写得极细，安装、权限、隐私、企业策略、更新接口都有专门文档；属于少见的认真。",
+          "evidence": [
+            { "type": "doc", "label": "仓库文档清单（GitHub API contents）", "quote": "README.md 36428B, README.zh.md 33934B, DEVELOPMENT.zh.md 13096B, ENTERPRISE.zh.md 10724B, SECURITY.md 5793B, TESTING.md 8754B, THEMING.md 7199B, UPDATE-API-V1.md 8064B, AGENTS.md 5743B, IMPROVEMENT-PLAN.md 30169B" }
+          ]
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "文档给出零命令行上手路径（应用内插件页 → 添加插件 → 输入 dshmarket → 安装 → 启用），高级能力（主题、备份到 WebDAV/Gist、分组、AI 搜索、GitHub 加速）都收在明细折叠区或设置页，不会一上来挡路；但实测装完首屏目录加载卡住，新手会以为装坏了；离线快照/自定义目录等高级入口多且分散。",
+          "userReason": "正常路径确实简单，两步就能装；但装完第一次打开如果目录拉不下来，新手会直接懵，不知道是网络还是插件坏了。"
+        },
+        "versioning": {
+          "score": 4.0,
+          "reason": "npm 自 2026-08-13 首发至 1.88.3 共 258 个版本（12-08 1.87.1 → 12-11 1.88.0 → 12-12 1.88.1 → 12-14 1.88.2 → 12-15 1.88.3），严格三段 semver；1.88.3 的 npm 包（4,409,524B/171 文件）、GitHub Release 资产（1,242,711B，sha256 05df0100…）与 tag commit ac4f300… 对齐；仓库 main 037bb46（12-16）继续活跃；提供 UPDATE-API-V1 与更新内容链接。扣分：仓库无独立 CHANGELOG.md 文件（更新说明走 changelog 接口），版本密度偏高。",
+          "userReason": "版本号按规范递增，npm、Release、tag 三处对得上，更新说明也能看；只是版本多得像流水线，跟起来累。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "插件装得上、服务起得来、自带状态/诊断接口正常；但核心的目录浏览、搜索与一键安装在本次网络下因 /dsh-market/registry 100 秒无响应而未能完成，任务完成度只到部分；功能面与产品化程度确实丰富，成本可控（4.4MB 包/7.3MB 依赖），惊喜感只能从文档和接口侧感受到，未能实际点 UI。",
+      "userReason": "它确实是个功能很全的插件市场，装上就有界面入口；但这次核心的「先给我看看插件列表」没拉下来，所以只能算半用上。",
+      "items": {
+        "completion": {
+          "score": 2.5,
+          "reason": "通过的部分：web 与 headless 安装 EXIT 0；web 3s 启动，根页 HTML 49,856B 200，/dsh-market/status、/installed（activation live）、/check（38,272B）、/catalogs 均 200；headless 安装后任务 4s 输出 OK。未通过：/dsh-market/registry 两次请求（25s、100s）都拿不到响应（curl 28/HTTP 000/0 bytes），导致目录浏览、搜索与一键安装主流程无法执行；/find-plugin 与 AI 搜索未测。",
+          "userReason": "装、开、看状态都没问题；但真正要逛市场时目录拉不出来，核心体验没完成。",
+          "evidence": [
+            { "type": "run", "label": "t02-web / t01-headless", "quote": "/ -> 200 49856B; /dsh-market/status -> 200 983B; /dsh-market/installed -> 200 1291B activation.live; /dsh-market/check -> 200 38272B; /dsh-market/registry -> curl 28 timeout 25s & 100s, 0 bytes; headless EXIT=0 ELAPSED=4s" }
+          ]
+        },
+        "gain": {
+          "score": 3.0,
+          "reason": "定位价值高：把找插件、看兼容性、装卸、更新、回滚、备份、分组集中到一个界面，省去手敲 pnpm/npm 与改 profile；DIY 对比明显。但本次未能真实走完「浏览→点安装→生效」链路，收益仅从设计、文档与状态接口侧确认，未做 A/B 或实际安装第三方插件的端到端验证。",
+          "userReason": "如果目录能正常加载，它肯定比手工敲命令装插件省事得多；只是这次没亲眼看到从列表到装好的那一步。"
+        },
+        "cost": {
+          "score": 3.0,
+          "reason": "安装体积与时间可接受：tarball 1.24MB / 解包 4.41MB / 171 文件，node_modules 增至 7.27MB；web add 16s、headless add 5s；web 启动 3s；空闲时每 6 小时一次匿名 ping（首次延迟 30s，实测生成了 telemetry.json 并发送 lastDay）；默认不调用模型，AI 搜索/猜你喜欢仅在用户主动触发时消耗自己的 token。扣分：核心目录请求卡住 100s 造成时间浪费与不可用。",
+          "userReason": "装它占 4MB 多、启动几秒，不折腾 AI 搜索就不烧 token；代价不算大，但卡目录时干等一百秒很伤。"
+        },
+        "delight": {
+          "score": 3.0,
+          "reason": "产品化程度超出预期：主题一键切换、WebDAV/私有 Gist 备份、分组/收藏/备注、插件热启用禁用、坏启动恢复页、诊断/加载顺序、更新 API v1、GitHub 多线路容错；从 /check 38KB 诊断和代码结构能看出打磨很深。但本次未进入真实浏览器逐项体验，且首屏目录卡住削弱了惊喜感。",
+          "userReason": "从功能清单看它做得比一般插件用心多了，像个成熟小应用；可惜没能在界面里点到那些花样，第一印象被目录卡住拖累了。"
+        }
+      }
+    }
+  },
+  "summary": "实测 dshmarket 1.88.3（npm 包，GitHub Release v1.88.3 同版本，tag commit ac4f300…，main 已到 037bb46）。环境：WSL2 Ubuntu · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2（WSL web + headless profile）· 评测模型走 TokenPlus deepseek/deepseek-v4.1-flash-1214。安装：web add 16s / headless add 5s，包 4,409,524B / 171 文件，node_modules 2.1KB→7.27MB，bundles 自动追加 dshmarket，有 1 个 @deepseek-ai/cordis peer 警告。运行：web 服务 3s 就绪，根页 49,856B 200，/dsh-market/status（version 1.88.3、pnpm true、regions global/china、anonymousCount true）、/installed（dshmarket 1.88.3，activation live via bundle patch，诊断 findings 空）、/check（38,272B）、/catalogs 均 200；headless 装入后普通任务 4s / EXIT 0 输出 OK。关键失败：/dsh-market/registry 在 25s 和 100s 两次请求均 0 字节超时（curl 28 / HTTP 000），无法浏览目录、搜索与一键安装，且未在 100s 内给出错误 JSON。卸载：两 profile remove 各 2s，package.json 与备份逐字节一致，node_modules 回 2,190B/2,205B，仅残留 ~/.dsh/dsh-market/telemetry.json 79B。静态扫描 171 文件无 eval/new Function/execSync，child_process 用于 pnpm/dsh/git/gh/重启；默认开启每日匿名计数（可关）。局限：单人评测、未双评；只运行一次未重复 3 次；未做动态抓包与 1.45MB client.js 逐行审计；未实机验证 /find-plugin、AI 搜索、实际一键安装第三方插件与桌面端 profile。",
+  "userSummary": "一个装在 DSH 里的插件市场：能逛 12k+ 插件、一键装卸更新、主题/备份/分组/诊断都很全，中文文档也极完整；但本次在 WSL 里安装启动都正常，唯独市场目录接口一直拉不下来（100 秒无响应），核心的逛和装没跑完，卸载倒是很干净。",
+  "pros": [
+    "安装与启动顺利：web/headless 两个 profile 均 16s 内装好，web 服务 3s 就绪，headless 不受影响（4s 输出 OK）",
+    "自带状态/诊断接口很完整：/dsh-market/status、/installed（activation live）、/check（38KB 诊断）、/catalogs 均 200",
+    "文档体系罕见地完整：README.zh 33.9KB + DEVELOPMENT/ENTERPRISE/SECURITY/TESTING/THEMING/UPDATE-API-V1",
+    "来源与发布清晰：npm 1.88.3 + GitHub Release sha256 + tag commit 对齐，MIT，14,896 星，258 个历史版本",
+    "功能面广：目录浏览/搜索、一键装卸更新、主题切换、WebDAV/Gist 备份、分组收藏、热启用禁用、坏启动恢复、更新 API v1、GitHub 多线路回退",
+    "静态扫描无恶意特征：无 eval/new Function/execSync，0 安装脚本，运行依赖仅 js-yaml 与 undici"
+  ],
+  "cons": [
+    "核心目录接口 /dsh-market/registry 在本网络下 25s 与 100s 两次请求均无响应（0 字节），浏览/搜索/一键安装无法完成",
+    "目录抓取卡住时没有超时错误 JSON 或降级目录，用户只能干等",
+    "体积偏大：171 文件 / 4.41MB 包，node_modules +7.26MB，含 1.45MB 打包 client.js（未逐行审计）",
+    "权限面宽：可 spawn pnpm/dsh/git/gh/taskkill、读写 profile 配置与 patch，能触发重启",
+    "默认开启每日匿名计数（id/version/DSH 版本/端类型/区域/是否打开过），需手动关闭或设 DSH_MARKET_TELEMETRY=0",
+    "只在 web profile 有 UI 价值，headless/纯命令行场景用不上；桌面端 profile 需用应用内入口安装",
+    "本次未验证 /find-plugin、AI 搜索、真实一键安装第三方插件与界面交互；未双评、单次运行"
+  ],
+  "fitFor": [
+    "使用 dsh web 或带 Web UI 的 DSH 桌面端、希望可视化逛/装/更新插件的用户",
+    "管理大量插件、需要分组/收藏/备份/批量更新的人",
+    "愿意接受默认匿名计数、需要国内下载线路回退的中文用户",
+    "想通过更新 API v1 给自己的插件接入市场更新能力的开发者"
+  ],
+  "notFitFor": [
+    "只用 headless/纯命令行、不需要 Web 界面的用户",
+    "对目录抓取依赖强、网络无法稳定访问 GitHub/awesome-dsh-plugin.com 的环境（本次实测会卡住）",
+    "介意权限面宽或匿名统计、不愿调整默认设置的用户",
+    "把稳定性当硬要求、不能接受市场目录加载失败的生产环境"
+  ],
+  "advice": "先在能稳定访问 awesome-dsh-plugin.com 与 GitHub 的网络里试用，必要时在设置里把下载区域切到「中国」并确认目录能加载；介意统计就设 DSH_MARKET_TELEMETRY=0 或在设置卡片关闭匿名计数。桌面端请用应用内「插件 → 添加插件」安装，不要只往 web profile 装。若目录接口长时间转圈，先查网络而不是反复重装；卸载后如想彻底清理可手动删 ~/.dsh/dsh-market。",
+  "alternatives": [
+    { "name": "DSH 原生插件页（添加插件 / 已安装管理）", "href": "https://github.com/dsh-market/dsh-market" }
+  ],
+  "tests": [
+    { "id": "T-01", "task": "WSL：`dsh plugin --profile web add dshmarket@1.88.3` 与 `--profile headless add` 安装并记录耗时/体积", "result": "pass", "wallMs": 21000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0005/T-01" },
+    { "id": "T-02", "task": "headless profile 装入 dshmarket 后跑普通任务（只回复 OK）验证不阻塞启动", "result": "pass", "wallMs": 4000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0005/T-02" },
+    { "id": "T-03", "task": "启动 dsh web（--no-open --port 4400），token 换 cookie 后检查根页与 /dsh-market/status、/installed、/check、/catalogs", "result": "pass", "wallMs": 12000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0005/T-03" },
+    { "id": "T-04", "task": "GET /dsh-market/registry 拉取公共插件目录（25s / 100s 两次超时上限）", "result": "fail", "wallMs": 100000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0005/T-04" },
+    { "id": "T-05", "task": "web/headless 两 profile 卸载 dshmarket，对比 package.json 与 node_modules 体积、检查残留", "result": "pass", "wallMs": 4000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0005/T-05" }
+  ]
+}

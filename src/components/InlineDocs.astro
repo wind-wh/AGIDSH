@@ -1,0 +1,176 @@
+---
+/**
+ * 内联文档站：把一卷的全部子页直接嵌进 Tab 面板。
+ *
+ * 纯 CSS 的页切换（每组 radio + 兄弟选择器），无 JS。
+ * 样式只用 --neo-* / --ds-vol 变量，暗色自动跟随。
+ */
+import { VOLUMES, type VolumeKey } from "../data/guide-volumes";
+import { GUIDE_CONTENT } from "../data/guide-content";
+
+interface Props {
+  lang: "en" | "zh-CN";
+  volume: VolumeKey;
+}
+
+const { lang, volume } = Astro.props;
+const zh = lang === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+
+const vol = VOLUMES[volume];
+const NAV = vol.pages;
+const gid = `hg-pg-${volume}`;
+
+const css = NAV.map(
+  (p) => `
+#${gid}-${p.slug}:checked ~ .hg-docs-side .hg-dnav-${p.slug} { border-left-color: var(--ds-vol); background: color-mix(in srgb, var(--ds-vol) 42%, transparent); }
+#${gid}-${p.slug}:checked ~ .hg-docs-side .hg-dnav-${p.slug} .hg-dnav-num { opacity: 1; }
+#${gid}-${p.slug}:checked ~ .hg-docs-main .hg-page-${p.slug} { display: block; }
+#${gid}-${p.slug}:focus-visible ~ .hg-docs-side .hg-dnav-${p.slug} { outline: 3px solid var(--neo-pink); outline-offset: 2px; }
+`,
+).join("");
+---
+
+<Fragment set:html={`<style>${css}</style>`} />
+
+<div class="hg-docs" data-tone={vol.tone}>
+  {
+    NAV.map((p, i) => (
+      <input
+        class="hg-dpage-input"
+        type="radio"
+        name={gid}
+        id={`${gid}-${p.slug}`}
+        checked={i === 0}
+      />
+    ))
+  }
+
+  <aside class="hg-docs-side" aria-label={t(`${vol.en} pages`, `${vol.zh}子页`)}>
+    <div class="hg-docs-title">{t(vol.en, vol.zh)}</div>
+    <nav class="hg-docs-nav">
+      {NAV.map((p, i) => (
+        <label class={`hg-dnav-item hg-dnav-${p.slug}`} for={`${gid}-${p.slug}`}>
+          <span class="hg-dnav-num">{String(i + 1).padStart(2, "0")}</span>
+          <span class="hg-dnav-label">{t(p.en, p.zh)}</span>
+        </label>
+      ))}
+    </nav>
+    <div class="hg-docs-foot">{t(vol.footEn, vol.footZh)}</div>
+  </aside>
+
+  <div class="hg-docs-main">
+    {NAV.map((p) => (
+      <article
+        class={`docs-article hg-dpage hg-page-${p.slug}`}
+        set:html={GUIDE_CONTENT[`${volume}/${p.slug}`] ?? "<p>内容整理中。</p>"}
+      />
+    ))}
+  </div>
+</div>
+
+<style>
+  .hg-docs {
+    display: grid;
+    grid-template-columns: 246px minmax(0, 1fr);
+    gap: 1.6rem;
+    align-items: start;
+  }
+
+  .hg-dpage-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hg-docs-side {
+    position: sticky;
+    top: 1rem;
+    padding: 0.9rem 0.75rem 1rem;
+    border: var(--neo-line-thick, 3px) solid var(--neo-ink, #111);
+    background: var(--neo-paper, #fffdf4);
+    box-shadow: 5px 5px 0 var(--neo-ink, #111);
+  }
+
+  .hg-docs-title {
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid color-mix(in srgb, var(--neo-ink, #111) 30%, transparent);
+    font-family: var(--ds-font-display, inherit);
+    font-size: 0.98rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  .hg-docs-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .hg-dnav-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.4rem 0.45rem;
+    border-left: 4px solid transparent;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.35;
+    cursor: pointer;
+    color: var(--neo-ink, #111);
+  }
+
+  .hg-dnav-item:hover {
+    background: color-mix(in srgb, var(--ds-vol, var(--neo-lime)) 26%, transparent);
+  }
+
+  .hg-dnav-num {
+    font-family: var(--ds-font, monospace);
+    font-size: 0.68rem;
+    opacity: 0.55;
+  }
+
+  .hg-dnav-label {
+    flex: 1;
+  }
+
+  .hg-docs-foot {
+    margin-top: 0.85rem;
+    padding-top: 0.55rem;
+    border-top: 2px dashed color-mix(in srgb, var(--neo-ink, #111) 42%, transparent);
+    font-size: 0.68rem;
+    line-height: 1.45;
+    color: var(--neo-mute, #666);
+  }
+
+  .hg-docs-main {
+    min-width: 0;
+  }
+
+  .hg-dpage {
+    display: none;
+    max-width: 72ch;
+  }
+
+  /* 卷的 tone → 侧栏强调色 */
+  .hg-docs[data-tone="lime"] { --ds-vol: var(--neo-lime); }
+  .hg-docs[data-tone="cyan"] { --ds-vol: var(--neo-cyan); }
+  .hg-docs[data-tone="orange"] { --ds-vol: var(--neo-orange); }
+  .hg-docs[data-tone="yellow"] { --ds-vol: var(--neo-yellow); }
+  .hg-docs[data-tone="purple"] { --ds-vol: var(--neo-purple); }
+  .hg-docs[data-tone="mint"] { --ds-vol: var(--neo-mint); }
+  .hg-docs[data-tone="pink"] { --ds-vol: var(--neo-pink); }
+
+  @media (max-width: 900px) {
+    .hg-docs { grid-template-columns: 1fr; gap: 1rem; }
+    .hg-docs-side { position: static; }
+    .hg-docs-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 520px) {
+    .hg-docs-nav { grid-template-columns: 1fr; }
+  }
+</style>

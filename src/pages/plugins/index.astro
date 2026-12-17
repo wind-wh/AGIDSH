@@ -1,0 +1,15 @@
+---
+import ListPage from "../../components/ListPage.astro";
+
+/** 插件目录页：?view=authors 时在同一路由内切换为作者列表（不再另起 /authors/）。 */
+const view = Astro.url.searchParams.get("view");
+const isAuthors = view === "authors";
+---
+
+{
+	isAuthors ? (
+		<ListPage kind="authors" collection="authors" title="Authors" heading="作者" />
+	) : (
+		<ListPage kind="plugins" collection="plugins" title="Plugins" heading="插件目录" />
+	)
+}

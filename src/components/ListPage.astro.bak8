@@ -1,0 +1,245 @@
+---
+/** 通用列表页（插件 / 作者 / 博客 / 快讯）：原生 i18n + 排序 / 类型筛选。 */
+import { getEmDashCollection, getSiteSettings } from "emdash";
+import { Image } from "emdash/ui";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import Base from "../layouts/Base.astro";
+import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import CategorySidebar from "./CategorySidebar.astro";
+import { PLUGIN_TOTAL, AUTHOR_TOTAL } from "../utils/categories";
+import {
+	PLATFORM_FILTERS,
+	compareBy,
+	fetchAllEntries,
+	hasPlatform,
+	resolveSort,
+	sortsFor,
+} from "../utils/list-query";
+
+interface Props {
+	kind: "plugins" | "authors" | "blog" | "news";
+	collection: string;
+	title: string;
+	heading?: string;
+}
+
+const { kind, collection, title, heading } = Astro.props;
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+
+const PAGE_SIZE = kind === "authors" ? 48 : 24;
+
+const params = Astro.url.searchParams;
+const cursor = params.get("cursor") || undefined;
+const sort = resolveSort(kind, params.get("sort"));
+const typeKey = kind === "plugins" ? (params.get("type") ?? "") : "";
+/** platform 是 JSON 数组字段，where 匹配不到，只能全量拉取后本地过滤。 */
+const localFilter = Boolean(typeKey);
+
+const setCache = (hint: unknown) => {
+	if (Astro.cache?.enabled && hint) Astro.cache.set(hint as any);
+};
+
+let entries: any[] = [];
+let nextCursor: string | undefined;
+let filteredTotal: number | undefined;
+
+if (localFilter) {
+	const all = await fetchAllEntries(
+		getEmDashCollection as any,
+		collection,
+		{ [sort.field]: sort.dir },
+		setCache,
+	);
+	const matched = all.filter((row) => hasPlatform(row, typeKey));
+	matched.sort(
+		(a, b) => compareBy(sort.field, a, b) * (sort.dir === "asc" ? 1 : -1),
+	);
+	filteredTotal = matched.length;
+	const start = Math.max(0, Number.parseInt(params.get("cursor") ?? "0", 10) || 0);
+	entries = matched.slice(start, start + PAGE_SIZE) as any[];
+	nextCursor =
+		start + PAGE_SIZE < matched.length ? String(start + PAGE_SIZE) : undefined;
+} else {
+	const res = await getEmDashCollection(collection as any, {
+		orderBy: { [sort.field]: sort.dir },
+		limit: PAGE_SIZE,
+		cursor,
+	});
+	entries = res.entries;
+	nextCursor = res.nextCursor;
+	setCache(res.cacheHint);
+}
+
+const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
+
+const seg = kind === "news" ? "ai-news" : kind;
+const hrefOf = (s: string) =>
+	getRelativeLocaleUrl(locale, `${seg}/${s}`, { normalizeLocale: false });
+
+const hasSidebar = kind === "plugins" || kind === "authors";
+
+/** 在保留当前所有参数的前提下改写 / 删除某几个（cursor 一律重置）。 */
+const buildUrl = (overrides: Record<string, string | null>) => {
+	const next = new URLSearchParams(params);
+	next.delete("cursor");
+	for (const [key, value] of Object.entries(overrides)) {
+		if (value === null || value === "") next.delete(key);
+		else next.set(key, value);
+	}
+	const qs = next.toString();
+	return `${Astro.url.pathname}${qs ? `?${qs}` : ""}`;
+};
+
+const nextUrl = (c: string) => {
+	const next = new URLSearchParams(params);
+	next.set("cursor", c);
+	return `${Astro.url.pathname}?${next.toString()}`;
+};
+
+const sortOptions = sortsFor(kind);
+
+const totalOf =
+	kind === "authors" ? AUTHOR_TOTAL : kind === "plugins" ? (filteredTotal ?? PLUGIN_TOTAL) : entries.length;
+const countLine =
+	kind === "blog" || kind === "news"
+		? t(`${entries.length} items on this page`, `本页 ${entries.length} 条`)
+		: t(
+				`${totalOf.toLocaleString("en-US")} ${kind === "authors" ? "authors" : "plugins"} · ${sort.en}`,
+				`共 ${totalOf.toLocaleString("en-US")} ${kind === "authors" ? "位作者" : "个插件"} · ${sort.zh}`,
+			);
+
+const coverOf = (e: any) => e.data.preview ?? e.data.avatar ?? e.data.cover ?? null;
+const descOf = (e: any) => e.data.description ?? e.data.excerpt ?? e.data.bio ?? "";
+const metaOf = (e: any) => {
+	if (kind === "plugins")
+		return `⭐ ${(e.data.stars ?? 0).toLocaleString("en-US")} · ${e.data.license ?? ""}`;
+	if (kind === "authors")
+		return `${e.data.plugin_count ?? 0} plugins · ⭐ ${(e.data.stars ?? 0).toLocaleString("en-US")}`;
+	return e.data.source_date ?? "";
+};
+---
+
+<Base title={title} description={title}>
+	<div class="ds-main">
+		<div class={hasSidebar ? "ds-workbench" : ""}>
+			{hasSidebar && <CategorySidebar activeView={kind === "authors" ? "authors" : "plugins"} />}
+			<div class={hasSidebar ? "ds-wb-main" : ""}>
+				<h1>{heading ?? title}</h1>
+
+				<p class="ds-list-count">{countLine}</p>
+
+				<div class="ds-toolbar">
+					<div class="ds-toolbar-group">
+						<span class="ds-toolbar-label">{t("Sort", "排序")}</span>
+						{sortOptions.map((s) => (
+							<a
+								class="ds-chip"
+								href={buildUrl({ sort: s.key })}
+								aria-current={s.key === sort.key ? "true" : undefined}
+							>
+								{zh ? s.zh : s.en}
+							</a>
+						))}
+					</div>
+					{kind === "plugins" && (
+						<div class="ds-toolbar-group">
+							<span class="ds-toolbar-label">{t("Type", "类型")}</span>
+							{PLATFORM_FILTERS.map((f) => (
+								<a
+									class="ds-chip"
+									href={buildUrl({ type: f.key || null })}
+									aria-current={f.key === typeKey ? "true" : undefined}
+								>
+									{zh ? f.zh : f.en}
+								</a>
+							))}
+						</div>
+					)}
+				</div>
+
+				{entries.length === 0 ? (
+					<p>{t("Nothing here yet.", "暂无内容。")}</p>
+				) : kind === "authors" ? (
+					<ul class="ds-caps">
+						{entries.map((e: any) => (
+							<li class="ds-cap">
+								<a href={hrefOf(e.slug)}>
+									{coverOf(e) ? (
+										<span class="ds-cap-avatar">
+											<Image
+												image={coverOf(e)}
+												alt={e.data.title ?? e.slug}
+												width={72}
+												height={72}
+											/>
+										</span>
+									) : (
+										<span class="ds-cap-initial">
+											{(e.data.title || e.slug).slice(0, 1).toUpperCase()}
+										</span>
+									)}
+									<span class="ds-cap-body">
+										<span class="ds-cap-name">{e.data.title || e.slug}</span>
+										<span class="ds-cap-meta">
+											{`${e.data.plugin_count ?? 0} ${t("plugins", "插件")} · ⭐ ${(e.data.stars ?? 0).toLocaleString("en-US")}`}
+										</span>
+									</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				) : (
+					<ul class="ds-cards">
+						{entries.map((e: any) => (
+							<li class="ds-card">
+								<a class="ds-card-link" href={hrefOf(e.slug)}>
+									{coverOf(e) && (
+										<div class="ds-card-media">
+											<Image
+												image={coverOf(e)}
+												alt={e.data.title ?? e.slug}
+												width={320}
+												height={180}
+											/>
+										</div>
+									)}
+									<div class="ds-card-body">
+										<h2 class="ds-card-title">{e.data.title || e.slug}</h2>
+										{descOf(e) && <p class="ds-card-desc">{String(descOf(e)).slice(0, 160)}</p>}
+										<p class="ds-card-meta">{metaOf(e)}</p>
+									</div>
+								</a>
+							</li>
+						))}
+					</ul>
+				)}
+
+				{nextCursor && (
+					<div class="ds-infinite" data-next={nextUrl(nextCursor)} aria-hidden="true">
+						<span class="ds-infinite-icon">
+							<svg
+								viewBox="0 0 24 24"
+								width="16"
+								height="16"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<path d="M12 5v14M19 12l-7 7-7-7"></path>
+							</svg>
+						</span>
+					</div>
+				)}
+			</div>
+		</div>
+	</div>
+</Base>
+
+<script>
+	import { initInfinite } from "../scripts/infinite";
+	initInfinite();
+</script>

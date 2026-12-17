@@ -1,0 +1,64 @@
+---
+/** 首页「你卡在哪一步？」分诊四卡。 */
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { TRIAGE } from "../data/triage";
+
+interface Props {
+	zh: boolean;
+	locale: string;
+}
+const { zh, locale } = Astro.props;
+const L = (p: string) => {
+	const clean = p.replace(/^\/+|\/+$/g, "");
+	const url = getRelativeLocaleUrl(locale, clean, { normalizeLocale: false });
+	return url.endsWith("/") ? url : url + "/";
+};
+const cards = TRIAGE.filter((t) => t.href).map((t, i) => ({ ...t, n: i + 1, url: L(t.href) }));
+---
+
+<section class="triage" aria-labelledby="triage-title">
+	<div class="triage-head">
+		<div>
+			<span class="triage-kicker">START HERE</span>
+			<h2 id="triage-title">{zh ? "你卡在哪一步？" : "Where are you stuck?"}</h2>
+		</div>
+		<p>{zh ? "选一张最像你的卡，直接到能动手的那一页。" : "Pick the card that sounds like you — straight to the page you need."}</p>
+	</div>
+	<div class="triage-grid">
+		{cards.map((c) => (
+			<a
+				class={`triage-card tone-${c.tone}`}
+				href={c.url}
+				data-px="triage_click"
+				data-px-props={JSON.stringify({ key: c.key })}
+			>
+				<span class="triage-num">{String(c.n).padStart(2, "0")}</span>
+				<h3>{zh ? c.zh.title : c.en.title}</h3>
+				<p>{zh ? c.zh.desc : c.en.desc}</p>
+				<span class="triage-cta">{zh ? c.zh.cta : c.en.cta} →</span>
+			</a>
+		))}
+	</div>
+</section>
+
+<style>
+	.triage { margin: 0.4rem auto 0; width: 100%; max-width: 1120px; padding: 0 1rem; }
+	.triage-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.4rem 1rem; margin-bottom: 0.8rem; }
+	.triage-kicker { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); margin-bottom: 0.15rem; }
+	.triage-head h2 { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; color: var(--color-text); }
+	.triage-head p { margin: 0; font-size: 0.8rem; color: var(--color-text-muted); }
+	.triage-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.7rem; }
+	@media (max-width: 900px) { .triage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 520px) { .triage-grid { grid-template-columns: 1fr; } }
+	.triage-card { --tone: var(--color-accent); position: relative; display: flex; flex-direction: column; gap: 0.3rem; padding: 0.95rem 1rem 0.85rem; border-radius: 0.9rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); text-decoration: none; overflow: hidden; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
+	.triage-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--tone); opacity: 0.85; }
+	.triage-card:hover { transform: translateY(-2px); border-color: var(--tone); box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.5); }
+	.triage-card.tone-pink { --tone: #ff6b35; }
+	.triage-card.tone-yellow { --tone: #a0c4e8; }
+	.triage-card.tone-mint { --tone: #4a90d9; }
+	.triage-card.tone-purple { --tone: #cfe1f4; }
+	.triage-num { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: var(--tone); font-variant-numeric: tabular-nums; }
+	.triage-card h3 { margin: 0; font-size: 1rem; font-weight: 750; line-height: 1.35; }
+	.triage-card p { margin: 0; font-size: 0.78rem; line-height: 1.55; color: var(--color-text-secondary); flex: 1; }
+	.triage-cta { margin-top: 0.35rem; font-size: 0.76rem; font-weight: 650; color: var(--tone); }
+</style>
