@@ -25,12 +25,14 @@ const GATES = zh
 			["Unverifiable source", "No public source and origin can't be verified → capped at 3.5"],
 			["Not reachable in China", "Core feature depends on blocked services with no alternative → capped at 3.5"],
 		];
-const GRADES = [
-	["S", "4.5–5.0", zh ? "闭眼入" : "Install without hesitation"],
-	["A", "4.0–4.4", zh ? "推荐" : "Recommended"],
-	["B", "3.5–3.9", zh ? "可试" : "Worth a try"],
-	["C", "3.0–3.4", zh ? "谨慎" : "Use with care"],
-	["D", "< 3.0", zh ? "不推荐" : "Not recommended"],
+/** 星级（综合分）：0★ 未评级；1★–5★ 依次为绿 / 蓝 / 紫 / 金 / 炫彩（与徽章系统同一套稀有度阶梯） */
+const STARS = [
+	[5, "★★★★★", "4.5–5.0"],
+	[4, "★★★★☆", "4.0–4.4"],
+	[3, "★★★☆☆", "3.5–3.9"],
+	[2, "★★☆☆☆", "3.0–3.4"],
+	[1, "★☆☆☆☆", "< 3.0"],
+	[0, "☆☆☆☆☆", zh ? "未评级" : "Not rated"],
 ];
 ---
 
@@ -68,10 +70,11 @@ const GRADES = [
 				<li><b>{g[0]}</b><span>{g[1]}</span></li>
 			))}
 		</ul>
-		<h2 style="margin-top:1.1rem">{t("Grades", "等级")}</h2>
-		<div class="method-grades">
-			{GRADES.map((g) => (
-				<span><b>{g[0]}</b><em>{g[1]}</em>{g[2]}</span>
+		<h2 style="margin-top:1.1rem">{t("Stars (overall score)", "星级（综合分）")}</h2>
+		<p class="method-p" style="margin-bottom:.55rem">{t("The overall score maps to a 0–5 star rating. A report only shows the score and its stars — no letter grades, no recommendation labels.", "综合分对应 0–5 星；报告只显示总分与星级，不使用字母等级和推荐语。")}</p>
+		<div class="method-stars">
+			{STARS.map((g) => (
+				<span data-stars={g[0]}><b>{g[1]}</b><em>{g[2]}</em></span>
 			))}
 		</div>
 	</section>
@@ -127,10 +130,16 @@ const GRADES = [
 	.method-gates li { display: flex; gap: 0.5rem; line-height: 1.6; }
 	.method-gates b { flex: none; min-width: 8.5rem; color: var(--color-text); }
 	.method-gates span { color: var(--color-text-secondary); }
-	.method-grades { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-	.method-grades span { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.25rem 0.6rem; border: 1px solid var(--color-border); border-radius: 999px; font-size: 0.74rem; color: var(--color-text-secondary); background: var(--color-surface-2); }
-	.method-grades b { font-size: 0.8rem; color: var(--color-text); }
-	.method-grades em { font-style: normal; font-size: 0.68rem; color: var(--color-text-muted); }
+	.method-stars { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+	.method-stars span { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.25rem 0.6rem; border: 1px solid var(--color-border); border-radius: 999px; font-size: 0.74rem; color: var(--color-text-secondary); background: var(--color-surface-2); }
+	.method-stars b { font-size: 0.82rem; letter-spacing: 0.06em; color: #c084fc; }
+	.method-stars em { font-style: normal; font-size: 0.68rem; color: var(--color-text-muted); }
+	.method-stars span[data-stars="0"] b { color: rgba(255,255,255,0.68); }
+	.method-stars span[data-stars="1"] b { color: #4ade80; }
+	.method-stars span[data-stars="2"] b { color: #60a5fa; }
+	.method-stars span[data-stars="3"] b { color: #c084fc; }
+	.method-stars span[data-stars="4"] b { color: #fbbf24; }
+	.method-stars span[data-stars="5"] b { background: linear-gradient(90deg,#ff8fab,#ffd166 28%,#7ef0b2 52%,#6cc6ff 76%,#c79bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 	.method-steps { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.82rem; line-height: 1.65; color: var(--color-text-secondary); }
 	.method-steps b { color: var(--color-text); margin-right: 0.4rem; }
 	.method-honest ul { margin: 0; padding-left: 1.15rem; font-size: 0.82rem; line-height: 1.75; color: var(--color-text-secondary); }

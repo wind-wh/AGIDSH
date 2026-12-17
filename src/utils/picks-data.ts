@@ -19,7 +19,7 @@ export interface PickCard {
 	description: string;
 	noteZh: string;
 	noteEn: string;
-	badge: { state: "score" | "nomination"; total?: number; grade?: string };
+	badge: { state: "score" | "nomination"; total?: number; stars?: number };
 }
 
 function dbPath() {
@@ -56,7 +56,7 @@ export function getPickCards(items: PickConfigItem[]): PickCard[] {
 	}
 	if (!rows.length) return [];
 	const bySlug = new Map(rows.map((r) => [r.slug, r]));
-	let badges = new Map<string, { total: number; grade: string }>();
+	let badges = new Map<string, { total: number; stars: number }>();
 	try {
 		badges = getLatestForRefs(list.map((x) => x.slug)) as any;
 	} catch {
@@ -76,7 +76,7 @@ export function getPickCards(items: PickConfigItem[]): PickCard[] {
 			description: r.description || "",
 			noteZh: it.noteZh || "",
 			noteEn: it.noteEn || "",
-			badge: b && b.total != null && b.grade ? { state: "score", total: b.total, grade: b.grade } : { state: "nomination" },
+			badge: b && b.total != null && b.stars != null ? { state: "score", total: b.total, stars: b.stars } : { state: "nomination" },
 		});
 	}
 	return out;

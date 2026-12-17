@@ -15,6 +15,10 @@ const L = (p: string) => {
 	return url.endsWith("/") ? url : url + "/";
 };
 const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n));
+const starGlyphs = (n: number) => {
+	const k = Math.max(0, Math.min(5, Number(n) || 0));
+	return "★".repeat(k) + "☆".repeat(5 - k);
+};
 ---
 
 {cards.length > 0 && (
@@ -37,7 +41,7 @@ const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n
 					<div class="pick-body">
 						<h3><span>{c.title}</span>
 							{zh && c.badge.state === "score" ? (
-								<span class="pick-badge is-score">{Number(c.badge.total).toFixed(1)} · {c.badge.grade}</span>
+								<span class="pick-badge is-score" title={`综合分 ${Number(c.badge.total).toFixed(1)} · ${c.badge.stars} 星`}>{Number(c.badge.total).toFixed(1)} <span class="pick-stars" data-stars={c.badge.stars}>{starGlyphs(c.badge.stars)}</span></span>
 							) : (
 								<span class="pick-badge">{zh ? "编辑提名 · 待评测" : "Editor pick"}</span>
 							)}
@@ -65,8 +69,15 @@ const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n
 	.pick-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
 	.pick-body h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.92rem; font-weight: 750; line-height: 1.35; }
 	.pick-badge { display: inline-flex; align-items: center; font-size: 0.64rem; font-weight: 600; padding: 0.08rem 0.42rem; border-radius: 999px; background: var(--color-surface-2); color: var(--color-text-muted); border: 1px solid var(--color-border); white-space: nowrap; }
-	.pick-badge.is-score { background: color-mix(in srgb, #a0c4e8 13%, transparent); color: #a0c4e8; border-color: transparent; }
-	:global(html[data-mode="dark"]) .pick-badge.is-score { color: #a0c4e8; }
+	.pick-badge.is-score { background: color-mix(in srgb, #a0c4e8 13%, transparent); color: #cfe1f4; border-color: transparent; gap: 0.22rem; }
+	:global(html[data-mode="dark"]) .pick-badge.is-score { color: #cfe1f4; }
+	.pick-stars { display: inline-block; letter-spacing: 0.03em; color: #c084fc; }
+	.pick-stars[data-stars="0"] { color: rgba(255,255,255,0.62); }
+	.pick-stars[data-stars="1"] { color: #4ade80; }
+	.pick-stars[data-stars="2"] { color: #60a5fa; }
+	.pick-stars[data-stars="3"] { color: #c084fc; }
+	.pick-stars[data-stars="4"] { color: #fbbf24; }
+	.pick-stars[data-stars="5"] { background: linear-gradient(90deg,#ff8fab,#ffd166 28%,#7ef0b2 52%,#6cc6ff 76%,#c79bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 	.pick-note { margin: 0; font-size: 0.78rem; line-height: 1.55; color: var(--color-text-secondary); }
 	.pick-meta { font-size: 0.7rem; color: var(--color-text-muted); }
 	.is-compact .pick-card { padding: 0.65rem 0.75rem; }

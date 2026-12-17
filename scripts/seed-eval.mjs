@@ -6,7 +6,7 @@
  *   node scripts/seed-eval.mjs --publish                # 校验 seed/eval/*.json 并发布
  *   node scripts/seed-eval.mjs --file seed/eval/xxx.json --publish
  * 选项：--db <path>  --allow-external  --publish
- * 纪律：任何一份校验失败 → exit 1 且整批零写入；total/grade 一律服务端算，忽略 JSON 入参。
+ * 纪律：任何一份校验失败 → exit 1 且整批零写入；total/stars 一律服务端算，忽略 JSON 入参。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -226,7 +226,6 @@ function normalize(rep, file) {
       gate_code: gateJson.gateCode,
       dimensions_json: JSON.stringify(rep.dimensions),
       total: sc.total,
-      grade: sc.grade,
       summary: rep.summary,
       user_summary: rep.userSummary,
       pros_json: JSON.stringify(rep.pros || []),
@@ -249,7 +248,7 @@ const cols = [
   "eval_code", "plugin_ref", "plugin_name", "repo", "npm", "author", "license",
   "version_evaluated", "commit_sha", "level", "method", "evaluated_at", "recheck_due",
   "dsh_version", "environment", "evaluators", "is_demo",
-  "gate_result", "gate_json", "cap", "gate_code", "dimensions_json", "total", "grade",
+  "gate_result", "gate_json", "cap", "gate_code", "dimensions_json", "total",
   "summary", "user_summary", "pros_json", "cons_json", "fit_for_json", "not_fit_for_json",
   "advice", "alternatives_json", "tests_json", "status", "published_at", "updated_at",
 ];
@@ -270,13 +269,13 @@ try {
   const existsStmt = db.prepare("SELECT 1 AS ok FROM ec_eval_reports WHERE eval_code = ? LIMIT 1");
   const ins = db.prepare(sql);
   for (const { rep, file } of reports) {
-    const { row } = normalize(rep, file);
+    const { row, sc } = normalize(rep, file);
     const existed = !!existsStmt.get(row.eval_code);
     ins.run(...cols.map((c) => row[c]), row.updated_at);
     if (existed) updated++;
     else inserted++;
     console.log(
-      `· ${row.eval_code} ${row.plugin_name} ${row.version_evaluated} → total=${row.total ?? "null"} grade=${row.grade ?? "null"} status=${row.status}${row.is_demo ? " [demo]" : ""}`,
+      `· ${row.eval_code} ${row.plugin_name} ${row.version_evaluated} → total=${row.total ?? "null"} stars=${sc.stars ?? "null"} status=${row.status}${row.is_demo ? " [demo]" : ""}`,
     );
   }
   db.exec("COMMIT");

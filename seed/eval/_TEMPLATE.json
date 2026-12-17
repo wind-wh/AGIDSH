@@ -1,5 +1,5 @@
 {
-  "_comment": "复制本文件为 seed/eval/AGIDSH-E-YYYY-NNNN.json 填写。不要提交本模板。total/grade 由服务端计算，不用填。",
+  "_comment": "复制本文件为 seed/eval/AGIDSH-E-YYYY-NNNN.json 填写。不要提交本模板。total/stars 由服务端计算，不用填。",
   "evalCode": "AGIDSH-E-2026-0001",
   "pluginRef": "real-plugin-slug",
   "pluginName": "plugin-name",

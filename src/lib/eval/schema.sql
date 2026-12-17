@@ -24,7 +24,6 @@ CREATE TABLE IF NOT EXISTS ec_eval_reports (
   gate_code TEXT,
   dimensions_json TEXT NOT NULL,
   total REAL,
-  grade TEXT,
   summary TEXT,
   user_summary TEXT,
   pros_json TEXT,

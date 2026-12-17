@@ -2,7 +2,7 @@
 /** TRACE-DSH 评测报告（可嵌入详情页 Tab，也可独立页复用）。SSR 全量输出，无 JS 可读。 */
 import EvalRadar from "./EvalRadar.astro";
 import EvalArtifactsBlock from "./EvalArtifactsBlock.astro";
-import { DIMS, DIM_LABELS, ITEMS, ITEM_LABELS, GRADE_LABELS } from "../lib/eval/score.js";
+import { DIMS, DIM_LABELS, ITEMS, ITEM_LABELS } from "../lib/eval/score.js";
 
 interface Props {
 	report: any;
@@ -28,8 +28,11 @@ const GATE_NAMES: Record<string, string> = {
 };
 const GATE_STATUS: Record<string, string> = { pass: "通过", warn: "注意", fail: "不通过", unknown: "未检" };
 const TEST_RESULT: Record<string, string> = { pass: "通过", partial: "部分通过", fail: "失败" };
-const grade = r.grade;
-const gradeLabel = grade ? (GRADE_LABELS as any)[grade] || "" : "";
+const starCount = r.stars == null ? 0 : Math.max(0, Math.min(5, Number(r.stars) || 0));
+const starGlyphs = (n: any) => {
+	const k = n == null ? 0 : Math.max(0, Math.min(5, Number(n) || 0));
+	return "★".repeat(k) + "☆".repeat(5 - k);
+};
 const gateItems: any[] = Array.isArray(r.gate?.items) ? r.gate.items : [];
 const capNote = r.capped ? `因 ${r.gate?.gateCode || "硬门槛"} ${r.gate?.note || ""} 封顶至 ${Number(r.cap).toFixed(1)}` : "";
 const appealSubject = encodeURIComponent(`评测申诉 / 纠错：${r.pluginName}（${r.evalCode}）`);
@@ -81,8 +84,8 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 			<section class="ev-hero">
 				<div class="ev-hero-main">
 					<div class="ev-score-line">
-						<span class={`ev-score tone-${grade ? String(grade).toLowerCase() : "na"}`}>{fmtScore(r.total)}<small>/ 5</small></span>
-						<span class={`ev-grade tone-${grade ? String(grade).toLowerCase() : "na"}`}>{grade || "—"} · {gradeLabel || "未评级"}</span>
+						<span class={`ev-score${r.total == null ? " tone-na" : ""}`}>{fmtScore(r.total)}<small>/ 5</small></span>
+						<span class="ev-stars" data-stars={starCount} role="img" aria-label={r.stars == null ? "未评级" : `${starCount} 星`}>{starGlyphs(r.stars)}</span>
 					</div>
 					<p class="ev-hero-meta">
 						TRACE-DSH v1.0 · 综合分（五维等权{r.capped ? " · 已封顶" : " · 无封顶"}）· 评测日期 {r.evaluatedAt}
@@ -236,13 +239,13 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 					<h2 class="ev-kicker">评测版本记录</h2>
 					<div class="ev-table-wrap">
 						<table class="ev-table ev-ver-table">
-							<thead><tr><th>版本</th><th>综合分</th><th>等级</th><th>评测日期</th><th>主要变化</th></tr></thead>
+							<thead><tr><th>版本</th><th>综合分</th><th>星级</th><th>评测日期</th><th>主要变化</th></tr></thead>
 							<tbody>
 								{versions.map((v, idx) => (
 									<tr>
 										<td><code>{v.version}</code>{idx === 0 ? <span class="ev-cur">当前</span> : null}</td>
 										<td>{v.total == null ? "—" : Number(v.total).toFixed(1)}</td>
-										<td>{v.grade || "—"}</td>
+										<td><span class="ev-stars is-sm" data-stars={v.stars == null ? 0 : v.stars} aria-label={v.stars == null ? "未评级" : `${v.stars} 星`}>{starGlyphs(v.stars)}</span></td>
 										<td>{v.evaluatedAt}</td>
 										<td>{v.note}</td>
 									</tr>
@@ -280,11 +283,15 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 	.ev-score { font-size: 2.6rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-accent-ink); }
 	.ev-score small { font-size: 0.9rem; font-weight: 500; color: var(--color-text-muted); letter-spacing: 0; margin-left: 0.2rem; }
 	.ev-score.tone-na { color: var(--ev-na); }
-	.ev-grade { display: inline-flex; align-items: center; padding: 0.22rem 0.65rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700; border: 1px solid transparent; }
-	.tone-s, .tone-a { background: color-mix(in srgb, var(--ev-good) 14%, transparent); color: var(--ev-good); }
-	.tone-b { background: color-mix(in srgb, var(--ev-mid) 14%, transparent); color: var(--ev-mid); }
-	.tone-c, .tone-d { background: color-mix(in srgb, var(--ev-bad) 14%, transparent); color: var(--ev-bad); }
-	.tone-na { background: var(--color-surface-2); color: var(--ev-na); }
+	.ev-stars { display: inline-flex; align-items: center; font-size: 1.45rem; line-height: 1; letter-spacing: 0.06em; color: #c084fc; font-variant-numeric: tabular-nums; }
+	.ev-stars.is-sm { font-size: 0.82rem; letter-spacing: 0.03em; }
+	.ev-stars[data-stars="0"] { color: rgba(255,255,255,0.62); }
+	.ev-stars[data-stars="1"] { color: #4ade80; }
+	.ev-stars[data-stars="2"] { color: #60a5fa; }
+	.ev-stars[data-stars="3"] { color: #c084fc; }
+	.ev-stars[data-stars="4"] { color: #fbbf24; }
+	.ev-stars[data-stars="5"] { background: linear-gradient(90deg,#ff8fab,#ffd166 28%,#7ef0b2 52%,#6cc6ff 76%,#c79bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+	.tone-na { color: var(--ev-na); }
 	.ev-hero-meta { margin: 0.5rem 0 0; font-size: 0.76rem; color: var(--color-text-muted); }
 	.ev-hero-sub { margin: 0.25rem 0 0; font-size: 0.76rem; color: var(--color-text-secondary); line-height: 1.6; }
 	.ev-cap { margin: 0.55rem 0 0; padding: 0.4rem 0.65rem; border-radius: 0.5rem; background: color-mix(in srgb, var(--ev-mid) 14%, transparent); color: var(--ev-mid); font-size: 0.78rem; font-weight: 600; }

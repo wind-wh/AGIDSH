@@ -81,13 +81,13 @@ function rowToReport(row) {
   report.scores = sc.dims;
   report.total = sc.total;
   report.rawTotal = sc.rawTotal;
-  report.grade = sc.grade;
+  report.stars = sc.stars;
   report.capped = sc.capped;
   report.cap = sc.cap;
   // 风险/不可用不允许带分数（防御性清零）
   if (report.gateResult === "risk" || report.gateResult === "unavailable") {
     report.total = null;
-    report.grade = null;
+    report.stars = null;
     report.capped = false;
     report.scores = null;
   }
@@ -130,7 +130,7 @@ export function getPublishedByRef(ref) {
           version: r.version_evaluated,
           evaluatedAt: r.evaluated_at,
           total: rep ? rep.total : null,
-          grade: rep ? rep.grade : null,
+          stars: rep ? rep.stars : null,
           note: (r.user_summary || r.summary || "").slice(0, 60),
         };
       });
@@ -139,7 +139,7 @@ export function getPublishedByRef(ref) {
   });
 }
 
-/** 首页三榜批量取徽章：Map<slug, {total, grade}> */
+/** 首页三榜批量取徽章：Map<slug, {total, stars}> */
 export function getLatestForRefs(refs) {
   const map = new Map();
   const list = Array.from(new Set((refs || []).filter(Boolean)));
@@ -157,7 +157,7 @@ export function getLatestForRefs(refs) {
       for (const r of rows) {
         if (map.has(r.plugin_ref)) continue;
         const rep = rowToReport(r);
-        if (rep && rep.total != null && rep.grade) map.set(r.plugin_ref, { total: rep.total, grade: rep.grade });
+        if (rep && rep.total != null && rep.stars != null) map.set(r.plugin_ref, { total: rep.total, stars: rep.stars });
       }
       return map;
     }) || map

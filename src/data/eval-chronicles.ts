@@ -44,7 +44,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 	"AGIDSH-E-2026-0001": {
 		title: "archify 实测 emdash-trial 运行时请求架构图",
 		summary:
-			"一次包含超时、补环境、临时产物丢失与同任务复现的完整 L1：从供应链审查到 headless 主任务，再到四门禁通过、评分 3.9 · B、产物与 4 张验收截图原样归档上线。",
+			"一次包含超时、补环境、临时产物丢失与同任务复现的完整 L1：从供应链审查到 headless 主任务，再到四门禁通过、评分 3.9 · ★★★☆☆、产物与 4 张验收截图原样归档上线。",
 		startedAt: "2026-12-16 12:09",
 		endedAt: "2026-12-16 13:53",
 		duration: "约 1 小时 44 分（含超时重跑、复现归档与两次页面上线）",
@@ -55,7 +55,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"chrome-headless-shell（Playwright 1259）+ 本地 sysroot 4 个共享库",
 		],
 		verdict: {
-			label: "3.9 · B 可试",
+			label: "3.9 · ★★★☆☆",
 			note: "T 4.0 / R 3.6 / A 3.9 / C 4.3 / E 3.9 · gateResult=pass · 无封顶",
 			tone: "ok",
 		},
@@ -117,12 +117,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "12:25",
 				phase: "评分与首次上线（R2）",
-				title: "五维评分 3.9 · B，数据 seed 上生产",
+				title: "五维评分 3.9 · ★★★☆☆，数据 seed 上生产",
 				status: "ok",
 				detail:
-					"按 TRACE-DSH 20 项逐项打分：T 4.0 / R 3.6 / A 3.9 / C 4.3 / E 3.9 → 3.9 · B；未做 3 次重复与负样本触发测试，报告与页面如实标注局限。生产备份 data.db.bak-r2-20261216-122526 后写入评测并验证详情页、API、首页与 /picks 徽章。",
+					"按 TRACE-DSH 20 项逐项打分：T 4.0 / R 3.6 / A 3.9 / C 4.3 / E 3.9 → 3.9 · ★★★☆☆；未做 3 次重复与负样本触发测试，报告与页面如实标注局限。生产备份 data.db.bak-r2-20261216-122526 后写入评测并验证详情页、API、首页与 /picks 徽章。",
 				metrics: [
-					{ label: "总分", value: "3.9 · B" },
+					{ label: "总分", value: "3.9 · ★★★☆☆" },
 					{ label: "备份", value: "data.db.bak-r2" },
 				],
 				evidence: "release V1.0.0-R2.md · verify-live 全 PASS",
@@ -225,7 +225,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"安装包：仓库源码 npm pack 的 huashu-nuwa-2.0.1.tgz（1.1MB / 178 文件）",
 		],
 		verdict: {
-			label: "3.7 · B 可试",
+			label: "3.7 · ★★★☆☆",
 			note: "T 4.0 / R 3.5 / A 3.9 / C 3.6 / E 3.4 · gateResult=pass · 无封顶",
 			tone: "ok",
 		},
@@ -349,12 +349,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "17:50",
 				phase: "评分与上线",
-				title: "3.7 · B，生产 seed 后 23 项线上验收全过",
+				title: "3.7 · ★★★☆☆，生产 seed 后 23 项线上验收全过",
 				status: "ok",
 				detail:
-					"五维 T 4.0 / R 3.5 / A 3.9 / C 3.6 / E 3.4 → 总分 3.7 · B；生产备份 data.db.bak-nuwa-20261216-175047 后执行 eval:init 与 seed:eval --publish 写入 AGIDSH-E-2026-0002；verify-live 24 项全 PASS，/picks 与首页徽章切为 3.7 · B，红线 demo=0。",
+					"五维 T 4.0 / R 3.5 / A 3.9 / C 3.6 / E 3.4 → 总分 3.7 · ★★★☆☆；生产备份 data.db.bak-nuwa-20261216-175047 后执行 eval:init 与 seed:eval --publish 写入 AGIDSH-E-2026-0002；verify-live 24 项全 PASS，/picks 与首页徽章切为 3.7 · ★★★☆☆，红线 demo=0。",
 				metrics: [
-					{ label: "总分", value: "3.7 · B" },
+					{ label: "总分", value: "3.7 · ★★★☆☆" },
 					{ label: "线上验收", value: "23 项 ALL PASS" },
 				],
 				evidence: "release 记录 · verify-live.sh",
@@ -380,7 +380,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"安装包：仓库源码 npm pack 的 huashu-design-3.5.0.tgz（41MB / 464 文件）",
 		],
 		verdict: {
-			label: "3.6 · B 可试",
+			label: "3.6 · ★★★☆☆",
 			note: "T 3.6 / R 3.5 / A 3.8 / C 3.8 / E 3.1 · gateResult=pass · 无封顶",
 			tone: "ok",
 		},
@@ -464,12 +464,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "18:17",
 				phase: "评分与上线",
-				title: "3.6 · B；详情页评测报告上线",
+				title: "3.6 · ★★★☆☆；详情页评测报告上线",
 				status: "ok",
 				detail:
-					"五维 T 3.6 / R 3.5 / A 3.8 / C 3.8 / E 3.1 → 总分 3.6 · B。主要扣分：T-01 未交付终稿（completion 2.5）、耗时与包体偏重（cost 2.5）、沙箱脚本失败；加分：三版初稿设计完成度高（delight 4.0）、卸载干净（reversibility 4.5）。",
+					"五维 T 3.6 / R 3.5 / A 3.8 / C 3.8 / E 3.1 → 总分 3.6 · ★★★☆☆。主要扣分：T-01 未交付终稿（completion 2.5）、耗时与包体偏重（cost 2.5）、沙箱脚本失败；加分：三版初稿设计完成度高（delight 4.0）、卸载干净（reversibility 4.5）。",
 				metrics: [
-					{ label: "总分", value: "3.6 · B" },
+					{ label: "总分", value: "3.6 · ★★★☆☆" },
 					{ label: "测试", value: "1 条（partial）" },
 				],
 				evidence: "seed/eval/AGIDSH-E-2026-0003.json",
@@ -495,7 +495,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"便携 Bun 1.4.5（OUR_FREE_MODEL_BUN）· 插件 @ebony-vinyl/dsh-our-free-model 3.1.0（npm tarball 2.99MB / 155 文件）",
 		],
 		verdict: {
-			label: "3.6 · B 可试",
+			label: "3.6 · ★★★☆☆",
 			note: "T 3.6 / R 3.1 / A 3.9 / C 3.8 / E 3.4 · gateResult=warn（安全与国内可用提示，无封顶）",
 			tone: "ok",
 		},
@@ -605,12 +605,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "20:45",
 				phase: "评分与上线",
-				title: "3.6 · B：能用且透明，但前置与残留拉低体验",
+				title: "3.6 · ★★★☆☆：能用且透明，但前置与残留拉低体验",
 				status: "ok",
 				detail:
-					"五维 T 3.6 / R 3.1 / A 3.9 / C 3.8 / E 3.4 → 总分 3.6 · B。加分：隐私/边界文档极透明（boundary 4.0）、免费通道实测能用且支持工具调用（completion 3.5）、工程规范（structure/docs 4.0）。扣分：安装需额外 Bun（install 3.0）、仅 2 次成功且无重复（stability 3.0）、卸载留 14.6MB（reversibility 3.0）、首跑失败与延迟/体积（cost 3.0）。",
+					"五维 T 3.6 / R 3.1 / A 3.9 / C 3.8 / E 3.4 → 总分 3.6 · ★★★☆☆。加分：隐私/边界文档极透明（boundary 4.0）、免费通道实测能用且支持工具调用（completion 3.5）、工程规范（structure/docs 4.0）。扣分：安装需额外 Bun（install 3.0）、仅 2 次成功且无重复（stability 3.0）、卸载留 14.6MB（reversibility 3.0）、首跑失败与延迟/体积（cost 3.0）。",
 				metrics: [
-					{ label: "总分", value: "3.6 · B 可试" },
+					{ label: "总分", value: "3.6 · ★★★☆☆" },
 					{ label: "测试", value: "5 条（2 fail / 3 pass）" },
 				],
 				evidence: "seed/eval/AGIDSH-E-2026-0004.json",
@@ -637,7 +637,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"对象：npm dshmarket@1.88.3（tarball 1,242,711B / 解包 4,409,524B / 171 文件）；GitHub dsh-market/dsh-market tag v1.88.3 → commit ac4f300aed6984f940be8a7477b475eb065be60e",
 		],
 		verdict: {
-			label: "3.5 · B 可试",
+			label: "3.5 · ★★★☆☆",
 			note: "T 3.6 / R 3.1 / A 3.8 / C 4.0 / E 2.9 · gateResult=warn · 无封顶",
 			tone: "warn",
 		},
@@ -738,12 +738,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "22:11",
 				phase: "评分与发布准备",
-				title: "3.5 · B：装/开/卸都利落，核心目录链路卡死拖低完成度",
+				title: "3.5 · ★★★☆☆：装/开/卸都利落，核心目录链路卡死拖低完成度",
 				status: "ok",
 				detail:
-					"五维 T 3.6 / R 3.1 / A 3.8 / C 4.0 / E 2.9 → 总分 3.5 · B（gateResult=warn，无封顶）。加分：文档极其完整（docs 4.5）、结构规范（4.0）、场景匹配（4.0）、安装与卸载可逆、静态扫描干净。扣分：registry 卡死无报错（errorHandling 2.5 / completion 2.5）、单次运行（stability 3.0）、默认匿名计数与 1.45MB client.js 审查面。",
+					"五维 T 3.6 / R 3.1 / A 3.8 / C 4.0 / E 2.9 → 总分 3.5 · ★★★☆☆（gateResult=warn，无封顶）。加分：文档极其完整（docs 4.5）、结构规范（4.0）、场景匹配（4.0）、安装与卸载可逆、静态扫描干净。扣分：registry 卡死无报错（errorHandling 2.5 / completion 2.5）、单次运行（stability 3.0）、默认匿名计数与 1.45MB client.js 审查面。",
 				metrics: [
-					{ label: "总分", value: "3.5 · B 可试" },
+					{ label: "总分", value: "3.5 · ★★★☆☆" },
 					{ label: "测试", value: "5 条（4 pass / 1 fail）" },
 				],
 				evidence: "seed/eval/AGIDSH-E-2026-0005.json",
@@ -759,7 +759,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 	"AGIDSH-E-2026-0006": {
 		title: "BrowserSkill 0.7.0 首测：三轮回测终跑通——东京转发取 bsk + Windows Edge 扩展，9 秒打开 example.com 出摘要",
 		summary:
-			"腾讯 BrowserSkill 的 DSH 插件 @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0：插件本体 web 8s / headless 3s 装好（192KB、0 运行依赖）、普通任务 4–6s 不误触发、卸载干净。首轮（22:17）点名 browser-skill 后自动装 bsk 在沙箱 curl github.com 挂死，240s 超时零输出；二轮（23:04–23:19 经东京服务器转发）东京 18.6s 下完 bsk 9,689,463B（sha256 e92f186d… 与官方 digest 一致），装好 bsk 0.7.0/daemon/doctor 正常，但无扩展时 bsk open 35s 明确报「no browser is connected」、agent 不收敛仍 200s 超时；三轮（23:37–23:42）用 Windows 本机 Edge 159 以 headless=new + 隔离 profile + --load-extension 解包扩展连上 WSL daemon（bsk browsers 见 edge 159.0.0.0 / ext 0.7.0，doctor 全 ok），`bsk open` 2s 返回 VOM，DSH headless 任务 9s 完成并产出 324B 中文摘要、会话自动关闭；评分由 3.5/B 修订为 3.8 · B。",
+			"腾讯 BrowserSkill 的 DSH 插件 @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0：插件本体 web 8s / headless 3s 装好（192KB、0 运行依赖）、普通任务 4–6s 不误触发、卸载干净。首轮（22:17）点名 browser-skill 后自动装 bsk 在沙箱 curl github.com 挂死，240s 超时零输出；二轮（23:04–23:19 经东京服务器转发）东京 18.6s 下完 bsk 9,689,463B（sha256 e92f186d… 与官方 digest 一致），装好 bsk 0.7.0/daemon/doctor 正常，但无扩展时 bsk open 35s 明确报「no browser is connected」、agent 不收敛仍 200s 超时；三轮（23:37–23:42）用 Windows 本机 Edge 159 以 headless=new + 隔离 profile + --load-extension 解包扩展连上 WSL daemon（bsk browsers 见 edge 159.0.0.0 / ext 0.7.0，doctor 全 ok），`bsk open` 2s 返回 VOM，DSH headless 任务 9s 完成并产出 324B 中文摘要、会话自动关闭；评分由 3.5 · ★★★☆☆ 修订为 3.8 · ★★★☆☆。",
 		startedAt: "2026-12-16 22:17",
 		endedAt: "2026-12-16 23:46（首轮 22:17–22:31；二轮 23:04–23:22；三轮 23:35–23:46）",
 		duration: "首轮约 14 分钟 + 二轮约 16 分钟（东京下载 28s + 回传 131s + 装 bsk 10s + T-03b 200s 超时）+ 三轮约 11 分钟（Windows Edge 载扩展/连 daemon + 端到端 9s + 复验与记录）",
@@ -770,8 +770,8 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"初始环境：无 bsk CLI（~/.local/bin 不存在）、无浏览器扩展；对象 @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0（Tencent/BrowserSkill main c92f519，cli-v0.7.0 / ext-v0.7.0）",
 		],
 		verdict: {
-			label: "3.5 · B 可试",
-			note: "T 3.8 / R 3.5 / A 4.0 / C 3.9 / E 3.9 · gateResult=warn · 无封顶 · 22:31 初评 3.5/B → 23:22 二轮 3.5/B → 23:44 三轮 3.8/B",
+			label: "3.5 · ★★★☆☆",
+			note: "T 3.8 / R 3.5 / A 4.0 / C 3.9 / E 3.9 · gateResult=warn · 无封顶 · 22:31 初评 3.5 · ★★★☆☆ → 23:22 二轮 3.5 · ★★★☆☆ → 23:44 三轮 3.8 · ★★★☆☆",
 			tone: "warn",
 		},
 		steps: [
@@ -869,12 +869,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "22:31",
 				phase: "评分",
-				title: "3.5 · B：本体轻、触发准、文档全，但装 bsk 链路与失败反馈拖垮完成度",
+				title: "3.5 · ★★★☆☆：本体轻、触发准、文档全，但装 bsk 链路与失败反馈拖垮完成度",
 				status: "ok",
 				detail:
-					"五维 T 3.6 / R 3.3 / A 3.9 / C 3.8 / E 2.9 → 总分 3.5 · B（gateResult=warn）。加分：文档与边界 4.0、触发 3.5（正负样本均有证据）、卸载可逆 4.0、版本规范 4.0。扣分：国内下载 2.5、errorHandling 2.5、completion 2.5（核心浏览器任务未完成）。",
+					"五维 T 3.6 / R 3.3 / A 3.9 / C 3.8 / E 2.9 → 总分 3.5 · ★★★☆☆（gateResult=warn）。加分：文档与边界 4.0、触发 3.5（正负样本均有证据）、卸载可逆 4.0、版本规范 4.0。扣分：国内下载 2.5、errorHandling 2.5、completion 2.5（核心浏览器任务未完成）。",
 				metrics: [
-					{ label: "总分", value: "3.5 · B 可试" },
+					{ label: "总分", value: "3.5 · ★★★☆☆" },
 					{ label: "测试", value: "5 条（3 pass / 2 fail）" },
 				],
 				evidence: "seed/eval/AGIDSH-E-2026-0006.json",
@@ -923,12 +923,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "23:22",
 				phase: "重测：评分修订",
-				title: "仍 3.5 · B：R 3.3→3.4（errorHandling 2.5→3.0），核心完成度仍 2.5",
+				title: "仍 3.5 · ★★★☆☆：R 3.3→3.4（errorHandling 2.5→3.0），核心完成度仍 2.5",
 				status: "ok",
 				detail:
-					"五维 T 3.6 / R 3.4 / A 3.9 / C 3.8 / E 2.9 → 总分 3.5 · B（gateResult=warn，无封顶）。变更：errorHandling 2.5→3.0（无扩展报错明确且给商店链接，doctor 可诊断；但首次安装静默挂死、agent 不收敛仍在）；另修正供应链事实：Linux x86_64 musl 资产应为 9,689,463B / sha256 e92f186d…（此前 8,914,201B / aa8effd8… 是 aarch64 资产）；tests 补 T-06（pass，东京转发下载+安装验证）、T-07（partial，无扩展重跑/失败面）。",
+					"五维 T 3.6 / R 3.4 / A 3.9 / C 3.8 / E 2.9 → 总分 3.5 · ★★★☆☆（gateResult=warn，无封顶）。变更：errorHandling 2.5→3.0（无扩展报错明确且给商店链接，doctor 可诊断；但首次安装静默挂死、agent 不收敛仍在）；另修正供应链事实：Linux x86_64 musl 资产应为 9,689,463B / sha256 e92f186d…（此前 8,914,201B / aa8effd8… 是 aarch64 资产）；tests 补 T-06（pass，东京转发下载+安装验证）、T-07（partial，无扩展重跑/失败面）。",
 				metrics: [
-					{ label: "总分", value: "3.5 · B（不变）" },
+					{ label: "总分", value: "3.5 · ★★★☆☆（不变）" },
 					{ label: "测试", value: "7 条（4 pass / 1 partial / 2 fail）" },
 				],
 				evidence: "seed/eval/AGIDSH-E-2026-0006.json（23:22 修订）",
@@ -965,12 +965,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "23:44",
 				phase: "三轮：评分修订",
-				title: "3.8 · B：核心任务跑通带动完成度/增益/惊喜提升，首用装配与国内网络仍扣分",
+				title: "3.8 · ★★★☆☆：核心任务跑通带动完成度/增益/惊喜提升，首用装配与国内网络仍扣分",
 				status: "ok",
 				detail:
-					"五维 T 3.8 / R 3.5 / A 4.0 / C 3.9 / E 3.9 → 总分 3.8 · B（gateResult=warn，无封顶）。变更：trust.domestic 2.5→3.0（解包扩展+现成 Edge 可用，bsk 仍需转发）；stability 3.0→3.5；trigger 3.5→4.0（正负样本齐）；progressive 3.5；completion 2.5→4.0、gain 3.0→4.0、cost 3.0→3.5、delight 3.0→4.0；tests 增 T-08（pass，端到端 9s）共 8 条；gate installable/domestic 仍 warn（须人工准备 bsk+扩展、国内自称转发）。",
+					"五维 T 3.8 / R 3.5 / A 4.0 / C 3.9 / E 3.9 → 总分 3.8 · ★★★☆☆（gateResult=warn，无封顶）。变更：trust.domestic 2.5→3.0（解包扩展+现成 Edge 可用，bsk 仍需转发）；stability 3.0→3.5；trigger 3.5→4.0（正负样本齐）；progressive 3.5；completion 2.5→4.0、gain 3.0→4.0、cost 3.0→3.5、delight 3.0→4.0；tests 增 T-08（pass，端到端 9s）共 8 条；gate installable/domestic 仍 warn（须人工准备 bsk+扩展、国内自称转发）。",
 				metrics: [
-					{ label: "总分", value: "3.8 · B 可试" },
+					{ label: "总分", value: "3.8 · ★★★☆☆" },
 					{ label: "测试", value: "8 条（5 pass / 1 partial / 2 fail）" },
 				],
 				evidence: "seed/eval/AGIDSH-E-2026-0006.json（23:44 修订）",
@@ -1001,7 +1001,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"初始环境：无 ~/.agentmemory、无 ~/.dsh/cordis.patch.yml 与 AGENTS.md；对象 @agentmemory/agentmemory@0.9.36（unpacked 13,251,874B / 391 文件）· 无任何 LLM/向量 API Key（默认 noop provider + bm25-only）",
 		],
 		verdict: {
-			label: "3.6 · B 可试",
+			label: "3.6 · ★★★☆☆",
 			note: "T 3.6 / R 3.0 / A 3.9 / C 3.9 / E 3.5 · gateResult=warn · 无封顶",
 			tone: "warn",
 		},
@@ -1100,12 +1100,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "22:56",
 				phase: "评分",
-				title: "3.6 · B：跨会话记忆真能用且零 Key，但安装成本与卸载残留拉低可靠性",
+				title: "3.6 · ★★★☆☆：跨会话记忆真能用且零 Key，但安装成本与卸载残留拉低可靠性",
 				status: "ok",
 				detail:
-					"五维 T 3.6 / R 3.0 / A 3.9 / C 3.9 / E 3.5 → 总分 3.6 · B（gateResult=warn，无封顶）。加分：核心跨会话召回一次通过（completion 4.0 / gain 4.0）、官方 DSH 适配与边界文档（boundary 4.0）、来源与哈希校验（supplyChain 4.0）。扣分：国内首启引擎下载 2.5、成本 2.5（763MB+107MB）、稳定性仅 1 轮 3.0、卸载残留 3.0。",
+					"五维 T 3.6 / R 3.0 / A 3.9 / C 3.9 / E 3.5 → 总分 3.6 · ★★★☆☆（gateResult=warn，无封顶）。加分：核心跨会话召回一次通过（completion 4.0 / gain 4.0）、官方 DSH 适配与边界文档（boundary 4.0）、来源与哈希校验（supplyChain 4.0）。扣分：国内首启引擎下载 2.5、成本 2.5（763MB+107MB）、稳定性仅 1 轮 3.0、卸载残留 3.0。",
 				metrics: [
-					{ label: "总分", value: "3.6 · B 可试" },
+					{ label: "总分", value: "3.6 · ★★★☆☆" },
 					{ label: "测试", value: "5 条（3 pass / 2 partial）" },
 				],
 				evidence: "seed/eval/AGIDSH-E-2026-0007.json",
@@ -1121,7 +1121,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 	"AGIDSH-E-2026-0008": {
 		title: "last30days-skill 4.10.0 首测：解包即用的近 30 天研究，HN+GitHub 22 条出中文摘要；Reddit 国内不可达、/tmp 丢一次交学费",
 		summary:
-			"mvanhorn/last30days-skill（84,990 星 MIT，Agent Skill 非 DSH 插件）v4.10.0：Release last30days.skill 1,635,968B（sha256 602b187d…，198 文件 5.49MB、178 个 Python 5.17MB、零第三方依赖）解包到 ~/.agents/skills 即被 DSH +0.1s 发现、+2.3s 加载。直接引擎 108s 出 6,241B 报告（HN 12 / GitHub 10；Reddit 两条通道 0 结果、Brave/DDG/Startpage 全 down、Jobs 45s 超时、无 Web 搜索后端、缺 yt-dlp）；DSH headless 主任务 348s EXIT 0 产出 3,293B 中文摘要与真实链接；首轮引擎把输出写 /tmp 跨沙箱命令不可见 → not found 重跑 ~110s；负样本 6s OK；删 3 个目录卸载干净、5s 复测 OK；评分 3.8 · B。",
+			"mvanhorn/last30days-skill（84,990 星 MIT，Agent Skill 非 DSH 插件）v4.10.0：Release last30days.skill 1,635,968B（sha256 602b187d…，198 文件 5.49MB、178 个 Python 5.17MB、零第三方依赖）解包到 ~/.agents/skills 即被 DSH +0.1s 发现、+2.3s 加载。直接引擎 108s 出 6,241B 报告（HN 12 / GitHub 10；Reddit 两条通道 0 结果、Brave/DDG/Startpage 全 down、Jobs 45s 超时、无 Web 搜索后端、缺 yt-dlp）；DSH headless 主任务 348s EXIT 0 产出 3,293B 中文摘要与真实链接；首轮引擎把输出写 /tmp 跨沙箱命令不可见 → not found 重跑 ~110s；负样本 6s OK；删 3 个目录卸载干净、5s 复测 OK；评分 3.8 · ★★★☆☆。",
 		startedAt: "2026-12-16 23:52",
 		endedAt: "2026-12-17 00:12",
 		duration: "约 20 分钟（东京下载 8s + 回传 60s + 引擎直跑 108s + DSH 主任务 348s + 负样本 6s + 清理 5s）",
@@ -1132,7 +1132,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"Python 3.14.4（/usr/bin/python3，满足 requires-python>=3.12）· 无任何来源 API Key（config env_only）· 浏览器 Cookie 关闭 · 无 Web 搜索后端",
 		],
 		verdict: {
-			label: "3.8 · B 可试",
+			label: "3.8 · ★★★☆☆",
 			note: "T 3.8 / R 3.6 / A 4.0 / C 4.0 / E 3.6 · gateResult=warn · 无封顶",
 			tone: "warn",
 		},
@@ -1221,12 +1221,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "00:05–00:12",
 				phase: "评分",
-				title: "3.8 · B：边界/触发/文档很强，网络覆盖与耗时/丢输出拉低完成度与成本",
+				title: "3.8 · ★★★☆☆：边界/触发/文档很强，网络覆盖与耗时/丢输出拉低完成度与成本",
 				status: "ok",
 				detail:
-					"五维 T 3.8 / R 3.6 / A 4.0 / C 4.0 / E 3.6 → 总分 3.8 · B（gateResult=warn：security pass / installable pass / domestic warn / uninstallable pass；无封顶）。加分：docs 4.5、边界/触发/IO/场景 4.0、score 4.5 以下不给；扣分：domestic 3.0（Reddit 不可达等）、stability 3.0（仅 1 轮完整）、completion 3.5（仅 2/4 来源）、cost 3.0（108s 引擎 + 348s 任务 + 110s 浪费）、errorHandling 3.5（/tmp 丢失）。",
+					"五维 T 3.8 / R 3.6 / A 4.0 / C 4.0 / E 3.6 → 总分 3.8 · ★★★☆☆（gateResult=warn：security pass / installable pass / domestic warn / uninstallable pass；无封顶）。加分：docs 4.5、边界/触发/IO/场景 4.0、score 4.5 以下不给；扣分：domestic 3.0（Reddit 不可达等）、stability 3.0（仅 1 轮完整）、completion 3.5（仅 2/4 来源）、cost 3.0（108s 引擎 + 348s 任务 + 110s 浪费）、errorHandling 3.5（/tmp 丢失）。",
 				metrics: [
-					{ label: "总分", value: "3.8 · B 可试" },
+					{ label: "总分", value: "3.8 · ★★★☆☆" },
 					{ label: "测试", value: "6 条（5 pass / 1 partial）" },
 				],
 				evidence: "seed/eval/AGIDSH-E-2026-0008.json",
@@ -1242,7 +1242,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 	"AGIDSH-E-2026-0009": {
 		title: "dsh-web 0.4.28 全家桶实测：装好后 dsh web 变工作台，首装踩 pnpm 审批与 DSH rc.3 门槛",
 		summary:
-			"把 10,836 星的 @linxin666/dsh-web-all@0.4.28（聚合 23 个 Web GUI 家族包）装进 dsh web：首次照 README 三步直接失败于 ERR_PNPM_IGNORED_BUILDS（37s），按排障预写 allowBuilds 三项映射并升级 DSH 到 0.3.0-rc.3 后 384s 装成；启动后 19 个 client 模块随 HTML 下发，Playwright 1440×900 巡检 9 个界面 + 5 个 Web 扩展设置页签全部渲染，创意工坊 9.0s 拉到 dsh-market.com 的 67 皮肤/12 宠物/295 插件/33 预设，0 报错；代价是每 profile 84MB、RSS 264MB、10 分钟级安装，且默认开匿名安装遥测与 remote-bridge 远程入口。评分 3.8 · B。",
+			"把 10,836 星的 @linxin666/dsh-web-all@0.4.28（聚合 23 个 Web GUI 家族包）装进 dsh web：首次照 README 三步直接失败于 ERR_PNPM_IGNORED_BUILDS（37s），按排障预写 allowBuilds 三项映射并升级 DSH 到 0.3.0-rc.3 后 384s 装成；启动后 19 个 client 模块随 HTML 下发，Playwright 1440×900 巡检 9 个界面 + 5 个 Web 扩展设置页签全部渲染，创意工坊 9.0s 拉到 dsh-market.com 的 67 皮肤/12 宠物/295 插件/33 预设，0 报错；代价是每 profile 84MB、RSS 264MB、10 分钟级安装，且默认开匿名安装遥测与 remote-bridge 远程入口。评分 3.8 · ★★★☆☆。",
 		startedAt: "2026-12-17 00:35",
 		endedAt: "2026-12-17 01:05",
 		duration: "约 30 分钟（含 rc.3 拉取 212s、失败首装 37s、重装 384s、headless 147s 与两轮 UI 巡检）",
@@ -1254,7 +1254,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"仓库 zhu1090093659/dsh-web（1.5GB，25 包 monorepo）· npm @linxin666/dsh-web-all@0.4.28（74 文件 298,408B）",
 		],
 		verdict: {
-			label: "3.8 · B 可试",
+			label: "3.8 · ★★★☆☆",
 			note: "T 3.8 / R 3.3 / A 4.0 / C 3.9 / E 3.8 · gateResult=warn（uninstallable warn，其余 pass）· 无封顶",
 			tone: "warn",
 		},
@@ -1372,12 +1372,12 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "01:00–01:05",
 				phase: "评分",
-				title: "3.8 · B：外观/功能/工坊与中文文档加分，首装门槛、安装成本与卸载残留拉低可靠性和成本",
+				title: "3.8 · ★★★☆☆：外观/功能/工坊与中文文档加分，首装门槛、安装成本与卸载残留拉低可靠性和成本",
 				status: "ok",
 				detail:
-					"五维 T 3.8 / R 3.3 / A 4.0 / C 3.9 / E 3.8 → 总分 3.8 · B（gateResult=warn：security pass / installable pass / domestic pass / uninstallable warn；无封顶）。加分：docs 4.5（排障精确命中 ERR_PNPM_IGNORED_BUILDS 并照做成功）、场景/边界/触发/IO 4.0、交付完成度与增益 4.0；扣分：install 3.0（37s 失败后需手动配置 + 384s/147s + 84MB）、stability 3.0（仅 1 轮 UI 巡检）、errorHandling 3.5（无排障就撞墙 + 13 行 pending 噪音）、reversibility 3.5（残留 6 文件与 store/配置）、cost 3.0（10 分钟安装、264MB RSS、118MB store）、scan/permission 3.5（默认遥测与 remote 入口）。",
+					"五维 T 3.8 / R 3.3 / A 4.0 / C 3.9 / E 3.8 → 总分 3.8 · ★★★☆☆（gateResult=warn：security pass / installable pass / domestic pass / uninstallable warn；无封顶）。加分：docs 4.5（排障精确命中 ERR_PNPM_IGNORED_BUILDS 并照做成功）、场景/边界/触发/IO 4.0、交付完成度与增益 4.0；扣分：install 3.0（37s 失败后需手动配置 + 384s/147s + 84MB）、stability 3.0（仅 1 轮 UI 巡检）、errorHandling 3.5（无排障就撞墙 + 13 行 pending 噪音）、reversibility 3.5（残留 6 文件与 store/配置）、cost 3.0（10 分钟安装、264MB RSS、118MB store）、scan/permission 3.5（默认遥测与 remote 入口）。",
 				metrics: [
-					{ label: "总分", value: "3.8 · B 可试" },
+					{ label: "总分", value: "3.8 · ★★★☆☆" },
 					{ label: "五维", value: "T3.8 R3.3 A4.0 C3.9 E3.8" },
 					{ label: "测试", value: "7 条全 pass（2 条人工介入）" },
 				],
@@ -1395,7 +1395,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 	"AGIDSH-E-2026-0010": {
 		title: "DSH Desktop 2.0.29-next 实测：3.7 万星桌面壳跑通引导/插件/设置/恢复，代价 1.5GB 与默认隐私面",
 		summary:
-			"社区开源桌面客户端 anywhere-labs/dsh-desktop 2.0.29-next（GitHub 37,828 星 MIT，Linux x64 tar.gz 536,979,739B，sha256 9d04a3ce… 与 GitHub digest/SHA256SUMS/ModelScope 镜像三方一致，国内 CDN 47.3s 下完，解压 7s 得 1.5GB）。薄 Electron 宿主 + 内置官方 @deepseek-ai/dsh 0.3.0-rc.3 Host + 自备 runtime（Node 24.22.3/pnpm 11.28.5/Python 3.12.14），214 依赖。WSL2+WSLg 下补 5 个共享库 + --no-sandbox 启动后，独立 HOME 走完 6 页引导（插件市场/远程控制/Computer Use/Browser access 默认关，UEIP 体验计划默认开）→ 主界面/Plugins 241 条 210 enabled 0 failed → Add plugin 6s 装好 BrowserSkill 0.7.0 → Enable now 生效 → 详情页 Components 1 running/Versions Up to date → UI 卸载还原；Desktop settings 4 页签、Update check Up to date、恢复模式 #recovery 6 tabs 均实测。缺陷：`--export-diagnostics` 60s 超时、恢复模式 Quit/Quit and restart 不彻底（剩 6 进程需手杀）、不遵守 HOME 隔离写了真实 ~/.agents-anywhere 52KB、未登录账号未测模型对话；10 进程 RSS ~1,270MB。评分 3.6 · B（T3.6/R3.4/A3.8/C3.9/E3.5，gate=warn：uninstallable warn）。",
+			"社区开源桌面客户端 anywhere-labs/dsh-desktop 2.0.29-next（GitHub 37,828 星 MIT，Linux x64 tar.gz 536,979,739B，sha256 9d04a3ce… 与 GitHub digest/SHA256SUMS/ModelScope 镜像三方一致，国内 CDN 47.3s 下完，解压 7s 得 1.5GB）。薄 Electron 宿主 + 内置官方 @deepseek-ai/dsh 0.3.0-rc.3 Host + 自备 runtime（Node 24.22.3/pnpm 11.28.5/Python 3.12.14），214 依赖。WSL2+WSLg 下补 5 个共享库 + --no-sandbox 启动后，独立 HOME 走完 6 页引导（插件市场/远程控制/Computer Use/Browser access 默认关，UEIP 体验计划默认开）→ 主界面/Plugins 241 条 210 enabled 0 failed → Add plugin 6s 装好 BrowserSkill 0.7.0 → Enable now 生效 → 详情页 Components 1 running/Versions Up to date → UI 卸载还原；Desktop settings 4 页签、Update check Up to date、恢复模式 #recovery 6 tabs 均实测。缺陷：`--export-diagnostics` 60s 超时、恢复模式 Quit/Quit and restart 不彻底（剩 6 进程需手杀）、不遵守 HOME 隔离写了真实 ~/.agents-anywhere 52KB、未登录账号未测模型对话；10 进程 RSS ~1,270MB。评分 3.6 · ★★★☆☆（T3.6/R3.4/A3.8/C3.9/E3.5，gate=warn：uninstallable warn）。",
 		startedAt: "2026-12-17 01:26",
 		endedAt: "2026-12-17 02:05",
 		duration: "约 40 分钟（含 537MB 下载 47s、解压 7s、UI 巡检 9 轮截图与异常/恢复测试）",
@@ -1407,7 +1407,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"Playwright connectOverCDP 巡检 Electron 窗口（1280×813 / 引导 1040×693）· 未登录 DeepSeek（未测模型对话）",
 		],
 		verdict: {
-			label: "3.6 · B 可试",
+			label: "3.6 · ★★★☆☆",
 			note: "T 3.6 / R 3.4 / A 3.8 / C 3.9 / E 3.5 · gateResult=warn（security/installable/domestic pass，uninstallable warn）· 无封顶",
 			tone: "warn",
 		},
@@ -1528,14 +1528,14 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			{
 				time: "01:50–02:05",
 				phase: "资源、清理与评分",
-				title: "10 进程总 RSS ~1,270MB；清理应用/HOME/真实 ~/.agents-anywhere 后 0 进程 0 端口；评分 3.6 · B 并上线",
+				title: "10 进程总 RSS ~1,270MB；清理应用/HOME/真实 ~/.agents-anywhere 后 0 进程 0 端口；评分 3.6 · ★★★☆☆ 并上线",
 				status: "ok",
 				detail:
-					"资源：运行期 10 个进程（Electron main/browser/renderer ×…、GPU、NetworkService utility、2×zygote、2×meshcall-router）总 RSS 约 1,270MB（Host pid 1045 约 345–410MB、renderer 256MB、gpu ~74MB 等）；监听 127.0.0.1:9335（调试）、127.0.0.1:18940/43019、MeshCall Router 127.0.0.1:40445/37707（临时）；隔离 HOME 首次约 14MB。清理：pkill 结束全部 DSH-NEXT-2.0.29-next 进程后 0 残留、端口释放；删除 app（1.5GB）、隔离 HOME/诊断/无显示/坏显示测试 HOME，保留 t02-ui 截图（onb-1..6、main-* 共 30+ 张）、t03-scan、t04-neg、t05-evidence（约 6MB）；删除真实主目录 ~/.agents-anywhere；确认真实 ~/.dsh 01:30 后无改动。评分：五维 T 3.6 / R 3.4 / A 3.8 / C 3.9 / E 3.5 → total 3.6 · B（gateResult=warn，uninstallable warn；无封顶）；tests 9 条（7 pass / 2 partial）。",
+					"资源：运行期 10 个进程（Electron main/browser/renderer ×…、GPU、NetworkService utility、2×zygote、2×meshcall-router）总 RSS 约 1,270MB（Host pid 1045 约 345–410MB、renderer 256MB、gpu ~74MB 等）；监听 127.0.0.1:9335（调试）、127.0.0.1:18940/43019、MeshCall Router 127.0.0.1:40445/37707（临时）；隔离 HOME 首次约 14MB。清理：pkill 结束全部 DSH-NEXT-2.0.29-next 进程后 0 残留、端口释放；删除 app（1.5GB）、隔离 HOME/诊断/无显示/坏显示测试 HOME，保留 t02-ui 截图（onb-1..6、main-* 共 30+ 张）、t03-scan、t04-neg、t05-evidence（约 6MB）；删除真实主目录 ~/.agents-anywhere；确认真实 ~/.dsh 01:30 后无改动。评分：五维 T 3.6 / R 3.4 / A 3.8 / C 3.9 / E 3.5 → total 3.6 · ★★★☆☆（gateResult=warn，uninstallable warn；无封顶）；tests 9 条（7 pass / 2 partial）。",
 				metrics: [
 					{ label: "运行内存", value: "10 进程 · ~1,270MB RSS" },
 					{ label: "清理后", value: "0 进程 · 0 端口 · 证据留 6MB" },
-					{ label: "总分", value: "3.6 · B 可试（gate=warn）" },
+					{ label: "总分", value: "3.6 · ★★★☆☆（gate=warn）" },
 				],
 				evidence: "seed/eval/AGIDSH-E-2026-0010.json + ~/agidsh-eval-runs/AGIDSH-E-2026-0010/{t02-ui,t03-scan,t04-neg,t05-evidence}",
 			},
