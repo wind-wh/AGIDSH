@@ -109,10 +109,12 @@ const DEEP = {
 };
 const DARK_ON = "#f4f6f9";
 
+const HG_THEMES = 'html:is([data-theme="blueprint"],[data-theme="neo"])';
+
 const tabCss = TABS.map((tab) => `
-html[data-theme="neo"] #hg-tab-${tab.key}:checked ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { transform: translate(4px, 4px); box-shadow: none; background: var(--neo-${tab.tone}); ${tab.tone === "lime" ? "color: var(--neo-ink);" : ""} }
-html[data-theme="neo"] #hg-tab-${tab.key}:focus-visible ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { outline: 3px solid var(--neo-pink); outline-offset: 3px; }
-html[data-theme="neo"] #hg-tab-${tab.key}:checked ~ .hg-panels #hg-panel-${tab.key} { display: block; }
+${HG_THEMES} #hg-tab-${tab.key}:checked ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { transform: translate(4px, 4px); box-shadow: none; background: var(--neo-${tab.tone}); ${tab.tone === "lime" ? "color: var(--neo-ink);" : ""} }
+${HG_THEMES} #hg-tab-${tab.key}:focus-visible ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { outline: 3px solid var(--neo-pink); outline-offset: 3px; }
+${HG_THEMES} #hg-tab-${tab.key}:checked ~ .hg-panels #hg-panel-${tab.key} { display: block; }
 html[data-theme="neo"][data-mode="dark"] #hg-tab-${tab.key}:checked ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { background: ${DEEP[tab.tone] || "#2a2d5c"}; color: ${DARK_ON}; }
 `).join("");
 
