@@ -2,7 +2,7 @@
 /** /l0 与 /zh-CN/l0：TRACE-DSH L0 全站安全体检总览 + 可筛选结果表（SSR 分页）。 */
 import { getRelativeLocaleUrl } from "astro:i18n";
 import L0Badge from "./L0Badge.astro";
-import { queryL0, getL0Counts } from "../lib/l0/repo.js";
+import { queryL0, getL0Counts, getL0Matrix, getL0ReasonFrequency, getL0RiskList } from "../lib/l0/repo.js";
 import { L0_VERDICT, l0CoverageLabel, l0ReasonLabel, l0VerdictLabel } from "../lib/l0/labels.js";
 import { catLabel } from "../utils/categories";
 import summary from "../data/l0-summary.json";
@@ -26,18 +26,25 @@ const page = Math.max(1, Number(sp.get("page") || "1") || 1);
 
 const res = queryL0({ verdict, category, q, sort, page, perPage: 40 });
 const dbCounts = getL0Counts();
-const total = summary.total || dbCounts.total;
-const fc: Record<string, number> = { ...(summary.finalCounts || {}), ...(dbCounts.total ? { pass: dbCounts.pass, warn: dbCounts.warn, risk: dbCounts.risk, unchecked: dbCounts.unchecked } : {}) };
-const fullCount = Number(summary.summary?.fullCoverage ?? dbCounts.full ?? 0);
-const sampledCount = Number(summary.coverage?.sampled ?? dbCounts.sampled ?? 0);
+const dbTotal = Number(dbCounts.total || 0);
+const total = dbTotal || Number(summary.total || 0);
+const fc: Record<string, number> = dbTotal
+	? { pass: dbCounts.pass, warn: dbCounts.warn, risk: dbCounts.risk, unchecked: dbCounts.unchecked }
+	: { ...(summary.finalCounts || {}) };
+const fullCount = dbTotal ? Number(dbCounts.full || 0) : Number(summary.summary?.fullCoverage ?? 0);
+const sampledCount = dbTotal ? Number(dbCounts.sampled || 0) : Number(summary.coverage?.sampled ?? 0);
 const noneCount = Number(dbCounts.none || 0);
 const generatedDate = String(summary.generatedAt || "").slice(0, 10);
+const lastUpdateDate = String((dbCounts as any).latestUpdatedAt || "").slice(0, 10);
 const pct = (n: number, d: number) => (d ? ((n / d) * 100).toFixed(1) + "%" : "—");
 const fmt = (n: number) => Number(n || 0).toLocaleString("en-US");
 
-const cats: any[] = Array.isArray((summary as any).categories) ? (summary as any).categories : [];
-const reasons: any[] = Array.isArray((summary as any).reasonFrequency) ? (summary as any).reasonFrequency : [];
-const risks: any[] = Array.isArray((summary as any).risks) ? (summary as any).risks : [];
+const liveMatrix = dbTotal ? getL0Matrix() : [];
+const liveReasons = dbTotal ? getL0ReasonFrequency() : [];
+const liveRisks = dbTotal ? getL0RiskList() : [];
+const cats: any[] = liveMatrix.length ? liveMatrix : Array.isArray((summary as any).categories) ? (summary as any).categories : [];
+const reasons: any[] = liveReasons.length ? liveReasons : Array.isArray((summary as any).reasonFrequency) ? (summary as any).reasonFrequency : [];
+const risks: any[] = dbTotal ? liveRisks : Array.isArray((summary as any).risks) ? (summary as any).risks : [];
 const ai: any = (summary as any).aiReview || {};
 const maxReason = Math.max(1, ...reasons.map((r) => Number(r.repos || 0)));
 
@@ -81,17 +88,18 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 				<a href={L("evaluation")}>{t("Evaluation method", "评测方法")}</a><span>›</span>
 				<span>{t("L0 screening", "L0 安全体检")}</span>
 			</nav>
-			<span class="l0-kicker">TRACE-DSH · L0 AUTOMATED SCREENING · {generatedDate}</span>
+			<span class="l0-kicker">TRACE-DSH · L0 AUTOMATED SCREENING · {generatedDate}{lastUpdateDate && lastUpdateDate !== generatedDate ? ` → ${lastUpdateDate}` : ""}</span>
 			<h1>
 				{zh ? "L0 安全体检：全站插件初筛" : "L0 security screening: every plugin"}
 			</h1>
 			<p class="l0-sub">
 				{zh
-					? `覆盖全站 ${fmt(total)} 个插件（按仓库去重）：GitHub 元数据核验 + 仓库树核查 + 源码静态扫描 + AI 复核 + 人工抽查。结论只有四态，逐插件展示在详情页；这是「敢不敢装」的初筛，不是 L1 评测评分，也不构成安全担保。`
-					: `All ${fmt(total)} plugins (deduped by repo): GitHub metadata check + repo tree audit + static source scan + AI review + manual spot check. Four verdicts shown on each plugin page — an initial "is it safe to try" screen, not an L1 score and not a security guarantee.`}
+					? `覆盖全站 ${fmt(total)} 个插件（按仓库去重）：全量基线（${generatedDate}）完成 GitHub 元数据核验 + 仓库树核查 + 源码静态扫描 + AI 复核 + 人工抽查；此后新增插件每日自动补检（静态规则）。结论只有四态，逐插件展示在详情页；这是「敢不敢装」的初筛，不是 L1 评测评分，也不构成安全担保。`
+					: `All ${fmt(total)} plugins (deduped by repo): the full baseline (${generatedDate}) ran GitHub metadata check + repo tree audit + static source scan + AI review + manual spot check; new plugins since then are screened daily (static rules). Four verdicts shown on each plugin page — an initial "is it safe to try" screen, not an L1 score and not a security guarantee.`}
 			</p>
 			<div class="l0-tags">
 				<span class="l0-tag">{t("Read-only · code never executed", "只读 · 不运行插件代码")}</span>
+				<span class="l0-tag">{t("New plugins screened daily", "新增插件每日自动补检")}</span>
 				<span class="l0-tag">{t("Snapshot pinned: treeSha / pushedAt", "快照锁定：treeSha / pushedAt")}</span>
 				<span class="l0-tag is-warn">{t("Sandbox install / runtime not executed", "未执行沙箱安装/运行动态阶段")}</span>
 			</div>
@@ -199,8 +207,8 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 					<p class="l0-ai-line">
 						<b>{t("AI review", "AI 复核")}</b>
 						{zh
-							? `对 ${fmt(ai.reviewed)} 个静态风险/高信号注意仓库送审（${summary.model || "deepseek-v4.1-flash"}）：risk ${fmt(ai.hist?.risk || 0)} · warn ${fmt(ai.hist?.warn || 0)} · pass ${fmt(ai.hist?.pass || 0)}；另有 ${fmt(summary.manualReviewCount || 0)} 条人工抽查改正。`
-							: `${fmt(ai.reviewed)} static risk / high-signal caution repos reviewed by AI (${summary.model || "deepseek-v4.1-flash"}): risk ${fmt(ai.hist?.risk || 0)} · warn ${fmt(ai.hist?.warn || 0)} · pass ${fmt(ai.hist?.pass || 0)}; plus ${fmt(summary.manualReviewCount || 0)} manual spot corrections.`}
+							? `全量基线对 ${fmt(ai.reviewed)} 个静态风险/高信号注意仓库送审（${summary.model || "deepseek-v4.1-flash"}）：risk ${fmt(ai.hist?.risk || 0)} · warn ${fmt(ai.hist?.warn || 0)} · pass ${fmt(ai.hist?.pass || 0)}；另有 ${fmt(summary.manualReviewCount || 0)} 条人工抽查改正。每日新增插件仅做静态规则扫描，结论以 static 为准。`
+							: `${fmt(ai.reviewed)} baseline static risk / high-signal caution repos reviewed by AI (${summary.model || "deepseek-v4.1-flash"}): risk ${fmt(ai.hist?.risk || 0)} · warn ${fmt(ai.hist?.warn || 0)} · pass ${fmt(ai.hist?.pass || 0)}; plus ${fmt(summary.manualReviewCount || 0)} manual spot corrections. Daily additions are screened by static rules only.`}
 					</p>
 				) : null}
 			</section>
@@ -347,7 +355,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 				</div>
 				<div>
 					<b>{t("Snapshot & re-check", "快照与复评")}</b>
-					<p>{zh ? `结论锁定 ${generatedDate} 的默认分支快照（treeSha / pushedAt）。仓库更新后结论可能变化；发现误报或作者申诉可邮件联系编辑部。` : `Pinned to the default-branch snapshot on ${generatedDate} (treeSha / pushedAt). Findings may change after repo updates; report false positives or appeal by email.`}</p>
+					<p>{zh ? `全量基线结论锁定 ${generatedDate} 的默认分支快照（treeSha / pushedAt）；每日新增插件按当天快照补检（最近更新 ${lastUpdateDate || generatedDate}）。仓库更新后结论可能变化；发现误报或作者申诉可邮件联系编辑部。` : `Baseline verdicts pinned to the default-branch snapshot on ${generatedDate} (treeSha / pushedAt); new plugins are screened daily on the day's snapshot (latest ${lastUpdateDate || generatedDate}). Findings may change after repo updates; report false positives or appeal by email.`}</p>
 					<p><a href={zh ? "/zh-CN/evaluation/#l0" : "/evaluation/#l0"}>{t("Full method & limitations →", "完整口径与局限 →")}</a> · <a href="mailto:sand-li@foxmail.com?subject=L0%20feedback">{t("Feedback / appeal", "申诉与反馈")}</a></p>
 				</div>
 			</div>

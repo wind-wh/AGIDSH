@@ -177,7 +177,7 @@ export function queryL0(opts = {}) {
 
 /** L0 全站计数（兼容缺表） */
 export function getL0Counts() {
-  const empty = { total: 0, pass: 0, warn: 0, risk: 0, unchecked: 0, full: 0, sampled: 0, none: 0 };
+  const empty = { total: 0, pass: 0, warn: 0, risk: 0, unchecked: 0, full: 0, sampled: 0, none: 0, latestUpdatedAt: "" };
   return (
     withDb((db) => {
       const rows = db.prepare("SELECT final_verdict AS v, coverage AS c, COUNT(*) AS n FROM ec_l0_results GROUP BY final_verdict, coverage").all();
@@ -188,7 +188,91 @@ export function getL0Counts() {
         if (r.v in out) out[r.v] += n;
         if (r.c in out) out[r.c] += n;
       }
+      try {
+        const latest = db.prepare("SELECT MAX(updated_at) AS m FROM ec_l0_results").get();
+        out.latestUpdatedAt = latest?.m || "";
+      } catch {}
       return out;
     }) || empty
+  );
+}
+
+/** L0 总览页分类矩阵（实时聚合 ec_l0_results；多分类分别计数）。 */
+export function getL0Matrix() {
+  return (
+    withDb((db) => {
+      const rows = db.prepare("SELECT categories_json, final_verdict FROM ec_l0_results").all();
+      const map = new Map();
+      for (const r of rows) {
+        const cats = parseJson(r.categories_json, []);
+        if (!Array.isArray(cats)) continue;
+        for (const key of cats) {
+          if (!key) continue;
+          let rec = map.get(key);
+          if (!rec) {
+            rec = { key, total: 0, selected: 0, pass: 0, warn: 0, risk: 0, unchecked: 0 };
+            map.set(key, rec);
+          }
+          rec.total++;
+          rec.selected++;
+          if (r.final_verdict in rec) rec[r.final_verdict]++;
+        }
+      }
+      return [...map.values()];
+    }) || []
+  );
+}
+
+/** 注意/风险原因频次（实时聚合 reasons_json，排除 info 级）。 */
+export function getL0ReasonFrequency() {
+  return (
+    withDb((db) => {
+      const rows = db.prepare("SELECT reasons_json FROM ec_l0_results").all();
+      const map = new Map();
+      for (const r of rows) {
+        const list = parseJson(r.reasons_json, []);
+        if (!Array.isArray(list)) continue;
+        const seen = new Set();
+        for (const it of list) {
+          if (!it || it.level === "info") continue;
+          const code = it.code || it.label || "";
+          if (!code) continue;
+          let rec = map.get(code);
+          if (!rec) {
+            rec = { code, label: it.label || code, level: it.level || "warn", repos: 0, hits: 0 };
+            map.set(code, rec);
+          }
+          if (it.level === "risk") rec.level = "risk";
+          if (!seen.has(code)) {
+            rec.repos++;
+            seen.add(code);
+          }
+          rec.hits += Number(it.hits || 1);
+        }
+      }
+      return [...map.values()].sort((a, b) => b.repos - a.repos || b.hits - a.hits);
+    }) || []
+  );
+}
+
+/** 高危风险清单（实时读取 final_verdict = risk 的记录）。 */
+export function getL0RiskList() {
+  return (
+    withDb((db) => {
+      const rows = db
+        .prepare(
+          "SELECT plugin_ref, repo, title, stars, reasons_json, ai_verdict, ai_reason, ai_advice, manual_verdict, manual_note FROM ec_l0_results WHERE final_verdict = 'risk' ORDER BY stars DESC, plugin_ref ASC",
+        )
+        .all();
+      return rows.map((r) => ({
+        slug: r.plugin_ref,
+        repo: r.repo || "",
+        title: r.title || "",
+        stars: Number(r.stars || 0),
+        reasons: parseJson(r.reasons_json, []).filter((x) => x && x.level !== "info"),
+        aiReview: r.ai_verdict ? { verdict: r.ai_verdict, reason: r.ai_reason || "", advice: r.ai_advice || "" } : null,
+        manualReview: r.manual_verdict ? { verdict: r.manual_verdict, note: r.manual_note || "" } : null,
+      }));
+    }) || []
   );
 }
