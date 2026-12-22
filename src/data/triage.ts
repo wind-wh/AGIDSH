@@ -32,8 +32,8 @@ export const TRIAGE: TriageItem[] = [
 		tone: "mint",
 		href: "picks",
 		ask: "有没有值得先装的 DeepSeek Harness 插件推荐？",
-		zh: { title: "不知道装哪个插件", desc: "9,727 条里挑不出来", cta: "看编辑精选" },
-		en: { title: "Which plugin?", desc: "Can't pick from 9,727 entries", cta: "Editor picks" },
+		zh: { title: "不知道装哪个插件", desc: "{total} 条里挑不出来", cta: "看编辑精选" },
+		en: { title: "Which plugin?", desc: "Can't pick from {total} entries", cta: "Editor picks" },
 	},
 	{
 		key: "play",

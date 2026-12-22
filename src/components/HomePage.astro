@@ -12,6 +12,7 @@ import WeeklyUpdates from "./WeeklyUpdates.astro";
 import { PICKS } from "../data/picks";
 import { WEEKLY } from "../data/weekly";
 import { getPickCards } from "../utils/picks-data";
+import { getSiteStats } from "../utils/site-stats";
 
 const pickCards = getPickCards(PICKS.mustHave);
 const ROUTE_STEPS = [
@@ -56,11 +57,12 @@ for (const h of [c2, c3, c4]) if (Astro.cache?.enabled) Astro.cache.set(h);
 
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
 
+const siteStats = getSiteStats();
 const STATS = [
-	{ n: "9,727", en: "Plugins indexed", cn: "收录插件" },
-	{ n: "6", en: "Kinds", cn: "类型" },
-	{ n: "22", en: "Categories", cn: "分类" },
-	{ n: "1,868.7k", en: "Total stars", cn: "总星数" },
+	{ n: siteStats.plugins.toLocaleString("en-US"), en: "Plugins indexed", cn: "收录插件" },
+	{ n: String(siteStats.kinds), en: "Kinds", cn: "类型" },
+	{ n: String(siteStats.categories), en: "Categories", cn: "分类" },
+	{ n: `${(siteStats.stars / 1000).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}k`, en: "Total stars", cn: "总星数" },
 ];
 
 const INDEX_FULL = "https://www.agidsh.com/index.json";

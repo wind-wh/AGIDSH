@@ -2,6 +2,7 @@
 /** 首页「你卡在哪一步？」分诊四卡。 */
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { TRIAGE } from "../data/triage";
+import { getSiteStats } from "../utils/site-stats";
 
 interface Props {
 	zh: boolean;
@@ -13,7 +14,15 @@ const L = (p: string) => {
 	const url = getRelativeLocaleUrl(locale, clean, { normalizeLocale: false });
 	return url.endsWith("/") ? url : url + "/";
 };
-const cards = TRIAGE.filter((t) => t.href).map((t, i) => ({ ...t, n: i + 1, url: L(t.href) }));
+const totalText = getSiteStats().plugins.toLocaleString("en-US");
+const fill = (s: string) => s.replaceAll("{total}", totalText);
+const cards = TRIAGE.filter((t) => t.href).map((t, i) => ({
+	...t,
+	n: i + 1,
+	url: L(t.href),
+	zh: { ...t.zh, desc: fill(t.zh.desc) },
+	en: { ...t.en, desc: fill(t.en.desc) },
+}));
 ---
 
 <section class="triage" aria-labelledby="triage-title">

@@ -62,11 +62,14 @@ export function platformLabel(p: string, lang: string): string {
 	return lang === "zh-CN" ? hit.zh : hit.en;
 }
 
-/** 已收录插件总数（单语条目，与首页 STATS 同源）。 */
-export const PLUGIN_TOTAL = 9727;
+/** 兜底快照：已收录插件总数（2026-12-22 生产 9,997；实时值走 utils/site-stats.ts）。 */
+export const PLUGIN_TOTAL = 9997;
 
-/** 已收录作者数（与首页 STATS 同源）。 */
+/** 兜底快照：已收录作者数（实时值走 utils/site-stats.ts）。 */
 export const AUTHOR_TOTAL = 373;
+
+/** 兜底快照：全部插件 Star 总和（实时值走 utils/site-stats.ts）。 */
+export const STAR_TOTAL = 1910623;
 
 /** 分类展示顺序与条目数（源：ec_plugins locale=en，2026-12 实测统计）。 */
 export const PLUGIN_CATEGORIES: { slug: string; count: number }[] = [
