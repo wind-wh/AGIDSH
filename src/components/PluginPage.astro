@@ -105,7 +105,7 @@ const cloneCmd = `git clone https://github.com/${d.repo}.git`;
 let related: any[] = [];
 try {
 	const { entries: pool } = await getEmDashCollection("plugins", {
-		limit: 1200,
+		limit: 200, // 技术债修复：只取星标前 200，降低详情页查询/首字节成本
 		orderBy: { stars: "desc" },
 	});
 	related = (pool || [])

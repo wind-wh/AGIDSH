@@ -22,10 +22,10 @@ export const TRIAGE: TriageItem[] = [
 	{
 		key: "config",
 		tone: "yellow",
-		href: "dsharness-guide/quickstart/02-providers",
+		href: "decisions",
 		ask: "DeepSeek Harness 的 API Key 填在哪？输入框一直是灰的",
-		zh: { title: "配不好", desc: "API Key 填哪 / 模型连不上 / 输入框是灰的", cta: "看配置模型" },
-		en: { title: "Can't configure", desc: "Where the API key goes / model unreachable / greyed-out input", cta: "Configure models" },
+		zh: { title: "配不好", desc: "API Key 填哪 / 模型连不上 / 输入框是灰的", cta: "看四张判断表" },
+		en: { title: "Can't configure", desc: "Where the API key goes / model unreachable / greyed-out input", cta: "Four decision tables" },
 	},
 	{
 		key: "pick",

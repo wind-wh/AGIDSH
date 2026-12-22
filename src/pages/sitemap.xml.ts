@@ -1,7 +1,7 @@
 /** P7: 动态生成 sitemap.xml —— 全部 URL 由本地数据库产出 */
 import type { APIRoute } from "astro";
 import { getEmDashCollection } from "emdash";
-import { SITE_ORIGIN, fetchAllPlugins, pluginPath } from "../utils/site-data";
+import { SITE_ORIGIN, fetchAllPlugins } from "../utils/site-data";
 import { getPublishedCodes } from "../lib/eval/repo";
 import { artifactsForCode } from "../data/eval-artifacts";
 import { chronicleForCode } from "../data/eval-chronicles";
@@ -29,6 +29,8 @@ export const GET: APIRoute = async () => {
 		["/zh-CN/start/", "0.8"],
 		["/troubleshooting/", "0.7"],
 		["/zh-CN/troubleshooting/", "0.7"],
+		["/decisions/", "0.7"],
+		["/zh-CN/decisions/", "0.7"],
 		["/picks/", "0.8"],
 		["/zh-CN/picks/", "0.8"],
 		["/evaluation/", "0.6"],
@@ -47,9 +49,10 @@ export const GET: APIRoute = async () => {
 	for (const e of authors.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/authors/${e.slug}/`, priority: "0.6" });
 	for (const e of posts.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/blog/${e.slug}/`, priority: "0.6" });
 	for (const e of news.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/ai-news/${e.slug}/`, priority: "0.5" });
+	// 直链真实 slug 路由（旧 {owner}/{repo} 形态会 301 中转，技术债修复）
 	for (const p of plugins) {
-		urls.push({ loc: SITE_ORIGIN + pluginPath(p, "en"), priority: "0.7" });
-		urls.push({ loc: SITE_ORIGIN + pluginPath(p, "zh-CN"), priority: "0.7" });
+		urls.push({ loc: `${SITE_ORIGIN}/plugins/${p.slug}/`, priority: "0.7" });
+		urls.push({ loc: `${SITE_ORIGIN}/zh-CN/plugins/${p.slug}/`, priority: "0.7" });
 	}
 	// 已发布且非 demo 的评测页（demo 永不进 sitemap）
 	let evalCodes: string[] = [];

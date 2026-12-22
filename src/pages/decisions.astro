@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+import DecisionsPage from "../components/DecisionsPage.astro";
+
+export const prerender = false;
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+---
+<Base
+	title={zh ? "四张判断表：工作区 / 权限 / 运行模式 / 插件形态 | AGIDSH" : "Four decision tables: workspace, permissions, run modes, plugin forms | AGIDSH"}
+	description={zh ? "DeepSeek Harness 四张判断表：工作区怎么选、权限怎么选、四种运行模式怎么选、插件 / Skill / MCP 三种形态怎么选，逐行标注官方依据与经验提醒。" : "Four DeepSeek Harness decision tables — workspace, permissions, run modes and plugin / Skill / MCP forms — with official sources and field notes."}
+>
+	<DecisionsPage />
+</Base>
