@@ -2,7 +2,11 @@
 /** TRACE-DSH 评测报告（可嵌入详情页 Tab，也可独立页复用）。SSR 全量输出，无 JS 可读。支持 zh-CN / en。 */
 import EvalRadar from "./EvalRadar.astro";
 import EvalArtifactsBlock from "./EvalArtifactsBlock.astro";
+import CleanupCards from "./CleanupCards.astro";
 import { DIMS, DIM_LABELS, ITEMS, ITEM_LABELS } from "../lib/eval/score.js";
+import { getVersionCohort } from "../lib/eval/repo.js";
+import { runFactOf, shortDshVersion } from "../data/evidence";
+import { cleanupCardsForEval } from "../data/cleanup";
 
 interface Props {
 	report: any;
@@ -22,6 +26,28 @@ const daysSince = (dateStr: string) => {
 const needsRecheck = !!(r.recheckDue && r.recheckDue < today && r.gateResult !== "risk" && r.gateResult !== "unavailable");
 const dSince = daysSince(r.evaluatedAt);
 const isBlocked = r.gateResult === "risk" || r.gateResult === "unavailable";
+
+// ===== R-05 证据口径：环境块 + 跨版本可比性提示 + 清理卡（都来自实测记录，不编） =====
+const dshShort = shortDshVersion(r.dshVersion || "");
+const runFact = runFactOf(r.evalCode || "");
+const cleanupCards = cleanupCardsForEval(r.evalCode || "");
+const cohort = getVersionCohort();
+const versionCounts: { version: string; count: number }[] = [];
+for (const v of cohort.byVersion || []) {
+	const key = shortDshVersion(v.version) || t("未记录", "not recorded");
+	const found = versionCounts.find((x) => x.version === key);
+	if (found) found.count += v.count;
+	else versionCounts.push({ version: key, count: v.count });
+}
+versionCounts.sort((a, b) => b.count - a.count);
+const otherVersions = versionCounts.filter((v) => v.version !== dshShort);
+const comparability = en
+	? otherVersions.length
+		? `This report was tested on DSH ${dshShort}; ${otherVersions.map((v) => `${v.count} other report(s) used ${v.version}`).join(", ")}. Dimension scores are not directly comparable across DSH versions or runtimes.`
+		: `All ${cohort.total} published reports were tested on DSH ${dshShort}; scores are still not directly comparable across future DSH versions or runtimes.`
+	: otherVersions.length
+		? `本条基于 DSH ${dshShort} 实测；站内另有 ${otherVersions.map((v) => `${v.count} 条基于 ${v.version}`).join("、")}。跨 DSH 版本或运行环境，维度分不可直接横比。`
+		: `站内已发布的 ${cohort.total} 条评测均基于 DSH ${dshShort} 实测；跨 DSH 版本或运行环境，维度分仍不可直接横比。`;
 
 const GATE_NAMES: Record<string, string> = en
 	? { security: "Security scan", installable: "Install · launch", domestic: "Direct access from mainland China", uninstallable: "Uninstall & revert" }
@@ -158,6 +184,29 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 				</div>
 			</section>
 
+			{/* ===== 实测环境块（R-05 证据口径） ===== */}
+			<section class="ev-env" aria-label={t("实测环境", "Test environment")}>
+				<div class="ev-env-grid">
+					<div class="ev-env-cell">
+						<span>{t("适用 dsh", "DSH version")}</span>
+						<b>{dshShort || "—"}</b>
+					</div>
+					<div class="ev-env-cell ev-env-wide">
+						<span>{t("实测环境", "Environment")}</span>
+						<b>{r.environment || t("未记录（不合规）", "Not recorded (non-compliant)")}</b>
+					</div>
+					<div class="ev-env-cell">
+						<span>{t("跑次", "Runs")}</span>
+						<b>{en ? runFact.en : runFact.zh} · {tests.length} {t("条任务记录", "task records")}</b>
+					</div>
+					<div class="ev-env-cell">
+						<span>{t("评测日期", "Evaluated")}</span>
+						<b>{r.evaluatedAt}</b>
+					</div>
+				</div>
+				<p class="ev-compat"><b>{t("可比性提示：", "Comparability: ")}</b>{comparability}</p>
+			</section>
+
 			{/* ===== 结论卡 ===== */}
 			<section class="ev-card ev-verdict">
 				<h2 class="ev-kicker">{t("结论", "Verdict")}</h2>
@@ -250,7 +299,7 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 			<section class="ev-card ev-tests">
 				<h2 class="ev-kicker">
 					{t("实测记录", "Hands-on test log")}
-					<span class="ev-count">{en ? `${tests.length} fixed tasks · 3 runs each` : `${tests.length} 条固定任务 · 各 3 次重复`}</span>
+					<span class="ev-count">{en ? `${tests.length} task records · runs as shown above` : `${tests.length} 条任务记录 · 跑次见上`}</span>
 				</h2>
 				<div class="ev-table-wrap">
 					<table class="ev-table">
@@ -281,6 +330,9 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 					</table>
 				</div>
 			</section>
+
+			{/* ===== 卸载与回滚（R-03 清理卡；有实证实测才出现） ===== */}
+			{cleanupCards.length > 0 && <CleanupCards cards={cleanupCards} zh={!en} />}
 
 			{/* ===== 实测产物（中文页；英文页在独立页脚给出中文过程记实链接） ===== */}
 			{!en && <EvalArtifactsBlock code={r.evalCode} />}
@@ -394,6 +446,15 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 	.ev-cap { margin: 0.55rem 0 0; padding: 0.4rem 0.65rem; border-radius: 0.5rem; background: color-mix(in srgb, var(--ev-mid) 14%, transparent); color: var(--ev-mid); font-size: 0.78rem; font-weight: 600; }
 
 	.ev-card { margin-top: 0.9rem; border: 1px solid var(--color-border); border-radius: 0.9rem; background: var(--color-surface); padding: 1rem 1.1rem; }
+	.ev-env { margin-top: 0.9rem; border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); border-radius: 0.5rem; background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface)); padding: 0.75rem 0.9rem; }
+	.ev-env-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem 0.8rem; }
+	.ev-env-cell { display: flex; flex-direction: column; gap: 0.12rem; min-width: 0; }
+	.ev-env-wide { grid-column: span 1; }
+	.ev-env-cell span { font-size: 0.64rem; letter-spacing: 0.05em; color: var(--color-text-muted); }
+	.ev-env-cell b { font-size: 0.76rem; font-weight: 600; line-height: 1.5; color: var(--color-text); word-break: break-word; }
+	.ev-compat { margin: 0.55rem 0 0; padding-top: 0.5rem; border-top: 1px dashed var(--color-border); font-size: 0.74rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.ev-compat b { color: var(--color-accent); }
+	@media (max-width: 700px) { .ev-env-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	.ev-kicker { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em; color: var(--color-text); margin: 0 0 0.7rem; display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
 	.ev-count { font-weight: 400; font-size: 0.7rem; color: var(--color-text-muted); }
 	.ev-lead { margin: 0 0 0.6rem; font-size: 0.98rem; font-weight: 650; line-height: 1.6; }

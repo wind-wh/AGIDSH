@@ -6,6 +6,7 @@ import LiveSearch from "emdash/ui/search";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { SITE_LOCALES } from "../site-locales";
+import { SITE_ORIGIN } from "../utils/site-data";
 import "../styles/site.css";
 import "../styles/theme-blueprint.css";
 
@@ -213,7 +214,7 @@ const isActive = (href: string) => {
 						<li><a href={L("inspect")}>{t("Auto inspection CI", "自动巡检 CI")}</a></li>
 						<li><a href={L("play")}>{t("Playbook: wait, it can do that?", "玩法专栏：原来还能这么玩")}</a></li>
 						<li><a href={L("l0")}>{t("L0 security screening", "L0 安全体检（全站）")}</a></li>
-						<li><a href="https://www.agidsh.com/feed.xml" rel="noopener">{t("RSS Feed", "RSS 订阅")}</a></li>
+						<li><a href={SITE_ORIGIN + "/feed.xml"} rel="noopener">{t("RSS Feed", "RSS 订阅")}</a></li>
 						<li><a href="/sitemap.xml">{t("Sitemap", "站点地图")}</a></li>
 						<li><a href="https://github.com/deepseek-ai/deepseek-harness" rel="noopener">{t("DSH Official Repo", "DSH 官方仓库")}</a></li>
 						<li><a href="https://www.deepseek.com/harness/" rel="noopener">{t("DeepSeek Website", "DeepSeek 官网")}</a></li>
@@ -222,9 +223,20 @@ const isActive = (href: string) => {
 				<div>
 					<h3>{t("About", "关于")}</h3>
 					<ul>
-						<li><a href="https://www.agidsh.com/about.html" rel="noopener">{t("About this site", "关于本站")}</a></li>
+						<li><a href={SITE_ORIGIN + "/about.html"} rel="noopener">{t("About this site", "关于本站")}</a></li>
 						<li><a href={L("evaluation")}>{t("Evaluation method", "评测方法")}</a></li>
 						<li><a href="mailto:sand-li@foxmail.com">{t("Evaluation appeal / feedback", "评测申诉与反馈")}</a></li>
+						<li>
+							<a
+								href="mailto:sand-li@foxmail.com"
+								data-footer-correction
+								data-px="correction_click"
+								data-px-props={JSON.stringify({ src: "footer" })}
+								title={t("Opens your mail app with this page's title and URL pre-filled. We publish corrections within 7 days.", "自动带上本页标题与链接；承诺 7 日内公开修订。")}
+							>
+								{t("Report a correction (7-day public revision)", "纠错 / 反馈本页（7 日内公开修订）")}
+							</a>
+						</li>
 						<li><a href="mailto:wind7342@agent.qq.com">{t("Contact maintainer", "联系站长")}</a></li>
 					</ul>
 					<p>
@@ -242,6 +254,18 @@ const isActive = (href: string) => {
 		</footer>
 
 		<EmDashBodyEnd page={pageCtx} />
+	<!-- R-05 页脚纠错入口：mailto 预填当前页标题 + URL（纯前端，无 cookie） -->
+	<script is:inline>
+		(function () {
+			var a = document.querySelector("[data-footer-correction]");
+			if (!a) return;
+			var lang = (document.documentElement.lang || "").toLowerCase();
+			var zh = lang.indexOf("zh") === 0;
+			var subject = (zh ? "[页面纠错] " : "[Correction] ") + (document.title || "");
+			var body = (zh ? "页面：" : "Page: ") + location.href + "\n" + (zh ? "哪里不对 / 建议怎么改：\n" : "What is wrong, and what it should say:\n");
+			a.href = "mailto:sand-li@foxmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+		})();
+	</script>
 	<!-- 第一方埋点（无 cookie / 无第三方） -->
 	<script is:inline defer src="/assets/agidsh-px.js"></script>
 	<!-- 小深蓝全局悬浮 AI 助手（旧站 xsl-assistant.js 适配版，全站只注入这一处） -->

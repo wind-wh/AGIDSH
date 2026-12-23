@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import InlineDocs from "./InlineDocs.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
 
 const zh = Astro.currentLocale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
@@ -67,7 +68,7 @@ const TABS = [
 		key: "ecosystem",
 		en: "Ecosystem",
 		zh: "生态",
-		url: "https://www.agidsh.com/",
+		url: `${SITE_ORIGIN}/`,
 		host: "agidsh.com / 插件索引",
 		leadEn: "Plugins, skins, clients — our own index of 9,877 projects.",
 		leadZh: "插件、皮肤、客户端 —— 本站索引收录 9,877 个项目。",

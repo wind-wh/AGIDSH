@@ -16,6 +16,7 @@ import { releaseToWeekly } from "../data/release-notes";
 import { getPickCards } from "../utils/picks-data";
 import { getSiteStats } from "../utils/site-stats";
 import { getCuratedCards, getRecentUpdated } from "../utils/curation-data";
+import { SITE_ORIGIN } from "../utils/site-data";
 
 const pickCards = getPickCards(PICKS.mustHave);
 const ROUTE_STEPS = [
@@ -42,7 +43,7 @@ const L = (p: string) => {
 	const url = getRelativeLocaleUrl(locale, clean, { normalizeLocale: false });
 	return url.endsWith("/") ? url : url + "/";
 };
-const ext = (p: string) => `https://www.agidsh.com${p}`;
+const ext = (p: string) => `${SITE_ORIGIN}${p}`;
 
 const recentCurated = getRecentUpdated(12);
 const curatedCount = getCuratedCards().length;
@@ -69,8 +70,8 @@ const STATS = [
 	{ n: `${(siteStats.stars / 1000).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}k`, en: "Total stars", cn: "总星数" },
 ];
 
-const INDEX_FULL = "https://www.agidsh.com/index.json";
-const INDEX_TOP = "https://www.agidsh.com/top-rank.json";
+const INDEX_FULL = `${SITE_ORIGIN}/index.json`;
+const INDEX_TOP = `${SITE_ORIGIN}/top-rank.json`;
 
 const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n));
 ---
@@ -259,7 +260,7 @@ const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n
 								</div>
 								<p class="mi-mock-dlg-desc">{t("A plugin index is served as a single index file URL. Discover lists plugins from the indexes you add here.", "插件索引以一个索引文件的 URL 提供，「发现」从这里列出的索引浏览插件")}</p>
 								<div class="mi-mock-dlg-input">
-									<span class="mi-mock-dlg-url">www.agidsh.com/index.json</span>
+									<span class="mi-mock-dlg-url">{SITE_ORIGIN.replace(/^https?:\/\//, "")}/index.json</span>
 									<span class="mi-mock-dlg-btn">+ {t("Add", "添加")}</span>
 								</div>
 								<div class="mi-mock-dlg-note">{t("Indexes are provided by third parties. Only add sources you trust — plugins run with your permissions.", "索引由第三方提供。只添加你信任的来源：其中的插件安装后以你的权限运行")}</div>

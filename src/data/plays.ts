@@ -42,6 +42,8 @@ export interface PlayArticle {
 	time: L;
 	version: string;
 	source: L;
+	/** R-05 证据口径：是否做过端到端实跑；false → 页面顶部黄条降级为「路线汇编 · 未实跑」 */
+	e2eTested?: boolean;
 	scenario: L;
 	routesTitle: L;
 	routes: PlayRoute[];
@@ -73,6 +75,7 @@ export const PLAYS: PlayArticle[] = [
 		difficulty: { zh: "入门 · 会装插件即可", en: "Starter · basic plugin install" },
 		time: { zh: "15–25 分钟（不含平台注册）", en: "15–25 min (platform signup excluded)" },
 		version: "0.3.0-rc.1+",
+		e2eTested: false,
 		source: {
 			zh: "官方 Release + 插件说明 + 站内 L0（方案整理）",
 			en: "Official release + plugin docs + our L0 (editorial plan)",
@@ -229,7 +232,7 @@ export const PLAYS: PlayArticle[] = [
 				text: { zh: "四个第三方插件的简介、许可证与接入方式来自各自仓库说明与站内资源卷《外部集成》；安装命令来自插件详情页统一格式。", en: "Descriptions, licenses and hookup details for the four community plugins come from their repos and our resource map; install commands follow the plugin page format." },
 			},
 			{
-				level: "tested",
+				level: "experience",
 				text: { zh: "四个插件在 2026-12-17 全站 L0 体检中均为「通过」（静态扫描 + AI 复核）；这是静态体检，不等同于运行期动态验证。", en: "All four passed our 2026-12-17 full-site L0 screening (static scan + AI review), which is not runtime verification." },
 			},
 			{

@@ -189,13 +189,32 @@ export function getPublishedCodes() {
 
 /** seed 校验用：真实插件 slug 是否存在（zh-CN 已发布） */
 export function pluginExists(slug) {
-  if (!slug) return false;
-  return (
-    withDb((db) => {
-      const row = db
-        .prepare(`SELECT 1 AS ok FROM ec_plugins WHERE locale = 'zh-CN' AND status = 'published' AND slug = ? AND deleted_at IS NULL LIMIT 1`)
-        .get(slug);
-      return !!row;
-    }) || false
-  );
+	if (!slug) return false;
+	return (
+		withDb((db) => {
+			const row = db
+				.prepare(`SELECT 1 AS ok FROM ec_plugins WHERE locale = 'zh-CN' AND status = 'published' AND slug = ? AND deleted_at IS NULL LIMIT 1`)
+				.get(slug);
+			return !!row;
+		}) || false
+	);
+}
+
+let _cohortCache = null; // { at, data }
+/** R-05 可比性提示：已发布真实评测按 dsh_version 的分布（60s 缓存；无表返回空） */
+export function getVersionCohort() {
+	const now = Date.now();
+	if (_cohortCache && now - _cohortCache.at < 60_000) return _cohortCache.data;
+	const data =
+		withDb((db) => {
+			const rows = db
+				.prepare(
+					`SELECT COALESCE(dsh_version, '') AS v, COUNT(*) AS n FROM ec_eval_reports
+					 WHERE status = 'published' AND is_demo = 0 AND deleted_at IS NULL GROUP BY dsh_version`,
+				)
+				.all();
+			return { total: rows.reduce((s, r) => s + r.n, 0), byVersion: rows.map((r) => ({ version: r.v, count: r.n })) };
+		}) || { total: 0, byVersion: [] };
+	_cohortCache = { at: now, data };
+	return data;
 }

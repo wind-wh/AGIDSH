@@ -3,13 +3,14 @@
 import Base from "../layouts/Base.astro";
 import { getSiteSettings } from "emdash";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import { SITE_ORIGIN } from "../utils/site-data";
 
 const zh = Astro.currentLocale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
 
-const INDEX_FULL = "https://www.agidsh.com/index.json";
-const INDEX_TOP = "https://www.agidsh.com/top-rank.json";
+const INDEX_FULL = `${SITE_ORIGIN}/index.json`;
+const INDEX_TOP = `${SITE_ORIGIN}/top-rank.json`;
 ---
 
 <Base title={t("Add agidsh.com as a DSH plugin index source", "把 agidsh.com 加为 DSH 插件索引源")} description={siteTagline}>

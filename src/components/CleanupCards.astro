@@ -1,0 +1,140 @@
+---
+/** R-03 清理卡组件：评测页「卸载与回滚」模块 + /l0 残留榜复用。 */
+import type { CleanupCard } from "../data/cleanup";
+
+interface Props {
+	cards: CleanupCard[];
+	zh: boolean;
+	/** 列在 /l0 页时传 true：标题改用「残留榜」 */
+	residualBoard?: boolean;
+}
+const { cards, zh, residualBoard = false } = Astro.props;
+const t = (en: string, cn: string) => (zh ? cn : en);
+const evalHref = (code: string) => (zh ? `/zh-CN/eval/${code}/` : `/eval/${code}/`);
+const x = (en: string, cn: string) => (zh ? cn : en);
+---
+
+<section class="cl-wrap" aria-labelledby="cl-title">
+	<h2 class="cl-title" id="cl-title">
+		{residualBoard ? t("Residue board: what plugins leave behind", "残留榜：插件卸载后留下了什么") : t("Uninstall & rollback", "卸载与回滚")}
+		<span class="cl-count">{t("Evidence-based cleanup cards from our own evals", "实证清理卡 · 来自本站评测实跑")}</span>
+	</h2>
+	{
+		cards.map((c) => (
+			<details class="cl-card" data-px="cleanup_card_expand" data-px-props={JSON.stringify({ id: c.id, code: c.evalCode || "generic" })}>
+				<summary class="cl-sum">
+					<span class="cl-id">{c.id}</span>
+					<span class="cl-sum-title">{x(c.titleEn, c.titleZh)}</span>
+					<span class="cl-badges">
+						{c.versionEvaluated && <span class="cl-badge">v{c.versionEvaluated}</span>}
+						{c.dshVersion && <span class="cl-badge">DSH {c.dshVersion}</span>}
+						{c.generic && <span class="cl-badge">{t("Generic", "通用卡")}</span>}
+					</span>
+				</summary>
+				<div class="cl-body">
+					<p class="cl-block">
+						<b>{t("What is left behind", "实测残留")}</b>
+						{x(c.residueEn, c.residueZh)}
+					</p>
+					<ol class="cl-steps">
+						{c.steps.map((s) => (
+							<li>
+								<span>{x(s.en, s.zh)}</span>
+								{s.cmd && (
+									<div class="cl-cmd">
+										<code>{s.cmd}</code>
+										<button type="button" class="cl-copy" data-copy={s.cmd}>
+											{t("Copy", "复制")}
+										</button>
+									</div>
+								)}
+							</li>
+						))}
+					</ol>
+					<p class="cl-block cl-ok">
+						<b>{t("How you know it worked", "怎么知道好了")}</b>
+						{x(c.verifyEn, c.verifyZh)}
+					</p>
+					<p class="cl-caveat">
+						<b>⚠ {t("Scope", "适用边界")}</b>
+						{x(c.caveatEn, c.caveatZh)}
+					</p>
+					<p class="cl-src">
+						{c.evalCode ? (
+							<>
+								<span>{t("Source", "实证来源")}: </span>
+								<a href={evalHref(c.evalCode)}>{c.evalCode}</a>
+							</>
+						) : (
+							<span>{t("Generic card (from evals 0007 / 0009)", "通用卡（据 0007 / 0009 实测）")}</span>
+						)}
+						{c.traceRef && <code>{c.traceRef}</code>}
+					</p>
+				</div>
+			</details>
+		))
+	}
+	<p class="cl-foot">
+		{t(
+			"These cards record what a single hands-on eval observed. They say “clean up to this point”, not “guaranteed clean”; paths and files may change across versions, so confirm before you delete.",
+			"口径：只写「实测到这一步为止干净」，不是保证清干净；路径与文件名可能随版本变化，删之前先确认路径确实存在。",
+		)}
+	</p>
+</section>
+
+<script is:inline>
+	document.querySelectorAll(".cl-copy").forEach(function (btn) {
+		btn.addEventListener("click", function (e) {
+			e.preventDefault();
+			e.stopPropagation();
+			var text = btn.getAttribute("data-copy") || "";
+			var label = btn.textContent;
+			var done = function (ok) {
+				btn.textContent = ok ? "已复制 ✓" : "请手动复制";
+				btn.classList.add("is-done");
+				setTimeout(function () {
+					btn.textContent = label;
+					btn.classList.remove("is-done");
+				}, 1600);
+			};
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+			} else {
+				done(false);
+			}
+		});
+	});
+</script>
+
+<style>
+	.cl-wrap { margin-top: 0.9rem; border: 1px solid var(--color-border); border-radius: 0.9rem; background: var(--color-surface); padding: 1rem 1.1rem; }
+	.cl-title { margin: 0 0 0.6rem; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.02em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.7rem; }
+	.cl-count { font-size: 0.72rem; font-weight: 400; color: var(--color-text-muted); }
+	.cl-card { border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); border-radius: 0.4rem; background: color-mix(in srgb, var(--color-bg) 35%, var(--color-surface)); margin-top: 0.5rem; }
+	.cl-sum { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.55rem; padding: 0.6rem 0.7rem; }
+	.cl-sum::-webkit-details-marker { display: none; }
+	.cl-id { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.68rem; color: var(--color-accent); border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); border-radius: 0.15rem; padding: 0.02rem 0.3rem; }
+	.cl-sum-title { flex: 1 1 16rem; font-size: 0.84rem; font-weight: 600; line-height: 1.5; }
+	.cl-badges { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
+	.cl-badge { font-size: 0.64rem; padding: 0.04rem 0.32rem; border: 1px solid var(--color-border); border-radius: 0.15rem; color: var(--color-text-secondary); white-space: nowrap; }
+	.cl-body { padding: 0.1rem 0.75rem 0.75rem; font-size: 0.8rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.cl-block { margin: 0.35rem 0; }
+	.cl-block b { color: var(--color-text-primary, var(--color-text)); margin-right: 0.35rem; }
+	.cl-steps { margin: 0.4rem 0 0.5rem; padding-left: 1.15rem; }
+	.cl-steps li { margin: 0.32rem 0; }
+	.cl-cmd { display: flex; align-items: stretch; gap: 0.3rem; margin: 0.28rem 0; }
+	.cl-cmd code { flex: 1; overflow-x: auto; padding: 0.32rem 0.45rem; font-size: 0.72rem; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: 0.15rem; color: var(--color-text-primary, var(--color-text)); white-space: nowrap; }
+	.cl-copy { flex: none; padding: 0.2rem 0.5rem; font-size: 0.68rem; border: 1px solid var(--color-border); border-radius: 0.15rem; background: transparent; color: var(--color-text-secondary); cursor: pointer; }
+	.cl-copy:hover { border-color: var(--color-accent); color: var(--color-accent); }
+	.cl-copy.is-done { color: var(--color-accent); border-color: var(--color-accent); }
+	.cl-ok { color: var(--color-text); }
+	.cl-caveat { margin: 0.35rem 0; padding: 0.4rem 0.55rem; border-left: 2px solid var(--color-accent); background: color-mix(in srgb, var(--color-accent) 7%, transparent); font-size: 0.75rem; }
+	.cl-caveat b { color: var(--color-accent); margin-right: 0.3rem; }
+	.cl-src { margin: 0.4rem 0 0; font-size: 0.7rem; color: var(--color-text-muted); display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; align-items: baseline; }
+	.cl-src code { font-size: 0.68rem; word-break: break-all; }
+	.cl-foot { margin: 0.6rem 0 0; font-size: 0.72rem; color: var(--color-text-muted); line-height: 1.65; }
+	@media (max-width: 640px) {
+		.cl-wrap { padding: 0.8rem; }
+		.cl-cmd { flex-direction: column; }
+	}
+</style>

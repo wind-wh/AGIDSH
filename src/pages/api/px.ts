@@ -28,6 +28,14 @@ const ALLOWED = new Set([
 	"fallback_alt_click",
 	"nomination_click",
 	"empty_search",
+	// 口径 v1.1（05-roadmap §6.3 唯一事件表）：R-05 纠错 / R-03 清理卡 / R-02 结论卡 / R-01 分支 / R-04 排错 / R-06 小鱼出口
+	"correction_click",
+	"cleanup_card_expand",
+	"conclusion_card_view",
+	"start_branch_click",
+	"trouble_resolved",
+	"trouble_entry_expand",
+	"fish_exit_click",
 ]);
 const BOT_RE = /bot|crawler|spider|slurp|bingpreview|lighthouse|headless|python-requests|curl\//i;
 const FORBIDDEN_KEYS = new Set(["q", "text", "message", "email", "prompt", "content"]);

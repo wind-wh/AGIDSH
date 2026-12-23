@@ -6,6 +6,8 @@ import L0Badge from "./L0Badge.astro";
 import { queryL0, getL0Counts, getL0Matrix, getL0ReasonFrequency, getL0RiskList } from "../lib/l0/repo.js";
 import { L0_VERDICT, l0CoverageLabel, l0ReasonLabel, l0VerdictLabel } from "../lib/l0/labels.js";
 import { catLabel } from "../utils/categories";
+import CleanupCards from "./CleanupCards.astro";
+import { allCleanupCards } from "../data/cleanup";
 import summary from "../data/l0-summary.json";
 
 const locale = Astro.currentLocale ?? "en";
@@ -258,6 +260,11 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 					</table>
 				</div>
 			)}
+		</section>
+
+		{/* R-03 残留榜：哪些插件卸载后留下了什么（5 张实证/通用清理卡） */}
+		<section class="l0-card l0-residuals" id="residuals">
+			<CleanupCards cards={allCleanupCards()} zh={zh} residualBoard={true} />
 		</section>
 
 		<section class="l0-card" id="results">
