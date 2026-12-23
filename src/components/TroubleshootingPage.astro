@@ -1,5 +1,5 @@
 ---
-/** /troubleshooting 与 /zh-CN/troubleshooting：版本化「报错 → 处理」手册 v1（20 条）。 */
+/** /troubleshooting 与 /zh-CN/troubleshooting：版本化「报错 → 处理」手册 v2.0（26 条 · 错误指纹 → 3 步 → 怎么知道好了）。 */
 import VerifyStamp from "./VerifyStamp.astro";
 import StaleBanner from "./StaleBanner.astro";
 import TrustLabel from "./TrustLabel.astro";
@@ -13,19 +13,40 @@ const counts = { official: 0, tested: 0, experience: 0 };
 for (const e of entries) counts[e.level] += 1;
 const fmt = (s: string) => String(s || "").replace(/`([^`]+)`/g, "<code>$1</code>");
 const searchText = (e: (typeof entries)[number]) =>
-	[e.id, e.titleZh, e.titleEn, e.symptomZh, e.symptomEn, e.err || "", e.causeZh, e.causeEn, e.appliesTo].join(" ").toLowerCase();
+	[
+		e.id,
+		e.titleZh,
+		e.titleEn,
+		e.fingerprints.join(" "),
+		e.symptomZh,
+		e.symptomEn,
+		e.err || "",
+		e.causeZh,
+		e.causeEn,
+		e.fixedZh,
+		e.fixedEn,
+		e.rollbackZh,
+		e.rollbackEn,
+		e.appliesTo,
+		e.versionValidated,
+		e.steps.map((s) => s.zh + " " + s.en).join(" "),
+		e.sourceZh || "",
+		e.sourceEn || "",
+	]
+		.join(" ")
+		.toLowerCase();
 const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).length : entries.length);
 ---
 
 <div class="tr-page">
 	<header class="tr-hero">
 		<nav class="tr-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Troubleshooting", "排错手册")}</span></nav>
-		<span class="tr-kicker">TROUBLESHOOTING HANDBOOK · V1.0</span>
+		<span class="tr-kicker">TROUBLESHOOTING HANDBOOK · V2.0</span>
 		<h1>{t("Something broke? Match the symptom here first.", "报错了？先在这里对症")}</h1>
 		<p class="tr-sub">
 			{t(
-				"20 version-pinned entries: the error, where it comes from, what to do, and how to roll back. Every entry carries a source label — official docs, our own tests, or field notes.",
-				"20 条带版本号的「报错 → 处理」：抄下错误、定位原因、按步骤处理，再给一条回滚底线。每条都标明来源——官方文档、本站实机实测，或社区经验。",
+				`${entries.length} version-pinned entries: match the error fingerprints, follow 3 steps, then check how you know it is fixed. Every entry names its source — hands-on runs on our machine, official docs, or field notes with attribution.`,
+				`${entries.length} 条带版本号的「报错 → 处理」：先对错误指纹，再看 3 步处理，最后看「怎么知道好了」。每条标明来源——本站实跑、官方文档，或注明出处的经验记录。`,
 			)}
 		</p>
 		<VerifyStamp version={TROUBLE_META.version} verifiedAt={TROUBLE_META.verifiedAt} source={zh ? TROUBLE_META.source : TROUBLE_META.sourceEn} verifiedBy={TROUBLE_META.verifiedBy} zh={zh} />
@@ -33,9 +54,9 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 	</header>
 
 	<section class="tr-flow" aria-label={t("Rescue in three steps", "救砖三步")}>
-		<div class="tr-flow-step"><b>01</b><h2>{t("Copy the error", "先抓错误")}</h2><p>{t("Copy the exact error text or code — don't paraphrase.", "抄下错误原文或错误码，别凭感觉转述。")}</p></div>
-		<div class="tr-flow-step"><b>02</b><h2>{t("Locate the cause", "再定位")}</h2><p>{t("Filter by category or search the error code below.", "按分类筛，或直接搜错误码，找到对应条目。")}</p></div>
-		<div class="tr-flow-step"><b>03</b><h2>{t("Fix, then roll back if needed", "处理与回滚")}</h2><p>{t("Each entry ends with a rollback line so you can always get back.", "每条都带一条回滚底线，改坏了能退回去。")}</p></div>
+		<div class="tr-flow-step"><b>01</b><h2>{t("Grab the fingerprints", "抓错误指纹")}</h2><p>{t("Copy the exact error text, code or symptom — don't paraphrase.", "抄下错误原文、错误码或现象，别凭感觉转述。")}</p></div>
+		<div class="tr-flow-step"><b>02</b><h2>{t("Follow 3 steps", "按 3 步处理")}</h2><p>{t("Filter by category or search the error code / symptom, then follow the three steps.", "按分类筛，或直接搜错误码 / 现象，展开条目照着 3 步做。")}</p></div>
+		<div class="tr-flow-step"><b>03</b><h2>{t("Confirm, then roll back if needed", "确认与回滚")}</h2><p>{t("Check 'how you know it's fixed' first; each entry ends with a rollback line.", "先对照「怎么知道好了」；改坏了按回滚底线退回去。")}</p></div>
 	</section>
 
 	<div class="tr-tools">
@@ -47,14 +68,14 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 			))}
 		</div>
 		<div class="tr-search-wrap">
-			<input type="search" class="tr-search" data-tr-q placeholder={t("Search error code or keyword (e.g. 402, Bun, EACCES)", "搜错误码或关键词（如 402、Bun、DISPLAY）")} aria-label={t("Search troubleshooting entries", "搜索排错条目")} />
+			<input type="search" class="tr-search" data-tr-q placeholder={t("Search error code or symptom (e.g. EADDRINUSE, 402, token)", "搜错误码或现象（如 EADDRINUSE、402、token）")} aria-label={t("Search troubleshooting entries", "搜索排错条目")} />
 			<span class="tr-count" data-tr-count aria-live="polite">{entries.length} / {entries.length}</span>
 		</div>
 	</div>
 
 	<div class="tr-list" data-tr-list>
 		{entries.map((e, i) => (
-			<details class="tr-item" id={e.id.toLowerCase()} data-tr-item data-cat={e.cat} data-search={searchText(e)} open={i === 0}>
+			<details class="tr-item" id={e.id.toLowerCase()} data-tr-item data-tr-id={e.id} data-cat={e.cat} data-search={searchText(e)} open={i === 0}>
 				<summary class="tr-sum">
 					<span class="tr-id">{e.id}</span>
 					<span class="tr-title">{zh ? e.titleZh : e.titleEn}</span>
@@ -64,6 +85,10 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 					</span>
 				</summary>
 				<div class="tr-body">
+					<p class="tr-fp">
+						<b>{t("Fingerprints", "错误指纹")}</b>
+						<span class="tr-fp-list">{e.fingerprints.map((f) => <code>{f}</code>)}</span>
+					</p>
 					<p class="tr-symptom"><b>{t("Symptom", "症状")}</b><span set:html={fmt(zh ? e.symptomZh : e.symptomEn)} /></p>
 					{e.err && (
 						<pre class="tr-err" aria-label={t("Error excerpt", "错误原文")}><code>{e.err}</code></pre>
@@ -82,13 +107,26 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 							</li>
 						))}
 					</ol>
+					<div class="tr-fixed">
+						<b>{t("How you know it's fixed", "怎么知道好了")}</b>
+						<span set:html={fmt(zh ? e.fixedZh : e.fixedEn)} />
+					</div>
 					<div class="tr-rollback">
 						<b>{t("Roll back / rescue", "回滚 · 救砖")}</b>
 						<span set:html={fmt(zh ? e.rollbackZh : e.rollbackEn)} />
 					</div>
 					<div class="tr-item-foot">
-						<span class="tr-verified">{t("Last verified", "最后验证")} {e.verifiedAt} · {t("Applies to", "适用")} dsh {e.appliesTo}</span>
+						<span class="tr-verified">{t("Last verified", "最后验证")} {e.verifiedAt} · {t("Applies to", "适用")} dsh {e.appliesTo} · {t("Validated", "实跑版本")} {e.versionValidated}</span>
 						<button type="button" class="tr-ask" data-fish-ask={e.ask}>{t("Still stuck? Ask the fish", "还是不行？问小鱼")}</button>
+					</div>
+					{(e.sourceZh || e.sourceEn) && (
+						<p class="tr-source"><b>{t("Source", "来源")}</b><span>{zh ? e.sourceZh : e.sourceEn}</span></p>
+					)}
+					<div class="tr-fb" data-tr-fb>
+						<span class="tr-fb-q">{t("Did this solve it?", "这条解决了吗？")}</span>
+						<button type="button" class="tr-fb-btn is-yes" data-px="trouble_resolved" data-px-props={JSON.stringify({ id: e.id, cat: e.cat, resolved: true })}>{t("Solved", "解决了")}</button>
+						<button type="button" class="tr-fb-btn is-no" data-px="trouble_resolved" data-px-props={JSON.stringify({ id: e.id, cat: e.cat, resolved: false })}>{t("Not yet", "没解决")}</button>
+						<span class="tr-fb-done" hidden>{t("Recorded. Thanks.", "已记录")}</span>
 					</div>
 				</div>
 			</details>
@@ -105,8 +143,8 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 		</ul>
 		<p class="tr-stats">
 			{zh
-				? `本版共 ${entries.length} 条：实测 ${counts.tested} · 官方 ${counts.official} · 经验 ${counts.experience}；每条都有「适用版本 + 最后验证」与回滚底线。`
-				: `${entries.length} entries: ${counts.tested} tested · ${counts.official} official · ${counts.experience} field notes. Each has a version, a verified date and a rollback line.`}
+				? `本版共 ${entries.length} 条：本站实跑 ${counts.tested} · 官方 ${counts.official} · 经验/二手 ${counts.experience}；每条都有「错误指纹 → 3 步 → 怎么知道好了」与回滚底线。`
+				: `${entries.length} entries: ${counts.tested} hands-on · ${counts.official} official · ${counts.experience} field notes / secondhand. Each has fingerprints, 3 steps, how you know it is fixed and a rollback line.`}
 		</p>
 		<p class="tr-foot">
 			{t("Found a mistake or a missing error?", "发现错误或漏了某条报错？")}
@@ -153,6 +191,37 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 		});
 	});
 	if (q) q.addEventListener('input', apply);
+
+	// 展开埋点：trouble_entry_expand（每会话每条一次）
+	items.forEach(function (el) {
+		var sum = el.querySelector('.tr-sum');
+		if (!sum) return;
+		sum.addEventListener('click', function () {
+			if (el.open) return;
+			var id = el.getAttribute('data-tr-id') || '';
+			if (!id) return;
+			try {
+				var seen = JSON.parse(sessionStorage.getItem('agidsh.tr.exp') || '{}') || {};
+				if (seen[id]) return;
+				seen[id] = 1;
+				sessionStorage.setItem('agidsh.tr.exp', JSON.stringify(seen));
+			} catch (e) {}
+			if (window.agidshPx) {
+				window.agidshPx.track('trouble_entry_expand', { id: id, cat: el.getAttribute('data-cat') || '', locale: document.documentElement.lang || 'zh-CN' });
+			}
+		});
+	});
+
+	// 「这条解决了吗」轻反馈：按钮自带 data-px=trouble_resolved，这里只切换为已记录态
+	document.querySelectorAll('.tr-fb-btn').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var box = btn.closest ? btn.closest('[data-tr-fb]') : null;
+			if (!box) return;
+			box.setAttribute('data-done', '1');
+			var done = box.querySelector('.tr-fb-done');
+			if (done) done.hidden = false;
+		});
+	});
 
 	document.querySelectorAll('.tr-copy').forEach(function (btn) {
 		btn.addEventListener('click', function () {
@@ -215,9 +284,12 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 
 	.tr-body { padding: 0.1rem 0.85rem 0.8rem 2.35rem; display: flex; flex-direction: column; gap: 0.5rem; }
 	@media (max-width: 620px) { .tr-body { padding-left: 0.85rem; } }
-	.tr-symptom, .tr-cause { margin: 0; font-size: 0.82rem; line-height: 1.7; color: var(--color-text-secondary); }
-	.tr-symptom b, .tr-cause b { display: inline-block; min-width: 2.6rem; margin-right: 0.5rem; font-size: 0.68rem; letter-spacing: 0.04em; color: var(--color-text-muted); font-weight: 700; }
-	.tr-symptom code, .tr-cause code, .tr-steps code, .tr-rollback code { padding: 0.04rem 0.28rem; border: 1px solid var(--color-border); border-radius: 0.15rem; background: var(--color-surface-2, rgba(255,255,255,0.05)); font-family: var(--font-mono, monospace); font-size: 0.76rem; color: #cfe1f4; }
+	.tr-fp, .tr-symptom, .tr-cause, .tr-source { margin: 0; font-size: 0.82rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.tr-fp b, .tr-symptom b, .tr-cause b, .tr-source b { display: inline-block; min-width: 4.6rem; margin-right: 0.5rem; font-size: 0.68rem; letter-spacing: 0.04em; color: var(--color-text-muted); font-weight: 700; }
+	.tr-source { font-size: 0.76rem; }
+	.tr-fp-list { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+	.tr-fp-list code, .tr-symptom code, .tr-cause code, .tr-steps code, .tr-rollback code, .tr-fixed code { padding: 0.04rem 0.28rem; border: 1px solid var(--color-border); border-radius: 0.15rem; background: var(--color-surface-2, rgba(255,255,255,0.05)); font-family: var(--font-mono, monospace); font-size: 0.74rem; color: #cfe1f4; overflow-wrap: anywhere; }
+	.tr-fp-list code { padding: 0.06rem 0.36rem; border-style: dashed; }
 	.tr-err { margin: 0; padding: 0.45rem 0.6rem; border: 1px solid color-mix(in srgb, #ff6b35 45%, var(--color-border)); border-left-width: 3px; border-radius: 0.15rem; background: color-mix(in srgb, #ff6b35 8%, transparent); overflow-x: auto; font-size: 0.74rem; line-height: 1.6; color: #ffc7ad; }
 	.tr-err code { font-family: var(--font-mono, monospace); white-space: pre-wrap; word-break: break-word; }
 
@@ -229,12 +301,25 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 	.tr-copy:hover { border-color: var(--color-accent); color: var(--color-text); }
 	.tr-copy.is-done { color: #4ade80; border-color: #4ade80; }
 
+	.tr-fixed { display: flex; flex-wrap: wrap; gap: 0.3rem 0.55rem; padding: 0.45rem 0.6rem; border: 1px solid color-mix(in srgb, #4ade80 42%, var(--color-border)); border-radius: 0.2rem; background: color-mix(in srgb, #4ade80 7%, transparent); font-size: 0.79rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.tr-fixed b { flex: none; font-size: 0.68rem; letter-spacing: 0.04em; color: #2f9e57; }
+	:global(html[data-mode="dark"]) .tr-fixed b { color: #4ade80; }
 	.tr-rollback { display: flex; flex-wrap: wrap; gap: 0.3rem 0.55rem; padding: 0.45rem 0.6rem; border: 1px solid color-mix(in srgb, #a0c4e8 40%, var(--color-border)); border-radius: 0.2rem; background: color-mix(in srgb, #a0c4e8 7%, transparent); font-size: 0.79rem; line-height: 1.65; color: var(--color-text-secondary); }
 	.tr-rollback b { flex: none; font-size: 0.68rem; letter-spacing: 0.04em; color: #a0c4e8; }
 	.tr-item-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem; padding-top: 0.15rem; }
 	.tr-verified { font-size: 0.67rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 	.tr-ask { padding: 0.24rem 0.55rem; border: 1px solid var(--color-accent); border-radius: 0.2rem; background: transparent; color: var(--color-accent); font: inherit; font-size: 0.72rem; cursor: pointer; }
 	.tr-ask:hover { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+
+	.tr-fb { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; padding-top: 0.35rem; border-top: 1px dashed var(--color-border); font-size: 0.74rem; color: var(--color-text-muted); }
+	.tr-fb-q { margin-right: 0.15rem; }
+	.tr-fb-btn { padding: 0.2rem 0.55rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: transparent; color: var(--color-text-secondary); font: inherit; font-size: 0.72rem; cursor: pointer; }
+	.tr-fb-btn:hover { color: var(--color-text); }
+	.tr-fb-btn.is-yes:hover { border-color: #2f9e57; color: #2f9e57; }
+	.tr-fb-btn.is-no:hover { border-color: #c2410c; color: #c2410c; }
+	.tr-fb[data-done="1"] .tr-fb-btn { display: none; }
+	.tr-fb-done { color: #2f9e57; font-weight: 700; }
+	:global(html[data-mode="dark"]) .tr-fb-done { color: #4ade80; }
 	.tr-empty { margin: 0.5rem 0 0; padding: 0.8rem 0.9rem; border: 1px dashed var(--color-border); border-radius: 0.2rem; font-size: 0.8rem; color: var(--color-text-muted); }
 
 	.tr-rev { margin: 1.3rem 1rem 0; padding-top: 0.9rem; border-top: 1px solid var(--color-border); }

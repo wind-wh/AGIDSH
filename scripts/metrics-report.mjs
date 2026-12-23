@@ -193,6 +193,17 @@ for (const [sid, rows] of rowsBySid) {
 		else if (r.props?.helpful === "down") fbDown++;
 	}
 }
+let trSolved = 0;
+let trUnsolved = 0;
+for (const [sid, rows] of rowsBySid) {
+	if (replaySids.has(sid)) continue;
+	for (const r of rows) {
+		if (r.ev !== "trouble_resolved") continue;
+		const v = r.props?.resolved;
+		if (v === true || v === "true" || v === 1) trSolved++;
+		else trUnsolved++;
+	}
+}
 const wfs = new Set([...setFinishedStart, ...setFishUp]).size;
 const startView = setStartView.size;
 const startFinish = events.start_finish_click || 0;
@@ -223,6 +234,7 @@ ${firstLineAlert ? `> ${firstLineAlert}\n` : ""}> 生成：\`node scripts/metric
 【助手】fish_open ${events.fish_open || 0}｜fish_message_sent ${events.fish_message_sent || 0}｜fish_answer_received ${events.fish_answer_received || 0}｜fish_feedback ${fishFbTotal}（up ${fbUp} / down ${fbDown}）
 【评测】plugin_view ${pluginViews}｜eval_tab_view ${events.eval_tab_view || 0}｜eval_evidence_open ${events.eval_evidence_open || 0}｜conclusion_card_view ${conclusionViews}｜cleanup_card_expand ${events.cleanup_card_expand || 0}
 【精选门户】scene_card_click ${events.scene_card_click || 0}｜curated_card_click ${events.curated_card_click || 0}｜install_copy ${events.install_copy || 0}｜fallback_view ${events.fallback_view || 0}｜fallback_alt_click ${events.fallback_alt_click || 0}｜empty_search ${events.empty_search || 0}｜nomination_click ${events.nomination_click || 0}｜correction_click ${events.correction_click || 0}
+【排错手册】trouble_entry_expand ${events.trouble_entry_expand || 0}｜trouble_resolved ${trSolved + trUnsolved}（解决 ${trSolved} / 未解决 ${trUnsolved}）
 【护栏】事件总数 ${total}｜会话数 ${sessions.size}｜bot 剔除 ${droppedBot}｜坏行 ${badLines}｜异常回放剔除 ${replaySids.size} 会话/${replayDroppedEvents} 事件｜未知事件 ${unknownEvents}
 【口径提醒】WFS 目前 (b) 未按 entry 过滤（fish_feedback 未落盘 entry）；结论卡事件待 R-02 上线；\`eval_tab_view\` 尚未接线。
 

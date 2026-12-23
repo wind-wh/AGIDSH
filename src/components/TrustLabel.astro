@@ -7,7 +7,7 @@ interface Props {
 const { level, zh = true } = Astro.props;
 const LABELS = {
 	official: { zh: "官方", en: "Official", tipZh: "来自 DSH 官方文档 / README", tipEn: "From official DSH docs / README" },
-	tested: { zh: "实测", en: "Tested", tipZh: "本站编辑实机验证过", tipEn: "Verified on our own machine" },
+	tested: { zh: "本站实跑", en: "Hands-on", tipZh: "本站编辑实机跑过，记录在案", tipEn: "Run on our own machine and logged" },
 	experience: { zh: "经验", en: "Field note", tipZh: "社区常见经验，未逐条实机复现", tipEn: "Common field experience, not re-run on our machine" },
 } as const;
 const l = LABELS[level] || LABELS.experience;

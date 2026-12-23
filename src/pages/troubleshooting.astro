@@ -8,8 +8,8 @@ const locale = Astro.currentLocale ?? "en";
 const zh = locale === "zh-CN";
 ---
 <Base
-	title={zh ? "排错手册：DSH 报错 → 处理（20 条）| AGIDSH" : "Troubleshooting handbook: DSH errors → fixes (20 entries) | AGIDSH"}
-	description={zh ? "DeepSeek Harness 排错手册 v1：20 条带版本号的报错 → 处理，涵盖安装、模型配置、插件安装与运行环境，每条带可信度标注与回滚底线。" : "DeepSeek Harness troubleshooting handbook v1: 20 version-pinned fixes for install, model config, plugins and runtime, each with a trust label and rollback line."}
+	title={zh ? "排错手册：DSH 报错 → 处理（26 条）| AGIDSH" : "Troubleshooting handbook: DSH errors → fixes (26 entries) | AGIDSH"}
+	description={zh ? "DeepSeek Harness 排错手册 v2：26 条带版本号的报错 → 处理，每条按「错误指纹 → 3 步 → 怎么知道好了」组织，标来源与适用版本，附回滚底线。" : "DeepSeek Harness troubleshooting handbook v2: 26 version-pinned fixes, each with error fingerprints, 3 steps, how you know it is fixed, a source label and a rollback line."}
 >
 	<TroubleshootingPage />
 </Base>
