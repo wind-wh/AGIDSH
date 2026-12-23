@@ -1,6 +1,7 @@
 ---
 /** 过期黄条：页面「适用版本」与站内记录的最新 DSH 版本不一致时显示。 */
 import { LATEST_DSH_VERSION } from "../data/dsh-version";
+import { getLatestRelease } from "../lib/releases/repo";
 
 interface Props {
 	version?: string;
@@ -8,7 +9,15 @@ interface Props {
 	latest?: string;
 	note?: string;
 }
-const { version = "", zh = true, latest = LATEST_DSH_VERSION, note } = Astro.props;
+const { version = "", zh = true, latest: latestProp, note } = Astro.props;
+let latest = latestProp || "";
+if (!latest) {
+	try {
+		latest = getLatestRelease()?.version || LATEST_DSH_VERSION;
+	} catch {
+		latest = LATEST_DSH_VERSION;
+	}
+}
 const norm = (v: string) => String(v || "").replace(/^dsh\s*/i, "").trim();
 const v = norm(version);
 const isGeneric = !v || /x$/i.test(v) || v.includes("*");

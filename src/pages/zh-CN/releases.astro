@@ -1,0 +1,12 @@
+---
+import Base from "../../layouts/Base.astro";
+import ReleasesPage from "../../components/ReleasesPage.astro";
+
+export const prerender = false;
+---
+<Base
+	title="DSH 版本动态：每次更新对你有什么影响 | AGIDSH"
+	description="DeepSeek Harness 版本动态：GitHub Releases 官方中英文更新自动同步，拆成新增 / 优化 / 修复，并附编辑部结论：要不要升级、谁受影响、先做什么。"
+>
+	<ReleasesPage />
+</Base>

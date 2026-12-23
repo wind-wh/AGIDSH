@@ -1,0 +1,377 @@
+---
+/** /releases 与 /zh-CN/releases：DSH 版本动态（Release Radar）——官方 Release 自动同步 + 编辑部影响解读。 */
+import { getReleases } from "../lib/releases/repo";
+import {
+	RELEASE_CATS,
+	RELEASE_NOTES,
+	noteFor,
+	sectionsOf,
+	countsOf,
+	dateInShanghai,
+} from "../data/release-notes";
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+
+const releases = getReleases().slice(0, 15);
+const latest = releases[0] || null;
+const latestNote = latest ? noteFor(latest.version) : null;
+const latestCounts = latest ? countsOf(latest, zh) : null;
+
+const esc = (s: string) =>
+	String(s || "")
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;");
+const md = (raw: string) => {
+	let s = esc(raw);
+	s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+	s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+	s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+	return s;
+};
+const fmtSync = (iso: string) => {
+	if (!iso) return "";
+	try {
+		return new Intl.DateTimeFormat("zh-CN", {
+			timeZone: "Asia/Shanghai",
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			hour12: false,
+		}).format(new Date(iso));
+	} catch {
+		return iso;
+	}
+};
+const catLabel = (sec: { key: string; title: string }) => {
+	if (zh) return sec.title || RELEASE_CATS[sec.key]?.zh || RELEASE_CATS.other.zh;
+	return sec.title || RELEASE_CATS[sec.key]?.en || RELEASE_CATS.other.en;
+};
+const dotClass = (key: string) => (["features", "improvements", "fixes", "chores", "breaking"].includes(key) ? key : "other");
+const totalReleases = releases.length;
+const prereleaseCount = releases.filter((r) => r.prerelease).length;
+const fallbackNoteCount = Object.keys(RELEASE_NOTES).length;
+const latestFetched = latest?.fetchedAt || "";
+---
+
+<div class="rl-page">
+	<header class="rl-hero">
+		<nav class="rl-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("DSH releases", "版本动态")}</span></nav>
+		<span class="rl-kicker">DSH RELEASE RADAR · {t("LIVE", "动态")} V1.0</span>
+		<h1>{t("DSH shipped a new version. What changes for you?", "DSH 更新了，对你到底有什么影响？")}</h1>
+		<p class="rl-sub">
+			{t(
+				"Release notes are pulled straight from the official GitHub releases, split into new / improved / fixed, then given an editor's verdict: should you take this one, and what to check first.",
+				"官方 GitHub Releases 自动同步，逐条拆成「新增 / 优化 / 修复」，再由编辑部给一句结论：这个版本要不要跟、升级前先看什么。",
+			)}
+		</p>
+		<p class="rl-source" data-rl-source>
+			<span class="rl-src-chip">{t("Official source · auto-synced", "官方原文 · 自动同步")}</span>
+			<span>{t("Repo", "仓库")} <code>deepseek-ai/deepseek-harness</code></span>
+			<span>{t("Versions", "版本")} {totalReleases}（{t("prerelease", "预发布")} {prereleaseCount}）</span>
+			{latestFetched && <span>{t("Synced", "同步于")} {fmtSync(latestFetched)}</span>}
+		</p>
+	</header>
+
+	{latest && latestNote && latestCounts ? (
+		<section class="rl-spot" aria-labelledby="rl-latest-title" data-rl-latest={latest.version}>
+			<div class="rl-spot-meta">
+				<span class="rl-spot-label">{t("Latest release", "最新版本")}</span>
+				<div class="rl-spot-ver">v{latest.version}</div>
+				<div class="rl-spot-date">
+					<time datetime={latest.publishedAt}>{dateInShanghai(latest.publishedAt)}</time>
+					{latest.prerelease && <span class="rl-tag is-pre">{t("Pre-release", "预发布")}</span>}
+					<span class="rl-tag is-latest">{t("Newest here", "当前最新")}</span>
+				</div>
+				<div class="rl-counts">
+					{latestCounts.features > 0 && <span class="rl-c is-features">{t("New", "新增")} <b>{latestCounts.features}</b></span>}
+					{latestCounts.improvements > 0 && <span class="rl-c is-improvements">{t("Improved", "优化")} <b>{latestCounts.improvements}</b></span>}
+					{latestCounts.fixes > 0 && <span class="rl-c is-fixes">{t("Fixed", "修复")} <b>{latestCounts.fixes}</b></span>}
+					{latestCounts.chores > 0 && <span class="rl-c is-chores">{t("Chores", "其他")} <b>{latestCounts.chores}</b></span>}
+					<span class="rl-c is-total">{t("Total", "合计")} <b>{latestCounts.total}</b></span>
+				</div>
+				<div class="rl-spot-actions">
+					<a class="rl-btn is-primary" href="/zh-CN/start/">{t("Start / upgrade check →", "升级后按开始页复验 →")}</a>
+					<a class="rl-btn" href={latest.htmlUrl} target="_blank" rel="noopener">{t("Official release ↗", "GitHub 原文 ↗")}</a>
+				</div>
+			</div>
+			<div class="rl-spot-main">
+				<h2 id="rl-latest-title">{zh ? latestNote.headlineZh : latestNote.headlineEn}</h2>
+				<p class="rl-verdict">
+					<b>{t("Editor's take", "编辑部结论")}</b>
+					<span>{zh ? latestNote.verdictZh : latestNote.verdictEn}</span>
+					<em class="rl-upgrade">{zh ? latestNote.upgradeZh : latestNote.upgradeEn}</em>
+				</p>
+				{latestNote.impacts.length > 0 && (
+					<div class="rl-impacts">
+						{latestNote.impacts.map((it) => (
+							<div class="rl-impact">
+								<div class="rl-who">{zh ? it.whoZh : it.whoEn}</div>
+								<p set:html={md(zh ? it.whatZh : it.whatEn)} />
+								<div class="rl-act">
+									<b>{t("What to do", "你要做什么")}</b>
+									<span set:html={md(zh ? it.actZh : it.actEn)} />
+								</div>
+							</div>
+						))}
+					</div>
+				)}
+			</div>
+		</section>
+	) : (
+		<section class="rl-spot">
+			<p class="rl-empty">{t("No release data yet. Run the sync script or check the official repo.", "还没有版本数据：先运行同步脚本，或直接看官方仓库。")}</p>
+		</section>
+	)}
+
+	<section class="rl-how" aria-label={t("How to upgrade", "升级怎么跟")}>
+		<div class="rl-how-card">
+			<b>01</b>
+			<h2>{t("Read the verdict first", "先看结论")}</h2>
+			<p>{t("Low-risk patches can be taken directly; anything marked Caution means check the plugins you depend on first.", "标「建议升级 / 低风险」的补丁可以直接跟；标「谨慎」的先确认常用插件兼容。")}</p>
+		</div>
+		<div class="rl-how-card">
+			<b>02</b>
+			<h2>{t("Commit or back up", "先备份再升")}</h2>
+			<p>{t("Commit your workspace before changing versions. If a plugin breaks, use the troubleshooting handbook to roll back.", "改版本前先把工作区提交或备份；插件跑不起来就按排错手册回滚。")}</p>
+		</div>
+		<div class="rl-how-card">
+			<b>03</b>
+			<h2>{t("Update, then re-check", "升完复验")}</h2>
+			<p>
+				{t("Run", "重新执行")} <code>npx @deepseek-ai/dsh@latest web</code>{t(" (npm package @deepseek-ai/dsh), then walk through the start page again.", "（npm 包 @deepseek-ai/dsh），再按「3 分钟跑起来」走一遍验收点。")}
+				<a href="/zh-CN/start/">{t("Start page →", "开始页 →")}</a>
+			</p>
+		</div>
+	</section>
+
+	<section class="rl-timeline" aria-labelledby="rl-timeline-title">
+		<div class="rl-sec-head">
+			<div>
+				<span class="rl-kicker">TIMELINE</span>
+				<h2 id="rl-timeline-title">{t("Release timeline", "版本时间线")}</h2>
+			</div>
+			<p>{t("Newest first. Official notes are shown verbatim in Chinese/English; each version gets an editor's verdict.", "由新到旧；官方条目按中/英文原文呈现，每个版本附编辑部判断。")}</p>
+		</div>
+
+		{releases.length === 0 && <p class="rl-empty">{t("No releases parsed yet.", "暂无版本数据。")}</p>}
+
+		{releases.map((rel, i) => {
+			const note = noteFor(rel.version);
+			const secs = sectionsOf(rel, zh);
+			const counts = countsOf(rel, zh);
+			const intro = (zh ? rel.introZh : rel.introEn) || (zh ? "" : rel.introZh);
+			return (
+				<article class="rl-rel" id={`v${rel.version}`} data-release={rel.version} data-items={counts.total}>
+					<header class="rl-rel-head">
+						<span class="rl-ver">v{rel.version}</span>
+						<time datetime={rel.publishedAt}>{dateInShanghai(rel.publishedAt)}</time>
+						{rel.prerelease && <span class="rl-tag is-pre">{t("Pre-release", "预发布")}</span>}
+						{i === 0 && <span class="rl-tag is-latest">{t("Latest", "最新")}</span>}
+						{(zh ? note.tagsZh : note.tagsEn).map((tag) => (
+							<span class="rl-tag">{tag}</span>
+						))}
+						<span class="rl-rel-count">{t(`${counts.total} items`, `${counts.total} 条`)}</span>
+						<a class="rl-gh" href={rel.htmlUrl} target="_blank" rel="noopener">{t("GitHub ↗", "GitHub 原文 ↗")}</a>
+					</header>
+
+					<h3 class="rl-rel-title">{zh ? note.headlineZh : note.headlineEn}</h3>
+
+					<p class="rl-verdict">
+						<b>{t("Editor's take", "编辑部结论")}</b>
+						<span>{zh ? note.verdictZh : note.verdictEn}</span>
+						<em class="rl-upgrade">{zh ? note.upgradeZh : note.upgradeEn}</em>
+					</p>
+
+					{note.impacts.length > 0 && (
+						<div class="rl-impacts">
+							{note.impacts.map((it) => (
+								<div class="rl-impact">
+									<div class="rl-who">{zh ? it.whoZh : it.whoEn}</div>
+									<p set:html={md(zh ? it.whatZh : it.whatEn)} />
+									<div class="rl-act">
+										<b>{t("What to do", "你要做什么")}</b>
+										<span set:html={md(zh ? it.actZh : it.actEn)} />
+									</div>
+								</div>
+							))}
+						</div>
+					)}
+
+					<details class="rl-details" open={i < 2}>
+						<summary>
+							<span class="rl-d-sum">{t("Official release notes", "官方更新原文")}</span>
+							<span class="rl-d-meta">{counts.total} {t("items", "条")}</span>
+						</summary>
+						<div class="rl-d-body">
+							{intro && <p class="rl-intro" set:html={md(intro)} />}
+							{secs.length > 0 ? (
+								secs.map((sec) => (
+									<section class="rl-sec">
+										<h4>
+											<span class={`rl-dot is-${dotClass(sec.key)}`}></span>
+											{catLabel(sec)}
+											<span class="rl-sec-n">{sec.items.length}</span>
+										</h4>
+										<ul>
+											{sec.items.map((it) => (
+												<li>
+													<span set:html={md(it.text)} />
+													{it.credits && it.credits.length > 0 && <span class="rl-credits">{it.credits.map((c) => `@${c}`).join(" ")}</span>}
+												</li>
+											))}
+										</ul>
+									</section>
+								))
+							) : (
+								<p class="rl-empty">{t("No parsed items for this release; see the GitHub notes.", "本版暂无可解析条目，请直接看 GitHub 原文。")}</p>
+							)}
+							{rel.compareUrl && (
+								<p class="rl-compare">
+									<a href={rel.compareUrl} target="_blank" rel="noopener">Full Changelog ↗</a>
+								</p>
+							)}
+						</div>
+					</details>
+				</article>
+			);
+		})}
+	</section>
+
+	<footer class="rl-rev">
+		<h2>{t("Revision log", "修订记录")}</h2>
+		<ul>
+			<li><time>2026-12-23</time><b>v1.0</b><span>{t("First release: auto-sync GitHub Releases into SQLite, 15 versions parsed, curated verdicts for 0.3.0 rc.1–rc.4 and alpha.1.", "首版：GitHub Releases 自动入库，解析 15 个版本，为 0.3.0 rc.1–rc.4 与 alpha.1 写编辑部结论。")}</span></li>
+		</ul>
+		<p class="rl-foot">
+			{t(
+				`Source: GitHub deepseek-ai/deepseek-harness Releases (official Chinese/English notes). Auto-sync runs daily on production; page data has a 60s cache. Editor's verdicts cover ${fallbackNoteCount} versions and are our own judgment, not official statements.`,
+				`数据来源：GitHub deepseek-ai/deepseek-harness Releases（官方中/英文原文）。生产每日自动同步，页面数据 60 秒缓存。编辑部结论覆盖 ${fallbackNoteCount} 个版本，是本站判断，不替代官方说明。`,
+			)}
+		</p>
+	</footer>
+</div>
+
+<style>
+	.rl-page { max-width: 1060px; margin: 0 auto; padding: 1.1rem 0 3rem; }
+	.rl-hero { padding: 0 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+	.rl-crumb { display: flex; gap: 0.4rem; font-size: 0.78rem; color: var(--color-text-muted); }
+	.rl-crumb a { color: inherit; text-decoration: none; }
+	.rl-crumb a:hover { text-decoration: underline; }
+	.rl-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.rl-hero h1 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+	.rl-sub { margin: 0; max-width: 52rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.rl-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.7rem; margin: 0.15rem 0 0; font-size: 0.72rem; color: var(--color-text-muted); }
+	.rl-source code { font-family: var(--font-mono, monospace); font-size: 0.7rem; color: var(--color-text-secondary); }
+	.rl-src-chip { padding: 0.1rem 0.45rem; border: 1px solid color-mix(in srgb, #4ade80 55%, var(--color-border)); border-radius: 0.2rem; color: #86efac; font-weight: 700; letter-spacing: 0.02em; }
+
+	.rl-spot { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 0.9rem; margin: 1rem 1rem 0; padding: 0.9rem; border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-border)); border-left-width: 4px; border-radius: 0.25rem; background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface)); }
+	@media (max-width: 760px) { .rl-spot { grid-template-columns: 1fr; } }
+	.rl-spot-meta { display: flex; flex-direction: column; gap: 0.35rem; padding-right: 0.8rem; border-right: 1px dashed var(--color-border); }
+	@media (max-width: 760px) { .rl-spot-meta { border-right: 0; border-bottom: 1px dashed var(--color-border); padding: 0 0 0.65rem; } }
+	.rl-spot-label { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; color: var(--color-accent); text-transform: uppercase; }
+	.rl-spot-ver { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; font-family: var(--font-mono, monospace); line-height: 1.15; color: var(--color-text); }
+	.rl-spot-date { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-size: 0.74rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.rl-counts { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.15rem; }
+	.rl-c { display: inline-flex; align-items: center; gap: 0.22rem; padding: 0.1rem 0.38rem; border: 1px solid var(--color-border); border-radius: 0.15rem; font-size: 0.66rem; color: var(--color-text-secondary); }
+	.rl-c b { color: var(--color-text); font-variant-numeric: tabular-nums; }
+	.rl-c.is-features b { color: #fdba74; }
+	.rl-c.is-improvements b { color: #93c5fd; }
+	.rl-c.is-fixes b { color: #86efac; }
+	.rl-c.is-total { border-color: color-mix(in srgb, var(--color-accent) 50%, var(--color-border)); }
+	.rl-c.is-total b { color: var(--color-accent); }
+	.rl-spot-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
+	.rl-btn { display: inline-flex; align-items: center; padding: 0.28rem 0.55rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: transparent; color: var(--color-text-secondary); font-size: 0.72rem; text-decoration: none; }
+	.rl-btn:hover { border-color: var(--color-accent); color: var(--color-text); }
+	.rl-btn.is-primary { border-color: var(--color-accent); color: var(--color-accent); font-weight: 700; }
+	.rl-btn.is-primary:hover { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+	.rl-spot-main { min-width: 0; }
+	.rl-spot-main h2 { margin: 0 0 0.35rem; font-size: 1.12rem; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; }
+
+	.rl-verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; margin: 0; padding: 0.45rem 0.6rem; border-left: 3px solid var(--color-accent); background: color-mix(in srgb, var(--color-accent) 9%, transparent); font-size: 0.82rem; line-height: 1.65; color: var(--color-text); }
+	.rl-verdict b { flex: none; font-size: 0.66rem; letter-spacing: 0.04em; color: var(--color-accent); }
+	.rl-verdict span { flex: 1 1 220px; min-width: 0; }
+	.rl-upgrade { flex: none; font-style: normal; font-size: 0.66rem; font-weight: 800; padding: 0.08rem 0.42rem; border: 1px solid color-mix(in srgb, var(--color-accent) 60%, var(--color-border)); border-radius: 0.15rem; color: #ffd2bd; }
+
+	.rl-impacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 0.45rem; margin-top: 0.55rem; }
+	.rl-impact { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.55rem 0.62rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: color-mix(in srgb, #0c1b2e 35%, transparent); }
+	.rl-who { font-size: 0.72rem; font-weight: 800; color: #93c5fd; line-height: 1.4; }
+	.rl-impact p { margin: 0; font-size: 0.76rem; line-height: 1.62; color: var(--color-text-secondary); }
+	.rl-act { display: flex; flex-direction: column; gap: 0.1rem; margin-top: auto; padding-top: 0.3rem; border-top: 1px dashed var(--color-border); font-size: 0.73rem; line-height: 1.55; color: var(--color-text); }
+	.rl-act b { font-size: 0.62rem; letter-spacing: 0.04em; color: var(--color-accent); }
+
+	.rl-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; padding: 0 1rem; margin-top: 1rem; }
+	@media (max-width: 760px) { .rl-how { grid-template-columns: 1fr; } }
+	.rl-how-card { padding: 0.65rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: var(--color-surface); }
+	.rl-how-card > b { display: block; font-size: 0.66rem; letter-spacing: 0.1em; color: var(--color-accent); }
+	.rl-how-card h2 { margin: 0.12rem 0 0.2rem; font-size: 0.88rem; font-weight: 750; }
+	.rl-how-card p { margin: 0; font-size: 0.76rem; line-height: 1.62; color: var(--color-text-secondary); }
+	.rl-how-card code { padding: 0.03rem 0.26rem; border: 1px solid var(--color-border); border-radius: 0.15rem; font-family: var(--font-mono, monospace); font-size: 0.7rem; color: #cfe1f4; overflow-wrap: anywhere; }
+	.rl-how-card a { color: var(--color-accent-ink, var(--color-accent)); white-space: nowrap; }
+
+	.rl-timeline { padding: 0 1rem; margin-top: 1.5rem; }
+	.rl-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.4rem 1rem; margin-bottom: 0.55rem; }
+	.rl-sec-head h2 { margin: 0.08rem 0 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
+	.rl-sec-head p { margin: 0; font-size: 0.74rem; color: var(--color-text-muted); }
+
+	.rl-rel { margin-bottom: 0.7rem; padding: 0.7rem 0.8rem; border: 1px solid var(--color-border); border-radius: 0.25rem; background: var(--color-surface); scroll-margin-top: 5rem; }
+	.rl-rel:target { border-color: var(--color-accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 55%, transparent); }
+	.rl-rel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; }
+	.rl-ver { font-family: var(--font-mono, monospace); font-size: 0.92rem; font-weight: 800; color: var(--color-accent); letter-spacing: -0.01em; }
+	.rl-rel-head time { font-size: 0.7rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.rl-tag { display: inline-flex; align-items: center; padding: 0.06rem 0.38rem; border: 1px solid var(--color-border); border-radius: 0.15rem; font-size: 0.62rem; color: var(--color-text-secondary); line-height: 1.5; }
+	.rl-tag.is-pre { border-color: color-mix(in srgb, #fbbf24 55%, var(--color-border)); color: #fcd34d; }
+	.rl-tag.is-latest { border-color: var(--color-accent); color: var(--color-accent); font-weight: 700; }
+	.rl-rel-count { font-size: 0.66rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.rl-gh { margin-left: auto; font-size: 0.7rem; color: var(--color-accent-ink, var(--color-accent)); text-decoration: none; white-space: nowrap; }
+	.rl-gh:hover { text-decoration: underline; }
+	.rl-rel-title { margin: 0.32rem 0 0.4rem; font-size: 0.98rem; font-weight: 750; line-height: 1.45; letter-spacing: -0.005em; }
+	.rl-rel .rl-impacts { margin-top: 0.5rem; }
+
+	.rl-details { margin-top: 0.55rem; border-top: 1px dashed var(--color-border); padding-top: 0.4rem; }
+	.rl-details > summary { display: flex; align-items: center; gap: 0.45rem; cursor: pointer; list-style: none; padding: 0.12rem 0; }
+	.rl-details > summary::-webkit-details-marker { display: none; }
+	.rl-details > summary::before { content: "+"; flex: none; width: 1rem; height: 1rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); border-radius: 0.15rem; font-size: 0.74rem; line-height: 1; color: var(--color-text-muted); }
+	.rl-details[open] > summary::before { content: "−"; color: var(--color-accent); border-color: var(--color-accent); }
+	.rl-d-sum { font-size: 0.78rem; font-weight: 700; color: var(--color-text); }
+	.rl-d-meta { font-size: 0.66rem; color: var(--color-text-muted); }
+	.rl-d-body { padding: 0.4rem 0 0.1rem 1.45rem; display: flex; flex-direction: column; gap: 0.55rem; }
+	@media (max-width: 620px) { .rl-d-body { padding-left: 0.2rem; } }
+	.rl-intro { margin: 0; font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.rl-sec h4 { display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.25rem; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.02em; color: var(--color-text); }
+	.rl-dot { flex: none; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--color-text-muted); }
+	.rl-dot.is-features { background: #fb923c; }
+	.rl-dot.is-improvements { background: #60a5fa; }
+	.rl-dot.is-fixes { background: #4ade80; }
+	.rl-dot.is-chores { background: #a0c4e8; }
+	.rl-dot.is-breaking { background: #f87171; }
+	.rl-sec-n { margin-left: 0.1rem; font-size: 0.64rem; font-weight: 600; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.rl-sec ul { margin: 0; padding-left: 1.05rem; display: flex; flex-direction: column; gap: 0.24rem; }
+	.rl-sec li { font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.rl-sec li::marker { color: var(--color-text-muted); font-size: 0.68rem; }
+	.rl-sec code, .rl-intro code { padding: 0.03rem 0.26rem; border: 1px solid var(--color-border); border-radius: 0.15rem; background: color-mix(in srgb, var(--color-surface-2, rgba(255,255,255,0.05)) 60%, transparent); font-family: var(--font-mono, monospace); font-size: 0.71rem; color: #cfe1f4; overflow-wrap: anywhere; }
+	.rl-sec a { color: var(--color-accent-ink, var(--color-accent)); }
+	.rl-credits { margin-left: 0.3rem; font-size: 0.64rem; color: var(--color-text-muted); font-family: var(--font-mono, monospace); white-space: nowrap; }
+	.rl-compare { margin: 0; font-size: 0.7rem; }
+	.rl-compare a { color: var(--color-text-muted); }
+	.rl-empty { margin: 0.3rem 0; font-size: 0.78rem; color: var(--color-text-muted); }
+
+	.rl-rev { margin: 1.3rem 1rem 0; padding-top: 0.9rem; border-top: 1px solid var(--color-border); }
+	.rl-rev h2 { margin: 0 0 0.45rem; font-size: 0.95rem; font-weight: 750; }
+	.rl-rev ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.3rem; }
+	.rl-rev li { display: flex; flex-wrap: wrap; gap: 0.35rem 0.55rem; align-items: baseline; font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.rl-rev time { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.rl-rev li b { color: var(--color-accent); font-size: 0.72rem; }
+	.rl-foot { margin: 0.55rem 0 0; padding-top: 0.55rem; border-top: 1px dashed var(--color-border); font-size: 0.74rem; line-height: 1.7; color: var(--color-text-muted); }
+	@media (max-width: 560px) {
+		.rl-page { padding-top: 0.7rem; }
+		.rl-spot { padding: 0.7rem; }
+		.rl-rel { padding: 0.55rem 0.6rem; }
+		.rl-gh { margin-left: 0; }
+	}
+</style>
