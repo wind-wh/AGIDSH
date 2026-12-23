@@ -1,0 +1,294 @@
+---
+/** 玩法专栏文章页（/play/<slug>/ 与 /zh-CN/play/<slug>/）。 */
+import VerifyStamp from "./VerifyStamp.astro";
+import TrustLabel from "./TrustLabel.astro";
+import { getPlay } from "../data/plays";
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const article = getPlay(Astro.params.slug || "");
+if (!article) {
+	Astro.response.status = 404;
+}
+const prefix = zh ? "/zh-CN/" : "/";
+const x = (v: { zh: string; en: string }) => (zh ? v.zh : v.en);
+const href = (p: string) => {
+	const [pathPart, hash] = p.split("#");
+	const base = prefix + pathPart.replace(/^\/+/, "");
+	return hash ? `${base}#${hash}` : base;
+};
+const fmt = (s: string) => String(s || "").replace(/`([^`]+)`/g, "<code>$1</code>");
+---
+
+{article ? (
+	<div class="pa-page">
+		<header class="pa-hero">
+			<nav class="pa-crumb">
+				<a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span>
+				<a href={`${prefix}play/`}>{t("Playbook", "玩法专栏")}</a><span>›</span>
+				<span>#{article.number}</span>
+			</nav>
+			<span class="pa-kicker">{x(article.kicker)}</span>
+			<h1>{x(article.title)}</h1>
+			<p class="pa-sub">{x(article.subtitle)}</p>
+			<div class="pa-tags">
+				{article.tags.map((tag) => (
+					<span class="pa-tag">{x(tag)}</span>
+				))}
+				<span class="pa-tag is-info">{t("Level", "难度")}：{x(article.difficulty)}</span>
+				<span class="pa-tag is-info">{t("Time", "耗时")}：{x(article.time)}</span>
+			</div>
+			<VerifyStamp
+				version={article.version}
+				verifiedAt={article.date.slice(0, 10)}
+				source={x(article.source)}
+				verifiedBy={zh ? "AGIDSH 编辑部" : "AGIDSH editors"}
+				zh={zh}
+			/>
+			<p class="pa-boundary">
+				<b>{t("Read this first", "先看边界")}</b>
+				{t(
+					"This is an editorial plan, not a hands-on review: plugin facts come from their pages and our static L0 check; the full bot binding was not re-run with a real IM account.",
+					"这篇是编辑部方案整理，不是端到端实测：插件信息来自各自详情页与站内静态 L0 体检，未用真实 IM 账号重跑完整机器人绑定。步骤以各插件页最新说明为准。",
+				)}
+			</p>
+		</header>
+
+		<section class="pa-scene" aria-label={t("The scene", "场景")}>
+			<span class="pa-scene-label">{t("Picture this", "画面感")}</span>
+			<p>{x(article.scenario)}</p>
+		</section>
+
+		<section class="pa-routes" aria-labelledby="pa-routes-title">
+			<div class="pa-sec-head">
+				<span class="pa-kicker">ROUTES</span>
+				<h2 id="pa-routes-title">{x(article.routesTitle)}</h2>
+			</div>
+			<div class="pa-route-grid">
+				{article.routes.map((r) => (
+					<article class="pa-route" data-route={r.name}>
+						<header class="pa-route-head">
+							<h3>{r.name}</h3>
+							<span class="pa-route-badge">{x(r.badge)}</span>
+						</header>
+						<p class="pa-route-platform">{x(r.platform)}</p>
+						{r.metrics && <p class="pa-route-metrics">{r.metrics}</p>}
+						<p class="pa-route-best"><b>{t("Best for", "适合")}</b>{x(r.best)}</p>
+						<ul>
+							{r.points.map((p) => (
+								<li set:html={fmt(x(p))} />
+							))}
+						</ul>
+						<p class="pa-route-caution"><b>{t("Watch out", "注意")}</b>{x(r.caution)}</p>
+						<div class="pa-route-foot">
+							{r.link && (
+								<a href={href(r.link)}>
+									{r.link.startsWith("plugins/") ? t("Plugin page →", "看插件详情 →") : t("Release notes →", "看版本动态 →")}
+								</a>
+							)}
+							{r.install && (
+								<div class="pa-cmd">
+									<code>{r.install}</code>
+									<button type="button" class="pa-copy" data-copy={r.install}>{t("Copy", "复制")}</button>
+								</div>
+							)}
+						</div>
+					</article>
+				))}
+			</div>
+		</section>
+
+		<section class="pa-steps" aria-labelledby="pa-steps-title">
+			<div class="pa-sec-head">
+				<span class="pa-kicker">HOW TO PLAY</span>
+				<h2 id="pa-steps-title">{t("Five steps to get the loop running", "五步把链路开起来")}</h2>
+			</div>
+			<ol class="pa-step-list">
+				{article.steps.map((s, i) => (
+					<li class="pa-step">
+						<span class="pa-step-n">{String(i + 1).padStart(2, "0")}</span>
+						<div class="pa-step-body">
+							<h3>{x(s.title)}</h3>
+							<p set:html={fmt(x(s.body))} />
+							{s.cmd && (
+								<div class="pa-cmd">
+									<code>{s.cmd}</code>
+									<button type="button" class="pa-copy" data-copy={s.cmd}>{t("Copy", "复制")}</button>
+								</div>
+							)}
+						</div>
+					</li>
+				))}
+			</ol>
+		</section>
+
+		<section class="pa-combos" aria-labelledby="pa-combos-title">
+			<div class="pa-sec-head">
+				<span class="pa-kicker">LEVEL UP</span>
+				<h2 id="pa-combos-title">{t("Three ways to push it further", "三种进阶玩法")}</h2>
+			</div>
+			<div class="pa-combo-grid">
+				{article.combos.map((c) => (
+					<div class="pa-combo">
+						<h3>{x(c.title)}</h3>
+						<p>{x(c.body)}</p>
+					</div>
+				))}
+			</div>
+		</section>
+
+		<section class="pa-safety" aria-labelledby="pa-safety-title">
+			<div class="pa-sec-head">
+				<span class="pa-kicker">BEFORE YOU OPEN THE GROUP</span>
+				<h2 id="pa-safety-title">{t("Four checks before inviting the bot", "拉群之前的四条安全底线")}</h2>
+			</div>
+			<div class="pa-safety-grid">
+				{article.safety.map((s) => (
+					<div class="pa-safe">
+						<h3><span class="pa-safe-ico" aria-hidden="true">!</span>{x(s.title)}</h3>
+						<p>{x(s.body)}</p>
+					</div>
+				))}
+			</div>
+		</section>
+
+		<section class="pa-notes" aria-labelledby="pa-notes-title">
+			<div class="pa-sec-head">
+				<span class="pa-kicker">SOURCES &amp; LIMITS</span>
+				<h2 id="pa-notes-title">{t("Where every claim comes from", "每条说法的来源与边界")}</h2>
+			</div>
+			<ul class="pa-note-list">
+				{article.notes.map((n) => (
+					<li>
+						<TrustLabel level={n.level} zh={zh} />
+						<span>{x(n.text)}</span>
+					</li>
+				))}
+			</ul>
+			<div class="pa-rev">
+				<h3>{t("Revision log", "修订记录")}</h3>
+				<ul>
+					<li><time>{article.date.slice(0, 10)}</time><b>v1.0</b><span>{t("First published as Playbook #01.", "首版上线（玩法专栏第 01 期）。")}</span></li>
+				</ul>
+				<p class="pa-feedback">
+					{t("Tried it and hit something different? ", "照着试了发现不一样？")}
+					<a href={`mailto:sand-li@foxmail.com?subject=${encodeURIComponent("玩法专栏纠错：#01 群聊远程入口")}`}>{t("Tell the editors", "告诉编辑部")}</a>
+					· <a href={`${prefix}play/`}>{t("All playbooks", "全部玩法")}</a>
+					· <a href={zh ? "/zh-CN/troubleshooting/" : "/troubleshooting/"}>{t("Troubleshooting handbook", "排错手册")}</a>
+				</p>
+			</div>
+		</section>
+	</div>
+
+	<script is:inline>
+		document.querySelectorAll(".pa-copy").forEach(function (btn) {
+			btn.addEventListener("click", function () {
+				var text = btn.getAttribute("data-copy") || "";
+				var label = btn.textContent;
+				var done = function (ok) {
+					btn.textContent = ok ? "已复制 ✓" : "请手动复制";
+					btn.classList.add("is-done");
+					setTimeout(function () { btn.textContent = label; btn.classList.remove("is-done"); }, 1600);
+				};
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+				} else {
+					done(false);
+				}
+			});
+		});
+	</script>
+) : (
+	<div class="pa-page">
+		<header class="pa-hero">
+			<nav class="pa-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><a href={`${prefix}play/`}>{t("Playbook", "玩法专栏")}</a></nav>
+			<h1>{t("This playbook isn't here (yet).", "这篇玩法还没上线。")}</h1>
+			<p class="pa-sub">{t("Head back to the playbook hub to see what's live.", "回玩法专栏看看已经上线的这一期。")}</p>
+			<p><a class="pa-back" href={`${prefix}play/`}>{t("← Back to playbooks", "← 回玩法专栏")}</a></p>
+		</header>
+	</div>
+)}
+
+<style>
+	.pa-page { max-width: 1060px; margin: 0 auto; padding: 1.1rem 0 3rem; }
+	.pa-hero { padding: 0 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+	.pa-crumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.78rem; color: var(--color-text-muted); }
+	.pa-crumb a { color: inherit; text-decoration: none; }
+	.pa-crumb a:hover { text-decoration: underline; }
+	.pa-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.pa-hero h1 { margin: 0; font-size: clamp(1.55rem, 3.4vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+	.pa-sub { margin: 0; max-width: 50rem; font-size: 0.94rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.pa-tags { display: flex; flex-wrap: wrap; gap: 0.28rem; margin-top: 0.15rem; }
+	.pa-tag { display: inline-flex; align-items: center; padding: 0.06rem 0.42rem; border: 1px solid var(--color-border); border-radius: 0.15rem; font-size: 0.66rem; line-height: 1.5; color: var(--color-text-secondary); }
+	.pa-tag.is-info { color: var(--color-text-muted); }
+	.pa-boundary { display: flex; flex-wrap: wrap; gap: 0.2rem 0.5rem; margin: 0.15rem 0 0; padding: 0.45rem 0.6rem; border: 1px dashed color-mix(in srgb, #fbbf24 55%, var(--color-border)); border-radius: 0.2rem; background: color-mix(in srgb, #fbbf24 6%, transparent); font-size: 0.76rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.pa-boundary b { flex: none; color: #fcd34d; font-size: 0.68rem; letter-spacing: 0.04em; }
+	.pa-back { color: var(--color-accent-ink, var(--color-accent)); font-size: 0.84rem; }
+
+	.pa-scene { margin: 1rem 1rem 0; padding: 0.85rem 0.95rem; border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-border)); border-left-width: 4px; border-radius: 0.25rem; background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface)); }
+	.pa-scene-label { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; color: var(--color-accent); margin-bottom: 0.25rem; }
+	.pa-scene p { margin: 0; font-size: 0.92rem; line-height: 1.8; color: var(--color-text); }
+
+	.pa-routes, .pa-steps, .pa-combos, .pa-safety, .pa-notes { padding: 0 1rem; margin-top: 1.5rem; }
+	.pa-sec-head { margin-bottom: 0.55rem; }
+	.pa-sec-head h2 { margin: 0.08rem 0 0; font-size: 1.16rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
+
+	.pa-route-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0.55rem; }
+	.pa-route { display: flex; flex-direction: column; gap: 0.32rem; padding: 0.75rem 0.8rem; border: 1px solid var(--color-border); border-radius: 0.25rem; background: var(--color-surface); }
+	.pa-route-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem; }
+	.pa-route-head h3 { margin: 0; font-size: 0.98rem; font-weight: 800; }
+	.pa-route-badge { font-size: 0.64rem; color: var(--color-text-muted); }
+	.pa-route-platform { margin: 0; font-size: 0.72rem; color: #93c5fd; line-height: 1.55; }
+	.pa-route-metrics { margin: 0; font-size: 0.68rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.pa-route-best { margin: 0; font-size: 0.78rem; line-height: 1.6; color: var(--color-text); }
+	.pa-route-best b { margin-right: 0.35rem; font-size: 0.64rem; letter-spacing: 0.04em; color: var(--color-accent); }
+	.pa-route ul { margin: 0; padding-left: 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
+	.pa-route li { font-size: 0.77rem; line-height: 1.62; color: var(--color-text-secondary); }
+	.pa-route li code, .pa-step code, .pa-route-foot code { padding: 0.03rem 0.26rem; border: 1px solid var(--color-border); border-radius: 0.15rem; font-family: var(--font-mono, monospace); font-size: 0.71rem; color: #cfe1f4; overflow-wrap: anywhere; }
+	.pa-route-caution { margin: 0; padding: 0.38rem 0.5rem; border: 1px solid color-mix(in srgb, #fbbf24 45%, var(--color-border)); border-radius: 0.18rem; background: color-mix(in srgb, #fbbf24 6%, transparent); font-size: 0.75rem; line-height: 1.62; color: var(--color-text-secondary); }
+	.pa-route-caution b { margin-right: 0.35rem; font-size: 0.64rem; letter-spacing: 0.04em; color: #fcd34d; }
+	.pa-route-foot { display: flex; flex-direction: column; gap: 0.35rem; margin-top: auto; padding-top: 0.35rem; border-top: 1px dashed var(--color-border); }
+	.pa-route-foot > a { font-size: 0.74rem; color: var(--color-accent-ink, var(--color-accent)); text-decoration: none; }
+	.pa-route-foot > a:hover { text-decoration: underline; }
+	.pa-cmd { display: flex; align-items: center; gap: 0.4rem; padding: 0.32rem 0.42rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: color-mix(in srgb, #0c1b2e 55%, transparent); }
+	.pa-cmd code { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: #d7e8fb; font-size: 0.71rem; overflow-x: auto; white-space: nowrap; }
+	.pa-copy { flex: none; padding: 0.14rem 0.42rem; border: 1px solid var(--color-border); border-radius: 0.15rem; background: var(--color-surface); color: var(--color-text-secondary); font: inherit; font-size: 0.66rem; cursor: pointer; }
+	.pa-copy:hover { border-color: var(--color-accent); color: var(--color-text); }
+	.pa-copy.is-done { color: #4ade80; border-color: #4ade80; }
+
+	.pa-step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+	.pa-step { display: flex; gap: 0.65rem; padding: 0.65rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: var(--color-surface); }
+	.pa-step-n { flex: none; width: 1.75rem; font-family: var(--font-mono, monospace); font-size: 0.82rem; font-weight: 800; color: var(--color-accent); line-height: 1.6; }
+	.pa-step-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
+	.pa-step-body h3 { margin: 0; font-size: 0.9rem; font-weight: 750; line-height: 1.45; }
+	.pa-step-body p { margin: 0; font-size: 0.8rem; line-height: 1.68; color: var(--color-text-secondary); }
+
+	.pa-combo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.55rem; }
+	.pa-combo { padding: 0.65rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: color-mix(in srgb, var(--color-surface) 75%, transparent); }
+	.pa-combo h3 { margin: 0 0 0.22rem; font-size: 0.86rem; font-weight: 750; color: #a0c4e8; }
+	.pa-combo p { margin: 0; font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
+
+	.pa-safety-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.55rem; }
+	.pa-safe { padding: 0.65rem 0.75rem; border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border)); border-radius: 0.2rem; background: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface)); }
+	.pa-safe h3 { display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.22rem; font-size: 0.85rem; font-weight: 800; }
+	.pa-safe-ico { flex: none; width: 1.05rem; height: 1.05rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-accent); border-radius: 50%; font-size: 0.64rem; font-weight: 800; color: var(--color-accent); }
+	.pa-safe p { margin: 0; font-size: 0.77rem; line-height: 1.65; color: var(--color-text-secondary); }
+
+	.pa-notes { padding-top: 1rem; border-top: 1px solid var(--color-border); }
+	.pa-note-list { list-style: none; margin: 0 0 0.8rem; padding: 0; display: flex; flex-direction: column; gap: 0.42rem; }
+	.pa-note-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.45rem; font-size: 0.79rem; line-height: 1.68; color: var(--color-text-secondary); }
+	.pa-rev h3 { margin: 0 0 0.35rem; font-size: 0.86rem; font-weight: 750; }
+	.pa-rev ul { margin: 0 0 0.45rem; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.25rem; }
+	.pa-rev li { display: flex; flex-wrap: wrap; gap: 0.35rem 0.5rem; align-items: baseline; font-size: 0.76rem; color: var(--color-text-secondary); }
+	.pa-rev time { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.pa-rev li b { color: var(--color-accent); font-size: 0.7rem; }
+	.pa-feedback { margin: 0; font-size: 0.75rem; line-height: 1.7; color: var(--color-text-muted); }
+	.pa-feedback a { color: var(--color-accent-ink, var(--color-accent)); }
+	@media (max-width: 560px) {
+		.pa-page { padding-top: 0.7rem; }
+		.pa-scene { padding: 0.7rem 0.75rem; }
+		.pa-route { padding: 0.6rem 0.65rem; }
+		.pa-step { padding: 0.55rem 0.6rem; gap: 0.4rem; }
+	}
+</style>

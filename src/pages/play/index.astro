@@ -1,0 +1,13 @@
+---
+import Base from "../../layouts/Base.astro";
+import PlayHubPage from "../../components/PlayHubPage.astro";
+
+export const prerender = false;
+const zh = false;
+---
+<Base
+	title="DSH playbooks: one weird, useful play a week | AGIDSH"
+	description="AGIDSH Playbook: one concrete DeepSeek Harness scene each week — routes, steps, combos and safety edges, labelled official / tested / field note."
+>
+	<PlayHubPage />
+</Base>

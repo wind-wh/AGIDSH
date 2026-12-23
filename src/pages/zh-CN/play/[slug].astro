@@ -1,0 +1,16 @@
+---
+import Base from "../../../layouts/Base.astro";
+import PlayArticlePage from "../../../components/PlayArticlePage.astro";
+import { getPlay } from "../../../data/plays";
+
+export const prerender = false;
+const article = getPlay(Astro.params.slug || "");
+if (!article) Astro.response.status = 404;
+const title = article
+	? `${article.title.zh} · 原来还能这么玩 #${article.number} | AGIDSH`
+	: "玩法专栏 | AGIDSH";
+const desc = article ? article.subtitle.zh : "";
+---
+<Base title={title} description={desc}>
+	<PlayArticlePage />
+</Base>

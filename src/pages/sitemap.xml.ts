@@ -5,6 +5,7 @@ import { SITE_ORIGIN, fetchAllPlugins } from "../utils/site-data";
 import { getPublishedCodes } from "../lib/eval/repo";
 import { artifactsForCode } from "../data/eval-artifacts";
 import { chronicleForCode } from "../data/eval-chronicles";
+import { PLAYS } from "../data/plays";
 
 export const prerender = false;
 
@@ -31,6 +32,8 @@ export const GET: APIRoute = async () => {
 		["/zh-CN/troubleshooting/", "0.7"],
 		["/releases/", "0.7"],
 		["/zh-CN/releases/", "0.7"],
+		["/play/", "0.7"],
+		["/zh-CN/play/", "0.7"],
 		["/decisions/", "0.7"],
 		["/zh-CN/decisions/", "0.7"],
 		["/picks/", "0.8"],
@@ -42,6 +45,10 @@ export const GET: APIRoute = async () => {
 		["/sitemap.xml", "0.5"],
 	];
 	for (const [p, priority] of statics) urls.push({ loc: SITE_ORIGIN + p, priority });
+	for (const play of PLAYS) {
+		urls.push({ loc: `${SITE_ORIGIN}/zh-CN/play/${play.slug}/`, priority: "0.6" });
+		urls.push({ loc: `${SITE_ORIGIN}/play/${play.slug}/`, priority: "0.5" });
+	}
 
 	const [authors, posts, news] = await Promise.all([
 		getEmDashCollection("authors", { locale: "en", limit: 1000 }),

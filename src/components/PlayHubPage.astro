@@ -1,0 +1,145 @@
+---
+/** /play 与 /zh-CN/play：玩法专栏「原来还能这么玩」总览（每周 1 篇）。 */
+import { PLAYS, PLAY_COUNT } from "../data/plays";
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+const prefix = zh ? "/zh-CN/" : "/";
+const featured = PLAYS[0];
+const playHref = (slug: string) => `${prefix}play/${slug}/`;
+const dateText = (d: string) => d.slice(0, 10);
+---
+
+<div class="pb-page">
+	<header class="pb-hero">
+		<nav class="pb-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Playbook", "玩法专栏")}</span></nav>
+		<span class="pb-kicker">PLAYBOOK · {zh ? "原来还能这么玩" : "Wait, it can do that?"}</span>
+		<h1>{t("DSH can do that? One playbook a week, ready to try.", "DSH 还能这么玩？每周拆一个，照着就能试。")}</h1>
+		<p class="pb-sub">
+			{t(
+				"Not another feature list. Each issue takes one concrete scene, picks the route that fits, writes down the steps and the safety edge — and labels what is official, what we tested and what is still a plan.",
+				"不是功能罗列。每期只讲一个具体场景：选哪条路、怎么开玩、边界在哪；并且把「官方」「实测」「经验 / 方案」标清楚。",
+			)}
+		</p>
+		<p class="pb-meta"><span>{t("Issues live", "已上线")} {PLAY_COUNT}</span><span>{t("New issue", "更新节奏")} {t("weekly", "每周 1 篇")}</span><span>{t("Source labels", "来源标注")} [官方] [实测] [经验]</span></p>
+	</header>
+
+	{featured && (
+		<section class="pb-feature" aria-labelledby="pb-feature-title" data-play-feature={featured.slug}>
+			<div class="pb-feature-no">
+				<span>{t("ISSUE", "第")}</span>
+				<b>{featured.number}</b>
+				<span>{t("期", "ISSUE")}</span>
+			</div>
+			<div class="pb-feature-body">
+				<div class="pb-feature-top">
+					<span class="pb-feature-kicker">{zh ? featured.kicker.zh : featured.kicker.en}</span>
+					<time datetime={dateText(featured.date)}>{dateText(featured.date)}</time>
+					<span class="pb-tag is-live">{t("Live", "已上线")}</span>
+				</div>
+				<h2 id="pb-feature-title">{zh ? featured.title.zh : featured.title.en}</h2>
+				<p class="pb-feature-sub">{zh ? featured.subtitle.zh : featured.subtitle.en}</p>
+				<div class="pb-tags">
+					{featured.tags.map((tag) => (
+						<span class="pb-tag">{zh ? tag.zh : tag.en}</span>
+					))}
+				</div>
+				<div class="pb-feature-foot">
+					<span class="pb-info">{t("Level", "难度")}：{zh ? featured.difficulty.zh : featured.difficulty.en}</span>
+					<span class="pb-info">{t("Time", "耗时")}：{zh ? featured.time.zh : featured.time.en}</span>
+					<a class="pb-cta" href={playHref(featured.slug)}>{t("Read the playbook →", "看这篇玩法 →")}</a>
+				</div>
+			</div>
+		</section>
+	)}
+
+	<section class="pb-rules" aria-label={t("How this column works", "栏目约定")}>
+		<div class="pb-rule">
+			<b>01</b>
+			<h2>{t("One scene per issue", "一期只讲一个场景")}</h2>
+			<p>{t("Start from something you'd actually say out loud, not from a feature matrix.", "从一个你真的会脱口而出的需求开始，不从功能矩阵开始。")}</p>
+		</div>
+		<div class="pb-rule">
+			<b>02</b>
+			<h2>{t("A route you can copy", "路子要能照着走")}</h2>
+			<p>{t("Install commands, order of steps, and where it usually breaks.", "安装命令、步骤顺序，以及通常会在哪一步翻车。")}</p>
+		</div>
+		<div class="pb-rule">
+			<b>03</b>
+			<h2>{t("Honest labels", "不冒充实测")}</h2>
+			<p>{t("Editorial plans say plan; static L0 screening says static. Boundaries come before hype.", "方案就标方案，静态体检就写静态体检——先把边界说清楚，再谈好玩。")}</p>
+		</div>
+	</section>
+
+	<section class="pb-next" aria-label={t("Call for plays", "征集下期玩法")}>
+		<div>
+			<span class="pb-kicker">NEXT ISSUE · {t("OPEN CALL", "征集中")}</span>
+			<h2>{t("Got a weird combo that actually works?", "你折腾出什么「居然还能这样」的组合了？")}</h2>
+			<p>{t("A workspace setup, a skill chain, a plugin stack, a prompt that saved your day — send the scene and what you did. We'll test, write it up and credit you.", "工作区怪招、Skill 串烧、插件整合包、救过你命的提示词都行——把场景和做法发来；我们复核后写成下一期，署你的名。")}</p>
+		</div>
+		<div class="pb-next-actions">
+			<a class="pb-cta" href="mailto:sand-li@foxmail.com?subject=%E7%8E%A9%E6%B3%95%E6%8A%95%E7%A8%BF">{t("Submit a play →", "投稿玩法 →")}</a>
+			<a class="pb-ghost" href={zh ? "/zh-CN/start/" : "/start/"}>{t("Not running DSH yet? Start here →", "还没跑起来？先看开始页 →")}</a>
+		</div>
+	</section>
+
+	<footer class="pb-foot">
+		<p>
+			{t("Playbook is curated by AGIDSH editors. Plugin facts reference each plugin page and our L0 screening; official capabilities reference the DSH release notes. ", "玩法专栏由 AGIDSH 编辑部整理；插件事实参考各自详情页与站内 L0 体检，官方能力参考 DSH Release Notes。")}
+			<a href={zh ? "/zh-CN/releases/" : "/releases/"}>{t("Release radar →", "版本动态 →")}</a>
+		</p>
+	</footer>
+</div>
+
+<style>
+	.pb-page { max-width: 1060px; margin: 0 auto; padding: 1.1rem 0 3rem; }
+	.pb-hero { padding: 0 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+	.pb-crumb { display: flex; gap: 0.4rem; font-size: 0.78rem; color: var(--color-text-muted); }
+	.pb-crumb a { color: inherit; text-decoration: none; }
+	.pb-crumb a:hover { text-decoration: underline; }
+	.pb-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.pb-hero h1 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2.05rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.28; }
+	.pb-sub { margin: 0; max-width: 52rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.pb-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin: 0.15rem 0 0; font-size: 0.72rem; color: var(--color-text-muted); }
+
+	.pb-feature { display: flex; gap: 0.9rem; margin: 1rem 1rem 0; padding: 0.95rem; border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-border)); border-left-width: 4px; border-radius: 0.25rem; background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface)); }
+	@media (max-width: 620px) { .pb-feature { flex-direction: column; gap: 0.6rem; } }
+	.pb-feature-no { flex: none; width: 4.6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-right: 0.75rem; border-right: 1px dashed var(--color-border); color: var(--color-accent); }
+	@media (max-width: 620px) { .pb-feature-no { width: auto; flex-direction: row; gap: 0.3rem; padding: 0 0 0.45rem; border-right: 0; border-bottom: 1px dashed var(--color-border); align-self: flex-start; } }
+	.pb-feature-no b { font-family: var(--font-mono, monospace); font-size: 2rem; line-height: 1; letter-spacing: -0.03em; }
+	.pb-feature-no span { font-size: 0.62rem; letter-spacing: 0.08em; color: var(--color-text-muted); }
+	.pb-feature-body { min-width: 0; flex: 1; }
+	.pb-feature-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; font-size: 0.68rem; color: var(--color-text-muted); }
+	.pb-feature-kicker { font-weight: 700; letter-spacing: 0.08em; color: var(--color-accent); }
+	.pb-tag { display: inline-flex; align-items: center; padding: 0.06rem 0.4rem; border: 1px solid var(--color-border); border-radius: 0.15rem; font-size: 0.64rem; line-height: 1.5; color: var(--color-text-secondary); }
+	.pb-tag.is-live { border-color: color-mix(in srgb, #4ade80 55%, var(--color-border)); color: #86efac; font-weight: 700; }
+	.pb-feature-body h2 { margin: 0.3rem 0 0.2rem; font-size: 1.25rem; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; }
+	.pb-feature-sub { margin: 0 0 0.45rem; font-size: 0.84rem; line-height: 1.68; color: var(--color-text-secondary); }
+	.pb-tags { display: flex; flex-wrap: wrap; gap: 0.28rem; }
+	.pb-feature-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.85rem; margin-top: 0.6rem; }
+	.pb-info { font-size: 0.72rem; color: var(--color-text-muted); }
+	.pb-cta { display: inline-flex; align-items: center; padding: 0.34rem 0.7rem; border: 1px solid var(--color-accent); border-radius: 0.2rem; color: var(--color-accent); font-size: 0.78rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+	.pb-cta:hover { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+	.pb-feature-foot .pb-cta { margin-left: auto; }
+	@media (max-width: 560px) { .pb-feature-foot .pb-cta { margin-left: 0; } }
+
+	.pb-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; padding: 0 1rem; margin-top: 1rem; }
+	@media (max-width: 760px) { .pb-rules { grid-template-columns: 1fr; } }
+	.pb-rule { padding: 0.65rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: var(--color-surface); }
+	.pb-rule > b { display: block; font-size: 0.66rem; letter-spacing: 0.1em; color: var(--color-accent); }
+	.pb-rule h2 { margin: 0.12rem 0 0.2rem; font-size: 0.88rem; font-weight: 750; }
+	.pb-rule p { margin: 0; font-size: 0.76rem; line-height: 1.62; color: var(--color-text-secondary); }
+
+	.pb-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 1rem 1rem 0; padding: 0.9rem; border: 1px dashed var(--color-border); border-radius: 0.25rem; background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
+	.pb-next > div:first-child { flex: 1 1 340px; min-width: 0; }
+	.pb-next h2 { margin: 0.1rem 0 0.25rem; font-size: 1.02rem; font-weight: 800; line-height: 1.4; }
+	.pb-next p { margin: 0; font-size: 0.8rem; line-height: 1.68; color: var(--color-text-secondary); }
+	.pb-next-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+	.pb-ghost { font-size: 0.74rem; color: var(--color-text-muted); text-decoration: none; }
+	.pb-ghost:hover { color: var(--color-text); text-decoration: underline; }
+
+	.pb-foot { margin: 1.3rem 1rem 0; padding-top: 0.7rem; border-top: 1px solid var(--color-border); }
+	.pb-foot p { margin: 0; font-size: 0.74rem; line-height: 1.7; color: var(--color-text-muted); }
+	.pb-foot a { color: var(--color-accent-ink, var(--color-accent)); white-space: nowrap; }
+</style>
