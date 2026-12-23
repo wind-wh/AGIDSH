@@ -65,7 +65,7 @@
     },
     "reliability": {
       "reason": "安装与重复运行稳定；卸载干净。主要短板在异常处理：断网、空输入时静默返回空结果，需要用户自行判断。",
-      "userReason": "平时靠谱，但出问题时它有时不吭声，得自己猜原因。",
+      "userReason": "平时运行正常；出问题时有时不输出提示信息，需要自行判断原因。",
       "items": {
         "install": {
           "score": 4.5,
@@ -81,7 +81,7 @@
         },
         "errorHandling": {
           "score": 3.5,
-          "reason": "空输入与断网时返回空结果而不提示；参数错误有明确报错。未提供降级建议。",
+          "reason": "空输入与断网时返回空结果，无提示；参数错误有明确报错。未提供降级方案。",
           "userReason": "出问题时有时不吭声，你得自己猜。",
           "evidence": [{ "type": "trace", "label": "trace T-04 失败输入", "quote": "exit 0, output empty, 无错误提示" }]
         },
@@ -94,68 +94,68 @@
       }
     },
     "adaptability": {
-      "reason": "能力边界写得清楚（只做本地笔记、不做同步/协作），触发覆盖中英文；负样本测试出现 1 次误触发，扣分。",
-      "userReason": "它很清楚自己是干嘛的，偶尔会瞎积极去接不该接的活。",
+      "reason": "能力边界写明只做本地笔记、不做同步/协作；触发覆盖中英文；负样本测试出现 1 次误触发。",
+      "userReason": "文档写明自身用途；负样本测试中出现 1 次误触发。",
       "items": {
         "boundary": {
           "score": 4.5,
           "reason": "文档写明「只做本地笔记，不做同步/协作」，并给出单条 4000 字上限与平台限制。",
-          "userReason": "能干嘛、不能干嘛，说得很清楚。",
+          "userReason": "文档写明能做什么、不能做什么。",
           "evidence": [{ "type": "doc", "label": "README L18-L34", "quote": "Not for cloud sync / collaboration; max 4000 chars per note" }]
         },
         "trigger": {
           "score": 4,
           "reason": "触发词覆盖中英文 6 种说法；5 次负样本里 1 次被无关问题误触发。",
-          "userReason": "基本叫得动，偶尔会多管闲事。",
+          "userReason": "触发词覆盖中英文 6 种说法；5 次负样本里 1 次被无关问题误触发。",
           "evidence": [{ "type": "trace", "label": "trace T-05 负样本", "quote": "4/5 未误触发" }]
         },
         "ioClarity": {
           "score": 4.5,
           "reason": "3 个参数均有默认值与示例；输出为结构化 Markdown 列表，可直接读。",
-          "userReason": "要传什么、得到什么，一目了然。",
+          "userReason": "3 个参数均有默认值与示例；输出为结构化 Markdown 列表。",
           "evidence": [{ "type": "doc", "label": "README 用法表", "quote": "3 params, defaults documented" }]
         },
         "scenarioMatch": {
           "score": 4.3,
           "reason": "命中「记一下 / 上次说的」高频场景；与内置记忆部分重叠但更轻量，定位差异清楚。",
-          "userReason": "适合记零碎事，不抢大记忆插件的活。",
+          "userReason": "命中「记一下 / 上次说的」高频场景；与内置记忆部分重叠但更轻量。",
           "evidence": [{ "type": "doc", "label": "场景清单", "quote": "quick notes / recall; not a knowledge base" }]
         }
       }
     },
     "convention": {
-      "reason": "结构清晰、元数据完整、版本记录规范；扣分在文档缺少输出示例，新用户看完仍不知道实际效果。",
-      "userReason": "文件摆得整齐、更新记录清楚，就是没给看效果图。",
+      "reason": "结构清晰、元数据完整、版本记录规范；文档缺少输出示例。",
+      "userReason": "文件结构按目录分层，更新记录中列出每次变更；文档中没有输出示例。",
       "items": {
         "structure": {
           "score": 4.5,
           "reason": "manifest 字段完整（name/version/description/author/license/repo）；目录为 src、docs、test 三层，无失联文件。",
-          "userReason": "该有的信息都有，找文件不费劲。",
+          "userReason": "manifest 字段完整（name/version/description/author/license/repo）；目录为 src、docs、test 三层，无失联文件。",
           "evidence": [{ "type": "code", "label": "dsh.manifest.json", "quote": "name/version/description/author/license/repo 全齐" }]
         },
         "docs": {
           "score": 4,
-          "reason": "README 有安装、用法、限制与 FAQ；但缺少输出示例截图，且未写英文版。",
-          "userReason": "说明挺全，就是没见到长啥样。",
+          "reason": "README 有安装、用法、限制与 FAQ；缺少输出示例截图，且未写英文版。",
+          "userReason": "README 有安装、用法、限制与 FAQ；缺少输出示例截图。",
           "evidence": [{ "type": "doc", "label": "README", "quote": "无输出示例/截图" }]
         },
         "progressive": {
           "score": 4,
-          "reason": "默认配置即可用；高级配置（存储路径/条数上限）集中在附录，不挡新手。",
-          "userReason": "上手不用先把整本说明书读完。",
+          "reason": "默认配置即可用；高级配置（存储路径/条数上限）集中在附录。",
+          "userReason": "默认配置即可用；高级配置（存储路径/条数上限）集中在附录。",
           "evidence": [{ "type": "doc", "label": "README 目录", "quote": "Advanced config in appendix" }]
         },
         "versioning": {
           "score": 4,
           "reason": "语义化版本 + CHANGELOG；0.2.0 的不兼容变更给出迁移说明，但 0.1.x 早期记录不完整。",
-          "userReason": "升级前能看到改了啥，心里有底。",
+          "userReason": "语义化版本 + CHANGELOG；0.2.0 的不兼容变更给出迁移说明，但 0.1.x 早期记录不完整。",
           "evidence": [{ "type": "doc", "label": "CHANGELOG.md", "quote": "0.2.0: breaking change + migration note" }]
         }
       }
     },
     "effectiveness": {
       "reason": "核心任务通过率高，确实把「记一条笔记」从 4 步压到 1 句；资源开销轻量。扣分在 T-04 的失败输入场景需人工重试。",
-      "userReason": "该干的活基本都干成了，比手动翻文件省事很多。",
+      "userReason": "任务基本完成；与手动翻文件相比，操作步骤更少。",
       "items": {
         "completion": {
           "score": 4.5,
@@ -166,32 +166,28 @@
         "gain": {
           "score": 4.5,
           "reason": "相比手动编辑文件，记一条笔记从 4 步降到 1 句；跨会话召回旧笔记明显省时。",
-          "userReason": "比手动翻文件省事多了。",
+          "userReason": "与手动翻文件相比，操作步骤更少。",
           "evidence": [{ "type": "run", "label": "A/B 对照记录", "quote": "4 步 → 1 句；约 35s → 6s" }]
         },
         "cost": {
           "score": 4,
-          "reason": "工具描述每轮约 +260 tokens，单轮延迟 +0.3s，属轻量级；作者建议同时启用不超过 2 个记忆类插件。",
+          "reason": "工具描述每轮约 +260 tokens，单轮延迟 +0.3s；作者 README 写明同时启用不超过 2 个记忆类插件。",
           "userReason": "不占多少上下文，负担不大。",
           "evidence": [{ "type": "run", "label": "token 估算", "quote": "tool schema ≈ 260 tokens/轮" }]
         },
         "delight": {
           "score": 4.2,
           "reason": "支持「上次说的」这类模糊回忆，交互自然，超出基础记事本的预期。",
-          "userReason": "偶尔会给你一点小惊喜。",
+          "userReason": "偶尔会出现原文未说明的额外输出。",
           "evidence": [{ "type": "trace", "label": "trace T-02", "quote": "模糊回忆命中" }]
         }
       }
     }
   },
-  "summary": "dsh-demo-notes 通过一个 MCP 工具暴露本地 SQLite 笔记读写能力，工具描述短、触发词清晰。实测 5 条任务通过 4.5 条，3 次重复一致；卸载后 profile 无残留。主要扣分点在异常处理：空输入与断网时返回空结果而不报错，文档也未声明单条笔记长度上限。",
-  "userSummary": "这个插件相当于给 DSH 加了一个本地记事本：说一句「记一下」就能存，下次会话还能翻出来。中文很顺，数据只存在自己电脑上。小毛病是断网或输入为空时它不吭声，需要看提示重新来。",
-  "pros": ["本地 SQLite 存储，不外传、不联网", "工具描述短（每轮约 +260 tokens），轻量", "卸载干净、可回滚，profile 无残留"],
-  "cons": ["空输入 / 断网时静默失败，需要看提示重试", "未声明单条笔记长度上限（实测 4000 字边界通过）", "安装时需手动放行 allowBuilds"],
-  "fitFor": ["需要跨会话记零碎笔记、待办的开发者", "偏好本地存储、不想把笔记交给云端的用户", "已经用了很重的记忆插件、想要个轻量补充的人"],
-  "notFitFor": ["需要多端实时同步、云备份的用户", "需要多人共享、协作编辑笔记的团队", "希望插件自己整理长文档、做知识库的人"],
-  "advice": "同时启用记忆类插件不超过 2 个；空输入/断网后先看提示再重试。",
-  "alternatives": [],
+  "summary": "dsh-demo-notes 通过一个 MCP 工具暴露本地 SQLite 笔记读写能力，工具描述短、触发词清晰。实测 5 条任务通过 4.5 条，3 次重复一致；卸载后 profile 无残留。异常处理方面：空输入与断网时返回空结果而不报错，文档未声明单条笔记长度上限。",
+  "userSummary": "该插件为 DSH 增加本地记事本功能：输入「记一下」即可保存，下次会话可读取。中文输出正常，数据仅存于本机。断网或输入为空时返回空结果且不报错，需查看提示后重试。",
+  "pros": ["本地 SQLite 存储，不外传、不联网", "工具描述短（每轮约 +260 tokens）", "卸载后 profile 无残留，可回滚"],
+  "cons": ["空输入 / 断网时返回空结果且不报错，需查看提示后重试", "未声明单条笔记长度上限（实测 4000 字边界通过）", "安装时需手动放行 allowBuilds"],
   "tests": [
     { "id": "T-01", "task": "记一条笔记，重开会话后取回", "result": "pass", "wallMs": 4200, "tokenDelta": 1830, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-DEMO-0001/T-01" },
     { "id": "T-02", "task": "中文模糊回忆「上次说的」", "result": "pass", "wallMs": 3800, "tokenDelta": 1610, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-DEMO-0001/T-02" },

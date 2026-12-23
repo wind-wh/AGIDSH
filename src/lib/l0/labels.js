@@ -2,7 +2,7 @@
 export const L0_VERDICT = {
   pass: { zh: "通过", en: "Passed", icon: "✓", descZh: "扫描范围内未见注意/风险项", descEn: "No caution/risk items found in scanned scope" },
   warn: { zh: "注意", en: "Caution", icon: "!", descZh: "有需要留意的项（动态执行、敏感路径、安装脚本、缺许可证等）", descEn: "Needs attention (dynamic execution, sensitive paths, install scripts, missing license, etc.)" },
-  risk: { zh: "风险", en: "Risk", icon: "✕", descZh: "命中高危规则或复核升级，建议先看清证据再决定", descEn: "High-risk pattern or escalated on review — read the evidence first" },
+  risk: { zh: "风险", en: "Risk", icon: "✕", descZh: "命中高危规则或复核升级；证据见下", descEn: "High-risk pattern or escalated on review — see evidence" },
   unchecked: { zh: "未检", en: "Unchecked", icon: "?", descZh: "仓库不可达/无文件，尚未取得可扫描内容", descEn: "Repository unreachable or no scannable files" },
 };
 

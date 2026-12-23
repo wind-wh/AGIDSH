@@ -32,12 +32,9 @@ export interface CuratedCard {
 	descriptionEn: string;
 	oneLinerZh: string;
 	oneLinerEn: string;
-	fitForZh: string;
-	notFitForZh: string;
 	maxCostZh: string;
 	scene: SceneSlug;
 	secondaryScenes: SceneSlug[];
-	role: "must" | "optional" | "avoid";
 	weight: number;
 	flags: CurationFlags;
 	l1: { total: number; stars: number; code: string } | null;
@@ -195,12 +192,9 @@ function buildCards(): CuratedCard[] {
 			descriptionEn: descEn,
 			oneLinerZh: it.oneLinerZh || "",
 			oneLinerEn: it.oneLinerEn || firstSentence(descEn, 90),
-			fitForZh: it.fitForZh || "",
-			notFitForZh: it.notFitForZh || "",
 			maxCostZh: it.maxCostZh || "",
 			scene: it.primaryScene,
 			secondaryScenes: (it.secondaryScenes || []).filter(Boolean) as SceneSlug[],
-			role: it.role || "optional",
 			weight: Number(it.weight || 99),
 			flags: it.flags || {},
 			l1,
@@ -260,9 +254,6 @@ export function getSceneCounts(): Record<string, number> {
 	return out;
 }
 
-export function getMustHave(): CuratedCard[] {
-	return getCuratedCards().filter((c) => c.flags.mustHave);
-}
 
 export function getNewStars(): CuratedCard[] {
 	return getCuratedCards().filter((c) => c.flags.newStar);
@@ -325,7 +316,7 @@ export function getFallbackAlternatives(categories: string[]): { cards: CuratedC
 		const list = getSceneCards(best as SceneSlug).slice(0, 3);
 		if (list.length) return { cards: list, inferred: true };
 	}
-	return { cards: getMustHave().slice(0, 3), inferred: false };
+	return { cards: [], inferred: false };
 }
 
 export function getEvalScene(code: string): { slug: string; nameZh: string; nameEn: string; color: string } | null {

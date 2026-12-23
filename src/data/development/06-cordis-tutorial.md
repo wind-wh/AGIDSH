@@ -130,7 +130,7 @@ export const Config = Schema.object({
 | 6 | 组合 + HMR | 能干净卸载，所以能热重载 |
 | 7 | 落到 Harness | 以上全部在 DSH 里真实发生 |
 
-## 建议的学法
+## 学习方式说明
 
 **别只读，去跑。** 官方教程把每一步都做成可运行的独立文件，放在 `tmp/cordis-tutorial` 里，不需要 API 密钥、不碰你的项目。七步加起来大概一小时。
 

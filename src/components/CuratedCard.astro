@@ -62,14 +62,8 @@ const alt = zh ? card.oneLinerZh : card.oneLinerEn || card.titleEn;
 			</span>
 			<span class="cc-repo">{card.owner}{card.repoShort ? ` / ${card.repoShort}` : ""}</span>
 			<span class="cc-one">{oneLiner}</span>
-			{!compact && card.fitForZh && (
-				<span class="cc-line"><b>{zh ? "适合" : "Fit"}</b>{card.fitForZh}</span>
-			)}
-			{!compact && card.notFitForZh && (
-				<span class="cc-line"><b>{zh ? "不适合" : "Not for"}</b>{card.notFitForZh}</span>
-			)}
 			{!compact && card.maxCostZh && (
-				<span class="cc-line cc-cost"><b>{zh ? "代价" : "Cost"}</b>{card.maxCostZh}</span>
+				<span class="cc-line cc-cost"><b>{zh ? "已知代价" : "Known cost"}</b>{card.maxCostZh}</span>
 			)}
 		</span>
 	</a>

@@ -61,7 +61,7 @@ pnpm dsh web --patch ./scratch-plugin/cordis.yml
 
 ## 关键约定：注册即拥有
 
-这是 Cordis 最省事的一条规则，也是新手最容易忽略的一条：
+这是 Cordis 的一条规则，也是容易被忽略的一条：
 
 **你通过 `ctx` 注册的任何东西，在插件卸载时都会自动清理。**
 

@@ -65,11 +65,11 @@ const inspect = getLatestInspect();
 	<header class="rl-hero">
 		<nav class="rl-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("DSH releases", "版本动态")}</span></nav>
 		<span class="rl-kicker">DSH RELEASE RADAR · {t("LIVE", "动态")} V1.0</span>
-		<h1>{t("DSH shipped a new version. What changes for you?", "DSH 更新了，对你到底有什么影响？")}</h1>
+		<h1>{t("DSH shipped a new version. What changed in it?", "DSH 更新了，这个版本改了什么？")}</h1>
 		<p class="rl-sub">
 			{t(
-				"Release notes are pulled straight from the official GitHub releases, split into new / improved / fixed, then given an editor's verdict: should you take this one, and what to check first.",
-				"官方 GitHub Releases 自动同步，逐条拆成「新增 / 优化 / 修复」，再由编辑部给一句结论：这个版本要不要跟、升级前先看什么。",
+				"Release notes are pulled straight from the official GitHub releases and grouped into new / improved / fixed, with a short factual highlight list per version.",
+				"官方 GitHub Releases 自动同步，逐条拆成「新增 / 优化 / 修复」，每个版本附一份事实要点（取自官方条目，不做选型结论）。",
 			)}
 		</p>
 		<p class="rl-source" data-rl-source>
@@ -110,24 +110,12 @@ const inspect = getLatestInspect();
 			</div>
 			<div class="rl-spot-main">
 				<h2 id="rl-latest-title">{zh ? latestNote.headlineZh : latestNote.headlineEn}</h2>
-				<p class="rl-verdict">
-					<b>{t("Editor's take", "编辑部结论")}</b>
-					<span>{zh ? latestNote.verdictZh : latestNote.verdictEn}</span>
-					<em class="rl-upgrade">{zh ? latestNote.upgradeZh : latestNote.upgradeEn}</em>
-				</p>
-				{latestNote.impacts.length > 0 && (
-					<div class="rl-impacts">
-						{latestNote.impacts.map((it) => (
-							<div class="rl-impact">
-								<div class="rl-who">{zh ? it.whoZh : it.whoEn}</div>
-								<p set:html={md(zh ? it.whatZh : it.whatEn)} />
-								<div class="rl-act">
-									<b>{t("What to do", "你要做什么")}</b>
-									<span set:html={md(zh ? it.actZh : it.actEn)} />
-								</div>
-							</div>
+				{(zh ? latestNote.factsZh : latestNote.factsEn).length > 0 && (
+					<ul class="rl-facts">
+						{(zh ? latestNote.factsZh : latestNote.factsEn).map((f) => (
+							<li set:html={md(f)} />
 						))}
-					</div>
+					</ul>
 				)}
 			</div>
 		</section>
@@ -140,8 +128,8 @@ const inspect = getLatestInspect();
 	<section class="rl-how" aria-label={t("How to upgrade", "升级怎么跟")}>
 		<div class="rl-how-card">
 			<b>01</b>
-			<h2>{t("Read the verdict first", "先看结论")}</h2>
-			<p>{t("Low-risk patches can be taken directly; anything marked Caution means check the plugins you depend on first.", "标「建议升级 / 低风险」的补丁可以直接跟；标「谨慎」的先确认常用插件兼容。")}</p>
+			<h2>{t("Read the official notes", "读官方更新条目")}</h2>
+			<p>{t("Every item is shown verbatim from the official GitHub release and grouped into new / improved / fixed / other.", "每个版本的条目逐条取自 GitHub Releases 官方原文，按新增 / 优化 / 修复 / 其他分组展示。")}</p>
 		</div>
 		<div class="rl-how-card">
 			<b>02</b>
@@ -164,7 +152,7 @@ const inspect = getLatestInspect();
 				<span class="rl-kicker">TIMELINE</span>
 				<h2 id="rl-timeline-title">{t("Release timeline", "版本时间线")}</h2>
 			</div>
-			<p>{t("Newest first. Official notes are shown verbatim in Chinese/English; each version gets an editor's verdict.", "由新到旧；官方条目按中/英文原文呈现，每个版本附编辑部判断。")}</p>
+			<p>{t("Newest first. Official notes are shown verbatim in Chinese/English; this site only groups items and lists factual highlights.", "由新到旧；官方条目按中/英文原文呈现，本站只做条目归类与事实要点。")}</p>
 		</div>
 
 		{releases.length === 0 && <p class="rl-empty">{t("No releases parsed yet.", "暂无版本数据。")}</p>}
@@ -181,34 +169,18 @@ const inspect = getLatestInspect();
 						<time datetime={rel.publishedAt}>{dateInShanghai(rel.publishedAt)}</time>
 						{rel.prerelease && <span class="rl-tag is-pre">{t("Pre-release", "预发布")}</span>}
 						{i === 0 && <span class="rl-tag is-latest">{t("Latest", "最新")}</span>}
-						{(zh ? note.tagsZh : note.tagsEn).map((tag) => (
-							<span class="rl-tag">{tag}</span>
-						))}
 						<span class="rl-rel-count">{t(`${counts.total} items`, `${counts.total} 条`)}</span>
 						<a class="rl-gh" href={rel.htmlUrl} target="_blank" rel="noopener">{t("GitHub ↗", "GitHub 原文 ↗")}</a>
 					</header>
 
 					<h3 class="rl-rel-title">{zh ? note.headlineZh : note.headlineEn}</h3>
 
-					<p class="rl-verdict">
-						<b>{t("Editor's take", "编辑部结论")}</b>
-						<span>{zh ? note.verdictZh : note.verdictEn}</span>
-						<em class="rl-upgrade">{zh ? note.upgradeZh : note.upgradeEn}</em>
-					</p>
-
-					{note.impacts.length > 0 && (
-						<div class="rl-impacts">
-							{note.impacts.map((it) => (
-								<div class="rl-impact">
-									<div class="rl-who">{zh ? it.whoZh : it.whoEn}</div>
-									<p set:html={md(zh ? it.whatZh : it.whatEn)} />
-									<div class="rl-act">
-										<b>{t("What to do", "你要做什么")}</b>
-										<span set:html={md(zh ? it.actZh : it.actEn)} />
-									</div>
-								</div>
+					{(zh ? note.factsZh : note.factsEn).length > 0 && (
+						<ul class="rl-facts">
+							{(zh ? note.factsZh : note.factsEn).map((f) => (
+								<li set:html={md(f)} />
 							))}
-						</div>
+						</ul>
 					)}
 
 					<details class="rl-details" open={i < 2}>
@@ -254,12 +226,12 @@ const inspect = getLatestInspect();
 	<footer class="rl-rev">
 		<h2>{t("Revision log", "修订记录")}</h2>
 		<ul>
-			<li><time>2026-12-23</time><b>v1.0</b><span>{t("First release: auto-sync GitHub Releases into SQLite, 15 versions parsed, curated verdicts for 0.3.0 rc.1–rc.4 and alpha.1.", "首版：GitHub Releases 自动入库，解析 15 个版本，为 0.3.0 rc.1–rc.4 与 alpha.1 写编辑部结论。")}</span></li>
+			<li><time>2026-12-23</time><b>v1.0</b><span>{t("First release: auto-sync GitHub Releases into SQLite, 15 versions parsed, editorial highlight lists for 0.3.0 rc.1–rc.4 and alpha.1.", "首版：GitHub Releases 自动入库，解析 15 个版本，为 0.3.0 rc.1–rc.4 与 alpha.1 写事实要点。")}</span></li>
 		</ul>
 		<p class="rl-foot">
 			{t(
-				`Source: GitHub deepseek-ai/deepseek-harness Releases (official Chinese/English notes). Auto-sync runs daily on production; page data has a 60s cache. Editor's verdicts cover ${fallbackNoteCount} versions and are our own judgment, not official statements.`,
-				`数据来源：GitHub deepseek-ai/deepseek-harness Releases（官方中/英文原文）。生产每日自动同步，页面数据 60 秒缓存。编辑部结论覆盖 ${fallbackNoteCount} 个版本，是本站判断，不替代官方说明。`,
+				`Source: GitHub deepseek-ai/deepseek-harness Releases (official Chinese/English notes). Auto-sync runs daily on production; page data has a 60s cache. Editorial highlight lists cover ${fallbackNoteCount} versions and are our own notes, not official statements.`,
+				`数据来源：GitHub deepseek-ai/deepseek-harness Releases（官方中/英文原文）。生产每日自动同步，页面数据 60 秒缓存。编辑部事实要点覆盖 ${fallbackNoteCount} 个版本，是本站归纳，不代表官方说明。`,
 			)}
 		</p>
 	</footer>
@@ -310,6 +282,8 @@ const inspect = getLatestInspect();
 	.rl-verdict span { flex: 1 1 220px; min-width: 0; }
 	.rl-upgrade { flex: none; font-style: normal; font-size: 0.66rem; font-weight: 800; padding: 0.08rem 0.42rem; border: 1px solid color-mix(in srgb, var(--color-accent) 60%, var(--color-border)); border-radius: 0.15rem; color: #ffd2bd; }
 
+	.rl-facts { margin: 0.35rem 0 0; padding-left: 1.1rem; font-size: 0.82rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.rl-facts li { margin: 0.15rem 0; }
 	.rl-impacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 0.45rem; margin-top: 0.55rem; }
 	.rl-impact { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.55rem 0.62rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: color-mix(in srgb, #0c1b2e 35%, transparent); }
 	.rl-who { font-size: 0.72rem; font-weight: 800; color: #93c5fd; line-height: 1.4; }

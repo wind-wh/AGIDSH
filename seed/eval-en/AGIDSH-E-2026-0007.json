@@ -7,7 +7,7 @@
  "author": "rohitg00（GitHub rohitg00/agentmemory，Apache-2.0）",
  "license": "Apache-2.0",
  "versionEvaluated": "0.9.36",
- "commit": "main (pushed 2026-12-16 13:21Z; npm 0.9.36 published 2026-12-13)",
+ "commit": "main（2026-12-16 13:21Z pushed；npm 0.9.36 于 2026-12-13 发布）",
  "level": "L1",
  "method": "TRACE-DSH v1.0",
  "evaluatedAt": "2026-12-16",
@@ -24,17 +24,17 @@
    {
     "key": "security",
     "status": "pass",
-    "note": "Static scan of npm package: 391 files / 13,251,874B, dist 87 files / 11,179,278B: no new Function; eval( appears only 4 times and all in documentation/skill text; child_process/execSync appears in multiple places (CLI controlling the daemon, launching iii-engine, probes); no behavior found reading credential paths such as ~/.ssh or ~/.aws; instead, the privacy filter lists id_rsa/.pem/.env in its redaction list; outbound domains are concentrated on localhost/127.0.0.1, github.com, npm mirrors, and LLM vendor APIs (all disabled by default). By default only local 3111 REST / 3113 viewer, no forced cloud reporting; no dynamic packet capture or full dependency audit was done (dependencies include @anthropic-ai/claude-agent-sdk, etc.)."
+    "note": "Static scan of npm package 391 files / 13,251,874B and dist 87 files / 11,179,278B: no new Function; eval( appears only 4 times and all in documentation/skill text; child_process/execSync appears in multiple places (CLI controlling the daemon, launching iii-engine, probes); no behavior reading credential paths such as ~/.ssh or ~/.aws was found; instead, id_rsa/.pem/.env are listed in the privacy filter's redaction list; outbound domains are concentrated on localhost/127.0.0.1, github.com, npm mirrors, and LLM vendor APIs (all disabled by default). By default only local 3111 REST / 3113 viewer, with no mandatory cloud reporting; no dynamic packet capture or full dependency audit was done (dependencies include @anthropic-ai/claude-agent-sdk, etc.)."
    },
    {
     "key": "installable",
     "status": "warn",
-    "note": "connect dsh --with-hooks writes ~/.dsh/cordis.patch.yml + AGENTS.md in 1s; daemon first run needs to auto-download iii-engine v0.25.1 (14.29MB tgz / 32.8MB binary): direct connection to github.com tested at about 25KB/s (stalled after 4.8MB at the edge of the 300s max-time), so automatic installation did not complete this time; switched to the gh-proxy mirror, pulled in 2.7s, verified against the built-in SHA-256 (0f486f0f…), and manually placed it at ~/.agentmemory/bin/iii, after which it was ready in 28s. MCP and hooks tested and working (save / cross-session recall / automatic capture)."
+    "note": "connect dsh --with-hooks writes ~/.dsh/cordis.patch.yml + AGENTS.md in 1s; daemon first run needs to auto-download iii-engine v0.25.1 (14.29MB tgz / 32.8MB binary): direct connection to github.com tested at about 25KB/s (stalled after 4.8MB at the edge of the 300s max-time), so automatic installation did not complete this time; switched to the gh-proxy mirror, fetched in 2.7s, verified against the built-in SHA-256 (0f486f0f…), and after manually placing it at ~/.agentmemory/bin/iii it was ready in 28s. MCP and hooks tested and working (save / cross-session recall / automatic capture)."
    },
    {
     "key": "domestic",
     "status": "warn",
-    "note": "npm installation (2 npx caches totaling ~703MB) and the REST/viewer are both usable locally; however, the first-run engine binary is only pulled from github.com Releases, which is extremely slow on a direct connection, and the docs provide no domestic mirror switch (only direct GitHub links); the CLI/docs/viewer are in English, with no Chinese UI or Chinese documentation; npx pulling @agentmemory/mcp also brings in 262MB of dependencies."
+    "note": "npm installation (2 npx caches totaling ~703MB) and the REST/viewer are usable locally; however, the first-run engine binary is fetched only from github.com Releases, direct connection is extremely slow, and the docs provide no domestic mirror switch (only direct GitHub links); the CLI/docs/viewer are in English, with no Chinese UI or Chinese documentation; npx pulling @agentmemory/mcp also brings in 262MB of dependencies."
    },
    {
     "key": "uninstallable",
@@ -44,32 +44,32 @@
   ],
   "cap": null,
   "gateCode": null,
-  "note": "No hard-gate cap; security scan passed, with installation (first-run GitHub download), domestic availability, and reversibility flagged as advisory items."
+  "note": "No hard-gate cap; security scan passed, while installation (first-run GitHub download), domestic availability, and reversibility are advisory items."
  },
  "dimensions": {
   "trust": {
-   "reason": "Reliable source (30,956 stars, Apache-2.0 open source, official npm scope @agentmemory, engine iii 0.25.1 verified against a hardcoded SHA-256); static scan found no credential theft or remote code, by default it only uses local 3111/3113 and needs no API Key, and the privacy filter ships with a .env/id_rsa/.ssh redaction list. Deductions: the first-boot engine binary only fetches from github.com, and a direct connection from mainland China tested at about 25KB/s and stalled at the 300s limit; the dependency tree is very heavy (node_modules includes onnxruntime, @anthropic-ai/claude-agent-sdk, etc.); hooks by default automatically collect prompts and tool results into the local database, which users need to know about.",
-   "userReason": "A well-known large open-source project with a clear origin; by default it only stores memory on your own computer, needs no API Key, and automatically keeps key-like files out of memory; but the first launch has to download a 33MB engine from GitHub, which basically stalls on a direct connection from mainland China.",
+   "reason": "Source info: 30,956 stars, Apache-2.0 open source, official npm scope @agentmemory, engine iii 0.25.1 with hardcoded SHA-256 verification; static scan found no credential theft or remote code, defaults to local 3111/3113 only, requires no API Key, and the privacy filter ships with a .env/id_rsa/.ssh redaction list. Limitations: on first boot the engine binary only fetches from github.com, and a direct connection from mainland China tested at about 25KB/s and stalled at the 300s limit; the dependency tree includes onnxruntime, @anthropic-ai/claude-agent-sdk, etc.; hooks automatically capture prompts and tool results into the local database by default.",
+   "userReason": "Open-source project that by default stores memory only on the local machine, requires no API Key, and puts key-type files on the memory filter list; on first launch it downloads a 33MB engine from GitHub, and a direct connection from mainland China tested stalled at the 300s limit.",
    "items": {
     "scan": {
      "score": 4,
-     "reason": "Package: 391 files / 13.25MB, dist: 87 files / 11.18MB: grep found no new Function; all 4 eval( hits are in documentation/skill text; child_process/execSync are used for daemon and engine management; zero hits for ~/.ssh/.aws, and id_rsa/.pem/.env appear only in collection redaction rules; outbound domains are mainly localhost/127.0.0.1/github.com and optional model vendor APIs; no pre/post-install hook scripts (package.json has only test/build scripts, no install hook besides prepack). No dynamic packet capture or full dependency audit was done.",
-     "userReason": "No code found stealing keys or sending data around; instead it puts SSH private keys, .env and similar files on the filter list; there are many dependencies and they weren't audited one by one."
+     "reason": "Package: 391 files / 13.25MB, dist 87 files / 11.18MB: grep found no new Function; all 4 eval( hits are in documentation/skill text; child_process/execSync are used for daemon and engine management; zero hits for ~/.ssh/.aws, and id_rsa/.pem/.env appear only in the capture redaction rules; outbound domains are mainly localhost/127.0.0.1/github.com and optional model vendor APIs; no pre/post-install hook scripts (package.json has only test/build scripts, no install hook other than prepack). No dynamic packet capture or full dependency audit was done.",
+     "userReason": "No behavior that steals keys or exfiltrates data was found in the code; files like SSH private keys and .env are on the filter list; there are many dependencies and they were not audited one by one."
     },
     "permission": {
      "score": 4,
-     "reason": "Permission surface matches functionality: it only writes ~/.dsh/cordis.patch.yml and ~/.dsh/AGENTS.md (reversible, both generated by the connector), ~/.agentmemory (preferences/secret/bin), ~/.local/share/agentmemory (state database), and the ~/.npm/_npx cache; the daemon only listens on 127.0.0.1:3111/3113 and the engine port; it requests no model/embedding API Key (default noop + bm25). Note: with --with-hooks, prompts, replies and tool results are automatically written to the local memory database, which is highly sensitive data and users need to know about it.",
-     "userReason": "The permissions it asks for are just writing its own directory and two DSH config files, without touching other software; but it automatically records your conversation content on the local machine, so be mindful in sensitive situations."
+     "reason": "Permission surface: writes only ~/.dsh/cordis.patch.yml and ~/.dsh/AGENTS.md (reversible, both generated by the connector), ~/.agentmemory (preferences/secret/bin), ~/.local/share/agentmemory (state database), and the ~/.npm/_npx cache; the daemon listens only on 127.0.0.1:3111/3113 and the engine port; requests no model/embedding API Key (default noop + bm25). With --with-hooks, prompts, replies, and tool results are automatically written to the local memory database.",
+     "userReason": "Writes to its own directory and two DSH config files, doesn't touch other software; it automatically records conversation content, stored on the local machine."
     },
     "supplyChain": {
      "score": 4,
-     "reason": "Traceable source: GitHub rohitg00/agentmemory (30,956 stars / 2,768 forks / Apache-2.0 / repo created 2026-02-25, still pushing as of 2026-12-16, not archived), npm @agentmemory/agentmemory@0.9.36 (2026-12-13, 13.25MB unpacked, 391 files, maintainer matches the repo); engine iii v0.25.1 is verified by the CLI's built-in SHA-256 table (this mirror download tested sha256 0f486f0f… matching the built-in value); dependencies include heavy transitive dependencies such as @anthropic-ai/claude-agent-sdk, iii-sdk, onnxruntime, with node_modules totaling about 703MB.",
-     "userReason": "The repo and npm package match and are actively maintained, and even the engine it downloads has hash verification; the downside is that it's very large to install."
+     "reason": "Traceable source: GitHub rohitg00/agentmemory (30,956 stars / 2,768 forks / Apache-2.0 / repo created 2026-02-25, still pushing as of 2026-12-16, not archived), npm @agentmemory/agentmemory@0.9.36 (2026-12-13, 13.25MB unpacked, 391 files, maintainer matches the repo); engine iii v0.25.1 is verified by the CLI's built-in SHA-256 table (this mirror download tested sha256 0f486f0f… matching the built-in value); dependencies include transitive ones such as @anthropic-ai/claude-agent-sdk, iii-sdk, onnxruntime, with node_modules totaling about 703MB.",
+     "userReason": "Repo and npm package info match, still pushing as of 2026-12-16, engine download has hash verification; node_modules totals about 703MB."
     },
     "domestic": {
      "score": 2.5,
-     "reason": "Core functionality (memory save/recall) works offline on the local machine and does not depend on overseas services; pulling the npm package and the engine from a mirror are both fast (gh-proxy 2.7s). But: the first-boot auto-install of iii-engine only connects directly to github.com Releases (tested at ~25KB/s, the 14.29MB package doesn't finish within 300s); npm install needs to pull ~703MB of dependencies; the CLI/README/viewer are all in English, with no Chinese documentation or language switch.",
-     "userReason": "Once installed it runs entirely locally, Chinese conversation works fine, and memory recognizes Chinese text; but the first install has to pull the engine from GitHub, which barely downloads without a proxy, and the interface and docs have no Chinese.",
+     "reason": "Core functionality (memory save/recall) works offline on the local machine without relying on overseas services; npm package pull and mirror engine pull times (gh-proxy 2.7s). On first boot, auto-installing iii-engine only connects directly to github.com Releases (tested ~25KB/s, 14.29MB package did not finish within 300s); npm install needs to pull ~703MB of dependencies; CLI/README/viewer are all in English, with no Chinese docs or language switch.",
+     "userReason": "Runs locally once installed, Chinese conversation works, and memory recognizes Chinese text; first install pulls the engine from GitHub, which tested as not finishing within 300s without a proxy, and the UI and docs have no Chinese.",
      "evidence": [
       {
        "type": "run",
@@ -86,13 +86,13 @@
    }
   },
   "reliability": {
-   "reason": "After installation it performs stably in practice: the daemon is healthy on 3111, MCP save and cross-session recall passed on the first try, hooks auto-collection produced 1 session with 2 observations, and ordinary tasks are not disturbed. But the first-boot engine download stalls to timeout on a weak GitHub connection, and the 264MB MCP dependency makes the first DSH session take ~74s; uninstall automation is incomplete (the data directory prompt keeps it, and DSH config remains).",
-   "userReason": "Once running it's quite reliable: a passphrase stored in it was answered in 8s in a new session, and it automatically recorded the chat; but the first install/first session has to download a lot, so a bad network means waiting a long time, and uninstall also needs manual cleanup.",
+   "reason": "Hands-on test after install: daemon 3111 healthy, MCP save and cross-session recall passed on the first try, hooks auto-capture produced 1 session with 2 observations, and normal tasks were unaffected. The first-boot engine download stalled to the 300s timeout on a weak GitHub connection, and the 264MB MCP dependency made the first DSH session take ~74s; uninstall automation is incomplete (the data directory prompt keeps it, and DSH config is left behind).",
+   "userReason": "The passphrase stored was answered in 8s in a new session, and chat was recorded automatically; the first install/first session has a lot to download, a bad network means waiting until timeout, and uninstall requires manual cleanup of leftovers.",
    "items": {
     "install": {
      "score": 3,
-     "reason": "connect dsh --with-hooks succeeded in 1s and wrote the DSH config; but the daemon's first-boot auto-download of iii-engine directly from github tested at about 25KB/s and did not finish within 300s; with a manual mirror it landed in 2.7s and was ready in 28s after SHA verification. The first session pulled npx @agentmemory/mcp, creating a 262MB cache, and the whole T-03 run took ~74s; overall ~703MB npx cache + 32.8MB binary + 28MB state. The docs do not state a domestic mirror/offline placement method.",
-     "userReason": "Connecting to DSH takes only 1s, but the daemon's first launch has to download a 33MB engine from GitHub, which stalls on a direct connection; it also has to pull hundreds of MB of dependencies.",
+     "reason": "connect dsh --with-hooks succeeded in 1s and wrote the DSH config; on first daemon boot, auto-downloading iii-engine directly from github tested at about 25KB/s and did not finish within 300s; after a manual mirror download in 2.7s plus SHA verification, it was ready in 28s. The first session pulled npx @agentmemory/mcp, forming a 262MB cache, and the whole T-03 round took ~74s; overall ~703MB npx cache + 32.8MB binary + 28MB state. The docs do not state a domestic mirror or offline placement method.",
+     "userReason": "Connecting to DSH took 1 second; the daemon's first boot downloads a 33MB engine from GitHub, which tested as not finishing within 300s on a direct connection; it also pulls hundreds of MB of dependencies.",
      "evidence": [
       {
        "type": "run",
@@ -103,13 +103,13 @@
     },
     "stability": {
      "score": 3,
-     "reason": "The daemon ran continuously for about 2 min with no crashes and healthy status (heap 25MB, worker RSS 84MB); T-03 save+recall and T-04 cross-session recall both passed on the first try, with no sign of leaks. But only one session round was run, with no 3 repeats or long-running test, so per the calibration the single-run stability cap is 3.0.",
-     "userReason": "It was stable during this short run and both tests passed; but only one round was tried, with no long-running observation."
+     "reason": "The daemon ran continuously for about 2 min with no crash and stayed healthy (heap 25MB, worker RSS 84MB); T-03 save+recall and T-04 cross-session recall both passed on the first try, with no sign of leaks. Only one session round was run, with no 3 repeats or long-run test, so per the calibration single-run stability cap of 3.0.",
+     "userReason": "No crash in about 2 min of running, both tests passed on the first try; only one round was run, with no long-run observation."
     },
     "errorHandling": {
      "score": 3,
-     "reason": "There are readable receipts: status gives health/port/process readiness, connect --dry-run can preview, REST returns 401 JSON when unauthorized, and the engine download deletes the file if SHA-256 verification fails. But: when a direct download is extremely slow there is no progress/rate indication, so you can only wait until the 300s timeout; remove --force keeps the data directory by default in non-interactive environments with no explicit flag; and dangling hooks paths are not flagged as invalid.",
-     "userReason": "The status and check output are easy to understand, and you can preview first; the problem is that a stalled download gives no progress, and it's unclear whether uninstall deletes the data directory.",
+     "reason": "Readable receipts exist: status reports health/port/process readiness, connect --dry-run can preview, REST returns 401 JSON when unauthorized, and the engine download deletes the file if SHA-256 verification fails. When a direct download is very slow there is no progress/rate indication, so you can only wait for the 300s timeout; remove --force keeps the data directory by default in a non-interactive environment with no explicit parameter; when a hooks path is dangling, no invalidation warning is shown.",
+     "userReason": "status outputs health/port/process readiness, connect --dry-run can preview; when the download stalls there is no progress indication, and on uninstall there is no explicit parameter explaining whether the data directory is deleted.",
      "evidence": [
       {
        "type": "run",
@@ -120,24 +120,24 @@
     },
     "reversibility": {
      "score": 3,
-     "reason": "stop --force stops the service cleanly (ports 3111/3113 released, processes down to zero); remove --force deletes preferences and the 32.8MB binary. But the 28MB data directory is kept (non-interactive), and ~/.dsh/cordis.patch.yml (containing hooks paths pointing to the npx cache) and ~/.dsh/AGENTS.md are not removed, requiring manual rm of 2 files + 2 directories; after cleanup an ordinary headless task output OK in 6s and the tokenplus config was unaffected; the ~703MB cache in ~/.npm/_npx remains.",
-     "userReason": "Stopping the service is clean; uninstall removes the main program, but the chat memory database, the DSH config and hundreds of MB of cache are left behind and have to be cleaned up manually."
+     "reason": "stop --force stops the service (ports 3111/3113 released, processes down to zero); remove --force deletes preferences and the 32.8MB binary. The 28MB data directory is kept (non-interactive), and ~/.dsh/cordis.patch.yml (containing hooks paths pointing to the npx cache) and ~/.dsh/AGENTS.md are not removed, requiring manual rm of 2 files + 2 directories; after cleanup, a normal headless task output OK in 6s and the tokenplus config was unaffected; the ~/.npm/_npx cache of about 703MB remains.",
+     "userReason": "After stop --force, ports 3111/3113 are released and processes are down to zero; remove --force deletes the main program, but the 28MB data directory, DSH config, and about 703MB cache remain, requiring manual rm of 2 files + 2 directories."
     }
    }
   },
   "adaptability": {
-   "reason": "The boundaries are clearly documented and the adaptation is solid: the official docs have a dedicated DeepSeek Harness page, and a single connect command hooks it up (dual path via MCP + native hooks); AGENTS.md guides the model on when to recall/save; in the hands-on test the model accurately called memory_save / memory_recall from natural language. Points deducted because negative trigger samples were not tested, and the hooks path is hardcoded to the npx cache, so portability is only average.",
-   "userReason": "It's specifically adapted for DeepSeek Harness: one command connects it, and there's a guide telling the AI when to proactively remember and when to look things up; even a Chinese passphrase is stored and retrieved accurately.",
+   "reason": "The official docs have a dedicated DeepSeek Harness page: one connect line gets you connected (dual paths: MCP + native hooks), and AGENTS.md explains when the model should recall/save; in the hands-on test the model could call memory_save / memory_recall from natural language. Negative trigger samples were not tested; the hooks path is hardcoded to the npx cache.",
+   "userReason": "Specifically adapted for DeepSeek Harness, connected with one command, and it spells out when the AI should proactively record and when to look things up; Chinese passphrases are stored and retrieved accurately.",
    "items": {
     "boundary": {
      "score": 4,
-     "reason": "docs/dsh.md explicitly states the tested DSH version (0.2.1-rc.2; 0.3.0-rc.2 on this machine actually works), the connect syntax, AGENTS.md behavior, the auto-capture scope (prompts/replies/tool results/permission prompts/compaction summaries, excluding images and synthetic messages), and the AGENTMEMORY_CAPTURE_ALLOW/DENY/OUTPUT_MAX controls; the README explains that by default there is no LLM (noop provider) and retrieval is bm25-only, so the functional boundaries are clear at a glance.",
-     "userReason": "The docs spell out which DSH versions are supported, what gets remembered, what doesn't, and which advanced features are off by default; no out-of-bounds behavior found."
+     "reason": "docs/dsh.md states the tested DSH version (0.2.1-rc.2; actually works on this machine's 0.3.0-rc.2), the connect syntax, AGENTS.md behavior, the auto-capture scope (prompts/replies/tool results/permission prompts/compaction summaries, excluding images and synthetic messages), and the AGENTMEMORY_CAPTURE_ALLOW/DENY/OUTPUT_MAX controls; the README explains that there is no LLM by default (noop provider) and bm25-only retrieval.",
+     "userReason": "The docs state the supported DSH version, what is and isn't recorded, and the advanced features that are off by default; no out-of-bounds behavior found."
     },
     "trigger": {
      "score": 3.5,
-     "reason": "Tool namespace mcp__agentmemory__* (memory_save/memory_recall/memory_smart_search/memory_sessions); after T-03 explicitly requested it, the model correctly called memory_save then memory_recall in succession and repeated the result; in T-04 a new session recalled the passphrase from the prompt alone; AGENTS.md guides it to recall first. No negative control for \"should not trigger memory\" was constructed (only observed that ordinary tasks after uninstall ran normally in 6s), so per the rubric trigger ≤ 3.5.",
-     "userReason": "Tell it to remember or look something up and it does, accurately; a new session can also look it up on its own; \"does it randomly record things\" wasn't specifically tested.",
+     "reason": "Tool namespace mcp__agentmemory__* (memory_save/memory_recall/memory_smart_search/memory_sessions); after T-03 explicitly requested it, the model called memory_save then memory_recall in succession and repeated the result; in T-04 a new session recalled the passphrase from the prompt alone; AGENTS.md guides it to recall first. No negative control for \"should not trigger memory\" was constructed (only observed that ordinary tasks ran normally in 6s after uninstall), so per the rubric trigger ≤ 3.5.",
+     "userReason": "It executes both when asked to record and when asked to query, with accurate results; a new session can look things up on its own; \"whether it records things randomly\" was not specifically tested.",
      "evidence": [
       {
        "type": "run",
@@ -148,50 +148,50 @@
     },
     "ioClarity": {
      "score": 4,
-     "reason": "CLI help lists all subcommands and parameters (connect/status/doctor/stop/remove/import-jsonl, etc.), and connect --dry-run lists item by item which files will be changed; the status panel includes health, session/observation/memory counts, provider/embeddings status, storage path and viewer address; memory_save/recall return structured JSON (id, facts, score, layer). Minor flaw: connect --help prints the global help rather than subcommand-specific help.",
-     "userReason": "Commands and parameters are fully documented, and you can preview which files it will change; the JSON returned by save/recall is tidy and easy to read."
+     "reason": "CLI help lists all subcommands and parameters (connect/status/doctor/stop/remove/import-jsonl, etc.), and connect --dry-run lists each file it will change; the status panel includes health, session/observation/memory counts, provider/embeddings status, storage path and viewer address; memory_save/recall return structured JSON (id, facts, score, layer). connect --help prints the global help rather than subcommand-specific help.",
+     "userReason": "Commands and parameters are fully documented, and you can preview which files will change; the JSON returned by save/query is well structured."
     },
     "scenarioMatch": {
      "score": 4,
-     "reason": "Hits a high-frequency pain point: coding agents can't remember preferences and conclusions across sessions. In the hands-on test, after saving a Chinese passphrase, a new session recalled it successfully within 8 seconds; the capture hook automatically records prompts as observations; it doesn't conflict with DSH native capabilities, mounting as MCP tools and hooks; suitable for users who need long-term preferences/project conventions.",
-     "userReason": "\"What was said in the last session, it still remembers in the next one\"—that's exactly the most annoying problem with long-term AI coding; the hands-on test confirmed it really works."
+     "reason": "A coding agent can't remember preferences and conclusions across sessions. In the hands-on test, after saving a Chinese passphrase, a new session recalled it successfully within 8s; the capture hook automatically records prompts as observations; mounted as an MCP tool and hooks, it doesn't conflict with DSH's native capabilities.",
+     "userReason": "\"What was said in the last session, it still remembers in the next one\"; the hands-on test confirmed it."
     }
    }
   },
   "convention": {
-   "reason": "High engineering standards: clear package structure (CLI/MCP/integrations/compose worker), continuous semantic-version iteration, standalone tests and benchmark scripts, complete release checks. Points deducted: large dependency footprint (hundreds of MB of cache), silent download on first launch with no progressive experience, and hooks paths bound to the npx cache directory.",
-   "userReason": "The project is well organized: CLI, MCP, and DSH adaptation each in their place, with versions constantly updated; it's just too bulky to install.",
+   "reason": "Clear package structure (CLI/MCP/integrations/compose worker), continuous semantic-version iteration, standalone test and benchmark scripts, and complete release checks. Dependencies are large (hundreds of MB of cache), the first launch downloads silently, and the hooks path is tied to the npx cache directory.",
+   "userReason": "CLI, MCP and DSH adaptation are organized in separate directories, and versions keep updating; it takes up a lot of space after installation.",
    "items": {
     "structure": {
      "score": 4,
-     "reason": "package.json is complete (name/version/type/main/types/exports/bin/optionalDependencies), dist has 87 files layered by function (cli/config/connect/auth/integrations/dsh.mjs, etc.), a standalone integrations directory with d.mts type declarations, and connect adapters split per agent (dsh.mjs 42.8KB); optional dependencies @huggingface/transformers, @node-rs/jieba, etc. are isolated. The downside is overly heavy transitive dependencies.",
-     "userReason": "The directory layout and manifest are clearly organized, with DSH adaptation in its own file; it's just that the installed dependencies are huge."
+     "reason": "package.json is complete (name/version/type/main/types/exports/bin/optionalDependencies), dist's 87 files are layered by function (cli/config/connect/auth/integrations/dsh.mjs, etc.), with a standalone integrations directory and d.mts type declarations; connect adapters are split per agent (dsh.mjs 42.8KB); optional dependencies @huggingface/transformers, @node-rs/jieba, etc. are isolated. Transitive dependencies are too heavy.",
+     "userReason": "Directories and manifest are clearly laid out, with DSH adaptation in its own file; the installed dependencies are huge."
     },
     "docs": {
      "score": 4,
-     "reason": "README and docs are comprehensive (docs/dsh.md is a dedicated page covering tested versions, connect commands, auto-capture, variable switches, and troubleshooting steps); the memory-usage guidance injected via AGENTS.md is concise and actionable; the npm package includes AGENTS.md and integrations source; no Chinese documentation.",
-     "userReason": "The English docs are clear, and there's a dedicated page for DSH integration you can follow to get connected; a pity there's no Chinese version."
+     "reason": "The README and docs system are complete (docs/dsh.md is a dedicated page covering the tested version, connect command, auto-capture, variable switches and troubleshooting steps); the memory-usage guidance injected via AGENTS.md is concise and actionable; the npm package includes AGENTS.md and the integrations source; no Chinese documentation is provided.",
+     "userReason": "The English docs include a dedicated DSH integration page and steps; there is no Chinese version."
     },
     "progressive": {
      "score": 3.5,
-     "reason": "The shortest path is friendly: start the service with npx + one connect, zero config and zero API Key by default, usable with bm25 alone, and status/doctor help with self-checks. But the first launch downloads a 33MB engine (stalls on direct connections), and the first MCP session brings a 262MB dependency download, leaving users facing a long wait with no prompt; advanced capabilities (vectors/LLM compaction/graph extraction/consolidation) require configuring keys and flags yourself.",
-     "userReason": "Getting started really is just two steps, no Key needed; it's just that the first time it quietly downloads a lot in the background, and you're left waiting with no idea why."
+     "reason": "Start the service with npx + one connect; zero config and zero API Key by default, usable with bm25 alone, and status/doctor provide self-checks. The first launch downloads a 33MB engine (slow on direct connections), and the first MCP session pulls 262MB of dependencies, with no notice during either; advanced capabilities (vectors/LLM compaction/graph extraction/consolidation) require configuring your own key and flags.",
+     "userReason": "Onboarding takes two steps and no Key is needed; the first time it downloads things in the background with no notice while you wait."
     },
     "versioning": {
      "score": 4,
-     "reason": "0.9.36 was released on 2026-12-13, versioning is semantic, and npm and GitHub main stay actively in sync (still pushing on 2026-12-16); the CLI embeds a multi-version SHA-256 table for the iii engine (including 0.25.0/0.25.1 assets for all platforms) and supports an upgrade subcommand; the integrations adapter layer ships with the main package.",
-     "userReason": "Version numbers follow a pattern and updates are frequent; even the built-in engine's hashes are recorded per version, and there's a dedicated upgrade command."
+     "reason": "0.9.36 was released on 2026-12-13; versioning is semantic, and npm and GitHub main are actively in sync (still pushing on 2026-12-16); the CLI embeds a multi-version SHA-256 table for the iii engine (including 0.25.0/0.25.1 assets for all platforms) and supports an upgrade subcommand; the integrations adapter layer ships with the main package.",
+     "userReason": "Semantic versioning, frequent updates, engine hashes recorded per version, and a dedicated upgrade command."
     }
    }
   },
   "effectiveness": {
-   "reason": "Core promise delivered: it remembers and recalls Chinese facts across sessions, and automatic capture works too. But the cost is high: the whole process occupies about 703MB of npm cache + 33MB engine + 28MB state, the daemon uses about 107MB of memory, the first run takes a long time, and vector retrieval is off by default, relying only on bm25.",
-   "userReason": "\"Remember the passphrase, and it's still there in the next session\"—it really does this, and you don't have to teach it; but installing it takes up a lot of space, and the first time is quite slow.",
+   "reason": "Core promise delivered: it remembers and recalls Chinese facts across sessions, and automatic capture works too. But the cost is high: the whole process uses about 703MB of npm cache + 33MB engine + 28MB state, the daemon takes about 107MB of memory, the first run takes a long time, and vector retrieval is off by default, leaving only bm25.",
+   "userReason": "\"Remember the code word, and it still remembers it in the next session\" — it really does this, and you don't have to teach it; but installing it takes up a lot of space, and the first time is fairly slow.",
    "items": {
     "completion": {
      "score": 4,
-     "reason": "T-03: asked to save the \"evaluation passphrase Blue Whale-47\" and recall it; memory_save created memory mem_mxq8yhwx_5dfe00a497de, and memory_recall hit layer=memory, score=1; T-04: a brand-new headless session asked only for the passphrase and correctly output \"Blue Whale-47\" within 8s. hooks automatically produced 1 session and 2 observations (prompt_submit). All core tasks passed, but only the memory scenario was verified.",
-     "userReason": "The passphrase I saved really came back in a new session; it also automatically recorded this conversation as a note.",
+     "reason": "T-03: asked to save the \"evaluation code word Blue Whale-47\" and recall it; memory_save created memory mem_mxq8yhwx_5dfe00a497de, and memory_recall hit layer=memory, score=1; T-04: a brand-new headless session was asked only for the code word and correctly output \"Blue Whale-47\" within 8s. The hooks automatically produced 1 session and 2 observations (prompt_submit). All core tasks passed, but only the memory scenario was verified.",
+     "userReason": "The code word I saved really came back in a new session; it also automatically recorded this conversation as a note.",
      "evidence": [
       {
        "type": "run",
@@ -207,8 +207,8 @@
     },
     "gain": {
      "score": 4,
-     "reason": "The difference with and without memory is directly visible: without memory, a new session could not possibly answer a random passphrase; in the hands-on test, a new session recalled it within 8s, and AGENTS.md makes the model check first without any special prompt. It saves the user from restating preferences and agreements.",
-     "userReason": "Before, every new session meant explaining the background from scratch; now one sentence brings back what was said before—the time saved is real.",
+     "reason": "The difference with and without memory is directly visible: without memory, a new session could not possibly answer a random code word; in the hands-on test, the new session recalled it within 8s, and AGENTS.md makes the model check first without any special prompting. It saves the user from restating preferences and agreements.",
+     "userReason": "Before, every new session meant explaining the background from scratch; now one sentence brings back what was said earlier.",
      "evidence": [
       {
        "type": "run",
@@ -220,7 +220,7 @@
     "cost": {
      "score": 2.5,
      "reason": "The cost is on the high side: the two npx caches total about 703MB (agentmemory 441MB + mcp 262MB, including onnxruntime, @anthropic-ai sdk, etc.) + a 32.8MB engine binary + a 28MB state database; the daemon stays resident at about 107MB RSS; the first engine download directly stalled at the 300s limit, and the first MCP session took ~74s; each recall returns about 346 tokens; the default noop + bm25-only means most of the heavy dependencies go unused.",
-     "userReason": "To remember a few sentences, it takes up seven or eight hundred MB of disk and keeps about a hundred MB of memory resident, and the first use takes a long time—the cost isn't really worth it.",
+     "userReason": "To remember a few sentences, it takes up seven or eight hundred MB of disk and keeps about a hundred MB of memory resident, and the first use takes a long wait.",
      "evidence": [
       {
        "type": "run",
@@ -231,46 +231,31 @@
     },
     "delight": {
      "score": 3.5,
-     "reason": "There is some cleverness: one connect line hooks up both MCP and hooks and writes AGENTS.md guidance; capture automatically lands observations, which are saved as memories on demand; it works without any API Key; it redacts sensitive files such as .env/id_rsa by default; and it ships with a 3113 viewer. The delight is dragged down by the first-run download and the size.",
-     "userReason": "No config to write for setup, conversations recorded automatically, and a built-in viewer—there really are things beyond expectations; it's just that the install process is a slog."
+     "reason": "One connect line hooks up both MCP and hooks and writes the AGENTS.md guidance; capture automatically lands observations, which can be saved as memories on demand; it works without any API Key; sensitive files such as .env/id_rsa are redacted by default; it comes with a 3113 viewer. The first start requires a download, and the footprint is fairly large.",
+     "userReason": "Setup needs no config, it records conversations automatically, and it even has its own viewer — there really are things beyond expectations; it's just that the install process is a slog."
     }
    }
   }
  },
- "summary": "Hands-on test of @agentmemory/agentmemory 0.9.36 (GitHub rohitg00/agentmemory, 30,956 stars, Apache-2.0, npm release 2026-12-13) integrated with DSH 0.3.0-rc.2. Environment: WSL2 Ubuntu · Node 22.24.0 · WSL headless profile · TokenPlus deepseek/deepseek-v4.1-flash-1214 · no LLM/vector key (default noop + bm25). Setup: `agentmemory connect dsh --with-hooks` took 1s and generated ~/.dsh/cordis.patch.yml (MCP: npx -y @agentmemory/mcp; hooks: dist/integrations/dsh.mjs) and ~/.dsh/AGENTS.md. Daemon: on first start it auto-installs iii-engine v0.25.1 (14.29MB) directly from github.com, which tested at ~27KB/s and did not complete; fetched via gh-proxy in 2.7s, verified against the built-in sha256 0f486f0f…, and placed manually, healthy in 28s (3111 REST / 3113 viewer, worker RSS 84MB). Tested: T-03 headless session memory_save generated mem_mxq8yhwx_5dfe00a497de and memory_recall hit it; T-04 a brand-new session correctly answered the passphrase \"Blue Whale-47\" in 8s; hooks auto-captured 1 session/2 observations. Cost: ~/.npm/_npx two caches ~703MB + 34MB binaries/preferences + 28MB state. Uninstall: stop --force is clean, remove --force deletes preferences and binaries, but the 28MB data directory and two DSH config files remain; after manual cleanup, normal tasks recovered in 6s. Limitations: only memory save/recall/auto-capture covered; vector and LLM compression, graph, viewer UI, long-running operation, and negative-sample triggering not tested; only 1 run, not repeated.",
- "userSummary": "A big open-source memory plugin that lets DSH remember you across sessions: connect with one command, and in the hands-on test a new session answered a passphrase stored in an old session in 8 seconds, while also auto-recording chat content and using no API key by default. But the cost is not small: first start has to download a 33MB engine from GitHub (direct connection from mainland China stalled until timeout; I only got it running by pulling it through a mirror), the install leaves about 700MB of dependency cache, and uninstalling still requires manually clearing config and the memory store.",
+ "summary": "Hands-on test of @agentmemory/agentmemory 0.9.36 (GitHub rohitg00/agentmemory, 30,956 stars, Apache-2.0, npm release 2026-12-13) integrated with DSH 0.3.0-rc.2. Environment: WSL2 Ubuntu · Node 22.24.0 · WSL headless profile · TokenPlus deepseek/deepseek-v4.1-flash-1214 · no LLM/vector key (default noop + bm25). Setup: `agentmemory connect dsh --with-hooks` took 1s and generated ~/.dsh/cordis.patch.yml (MCP: npx -y @agentmemory/mcp; hooks: dist/integrations/dsh.mjs) and ~/.dsh/AGENTS.md. Daemon: on first start it auto-installs iii-engine v0.25.1 (14.29MB) directly from github.com, which tested at ~27KB/s and did not complete; it was fetched via gh-proxy in 2.7s, verified against the built-in sha256 0f486f0f…, and placed manually, then healthy in 28s (3111 REST / 3113 viewer, worker RSS 84MB). Tested: T-03 headless session memory_save created mem_mxq8yhwx_5dfe00a497de and memory_recall hit it; T-04 a brand-new session correctly answered the passphrase \"Blue Whale-47\" in 8s; hooks auto-collected 1 session/2 observations. Cost: two ~/.npm/_npx caches ~703MB + 34MB binary/preferences + 28MB state. Uninstall: stop --force is clean; remove --force deletes preferences and binary, but the 28MB data directory and two DSH config files remain; after manual cleanup, a normal task recovered to 6s. Limitations: only memory save/recall/auto-collection were covered; vector and LLM compression, graph, viewer UI, long-running operation, and negative-sample triggering were not tested; only 1 run, not repeated.",
+ "userSummary": "A large open-source memory plugin that lets DSH remember you across sessions: connect with one command, and in the hands-on test a new session answered a passphrase stored in an old session in 8 seconds, while also auto-recording chat content and using no API key by default. On first start it has to download a 33MB engine from GitHub (direct connection from mainland China stalled until timeout; it only ran after pulling via a mirror), and after install there is about 700MB of dependency cache; uninstalling still requires manually clearing config and the memory store.",
  "pros": [
-  "Core capability genuinely works: saved a Chinese passphrase, and a brand-new headless session correctly recalled it in 8s (Blue Whale-47)",
-  "Simple setup: agentmemory connect dsh --with-hooks completes in 1s, automatically writing MCP config + hooks + AGENTS.md guidance",
-  "Auto-capture works: no explicit save needed; the session produced 1 session / 2 observations",
-  "Zero credentials by default: no LLM/vector API key needed; noop provider + bm25-only works locally, and data stays on the machine",
-  "Clear provenance and verification: 30,956 stars, Apache-2.0, npm 0.9.36; built-in SHA-256 verification for multiple iii engine versions",
-  "Main uninstall flow works: stop --force stops the service immediately and frees ports; remove deletes the 32.8MB binary"
+  "Saved a Chinese passphrase and a brand-new headless session correctly recalled it in 8s (Blue Whale-47)",
+  "agentmemory connect dsh --with-hooks completed in 1s, automatically writing MCP config + hooks + AGENTS.md guidance",
+  "No explicit save needed; the session produced 1 session / 2 observations",
+  "No LLM/vector API key required; runs locally with noop provider + bm25-only, data never leaves the machine",
+  "30,956 stars, Apache-2.0, npm 0.9.36; built-in iii engine with multi-version SHA-256 verification",
+  "stop --force stops the service immediately and frees the port; remove deletes the 32.8MB binary"
  ],
  "cons": [
-  "First-start auto-download of iii-engine only goes direct to github.com: tested at ~27KB/s, cannot finish within the 300s limit, requires manually switching to a mirror",
-  "High first-time overall cost: npx cache ~703MB + engine 32.8MB + state 28MB; daemon resident memory ~107MB",
-  "First MCP session takes ~74s because npx pulls @agentmemory/mcp, with no progress indicator",
-  "The hooks path hardcodes an absolute npx cache path (/home/uwind/.npm/_npx/…/dsh.mjs), which breaks once the cache is cleared",
-  "Uninstall is incomplete: remove --force in non-interactive mode keeps the 28MB data directory; ~/.dsh/cordis.patch.yml and ~/.dsh/AGENTS.md remain and must be deleted manually; ~703MB npx cache remains",
-  "All-English CLI and docs, no Chinese UI or Chinese documentation; vector retrieval is off by default, so semantic recall is not enabled",
-  "Only 1 round of memory save/recall verified; long-running operation, negative-sample triggering, and the viewer UI not tested"
+  "First start auto-downloads iii-engine only via direct github.com: tested at ~27KB/s, did not finish within the 300s limit, and required manually switching to a mirror",
+  "First-time total cost: npx cache ~703MB + engine 32.8MB + state 28MB; the daemon stays resident at about 107MB memory",
+  "The first MCP session took about 74s because npx pulled @agentmemory/mcp, with no progress indication",
+  "The hooks path is hardcoded to an absolute npx cache path (/home/uwind/.npm/_npx/…/dsh.mjs), so it breaks once the cache is cleared",
+  "remove --force in non-interactive mode keeps the 28MB data directory; ~/.dsh/cordis.patch.yml and ~/.dsh/AGENTS.md remain and must be deleted manually; ~703MB of npx cache stays",
+  "All-English CLI and docs, with no Chinese UI or Chinese documentation; vector retrieval is off by default, so semantic recall is not enabled",
+  "Only 1 round of memory save/recall was verified; long-running operation, negative-sample triggering, and the viewer UI were not tested"
  ],
- "fitFor": [
-  "Users who code with DSH often and want durable facts like preferences, conventions, or passphrases remembered across sessions",
-  "Users who can tolerate slow direct GitHub connections and can pre-place the engine binary via a mirror or bring their own proxy",
-  "Users who value local privacy and don't want to configure any API key for the memory service",
-  "Developers who need automatic session trace recording and occasional retrieval (with ≥700MB of free disk space)"
- ],
- "notFitFor": [
-  "Environments tight on disk or sensitive to resident memory (~700MB cache + ~107MB RSS)",
-  "Beginners who cannot reach GitHub Releases at all and don't know how to manually mirror the three pieces",
-  "Users who need a Chinese UI or Chinese documentation",
-  "Production environments requiring one-click uninstall with zero residue (config, data, and cache must be cleaned manually)",
-  "Users who need vector semantic retrieval or LLM compression/consolidation (off by default; requires separate keys and flags)"
- ],
- "advice": "Worth a try, but don't just run `npx @agentmemory/agentmemory` in a network-restricted environment and wait for it to auto-install the engine. A safer approach: ① first fetch `~/.agentmemory/bin/iii` from a trusted mirror and verify the built-in sha256 (v0.25.1 / 0.25.1 linux-gnu = 0f486f0fb175013fdebd482735228a47de5fd5014d375a9720cb4f958341208a); ② run `agentmemory connect dsh --with-hooks` and confirm `~/.dsh/AGENTS.md` has been written; ③ get familiar with `agentmemory status` to check 3111 health; ④ if you care about auto-capture privacy, restrict it with AGENTMEMORY_CAPTURE_ALLOW/DENY; ⑤ when done, run `agentmemory stop --force`, then `agentmemory remove --force`, then manually delete ~/.dsh/cordis.patch.yml, ~/.dsh/AGENTS.md, ~/.agentmemory, and ~/.local/share/agentmemory. Not recommended as the sole memory source for critical secrets.",
- "alternatives": [],
  "tests": [
   {
    "id": "T-01",
@@ -283,7 +268,7 @@
   },
   {
    "id": "T-02",
-   "task": "Start the agentmemory daemon and wait for 3111 to be healthy (first launch auto-installs iii-engine v0.25.1)",
+   "task": "Start the agentmemory daemon and wait for 3111 to be healthy (first start auto-installs iii-engine v0.25.1)",
    "result": "partial",
    "wallMs": 250000,
    "tokenDelta": 0,
@@ -310,7 +295,7 @@
   },
   {
    "id": "T-05",
-   "task": "Run agentmemory stop --force and remove --force, manually clean up leftovers, and retest a normal headless task",
+   "task": "Run agentmemory stop --force and remove --force, manually clean up leftovers, and retest an ordinary headless task",
    "result": "partial",
    "wallMs": 20000,
    "tokenDelta": 0,
@@ -318,20 +303,19 @@
    "traceRef": "trace://AGIDSH-E-2026-0007/T-05"
   }
  ],
- "conclusion": {
-   "verdict": "depends",
-   "maxCost": "~703MB npx cache + 32.8MB engine + 28MB state, ~107MB resident memory; uninstall still needs manual config and memory cleanup.",
-   "six": {
-     "price": "Open source and free, no API key needed by default (noop + bm25); first launch downloads a 33MB engine from GitHub (direct download timed out) and the first MCP session takes ~74s.",
-     "network": "The core works, but the first-run engine downloads only from github.com (~27KB/s, not finished within the 300s cap); no China mirror switch is documented, so bring a mirror or proxy for iii-engine.",
-     "privacy": "Runs locally with no key by default; hooks record conversations automatically, limit that with AGENTMEMORY_CAPTURE_ALLOW/DENY; vector search is off by default.",
-     "residue": "After remove, the 28MB data dir, ~/.dsh/cordis.patch.yml, ~/.dsh/AGENTS.md and ~703MB of npx cache stay (see cleanup card CL-02).",
-     "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL headless); plugin 0.9.36, engine iii-engine v0.25.1.",
-     "failures": [
-       "Daemon will not start: the first-run iii-engine download from GitHub hits the 300s cap → fetch the 32.8MB binary from a mirror, verify sha256, put it at ~/.agentmemory/bin/iii.",
-       "Memory tools stop working after a while: hooks hard-code the absolute npx cache path, so clearing the cache breaks them → re-run agentmemory connect dsh --with-hooks.",
-       "Leftovers after uninstall: remove --force keeps the 28MB data dir and two DSH config files in non-interactive mode → delete them per cleanup card CL-02."
-     ]
-   }
+ "facts": {
+  "maxCost": "npx cache ~703MB + engine 32.8MB + state 28MB, ~107MB resident memory; after uninstall, config and memory store must be cleaned up manually.",
+  "six": {
+   "price": "Open source and free, no API Key needed by default (noop + bm25); first launch downloads a 33MB engine from GitHub (direct connection stalls until timeout), first MCP session takes ~74s.",
+   "network": "Core works, but the first-launch engine only goes through a direct connection to github.com (tested ~27KB/s, can't finish within 300s); docs give no domestic mirror switch, so you need your own mirror or proxy to place iii-engine.",
+   "privacy": "Runs locally, no Key needed by default; hooks automatically record chat content, can be restricted with AGENTMEMORY_CAPTURE_ALLOW/DENY; vector search is off by default.",
+   "residue": "After remove, a 28MB data directory + two config files ~/.dsh/cordis.patch.yml and ~/.dsh/AGENTS.md + ~703MB npx cache remain (see cleanup card CL-02).",
+   "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL headless); plugin 0.9.36, engine iii-engine v0.25.1.",
+   "failures": [
+    "Daemon won't start: first launch auto-installs iii-engine, direct connection to GitHub stalls at the 300s limit → first fetch the 32.8MB binary from a mirror, verify sha256, and place it at ~/.agentmemory/bin/iii.",
+    "Memory tools stop working after a few days: hooks hardcode the absolute path of the npx cache, so clearing the cache breaks them → rerun agentmemory connect dsh --with-hooks to regenerate.",
+    "Residue remains after uninstall: non-interactive remove --force keeps the 28MB data directory and two DSH config files → delete manually per cleanup card CL-02."
+   ]
+  }
  }
 }

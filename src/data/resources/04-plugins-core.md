@@ -29,7 +29,7 @@
 
 - **确定性工具打底**：dsh-toolkit（33★）把时间、编码、JSON、计算器、CSV、正则、Markdown、Diff 收进一个工具合集，只想"少装几个小工具"可以先看它。
 - **编排与计划是重头**：dsh-agent-teams（3,252★，L0 注意）是这组关注度最高的条目；titanwings 的 dsh-automation（104★）与 dsh-plannotator（15★）都把"计划"当一等公民——一个按计划在全新根 Agent / Session 里跑任务，一个给 Agent 计划逐段批注并提交结构化反馈。
-- **垂直工作台开始出现**：dsh-science-workbench（11★）、dsh-trading（45★）、oh-story-dsh（881★）。它们不是通用增强，用不上就别装。dsh-trading 明确不提供订单执行接口，靠启发式规则拦资金移动类工具，但不是完备边界；dsh-omicos 的分析工具以 `permission_mode: full` 运行且需要 OmicOS 账号。
+- **垂直工作台开始出现**：dsh-science-workbench（11★）、dsh-trading（45★）、oh-story-dsh（881★）。它们属于垂直方向的工作台，不是通用增强。dsh-trading 明确不提供订单执行接口，靠启发式规则拦资金移动类工具，但不是完备边界；dsh-omicos 的分析工具以 `permission_mode: full` 运行且需要 OmicOS 账号。
 - **标了"早期"的不少**：dsh-spec-collab、dsh-record-replay、dsh-crew、dsh-science-workbench 等。早期不等于不能用，但要接受接口与兼容性会变。dsh-spec-collab 会在 `~/.dsh/spec-collab` 写协作账本与独立 Git 仓库，并启动额外的 AI 审核会话。
 
 ## 上下文、会话与输入（17 条）
@@ -49,7 +49,7 @@
 | [dsh-prompt-studio](/zh-CN/plugins/moeblack-dsh-prompt-studio/) | 编辑系统提示词片段并实时预览 | 3 | L0 注意 |
 | [dsh-turn-rewind](/zh-CN/plugins/anionex-dsh-turn-rewind/) | 基于持久 Change Ledger 回退对话与工作区状态 | 161 | L0 通过 |
 | [dsh-filesnap](/zh-CN/plugins/extracurricular-ai-dsh-filesnap/) | 对话与工作区文件一起回退到指定轮次，总在新 Fork 恢复，可 `/redo` 反向撤销；不改 Git 分支、提交、Stash 或 Worktree；Apache-2.0、`0.2.1`，早期 | 48 | L0 通过 |
-| [dsh-compaction-instant](https://github.com/KitDoesIt/dsh-compaction-instant) | 用确定性编译替代 LLM 摘要，通过 `recall` / `search` 恢复被压缩内容；替换内置压缩器需 npm alias，属较深的运行时改造 | — | 未收录 |
+| [dsh-compaction-instant](https://github.com/KitDoesIt/dsh-compaction-instant) | 用确定性编译取代 LLM 摘要，通过 `recall` / `search` 恢复被压缩内容；替换内置压缩器需 npm alias，属较深的运行时改造 | — | 未收录 |
 | [toolshrink](/zh-CN/plugins/unclecode-toolshrink/) | 对测试、Diff、JSON、目录树、日志与安装输出做结构感知压缩，需要时保留原始输出引用；MIT、`0.1.0`，需源码构建并改全局 `~/.dsh/cordis.patch.yml`，早期 | 10 | L0 通过 |
 | [dsh-tool-squeeze](https://github.com/w2829562572-dev/dsh-tool-squeeze) | 确定性、本地优先的工具结果压缩（测试 / Diff / JSON / 目录树 / 日志 / HTML）；MIT、`0.1.0`，可直接装 GitHub Bundle，完整原文交给官方 Spill Store；早期 | — | 未收录 |
 | [dsh-whale-report](/zh-CN/plugins/senmuuuuw-dsh-whale-report/) | 从会话事件日志生成日 / 周 / 月 / 年与自定义区间报告；MIT、`0.6.1`；`0.6.0` 起带严格白名单的 Apply & Verify（只在重复超时证据与用户批准后把 Bash 超时 60 秒调到 120 秒并验证回滚），早期 | 31 | L0 通过 |

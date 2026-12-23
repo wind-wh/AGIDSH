@@ -105,7 +105,7 @@ Use the greet tool to greet Ada.
 | 换了插件文件但行为没变 | 重启 `dsh web`，插件改动不会热生效（除非装了 HMR） |
 | 模型说没有这个工具 | `inject: ['tools']` 漏了，或 `ctx.tools.register` 没执行 |
 
-## 工具设计的几个实用建议
+## 工具设计的几个实用要点
 
 **描述决定正确率。** 模型只能靠 `description` 和参数 `description` 判断用法。写清"做什么、要什么、返回什么"，比堆功能更重要。
 

@@ -4,7 +4,7 @@ import EvalRadar from "./EvalRadar.astro";
 import EvalArtifactsBlock from "./EvalArtifactsBlock.astro";
 import CleanupCards from "./CleanupCards.astro";
 import { DIMS, DIM_LABELS, ITEMS, ITEM_LABELS, ITEM_LABELS_EN } from "../lib/eval/score.js";
-import ConclusionCard from "./ConclusionCard.astro";
+import FactCard from "./FactCard.astro";
 import { getVersionCohort } from "../lib/eval/repo.js";
 import { runFactOf, shortDshVersion } from "../data/evidence";
 import { cleanupCardsForEval } from "../data/cleanup";
@@ -85,7 +85,6 @@ const dimList = DIMS.map((d) => ({
 	items: (((r.dimensions || {})[d] || {}).items || {}),
 }));
 const tests: any[] = Array.isArray(r.tests) ? r.tests : [];
-const alternatives: any[] = Array.isArray(r.alternatives) ? r.alternatives : [];
 const versions: any[] = Array.isArray(r.versions) ? r.versions : [];
 const fmtScore = (s: any) => (s == null ? t("未评", "Not rated") : Number(s).toFixed(1));
 const toneOf = (s: any) => (s == null ? "na" : s >= 4 ? "good" : s >= 3 ? "mid" : "bad");
@@ -99,8 +98,8 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 	{needsRecheck && !isBlocked && (
 		<div class="ev-banner ev-banner-warn" role="note">
 			{en
-				? `It has been ${dSince ?? "many"} days since the last evaluation; the plugin may have a newer release and a recheck is in progress. The verdict may have changed.`
-				: `距上次评测已 ${dSince ?? "多"} 天，插件可能已发新版，复评中。结论可能已变化。`}
+				? `It has been ${dSince ?? "many"} days since the last evaluation; the plugin may have a newer release and a recheck is in progress. The scores may have changed.`
+				: `距上次评测已 ${dSince ?? "多"} 天，插件可能已发新版，复评中。评测数据可能已变化。`}
 		</div>
 	)}
 
@@ -108,7 +107,7 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 		<section class={`ev-state ev-state-${r.gateResult === "risk" ? "risk" : "unavailable"}`}>
 			<h3>
 				{r.gateResult === "risk"
-					? t("⛔ 风险：不建议安装", "⛔ Risk: not recommended for installation")
+					? t("⛔ 风险项：暂不提供评分", "⛔ Risk flag: no score published")
 					: t("暂不可用", "Temporarily unavailable")}
 			</h3>
 			<p>
@@ -138,8 +137,8 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 		</section>
 	) : (
 		<>
-			{/* ===== 结论卡（R-02：首屏置顶；单一组件复用） ===== */}
-			<ConclusionCard report={r} lang={lang} />
+			{/* ===== 信息摘要事实卡（硬规定 12：只摆事实；单一组件复用） ===== */}
+			<FactCard report={r} lang={lang} />
 
 			{/* ===== 总分卡 ===== */}
 			<section class="ev-hero">
@@ -189,18 +188,18 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 				<p class="ev-compat"><b>{t("可比性提示：", "Comparability: ")}</b>{comparability}</p>
 			</section>
 
-			{/* ===== 结论卡 ===== */}
+			{/* ===== 实测摘要（事实） ===== */}
 			<section class="ev-card ev-verdict">
-				<h2 class="ev-kicker">{t("结论", "Verdict")}</h2>
+				<h2 class="ev-kicker">{t("实测摘要", "Test summary")}</h2>
 				<p class="ev-lead">{r.userSummary}</p>
-				<p class="ev-summary"><span class="ev-label">{t("评审摘要", "Review summary")}</span>{r.summary}</p>
+				<p class="ev-summary"><span class="ev-label">{t("评测摘要", "Review summary")}</span>{r.summary}</p>
 				<div class="ev-pc">
 					<div class="ev-pc-col ev-pc-pros">
-						<h3>{t("✅ 亮点", "✅ Strengths")}</h3>
+						<h3>{t("实测到的能力", "Measured capabilities")}</h3>
 						<ul>{(r.pros || []).map((x: string) => <li>{x}</li>)}</ul>
 					</div>
 					<div class="ev-pc-col ev-pc-cons">
-						<h3>{t("⚠️ 注意", "⚠️ Caveats")}</h3>
+						<h3>{t("实测到的限制与风险", "Measured limits & risks")}</h3>
 						<ul>{(r.cons || []).map((x: string) => <li>{x}</li>)}</ul>
 					</div>
 				</div>
@@ -318,33 +317,6 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 
 			{/* ===== 实测产物（中文页；英文页在独立页脚给出中文过程记实链接） ===== */}
 			{!en && <EvalArtifactsBlock code={r.evalCode} />}
-
-			{/* ===== 适合谁 / 不适合谁 ===== */}
-			<section class="ev-card">
-				<h2 class="ev-kicker">{t("适合谁 / 不适合谁", "Who it's for / Who it's not for")}</h2>
-				<div class="ev-fit">
-					<div class="ev-fit-col ev-fit-yes">
-						<h3>{t("👍 适合", "👍 Good fit")}</h3>
-						<ul>{(r.fitFor || []).map((x: string) => <li>{x}</li>)}</ul>
-					</div>
-					<div class="ev-fit-col ev-fit-no">
-						<h3>{t("👎 不适合", "👎 Not a fit")}</h3>
-						<ul>{(r.notFitFor || []).map((x: string) => <li>{x}</li>)}</ul>
-					</div>
-				</div>
-				{r.advice && <p class="ev-advice">{t("使用建议：", "Usage advice: ")}{r.advice}</p>}
-				{alternatives.length > 0 && (
-					<p class="ev-advice">
-						{t("替代插件：", "Alternatives: ")}
-						{alternatives.map((a: any, i: number) => (
-							<>
-								{i > 0 && t("、", ", ")}
-								<a href={safeHref(a.href)} rel="noopener">{a.name}</a>
-							</>
-						))}
-					</p>
-				)}
-			</section>
 
 			{/* ===== 版本记录（≥2 条才出现） ===== */}
 			{versions.length >= 2 && (

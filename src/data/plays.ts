@@ -163,7 +163,7 @@ export const PLAYS: PlayArticle[] = [
 			{
 				title: { zh: "装入口：内置启用，或复制安装命令", en: "Install the entry: built-in or one command" },
 				body: {
-					zh: "官方内置的：在 DSH 插件页找到内置 IM 插件启用。第三方的：打开站内插件详情页，复制「安装命令」——形如 `dsh plugin add github:<owner>/<repo>`；若你的宿主不支持 `github:` 前缀，就用详情页给的第二条本地克隆安装法。装完回插件页确认已启用，顺手看一眼 L0 徽章。",
+					zh: "官方内置的：在 DSH 插件页找到内置 IM 插件启用。第三方的：打开站内插件详情页，复制「安装命令」——形如 `dsh plugin add github:<owner>/<repo>`；若你的宿主不支持 `github:` 前缀，就用详情页给的第二条本地克隆安装法。装完回插件页确认已启用，再看一眼 L0 徽章。",
 					en: "Built-in: enable the IM plugin from DSH's plugins page. Third-party: open its page on AGIDSH and copy the install command — `dsh plugin add github:<owner>/<repo>`; if your host lacks the `github:` prefix, use the second, clone-and-install command on that page. Confirm it is enabled and glance at the L0 badge.",
 				},
 				cmd: "dsh plugin add github:sugarforever/dsh-lark",
@@ -201,13 +201,13 @@ export const PLAYS: PlayArticle[] = [
 			},
 			{
 				title: { zh: "审批留在手机上点", en: "Approve from your phone" },
-				body: { zh: "远程审批适合「命令要跑，但我现在不在电脑前」；它是收紧权限后的安全阀，不是放开 `danger-full-access` 的理由。", en: "Remote approval is for “the command should run, but I'm away from the desk”. It's a safety valve after tightening permissions, not a reason to open `danger-full-access`." },
+				body: { zh: "远程审批用于「命令要跑、但人不在电脑前」的情况；它是收紧权限后的审批通道，不改变 `danger-full-access` 的权限边界。", en: "Remote approval covers commands that need to run while you are away from the desk; it is an approval channel after tightening permissions and does not change the permission boundary of `danger-full-access`." },
 			},
 		],
 		safety: [
 			{
 				title: { zh: "凭据放哪？", en: "Where do credentials live?" },
-				body: { zh: "优先环境变量或 DSH Credentials。dsh-qqbot 绑定、dsh-lark-bot 凭据是明文落本机配置——知道位置、收紧权限（600），别顺手提交进仓库。", en: "Prefer env vars or DSH Credentials. dsh-qqbot bindings and dsh-lark-bot credentials live in plaintext local configs — know where, chmod 600, never commit." },
+				body: { zh: "优先环境变量或 DSH Credentials。dsh-qqbot 绑定、dsh-lark-bot 凭据是明文落本机配置——知道位置、收紧权限（600），不要提交进仓库。", en: "Prefer env vars or DSH Credentials. dsh-qqbot bindings and dsh-lark-bot credentials live in plaintext local configs — know where, chmod 600, never commit." },
 			},
 			{
 				title: { zh: "数据发给谁？", en: "Who receives the data?" },

@@ -1,8 +1,8 @@
 ---
 /** 场景页（/plugins/scene/{slug}/ 与 /zh-CN/plugins/scene/{slug}/，11 页 × 2 locale）。
- *  结构：面包屑 → H1 + 副题 → 先看结论（≤3 行）→ 先装这 N 个 / 想清楚再装 / 先别装
- *        → 场景包 → 本场景的坑 → 相关评测 → 上/下一场景。
- *  平台层 entry：无 must/optional/avoid、无场景包、无踩坑块、不参与上下场景环。 */
+ *  结构：面包屑 → H1 + 副题 → 已做 L1 实测 / 仅 L0 体检或提名（按证据分层）
+ *        → 场景包 → 相关页面 → 上/下一场景。
+ *  硬规定 12：不写「先看结论 / 先装这 N 个 / 先别装 / 编辑首选」等选型判断；只按证据三态分组。 */
 import Base from "../layouts/Base.astro";
 import CuratedCard from "./CuratedCard.astro";
 import CuratedCopyScript from "./CuratedCopyScript.astro";
@@ -29,16 +29,14 @@ const homeHref = L("");
 const detailHref = (s: string) => L(`plugins/${s}`);
 const sceneHref = (s: string) => L(scenePath(s as SceneSlug));
 const troubleHref = L("troubleshooting");
-const decisionsHref = L("decisions");
 const evalHref = L("evaluation");
 
 const name = scene ? (zh ? scene.nameZh : scene.nameEn) : "";
 const tagline = scene ? (zh ? scene.taglineZh : scene.taglineEn) : "";
 const desc = scene ? (zh ? scene.descZh : scene.descEn) : "";
 const cards = scene ? getSceneCards(scene.slug) : [];
-const must = cards.filter((c) => c.role === "must");
-const optional = cards.filter((c) => c.role === "optional");
-const avoid = cards.filter((c) => c.role === "avoid").slice(0, 2);
+const reported = cards.filter((c) => c.evidence === "l1");
+const screened = cards.filter((c) => c.evidence !== "l1");
 const packs = scene ? getScenePacks().filter((p) => p.scene === scene.slug) : [];
 const evals = scene ? getSceneEvals(scene.slug) : [];
 const isPlatform = !!scene?.isPlatform;
@@ -49,8 +47,8 @@ const prev = navIdx >= 0 ? NAV_SCENES[(navIdx - 1 + NAV_SCENES.length) % NAV_SCE
 const next = navIdx >= 0 ? NAV_SCENES[(navIdx + 1) % NAV_SCENES.length] : null;
 
 const reviewedAt = cards.reduce((m, c) => (c.curatedAt > m ? c.curatedAt : m), CURATION_META.reviewedAt);
-const title = zh ? `${name}：精选 DSH 插件与先看结论` : `${name}: curated DSH plugins and verdicts`;
-const description = zh ? `${desc}（已精选 ${cards.length} 个，编辑判断 + L0 静态体检）` : `${desc} (${cards.length} curated, editorial judgment + L0 screening)`;
+const title = zh ? `${name}：精选 DSH 插件与实测信息` : `${name}: curated DSH plugins and test data`;
+const description = zh ? `${desc}（已精选 ${cards.length} 个，编辑筛选 + L0 静态体检）` : `${desc} (${cards.length} curated, editorial selection + L0 screening)`;
 const origin = Astro.url.origin;
 const canonical = new URL(sceneHref(slug), origin).href;
 
@@ -101,67 +99,38 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 			<p class="sp-desc">{desc}</p>
 			{isPlatform && (
 				<div class="sp-platform-note">
-					{t("Platform layer, not a work scene: pick the shell you run DSH in first, then choose plugins.", "平台层 · 不是工作场景：先选一个用 DSH 的壳，再谈装什么。")}
+					{t("Platform layer, not a work scene: entries grouped by how you run DSH.", "平台层 · 不是工作场景：按使用形态分组的入口。")}
 				</div>
 			)}
 		</header>
 
-		{scene && scene.verdicts.length > 0 && (
-			<section class="sp-verdicts" aria-labelledby="sp-verdicts-title">
-				<h2 id="sp-verdicts-title">{t("Verdict first", "先看结论")}</h2>
-				<ol>
-					{scene.verdicts.map((v) => {
-						const target = cards.find((c) => c.slug === v.slug);
-						if (!target) return null;
-						return (
-							<li>
-								<a href={detailHref(v.slug)}>{zh ? v.zh : v.en}</a>
-							</li>
-						);
-					})}
-				</ol>
-			</section>
-		)}
-
-		{!isPlatform && must.length > 0 && (
-			<section class="sp-group" aria-labelledby="sp-must-title">
+		{reported.length > 0 && (
+			<section class="sp-group" aria-labelledby="sp-rep-title">
 				<div class="sp-group-head">
-					<h2 id="sp-must-title">{t(`Start with these ${must.length}`, `先装这 ${must.length} 个`)}</h2>
-					<span>{t("Editor's first pick", "编辑首选")}</span>
+					<h2 id="sp-rep-title">{t(`With an L1 hands-on report (${reported.length})`, `已做 L1 实测（${reported.length}）`)}</h2>
+					<span>{t("Scores and evidence from TRACE-DSH reports", "TRACE-DSH 评测报告：分数与证据")}</span>
 				</div>
 				<div class="sp-grid">
-					{must.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
+					{reported.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
 				</div>
 			</section>
 		)}
 
-		{!isPlatform && optional.length > 0 && (
-			<section class="sp-group" aria-labelledby="sp-opt-title">
+		{!isPlatform && screened.length > 0 && (
+			<section class="sp-group" aria-labelledby="sp-scr-title">
 				<div class="sp-group-head">
-					<h2 id="sp-opt-title">{t("Think it through first", "想清楚再装")}</h2>
-					<span>{t("Depends on your setup", "看你的情况")}</span>
+					<h2 id="sp-scr-title">{t(`L0 screening only (${screened.length})`, `仅 L0 静态体检 / 仅提名（${screened.length}）`)}</h2>
+					<span>{t("No L1 hands-on report for these yet", "尚未做 L1 实测，暂无实测分")}</span>
 				</div>
 				<div class="sp-grid">
-					{optional.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
-				</div>
-			</section>
-		)}
-
-		{!isPlatform && avoid.length > 0 && (
-			<section class="sp-group sp-avoid" aria-labelledby="sp-avoid-title">
-				<div class="sp-group-head">
-					<h2 id="sp-avoid-title">{t("Hold off for now", "先别装")}</h2>
-					<span>{t("Read the cost before you install", "装之前先看代价")}</span>
-				</div>
-				<div class="sp-grid">
-					{avoid.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
+					{screened.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
 				</div>
 			</section>
 		)}
 
 		{!isPlatform && packs.length > 0 && (
 			<section class="sp-packs" aria-labelledby="sp-packs-title">
-				<h2 id="sp-packs-title">{t("Take the pack", "打包带走：场景包")}</h2>
+				<h2 id="sp-packs-title">{t("Scene pack", "场景包")}</h2>
 				{packs.map((p) => (
 					<div class="sp-pack">
 						<b>{zh ? p.zh : p.en}</b>
@@ -179,15 +148,15 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 
 		{!isPlatform && (
 			<section class="sp-links" aria-labelledby="sp-links-title">
-				<h2 id="sp-links-title">{t("Go deeper", "本场景的坑与判断")}</h2>
+				<h2 id="sp-links-title">{t("More in this scene", "本场景的相关页面")}</h2>
 				<div class="sp-link-grid">
 					<a href={troubleHref}>
 						<b>{t("Troubleshooting handbook", "排错手册")}</b>
 						<span>{t("Fingerprint → 3 steps → how to know it's fixed", "报错指纹 → 三步 → 怎么知道好了")}</span>
 					</a>
-					<a href={decisionsHref}>
-						<b>{t("Decision tables", "判断表")}</b>
-						<span>{t("Which mode, which plugin, what to skip", "选哪个模式、装哪个、什么时候别装")}</span>
+					<a href={L("dsharness-guide")}>
+						<b>{t("DSH guide", "DSH 指南")}</b>
+						<span>{t("Install, configure, permissions and workspace notes from the official docs", "安装、配置、权限与工作区等官方文档要点整理")}</span>
 					</a>
 					{evals.length > 0 && (
 						<a href={`/zh-CN/eval/${evals[0].l1!.code}/`}>
@@ -239,7 +208,6 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 	.sp-desc { margin: 0.45rem 0 0; max-width: 48rem; font-size: 0.88rem; line-height: 1.7; color: var(--color-text-secondary); }
 	.sp-platform-note { margin-top: 0.6rem; padding: 0.5rem 0.7rem; border: 1px dashed var(--color-border); font-size: 0.78rem; line-height: 1.6; color: var(--color-text-secondary); background: var(--color-surface); }
 
-	.sp-verdicts { margin-top: 1.1rem; padding: 0.75rem 0.85rem; border: 1px solid var(--color-border); border-left: 2px solid var(--sc, var(--color-accent)); background: var(--color-surface); }
 	.sp-verdicts h2 { margin: 0 0 0.4rem; font-size: 0.92rem; font-weight: 800; }
 	.sp-verdicts ol { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.28rem; }
 	.sp-verdicts li { font-size: 0.84rem; line-height: 1.55; }
@@ -250,7 +218,6 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 	.sp-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 0.8rem; margin-bottom: 0.55rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--color-border); }
 	.sp-group-head h2 { margin: 0; font-size: 1.02rem; font-weight: 800; }
 	.sp-group-head span { font-size: 0.7rem; color: var(--color-text-muted); }
-	.sp-avoid .sp-group-head h2 { color: #ffd9c4; }
 	.sp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
 	@media (max-width: 1199px) { .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 	@media (max-width: 1023px) { .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

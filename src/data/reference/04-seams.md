@@ -20,7 +20,7 @@
 |---|---|---|
 | `core` | 核心主干服务 | 通常不替换 |
 | `seam` | 可替换能力的完整三层 | **换提供方** |
-| `service` | 独立服务 | 看情况 |
+| `service` | 独立服务 | 视情况而定 |
 | — | 组合包 / 组合点 | — |
 
 ## 三个角色怎么分工
@@ -55,7 +55,7 @@ Consumer (agent-loop, compaction-basic)
 | `ctx.llm` | seam | `llm` | `llm-deepseek`、`llm-pi-ai`、`llm-replay`（测试用） |
 | `ctx.deepseekLlmApiExtensions` | seam | `deepseek-llm-api-extensions` | `session-log-deepseek`、`plugin-package-inventory-deepseek` |
 
-`llm-replay` 值得注意——它是**测试支持包**，用来重放录制的响应。这也说明 seam 设计得足够干净：连"假模型"都能当提供方插进来。
+`llm-replay` 是一个**测试支持包**，用来重放录制的响应。这也说明 seam 设计得足够干净：连"假模型"都能作为提供方接入。
 
 ### 文件、终端、目录
 
@@ -136,7 +136,7 @@ GitHub 和 GitLab 走同一个 seam，所以"看 PR 状态"这件事不用关心
 
 加上 `ctx.llm`（seam）和 `ctx.sessionData`，就是运行时的骨架。
 
-## 为什么这个设计值得学
+## 这个设计的设计要点
 
 把 seam 的价值说清楚，只需要看一个例子：**`ctx.execHosts`**。
 

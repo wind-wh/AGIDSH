@@ -13,7 +13,7 @@
  "evaluatedAt": "2026-12-16",
  "recheckDue": "2027-03-16",
  "dshVersion": "0.3.0-rc.2",
- "environment": "Ubuntu 26.04 (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 headless (main test/negative sample); supplementary test used the Windows client's built-in DSH 0.3.0-rc.2 / Node 24.22.3 / WorkBuddy model",
+ "environment": "Ubuntu 26.04 (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 headless (main test/negative sample); supplementary test separately used the Windows client's built-in DSH 0.3.0-rc.2 / Node 24.22.3 / WorkBuddy model",
  "evaluators": [
   "AGIDSH Editorial Team"
  ],
@@ -24,22 +24,22 @@
    {
     "key": "security",
     "status": "pass",
-    "note": "Static review found no malicious behavior: 0 runtime dependencies, no preinstall/install/postinstall/prepare scripts; package.json files only packages SKILL.md/references/scripts/examples/cordis.patch.yml/icon; the 4 scripts use only the Python standard library, and the only external command is the optional subtitle script calling yt-dlp (when the user explicitly enters a URL); no eval/new Function, no reading ~/.ssh/credentials, no silent outbound connections, and no obfuscated code. No full sandbox packet capture was performed."
+    "note": "Static review found no malicious behavior: 0 runtime dependencies, no preinstall/install/postinstall/prepare scripts; package.json files only packages SKILL.md/references/scripts/examples/cordis.patch.yml/icon; the 4 scripts use only the Python standard library, and the only external command is the optional subtitle script calling yt-dlp (when the user explicitly enters a URL); no eval/new Function, no reading of ~/.ssh/credentials, no silent outbound connections, and no obfuscated code. No full sandbox packet capture was performed."
    },
    {
     "key": "installable",
     "status": "pass",
-    "note": "The README provides dsh plugin --profile web add github:alchaincyf/nuwa-skill; this time, because WSL connections to GitHub were unstable, we installed locally from huashu-nuwa-2.0.1.tgz (1.1MB/178 files) packed from the repository source with npm pack. Both the headless and web profiles installed successfully within 2s, and DSH 0.3.0-rc.2 could load and trigger it."
+    "note": "The README provides dsh plugin --profile web add github:alchaincyf/nuwa-skill; this time, because WSL's connection to GitHub was unstable, we installed locally from huashu-nuwa-2.0.1.tgz (1.1MB/178 files) packed with npm pack from the repository source; both the headless and web profiles installed successfully within 2s, and DSH 0.3.0-rc.2 can load and trigger it."
    },
    {
     "key": "domestic",
     "status": "pass",
-    "note": "Chinese documentation and Chinese/English trigger words are complete, and the core workflow can be completed using only the model and local files (this hands-on run produced a complete Skill even without network access); the optional subtitle script depends on yt-dlp and YouTube and is an optional enhancement rather than a core feature."
+    "note": "Chinese documentation and Chinese/English trigger words are complete; the core workflow can be completed using only the model and local files (this hands-on run produced a complete Skill even without network access); the optional subtitle script depends on yt-dlp and YouTube, which is an optional enhancement rather than a core feature."
    },
    {
     "key": "uninstallable",
     "status": "pass",
-    "note": "After running remove on both WSL profiles and the Windows headless profile: package.json was byte-for-byte identical to the pre-install backup, node_modules went from 3.1MB to 20K, and no *nuwa* residue remained; on the Windows side, the WorkBuddy provider plugin we installed separately was retained, and the nuwa dependency was removed."
+    "note": "After running remove on both WSL profiles and the Windows headless profile: package.json is byte-for-byte identical to the pre-install backup, node_modules went from 3.1MB to 20K, and no *nuwa* residue remains; on the Windows side, the WorkBuddy provider plugin we installed separately is retained, and the nuwa dependency has been removed."
    }
   ],
   "cap": null,
@@ -48,65 +48,65 @@
  },
  "dimensions": {
   "trust": {
-   "reason": "Traceable source, MIT license, zero dependencies, no install scripts, scripts use only the standard library; the entry cordis patch reuses DSH's built-in skill-filesystem provider to locate the package directory and requests no additional permissions. Points deducted: the repo contains a large amount of promotional material (git 42MB vs actual package 1.1MB), the README's github: install does not pin a commit by default, and the skill metadata version is inconsistent.",
-   "userReason": "The code and scripts are clean and won't secretly read credentials or go online; it's just a skill package that writes files to teach the model how to \"distill a person.\"",
+   "reason": "Traceable source, MIT license, zero dependencies, no install scripts, scripts use only the standard library; the entry cordis patch reuses DSH's built-in skill-filesystem provider to locate the package directory and requests no additional permissions. The repo contains a large amount of promotional material (git 42MB vs actual package 1.1MB), the README's github: install does not pin a commit by default, and the skill metadata version is inconsistent.",
+   "userReason": "The code and scripts use only the standard library; it's a skill package that writes files to teach the model how to \"distill a person.\"",
    "items": {
     "scan": {
      "score": 4,
-     "reason": "Tarball unpacks to 178 files, with 0 dependencies/0 install scripts in the package; grep found no child_process/eval/new Function/process.env/credential paths/obfuscation; the 4 scripts (merge_research.py / quality_check.py / srt_to_transcript.py / download_subtitles.sh) use only the Python standard library; external domains appear only in docs and the author's promo links; download_subtitles.sh only calls yt-dlp on the passed YouTube URL when the user invokes it. No dynamic sandbox packet capture was done, so no 5.",
-     "userReason": "I read its code and scripts and found no data theft, backdoors, or secret network access; the only thing that goes online is a subtitle download script you invoke yourself.",
+     "reason": "Tarball unpacked to 178 files, 0 dependencies/0 install scripts in the package; grep found no child_process/eval/new Function/process.env/credential paths/obfuscation; the 4 scripts (merge_research.py / quality_check.py / srt_to_transcript.py / download_subtitles.sh) use only the Python standard library; external domains appear only in docs and the author's promotional links; download_subtitles.sh calls yt-dlp on the passed YouTube URL only when the user invokes it. No dynamic sandbox packet capture was done.",
+     "userReason": "No data theft, backdoors, or covert network access found in the code or scripts; the only thing that goes online is a subtitle download script the user invokes explicitly.",
      "evidence": []
     },
     "permission": {
      "score": 4,
-     "reason": "cordis.patch.yml only registers the @deepseek-ai/dsh-skill-filesystem provider and treats this package directory as the skill root, involving no system permissions; SKILL.md specifies that outputs go to the host skills directory (.dsh/skills/… for DeepSeek Harness); the scripts do not read environment variables, credentials, or browser data. No extra permissions are declared, and none need to be avoided.",
-     "userReason": "It only needs to read and write your skills directory; it doesn't touch system settings, passwords, or browser data.",
+     "reason": "cordis.patch.yml only registers the @deepseek-ai/dsh-skill-filesystem provider and treats this package directory as the skill root, involving no system permissions; SKILL.md specifies that outputs go to the host skills directory (DeepSeek Harness: .dsh/skills/…); the scripts do not read environment variables, credentials, or browser data. No additional permissions are declared, and none need to be worked around.",
+     "userReason": "It only reads and writes the skill directory and doesn't touch system settings, passwords, or browser data.",
      "evidence": []
     },
     "supplyChain": {
      "score": 4,
-     "reason": "GitHub alchaincyf/nuwa-skill (MIT, 40,560 stars at review time, not archived), pinned in this review to commit f6bd92f972c79cf40b967551170be16c8b2b0e51; package.json version 2.0.1, MIT, no dependencies. Points deducted: not published to npm, and the README recommends installing via github:alchaincyf/nuwa-skill without a pinned ref; the repo's git is 42MB (promo/ 11MB, assets/ 12MB, cover images 6.4MB), far larger than the actual delivered package of 1.1MB.",
-     "userReason": "The open-source project has a clear origin and is maintained; however, it's not on npm and the official instructions say to install directly from GitHub, so check the version number after installing.",
+     "reason": "GitHub alchaincyf/nuwa-skill (MIT, 40,560 stars at review time, not archived), pinned this time to commit f6bd92f972c79cf40b967551170be16c8b2b0e51; package.json version 2.0.1, MIT, no dependencies. Not published to npm; the README's github:alchaincyf/nuwa-skill install does not pin a ref; the repo's git is 42MB (promo/ 11MB, assets/ 12MB, cover image 6.4MB), larger than the actual delivered package of 1.1MB.",
+     "userReason": "The open-source project has a clear source and is maintained; it isn't published to npm, the README installs directly from GitHub, and you need to check the version number after installing.",
      "evidence": []
     },
     "domestic": {
      "score": 4,
-     "reason": "SKILL.md and all 8 references files are in Chinese, and the trigger words include Chinese (「造skill/蒸馏XX/女娲」) as well as English; this WSL hands-on run produced 13 files offline using only the model's existing knowledge; the quality check script runs locally with python3. The optional subtitle script depends on yt-dlp and YouTube, which may be restricted on direct connections in China, but this does not affect the core flow.",
-     "userReason": "Chinese users can use it directly, and it works offline; you only hit network and yt-dlp dependencies if you want to fetch YouTube subtitles.",
+     "reason": "SKILL.md and all 8 references files are in Chinese, with Chinese trigger words 「造skill/蒸馏XX/女娲」 plus English ones; this WSL hands-on run produced 13 files offline using only the model's existing knowledge; the quality check script runs locally with python3. The optional subtitle script depends on yt-dlp and YouTube, which may be restricted on direct connections in mainland China, but this does not affect the core flow.",
+     "userReason": "Chinese users can use it directly, and it works offline; network and yt-dlp dependencies only come up when fetching YouTube subtitles.",
      "evidence": []
     }
    }
   },
   "reliability": {
-   "reason": "Installs fast and uninstalls cleanly; the main task ran through in 277s and produced a usable Skill. But it fully succeeded only once (the other 2 runs were interrupted by API balance and a 10-minute tool timeout respectively), and error handling was not hands-on tested, so stability and error handling can only get conservative scores.",
-   "userReason": "It installs and uninstalls cleanly, and the successful run produced a complete result in 4.5 min; but a full run isn't short, and if it's interrupted you have to start over.",
+   "reason": "Installs fast and uninstalls cleanly; the main task ran through in 277s and produced a usable Skill. But it fully succeeded only once (the other 2 runs were interrupted by API balance and a 10-minute tool timeout respectively), and error handling was not hands-on tested.",
+   "userReason": "It installs and uninstalls cleanly, and the successful run produced a complete result in 4.5 min; one full run is not short, and if it's interrupted midway you have to start over.",
    "items": {
     "install": {
      "score": 3.5,
-     "reason": "The locally npm-packed huashu-nuwa-2.0.1.tgz installed via dsh plugin --profile headless/web add in about 2s each, with node_modules at 3.1MB; no engines/DSH version range is declared; the README's github: command could not be reproduced in this environment (WSL failed to connect to GitHub), and direct GitHub install on the Windows client was not tested; package.json says 2.0.1 while SKILL.md metadata says 2.0.2.",
-     "userReason": "It installs fast (two seconds), but I installed from a local package; installing directly from GitHub per the README wasn't verified, and the version number doesn't match in two places.",
+     "reason": "The locally npm-packed huashu-nuwa-2.0.1.tgz installed via dsh plugin --profile headless/web add in about 2s each, node_modules 3.1MB; no engines/DSH version range declared; the README's github: command could not be reproduced in this environment (WSL failed to connect to GitHub), and direct GitHub install on the Windows client side was not tested; package.json says 2.0.1 while SKILL.md metadata says 2.0.2.",
+     "userReason": "Install took about two seconds using the local package; installing directly from GitHub per the README was not verified, and the version number is inconsistent in two places.",
      "evidence": []
     },
     "stability": {
      "score": 3,
-     "reason": "The same \"distill Duan Yongping\" task was attempted 3 times: T-01 WSL headless succeeded in 277s (EXIT 0, log 100,582B); T-02a WSL with manual reading allowed ran for 3m40s before being interrupted by DeepSeek API balance exhaustion (QUOTA: Insufficient Balance); T-02b Windows client headless was still not finished after 10 minutes and was terminated by the tool timeout (only 5 research drafts written, no SKILL.md). The latter two were not plugin crashes, but it fully succeeded only once, so 3 per the calibration cap.",
-     "userReason": "It can run through, but it's not a lightweight skill that wraps up in a few minutes; the sample is too small, so stability is only average.",
+     "reason": "The same \"distill Duan Yongping\" task was attempted 3 times: T-01 WSL headless succeeded in 277s (EXIT 0, log 100,582B); T-02a WSL with manual reading allowed ran 3m40s before hitting DeepSeek API balance exhaustion (QUOTA: Insufficient Balance) and aborting; T-02b Windows client headless still hadn't finished after 10 minutes and was terminated by the tool timeout (only 5 research drafts written, no SKILL.md). The latter two were not plugin crashes; only 1 full success.",
+     "userReason": "It can run through, but one full run takes a while; the sample is 3 runs with 1 full success.",
      "evidence": []
     },
     "errorHandling": {
      "score": 3,
-     "reason": "SKILL.md gives fallback guidance for constrained environments (no subagents, small context, no network access), and FIDELITY.md honestly states \"mark as not independently verified when not verified online\"; however, no missing-dependency or bad-input cases were designed for this review; the second run aborted immediately on the API balance error with no automatic fallback or resume; it does not proactively output partial results before finishing.",
-     "userReason": "The docs describe how to degrade in a poor environment, but when an external error actually hits (like balance/timeout), you can only start over, not resume.",
+     "reason": "SKILL.md gives fallback paths for constrained environments (no subagents, small context, no network access), and FIDELITY.md honestly states \"marked as not independently verified when not verified online\"; but no missing-dependency/bad-input cases were designed this time; the second run aborted directly on an API balance error with no automatic fallback or resume; it does not proactively output partial artifacts before finishing.",
+     "userReason": "The docs describe fallback paths for constrained environments, but on external errors (like balance/timeout) it aborts directly and can't resume.",
      "evidence": []
     },
     "reversibility": {
      "score": 4.5,
-     "reason": "After remove on both WSL headless/web profiles, package.json matches the backup exactly, node_modules went 3.1MB→20K, and find shows no *nuwa* leftovers; after removing the Windows headless profile, the only dependency left is dsh-connect-workbuddy, with no nuwa leftovers.",
-     "userReason": "If you don't want it anymore, one command uninstalls it cleanly and the config returns to how it was before install.",
+     "reason": "After remove on both WSL headless/web profiles, package.json is identical to the backup, node_modules went 3.1MB→20K, and find shows no *nuwa* leftovers; after removing the Windows headless profile, the only dependency left is dsh-connect-workbuddy, with no nuwa leftovers.",
+     "userReason": "After remove, the config returns to its pre-install state with no nuwa leftovers.",
      "evidence": [
       {
        "type": "trace",
-       "label": "Uninstall rollback comparison (two WSL profiles)",
+       "label": "Uninstall rollback comparison (both WSL profiles)",
        "quote": "headless/web package.json after remove = profile-bak byte-for-byte identical; node_modules 3.1M→20K; find -iname '*nuwa*' returns nothing"
       }
      ]
@@ -114,61 +114,61 @@
    }
   },
   "adaptability": {
-   "reason": "Input/output and applicability boundaries are clearly written; triggering is mainly explicit (\"distill/Nuwa\") and simple negative samples do not misfire; fuzzy-request triggering and multilingual misfires were not tested, so trigger precision is not rated high.",
-   "userReason": "The instructions are clear, and it knows when it should be called; when you explicitly call it, it always shows up, and if you casually ask an arithmetic question it won't butt in.",
+   "reason": "Inputs/outputs and boundary conditions are documented; triggering is mainly explicit (\"distillation/Nuwa\"); simple negative samples did not trigger falsely; triggering on vague requests and multilingual false triggers were not tested, so trigger precision is not rated high.",
+   "userReason": "The instructions state when to invoke it; it triggers on explicit invocation and did not trigger when casually asked arithmetic.",
    "items": {
     "boundary": {
      "score": 4,
-     "reason": "SKILL.md gives \"two paths\" and a resource table, explaining degradation when context is small / no network / no subagent; frontmatter explicitly says it does not auto-trigger on general chitchat or factual queries; references/special-cases.md covers boundaries such as topic Skills, distilling itself, non-public figures, and obscure figures; FIDELITY.md lists the limitations \"not independently verified\" and \"not verified online.\"",
-     "userReason": "It knows it is good at distilling a person's perspective, and it plainly says it can't guarantee details without network access—it states the caveats up front.",
+     "reason": "SKILL.md gives \"two paths\" and a resource table, explaining degradation when context is small, there is no network access, or there are no subagents; the frontmatter explicitly says it does not auto-trigger on general chitchat or factual queries; references/special-cases.md covers boundaries such as topic Skills, distilling oneself, non-public figures, and obscure figures; FIDELITY.md lists the limitations \"not independently verified\" and \"not verified online\".",
+     "userReason": "States it is for distilling a person's perspective and explains that details cannot be guaranteed without network access.",
      "evidence": []
     },
     "trigger": {
      "score": 3.5,
-     "reason": "Positive sample T-01 explicitly writes \"use the Nuwa (huashu-nuwa) skill\" and triggers successfully, with the log showing the Nuwa skill loading and the full workflow; negative sample T-03 only asks it to answer 2+3=5 (with instructions not to call any tools), and it answers directly in 5.7s, without loading the skill or creating files. Whether fuzzy requests (such as \"I want to improve my decision quality\") misfire or fail to trigger was not tested, so it is capped at 3.5 per calibration.",
-     "userReason": "When you name \"Nuwa\" it works, and if you ask a simple arithmetic question it won't butt in; but a vague request like \"I want a thinking advisor\" hasn't been tested yet.",
+     "reason": "Positive sample T-01 explicitly wrote \"use the Nuwa (huashu-nuwa) skill\" and triggered successfully, with the log showing the Nuwa skill loading and the full workflow; negative sample T-03 only asked for 2+3=5 (with a requirement not to call any tools), and it answered directly in 5.7s without loading the skill or creating files. Whether vague requests (such as \"I want to improve my decision quality\") falsely trigger or fail to trigger was not tested, so it is capped at 3.5 per calibration.",
+     "userReason": "Triggers when \"Nuwa\" is named and did not trigger on simple arithmetic; vague phrasings like \"I want a thinking advisor\" were not tested.",
      "evidence": []
     },
     "ioClarity": {
      "score": 4,
-     "reason": "SKILL.md clearly defines two entry points (explicit person name / fuzzy request), the directory conventions for producing a runnable persona Skill, and 8 reference files; the purposes and invocation of 4 scripts are listed in a table; README gives installation, trigger words, examples, and uninstall commands; this run landed at .dsh/skills/duan-yongping-perspective/ as documented.",
-     "userReason": "Tell it who to distill and you know it will produce a ready-to-use Skill; where the files go and what they look like are all clearly explained.",
+     "reason": "SKILL.md clearly defines two entry points (explicit person name / vague request), the directory conventions for producing a runnable persona Skill, and 8 reference files; the purposes and invocation methods of 4 scripts are listed in a table; README gives installation, trigger words, examples, and uninstall commands; this run landed at .dsh/skills/duan-yongping-perspective/ as instructed.",
+     "userReason": "Stating who to distill produces a runnable Skill; file locations and structure are documented.",
      "evidence": []
     },
     "scenarioMatch": {
      "score": 4,
-     "reason": "Distilling public figures/topics into reusable thinking Skills fits \"thinking advisor / decision reference / content creation\" scenarios; it complements built-in general conversation rather than reinventing the wheel; the shortcoming is that the audience skews toward content/knowledge workers, and for ordinary developers it is not a high-frequency daily need.",
-     "userReason": "Great for content work and thinking through problems—you get a fixed framework for \"thinking the way a certain person would\"; but ordinary coders may not use it every day.",
+     "reason": "Distills public figures/topics into reusable thinking Skills, corresponding to \"thinking advisor / decision reference / content creation\" scenarios; complements built-in general conversation capabilities; the audience leans toward content/knowledge workers, and it is not a high-frequency daily need for ordinary developers.",
+     "userReason": "When doing content or thinking through problems, you get a fixed framework for \"thinking like a certain person\"; daily usage frequency among ordinary coders was not recorded.",
      "evidence": []
     }
    }
   },
   "convention": {
-   "reason": "Directory structure, documentation, and progressive guidance are all done well; points are deducted mainly for version consistency: there is no CHANGELOG, and the version numbers in package.json and SKILL.md do not match.",
-   "userReason": "It's neatly built and the docs are generous; the minor flaw is that the version numbers don't even line up with each other, and there's no changelog.",
+   "reason": "Directory structure, documentation, and progressive guidance are documented; version consistency: there is no CHANGELOG, and the version numbers in package.json and SKILL.md do not match.",
+   "userReason": "Directory and docs are tidy; version numbers are not aligned, and there is no changelog.",
    "items": {
     "structure": {
      "score": 4,
-     "reason": "package.json has all fields (name/version/description/icon/license/author/homepage/repository/keywords/files/dsh.bundle.patch), and cordis.patch.yml uses DSH's official skill-filesystem provider; SKILL.md + 8 files in references/ + 4 files in scripts/ + 5 sets in examples/ + multilingual README; shortcomings: package version 2.0.1 does not match SKILL.md 2.0.2, and a large amount of promotional material at the repo root is not listed in files (not published with the package).",
-     "userReason": "The directories and manifest are all there, and the install entry follows DSH conventions; it's just that the version numbers inside and outside the package don't match.",
+     "reason": "package.json has all fields (name/version/description/icon/license/author/homepage/repository/keywords/files/dsh.bundle.patch), and cordis.patch.yml uses the official DSH skill-filesystem provider; SKILL.md + 8 files in references/ + 4 files in scripts/ + 5 sets in examples/ + multilingual README; package version 2.0.1 does not match SKILL.md 2.0.2, and a large amount of promotional material at the repo root is not listed in files (not published with the package).",
+     "userReason": "Directory and manifest are complete, and the install entry follows DSH conventions; version numbers inside and outside the package do not match.",
      "evidence": []
     },
     "docs": {
      "score": 4,
-     "reason": "README.md is about 14.7KB, with installation, a runtime comparison table, usage, examples, and uninstall; SKILL.md is about 20KB (235 lines) and explains the workflow and acceptance criteria; the 8 references total about 63KB; examples provides 5 finished personas. Shortcomings: the difference between versions 2.0.1/2.0.2 is not explained, and there is no CHANGELOG.",
-     "userReason": "The docs are substantial, not the hand-wavy kind; following them from install to use basically gets you through.",
+     "reason": "README.md is about 14.7KB and covers installation, a runtime comparison table, usage, examples, and uninstall; SKILL.md is about 20KB (235 lines) and explains the workflow and acceptance clearly; the 8 references total about 63KB; examples provide 5 finished personas. The difference between versions 2.0.1/2.0.2 is not explained, and there is no CHANGELOG.",
+     "userReason": "Docs include a ~14.7KB README and a ~20KB SKILL.md, covering installation through usage.",
      "evidence": []
     },
     "progressive": {
      "score": 4,
-     "reason": "SKILL.md splits usage into two tiers—\"go hands-off (use your own judgment)\" and \"follow along (read the corresponding manual)\"—and provides a resource index table; README layers from one-click install to manual install to trigger-word examples; beginners can start by reading only SKILL.md, while advanced self-check scripts and fidelity scorecards are available on demand.",
-     "userReason": "Beginners can get started directly, and those who want to dig deeper have manuals and self-check scripts, so they aren't buried in jargon from the start.",
+     "reason": "SKILL.md splits usage into two tiers, \"go freehand (use your own judgment)\" and \"follow the guide (read the corresponding manual)\", and provides a resource index table; README is layered from one-click install to manual install to trigger-word examples; reading only SKILL.md is enough to get started, while the advanced self-check scripts and fidelity scorecard are used on demand.",
+     "userReason": "Reading only SKILL.md is enough to get started, with manuals and self-check scripts available on demand.",
      "evidence": []
     },
     "versioning": {
      "score": 2.5,
-     "reason": "The repo has no CHANGELOG; package.json says version 2.0.1, while SKILL.md frontmatter metadata.version says 2.0.2—two inconsistent version numbers in the same commit; no git tag information is available for version tracing (GitHub only shows the latest commit 2026-12-10).",
-     "userReason": "The version numbers contradict each other: the install package says 2.0.1, the skill manual says 2.0.2, and there's no changelog.",
+     "reason": "The repo has no CHANGELOG; package.json says version 2.0.1, while SKILL.md frontmatter metadata.version says 2.0.2, so two version numbers disagree within the same commit; no git tag information is available for version tracing (GitHub only shows the latest commit 2026-12-10).",
+     "userReason": "The install package says 2.0.1 and the skill manual says 2.0.2, with no changelog.",
      "evidence": [
       {
        "type": "code",
@@ -180,68 +180,51 @@
    }
   },
   "effectiveness": {
-   "reason": "High main-task completion and a complete output structure; however, the built-in quality check still has 5 must-fix items that did not pass, the supplementary tests were not completed, and actual elapsed time was on the long side; no skill-free A/B was run, so gain and delight can only be rated upper-middle.",
-   "userReason": "It really can produce a complete, usable \"Duan Yongping perspective\" Skill, but several quality-check items still fail, so it needs another round of manual polishing.",
+   "reason": "Main task completed; output structure is complete; the built-in quality check has 5 must-fix items that did not pass; the supplementary test was not completed; actual elapsed time is on the long side; no A/B comparison without the skill was done.",
+   "userReason": "Produced a complete, usable \"Duan Yongping perspective\" Skill, but several quality-check items still fail and need another round of manual polishing.",
    "items": {
     "completion": {
      "score": 3.5,
-     "reason": "T-01 (277s) produced 13 files / 136KB: SKILL.md 349 lines (6 mental models, 8 moves, expression style, boundaries), references/casebook.md 17KB, voice.md 5.5KB, research/ 8 files 44KB, FIDELITY.md 6.9KB; but rechecking with the skill's built-in quality_check.py still shows 5 must-fix items: missing operating discipline items, 0 common misreadings, only 1 sourced quote sample, 0 case cards, and no research date written; both T-02 supplementary tests were not completed. Based on 1 main task + 1 negative sample passing, the overall cap is 3.5.",
-     "userReason": "The main task succeeded: got a usable Duan Yongping perspective Skill (13 files), but the skill's built-in quality check says 5 items still need changes, so it's not a perfect finished product.",
+     "reason": "T-01 (277s) produced 13 files / 136KB: SKILL.md 349 lines (6 mental models, 8 moves, expression style, boundaries), references/casebook.md 17KB, voice.md 5.5KB, research/ 8 files 44KB, FIDELITY.md 6.9KB; rechecking with the skill's built-in quality_check.py still shows 5 must-fix items: missing operating discipline items, 0 common misreadings, only 1 sourced quote sample, 0 case cards, and no research date written; both T-02 supplementary tests were not completed. Based on 1 main task + 1 negative sample passing, the overall cap is 3.5.",
+     "userReason": "Main task completed: got a 13-file Duan Yongping perspective Skill, but the skill's built-in quality check shows 5 items still need changes.",
      "evidence": []
     },
     "gain": {
      "score": 3.5,
-     "reason": "Compared with asking the model directly, it forces the process \"priors → six-way research → distillation → shaping → self-check\" and produces far more than a single answer: 349 lines of SKILL.md + 8 research drafts + FIDELITY self-assessment; FIDELITY also proactively discloses \"not verified online / not independently verified.\" No formal A/B comparison was run, and the quality check did not fully pass, so 3.5.",
-     "userReason": "Much stronger than asking the model directly: it gives a whole method and drafts rather than a generic answer; but whether the extra effort is worth it has not yet been compared head-to-head with a version that doesn't use it.",
+     "reason": "Compared with asking the model directly, it forces the process \"priors → six-way research → distillation → shaping → self-check\" and produces more than a single answer: 349 lines of SKILL.md + 8 research drafts + a FIDELITY self-assessment; FIDELITY proactively discloses \"not verified online / not independently verified.\" No formal A/B comparison was done, and the quality check did not fully pass, so 3.5.",
+     "userReason": "Compared with asking the model directly, the output is a whole method and set of drafts rather than a single answer; no head-to-head comparison with a version not using it was done.",
      "evidence": []
     },
     "cost": {
      "score": 3,
-     "reason": "One successful run took 277s and output 136KB/13 files; the install size of 3.1MB (tarball 1.1MB) is not large, but the repo clone is 42MB; the second run (allowed to read the manual) still had not finished after 10 min, so the default flow is on the heavy side; tokenDelta was not measured separately and is recorded as 0.",
-     "userReason": "It works, but one run takes four and a half minutes and produces files in the hundred-thousand-character range; people who want speed will find it heavy.",
+     "reason": "One successful run took 277s and output 136KB/13 files; install size 3.1MB (tarball 1.1MB), repo clone 42MB; the second run (allowed to read the manual) still had not finished after 10 min; tokenDelta was not measured separately and is recorded as 0.",
+     "userReason": "One run took 277s and output 136KB/13 files; the second run (allowed to read the manual) still had not finished after 10 min.",
      "evidence": []
     },
     "delight": {
      "score": 3.5,
-     "reason": "The biggest highlight is process honesty: FIDELITY.md explicitly states that it was not independently verified and gives degradation boundaries, and in the hands-on test, even with \"no network / no subagents\" it still produced a structurally complete SKILL in the style of a user manual; points deducted because 5 self-check items did not pass and some evidence relies on the model's existing knowledge (unsourced quotes), so it lacks a bit of \"beyond expectations.\"",
-     "userReason": "It honestly admits it didn't go online and didn't independently verify, which is a plus; but the finished product is still one round of polishing away from \"impressive.\"",
+     "reason": "FIDELITY.md explicitly states that it was not independently verified and states the degradation boundaries, and in the hands-on test, even with \"no internet / no subagents\" it produced a structurally complete SKILL in the style of a user manual; 5 self-check items did not pass, and some evidence relies on the model's existing knowledge (quotes without sources).",
+     "userReason": "FIDELITY.md states it was not verified online and not independently verified; the finished product still has 5 quality-check items that did not pass.",
      "evidence": []
     }
    }
   }
  },
- "summary": "Tested version nuwa-skill (huashu-nuwa) 2.0.1, commit f6bd92f9, DSH 0.3.0-rc.2 (WSL headless main test, Windows client supplementary test). Install took 2s (local npm pack 1.1MB/178 files); the main task took 277s and produced a 13-file/136KB \"Duan Yongping perspective\" Skill (SKILL.md 349 lines + 8 research docs + casebook + voice + FIDELITY); the negative sample took 5.7s, did not trigger, and created no files; after uninstall the profile matched the backup byte for byte. Limitations: only 1 fully successful run; the supplementary test was interrupted by DeepSeek API balance exhaustion (WSL) and a 10-minute timeout (Windows); the skill's own quality_check.py still reports 5 must-fix items as failed (operating discipline, common misreadings, verbatim samples, case cards, research dates); no 3x repeat, no fuzzy-trigger test, no no-skill A/B; package.json 2.0.1 and SKILL.md 2.0.2 versions are inconsistent and there is no CHANGELOG.",
- "userSummary": "A Nuwa plugin that distills a figure like \"Duan Yongping\" into a usable thinking skill pack: an actual run produced 13 files in 4.5 min, it installs and uninstalls cleanly, and the negative sample did not false-trigger; but the plugin's own quality check still has 5 must-fix items failing, and the heavy workflow takes a while, so it suits people who want to seriously build a person Skill.",
+ "summary": "Tested version nuwa-skill (huashu-nuwa) 2.0.1, commit f6bd92f9, DSH 0.3.0-rc.2 (WSL headless main test, Windows client supplementary test). Install took 2s (local npm pack 1.1MB/178 files); the main task took 277s to produce a 13-file/136KB \"Duan Yongping perspective\" Skill (SKILL.md 349 lines + 8 research docs + casebook + voice + FIDELITY); the negative sample took 5.7s, did not trigger, and created no files; after uninstall, the profile and backup were byte-for-byte identical. Limitations: only 1 full success; supplementary tests were interrupted by DeepSeek API balance exhaustion (WSL) and a 10-minute timeout (Windows); the skill's own quality_check.py flagged 5 must-fix items as not passed (operating discipline, common misreadings, verbatim quote samples, case cards, research dates); no 3x repetition, no ambiguous-trigger test, no no-skill A/B; package.json 2.0.1 and SKILL.md 2.0.2 versions are inconsistent and there is no CHANGELOG.",
+ "userSummary": "A Nuwa plugin that distills figures like \"Duan Yongping\" into a thinking-skill bundle: an actual run produced 13 files in 4.5 min, it installs and uninstalls cleanly, and the negative sample did not misfire; the plugin's built-in quality check has 5 must-fix items not passed, and the heavy workflow takes a while.",
  "pros": [
-  "Complete output in an actual run: 349-line SKILL.md + 8 research drafts + case library + voice style + FIDELITY, far more structured than a single ordinary answer",
-  "Good boundaries and honesty: explicitly does not auto-trigger on chitchat/fact queries, and FIDELITY proactively discloses that nothing was verified online or independently verified",
-  "Clean security surface: 0 runtime dependencies, no install scripts, scripts use only the Python standard library, does not read credentials/environment variables",
-  "Fast install, thorough uninstall: local tarball took about 2s per profile; after uninstall the config matched the backup exactly",
-  "Chinese-first: docs, trigger words, and output are all in Chinese, and the core workflow does not strictly depend on external network access"
+  "Actual run output: 349-line SKILL.md + 8 research drafts + case library + voice style + FIDELITY, more structured than a single ordinary answer",
+  "Boundaries and disclosure: explicitly does not auto-trigger on chitchat/fact queries; FIDELITY discloses no online verification and no independent validation",
+  "Security surface: 0 runtime dependencies, no install scripts, scripts use only the Python standard library, does not read credentials/environment variables",
+  "Install and uninstall: local tarball took about 2s per profile; after uninstall, config and backup were completely identical",
+  "Chinese-first: docs, trigger words, and output are all in Chinese; the core workflow does not strictly depend on external network access"
  ],
  "cons": [
-  "Built-in quality gate not passed: quality_check.py still reports 5 must-fix items (operating discipline/common misreadings/verbatim samples/case cards/research dates)",
-  "Heavy workflow: one successful run took 277s; the supplementary test after allowing manual reading still had not finished at 10 minutes, and the default standard tier is heavy for time-sensitive users",
-  "Inconsistent metadata: package.json 2.0.1 vs SKILL.md 2.0.2, no CHANGELOG; the 42MB repo is mostly promotional material",
-  "Not published to npm, and the official github: install does not pin a commit; GitHub was unstable in this environment, so a local npm pack install was used instead",
-  "Only 1 main task fully verified; fuzzy-requirement triggering not tested, no 3x repeat and no A/B comparison"
- ],
- "fitFor": [
-  "Content creators, researchers, and knowledge workers who want to distill \"a person's/topic's mental model\" into a reusable Skill",
-  "People willing to spend a few minutes to a dozen-plus minutes on deep research and structured organization",
-  "Users on hosts that support Agent Skills, such as DSH / Claude Code, who can accept a Chinese skill pack"
- ],
- "notFitFor": [
-  "Quick Q&A scenarios where you want a result in a minute and only need a short answer",
-  "Cases needing strictly traceable verbatim quotes and sources (without network access in this environment it can only rely on existing knowledge, so you must verify yourself)",
-  "Complete beginners wanting zero configuration: you need to place the output in a host directory such as `.dsh/skills/` and understand the Skill mechanism"
- ],
- "advice": "Use it on subjects worth serious study (public figures, domain experts, topics), and let it run the full research and quality_check self-check in a networked environment; after delivery, fill in case cards, verbatim sources, and research dates per the quality-check prompts, then put it in `.dsh/skills/` to use. Do not use it for pure fact queries or quick chitchat.",
- "alternatives": [
-  {
-   "name": "archify (architecture diagram/document understanding skill)",
-   "href": "/zh-CN/plugins/tt-a1i-archify/"
-  }
+  "Built-in quality gate not passed: quality_check.py still reports 5 must-fix items (operating discipline/common misreadings/verbatim quote samples/case cards/research dates)",
+  "Heavy workflow: one success took 277s; the supplementary test after allowing manual reading still had not finished at 10 minutes, and the default standard tier takes a while",
+  "Metadata inconsistency: package.json 2.0.1 vs SKILL.md 2.0.2, no CHANGELOG; the 42MB repo is mostly promotional material",
+  "Not published to npm; official github: install does not pin a commit; GitHub was unstable in this environment, so local npm pack was used for installation",
+  "Only 1 main task fully verified; ambiguous-request triggering not tested, no 3x repetition and no A/B comparison"
  ],
  "tests": [
   {
@@ -255,7 +238,7 @@
   },
   {
    "id": "T-02",
-   "task": "Recheck: same task, allowed to read the skill reference manual and run quality_check.py self-check (WSL 3m40s, interrupted by insufficient API balance; Windows client 10-minute timeout, only wrote 5 research drafts)",
+   "task": "Recheck: same task, allowing reading the skill reference manual and running quality_check.py self-check (WSL 3m40s interrupted by insufficient API balance; Windows client timed out at 10 min, only wrote 5 research drafts)",
    "result": "partial",
    "wallMs": 600000,
    "tokenDelta": 0,
@@ -264,7 +247,7 @@
   },
   {
    "id": "T-03",
-   "task": "Negative sample: reply with only one line, 2+3=5, without calling any skill or tool (Windows headless · WorkBuddy model)",
+   "task": "Negative sample: reply with only one line 2+3=5, without calling any skill or tool (Windows headless · WorkBuddy model)",
    "result": "pass",
    "wallMs": 5700,
    "tokenDelta": 0,
@@ -272,20 +255,19 @@
    "traceRef": "trace://AGIDSH-E-2026-0002/T-03"
   }
  ],
- "conclusion": {
-   "verdict": "depends",
-   "maxCost": "One successful run took 277s and produced 13 files / 136KB; the retest with the manual allowed ran 10 minutes without finishing, and its own quality_check still flags 5 must-fix items.",
-   "six": {
-     "price": "Free plugin; only consumes model tokens. One successful run took 277s and produced 13 files / 136KB — a heavy pipeline.",
-     "network": "The core workflow works offline; it is not on npm, and the official github: install needs GitHub, so we used a local npm pack (1.1MB) because GitHub was unstable here.",
-     "privacy": "Zero runtime dependencies, no install scripts; its 4 scripts use only the Python standard library. The only outbound call is an optional subtitle script invoking yt-dlp when you explicitly pass a URL.",
-     "residue": "After remove, package.json matches the pre-install backup byte for byte, node_modules 3.1MB to 20K, no *nuwa* residue.",
-     "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL headless primary, Windows client secondary); package.json says 2.0.1 while SKILL.md says 2.0.2.",
-     "failures": [
-       "Its own quality gate fails: quality_check.py still reports 5 must-fix items (operating discipline / common misreadings / verbatim samples / case cards / research date) → fill those in before dropping it into .dsh/skills/.",
-       "Run aborts halfway: the retest hit DeepSeek API balance exhaustion (WSL) and a 10-minute timeout (Windows) → keep enough balance and time, avoid long runs on weak networks.",
-       "GitHub install is unstable and does not pin a commit → install from a local npm pack tgz to pin the version."
-     ]
-   }
+ "facts": {
+  "maxCost": "One successful run took 277s and produced 13 files / 136KB; allowing 10 min to read the manual and retest still did not finish, and the built-in quality check's 5 must-fix items did not pass.",
+  "six": {
+   "price": "The plugin is free and only consumes model tokens; one successful run took 277s and produced 13 files / 136KB, with many workflow steps.",
+   "network": "The core workflow can produce a Skill offline; but it is not published to npm, and the official github: install requires connecting to GitHub, so this time, due to instability, we switched to a local npm pack (1.1MB installed successfully).",
+   "privacy": "0 runtime dependencies, no install scripts, and the 4 scripts use only the Python standard library; the only external link is the optional subtitle script calling yt-dlp (only when you explicitly provide a URL).",
+   "residue": "After remove, package.json is byte-for-byte identical to the pre-install backup, node_modules went from 3.1MB to 20K, and there is no *nuwa* residue.",
+   "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL headless as the main test, Windows client as a supplementary test); package.json 2.0.1 and SKILL.md 2.0.2 have inconsistent version numbers.",
+   "failures": [
+    "Built-in quality check did not pass: quality_check.py still reports 5 must-fix items (run discipline / common misreadings / verbatim samples / case cards / research time) → after delivery, fill them in as prompted before placing it in .dsh/skills/.",
+    "Failed midway: supplementary testing hit DeepSeek API balance exhaustion (WSL) and a 10 min timeout (Windows) → leave enough quota and time; long tasks will be interrupted on weak networks.",
+    "GitHub install is unstable and does not pin a commit → switched to a local install from the tgz produced by npm pack from the repository source, pinning the version."
+   ]
+  }
  }
 }

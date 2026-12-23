@@ -7,22 +7,18 @@ import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { VOLUMES, firstSlug } from "../data/guide-volumes";
 import TriageCards from "./TriageCards.astro";
-import PickBoard from "./PickBoard.astro";
 import WeeklyUpdates from "./WeeklyUpdates.astro";
-import { PICKS } from "../data/picks";
 import { WEEKLY } from "../data/weekly";
 import { getLatestRelease } from "../lib/releases/repo";
 import { releaseToWeekly } from "../data/release-notes";
-import { getPickCards } from "../utils/picks-data";
 import { getSiteStats } from "../utils/site-stats";
 import { getCuratedCards, getRecentUpdated } from "../utils/curation-data";
 import { SITE_ORIGIN } from "../utils/site-data";
 
-const pickCards = getPickCards(PICKS.mustHave);
 const ROUTE_STEPS = [
 	{ key: "install", zh: "装得上", en: "Install", descZh: "3 分钟把 DSH 跑起来", descEn: "Get DSH running in 3 minutes", href: "start", ctaZh: "去装 →", ctaEn: "Start →" },
 	{ key: "config", zh: "跑得通", en: "Run", descZh: "配模型、发第一条消息", descEn: "Configure a model, send your first message", href: "dsharness-guide/quickstart/02-providers", ctaZh: "看配置 →", ctaEn: "Configure →" },
-	{ key: "pick", zh: "选得对", en: "Choose", descZh: "按手上的活挑，不瞎装", descEn: "Pick by the job, not blind installs", href: "plugins", ctaZh: "去挑插件 →", ctaEn: "See picks →" },
+	{ key: "pick", zh: "按场景找", en: "Browse", descZh: "按 10 个工作场景整理，附 L0 与实测数据", descEn: "Organized into 10 work scenes, with L0 and test data", href: "plugins", ctaZh: "看插件精选 →", ctaEn: "See curated plugins →" },
 	{ key: "play", zh: "玩出花", en: "Play", descZh: "每周一个新玩法，照着就能试", descEn: "A new playbook every week, ready to try", href: "play", ctaZh: "看玩法 →", ctaEn: "See playbooks →" },
 ];
 const routeL = (p: string) => L(p);
@@ -95,7 +91,7 @@ const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n
 
 			<h1>{t("Master DeepSeek Harness from here", "从这里玩转 DeepSeek Harness")}</h1>
 			<p class="ds-hero-sub">
-				{t("Install it, get it running, pick the right plugins, and find out what else it can do — a Chinese community guide and playbook for DeepSeek Harness.", "装得上、跑得通、选得对、玩出花——中文用户的 DeepSeek Harness 指南与玩法社区。")}
+				{t("Install it, get it running, find plugins by scene, and find out what else it can do — a Chinese community guide and playbook for DeepSeek Harness.", "装得上、跑得通、按场景找、玩出花——中文用户的 DeepSeek Harness 指南与玩法社区。")}
 			</p>
 			<div class="ds-hero-cta">
 				<a class="ds-hero-btn is-primary" href={L("start")} data-px="hero_cta_click" data-px-props={JSON.stringify({ cta: "start" })}>
@@ -161,19 +157,17 @@ const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n
 			</ol>
 		</section>
 
-		<PickBoard cards={pickCards} zh={zh} locale={locale} />
-
 		<WeeklyUpdates items={weeklyItems} zh={zh} locale={locale} moreHref={L("releases")} moreLabel={t("All DSH releases →", "全部版本动态 →")} />
 
 		<section class="ds-fish" aria-label={t("Ask the fish", "问小鱼")}>
 			<div class="fish-copy">
 				<span class="fish-kicker">ASK THE FISH</span>
-				<b>{t("Not sure? Ask the fish.", "不会选？问问小鱼。")}</b>
+				<b>{t("Can't find it? Ask the fish.", "找不到？问问小鱼。")}</b>
 				<span>{t("She only answers from the site — and says so when she doesn't know.", "她只答站内检索到的东西，不知道就直说。")}</span>
 			</div>
 			<div class="fish-chips">
 				<button type="button" data-fish-ask={t("How do I install DeepSeek Harness?", "DeepSeek Harness 怎么装？")}>{t("How to install", "怎么装 DSH")}</button>
-				<button type="button" data-fish-ask={t("Which DSH plugins should I install first?", "有哪些值得先装的 DSH 插件？")}>{t("Must-install plugins", "先装什么插件")}</button>
+				<button type="button" data-fish-ask={t("Which DSH plugins are listed on the site?", "站内收录了哪些 DSH 插件？")}>{t("What plugins are listed", "站内有哪些插件")}</button>
 				<button type="button" data-fish-ask={t("The input box is greyed out — what do I do?", "DSH 的输入框是灰的，怎么办？")}>{t("Input box is grey", "输入框是灰的")}</button>
 			</div>
 		</section>

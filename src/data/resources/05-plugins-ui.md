@@ -1,6 +1,6 @@
 # 精选插件：界面与执行
 
-**下篇是另外三组：浏览器、视觉与界面（18 条），沙箱与执行（4 条），主题与皮肤（1 条）。这一组离"好用"最近，也最容易踩权限、许可证与兼容性的坑。**
+**下篇是另外三组：浏览器、视觉与界面（18 条），沙箱与执行（4 条），主题与皮肤（1 条）。这一组与权限、许可证和兼容性的关联最直接。**
 
 ## 浏览器、视觉与界面（18 条）
 
@@ -39,7 +39,7 @@
 | 插件 | 做什么 | 星标 | 我们的核对 |
 |---|---|---:|---|
 | [sandbox-micro](/zh-CN/plugins/omdsh-dev-sandbox-micro/) | fail-closed 的 microsandbox microVM 能力；安装后 Provider 与模型工具默认关闭，必须分别显式启用，平台检查失败不会降级为无约束宿主执行 | 4 | L0 注意 |
-| [dsh-credentials-keyring](/zh-CN/plugins/irisnb-dsh-credentials-keyring/) | 用 Windows Credential Manager / macOS Keychain / Linux Secret Service 替代明文凭据文件，在无 Secret Service 的 Linux 上 fail closed；MIT、`0.1.0`，尚无 npm / Release，早期 | 3 | L0 通过 |
+| [dsh-credentials-keyring](/zh-CN/plugins/irisnb-dsh-credentials-keyring/) | 用 Windows Credential Manager / macOS Keychain / Linux Secret Service 取代明文凭据文件，在无 Secret Service 的 Linux 上 fail closed；MIT、`0.1.0`，尚无 npm / Release，早期 | 3 | L0 通过 |
 | [dsh-win32](/zh-CN/plugins/sjh9714-dsh-win32/) | Windows 版 DSH 的诊断、验收与安全修复工具；MIT、`0.17.0`，CI 覆盖 Node 22.19 / 24 与 npm hoisted、pnpm strict 安装 | 175 | L0 通过 |
 | [dsh-exec-extension](https://github.com/LvDAO/dsh-exec-extension) | 为 Headless Profile 加一次性 Exec CLI：stdin、`@file`、工作目录、模型、超时、JSONL 输出和权限模式都是逐次参数；MIT、`v0.1.0`，固定 DSH `0.1.0-rc.7` | — | 未收录 |
 

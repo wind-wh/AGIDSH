@@ -13,7 +13,7 @@
  "evaluatedAt": "2026-12-16",
  "recheckDue": "2027-03-16",
  "dshVersion": "0.3.0-rc.2",
- "environment": "Windows 11 · local DSH client built-in CLI 0.3.0-rc.2 · Node 24.22.3 · pnpm 11.28.5 · WorkBuddy model deepseek-v4.1-flash (headless profile); PowerShell in the sandbox is rejected by Windows ACL (SetNamedSecurityInfoW failed Win32 5), so scripts cannot run",
+ "environment": "Windows 11 · local DSH client built-in CLI 0.3.0-rc.2 · Node 24.22.3 · pnpm 11.28.5 · WorkBuddy model deepseek-v4.1-flash (headless profile); PowerShell in the sandbox was rejected by Windows ACL (SetNamedSecurityInfoW failed Win32 5), so scripts could not run",
  "evaluators": [
   "AGIDSH Editorial Team"
  ],
@@ -24,7 +24,7 @@
    {
     "key": "security",
     "status": "pass",
-    "note": "Static spot check of the 464-file package: package.json has no preinstall/install/postinstall scripts; the core is SKILL.md + references + local Python/Node scripts; no eval/new Function, no reading of ~/.ssh/credentials, and no obfuscated code found. Caveats: scripts/render-video-seek.js calls spawnSync('ffmpeg'); scripts/cloud/ai-review-video.py can optionally upload videos to Volcengine Ark (requires ARK_API_KEY, declared in .env.example); fetch_images.py / gen_image.py require the user to explicitly provide a URL/API. No full file-by-file audit or dynamic traffic capture was done."
+    "note": "Static spot check of the 464-file package: package.json has no preinstall/install/postinstall scripts; the core is SKILL.md + references + local Python/Node scripts; no eval/new Function, no reading of ~/.ssh/credentials, and no obfuscated code found. Note: scripts/render-video-seek.js calls spawnSync('ffmpeg'); scripts/cloud/ai-review-video.py can optionally upload videos to Volcengine Ark (requires ARK_API_KEY, declared in .env.example); fetch_images.py / gen_image.py require the user to explicitly provide a URL/API. No full file-by-file audit or dynamic traffic capture was done."
    },
    {
     "key": "installable",
@@ -34,12 +34,12 @@
    {
     "key": "domestic",
     "status": "pass",
-    "note": "The docs and SKILL.md are entirely in Chinese (plus an English README); the core HTML design workflow can produce output offline (3 single-file HTML versions were delivered in this run without network access); the optional cloud review/audio/image-generation capabilities access domestic services (Volcengine Ark, Doubao TTS) and require your own keys, without affecting core functionality."
+    "note": "The docs and SKILL.md are entirely in Chinese (plus an English README); the core HTML design workflow can produce output offline (3 single-file HTML versions were delivered in this run without network access); the optional cloud review/audio/image-generation capabilities access domestic services (Volcengine Ark, Doubao TTS) and require your own Key, without affecting core functionality."
    },
    {
     "key": "uninstallable",
     "status": "pass",
-    "note": "After dsh plugin --profile headless remove huashu-design, package.json is back to containing only the evaluation dsh-connect-workbuddy; node_modules went from 103,130,223B → 6,667,806B; Get-ChildItem filtered by *huashu* shows no leftovers."
+    "note": "After dsh plugin --profile headless remove huashu-design, package.json is back to containing only the evaluation dsh-connect-workbuddy; node_modules went from 103,130,223B → 6,667,806B; Get-ChildItem filtered for *huashu* shows no leftovers."
    }
   ],
   "cap": null,
@@ -48,157 +48,157 @@
  },
  "dimensions": {
   "trust": {
-   "reason": "Transparent provenance (MIT, public repo, pinned commit), core has no install scripts; but the package is 41MB/464 files with a large script surface (35 scripts, including ffmpeg/optional cloud review/image generation/screenshot capture), and no full file-by-file audit or sandbox packet capture was done, so trust is rated upper-middle, not high.",
-   "userReason": "It's a publicly open-source skill package with clear provenance; but it ships hundreds of files and quite a few optional network capabilities, so before installing you should know it can run local commands.",
+   "reason": "Transparent provenance (MIT, public repo, pinned commit), no install scripts in the core; but the package is 41MB/464 files with a large script surface (35 scripts, including ffmpeg/optional cloud review/image generation/screenshot capture), and no full file-by-file audit or sandbox packet capture was done, so trust is rated upper-middle, not high.",
+   "userReason": "It's a publicly open-source skill bundle with clear provenance; but it ships with hundreds of files and quite a few optional network capabilities, it can run local commands after install.",
    "items": {
     "scan": {
      "score": 3.5,
      "reason": "Tarball has 464 files (assets 350 / references 48 / scripts 35 / demos 23); package.json has no install hooks; spot checks found no eval/new Function/obfuscation/credential paths. But the scan surface is large: render-video-seek.js uses child_process spawnSync to call ffmpeg; scripts/cloud/ai-review-video.py can send videos to https://ark.cn-beijing.volces.com (ARK_API_KEY, documented in .env.example); multiple Python scripts involve network screenshot capture/image generation; no full file-by-file audit or dynamic packet capture was done.",
-     "userReason": "No backdoor or password-stealing code seen; but it ships quite a few scripts that call local commands and (optionally) network services, so it can't all be seen at a glance.",
+     "userReason": "No backdoor or password-stealing code seen; but it ships with quite a few scripts that call local commands and (optionally) network services, so it can't all be checked at a glance.",
      "evidence": []
     },
     "permission": {
      "score": 3.5,
      "reason": "cordis.patch.yml only reuses DSH's skill-filesystem provider to locate the package directory; core HTML design needs no system credentials. But to do screenshots/export/animation, the skill needs to execute Python/Node/ffmpeg/Playwright locally, and optional features read API keys (ARK_API_KEY / DOUBAO_*) and make external requests; the permission boundary depends on whether the user actively enables these optional scripts.",
-     "userReason": "Pure HTML design doesn't touch accounts; but if you want screenshots, video export or cloud review, you have to let it run local scripts and use the API keys you configured.",
+     "userReason": "Pure HTML design doesn't touch accounts; but if you want screenshots, video export, or cloud review, you have to let it run local scripts and use the API keys you configured.",
      "evidence": []
     },
     "supplyChain": {
      "score": 3.5,
-     "reason": "GitHub alchaincyf/huashu-design (MIT, 32,377 stars at review time, latest commit 2026-12-10), pinned commit 43dc9018; package.json 3.5.0 matches SKILL.md 3.5.0. Deductions: not published to npm, README recommends github: install without pinning a commit; depends on pdf-lib / playwright / pptxgenjs, adding +26 packages / 103MB after install; the 41MB package (464 files, assets 47MB, 41MB compressed) is on the heavy side.",
+     "reason": "GitHub alchaincyf/huashu-design (MIT, 32,377 stars at review time, latest commit 2026-12-10), pinned commit 43dc9018; package.json 3.5.0 matches SKILL.md 3.5.0. Not published to npm; the github: install command in the README doesn't pin the commit; depends on pdf-lib / playwright / pptxgenjs, adding +26 packages / 103MB after install; package size 41MB (464 files, assets 47MB, 41MB compressed).",
      "userReason": "The open-source project's author and provenance are clear, and the version numbers line up; but it's a 41MB package that also installs Playwright and other dependencies, taking 103MB after install.",
      "evidence": []
     },
     "domestic": {
      "score": 4,
-     "reason": "Chinese documentation and Chinese instructions are complete, and the core HTML design workflow can be done fully locally offline; this run, under the goal of offline design, produced three versions of 1440×900 single-file HTML with no external requests; optional cloud review/voice/image generation use only domestic services (Volcano Ark, Doubao) and require the user's own key.",
+     "reason": "Chinese documentation and Chinese instructions are complete, and the core HTML design workflow can be done fully locally offline; this run, targeting offline design, produced three versions of 1440×900 single-file HTML with no external requests; optional cloud review/voice/image generation use only domestic services (Volcano Ark, Doubao) and require the user's own key.",
      "userReason": "Chinese instructions are complete, and design drafts can be produced offline; the extra network capabilities are all optional domestic services.",
      "evidence": []
     }
    }
   },
   "reliability": {
-   "reason": "Installs and uninstalls cleanly, and a single hands-on run exited normally after 809s; but one full task did not reach a final draft (stopped at mandatory direction approval), and environment script execution was blocked by ACL, so stability and error handling can only get conservative scores.",
-   "userReason": "Install and uninstall both went smoothly; one run took 13.5 min, and the first time it only gave three initial drafts without a final one, so a human has to pick one.",
+   "reason": "Installs and uninstalls cleanly, and a single hands-on run exited normally after 809s; but one full task didn't reach a final draft (stopped at mandatory direction approval), and environment script execution was blocked by ACL, so stability and error handling can only get conservative scores.",
+   "userReason": "Install and uninstall are smooth; a run takes 13.5 min, and the first run only gave three initial drafts without a final one, so a human has to pick one.",
    "items": {
     "install": {
      "score": 3.5,
-     "reason": "Local tarball installed via the client's dsh plugin --profile headless add in 13.3s, +26 packages, node_modules 103MB; no errors during install. Deductions: not published to npm, the README's github: command was not reproduced (this environment used a local pack); package.json declares no engines/DSH version; Playwright browsers are not installed automatically with dependencies.",
-     "userReason": "Install finished in 13 seconds, but you have to wait for it to pull 100MB of dependencies; installing directly from GitHub per the README was not verified.",
+     "reason": "Local tarball installed via the client's dsh plugin --profile headless add in 13.3s, +26 packages, node_modules 103MB; no errors during install. Deductions: not published to npm, the README's github: command wasn't reproduced (this environment used a local pack); package.json doesn't declare engines/DSH version; Playwright browsers aren't installed automatically with dependencies.",
+     "userReason": "Install finished in 13 seconds, but you have to wait for it to pull 100MB of dependencies; installing straight from GitHub per the README wasn't verified.",
      "evidence": []
     },
     "stability": {
      "score": 3,
-     "reason": "Only 1 main task was fully executed: EXIT 0 after 809s, no crashes/hangs during the process, producing 3 versions of HTML initial drafts + 5 positioning documents; but the final-draft workflow was not completed, and no 3x repeat was done. Single success, duration 13.5 min, so 3 is given per the calibrated cap.",
+     "reason": "Only 1 main task was run to completion: EXIT 0 after 809s, no crashes/hangs during the run, producing 3 HTML initial drafts + 5 positioning documents; but the final-draft workflow wasn't completed, and no 3x repeat was done. Single success, duration 13.5 min, scored 3 per the calibrated cap.",
      "userReason": "It only ran once and took 13.5 min, ending at \"please choose A/B/C\"; without repeated verification, it can't be called very stable.",
      "evidence": []
     },
     "errorHandling": {
      "score": 3,
-     "reason": "When the sandbox blocked PowerShell execution (Windows ACL SetNamedSecurityInfoW failed Win32 5), the model did not report false success: in polish-log.md / direction-approved.md it honestly stated that screenshots, polish.py, lint, and verify were not run, and substituted code review; but there is no automatic fallback workaround, and error inputs such as path dependencies/missing browser were not tested.",
-     "userReason": "When scripts couldn't run, it honestly admitted it and recorded it in the docs; but it can only fall back to manual code review and can't work around environment issues itself.",
+     "reason": "When the sandbox blocked PowerShell execution (Windows ACL SetNamedSecurityInfoW failed Win32 5), the model didn't report false success: it noted in polish-log.md / direction-approved.md that screenshots, polish.py, lint, and verify weren't run, and substituted code review; there was no automatic fallback workaround, and error inputs like path dependencies/missing browser weren't tested.",
+     "userReason": "When it couldn't run scripts, it honestly admitted it and recorded that in the docs; but it could only fall back to manual code review and couldn't work around the environment issue itself.",
      "evidence": []
     },
     "reversibility": {
      "score": 4.5,
      "reason": "After dsh plugin --profile headless remove huashu-design, package.json matches the pre-install backup, retaining only dsh-connect-workbuddy; node_modules dropped from 103,130,223B to 6,667,806B, with no *huashu* residue.",
-     "userReason": "Uninstall left everything clean: usage went from 103MB back to 6.7MB, and the config is the same as before install.",
+     "userReason": "Uninstall is completely clean, usage drops from 103MB back to 6.7MB, and the config is the same as before install.",
      "evidence": [
       {
        "type": "trace",
        "label": "Uninstall rollback comparison (Windows headless profile)",
-       "quote": "remove huashu-design → package.json restored to only dsh-connect-workbuddy; node_modules 103,130,223B→6,667,806B; Get-ChildItem -Filter '*huashu*' returned no results"
+       "quote": "remove huashu-design → package.json restored to only dsh-connect-workbuddy; node_modules 103,130,223B→6,667,806B; Get-ChildItem -Filter '*huashu*' returns nothing"
       }
      ]
     }
    }
   },
   "adaptability": {
-   "reason": "The capability boundaries, inputs/outputs, and workflow are written very clearly, and scenario fit is high; but the mandatory three-direction approval requires human intervention for headless single-turn use, and negative-sample triggering was not tested.",
-   "userReason": "The instructions make clear what it can and cannot do; but it insists you pick a direction first, so automated end-to-end scenarios get stuck.",
+   "reason": "Capability boundaries, inputs/outputs, and working method are clearly documented, with high scenario match; the mandatory three-direction approval requires human intervention for headless single-turn use, and negative-sample triggering was not tested.",
+   "userReason": "The instructions make clear what it can and cannot do; but it requires choosing a direction first, so scenarios that should run automatically get stuck.",
    "items": {
     "boundary": {
      "score": 4,
-     "reason": "SKILL.md explicitly states \"Scope: HTML visual output (interactive prototypes/design variants/HTML decks/animations/infographics/App Store images)\" and explicitly excludes \"production-grade Web Apps, SEO websites, systems requiring a backend\"; references include extensive boundary/anti-pattern and validation docs; the direction approval gate (direction-approved.md) hard-codes that three directions must be given first.",
-     "userReason": "It knows it only handles visual design, not backends/production websites; and it forces you to look at three directions before starting.",
+     "reason": "SKILL.md explicitly states \"Scope: HTML visual output (interactive prototypes/design variants/HTML decks/animations/infographics/App Store images)\" and explicitly excludes \"production-grade Web Apps, SEO websites, systems requiring a backend\"; references contain extensive boundary/anti-pattern and validation docs; the direction approval gate (direction-approved.md) hard-codes that three directions must be given first.",
+     "userReason": "Only does visual design, not backend/production websites; forces you to look at three directions before starting.",
      "evidence": []
     },
     "trigger": {
      "score": 3,
-     "reason": "When explicitly named \"use the huashu-design skill\", it loaded successfully and executed the full design workflow (produced directions.md/brand-spec.md/3 demos/direction-approved.md); no negative-sample trigger test was done, and the description contains very broad Chinese trigger phrases (\"make an HTML page\", \"make something good-looking\"), so there is a risk of false triggering; trigger is given 3.0, below the calibration cap.",
+     "reason": "When explicitly named \"use the huashu-design skill,\" it loaded successfully and executed the full design process (produced directions.md/brand-spec.md/3 demos/direction-approved.md); no negative-sample trigger test was done, and the description contains very broad Chinese trigger phrases (\"make an HTML page,\" \"make something good-looking\"), so there is a risk of false triggering; trigger is given 3.0, below the calibration cap.",
      "userReason": "It works when you name it; but broad phrasing like \"make a good-looking page\" might also summon it, so it's easy to trigger by mistake, and that hasn't been tested.",
      "evidence": []
     },
     "ioClarity": {
      "score": 4,
-     "reason": "SKILL.md clearly specifies output forms (single-file HTML, deck, animation), the delivery workflow, the resource table, and script usage; references cover 48 topics (directions, style library, validation, polish); the artifacts from this hands-on test were written to design-demos/dir-1..3.html, with readable process files such as brand-spec / directions / direction-approved / polish-log.",
-     "userReason": "What to deliver and how to accept it are written in detail; the output files also make it clear what's going on.",
+     "reason": "SKILL.md clearly specifies output forms (single-file HTML, deck, animation), delivery process, resource table, and script usage; references cover 48 topics (directions, style library, validation, polish); the artifacts from this hands-on test were written to design-demos/dir-1..3.html, with readable process files such as brand-spec / directions / direction-approved / polish-log.",
+     "userReason": "What to deliver and how to accept it are written in detail; the output files also make it clear what's being done.",
      "evidence": []
     },
     "scenarioMatch": {
      "score": 4,
-     "reason": "Aimed at high-frequency creative scenarios of \"using HTML to make high-fidelity prototypes, visual mockups, decks, animations, infographics\"; very practical for visual direction exploration for sites/products; a clear vertical capability compared with ordinary code generation.",
-     "userReason": "A great fit for visual work like event pages, product prototypes, and presentation decks; it has more design discipline than just asking the model to write a page.",
+     "reason": "Aimed at high-frequency creative scenarios of \"making high-fidelity prototypes, visual mockups, decks, animations, and infographics with HTML\"; has practical use for visual direction exploration for sites/products; a clear vertical capability compared with ordinary code generation.",
+     "userReason": "Used for visual content like event pages, product prototypes, and presentation decks; compared with asking the model to write a page directly, the output includes design structure.",
      "evidence": []
     }
    }
   },
   "convention": {
-   "reason": "Structure, docs, and guidance are solid; version numbers are consistent and the directory layout is tidy; the main gaps are no CHANGELOG and an oversized asset bundle.",
-   "userReason": "Everything is tidy and the instructions are thick; it's just that the package is too big and there's no changelog.",
+   "reason": "Includes structure, documentation, and guidance content; version numbers are consistent and the directory layout is tidy; missing CHANGELOG, and the asset bundle is too large.",
+   "userReason": "Everything is tidy and the instructions are thick; the only issues are the package is too big and there's no changelog.",
    "items": {
     "structure": {
      "score": 4,
-     "reason": "package.json has all fields (name/version/description/license/author/repo/keywords/files/dsh.bundle.patch/dependencies); cordis.patch.yml reuses the DSH skill-filesystem; SKILL.md + 48 references + 35 scripts + 23 demos + 350 assets are clearly layered; version 3.5.0 is consistent in three places. Deduction: assets 47MB are distributed with the package, 41MB overall.",
-     "userReason": "The directory layering is clear, the manifest is complete, and versions are consistent; it's just that the asset materials are heavy and take up space when installed.",
+     "reason": "package.json fields are complete (name/version/description/license/author/repo/keywords/files/dsh.bundle.patch/dependencies); cordis.patch.yml reuses DSH skill-filesystem; SKILL.md + 48 references + 35 scripts + 23 demos + 350 assets are clearly layered; version 3.5.0 is consistent in three places. Deductions: assets 47MB are distributed with the package, 41MB overall.",
+     "userReason": "The directory layering is clear, the manifest is complete, and versions are consistent; the asset materials are large and take up space after installation.",
      "evidence": []
     },
     "docs": {
      "score": 4,
-     "reason": "README.md 36KB + README.en.md 36KB, covering installation, triggering, examples, and applicable scenarios; SKILL.md 21.7KB; 48 reference docs (direction library/style library/validation/animation, etc.); SECURITY.md 7.4KB; shortcoming: no CHANGELOG found.",
-     "userReason": "The docs are extensive and detailed, almost a design manual; but there's no changelog, so checking version changes is inconvenient.",
+     "reason": "README.md 36KB + README.en.md 36KB, covering installation, triggering, examples, and applicable scenarios; SKILL.md 21.7KB; 48 reference documents (direction library/style library/validation/animation, etc.); SECURITY.md 7.4KB; shortcoming: no CHANGELOG found.",
+     "userReason": "The docs are extensive and detailed, almost a design manual; but there's no changelog, so checking version changes isn't convenient.",
      "evidence": []
     },
     "progressive": {
      "score": 4,
-     "reason": "SKILL.md offers two paths, \"let it run\" / \"follow along\", and gives selection advice based on model tier and context conditions; the three things to do at the start and the script commands can be followed directly; advanced capabilities (deck, animation, PPTX) are consulted on demand via references and don't block the core design workflow.",
-     "userReason": "Beginners can follow the steps, and experienced users can go straight to work; the more complex types you want to make also have corresponding manuals.",
+     "reason": "SKILL.md offers two paths, \"let it run\" / \"follow along,\" and gives selection guidance based on model tier and context conditions; the three things to do at kickoff and the script commands can be followed directly; advanced capabilities (deck, animation, PPTX) are looked up on demand via references and don't block the core design process.",
+     "userReason": "You can follow the steps or just let it run; there are also manuals for the more complex types you want to make.",
      "evidence": []
     },
     "versioning": {
      "score": 3,
-     "reason": "Both package.json and SKILL.md are marked 3.5.0 (consistent this time); but no CHANGELOG is found at the repo root, and the README gives no version change notes; only traceable via commits (43dc9018, 2026-12-10).",
-     "userReason": "The version numbers themselves match, but there's no changelog, so after an upgrade the only way to see what changed is to dig through commit history.",
+     "reason": "package.json and SKILL.md both mark 3.5.0 (consistent this time); but no CHANGELOG is found in the repo root, and README gives no version change notes; can only be traced via commits (43dc9018, 2026-12-10).",
+     "userReason": "The version numbers themselves match, but there's no changelog, so after an upgrade you can only dig through commit history to see what changed.",
      "evidence": []
     }
    }
   },
   "effectiveness": {
-   "reason": "The three direction drafts produced are highly polished and read well; however, the main task did not deliver a final version (it stopped at the user selection gate), took 13.5 min, and the package is 103MB, so efficiency and completion are limited.",
-   "userReason": "All three direction drafts are quite thoughtful and can be opened directly; but it didn't give a final version and still needs a person to choose, and waiting 13 min is a bit long.",
+   "reason": "The three direction drafts delivered are highly polished and read well; the main task did not deliver a final version (it stopped at the user selection gate), took 13.5 min, and the package is 103MB.",
+   "userReason": "The three direction drafts can be opened directly; no final version was provided, and the user needs to choose, taking 13 min.",
    "items": {
     "completion": {
      "score": 2.5,
-     "reason": "After T-01 ran for 809s (EXIT 0), it did not produce the required ./out/agidsh-home.html; it only delivered three 1440×900 single-file HTML versions under design-demos/ (24,629 / 18,555 / 27,211B) plus directions.md, brand-spec.md, product-facts.md, polish-log.md, and direction-approved.md; direction-approved.md still has status \"awaiting user selection\"; the skill enforces a three-direction approval gate, and the headless single turn did not auto-finalize.",
-     "userReason": "Didn't get the final page, only three direction drafts and a pile of process docs; it insists you pick a version first before it makes the final version.",
+     "reason": "T-01 ran for 809s (EXIT 0) but did not produce the required ./out/agidsh-home.html; it only delivered three 1440×900 single-file HTML versions under design-demos/ (24,629 / 18,555 / 27,211B) plus directions.md, brand-spec.md, product-facts.md, polish-log.md, and direction-approved.md; direction-approved.md still has status \"awaiting user selection\"; the skill enforces a three-direction approval gate, and the headless single turn did not auto-finalize.",
+     "userReason": "Did not get the final page, only three direction drafts and process documents; the user must pick one version before the final version is made.",
      "evidence": [
       {
        "type": "run",
        "label": "win-r01 delivered file list",
-       "quote": "out/ has no files; design-demos/dir-1..3.html exist; direction-approved.md: status = awaiting user selection (this session only delivers three direction drafts; final polish and finalization do not begin until a direction is selected)"
+       "quote": "out/ has no files; design-demos/dir-1..3.html exist; direction-approved.md: status = awaiting user selection (this session only delivered three direction drafts; final polish and finalization do not start until a direction is selected)"
       }
      ]
     },
     "gain": {
      "score": 3.5,
-     "reason": "Even without reaching the final version, the quality of the three direction drafts is clearly higher than ordinary one-sentence generation: dir-1 dark \"plugin mothership,\" dir-2 print manual, and dir-3 workbench-as-homepage all have a clear design concept, redrawn real DSH interfaces, and interactive input boxes/copy commands; brand-spec, product-facts, and directions explain the trade-offs. Deductions: no no-skill A/B was done, and there is no final version.",
-     "userReason": "The three direction pages are clearly prettier and more thoughtful than typical AI output and can be viewed as real design proposals; too bad they haven't reached finalization.",
+     "reason": "No final version yet; three direction drafts: dir-1 dark \"plugin mothership\", dir-2 print manual, dir-3 workbench as the homepage, all with design concepts, redrawn DSH interfaces, and interactive input boxes/copy commands; accompanied by brand-spec, product-facts, and directions explaining the trade-offs. No no-skill A/B was done, and there is no final version.",
+     "userReason": "The three direction pages can be viewed as design proposals; not finalized.",
      "evidence": []
     },
     "cost": {
      "score": 2.5,
-     "reason": "A single main task took 809s (13m29s) and output 3 HTML + 5 md files, about 96KB; installation took 13.3s but node_modules is 103MB / +26 packages, the package is 41MB / 464 files, and the repo is 49MB; time and size are on the heavy side.",
-     "userReason": "After install it takes up 103MB, and one run takes 13.5 min; although it produced three options, the cost is clearly high.",
+     "reason": "Single main task 809s (13m29s), output 3 HTML + 5 md about 96KB; install 13.3s, node_modules 103MB / +26 packages, package 41MB / 464 files, repo 49MB.",
+     "userReason": "Takes 103MB after install, runs for 13.5 min once; produced three proposals.",
      "evidence": [
       {
        "type": "run",
@@ -209,55 +209,33 @@
     },
     "delight": {
      "score": 4,
-     "reason": "The three direction drafts show real design taste: the workbench version makes the site itself look like the DSH interface (left channel bar / central input box for community questions / right three-step onboarding), and the plugin mothership version turns plugins into bottom slot cartridges, while honestly labeling \"interface mockup · redrawn from official public copy\" and \"AGIDSH is being built\" without inventing numbers; it still delivered high-quality code in a constrained environment with no scripts and no browser screenshots.",
-     "userReason": "All three have memorable points, especially the workbench version and the bottom plugin-card version; they don't look like template work; reaching this level of completion in a constrained environment is a pleasant surprise.",
+     "reason": "Three direction drafts: the workbench version turns the site into the DSH interface itself (left channel bar / central inputtable community question box / right three-step onboarding); the plugin mothership version turns plugins into bottom slot cartridges, and labels them \"Interface mockup · redrawn from official public copy\" and \"AGIDSH is under construction\"; code delivery was completed in a constrained environment with no scripts and no browser screenshots.",
+     "userReason": "All three have memorable points, especially the workbench version and the bottom plugin cartridge version; this level of completion was achieved even in a constrained environment.",
      "evidence": []
     }
    }
   }
  },
- "summary": "Hands-on test of huashu-design 3.5.0 (commit 43dc9018) on Windows with the local DSH client 0.3.0-rc.2 headless (WorkBuddy model). Install took 13.3s / +26 packages / node_modules 103MB (local npm pack 41MB/464 files; dependencies pdf-lib, playwright, pptxgenjs). The main task asked for a 1440×900 single-file HTML for AGIDSH; after 809s (EXIT 0) it produced three direction drafts (24,629 / 18,555 / 27,211B) plus brand-spec / directions / product-facts / polish-log / direction-approved, but no final out/agidsh-home.html — the skill enforces a three-direction approval gate, so the single headless round stopped at \"awaiting user selection.\" The sandbox rejected PowerShell execution (SetNamedSecurityInfoW failed Win32 5), so the polish/lint/screenshot/verify scripts never ran, and the model recorded this honestly. After uninstall, package.json matched the backup, node_modules went 103MB→6.7MB, and nothing was left behind. Limitations: only 1 run, negative-sample triggering not tested, no final draft produced.",
- "userSummary": "A design skill that is very good at visual drafts: in one run it produced three high-quality HTML direction drafts (workbench / dark plugin mothership / print manual), but after 13.5 min it only got to \"please pick one\" with no automatic finalization; it is also heavy to install (41MB package, 103MB dependencies), suited to human-in-the-loop design proposals.",
+ "summary": "Hands-on test of huashu-design 3.5.0 (commit 43dc9018) on Windows with the local DSH client 0.3.0-rc.2 headless (WorkBuddy model). Install 13.3s / +26 packages / node_modules 103MB (local npm pack 41MB/464 files; dependencies pdf-lib, playwright, pptxgenjs). The main task asked for a 1440×900 single-file HTML for AGIDSH; after 809s (EXIT 0) it produced three direction drafts (24,629 / 18,555 / 27,211B) + brand-spec / directions / product-facts / polish-log / direction-approved, but no final out/agidsh-home.html — the skill enforces a three-direction approval gate, so the single headless round stopped at \"awaiting user selection.\" The sandbox rejected PowerShell execution (SetNamedSecurityInfoW failed Win32 5), so the polish/lint/screenshot/verify scripts never ran; the model recorded this faithfully. After uninstall, package.json matched the backup, node_modules went 103MB→6.7MB, and nothing was left behind. Limitations: only 1 run, negative-sample triggering not tested, no final draft produced.",
+ "userSummary": "A design skill: in one run it produces three HTML direction drafts (workbench / dark plugin mothership / print manual), then after 13.5 min stops at \"please pick one\" without auto-finalizing; package 41MB, dependencies 103MB, and it needs human-machine collaboration to complete a design proposal.",
  "pros": [
-  "High-quality design output: the three direction drafts each have a clear concept and complete pages (workbench as homepage, dark plugin mothership, industrial paper manual), all offline single-file HTML",
-  "Has a design process and fact-checking: brand-spec / product-facts / directions / polish-log process docs are complete, community data is not fabricated, and unofficial status and illustrative UI are honestly labeled",
-  "Scope is clearly stated: explicitly covers HTML visual output scenarios and explicitly excludes production-grade Web Apps/backend systems",
-  "Rich Chinese documentation and reference manuals (README 36KB bilingual + SKILL 21.7KB + 48 references), supporting two modes: \"hands-off\" and \"follow along\"",
-  "Clean uninstall: package.json restored, node_modules 103MB→6.7MB, no leftover files"
+  "Each of the three direction drafts has its own concept and complete page (workbench as homepage, dark plugin mothership, industrial paper manual), all offline single-file HTML",
+  "Complete process docs: brand-spec / product-facts / directions / polish-log; no fabricated community data, and unofficial status and mock UI are labeled",
+  "Docs state the HTML visual output scenario and exclude production-grade Web App/backend systems",
+  "Chinese docs and reference manuals: README 36KB bilingual + SKILL 21.7KB + 48 references, with two modes, \"let it run\" / \"follow along\"",
+  "After uninstall, package.json is restored, node_modules goes 103MB→6.7MB, and no files are left behind"
  ],
  "cons": [
-  "Enforces a three-direction approval gate (direction-approved.md must record the user's exact words), so a single headless round cannot auto-finalize and still needs a human to pick a direction",
-  "A single run took 809s (13m29s); the package is 41MB/464 files and dependencies are 103MB (Playwright etc.), so it is heavy",
-  "In the sandbox PowerShell is rejected by Windows ACL, so the screenshot/polish/lint/verify scripts cannot run (an environment issue, but it disables the skill's core gates)",
-  "No CHANGELOG; not published on npm; install dependencies on a local tarball rather than the documented github: command",
+  "Enforces a three-direction approval gate (direction-approved.md must record the user's exact words); a single headless round cannot auto-finalize and needs a human to pick a direction",
+  "Single run 809s (13m29s), package 41MB/464 files, dependencies 103MB (Playwright etc.)",
+  "In the sandbox, PowerShell was rejected by Windows ACL, so the screenshot/polish/lint/verify scripts could not run (SetNamedSecurityInfoW failed Win32 5)",
+  "No CHANGELOG; not published on npm; dependencies installed from a local tarball rather than the documented github: command",
   "Only 1 actual run; negative-sample triggering and 3 repeats not tested; no no-skill A/B"
- ],
- "fitFor": [
-  "Designers/product/content teams that need HTML visual output such as product prototypes, landing page visual exploration, slides, infographics, and animations",
-  "People willing to go through a multi-round human-in-the-loop flow of \"review three directions → pick one → polish\"",
-  "Users whose local machine has a working Python/Playwright/Chrome environment so the skill's scripts can run screenshots, lint, and export"
- ],
- "notFitFor": [
-  "Unattended image-generation flows that want a single headless run all the way to a final draft",
-  "Small tasks that only need a simple page and should finish in a few minutes (large package, heavy process)",
-  "Production-grade Web Apps, SEO sites, or systems that need a backend (the skill explicitly excludes these)",
-  "Situations where the environment cannot run PowerShell/browser scripts and cannot be fixed"
- ],
- "advice": "Use it like a \"design studio proposal\": first review the three direction drafts and explicitly pick one (write the choice into direction-approved.md before continuing), and in an environment where scripts can run, let it run screenshots and polish; do not treat \"directly deliver the final draft\" as the default behavior. Reserve about 100MB of dependency space before installing.",
- "alternatives": [
-  {
-   "name": "archify (architecture diagram skill)",
-   "href": "/zh-CN/plugins/tt-a1i-archify/"
-  },
-  {
-   "name": "nuwa-skill (persona-perspective Skill distillation)",
-   "href": "/zh-CN/plugins/alchaincyf-nuwa-skill/"
-  }
  ],
  "tests": [
   {
    "id": "T-01",
-   "task": "Use the Huashu Design skill to build a 1440×900 single-file HTML landing page for AGIDSH (three initial directions + pick one version and finalize it directly to ./out/agidsh-home.html)",
+   "task": "Use the Huashu Design skill to build a 1440×900 single-file HTML landing page for AGIDSH (three initial directions + pick one and finalize it directly to ./out/agidsh-home.html)",
    "result": "partial",
    "wallMs": 809000,
    "tokenDelta": 0,
@@ -265,20 +243,19 @@
    "traceRef": "trace://AGIDSH-E-2026-0003/T-01"
   }
  ],
- "conclusion": {
-   "verdict": "depends",
-   "maxCost": "Main task took 809s (13m29s) and stopped at “pick one direction” with no final file; 103MB of dependencies, +26 packages, 41MB tarball.",
-   "six": {
-     "price": "Free plugin. Main task took 809s and produced three direction drafts + 5 markdown files, no final output — a mandatory three-direction approval gate needs a human pick first.",
-     "network": "The core HTML design flow runs offline (it produced 3 drafts with no network); optional cloud review / Doubao TTS / image generation need your own keys and are not required.",
-     "privacy": "No install scripts, no obfuscation or credential reads found; optional cloud review / audio / image features send data only when you invoke them; scripts/render-video-seek.js calls local ffmpeg.",
-     "residue": "After remove, node_modules 103MB to 6.7MB, no *huashu* residue; the 26 installed dependencies are removed with it.",
-     "versionRange": "Tested on DSH 0.3.0-rc.2 (Windows local headless); not on npm, installed from a local tarball.",
-     "failures": [
-       "headless never finalizes: the skill waits at the three-direction draft stage for approval → review the three and write direction-approved.md to continue.",
-       "PowerShell is denied by ACL in the sandbox (SetNamedSecurityInfoW Win32 5): screenshot / polish / lint / verify cannot run → use an environment where its scripts can execute.",
-       "Not enough disk or time: 41MB package / 103MB dependencies, 13.3s install → reserve about 100MB and do not expect a final draft from an unattended run."
-     ]
-   }
+ "facts": {
+  "maxCost": "Main task 809s (13m29s) only reached \"please pick a version\" with no automatic finalization; after install it takes 103MB and +26 packages, with a 41MB package.",
+  "six": {
+   "price": "Plugin is free; the main task 809s produced three direction drafts + 5 md files, no final draft — a mandatory \"three-direction approval gate\" requires a human to pick a direction before continuing.",
+   "network": "The core HTML design flow runs offline (3 drafts were produced this time without network access); optional cloud review / Doubao TTS / image generation require your own Key and do not affect the core.",
+   "privacy": "No install scripts, no obfuscation or credential reading observed; optional cloud review/audio/image generation only send data when actively used; scripts/render-video-seek.js calls local ffmpeg.",
+   "residue": "After remove, node_modules went from 103MB to 6.7MB, and filtering for *huashu* found no residue; 26 dependencies were removed along with the plugin.",
+   "versionRange": "Tested on DSH 0.3.0-rc.2 (Windows local headless); not published to npm, installed via local tarball.",
+   "failures": [
+    "headless does not auto-finalize: the skill stops at \"three direction drafts\" awaiting approval → review the three drafts and write direction-approved.md before continuing.",
+    "PowerShell is denied by ACL in the sandbox (SetNamedSecurityInfoW Win32 5): screenshot / polish / lint / verify all fail to run → switch to an environment that can execute scripts.",
+    "Not enough space or time: 41MB package / 103MB dependencies, 13.3s install → reserve about 100MB before installing, and don't use an unattended run to wait for a final draft."
+   ]
+  }
  }
 }

@@ -1,0 +1,194 @@
+---
+/** 信息摘要事实卡（硬规定 12：只做信息整理，不做选型顾问；单一组件复用：评测首屏 / 插件详情评测面板 / /evaluation 索引 compact）。
+ *  只摆事实：一句话事实（userSummary）+ 实测到的能力（pros）+ 实测到的限制（cons）+ 已知代价（成本效率分 + maxCost）
+ *  + 最低子项（20 项复算）+ 装前事实清单（六项）。不输出三态结论 / 人群标签 / 替代推荐。
+ *  只读 report.facts（由 seed/eval 回填、seed-eval 字段级校验）；缺 facts 时整卡不渲染，绝不影响正文。 */
+import { DIMS, ITEMS, ITEM_LABELS, ITEM_LABELS_EN } from "../lib/eval/score.js";
+
+interface Props {
+	report: any;
+	lang?: "zh-CN" | "en";
+	/** /evaluation 索引：单行 compact（点击整行进评测页，不挂曝光埋点） */
+	compact?: boolean;
+}
+const { report, lang = "zh-CN", compact = false } = Astro.props;
+const r = report || {};
+const f = r.facts && typeof r.facts === "object" ? r.facts : null;
+const en = lang === "en";
+const zh = !en;
+const t = (a: string, b: string) => (en ? b : a);
+
+const six = (f && f.six) || {};
+const evalHref = r.evalCode ? (zh ? `/zh-CN/eval/${r.evalCode}/` : `/eval/${r.evalCode}/`) : "#";
+const total = r.total == null ? "—" : Number(r.total).toFixed(1);
+const editors =
+	Array.isArray(r.evaluators) && r.evaluators.length ? r.evaluators.join(zh ? "、" : ", ") : zh ? "AGIDSH 编辑部" : "AGIDSH Editorial Team";
+
+// 最低子项（从 20 项复算，不手填；并列时取维度分更低者，再取表内靠前者）
+let low: { key: string; score: number; text: string; dimScore: number | null } | null = null;
+for (const d of DIMS) {
+	const ds = r.scores ? r.scores[d] : null;
+	for (const k of ITEMS[d]) {
+		const it = (r.dimensions || {})[d]?.items?.[k];
+		if (!it || typeof it.score !== "number") continue;
+		const dsc = typeof ds === "number" ? ds : null;
+		if (!low || it.score < low.score || (it.score === low.score && dsc != null && (low.dimScore == null || dsc < low.dimScore))) {
+			low = { key: k, score: it.score, text: it.userReason || it.reason || "", dimScore: dsc };
+		}
+	}
+}
+const lowLabel = low ? (en ? ITEM_LABELS_EN[low.key] || low.key : ITEM_LABELS[low.key] || low.key) : "";
+
+const costScore = (r.dimensions || {})?.effectiveness?.items?.cost?.score;
+const pros: string[] = Array.isArray(r.pros) ? r.pros : [];
+const cons: string[] = Array.isArray(r.cons) ? r.cons : [];
+const LIST_MAX = 2;
+const SIX_LABELS: [string, string][] = [
+	["price", t("价格 / 速率预期", "Price & speed")],
+	["network", t("国内网络前置", "China network prerequisites")],
+	["privacy", t("隐私默认开关", "Privacy defaults")],
+	["residue", t("卸载残留", "Uninstall residue")],
+	["versionRange", t("DSH 版本区间", "DSH version range")],
+];
+const failures: string[] = Array.isArray(six.failures) ? six.failures : [];
+const pxProps = JSON.stringify({ code: r.evalCode || "", slug: r.pluginRef || "" });
+---
+
+{
+	!f ? null : compact ? (
+		<a class="fc is-compact" href={evalHref}>
+			<span class="fc-c-main">
+				<span class="fc-c-top">
+					<b class="fc-c-name">{r.pluginName}</b>
+					<span class="fc-c-score">{total} / 5</span>
+				</span>
+				<span class="fc-c-one">{r.userSummary}</span>
+			</span>
+			<span class="fc-c-arrow" aria-hidden="true">→</span>
+		</a>
+	) : (
+		<section class="fc" data-px-view="conclusion_card_view" data-px-props={pxProps} aria-label={t("信息摘要", "Facts")}>
+			<header class="fc-head">
+				<span class="fc-kicker">{t("信息摘要", "Facts")}</span>
+				<span class="fc-meta">
+					{editors} · {t("评测", "Evaluated")} {r.evaluatedAt}
+					{r.recheckDue ? ` · ${t("复评截止", "recheck due")} ${r.recheckDue}` : ""}
+				</span>
+			</header>
+
+			<p class="fc-lead">{r.userSummary}</p>
+
+			<div class="fc-grid">
+				<div class="fc-cell">
+					<span class="fc-label">{t("实测到的能力", "Measured capabilities")}</span>
+					<ul class="fc-list">
+						{pros.slice(0, LIST_MAX).map((x) => <li>{x}</li>)}
+					</ul>
+					{pros.length > LIST_MAX && <span class="fc-more">{t(`另有 ${pros.length - LIST_MAX} 条见下方实测摘要`, `+${pros.length - LIST_MAX} more in the summary below`)}</span>}
+				</div>
+
+				<div class="fc-cell">
+					<span class="fc-label">{t("实测到的限制", "Measured limits")}</span>
+					<ul class="fc-list">
+						{cons.slice(0, LIST_MAX).map((x) => <li>{x}</li>)}
+					</ul>
+					{cons.length > LIST_MAX && <span class="fc-more">{t(`另有 ${cons.length - LIST_MAX} 条见下方实测摘要`, `+${cons.length - LIST_MAX} more in the summary below`)}</span>}
+				</div>
+
+				<div class="fc-cell fc-cost">
+					<span class="fc-label">
+						{t("已知代价", "Known cost")}
+						{costScore != null && <em>{t("成本效率", "Cost efficiency")} {Number(costScore).toFixed(1)}/5</em>}
+					</span>
+					<p class="fc-text">{f.maxCost}</p>
+				</div>
+
+				{low && (
+					<div class="fc-cell fc-low">
+						<span class="fc-label">
+							{t("最低子项", "Lowest item")}
+							<em>{lowLabel} {Number(low.score).toFixed(1)}/5</em>
+						</span>
+						<p class="fc-text">{low.text}</p>
+					</div>
+				)}
+			</div>
+
+			<details class="fc-six">
+				<summary>
+					<span>{t("装前事实清单", "Pre-install fact sheet")}</span>
+					<em>{t("价格 · 网络 · 隐私 · 卸载残留 · 版本区间 · 三种失败", "Price · network · privacy · residue · version range · three failures")}</em>
+				</summary>
+				<div class="fc-six-grid">
+					{SIX_LABELS.map(([k, label]) => (
+						<div class="fc-six-item">
+							<span class="fc-six-label">{label}</span>
+							<p>{String(six[k] || "")}</p>
+						</div>
+					))}
+					<div class="fc-six-item fc-six-wide">
+						<span class="fc-six-label">{t("实测到的三种失败", "Three failures observed")}</span>
+						<ol class="fc-six-fail">
+							{failures.map((x) => <li>{x}</li>)}
+						</ol>
+					</div>
+				</div>
+			</details>
+		</section>
+	)
+}
+
+<style>
+	.fc {
+		--fc-good: var(--ev-good, #a0c4e8);
+		--fc-mid: var(--ev-mid, #ff6b35);
+		display: block;
+		container-type: inline-size;
+		border: 1px solid var(--color-border);
+		border-left: 3px solid var(--color-accent);
+		border-radius: 0.9rem;
+		background: var(--color-surface);
+		padding: 0.95rem 1.1rem 0.9rem;
+		min-width: 0;
+	}
+
+	.fc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.55rem; margin-bottom: 0.55rem; }
+	.fc-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; color: var(--color-accent-ink); }
+	.fc-meta { margin-left: auto; font-size: 0.68rem; color: var(--color-text-muted); line-height: 1.5; }
+
+	.fc-lead { margin: 0 0 0.7rem; font-size: 1rem; font-weight: 650; line-height: 1.65; color: var(--color-text); }
+
+	.fc-grid { display: grid; grid-template-columns: 1fr; gap: 0.55rem 0.9rem; }
+	@container (min-width: 480px) { .fc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	.fc-cell { display: flex; flex-direction: column; gap: 0.18rem; min-width: 0; padding: 0.45rem 0.55rem; border: 1px solid var(--color-border); border-radius: 0.55rem; background: var(--color-surface-2); }
+	.fc-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em; color: var(--color-text-muted); }
+	.fc-label em { font-style: normal; font-weight: 600; color: var(--color-text-secondary); letter-spacing: 0; }
+	.fc-list { margin: 0; padding-left: 1rem; font-size: 0.78rem; line-height: 1.6; color: var(--color-text); }
+	.fc-list li { margin: 0.1rem 0; }
+	.fc-text { margin: 0; font-size: 0.78rem; line-height: 1.65; color: var(--color-text); overflow-wrap: anywhere; }
+	.fc-more { font-size: 0.66rem; color: var(--color-text-muted); line-height: 1.5; }
+	.fc-cost .fc-text { color: #ffd9c4; }
+	.fc-low .fc-text { color: var(--color-text-secondary); }
+
+	.fc-six { margin-top: 0.65rem; border-top: 1px dashed var(--color-border); padding-top: 0.55rem; }
+	.fc-six summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem; cursor: pointer; font-size: 0.76rem; font-weight: 700; color: var(--color-text); }
+	.fc-six summary em { font-style: normal; font-weight: 400; font-size: 0.66rem; color: var(--color-text-muted); }
+	.fc-six-grid { display: grid; grid-template-columns: 1fr; gap: 0.45rem; margin-top: 0.55rem; }
+	@container (min-width: 560px) { .fc-six-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	.fc-six-item { padding: 0.45rem 0.55rem; border: 1px solid var(--color-border); border-radius: 0.5rem; background: var(--color-surface-2); min-width: 0; }
+	.fc-six-wide { grid-column: 1 / -1; }
+	.fc-six-label { display: block; margin-bottom: 0.12rem; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.03em; color: var(--color-accent-ink); }
+	.fc-six-item p { margin: 0; font-size: 0.76rem; line-height: 1.65; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+	.fc-six-fail { margin: 0; padding-left: 1.1rem; font-size: 0.76rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.fc-six-fail li { margin: 0.16rem 0; }
+
+	/* compact（/evaluation 索引） */
+	.fc.is-compact { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; border-radius: 0.6rem; border-left-width: 3px; color: inherit; text-decoration: none; transition: border-color 0.12s linear; }
+	.fc.is-compact:hover { border-color: var(--color-accent); }
+	.fc-c-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+	.fc-c-top { display: flex; align-items: baseline; gap: 0.45rem; min-width: 0; }
+	.fc-c-name { font-size: 0.84rem; font-weight: 700; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.fc-c-score { flex: none; font-size: 0.7rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.fc-c-one { font-size: 0.74rem; line-height: 1.55; color: var(--color-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+	.fc-c-arrow { flex: none; font-size: 0.8rem; color: var(--color-text-muted); }
+</style>

@@ -18,23 +18,14 @@ function overlay(base, en) {
   r.userSummary = s(en.userSummary, r.userSummary || "");
   r.pros = Array.isArray(en.pros) ? en.pros : r.pros;
   r.cons = Array.isArray(en.cons) ? en.cons : r.cons;
-  r.fitFor = Array.isArray(en.fitFor) ? en.fitFor : r.fitFor;
-  r.notFitFor = Array.isArray(en.notFitFor) ? en.notFitFor : r.notFitFor;
-  r.advice = s(en.advice, r.advice || "");
-  if (Array.isArray(r.alternatives) && Array.isArray(en.alternatives)) {
-    r.alternatives.forEach((a, i) => {
-      if (a && en.alternatives[i]) a.name = en.alternatives[i].name ?? a.name;
-    });
-  }
-  // R-02 结论卡：verdict 是枚举沿用中文层，maxCost 与必答六项按字段覆盖（缺字段回退中文）
-  if (en.conclusion && typeof en.conclusion === "object") {
-    const bc = r.conclusion && typeof r.conclusion === "object" ? r.conclusion : {};
-    const ec = en.conclusion;
-    r.conclusion = {
-      ...bc,
-      ...ec,
-      verdict: bc.verdict || ec.verdict,
-      six: { ...(bc.six || {}), ...(ec.six || {}) },
+  // 硬规定 12：facts 只覆盖事实字段（maxCost + six），缺字段回退中文
+  if (en.facts && typeof en.facts === "object") {
+    const bf = r.facts && typeof r.facts === "object" ? r.facts : {};
+    const ef = en.facts;
+    r.facts = {
+      ...bf,
+      ...ef,
+      six: { ...(bf.six || {}), ...(ef.six || {}) },
     };
   }
   if (r.gate && en.gate) {

@@ -13,7 +13,7 @@
  "evaluatedAt": "2026-12-16",
  "recheckDue": "2027-03-16",
  "dshVersion": "0.3.0-rc.2",
- "environment": "Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 (WSL headless + web profile) · evaluation model route TokenPlus deepseek/deepseek-v4.1-flash-1214 · initial environment with no browser extension / no bsk CLI · 23:10–23:19 recheck of bsk CLI and extension via Tokyo server (43.163.199.12) forwarding · 23:37–23:42 Windows Edge 159.0.4402.55 (headless=new + unpacked extension v0.7.0) connected to WSL bsk daemon via localhost:52800 for end-to-end completion",
+ "environment": "Ubuntu (WSL2) · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 (WSL headless + web profile) · evaluation model routed via TokenPlus deepseek/deepseek-v4.1-flash-1214 · initial environment with no browser extension / no bsk CLI · 23:10–23:19 recheck of bsk CLI and extension forwarded through a Tokyo server (43.163.199.12) · 23:37–23:42 Windows Edge 159.0.4402.55 (headless=new + unpacked extension v0.7.0) connected to the WSL bsk daemon via localhost:52800 for end-to-end completion",
  "evaluators": [
   "AGIDSH Editorial Team"
  ],
@@ -29,42 +29,42 @@
    {
     "key": "installable",
     "status": "warn",
-    "note": "The DSH plugin itself installed smoothly: web 8s / headless 3s, +1 package 192KB, automatically added to bundles; a normal headless task passed in 4s. But the core \"browser-skill\" task triggered automatic installation of bsk: inside the agent sandbox, bin/install-bsk.mjs → install.sh → curl github.com hung, timing out at 240s with zero output; running the installer manually in a normal shell timed out at 150s (version.json fetched 0.7.0, then hung while downloading the 8.9MB binary), so the core capability was not verified. Recheck (2026-12-16 23:10–23:19, relayed via a Tokyo server): the bsk x86_64 musl asset, 9,689,463B, finished downloading in 18.6s in Tokyo and took 131s to scp back to WSL; sha256 e92f186d… matches the official asset digest; extracted bsk 0.7.0 (24.5MB) to ~/.local/bin, the daemon started automatically (pid 645, ws://127.0.0.1:52800), and bsk --version and bsk doctor were normal (only extension connected FAIL). Conclusion: the network download can be worked around, but the plugin's bundled installer still has no mirror/no timeout, and the browser extension remains uninstalled. End-to-end follow-up test (23:37–23:42): on the Windows side, Edge 159.0.4402.55 was launched with `--headless=new --user-data-dir=isolated directory --disable-extensions-except/--load-extension=unpacked extension (39 files, MV3, min Chrome 125)`; the extension successfully connected to the bsk daemon in WSL (Windows→WSL localhost:52800 forwarding); `bsk browsers` listed edge 159.0.0.0 / ext 0.7.0, `bsk doctor` was all ok (extension connected 1 browser); running `bsk open https://example.com` directly returned a VOM snapshot in 2s; the DSH headless task \"use browser-skill to open example.com and summarize\" completed in 9s (EXIT 0, 324B Chinese summary output, session closed automatically). The core browser task has now passed the hands-on test."
+    "note": "The DSH plugin itself installed smoothly: web 8s / headless 3s, +1 package 192KB, automatically added to bundles; a normal headless task passed in 4s. But the core \"browser-skill\" task triggered automatic installation of bsk: the agent ran bin/install-bsk.mjs → install.sh → curl github.com inside the sandbox and hung, timing out at 240s with zero output; running the installer manually in a normal shell timed out at 150s (version.json fetched 0.7.0, then stalled while downloading the 8.9MB binary), so the core capability was not verified. Recheck (2026-12-16 23:10–23:19, relayed via a Tokyo server): the bsk x86_64 musl asset, 9,689,463B, finished downloading in 18.6s in Tokyo and took 131s to scp back to WSL; sha256 e92f186d… matches the official asset digest; extracted bsk 0.7.0 (24.5MB) to ~/.local/bin, the daemon started automatically (pid 645, ws://127.0.0.1:52800), and bsk --version and bsk doctor were normal (only extension connected FAIL). Conclusion: the network download can be worked around, but the plugin's bundled installer still has no mirror and no timeout, and the browser extension remains uninstalled. End-to-end follow-up test (23:37–23:42): on the Windows side, Edge 159.0.4402.55 was launched with `--headless=new --user-data-dir=isolated directory --disable-extensions-except/--load-extension=unpacked extension (39 files, MV3, min Chrome 125)`; the extension successfully connected to the bsk daemon in WSL (Windows→WSL localhost:52800 forwarding); `bsk browsers` listed edge 159.0.0.0 / ext 0.7.0, `bsk doctor` was all ok (extension connected 1 browser); running `bsk open https://example.com` directly returned a VOM snapshot in 2s; the DSH headless task \"use browser-skill to open example.com and summarize\" completed in 9s (EXIT 0, 324B Chinese summary output, session closed automatically). The core browser task has now passed the hands-on test."
    },
    {
     "key": "domestic",
     "status": "warn",
-    "note": "Chinese documentation/skill docs are complete (README.zh-CN 41.4KB, Chinese skill reference docs), and npm installation is usable in 3–8s; but the bsk CLI binary is downloaded only from github.com Releases, and the install script has no timeout/no domestic mirror switch. On this network, fetching version.json occasionally took 3.4s, but downloading the 8.9MB asset did not finish in 150s, and via gh-proxy only 1.9MB arrived in 90s; the browser extension must be loaded from Chrome Web Store / Edge, and domestic reachability was not verified on a real machine. Recheck: relaying the same asset through a Tokyo server took only 18.6s (~520KB/s), indicating the problem is the direct link rather than asset unreachability; the plugin's published artifacts still provide no domestic mirror/proxy switch, and the docs do not mention one. End-to-end follow-up test: the extension does not need the store and can be loaded directly in an existing Windows Edge/Chrome via `--load-extension` on the unpacked directory; but the bsk CLI still has to be fetched manually from GitHub (relayed via Tokyo this time), with no built-in mirror/timeout, so domestic use still requires manual workarounds."
+    "note": "Chinese documentation/skill instructions are complete (README.zh-CN 41.4KB, Chinese reference docs for the skill), and npm installation works in 3–8s; but the bsk CLI binary is downloaded only from github.com Releases, and the install script has no timeout and no domestic mirror switch. On this network, fetching version.json occasionally took 3.4s, but downloading the 8.9MB asset did not finish in 150s, and via gh-proxy only 1.9MB arrived in 90s; the browser extension must be loaded from Chrome Web Store / Edge, and domestic reachability was not verified on a real machine. Recheck: relaying the same asset through a Tokyo server took only 18.6s (~520KB/s), indicating the problem is the direct connection rather than asset unreachability; the plugin's published artifacts still provide no domestic mirror/proxy switch, and the docs do not mention one. End-to-end follow-up test: the extension does not need the store and can be loaded directly in an existing Windows Edge/Chrome via `--load-extension` on the unpacked directory; but the bsk CLI still has to be fetched manually from GitHub (relayed via Tokyo this time), with no built-in mirror/timeout, so domestic use still requires manual fallback."
    },
    {
     "key": "uninstallable",
     "status": "pass",
-    "note": "In both web / headless profiles, remove @wxg-prc-cpg/browser-skill-dsh-plugin each returned EXIT 0 / 2s; package.json is byte-for-byte identical to the backup, and node_modules returned to 2,190B / 2,205B; no bsk or ~/.local/bin residue; only an empty directory node_modules/@wxg-prc-cpg remains. Cleanup after the follow-up test: removed the plugin in WSL, stopped the bsk daemon, deleted ~/.local/bin/bsk and ~/.bsk; the isolated profile/unpacked extension directory used for the Windows Edge test was then deleted, without touching the user's everyday browser configuration."
+    "note": "Removing @wxg-prc-cpg/browser-skill-dsh-plugin in both web / headless profiles returned EXIT 0 / 2s each; package.json is byte-for-byte identical to the backup, and node_modules returned to 2,190B / 2,205B; no bsk or ~/.local/bin residue; only an empty directory node_modules/@wxg-prc-cpg remains. Cleanup after the follow-up test: removed the plugin in WSL, stopped the bsk daemon, deleted ~/.local/bin/bsk and ~/.bsk; the isolated profile/unpacked extension directory used for the Windows Edge test was then deleted, without touching the user's everyday browser configuration."
    }
   ],
   "cap": null,
   "gateCode": null,
-  "note": "No hard-gate cap; security and uninstallability pass, while installation (core CLI chain) and domestic availability are flagged as advisories."
+  "note": "No hard-gate cap; security and uninstallability pass, while installation (core CLI path) and domestic availability are flagged as advisory items."
  },
  "dimensions": {
   "trust": {
-   "reason": "Official Tencent open-source repository (11,113 stars, MIT, 153KB CHANGELOG); the DSH plugin package is only 34 files / 192KB of pure JS, with no eval/new Function and no credential reads, and the install script explicitly follows the official CLI + extension architecture; deductions: the install script pulls binaries from github.com with no built-in mirror, so it easily stalls on domestic networks, and the plugin automatically runs the downloader inside the agent sandbox on first trigger, so users need to be aware of the network permission boundary.",
-   "userReason": "The source is Tencent's official repository, and the plugin itself is very light and clean; but on first use it automatically downloads a browser control program from GitHub, which will likely stall on domestic networks, so you should know that in advance.",
+   "reason": "Official Tencent open-source repository (11,113 stars, MIT, CHANGELOG 153KB); the DSH plugin package is 34 files/192KB of pure JS, with no eval/new Function detected and no credential reads found; the install script follows the official CLI+extension architecture; the install script pulls binaries from github.com with no built-in mirror, and hands-on testing on a mainland China network hung; the plugin automatically runs the downloader inside the agent sandbox on first trigger, so users need to be aware of the network permission boundary.",
+   "userReason": "The source is Tencent's official repository, and the plugin itself is 34 files/192KB of pure JS; on first use it automatically downloads a browser control program from GitHub, which hung in hands-on testing on a mainland China network.",
    "items": {
     "scan": {
      "score": 4,
      "reason": "npm tarball unpacked to 34 files / 192,668B: grep found no eval( / new Function / execSync; child_process appears 4 times (lib/daemon.mjs etc., used to launch bsk and the install script/daemon); no reads of ~/.ssh, id_rsa, .credentials, or auth.json found; cookies appears only in skill documentation (browser session ownership). The plugin itself contains no browser automation code; actual control is done by the bsk CLI and extension, and no dynamic packet capture was done.",
-     "userReason": "The plugin code is short and transparent, with nothing shady; the browser operations themselves are handed to the external bsk program and extension, which could not be installed and verified this time."
+     "userReason": "Plugin code is 34 files / 192,668B, with no eval/new Function detected; browser operations are done by the external bsk program and extension, and this was not installed and verified in this test."
     },
     "permission": {
      "score": 4,
-     "reason": "Permission needs are small and matched: write to the DSH profile to register the skill, add ~/.local/bin (or bskPath) to the host PATH, and on first trigger guide installation of bsk to ~/.local/bin; on Windows, optional manageDaemon can automatically manage the foreground daemon. It does not read credentials or touch user documents; the only thing to flag is that the plugin automatically executes the install command in the agent session (in this trace it did indeed automatically run bin/install-bsk.mjs).",
-     "userReason": "It asks for very few permissions: change a PATH, install a CLI, register a skill; it doesn't go through your keys or files; but the first trigger runs the installer by itself, so it's best to know that."
+     "reason": "Permission requirements: write to the DSH profile to register the skill, add ~/.local/bin (or bskPath) to the host PATH, and on first trigger guide installation of bsk to ~/.local/bin; on Windows, optional manageDaemon can automatically manage the foreground daemon process. It does not read credentials or touch user documents; the plugin automatically executes install commands in the agent session (in this trace it did indeed automatically run bin/install-bsk.mjs).",
+     "userReason": "Permissions it wants: modify PATH, install the CLI, register the skill; it does not read keys or files; on first trigger it runs the installer itself."
     },
     "supplyChain": {
      "score": 4,
-     "reason": "Repository Tencent/BrowserSkill (11,113 stars, 828 forks, MIT, not archived, created 2026-06-22, latest commit c92f519 2026-12-16); official npm scope @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0 (published 2026-12-14, maintainer wxg_prc_cpg@tencent.com, 15 versions 0.1.0→0.7.0), 0 runtime dependencies, no install/postinstall scripts; same-repo Release ext-v0.7.0 (Chrome zip 1,323,606B / Firefox zip 1,380,998B) and cli-v0.7.0 (Linux x86_64 musl tgz 9,689,463B, sha256 e92f186d…; aarch64 is 8,914,201B / aa8effd8…, all platform assets carry sha256); the plugin skill content is generated from the repository's canonical skill (skill-content.generated.mjs).",
-     "userReason": "The source is clear: a Tencent open-source repository, an official scoped package on npm, Release assets with sha256, and version 0.7.0 matches up; you can be confident about where it comes from.",
+     "reason": "Repository Tencent/BrowserSkill (11,113 stars, 828 forks, MIT, not archived, created 2026-06-22, latest commit c92f519 on 2026-12-16); npm official scope @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0 (published 2026-12-14, maintainer wxg_prc_cpg@tencent.com, 15 versions 0.1.0→0.7.0), 0 runtime dependencies, no install/postinstall scripts; same-repo Release ext-v0.7.0 (Chrome zip 1,323,606B / Firefox zip 1,380,998B) and cli-v0.7.0 (Linux x86_64 musl tgz 9,689,463B, sha256 e92f186d…; aarch64 is 8,914,201B / aa8effd8…, all platform assets carry sha256); the plugin skill content is generated from the repository's canonical skill (skill-content.generated.mjs).",
+     "userReason": "Source: Tencent open-source repository, npm official scope package, Release assets with sha256, version 0.7.0 matches.",
      "evidence": [
       {
        "type": "run",
@@ -75,8 +75,8 @@
     },
     "domestic": {
      "score": 3,
-     "reason": "Core functionality (memory/browser tasks) can be completed locally offline between components: the browser can use the existing Windows Edge/Chrome to load the unpacked extension (no Chrome Web Store access needed), Chinese conversation/Chinese page summaries work normally, and BSK documentation has complete Chinese references. Deductions: the bsk CLI only downloads from github.com Releases; direct WSL testing measured ~27KB/s, unusable (first round timed out at 150–240s), so it must be fetched manually via an overseas relay/proxy (18.6s from Tokyo this time); installing the plugin via npm itself takes 3–8s and is reachable domestically; the CLI/main docs are in English, with no built-in mirror/timeout switch.",
-     "userReason": "The browser can just use the Edge already on your Windows, with no need to get around the firewall to install the extension; but the bsk program still has to be fetched from GitHub first, and a direct connection can't download it, so it needs a relay/proxy to help.",
+     "reason": "Core functionality (memory/browser tasks) is completed between local offline components: the browser uses the existing Windows Edge/Chrome to load the unpacked extension (no need to access the Chrome Web Store), Chinese conversation/Chinese page summaries work normally, and BSK documentation has complete Chinese references. The bsk CLI only downloads from github.com Releases; direct WSL connection tested at ~27KB/s (first round timed out at 150–240s), requiring manual retrieval via an overseas relay/proxy (18.6s via Tokyo this time); installing the plugin itself via npm takes 3–8s and is reachable domestically; the CLI/main docs are in English, with no built-in mirror/timeout switch.",
+     "userReason": "The browser uses the existing Windows Edge to load the unpacked extension, with no need to access the Chrome Web Store; the bsk program must be downloaded from GitHub, direct connection tested at ~27KB/s, requiring retrieval via relay/proxy.",
      "evidence": [
       {
        "type": "run",
@@ -103,13 +103,13 @@
    }
   },
   "reliability": {
-   "reason": "The full chain was tested end to end: the plugin itself installs quickly (web 8s / headless 3s) and uninstalls cleanly; after the bsk CLI was fetched via the Tokyo relay, daemon/doctor worked normally; Windows Edge loaded the unpacked extension and connected to the WSL daemon; headless DSH, when asked for browser-skill, opened example.com in 9s and produced a 324B Chinese summary, with the session closing automatically; plain tasks took 4–6s and were unaffected. Deductions: the whole chain is assembled from 3 external components (bsk CLI, browser extension, resident daemon), and first use requires manual two-step setup across WSL/Windows; the plugin's built-in installer still silently hangs for 240s in a direct-GitHub environment; the core task was only fully run once (plus 2 bsk open/close runs), so under the single-round cap rule I did not dare score it high; multi-round stability still needs recheck.",
-   "userReason": "Installing the plugin doesn't slow DSH down, and uninstalling is quick; but the first time you actually want to use it, downloading the component hangs without saying anything, and you have to figure it out yourself.",
+   "reason": "The full chain was tested end to end: the plugin itself installs in 8s (web) / 3s (headless) and uninstalls cleanly; after the bsk CLI was retrieved via the Tokyo relay, daemon/doctor worked normally; Windows Edge loaded the unpacked extension and connected to the WSL daemon; headless DSH, after naming browser-skill, opened example.com in 9s and produced a 324B Chinese summary, with the session closing automatically; plain tasks took 4–6s. The whole chain is assembled from 3 external components (bsk CLI, browser extension, resident daemon), and first use requires manual two-step preparation across WSL/Windows; the plugin's built-in installer silently hangs for 240s in a direct-GitHub environment; the core task was only fully run for 1 round (plus 2 bsk open/close runs), so under the single-round cap rule it was not given a high score; multi-round stability was not re-evaluated.",
+   "userReason": "After the plugin is installed, plain DSH tasks take 4–6s and uninstall takes 2s; first use requires downloading components, and direct GitHub connection silently hangs for 240s.",
    "items": {
     "install": {
      "score": 3.5,
-     "reason": "DSH plugin itself: `dsh plugin --profile web add @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0` EXIT 0 / 8s (pnpm 5.2s, +1 package), headless 2–3s; package 192,668B / 34 files / 0 runtime dependencies, bundle added automatically, 2 peer warnings. Full-chain prerequisites: bsk CLI (via Tokyo relay, 18.6s to download 9,689,463B + scp 131s + unpack 24.5MB into ~/.local/bin) + browser extension (unpacked 39 files, loaded in Windows Edge 159 with --load-extension, no store needed) + daemon (auto-started pid 419 @ 127.0.0.1:52800). End to end it works, but each prerequisite needs manual preparation, and the automatic installer still times out on a direct GitHub connection, so install is 3.5.",
-     "userReason": "The plugin installs in a few seconds with one command and is very small; but installing it doesn't mean it's usable—you still need the bsk program and browser extension, and the automatic bsk install got stuck on our network.",
+     "reason": "DSH plugin itself: `dsh plugin --profile web add @wxg-prc-cpg/browser-skill-dsh-plugin@0.7.0` EXIT 0 / 8s (pnpm 5.2s, +1 package), headless 2–3s; package 192,668B / 34 files / 0 runtime dependencies, bundle added automatically, 2 peer warnings. Full-chain prerequisites: bsk CLI (18.6s download of 9,689,463B via Tokyo relay + scp 131s + unpack 24.5MB into ~/.local/bin) + browser extension (unpacked 39 files, loaded in Windows Edge 159 with --load-extension, no store needed) + daemon (auto-started pid 419 @ 127.0.0.1:52800). End to end it works, but each prerequisite requires manual preparation, and the automatic installer times out on direct GitHub; install 3.5.",
+     "userReason": "The plugin installs with one command in 8s, package 192,668B / 34 files; the bsk program and browser extension are also needed, and automatic bsk installation times out on direct GitHub.",
      "evidence": [
       {
        "type": "run",
@@ -130,8 +130,8 @@
     },
     "stability": {
      "score": 3.5,
-     "reason": "Connection is stable: the Edge extension stayed online after connecting at 23:37 (connected_at_ms 1797435519453, unresponsive=false, version_skew=false); both bsk open runs (2s direct, 9s in-task) succeeded and sessions were automatically sorted out/closed (sessions back to empty); 2 plain tasks at 4s / 6s and 5s after uninstall were all normal. But the full DSH browser task was only run once (same URL type), with no 3 repeats, so under the calibration cap it gets 3.5.",
-     "userReason": "When not touching the browser, DSH is fine; as soon as a browser task comes up it gets stuck installing the component, and there is no second or third success to prove it's stable.",
+     "reason": "Connection is stable: the Edge extension stayed online after connecting at 23:37 (connected_at_ms 1797435519453, unresponsive=false, version_skew=false); both bsk open runs (2s direct, 9s in-task) succeeded and the session automatically sorted out/closed (sessions back to empty); the 2 plain tasks at 4s / 6s and the post-uninstall 5s run were all normal. The full DSH browser task was only run for 1 round (same URL type), with no 3 repeats, so under the calibration cap it was given 3.5.",
+     "userReason": "Plain tasks at 4s / 6s were normal; the full DSH browser task was only run for 1 round, with no 3 repeats.",
      "evidence": [
       {
        "type": "run",
@@ -147,8 +147,8 @@
     },
     "errorHandling": {
      "score": 3,
-     "reason": "The failure and success sides contrast clearly. Good: with no extension, `bsk open https://example.com` returns a clear `error: no browser is connected to the daemon / hint: open the browser-skill extension … / details: no browser is currently connected` in 35s (EXIT 1); `bsk doctor` reports 9 items one by one as ok/FAIL and gives the store link directly, and `bsk status --json` is machine-readable; after installing the extension, the same command succeeds in 2s and the task completes in 9s, showing the error is actionable and recoverable. Bad: the plugin's built-in installer runs curl in the agent sandbox with no timeout and no prompt on a direct GitHub connection, silently hanging for 240s (headless.log 86B); after receiving the bsk missing-extension error, the model did not converge and once went off to probe local browsers/libraries, using up 200s (retest T-03b); orchestration-layer hints like this are still insufficient.",
-     "userReason": "When it gets stuck it says nothing: no error, no progress, no suggestion to switch download sources, just waiting until timeout; the user has no idea which step it's stuck on.",
+     "reason": "Failure vs. success comparison: without the extension, `bsk open https://example.com` returns after 35s with `error: no browser is connected to the daemon / hint: open the browser-skill extension … / details: no browser is currently connected` (EXIT 1); `bsk doctor` lists 9 items each as ok/FAIL and gives a store link, and `bsk status --json` is machine-readable; after installing the extension, the same command succeeds in 2s and the task completes in 9s. The plugin's built-in installer runs curl in the agent sandbox with no timeout and no prompt on direct GitHub, silently hanging for 240s (headless.log 86B); after receiving the bsk missing-extension error, the model did not converge and went off to probe local browsers/libraries, using up 200s (retest T-03b).",
+     "userReason": "On direct GitHub, the installer's curl has no timeout and no prompt, silently hanging for 240s (headless.log 86B); after receiving the bsk missing-extension error, the model probed local browsers/libraries and used up 200s (retest T-03b).",
      "evidence": [
       {
        "type": "run",
@@ -174,8 +174,8 @@
     },
     "reversibility": {
      "score": 4,
-     "reason": "Uninstall on the plugin side is clean: web/headless remove take 2s each, package.json is byte-for-byte identical to the backup, node_modules returns to 2,190B / 2,205B, with no bsk residue (only an empty @wxg-prc-cpg directory, which was rmdir'd). External components need manual cleanup: `bsk daemon stop`, rm ~/.local/bin/bsk and ~/.bsk (both done this time, after which a plain task was 5s OK); the Windows test Edge was launched with a separate `--user-data-dir`, so daily browser data was untouched, and the temporary profile/extension directory can be deleted after closing.",
-     "userReason": "Uninstalling is very clean: two commands finish in 2 seconds, and the config and directories return to their original state; only an empty folder is left, with no other impact.",
+     "reason": "Plugin-side uninstall: web/headless remove 2s each, package.json byte-identical to backup, node_modules back to 2,190B / 2,205B, no bsk residue (only an empty @wxg-prc-cpg directory, which was rmdir'd). External components require manual cleanup: `bsk daemon stop`, rm ~/.local/bin/bsk and ~/.bsk (both done this time, after which a plain task was 5s OK); the Windows test launched Edge with a separate `--user-data-dir`, not touching daily browser data, and the temporary profile/extension directory can be deleted after closing.",
+     "userReason": "Uninstall: two commands 2s each, package.json byte-identical to backup, node_modules back to 2,190B / 2,205B, only an empty @wxg-prc-cpg directory which was rmdir'd.",
      "evidence": [
       {
        "type": "run",
@@ -192,77 +192,77 @@
    }
   },
   "adaptability": {
-   "reason": "Tencent documents the skill boundaries and platform requirements very clearly (multiple docs + 12 skill references); the trigger words are explicit, and in hands-on tests the skill is invoked accurately without misfiring on ordinary tasks. The scenario also hits a high-frequency pain point: \"letting an agent use the real browser you're already logged into.\" Points are deducted because the first trigger automatically runs a download and install, leaving the user without a sense of confirmation or control.",
-   "userReason": "It spells out what it can do, what it needs, and what its limits are; call its name and it acts, don't call it and it stays out of the way. The only issue is that the first time you call it, it goes off and installs things on its own.",
+   "reason": "Tencent documents the skill boundaries and platform requirements (multiple docs + 12 skill references), the trigger words are explicit, and hands-on tests show the skill can be invoked while ordinary tasks do not trigger it; the scenario is \"let the agent use a real browser that is already logged in\"; the first trigger automatically runs the download and install with no confirmation step in between.",
+   "userReason": "The docs state what it can do, what it needs, and what its limits are; it triggers when named and does not trigger when not named; the first time it is named, it automatically runs the install.",
    "items": {
     "boundary": {
      "score": 4,
-     "reason": "The documented boundaries are thorough: repo README.md 43,326B / README.zh-CN.md 41,401B, AGENT_INSTALL.md 9,524B, CHANGELOG 153KB, and 12 skill/references (interaction-details, cooperation, step-and-cache, debugging, environment, tabs-and-profiles, help-and-recovery, etc.), with an explicit platform matrix (macOS/Linux/Windows CLI; Chrome/Edge Chromium 125+, Firefox 153+), Agent window and tab ownership rules, privacy and control boundaries, and Windows Job Object daemon limitations. End-to-end retesting confirms: the DSH plugin in WSL can drive Edge on Windows (cross-OS), with the extension opening an Agent Window in the real browser and automatically returning/closing it when the task ends; the supported combinations (Chromium 125+/Edge 159) work in hands-on tests.",
-     "userReason": "It puts the scope, browser version requirements, how tabs will be taken over, and what it can't do all in the docs; few projects explain things this thoroughly."
+     "reason": "The documented boundaries are detailed: repo README.md 43,326B / README.zh-CN.md 41,401B, AGENT_INSTALL.md 9,524B, CHANGELOG 153KB, and 12 skill/references (interaction-details, cooperation, step-and-cache, debugging, environment, tabs-and-profiles, help-and-recovery, etc.), covering the platform matrix (macOS/Linux/Windows CLI; Chrome/Edge Chromium 125+, Firefox 153+), Agent Window and tab ownership rules, privacy and control boundaries, and the Windows Job Object daemon limitation. End-to-end retest confirmed: the DSH plugin in WSL can drive Edge on Windows (cross-OS), with the extension opening an Agent Window in the real browser and automatically returning/closing it when the task ends; the supported combination (Chromium 125+/Edge 159) was tested and works.",
+     "userReason": "The docs state the scope of use, browser version requirements, how tabs are taken over, and the limitations."
     },
     "trigger": {
      "score": 4,
-     "reason": "The trigger design is clear, with evidence for both positive and negative samples: in DSH it registers as the browser-skill skill; when named, the model immediately loads the skill and runs `bsk open` (35s error without the extension; 9s to complete and close the session after installing the extension); when not named, ordinary tasks output OK in 4s / 6s, with no misfires and no grabbing of built-in capabilities (retested with the plugin installed and the extension online).",
-     "userReason": "Call \"browser-skill\" and it takes the job; don't call it and it doesn't steal the show. But the moment it takes a job, it goes off to install things without asking you first.",
+     "reason": "The trigger design has positive and negative sample evidence: it is registered in DSH as the browser-skill skill; once named, the model immediately loads the skill and runs `bsk open` (35s error without the extension; 9s to complete and close the session after installing the extension); when not named, ordinary tasks output OK in 4s / 6s without triggering it and without preempting built-in capabilities (retested with the plugin installed and the extension online).",
+     "userReason": "It triggers when you say \"browser-skill\" and does not trigger when you don't; once triggered, it runs the install with no confirmation step in between.",
      "evidence": [
       {
        "type": "run",
        "label": "t02-plain vs t03-trace",
-       "quote": "plain 'reply only OK' -> EXIT 0 4s OK; browser task -> process tree shows install-bsk.mjs -> install.sh -> curl version.json within 5s of start"
+       "quote": "plain '只回复 OK' -> EXIT 0 4s OK; browser task -> process tree shows install-bsk.mjs -> install.sh -> curl version.json within 5s of start"
       },
       {
        "type": "run",
        "label": "retest-edge-t03 + retest-edge-plain",
-       "quote": "browser-skill task: EXIT=0 9s -> Chinese summary 324B; plain 'reply only OK': EXIT=0 6s -> OK (extension connected, not triggered)"
+       "quote": "browser-skill task: EXIT=0 9s -> 中文摘要 324B; plain '只回复 OK': EXIT=0 6s -> OK (extension connected, not triggered)"
       }
      ]
     },
     "ioClarity": {
      "score": 4,
-     "reason": "The plugin config has only two self-explanatory options (bskPath defaults to bsk, manageDaemon defaults to true on Windows), and the README gives copy-pasteable commands for each option, the first-run flow, doctor checks, and CLI examples (session start/navigate/observe/screenshot/session stop); the skill includes multiple scenario references; the third-party CLI output supports --json for machine processing. Deduction: when the first install hangs, there is no visible output at all (until it is killed). End-to-end output is clear: bsk open returns a VOM snapshot (@eN refs can be operated directly), and the task side outputs a 324B summary with no noise.",
-     "userReason": "There are few config options and they're easy to understand, and the commands in the docs can be copied directly; the only problem is that it shows nothing when the install gets stuck."
+     "reason": "The plugin config has only two options (bskPath defaults to bsk, manageDaemon on Windows defaults to true), and the README gives commands for each option, the first-run flow, doctor checks, and CLI examples (session start/navigate/observe/screenshot/session stop); the skill includes multiple scenario references; the third-party CLI output includes --json for machine processing. When the first install hangs, there is no visible output at all (until it is killed). End-to-end output: bsk open returns a VOM snapshot (@eN refs can be operated directly), and the task side outputs a 324B summary.",
+     "userReason": "There are two config options, and the commands in the docs can be copied directly; when the install gets stuck, it shows no information."
     },
     "scenarioMatch": {
      "score": 4,
-     "reason": "It hits a real high-frequency need: letting any agent that supports shell/MCP use the real browser the user is already logged into, for web page summaries, form filling, debugging and packet capture, screen recording, and more; it doesn't conflict with DSH's native capabilities and is injected as a skill; it supports sharing among multiple agents (Claude Code, Codex, Cursor, OpenClaw, DSH); but it requires installing a browser extension and can only operate the browser where the extension lives, so pure headless server scenarios don't apply. In hands-on testing, \"open example.com and summarize\" completed within 9s, proving that the high-frequency scenario of \"letting an agent use a real browser for web page summaries\" holds up.",
-     "userReason": "Wanting AI to help you operate the browser you're normally logged into is a very real need; but it has to have a browser extension attached, so it can't run on a pure server."
+     "reason": "The scenario is letting any agent that supports shell/MCP use the user's already-logged-in real browser, for web page summaries, form filling, debugging and packet capture, screen recording, etc.; it does not conflict with DSH native capabilities and is injected as a skill; it supports sharing among multiple agents (Claude Code, Codex, Cursor, OpenClaw, DSH); it requires installing a browser extension and can only operate the browser where the extension is installed, so pure headless server scenarios do not apply. The hands-on test \"open example.com and summarize\" completed within 9s.",
+     "userReason": "The need is to let AI operate an already-logged-in browser; it requires a browser extension, so pure server scenarios do not apply."
     }
    }
   },
   "convention": {
-   "reason": "Engineering conventions are solid: a complete manifest, a tiny package, zero runtime dependencies, skill content auto-generated from a canonical source, full version and Release asset verification, and a substantial CHANGELOG; points are deducted for the onboarding threshold (three components) and the first-run self-install path being unusable on weak networks, which undercuts the progressive-disclosure experience.",
-   "userReason": "The project is well run, very lightweight, and has a changelog; the only thing is that the first use requires assembling three things, and it's easy to get stuck on the download.",
+   "reason": "Engineering conventions: the manifest is complete, the package is tiny, there are zero runtime dependencies, the skill content is auto-generated from a canonical source, version and Release asset verification are complete, and CHANGELOG is 153KB; getting started requires three components, and the first-time self-install chain is unusable on weak networks.",
+   "userReason": "The project is well organized, the package is small, and updates are recorded; the first use requires preparing three components, and the download may get stuck.",
    "items": {
     "structure": {
      "score": 4,
-     "reason": "package.json is complete: name/version/license/main/types/bin (bsk-dsh-install)/exports/files allowlist/dsh.bundle.patch, 2 peerDependencies (cordis ^4.0.2, schemastery ^3.18.2), no runtime dependencies, no install scripts; the directory layout is clear: lib (index/skill/daemon/env/version), bin/install-bsk.mjs, skill/SKILL.md + 12 references, cordis.patch.yml, install.sh/ps1, AGENT_INSTALL.md; skill content is generated by skill-content.generated.mjs, with a generation verification script.",
-     "userReason": "The package is small, but the manifest, entry points, skill directory, and reference docs are neatly arranged; it looks like a carefully maintained project."
+     "reason": "package.json is complete: name/version/license/main/types/bin (bsk-dsh-install)/exports/files allowlist/dsh.bundle.patch, 2 peerDependencies (cordis ^4.0.2, schemastery ^3.18.2), no runtime dependencies, and no install scripts; the directory layout is clear: lib (index/skill/daemon/env/version), bin/install-bsk.mjs, skill/SKILL.md + 12 references, cordis.patch.yml, install.sh/ps1, AGENT_INSTALL.md; the skill content is generated by skill-content.generated.mjs, with a generation verification script.",
+     "userReason": "The package is small, and the manifest, entry points, skill directory, and reference docs are arranged by directory."
     },
     "docs": {
      "score": 4,
-     "reason": "The docs are solid and close to actual use: the plugin README (6,164B) covers installation, on-demand first-time setup, the Windows GUI host daemon pitfall, and the two config options; the repo has README.md 43,326B / README.zh-CN.md 41,401B, AGENT_INSTALL.md 9,524B, and the skill includes 12 references for specific operations plus a privacy note; CHANGELOG.md is 153,057B. Deduction: the install.sh docs don't state a download timeout or mirror alternative, so users have no guidance when the first run hangs.",
-     "userReason": "The instructions are very complete, and you can install and use it by following them; it just doesn't tell you what to do when the download gets stuck."
+     "reason": "Documentation content: the plugin README is 6,164B and covers installation, on-demand first-time setup, the Windows GUI host daemon issue, and the two config options; the repo has README.md 43,326B / README.zh-CN.md 41,401B, AGENT_INSTALL.md 9,524B, and the skill includes 12 references for specific operations plus a privacy statement; CHANGELOG.md is 153,057B. The install.sh docs do not state a download timeout or mirror option, and there is no guidance when the first install hangs.",
+     "userReason": "The manual is comprehensive and you can install and use it by following it; it does not state how to handle a stuck download."
     },
     "progressive": {
      "score": 3.5,
-     "reason": "The design has two layers, with complete docs: one layer is the 192KB plugin (3–8s, 0 dependencies, auto-registers the skill), and the other is bsk+extension on demand. Following the docs works: fetch bsk via the Tokyo relay → add the unpacked directory to Windows Edge with `--load-extension` → `bsk doctor` all ok → task completes in 9s. Deduction: newcomers still have to prepare 3 things (CLI/extension/daemon) and work across WSL+Windows; the auto-installer doesn't succeed automatically on direct connections in China; getting it to work relied on external analysis and an existing local browser, not on the plugin completing setup by itself.",
-     "userReason": "It wants you to \"call it once and it installs itself automatically,\" which is a good idea; but once it gets stuck, everything stops, and a newcomer doesn't know what to do next."
+     "reason": "The design has two layers with complete docs: one layer is the 192KB plugin (3–8s, 0 dependencies, auto-registers the skill), and the other is bsk+extension on demand. Following the docs works: fetch bsk via a Tokyo relay → add the unpacked directory to Windows Edge with `--load-extension` → `bsk doctor` all ok → task completes in 9s. It requires preparing 3 things (CLI/extension/daemon) and crossing WSL+Windows; the auto-installer does not succeed automatically on a direct connection in China; getting it to work relied on external analysis and the browser already on the machine, not on the plugin completing it on its own.",
+     "userReason": "It is designed to auto-install after being named; when it gets stuck, the flow stops with no guidance on the next step."
     },
     "versioning": {
      "score": 4,
-     "reason": "Version evolution follows conventions: the plugin has 15 versions from 0.1.0→0.7.0, with 0.7.0 released on 2026-12-14; the repo simultaneously publishes ext-v0.7.0 (Chrome/Firefox zip with sha256) and cli-v0.7.0 (all-platform binary tgz with sha256), and the plugin has a built-in EXPECTED_BSK_VERSION check that prompts an upgrade when the CLI is too old; CHANGELOG.md (153KB) is continuously maintained; the repo's main c92f519 was still active on 2026-12-16.",
-     "userReason": "Version numbers bump according to the rules, Release assets carry hashes, and the plugin even reminds you when the bsk version is old; the changelog is substantial too, so it keeps up with the pace."
+     "reason": "Versioning follows conventions: the plugin has 15 versions from 0.1.0→0.7.0, with 0.7.0 released on 2026-12-14; the repo simultaneously publishes ext-v0.7.0 (Chrome/Firefox zip with sha256) and cli-v0.7.0 (all-platform binary tgz with sha256), and the plugin has a built-in EXPECTED_BSK_VERSION check that prompts an upgrade when the CLI is too old; CHANGELOG.md at 153KB is continuously maintained; the repo's main c92f519 was still active on 2026-12-16.",
+     "userReason": "Version numbers are bumped by the rules, Release assets carry hashes, and the plugin prompts when the bsk version is old; the changelog is 153KB."
     }
    }
   },
   "effectiveness": {
-   "reason": "End-to-end value has been tested: after naming browser-skill, it opened https://example.com in 9s and returned a 324B accurate Chinese summary (including the reserved-domain explanation and an iana.org link), and the session ended automatically; ordinary tasks take 4–6s with no interference. The plugin itself is very light at 192KB/0 dependencies, but full capability depends on the bsk CLI (24.5MB) + browser extension (1.3MB) + a desktop/host with a browser; first-time setup takes ~4 min and requires an overseas relay, so cost and completeness did not get full marks.",
-   "userReason": "Installing the plugin and calling it by name were fine; but when actually asked to open a webpage, it got stuck installing bsk and never got past the first step.",
+   "reason": "Tested end to end: after naming browser-skill, it opened https://example.com in 9s and returned a 324B Chinese summary (including the reserved-domain explanation and an iana.org link), and the session closed automatically; ordinary tasks ran in 4–6s with no interference. The plugin itself is 192KB with 0 dependencies; full capability depends on the bsk CLI (24.5MB) + a browser extension (1.3MB) + a desktop/host with a browser, with ~4 min of first-use setup and a need for an overseas relay.",
+   "userReason": "Installing the plugin and calling it by name both worked; when asked to open a web page, it got stuck installing bsk and never got past the first step.",
    "items": {
     "completion": {
      "score": 4,
-     "reason": "End-to-end pass: after installing bsk 0.7.0 + Windows Edge 159 unpacked extension and connecting to the WSL daemon, the DSH headless task \"use browser-skill to open https://example.com and summarize, then end the browser session when done\": EXIT 0 / 9s, headless.log 324B \"Example Domain (example.com) is a reserved example domain…the page provides the explanation in multiple languages and includes a Learn more link to iana.org.\"; bsk sessions returned empty (session closed automatically), and the browser stayed online. Deducted 0.5 or more: only one simple static page/one task type was tested, with no testing of complex scenarios such as form filling, login state, or multiple tabs; and it depends on a manually set-up bsk+extension.",
-     "userReason": "Ordinary conversation was fine; as soon as it was asked to open a webpage, it got stuck downloading components, so the page never opened and there was no summary.",
+     "reason": "End-to-end pass: after installing bsk 0.7.0 + the Windows Edge 159 unpacked extension and connecting to the WSL daemon, the DSH headless task \"use browser-skill to open https://example.com and summarize, then end the browser session when done\": EXIT 0 / 9s, headless.log 324B \"Example Domain (example.com) is a reserved example domain…the page provides this explanation in multiple languages and includes a Learn more link to iana.org.\"; bsk sessions returned empty (session closed automatically), and the browser stayed online. Only one simple static page / one task type was tested; form filling, logged-in state, multiple tabs and similar scenarios were not tested; it depends on a manually set-up bsk + extension.",
+     "userReason": "Ordinary conversation worked; when asked to open a web page, it got stuck downloading components, the page never opened, and there was no summary.",
      "evidence": [
       {
        "type": "run",
@@ -283,8 +283,8 @@
     },
     "gain": {
      "score": 4,
-     "reason": "The contrast is clear: without this skill, the agent can only rely on text/search and cannot operate the user's real logged-in browser. In the hands-on test, one natural-language sentence → a real Edge opened the page within 9s, returned a semantic summary, and wrapped up automatically, with zero browser configuration for the user (reusing the system's Edge), saving manual copying of webpages, moving login state around, and repeatedly confirming windows.",
-     "userReason": "What it wants to solve is the very appealing scenario of \"letting AI use your existing browser\"; unfortunately, this time I didn't get to see it actually open a webpage.",
+     "reason": "Comparison: without this skill, the agent can only rely on text/search and cannot operate the user's real, logged-in browser. In the hands-on test, one natural-language sentence → a real Edge opened the page within 9s, returned a semantic summary, and wrapped up automatically, reusing the system's Edge without manually copying web pages, moving logged-in state, or repeatedly confirming windows.",
+     "userReason": "The scenario it aims to solve is \"let AI use your existing browser\"; this time it was not seen opening a web page.",
      "evidence": [
       {
        "type": "run",
@@ -295,52 +295,38 @@
     },
     "cost": {
      "score": 3.5,
-     "reason": "The plugin itself is a 64.8KB tarball / 192.7KB unpacked / 34 files / 0 runtime dependencies, installs in 3–8s; total footprint: bsk binary 24.5MB (tgz 9.69MB) + extension 1.3MB (39 files) + resident daemon (bsk process); the task itself takes 9s with no extra model token overhead (the summary is generated by the model in one pass). Deductions: first use requires fetching 9.69MB from GitHub (direct connection fails, needs an overseas relay) + manually installing the extension/connecting the daemon, about 4 min of one-time manual+network cost; unusable in a pure no-desktop/no-browser environment.",
-     "userReason": "The plugin itself takes almost no space; but you have to download nearly 10MB of bsk, install the extension, and start a daemon, and when the network is bad, all the time goes into that and you still see no result."
+     "reason": "The plugin itself is a 64.8KB tarball / 192.7KB unpacked / 34 files / 0 runtime dependencies, installs in 3–8s; total footprint: bsk binary 24.5MB (tgz 9.69MB) + extension 1.3MB (39 files) + a resident daemon (bsk process); the task itself takes 9s with no extra model token overhead (the summary is generated by the model in one pass). First use requires fetching 9.69MB from GitHub (direct connection fails; an overseas relay is needed) + manually installing the extension/connecting the daemon, about 4 min of one-time manual + network cost; it cannot be used in a pure no-desktop/no-browser environment.",
+     "userReason": "The plugin itself is a 64.8KB tarball / 192.7KB unpacked; it requires downloading nearly 10MB of bsk, installing the extension, and starting a daemon, which takes time and yields no result when the network is poor."
     },
     "delight": {
      "score": 4,
-     "reason": "The hands-on test had a pleasant surprise: the DSH agent in WSL directly drives the existing Edge on Windows (borrowing a browser across systems, without installing a browser in Linux); the real page comes back as a semantic VOM snapshot (with @eN references that can be clicked and operated); when the task completes, it automatically closes the session and returns the browser; configuration is 0 token. Deductions: this surprise is built on a manually set-up bsk/extension, and the automated assembly experience is still rough.",
-     "userReason": "From the description, it seems very thoughtfully designed: it doesn't take over your window, returns it when done, and can even debug and record screen; unfortunately it didn't run, so the surprise wasn't experienced."
+     "reason": "Hands-on test: the DSH agent in WSL directly drove the existing Edge on Windows (cross-system browser invocation, without installing a browser on Linux); the real page came back as a semantic VOM snapshot (with @eN references that can be clicked and operated); on task completion it automatically closed the session and returned the browser; configuration is 0 tokens. This result is built on a manually set-up bsk/extension; the automated assembly steps had to be done by hand.",
+     "userReason": "The description mentions not stealing the window, returning it after use, and debuggable screen recording; this time it did not get running, so none of that was experienced."
     }
    }
   }
  },
- "summary": "Hands-on test of @wxg-prc-cpg/browser-skill-dsh-plugin 0.7.0 (npm, Source Tencent/BrowserSkill, main c92f519 2026-12-16; cli-v0.7.0 / ext-v0.7.0). Environment: WSL2 Ubuntu · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 (WSL web+headless) · TokenPlus deepseek/deepseek-v4.1-flash-1214 · browser is Windows local Edge 159.0.4402.55 (headless=new + unpacked extension), with no bsk/extension initially and no prerequisites. Three rounds of hands-on tests: ① First round (22:17–22:31): plugin installed in 8s web / 3s headless (192KB / 0 runtime dependencies), ordinary task OK in 4s; browser task timed out at 240s — the agent automatically ran bin/install-bsk.mjs→install.sh→curl github.com and hung, and the manual installer timed out at 150s stuck on the 9.69MB asset. ② Second round (23:04–23:19 via Tokyo server forwarding): Tokyo downloaded bsk-v0.7.0-x86_64-unknown-linux-musl.tar.gz in 18.6s (9,689,463B, sha256 e92f186d… = official digest), scp took 131s, bsk 0.7.0 placed in ~/.local/bin, daemon/doctor normal; but with no extension, bsk open clearly reported \"no browser is connected\" after 35s, and the agent went off to probe local browsers and used up 200s. ③ Third round (23:37–23:42 Windows browser): Edge launched with `--headless=new --user-data-dir` isolated `--disable-extensions-except/--load-extension=unpacked extension`, the extension connected to the daemon via Windows→WSL localhost:52800 (bsk browsers: edge 159.0.0.0 ext 0.7.0; doctor all ok); `bsk open https://example.com` returned VOM in 2s (741x406, multilingual paragraphs, @e1 Learn more→iana.org); DSH headless task \"Use browser-skill to open example.com and summarize, then end the session when done\" EXIT 0 / 9s, output a 324B Chinese summary (retaining the domain explanation + multilingual content + iana link), session closed automatically; in the same state an ordinary task was OK in 6s with no false trigger. Uninstall: web/headless remove 2s each, package.json/backup consistent, node_modules back to 2,190B/2,205B; external bsk/daemon/temporary Edge profile were all cleaned up manually. Static scan of 34 files found no eval/new Function/execSync, and no credential reads were found. Limitations: only 1 static page / 1 type of task was tested; repeated multi-round runs and complex scenarios such as logged-in state/forms/multiple tabs were not tested; use in China requires your own GitHub forwarding and manual extension installation.",
- "userSummary": "Tencent's open-source DSH plugin that \"lets AI use your real browser\": very light to install (192KB, 3–8 seconds, zero dependencies). In the first round, as soon as it was asked to open a web page it got stuck downloading the bsk program (direct GitHub connection showed no activity for 240 seconds). Rechecked via Tokyo forwarding: the bsk program downloaded, but the browser extension was still missing; finally, using the existing Edge on your Windows machine to load the unpacked extension and connect, after naming browser-skill it opened example.com in 9 seconds, gave an accurate Chinese summary, and closed the session by itself — the core capability really works. The cost is that the first time you have to manually assemble bsk+extension and load it, and direct GitHub access in China still relies on forwarding.",
+ "summary": "Hands-on test of @wxg-prc-cpg/browser-skill-dsh-plugin 0.7.0 (npm, Source Tencent/BrowserSkill, main c92f519 2026-12-16; cli-v0.7.0 / ext-v0.7.0). Environment: WSL2 Ubuntu · Node 22.24.0 · pnpm 12.29.0 · DSH 0.3.0-rc.2 (WSL web+headless) · TokenPlus deepseek/deepseek-v4.1-flash-1214 · browser is Windows local Edge 159.0.4402.55 (headless=new + unpacked extension), with no bsk/extension initially and no prerequisites. Three rounds of hands-on testing: ① First round (22:17–22:31): plugin installed in 8s (web) / 3s (headless) (192KB / 0 runtime dependencies), ordinary task OK in 4s; browser task timed out at 240s — the agent automatically ran bin/install-bsk.mjs→install.sh→curl github.com and hung, and the manual installer timed out at 150s stuck on the 9.69MB asset. ② Second round (23:04–23:19 forwarded through a Tokyo server): Tokyo downloaded bsk-v0.7.0-x86_64-unknown-linux-musl.tar.gz in 18.6s (9,689,463B, sha256 e92f186d… = official digest), scp took 131s, bsk 0.7.0 placed in ~/.local/bin, daemon/doctor normal; but with no extension, bsk open explicitly reported \"no browser is connected\" after 35s, and the agent went off to probe local browsers and used up 200s. ③ Third round (23:37–23:42 Windows browser): Edge launched with `--headless=new --user-data-dir` isolated `--disable-extensions-except/--load-extension=unpacked extension`, the extension connected to the daemon via Windows→WSL localhost:52800 (bsk browsers: edge 159.0.0.0 ext 0.7.0; doctor all ok); `bsk open https://example.com` returned VOM in 2s (741x406, multilingual paragraphs, @e1 Learn more→iana.org); DSH headless task \"Use browser-skill to open example.com and summarize, then end the session when done\" EXIT 0 / 9s, output a 324B Chinese summary (retaining the domain explanation + multilingual + iana link), session closed automatically; in the same state an ordinary task was OK in 6s with no false trigger. Uninstall: web/headless remove 2s each, package.json/backup consistent, node_modules back to 2,190B/2,205B; external bsk/daemon/temporary Edge profile were all cleaned up manually. Static scan of 34 files found no eval/new Function/execSync, and no credential reads were found. Limitations: only 1 static page / 1 task type was tested; repeated multi-round runs and complex scenarios such as logged-in state/forms/multiple tabs were not tested; use in mainland China requires a self-provided GitHub forwarder and manual extension installation.",
+ "userSummary": "Tencent's open-source DSH plugin that \"lets AI use your real browser\": install size 192KB, takes 3–8 seconds, 0 runtime dependencies. In the first round, opening a web page got stuck downloading the bsk program (direct GitHub connection did not finish in 240 seconds). Rechecked via a Tokyo forwarder: the bsk program downloaded, but there was no browser extension; finally, Windows local Edge loaded the unpacked extension and connected, and after naming browser-skill it opened example.com in 9 seconds, output a Chinese summary, and automatically closed the session (EXIT 0, 324B summary). First use requires manually assembling bsk+extension and loading it; direct GitHub access in mainland China requires a forwarder.",
  "pros": [
-  "End-to-end hands-on test passed: after naming browser-skill, completed \"open example.com + Chinese summary + auto-close session\" in 9s (EXIT 0, 324B summary)",
-  "Reuses the desktop browser: the agent in WSL directly drives the existing Windows Edge 159, with no need to install Chrome on Linux; the extension is loaded from an unpacked directory without accessing the store",
-  "The plugin itself is extremely light: 64.8KB tarball / 192.7KB unpacked / 34 files / 0 runtime dependencies, installed in 8s web / 3s headless, and does not interfere with ordinary tasks (4–6s OK, no false trigger)",
-  "Clear provenance: Tencent Tencent/BrowserSkill (11,113 stars, MIT), official npm scope package; bsk x86_64 tgz 9,689,463B sha256 e92f186d… matches the GitHub digest (aarch64 is 8,914,201B/aa8effd8…)",
-  "Clear, recoverable failure feedback: with no extension, bsk open reports \"no browser is connected\" after 35s + store link; after bsk doctor's 9 checks are all ok, the same command succeeds in 2s; the browser is automatically returned when the session ends",
-  "Accurate triggering: acts only when named, does not steal the show when not named (ordinary task OK in 6s with the extension online); real pages return a semantic VOM snapshot (@eN references can be used for further actions)",
-  "Very complete documentation boundaries: Chinese and English README 40KB+, AGENT_INSTALL, 12 skill references, 153KB CHANGELOG",
-  "Clean, reversible uninstall: 2s each for both profiles, package.json restored byte-for-byte, ordinary tasks back to normal in 5s after manual cleanup of external bsk/daemon"
+  "End-to-end hands-on test passed: after naming browser-skill, completed \"open example.com + Chinese summary + automatically close session\" in 9s (EXIT 0, 324B summary)",
+  "Reuses the desktop browser: the agent in WSL directly drives Windows local Edge 159, with no Chrome installed on Linux; the extension is loaded from an unpacked directory, without visiting the store",
+  "Plugin size: 64.8KB tarball / 192.7KB unpacked / 34 files / 0 runtime dependencies, installed in 8s (web) / 3s (headless), ordinary task OK in 4–6s with no false trigger",
+  "Source: Tencent Tencent/BrowserSkill (11,113 stars, MIT), official npm scope package; bsk x86_64 tgz 9,689,463B sha256 e92f186d… matches the GitHub digest (aarch64 is 8,914,201B/aa8effd8…)",
+  "Failure feedback: with no extension, bsk open reports \"no browser is connected\" after 35s + a store link; after all 9 bsk doctor checks are ok, the same command succeeds in 2s; the browser is automatically returned when the session ends",
+  "Trigger behavior: only acts when named, does not trigger when not named (ordinary task OK in 6s with the extension online); real pages return a semantic VOM snapshot (@eN references can be used for further actions)",
+  "Docs: Chinese and English README 40KB+, AGENT_INSTALL, 12 skill references, 153KB CHANGELOG",
+  "Uninstall: 2s each for both profiles, package.json restored byte-for-byte, ordinary task back to normal in 5s after manually cleaning up external bsk/daemon"
  ],
  "cons": [
-  "The bundled installer only recognizes direct github.com connections: curl has no --max-time/retry/mirror, the first round timed out at 240s in the agent sandbox with only an 86B log and zero hints; the manual 150s run also could not finish downloading the 9.69MB asset",
-  "When direct GitHub access is unavailable in China, manual fallback is required (this time it took 18.6s via Tokyo forwarding to finish downloading; gh-proxy got only 1.9MB in 90s)",
-  "First use requires assembling 3 external components (bsk CLI 24.5MB, browser extension 1.3MB, resident daemon) and configuring across WSL+Windows — not ready out of the box",
-  "Without an extension the agent does not converge: after receiving \"no browser is connected\" it still probes local browsers/shared libraries and uses up 200s",
-  "Unusable in a pure WSL environment with no desktop browser (chrome-headless-shell does not support extensions; installing full Chromium 206MB measured ~100KB/s, needing ~35 minutes)",
-  "Only 1 static page and 1 type of task were verified; logged-in state/forms/multiple tabs/long sessions were not tested; the full task ran only 1 round, and stability awaits recheck",
+  "The bundled installer only recognizes direct github.com connections: curl has no --max-time/retry/mirror, the first round timed out at 240s in the agent sandbox with only an 86B log and zero hints; the manual 150s attempt also could not finish downloading the 9.69MB asset",
+  "When direct GitHub access is unavailable in mainland China, manual fallback is needed (this time a Tokyo forwarder downloaded it in 18.6s; gh-proxy only got 1.9MB in 90s)",
+  "First use requires assembling 3 external components (bsk CLI 24.5MB, browser extension 1.3MB, resident daemon) and configuring across WSL+Windows",
+  "Without an extension, the agent does not converge: after receiving \"no browser is connected\" it still probes local browsers/shared libraries and uses up 200s",
+  "Unusable in a pure WSL environment with no desktop browser (chrome-headless-shell does not support extensions; installing full Chromium 206MB measured ~100KB/s and needs ~35 minutes)",
+  "Only 1 static page and 1 task type were verified; logged-in state/forms/multiple tabs/long sessions were not tested; the full task was run only 1 round",
   "After uninstall, an empty node_modules/@wxg-prc-cpg directory remains (minor non-zero residue)"
  ],
- "fitFor": [
-  "Users who use DSH (or Claude Code/Codex/Cursor/OpenClaw, etc.) in a desktop environment and want the agent to operate a real logged-in browser",
-  "Users willing to manually install the bsk CLI and browser extension once per the docs and who have GitHub forwarding/proxy access",
-  "Developers who need browser automation scenarios such as web page summaries, form filling, debugging/packet capture, screenshots and recording",
-  "Users who need multiple agents to share the same browser session without interrupting their work"
- ],
- "notFitFor": [
-  "Users in China with direct GitHub access only, no proxy/forwarding, and no willingness to manually move the 9.69MB asset",
-  "Users on pure server / no graphical browser environments or using only headless DSH",
-  "Users who want install-and-go and are unwilling to install an extra CLI and browser extension",
-  "Production environments that require automatic setup on first use and zero silent waiting"
- ],
- "advice": "Recommended on machines with \"a desktop browser + access to GitHub assets\": ① bsk CLI: get cli-v0.7.0's x86_64-unknown-linux-musl.tar.gz (9,689,463B, sha256 e92f186d2d7ae8948e595e6e48fc5e5f526580c95554339848b7f80209ec8844); if direct WSL access fails, forward via the Tokyo server (43.163.199.12) (measured 18.6s) and then scp, extract bsk to ~/.local/bin (24.5MB), and run `bsk doctor` to confirm the daemon starts on 127.0.0.1:52800; ② extension: get ext-v0.7.0's browser-skill-extension-v0.7.0-chrome.zip (1,323,606B), unpack it to a Windows directory, and load it with the existing Chrome/Edge using `--headless=new --user-data-dir=<separate directory> --disable-extensions-except=<dir> --load-extension=<dir>` (or install it normally into your everyday browser); once `bsk browsers` shows edge/chrome, it is connected; ③ then have DSH name browser-skill to use it; measured 9s to complete the example.com summary and automatically close the session. Do not hand an unproxied direct network to the auto-installer (240s silent timeout); pure headless server environments are not applicable.",
- "alternatives": [],
  "tests": [
   {
    "id": "T-01",
@@ -353,7 +339,7 @@
   },
   {
    "id": "T-02",
-   "task": "After loading the plugin in headless, run a normal task \"reply only OK\" to verify it does not interfere or trigger falsely",
+   "task": "After loading the plugin in headless, run a normal task \"reply only OK\" to verify it doesn't interfere or trigger falsely",
    "result": "pass",
    "wallMs": 4000,
    "tokenDelta": 0,
@@ -362,7 +348,7 @@
   },
   {
    "id": "T-03",
-   "task": "headless full task \"use the browser-skill skill to open https://example.com and summarize\" (240s limit)",
+   "task": "headless full task: \"use the browser-skill skill to open https://example.com and summarize\" (240s limit)",
    "result": "fail",
    "wallMs": 240000,
    "tokenDelta": 0,
@@ -398,7 +384,7 @@
   },
   {
    "id": "T-07",
-   "task": "Recheck (bsk CLI installed, no browser extension): run \"use browser-skill to open https://example.com and summarize\" again in headless, and run bsk open directly to observe the failure surface (200s limit)",
+   "task": "Recheck (bsk CLI installed, no browser extension): rerun \"use browser-skill to open https://example.com and summarize\" in headless, and run bsk open directly to observe the failure surface (200s limit)",
    "result": "partial",
    "wallMs": 200000,
    "tokenDelta": 0,
@@ -415,20 +401,19 @@
    "traceRef": "trace://AGIDSH-E-2026-0006/T-08"
   }
  ],
- "conclusion": {
-   "verdict": "depends",
-   "maxCost": "The plugin itself is 192KB, but you must assemble bsk (24.5MB) + a browser extension + a resident daemon yourself; GitHub direct download stalls, so you need a relay.",
-   "six": {
-     "price": "Free plugin; 192KB / 0 runtime dependencies / installs in 3–8s; the task itself takes 9s and adds no token cost; one-time manual + network setup is about 4 minutes.",
-     "network": "bsk CLI downloads only from github.com Releases and the installer has no timeout or mirror; direct download stalled for 240s with no output, while a relay via Tokyo fetched 9.69MB in 18.6s.",
-     "privacy": "No credential reads found; child_process only launches bsk and the installer; the browser is your local logged-in Edge (the extension runs in your own browser session).",
-     "residue": "After remove, node_modules and package.json are restored and no bsk remains; only an empty node_modules/@wxg-prc-cpg dir stays; bsk (~/.local/bin) and the extension must be removed by hand.",
-     "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL web + headless) with Windows Edge 159; plugin 0.7.0.",
-     "failures": [
-       "Letting it install bsk hangs: 240s timeout with an 86B log → manually fetch cli-v0.7.0 x86_64-unknown-linux-musl.tar.gz (sha256 e92f186d…), unpack to ~/.local/bin and run bsk doctor.",
-       "bsk installed but it still says no browser is connected: the browser extension is missing → load the unpacked browser-skill-extension-v0.7.0-chrome.zip in local Chrome/Edge.",
-       "Plain WSL with no desktop browser: chrome-headless-shell does not support extensions → use a Windows-side browser or install full Chromium (~206MB)."
-     ]
-   }
+ "facts": {
+  "maxCost": "Plugin itself is 192KB; you need to manually assemble bsk (24.5MB) + browser extension + a persistent daemon; direct GitHub downloads from mainland China don't complete, so a relay is required.",
+  "six": {
+   "price": "Plugin is free; 192KB / 0 dependencies / installs in 3–8s; the task itself takes 9s and burns no extra tokens; one-time manual + network cost is about 4 min.",
+   "network": "The bsk CLI only downloads from github.com Releases, and the install script has no timeout and no mirror; direct connection gave 240s of zero output, while this run downloaded 9.69MB in 18.6s via a Tokyo relay.",
+   "privacy": "No credential-reading behavior observed; child_process is only used to launch bsk and the installer; the browser is the locally logged-in Edge (the extension runs in the local browser session).",
+   "residue": "After remove, node_modules and package.json are restored and no bsk residue remains; only an empty directory node_modules/@wxg-prc-cpg is left; bsk (~/.local/bin) and the extension must be deleted manually.",
+   "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL web + headless), browser is Windows Edge 159; plugin 0.7.0.",
+   "failures": [
+    "It hung when asked to install bsk itself: 240s timeout, log only 86B → manually fetch cli-v0.7.0's x86_64-unknown-linux-musl.tar.gz (sha256 e92f186d…), extract to ~/.local/bin, then run bsk doctor.",
+    "After bsk was installed it still reported no browser is connected: the browser extension was missing → load the unpacked browser-skill-extension-v0.7.0-chrome.zip directory in the local Chrome/Edge.",
+    "Pure WSL with no desktop browser: chrome-headless-shell doesn't support extensions → you need to borrow the Windows-side browser, or install full Chromium (about 206MB)."
+   ]
+  }
  }
 }

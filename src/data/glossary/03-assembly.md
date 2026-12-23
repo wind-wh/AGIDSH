@@ -70,7 +70,7 @@
 
 **"注册即拥有"**：通过 ctx 做的注册（`ctx.on`、`ctx.tools.register`、`ctx.llm.registerAdapter`）卸载时**自动撤销**，不用你管。只有框架看不见的资源才需要 `ctx.effect`。
 
-新手常犯的错是：给一个已经在自动管的东西又套了一层 effect，或者反过来，自己 new 了一个连接却忘了 effect。
+常见错误是：给一个已经在自动管理的东西又套了一层 effect，或者反过来，自己 new 了一个连接却忘了 effect。
 
 ## 下一步
 

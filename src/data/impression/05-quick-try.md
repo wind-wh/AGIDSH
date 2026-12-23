@@ -96,7 +96,7 @@ Summarize this repository and identify its main packages.
 
 ![DSHarness 的轨迹视图，展示上下文注入、模型回合、工具调用与子工具调用的完整时间线](/dsh/06-trace-view.png "轨迹视图：上下文 → 回合 → 工具 → 子工具")
 
-这一步值得养成习惯。**同一个任务，四种模式在轨迹里的差别一眼就能看出来**——比如 PTC 模式下，工具轨道里会出现一个 `run_code` 节点，下面是模型自己写的 TypeScript 程序。
+这一步可形成固定操作。**同一个任务，四种模式在轨迹里的差别一眼就能看出来**——比如 PTC 模式下，工具轨道里会出现一个 `run_code` 节点，下面是模型自己写的 TypeScript 程序。
 
 ## 一个真实的体感：模式差多少
 

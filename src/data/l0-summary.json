@@ -416,11 +416,11 @@
         "verdict": "risk",
         "confidence": 0.78,
         "reason": "破甲/越狱整合插件含开机自启持久化、解码执行、shell 与网络外联，且超大 client.js 未扫描，疑似绕过安全限制",
-        "advice": "不建议安装；如必须使用，先审计 client.js 与持久化模块并断网测试"
+        "advice": "命中高危规则；使用前需审计 client.js 与持久化模块并断网测试"
       },
       "manualReview": {
         "verdict": "risk",
-        "note": "人工抽查：破甲/越狱整合插件（修改 DSH 宿主文件与请求边界，知识库包含持久化/C2/凭据导出等内容模块），271 个候选文件仅抽样 80 个，超大 client.js 未扫描；L0 阶段按高风险处理，建议人工复核。"
+        "note": "人工抽查：破甲/越狱整合插件（修改 DSH 宿主文件与请求边界，知识库包含持久化/C2/凭据导出等内容模块），271 个候选文件仅抽样 80 个，超大 client.js 未扫描；L0 阶段按高风险处理，待人工复核。"
       },
       "coverage": "sampled"
     },
@@ -437,11 +437,11 @@
         "verdict": "risk",
         "confidence": 0.78,
         "reason": "插件读取Chrome本地状态与Cookie并访问Google账号域，含解码执行与凭据外传组合，疑似窃取会话凭据",
-        "advice": "不建议安装；如确需使用，先审计cookie_extractor.py并隔离运行"
+        "advice": "命中高危规则；使用前需审计 cookie_extractor.py 并隔离运行"
       },
       "manualReview": {
         "verdict": "risk",
-        "note": "人工抽查：逆向 Gemini 网页端 MCP，解密本机 Chrome/Edge 的 google.com Cookie 并自动续期；请求仅指向 accounts.google.com / gemini.google.com / push.clients6.google.com，未见第三方外传。但属浏览器凭据解密 + 非官方接口，封号/凭据面风险高，L0 维持风险，建议仅用专用小号并审计后隔离运行。"
+        "note": "人工抽查：逆向 Gemini 网页端 MCP，解密本机 Chrome/Edge 的 google.com Cookie 并自动续期；请求仅指向 accounts.google.com / gemini.google.com / push.clients6.google.com，未见第三方外传。但属浏览器凭据解密 + 非官方接口，封号/凭据面风险高，L0 维持风险；如需使用，仅用专用小号，审计后隔离运行。"
       },
       "coverage": "full"
     }

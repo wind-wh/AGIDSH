@@ -1,7 +1,7 @@
 ---
 /** 未入选兜底页（/plugins/{slug} 与 /zh-CN/plugins/{slug} 的同路由分支）。
- *  200 + noindex,follow；不进 sitemap、不被任何列表链接；无 JSON-LD；不写「不推荐 / 质量差」。
- *  灰条 + 基础信息 + L0 终判（可展开 reasons）+ 仓库外链 + 安装命令 + 同场景替代 3 张 + 提名/纠错/小鱼。 */
+ *  200 + noindex,follow；不进 sitemap、不被任何列表链接；无 JSON-LD；不写选型结论。
+ *  灰条 + 基础信息 + L0 静态体检（可展开 reasons）+ 仓库外链 + 安装命令 + 同场景精选若干 + 提名/纠错/小鱼。 */
 import Base from "../layouts/Base.astro";
 import CuratedCard from "./CuratedCard.astro";
 import CuratedCopyScript from "./CuratedCopyScript.astro";
@@ -45,12 +45,12 @@ const homeHref = L("");
 const canonical = new URL(L(`plugins/${slug}`), Astro.url.origin).href;
 const reasons: any[] = Array.isArray(l0?.reasons) ? l0.reasons : [];
 const l0Label = l0 ? l0VerdictLabel(l0.verdict, zh) : t("No L0 result", "L0 暂无结果");
-const nominationMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent(`[提名] ${slug}`)}&body=${encodeURIComponent(`${zh ? "页面" : "Page"}: ${canonical}\n${zh ? "它适合什么活 / 为什么值得看" : "What job it fits / why it matters"}: `)}`;
+const nominationMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent(`[提名] ${slug}`)}&body=${encodeURIComponent(`${zh ? "页面" : "Page"}: ${canonical}\n${zh ? "能做什么 / 证据链接" : "What it does / evidence links"}: `)}`;
 const correctionMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent(`[纠错] ${title}`)}&body=${encodeURIComponent(`${zh ? "页面" : "Page"}: ${canonical}\n${zh ? "问题" : "Issue"}: `)}`;
 const pageTitle = zh ? `${title} · 未入选精选` : `${title} · not curated`;
 const pageDesc = zh
-	? `${title}：暂未入选精选，无实测结论。提供基础信息、L0 体检结果、仓库与安装命令，以及同场景的精选替代。`
-	: `${title}: not curated yet — basic info, L0 screening, repo and install command, plus curated alternatives.`;
+	? `${title}：暂未收录精选，暂无 L1 实测报告。提供基础信息、L0 体检结果、仓库与安装命令，以及同场景的精选。`
+	: `${title}: not curated yet — basic info, L0 screening, repo and install command, plus curated plugins from the same scene.`;
 ---
 
 <Base title={pageTitle} description={pageDesc} canonical={canonical}>
@@ -66,8 +66,8 @@ const pageDesc = zh
 		</nav>
 
 		<div class="pf-bar" role="note">
-			<b>{t("Not curated: no hands-on verdict yet", "未入选精选：暂无实测结论")}</b>
-			<span>{t("Nominate it, or start from curated alternatives below.", "可提名它，或看同类的精选。")}</span>
+			<b>{t("Not curated: no L1 hands-on report yet", "未收录精选：暂无 L1 实测报告")}</b>
+			<span>{t("Nominate it, or see curated plugins from the same scene below.", "可提名它，或看下方同场景的精选。")}</span>
 		</div>
 
 		<header class="pf-head">
@@ -111,8 +111,8 @@ const pageDesc = zh
 		{alternatives.length > 0 && (
 			<section class="pf-alts" aria-labelledby="pf-alts-title">
 				<div class="pf-alts-head">
-					<h2 id="pf-alts-title">{t("Curated alternatives", "同类的精选")}</h2>
-					<span>{inferred ? t("Inferred from legacy categories — may be off", "按旧分类推断，可能不准") : t("Start with these three", "先看这三张必装")}</span>
+					<h2 id="pf-alts-title">{t("Curated in the same scene", "同场景的精选")}</h2>
+					<span>{inferred ? t("Inferred from legacy categories — may be off", "按旧分类推断，可能不准") : t("Matched from legacy categories", "按旧分类匹配")}</span>
 				</div>
 				<div class="pf-grid">
 					{alternatives.map((c, i) => (
@@ -125,7 +125,7 @@ const pageDesc = zh
 		<section class="pf-exits" aria-label={t("Next steps", "下一步")}>
 			<a href={nominationMailto} data-px="nomination_click" data-px-props={JSON.stringify({ slug, src: "fallback" })}>{t("Nominate this plugin", "提名这个插件")}</a>
 			<a href={correctionMailto} data-px="correction_click" data-px-props={JSON.stringify({ page: "fallback", slug })}>{t("Report an error", "纠错")}</a>
-			<button type="button" class="pf-linkbtn" data-fish-ask={zh ? `「${title}」这个插件怎么样？有没有实测或替代？` : `What about the plugin ${title}? Any hands-on test or alternatives?`}>{t("Ask the fish", "问小鱼")}</button>
+			<button type="button" class="pf-linkbtn" data-fish-ask={zh ? `「${title}」在站内有实测或 L0 体检结果吗？` : `Does the site have hands-on test or L0 screening results for ${title}?`}>{t("Ask the fish", "问小鱼")}</button>
 			<a href={portalHref}>{t("Back to curated plugins →", "回到精选门户 →")}</a>
 		</section>
 	</div>

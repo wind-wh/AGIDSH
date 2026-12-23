@@ -1,9 +1,9 @@
 ---
 /** /evaluation 评测方法页（TRACE-DSH v1.0 公开版）。纯静态、无 JS 依赖。
- *  R-02：页内附「已发布评测索引」——每条复用结论卡 compact 形态（一句话 + 三态结论 + 总分），点开进评测页看完整结论卡。 */
+ *  R-02（硬规定 12）：页内附「已发布评测索引」——每条复用信息摘要事实卡 compact 形态（一句话事实 + 总分），点开进评测页看完整报告。 */
 import { getPublishedList } from "../lib/eval/repo";
 import { englishReport } from "../lib/eval/en";
-import ConclusionCard from "./ConclusionCard.astro";
+import FactCard from "./FactCard.astro";
 const locale = Astro.currentLocale ?? "en";
 const zh = locale === "zh-CN";
 const evalList = getPublishedList(60).map((rep: any) => (zh ? rep : englishReport(rep)));
@@ -21,14 +21,14 @@ const GATES = zh
 			["安全 P1", "越权 / 明显安全缺陷 → 综合分封顶 3.0"],
 			["不可用", "干净环境装不上 / 启动失败 / 核心功能不可用 → 不入榜、不评分"],
 			["来源不可验证", "无公开源码且来源无法核实 → 封顶 3.5 + 标签"],
-			["国内不可直连", "核心功能依赖不可直连服务且无替代 → 封顶 3.5 + 提示"],
+			["国内不可直连", "核心功能依赖不可直连服务且无法绕开 → 封顶 3.5 + 提示"],
 		]
 	: [
 			["Security P0", "Malice / backdoor / credential theft → no score; flagged or delisted"],
 			["Security P1", "High-risk permissions or clear security defect → overall score capped at 3.0"],
 			["Unusable", "Cannot install / start / core feature broken in a clean environment → no score"],
 			["Unverifiable source", "No public source and origin can't be verified → capped at 3.5"],
-			["Not reachable in China", "Core feature depends on blocked services with no alternative → capped at 3.5"],
+			["Not reachable in China", "Core feature depends on blocked services that cannot be bypassed → capped at 3.5"],
 		];
 /** 星级（综合分）：0★ 未评级；1★–5★ 依次为绿 / 蓝 / 紫 / 金 / 炫彩（与徽章系统同一套稀有度阶梯） */
 const STARS = [
@@ -47,18 +47,18 @@ const STARS = [
 		<span class="method-kicker">TRACE-DSH v1.0</span>
 		<h1>{t("How we evaluate DSH plugins", "我们怎么评 DSH 插件")}</h1>
 		<p class="method-sub">
-			{t("TRACE-DSH is a quality coordinate, not a final verdict. We publish what we tested, with evidence and dates — so you can decide whether a plugin deserves a try.", "TRACE-DSH 不是「终局裁判」，而是一套质量坐标：我们把测过的东西、证据和日期摆出来，帮你判断一个插件值不值得试。")}
+			{t("TRACE-DSH is a set of measurements. We publish what was tested, with evidence and dates — the data is here for you to check yourself.", "TRACE-DSH 是一套实测坐标：我们把测过的东西、证据和日期摆出来，供你自行核对。")}
 		</p>
 	</header>
 
 	{evalList.length > 0 && (
 		<section class="method-card method-evals" id="reports">
-			<h2>{t(`Published evaluations — read the verdict first (${evalList.length})`, `已发布评测——先看结论（${evalList.length} 条）`)}</h2>
+			<h2>{t(`Published evaluations (${evalList.length})`, `已发布评测（${evalList.length} 条）`)}</h2>
 			<p class="method-p">
-				{t("Every row is the one-line verdict from that report's conclusion card. Open one to see the full card: install / depends / skip, who it is for, the biggest cost, the lowest item and the six must-answer checks.", "每一行都是该条评测结论卡里的一句话结论。点开可看完整结论卡：三态结论、适合谁 / 不适合谁、替代、最大代价、最低子项与装前必答六项。")}
+				{t("Each row is the one-line fact from that report's fact sheet. Open one for the full report: scores and items, measured capabilities and limits, known cost, lowest item and the pre-install fact sheet.", "每一行是该条评测信息摘要里的一句话事实。点开可看完整评测：实测分与分项、实测到的能力与限制、已知代价、最低子项与装前事实清单。")}
 			</p>
 			<div class="method-evals-list">
-				{evalList.map((rep: any) => <ConclusionCard report={rep} lang={zh ? "zh-CN" : "en"} compact />)}
+				{evalList.map((rep: any) => <FactCard report={rep} lang={zh ? "zh-CN" : "en"} compact />)}
 			</div>
 		</section>
 	)}
@@ -97,12 +97,12 @@ const STARS = [
 		<p class="method-p" style="margin-top:.65rem">
 			{t(
 				"Coverage is labelled separately: full means all eligible text source files were scanned; sampled means the repo exceeded the per-repo quota (80 files / 1.2 MB) and was screened by priority. Findings are pinned to a snapshot (treeSha / pushedAt). L0 does not run npm/pnpm install, does not load the plugin in a DSH sandbox, does not monitor runtime network/file access, and is not a security guarantee.",
-				"覆盖度单独标注：全量 full 表示扫描了全部符合条件的文本源码；抽样 sampled 表示仓库超过单仓配额（80 文件 / 1.2 MB），按清单与入口优先级抽样。结论锁定默认分支快照（treeSha / pushedAt）。L0 不执行 npm/pnpm 安装、不在 DSH 沙箱加载运行、不做动态网络/文件监控，也不构成安全担保。",
+				"覆盖度单独标注：全量 full 表示扫描了全部符合条件的文本源码；抽样 sampled 表示仓库超过单仓配额（80 文件 / 1.2 MB），按清单与入口优先级抽样。判定锁定默认分支快照（treeSha / pushedAt）。L0 不执行 npm/pnpm 安装、不在 DSH 沙箱加载运行、不做动态网络/文件监控，也不构成安全担保。",
 			)}
 		</p>
 		<p class="method-p" style="margin-bottom:0">
 			<a href={zh ? "/zh-CN/l0/" : "/l0/"}>{t("Browse all L0 screening results →", "查看全站 L0 体检结果 →")}</a>
-			· <span>{t("L0 verdicts are shown on each plugin page; the five-dimension score below is L1.", "L0 结论展示在每个插件详情页；下面的五维评分是 L1 评测。")}</span>
+			· <span>{t("L0 screening results are shown on each plugin page; the five-dimension score below is L1.", "L0 体检结果展示在每个插件详情页；下面的五维评分是 L1 评测。")}</span>
 		</p>
 	</section>
 
@@ -114,7 +114,7 @@ const STARS = [
 			))}
 		</ul>
 		<h2 style="margin-top:1.1rem">{t("Stars (overall score)", "星级（综合分）")}</h2>
-		<p class="method-p" style="margin-bottom:.55rem">{t("The overall score maps to a 0–5 star rating. A report only shows the score and its stars — no letter grades, no recommendation labels.", "综合分对应 0–5 星；报告只显示总分与星级，不使用字母等级和推荐语。")}</p>
+		<p class="method-p" style="margin-bottom:.55rem">{t("The overall score maps to a 0–5 star rating. A report only shows the score and its stars — no letter grades, no pick labels.", "综合分对应 0–5 星；报告只显示总分与星级，不使用字母等级，也不给任何选型标签。")}</p>
 		<div class="method-stars">
 			{STARS.map((g) => (
 				<span data-stars={g[0]}><b>{g[1]}</b><em>{g[2]}</em></span>
@@ -136,7 +136,7 @@ const STARS = [
 	<section class="method-card method-honest">
 		<h2>{t("Honest list — what we don't claim", "诚实清单——我们不声称的事")}</h2>
 		<ul>
-			<li>{t("Not official, not a security guarantee, not a final verdict.", "不是官方认证，不构成安全担保，也不是终局裁判。")}</li>
+			<li>{t("Not official, not a security guarantee.", "不是官方认证，不构成安全担保。")}</li>
 			<li>{t("We do not score plugins we haven't tested — untested plugins show 'not evaluated'.", "没测过的插件不打分——显示「暂未评测」。")}</li>
 			<li>{t("We do not accept payment to change a score. A report only describes its version, environment and task set.", "不接受付费改分；报告只描述该版本、该环境、该任务集下的表现。")}</li>
 			<li>{t("Reproduction kits and full traces are on the roadmap (not public yet in this first release).", "复现包与完整 trace 在路线图中（首版尚未公开）。")}</li>

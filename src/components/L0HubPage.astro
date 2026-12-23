@@ -98,8 +98,8 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 			</h1>
 			<p class="l0-sub">
 				{zh
-					? `覆盖全站 ${fmt(total)} 个插件（按仓库去重）：全量基线（${generatedDate}）完成 GitHub 元数据核验 + 仓库树核查 + 源码静态扫描 + AI 复核 + 人工抽查；此后新增插件每日自动补检（静态规则）。结论只有四态，逐插件展示在详情页；这是「敢不敢装」的初筛，不是 L1 评测评分，也不构成安全担保。`
-					: `All ${fmt(total)} plugins (deduped by repo): the full baseline (${generatedDate}) ran GitHub metadata check + repo tree audit + static source scan + AI review + manual spot check; new plugins since then are screened daily (static rules). Four verdicts shown on each plugin page — an initial "is it safe to try" screen, not an L1 score and not a security guarantee.`}
+					? `覆盖全站 ${fmt(total)} 个插件（按仓库去重）：全量基线（${generatedDate}）完成 GitHub 元数据核验 + 仓库树核查 + 源码静态扫描 + AI 复核 + 人工抽查；此后新增插件每日自动补检（静态规则）。结果分四态，逐插件展示在详情页；这是静态体检结果，不是 L1 评测评分，也不构成安全担保。`
+					: `All ${fmt(total)} plugins (deduped by repo): the full baseline (${generatedDate}) ran GitHub metadata check + repo tree audit + static source scan + AI review + manual spot check; new plugins since then are screened daily (static rules). Four states shown on each plugin page — a static screening result, not an L1 score and not a security guarantee.`}
 			</p>
 			<div class="l0-tags">
 				<span class="l0-tag">{t("Read-only · code never executed", "只读 · 不运行插件代码")}</span>
@@ -253,7 +253,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 											<span class="l0-reason-pill">{l0ReasonLabel(r.code, r.label, zh)}{Number(r.hits) > 1 ? ` ×${r.hits}` : ""}</span>
 										))}
 									</td>
-									<td class="l0-small">{p.manualReview?.note || p.aiReview?.reason || "—"}{p.aiReview?.advice ? ` ${zh ? "建议：" : "Advice: "}${p.aiReview.advice}` : ""}</td>
+									<td class="l0-small">{p.manualReview?.note || p.aiReview?.reason || "—"}{p.aiReview?.advice ? ` ${zh ? "复核备注：" : "Review note: "}${p.aiReview.advice}` : ""}</td>
 								</tr>
 							))}
 						</tbody>
@@ -276,7 +276,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 			<form class="l0-filters" method="get" action={L("l0")}>
 				<input type="search" name="q" value={q} placeholder={t("Search slug / repo / title…", "搜索 slug / 仓库 / 标题…")} aria-label={t("Search", "搜索")} />
 				<select name="verdict" aria-label={t("Verdict", "结论")}>
-					<option value="">{t("All verdicts", "全部结论")}</option>
+					<option value="">{t("All states", "全部状态")}</option>
 					{VERDICTS.map((v) => (
 						<option value={v} selected={verdict === v}>{zh ? `${L0_VERDICT[v].zh} ${v}` : `${L0_VERDICT[v].en} ${v}`}</option>
 					))}
@@ -359,7 +359,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 			<h2>{t("How to read L0", "怎么读 L0 结论")}</h2>
 			<div class="l0-method-grid">
 				<div>
-					<b>{t("Four verdicts", "四态结论")}</b>
+					<b>{t("Four states", "四态结果")}</b>
 					<p>{zh ? "通过：扫描范围内未见注意/风险项；注意：有需留意项（动态执行、敏感路径、安装脚本、缺许可证等）；风险：命中高危规则或复核升级；未检：仓库不可达/禁用/无可扫描文件。" : "Pass: no caution/risk in scanned scope. Caution: items to review (dynamic execution, sensitive paths, install scripts, missing license…). Risk: high-risk rule or escalated on review. Unchecked: repo unreachable/disabled/no scannable files."}</p>
 				</div>
 				<div>
@@ -368,7 +368,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 				</div>
 				<div>
 					<b>{t("What we did not do", "未做的部分（如实披露）")}</b>
-					<p>{zh ? "未执行 npm/pnpm install、未在 DSH 沙箱加载/启动/卸载、未做动态网络与文件监控、未比对依赖漏洞库。L0 是「敢不敢装」的初筛，不是 L1 评测，也不构成安全担保。" : "No npm/pnpm install, no DSH sandbox load/start/uninstall, no runtime network/file monitoring, no dependency CVE lookup. L0 is an initial screen, not an L1 evaluation and not a security guarantee."}</p>
+					<p>{zh ? "未执行 npm/pnpm install、未在 DSH 沙箱加载/启动/卸载、未做动态网络与文件监控、未比对依赖漏洞库。L0 是静态体检结果，不是 L1 评测，也不构成安全担保。" : "No npm/pnpm install, no DSH sandbox load/start/uninstall, no runtime network/file monitoring, no dependency CVE lookup. L0 is a static screening result, not an L1 evaluation and not a security guarantee."}</p>
 				</div>
 				<div>
 					<b>{t("Snapshot & re-check", "快照与复评")}</b>

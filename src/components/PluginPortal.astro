@@ -15,7 +15,6 @@ import {
 	getCuratedCards,
 	getSceneCounts,
 	getSceneCards,
-	getMustHave,
 	getNewStars,
 	getScenePacks,
 	getWeeklyBatch,
@@ -78,7 +77,6 @@ const suggestions = (() => {
 	}));
 })();
 
-const mustHave = getMustHave();
 const newStars = getNewStars();
 const pendingNewStars = CANDIDATES.filter((c) => c.flags?.newStar).length;
 const packs = getScenePacks();
@@ -97,7 +95,7 @@ const troubleHref = L("troubleshooting");
 const evalHref = L("evaluation");
 const homeHref = L("");
 const correctionMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent(`[纠错] 插件精选页`)}&body=${encodeURIComponent(`页面：${portalHref}\n问题：`)}`;
-const nominationMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent("[提名] 插件精选")}&body=${encodeURIComponent(zh ? "我想提名的插件（名字或 GitHub 仓库）：\n它适合什么活：\n" : "Plugin to nominate (name or GitHub repo):\nWhat job it fits:\n")}`;
+const nominationMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent("[提名] 插件精选")}&body=${encodeURIComponent(zh ? "我想提名的插件（名字或 GitHub 仓库）：\n能做什么 / 证据链接：\n" : "Plugin to nominate (name or GitHub repo):\nWhat it does / evidence links:\n")}`;
 const evText = (c: Card) =>
 	zh
 		? c.evidence === "l1"
@@ -112,10 +110,10 @@ const evText = (c: Card) =>
 				: "Nominated · untested";
 const evClass = (c: Card) => (c.evidence === "l1" ? "is-l1" : c.evidence === "warn" ? "is-warn" : "is-nom");
 const nameOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
-const title = zh ? "插件精选：按你手上的活挑" : "Curated plugins: pick by the job";
+const title = zh ? "插件精选：按工作场景整理" : "Curated plugins: organized by work scene";
 const description = zh
-	? `精选 ${cards.length} 个 DeepSeek Harness 插件：编辑判断 + L0 静态体检，按 10 个工作场景挑；全量 ${totalIndexed.toLocaleString("en-US")} 条可搜。`
-	: `${cards.length} curated DeepSeek Harness plugins by job scene — editorial judgment + L0 static screening; all ${totalIndexed} indexed plugins stay searchable.`;
+	? `精选 ${cards.length} 个 DeepSeek Harness 插件：编辑筛选 + L0 静态体检，按 10 个工作场景整理；全量 ${totalIndexed.toLocaleString("en-US")} 条可搜。`
+	: `${cards.length} curated DeepSeek Harness plugins organized by work scene — editorial selection + L0 static screening; all ${totalIndexed} indexed plugins stay searchable.`;
 ---
 
 {
@@ -128,7 +126,6 @@ const description = zh
 			curatedHits={curatedHits}
 			lib={lib}
 			suggestions={suggestions}
-			fallbackCards={mustHave.slice(0, 3)}
 			totalIndexed={totalIndexed}
 		/>
 	) : (
@@ -161,14 +158,14 @@ const description = zh
 					</form>
 					<p class="pt-disclosure">
 						{t(
-							`Curated ${cards.length} = editorial judgment + L0 static screening; only ${l1Count} have an L1 hands-on report.`,
-							`精选 ${cards.length} = 编辑判断 + L0 静态体检；L1 实测只有 ${l1Count} 条。`,
+							`Curated ${cards.length} = editorial selection + L0 static screening; only ${l1Count} have an L1 hands-on report.`,
+							`精选 ${cards.length} = 编辑筛选 + L0 静态体检；L1 实测只有 ${l1Count} 条。`,
 						)}
 					</p>
 					<details class="pt-criteria" id="pt-criteria">
 						<summary>{t("How we curate ▾", "怎么被收录 ▾")}</summary>
 						<ul>
-							<li>{t("In the index, installable, stars ≥ 100, readable description; an editor wrote the one-liner, fit / not-fit and the biggest cost.", "在库、可安装、star ≥ 100、有可读简介；编辑写过一句话、适合谁、不适合谁、最大代价。")}</li>
+							<li>{t("In the index, installable, stars ≥ 100, readable description; an editor wrote the one-line function note and known cost — no selection verdicts.", "在库、可安装、star ≥ 100、有可读简介；编辑写过一句话功能叙述与已知代价，不写选型结论。")}</li>
 							<li>{t("L0 static screening must be pass or warn; risk / unchecked stay out. L0 pass is not a security guarantee.", "L0 静态体检为 pass 或 warn；risk / unchecked 不进池。L0 通过 ≠ 安全。")}</li>
 							<li>
 								{t(`Only ${l1Count} plugins have an L1 hands-on report — see `, `L1 实测只有 ${l1Count} 条，报告见 `)}
@@ -207,10 +204,10 @@ const description = zh
 								</a>
 								<ul class="pt-scene-paths">
 									<li>
-										<a href={`#${sceneAnchor(s.slug)}`}>{t(`See all ${counts[s.slug] || 0}`, `先看这 ${counts[s.slug] || 0} 个`)}</a>
+										<a href={`#${sceneAnchor(s.slug)}`}>{t(`See all ${counts[s.slug] || 0}`, `查看全部 ${counts[s.slug] || 0} 个`)}</a>
 									</li>
 									<li>
-										<a href={sceneHref(s.slug)}>{t("Scene guide", "场景页 · 先看结论")}</a>
+										<a href={sceneHref(s.slug)}>{t("Scene page", "场景页")}</a>
 									</li>
 									<li>
 										<a href={troubleHref}>{t("Troubleshooting", "踩坑手册")}</a>
@@ -226,9 +223,9 @@ const description = zh
 					<section class="pt-week" aria-labelledby="pt-week-title">
 						<div class="pt-sec-head">
 							<div>
-								<span class="pt-kicker">ON DUTY</span>
+								<span class="pt-kicker">THIS WEEK</span>
 								<h2 id="pt-week-title">
-									{t("This week's picks", "本周值班")}
+									{t("Added this week", "本周新收录")}
 									<small> {batch.id} · {batch.date}</small>
 								</h2>
 							</div>
@@ -249,32 +246,11 @@ const description = zh
 					<div class="pt-sec-head">
 						<div>
 							<span class="pt-kicker">EDITOR COLLECTIONS</span>
-							<h2 id="pt-coll-title">{t("Editor collections", "编辑合集")}</h2>
+							<h2 id="pt-coll-title">{t("Lists & packs", "索引与清单")}</h2>
 						</div>
-						<span class="pt-sec-note">{t("Same data as the old /picks page", "与原 /picks 同一份数据")}</span>
+						<span class="pt-sec-note">{t("Lists built from the same curation data", "按同一份精选数据整理")}</span>
 					</div>
 					<div class="pt-col-grid">
-						<div class="pt-col" id="must-have">
-							<h3>
-								<span>01</span>
-								{t(`Must-have ${mustHave.length}`, `必装 ${mustHave.length}`)}
-							</h3>
-							<ol class="pt-col-list">
-								{mustHave.map((c, i) => (
-									<li>
-										<a
-											href={detailHref(c.slug)}
-											data-px="curated_card_click"
-											data-px-props={JSON.stringify({ slug: c.slug, scene: c.scene, pos: i + 1, src: "collection" })}
-										>
-											<span class="pt-col-rank">{i + 1}</span>
-											<span class="pt-col-name">{nameOf(c)}</span>
-											<span class:list={["pt-col-ev", evClass(c)]}>{evText(c)}</span>
-										</a>
-									</li>
-								))}
-							</ol>
-						</div>
 						<div class="pt-col" id="packs">
 							<h3>
 								<span>02</span>
@@ -300,7 +276,7 @@ const description = zh
 						<div class="pt-col" id="new-faces">
 							<h3>
 								<span>03</span>
-								{t(`New faces ${newStars.length}`, `本周新面孔 ${newStars.length}`)}
+								{t(`New this week ${newStars.length}`, `本周新收录 ${newStars.length}`)}
 							</h3>
 							<ol class="pt-col-list">
 								{newStars.map((c, i) => (
@@ -330,7 +306,7 @@ const description = zh
 						<div class="pt-sec-head">
 							<div>
 								<span class="pt-kicker">{t("PLATFORM LAYER · NOT A WORK SCENE", "平台层 · 不是工作场景")}</span>
-								<h2 id="pt-entry-title">{t("Pick your shell first", "先选个壳")}</h2>
+								<h2 id="pt-entry-title">{t("Entries & distribution", "入口与分发")}</h2>
 							</div>
 							<a class="pt-sec-link" href={sceneHref("entry")}>
 								{t(`All ${entryCards.length} →`, `全部 ${entryCards.length} 张 →`)}

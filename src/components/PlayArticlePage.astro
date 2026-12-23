@@ -85,7 +85,7 @@ const fmt = (s: string) => String(s || "").replace(/`([^`]+)`/g, "<code>$1</code
 						</header>
 						<p class="pa-route-platform">{x(r.platform)}</p>
 						{r.metrics && <p class="pa-route-metrics">{r.metrics}</p>}
-						<p class="pa-route-best"><b>{t("Best for", "适合")}</b>{x(r.best)}</p>
+						<p class="pa-route-best"><b>{t("Scope", "范围")}</b>{x(r.best)}</p>
 						<ul>
 							{r.points.map((p) => (
 								<li set:html={fmt(x(p))} />

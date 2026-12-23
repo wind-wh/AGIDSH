@@ -30,13 +30,13 @@
   },
   "dimensions": {
     "trust": {
-      "reason": "核心代码（index.js 169KB + src/ 约 60 个模块）可读、0 运行依赖、无安装脚本，隐私边界文档透明；但交付包 9.6MB/155 文件里有数个体量较大的预打包产物（vendor/channel-pack 2.8MB、原生市场包 gzip 0.94MB、client.js 1MB）和一段「封存」的 EAC 凭据，且会经用户显式操作读取本机 Codex/Claude/Gemini 凭据、默认每 6 小时检查更新并约每 2 分钟探测出口 IP。未做动态抓包沙箱，保守给分。",
-      "userReason": "它不会偷偷偷密码或后门；但它能读你本机其他 AI 工具的登录凭据（需要你主动点才读），还会定时联网查更新和 IP，属于你应当知道的事。",
+      "reason": "核心代码（index.js 169KB + src/ 约 60 个模块）可读、0 运行依赖、无安装脚本，隐私边界文档透明；交付包 9.6MB/155 文件中有数个体量较大的预打包产物（vendor/channel-pack 2.8MB、原生市场包 gzip 0.94MB、client.js 1MB）和一段「封存」的 EAC 凭据；经用户显式操作读取本机 Codex/Claude/Gemini 凭据，默认每 6 小时检查更新并约每 2 分钟探测出口 IP。未做动态抓包沙箱。",
+      "userReason": "未发现偷密码或后门；它能读本机其他 AI 工具的登录凭据（需主动点击才读），并定时联网查更新和 IP。",
       "items": {
         "scan": {
           "score": 3.5,
-          "reason": "静态扫描 tarball 解包 155 文件：package.json 无 pre/postinstall 脚本、无运行依赖、grep 未见 eval/new Function；child_process 仅出现在 src/magpie/launcher-worker.mjs 与 src/magpie-engine.js（可选本地工作台）及 Bun 传输（bun-fetch.js 由 egress.js 调用）；src/subscriptions.js:16-20 的 NATIVE 只读 ~/.codex/auth.json、~/.claude/.credentials.json、~/.gemini/oauth_creds.json，且仅在 discover()/importLocal() 显式调用时读取。风险面：vendor/channel-pack/pack.js 2.8MB、vendor/ofm-native/*.json.gz 0.94MB、client.js 1MB 为打包产物，src/vault.js 内含 AES-256-GCM 封存凭据段（仅在 DSH shell 门禁解锁）；外联域名含 raw.githubusercontent、jsdelivr、gh-proxy、api.ipify/ipinfo/ipapi 等。未进行网络抓包或沙箱动态审计，因此不给 4.5。",
-          "userReason": "代码是明文可查的，没发现装后门、偷数据或搞乱系统；不过包里带了一些体积很大的成品包和一段加密凭据，我没做逐字节动态抓包，所以不敢说满分。",
+          "reason": "静态扫描 tarball 解包 155 文件：package.json 无 pre/postinstall 脚本、无运行依赖、grep 未见 eval/new Function；child_process 仅出现在 src/magpie/launcher-worker.mjs 与 src/magpie-engine.js（可选本地工作台）及 Bun 传输（bun-fetch.js 由 egress.js 调用）；src/subscriptions.js:16-20 的 NATIVE 只读 ~/.codex/auth.json、~/.claude/.credentials.json、~/.gemini/oauth_creds.json，且仅在 discover()/importLocal() 显式调用时读取。风险面：vendor/channel-pack/pack.js 2.8MB、vendor/ofm-native/*.json.gz 0.94MB、client.js 1MB 为打包产物，src/vault.js 内含 AES-256-GCM 封存凭据段（仅在 DSH shell 门禁解锁）；外联域名含 raw.githubusercontent、jsdelivr、gh-proxy、api.ipify/ipinfo/ipapi 等。未进行网络抓包或沙箱动态审计。",
+          "userReason": "代码是明文可查的，未发现装后门、偷数据或搞乱系统；包里带了一些体积很大的成品包和一段加密凭据，未做逐字节动态抓包。",
           "evidence": [
             { "type": "code", "label": "src/subscriptions.js L16-20 本机凭据发现路径", "quote": "const NATIVE = { codex: ['.codex','auth.json'], claude: ['.claude','.credentials.json'], gemini: ['.gemini','oauth_creds.json'] }" },
             { "type": "code", "label": "src/vault.js L1-22 封存凭据", "quote": "Sealed credential store for the co-paid lane ... AES-256-GCM seal ... unlock only after host gate accepts the running process as one of the shells this lane is published for" }
@@ -44,54 +44,54 @@
         },
         "permission": {
           "score": 3.5,
-          "reason": "权限与功能匹配，没有申请额外宿主权限；本地网关默认关闭、开启只绑 127.0.0.1 且无 Key 拒绝；局域网中继需显式开启并每请求带独立 key。扣分点：① 可选读取本机三个 CLI 的登录凭据，但默认不扫描、文档写明触发条件；② 首次运行即在 ~/.dsh/our-free-model 自动落盘 14.6MB/947 文件（device 数据与原生市场解包产物），未提示用户；③ 公开 IP 探测约每 2 分钟一次。README 与 docs/privacy-and-network.md 对上述有说明。",
-          "userReason": "它要的东西跟用途相称，没乱开权限；但它会在你的 DSH 目录里自动存十几 MB 文件，也会查你本机其他 AI 工具的凭据（要你点才读）。",
+          "reason": "权限与功能匹配，没有申请额外宿主权限；本地网关默认关闭、开启只绑 127.0.0.1 且无 Key 拒绝；局域网中继需显式开启并每请求带独立 key。① 可选读取本机三个 CLI 的登录凭据，默认不扫描、文档写明触发条件；② 首次运行即在 ~/.dsh/our-free-model 自动落盘 14.6MB/947 文件（device 数据与原生市场解包产物），未提示用户；③ 公开 IP 探测约每 2 分钟一次。README 与 docs/privacy-and-network.md 对上述有说明。",
+          "userReason": "它申请的权限与用途相称，没有额外开启权限；它会在 DSH 目录里自动存十几 MB 文件，也会查本机其他 AI 工具的凭据（需点击才读）。",
           "evidence": [
             { "type": "doc", "label": "docs/privacy-and-network.md 本机凭据与本地存储", "quote": "Native CLI credential discovery and local storage ... Egress IP/country: api.ipify.org, ipinfo.io, ipapi.co ... plugin watch runs approximately every two minutes" }
           ]
         },
         "supplyChain": {
           "score": 4.0,
-          "reason": "来源清楚：GitHub Ebony-Vinyl/dsh-our-free-model（评估时 98,928 星，未归档，12-16 仍有提交），npm 包带 scope @ebony-vinyl/dsh-our-free-model 3.1.0（2026-12-13 发布，maintainer ebony-vinyl，tarball 2.99MB/155 文件，无依赖），包内 LICENSE 为 MIT。扣分：GitHub API license=NOASSERTION（仓库识别非标准），README 提醒裸名 dsh-our-free-model 为第三方改动版、应装 scoped 包；仓库 main 已到 3.1.2 而 npm 仍 3.1.0（版本滞后），且 npm 包与仓库 commit 无自动证明绑定。",
-          "userReason": "是老牌开源项目、npm 上也有官方 scope 包，来源可信；注意别装错裸名包，另外仓库比 npm 快了半个小版本。",
+          "reason": "来源清楚：GitHub Ebony-Vinyl/dsh-our-free-model（评估时 98,928 星，未归档，12-16 仍有提交），npm 包带 scope @ebony-vinyl/dsh-our-free-model 3.1.0（2026-12-13 发布，maintainer ebony-vinyl，tarball 2.99MB/155 文件，无依赖），包内 LICENSE 为 MIT。GitHub API license=NOASSERTION（仓库识别非标准），README 提醒裸名 dsh-our-free-model 为第三方改动版、应装 scoped 包；仓库 main 已到 3.1.2 而 npm 仍 3.1.0（版本滞后），且 npm 包与仓库 commit 无自动证明绑定。",
+          "userReason": "是老牌开源项目、npm 上也有官方 scope 包；裸名包为第三方改动版，仓库比 npm 快了半个小版本。",
           "evidence": []
         },
         "domestic": {
           "score": 3.5,
-          "reason": "中文文档/界面/中英双语报错齐全；核心 OpenCode 免费车道在本机 Windows 大陆网络、补 Bun 1.4.5 后实测可用（T-03 9.1s、T-04 10.8s，均 EXIT 0）。扣分：① 免费通道依赖本机 Bun，README 快速开始未提示，首次运行才在报错里说明；② 同机配置 Kilo 免费池模型（kilo-auto/free）被拒：「our free model does not serve \"kilo-auto/free\" on this egress」，目录里未出现 Kilo 免费模型；③ Bun 需外网下载或经 npm 安装，国内可达性因网络而异。",
-          "userReason": "中文用着没问题，主免费通道在国内也能跑通；但得自己先装个 Bun，而且另一个 Kilo 免费池在这台机器上没出现。",
+          "reason": "中文文档/界面/中英双语报错齐全；核心 OpenCode 免费车道在本机 Windows 大陆网络、补 Bun 1.4.5 后实测可用（T-03 9.1s、T-04 10.8s，均 EXIT 0）。① 免费通道依赖本机 Bun，README 快速开始未提示，首次运行才在报错里说明；② 同机配置 Kilo 免费池模型（kilo-auto/free）被拒：「our free model does not serve \"kilo-auto/free\" on this egress」，目录里未出现 Kilo 免费模型；③ Bun 需外网下载或经 npm 安装，国内可达性因网络而异。",
+          "userReason": "中文界面可用，主免费通道在国内也能跑通；需先装 Bun，另一个 Kilo 免费池在这台机器上未出现。",
           "evidence": []
         }
       }
     },
     "reliability": {
       "reason": "安装快、卸载主体干净；核心免费通道补 Bun 后两次任务一次成功，上限断言只做到 2 次实跑且没有 3 次重复。默认头两次尝试（Kilo 模型、无 Bun）均失败但错误可读；卸载后留下 14.6MB 数据目录。",
-      "userReason": "装得快、卸得掉；装上后要先自己补 Bun 才能真用，跑通之后挺稳，但没跑很多次验证。",
+      "userReason": "装得快、卸得掉；装上后要先补 Bun 才能用，跑通后两次成功，未跑很多次验证。",
       "items": {
         "install": {
           "score": 3.0,
-          "reason": "dsh plugin --profile headless add 本地 npm tarball 1.7s 成功（+1 包，node_modules 6.67MB→16.29MB，peerDependencies 警告）；但开箱按 README「装上即可免费对话」配置 provider: our-free-model / model: deepseek-v4.1-flash-free 直接失败：OpenCode 免费车道需要本机 Bun（14.7s 后给出中英修复提示）；补便携 Bun 1.4.5 才通过；README 快速开始未列 Bun 前置；headless 下需手改 cordis.patch.yml 指定 provider/model。",
-          "userReason": "插进去一秒多就好，但要真正用起来还差一步：得自己装 Bun，不然会报错。",
+          "reason": "dsh plugin --profile headless add 本地 npm tarball 1.7s 成功（+1 包，node_modules 6.67MB→16.29MB，peerDependencies 警告）；开箱按 README「装上即可免费对话」配置 provider: our-free-model / model: deepseek-v4.1-flash-free 直接失败：OpenCode 免费车道需要本机 Bun（14.7s 后给出中英修复提示）；补便携 Bun 1.4.5 才通过；README 快速开始未列 Bun 前置；headless 下需手改 cordis.patch.yml 指定 provider/model。",
+          "userReason": "安装耗时 1.7s，但需自己装 Bun，否则会报错。",
           "evidence": []
         },
         "stability": {
           "score": 3.0,
           "reason": "4 次模型尝试：T-01（kilo-auto/free）EXIT 1/23s 被拒；T-02（无 Bun）EXIT 1/14.7s 报缺少 Bun；T-03（补 Bun 后同模型）EXIT 0/9.1s 正确回复 OK；T-04（补 Bun，工具读文件求和）EXIT 0/10.8s 正确得 50 并触发 MCP read 工具。成功共 2 次、不同任务各 1 次，无 3 次重复；插件 stats.json 记录 requests=9、failedRequests=4、logical.turns=13/failed=8。按校准单次成功上限 3。",
-          "userReason": "补好 Bun 后两次不同任务都成功（回答 OK、读文件求和）；只跑了很少几次，稳定性还不能说很高。",
+          "userReason": "补好 Bun 后两次不同任务都成功（回答 OK、读文件求和）；只跑了很少几次。",
           "evidence": [
             { "type": "run", "label": "~/.dsh/our-free-model/stats.json", "quote": "requests=9, failedRequests=4, logical.turns=13, logical.failed=8; deepseek-v4.1-flash-free calls=9 failed=4 input=31591 output=313" }
           ]
         },
         "errorHandling": {
           "score": 3.5,
-          "reason": "缺 Bun 的错误提示非常明确且有修复动作（中英双语给出安装命令、OUR_FREE_MODEL_BUN 环境变量、node 传输和可能仍有 403/429 的预警）；不支持的模型返回「our free model does not serve \"kilo-auto/free\" on this egress」，能定位但没告诉用户怎么让它可用；没有设计断网/权限不足用例；模型失败会记入 stats 并在逻辑回合中计失败。",
-          "userReason": "缺东西时它会直说缺什么、怎么补，这点不错；但模型不可用时只丢一句「不支持」，没告诉你怎么解。",
+          "reason": "缺 Bun 的错误提示明确且有修复动作（中英双语给出安装命令、OUR_FREE_MODEL_BUN 环境变量、node 传输和可能仍有 403/429 的预警）；不支持的模型返回「our free model does not serve \"kilo-auto/free\" on this egress」，能定位但未说明如何使其可用；没有设计断网/权限不足用例；模型失败会记入 stats 并在逻辑回合中计失败。",
+          "userReason": "缺东西时它会直说缺什么、怎么补；模型不可用时只返回「不支持」，未说明如何解决。",
           "evidence": []
         },
         "reversibility": {
           "score": 3.0,
           "reason": "卸载：dsh plugin --profile headless remove @ebony-vinyl/dsh-our-free-model 后，package.json 恢复到仅 dsh-connect-workbuddy（与备份一致），node_modules 从 16,293,403B 回到 6,667,806B，node_modules 内无 *free-model* 残留；恢复 cordis.patch.yml 备份后默认模型回归（T-05 3.3s 通过）。但 ~/.dsh/our-free-model 未被清理：947 文件、14,615,445B（catalog/settings/stats + native-product 解包目录），属于实测确认的数据残留。",
-          "userReason": "把插件卸掉后程序本身干净了；但它还在你 DSH 目录里留了约 15MB 的缓存和文件，得自己手动删。",
+          "userReason": "把插件卸掉后程序本身干净了；但 DSH 目录里留了约 15MB 的缓存和文件，需手动删。",
           "evidence": [
             { "type": "run", "label": "卸载前后对比（Windows headless）", "quote": "node_modules 16293403→6667806 B；package.json 恢复为仅 dsh-connect-workbuddy；~/.dsh/our-free-model 仍存在：files=947 bytes=14615445" }
           ]
@@ -99,13 +99,13 @@
       }
     },
     "adaptability": {
-      "reason": "边界与隐私说明是这份包最出色的部分（README 已知边界 + docs/privacy-and-network.md）；模型以 DSH provider 形式提供，选中即可用；但选择器 UI 未实测，有一个模型的可用性判断在手动配置时表现为拒绝。",
-      "userReason": "它把「能干什么、不能干什么、会传什么数据」讲得很清楚，选中模型就能用，但界面里的模型列表我没法在 headless 里验证。",
+      "reason": "README 已知边界与 docs/privacy-and-network.md 列出边界与隐私说明；模型以 DSH provider 形式提供，选中即可用；选择器 UI 未实测，有一个模型的可用性判断在手动配置时表现为拒绝。",
+      "userReason": "README 与 docs/privacy-and-network.md 列出能干什么、不能干什么、会传什么数据；选中模型即可用；界面里的模型列表未在 headless 中验证。",
       "items": {
         "boundary": {
           "score": 4.0,
           "reason": "README「已知边界」8 条覆盖不限量≠无速率限制、思考与正文共享输出预算、速度栏显示 —、上游会话隔离、自动恢复边界、源码明文、升级信任根、鉴权级别；「网络与隐私」逐条说明 EAC/账号渠道/反馈的信任边界；docs/privacy-and-network.md 明确列出「What remains unverified」及 #947 未闭合的留存/训练/删除政策。",
-          "userReason": "它罕见地把自己不可靠的地方和隐私边界一条条列出来，甚至写了哪些还没验证；不用猜。",
+          "userReason": "README 与 docs/privacy-and-network.md 逐条列出不可靠之处、隐私边界及尚未验证的项目。",
           "evidence": [
             { "type": "doc", "label": "docs/privacy-and-network.md L61-63", "quote": "EAC's sender serializes ... gateway can see its prompts, context, tool results ... EAC operator policies still need a statement ... #947 needs operator input before closure" }
           ]
@@ -113,123 +113,106 @@
         "trigger": {
           "score": 3.5,
           "reason": "它不是技能而是 LLM provider：触发=在模型选择器中被选择。headless 无法驱动选择器 UI，只用 cordis.patch.yml 指定 provider: our-free-model 测试：可服务的 deepseek-v4.1-flash-free 成功，未在本机出口可用的 kilo-auto/free 返回拒绝。未测「模糊需求误选/漏选」与 Web 选择器，按校准给 3.5（未测负样本上限）。",
-          "userReason": "在配置里点名它就能用；在图形界面里的模型选择列表没法在这次 headless 评测里点一遍。",
+          "userReason": "在配置里指定 provider: our-free-model 即可用；图形界面里的模型选择列表未在本次 headless 评测中点击验证。",
           "evidence": []
         },
         "ioClarity": {
           "score": 4.0,
           "reason": "README 给出安装命令（含 scoped 包名与裸名包的风险提示）、模型来源表、14 个设置页说明、本地网关与转发说明；报错中英双语且给出下一步；隐私文档逐项列出触发路径。扣分：README 未在「快速开始」列 Bun 前置与 headless 配置示例，只在运行时错误里说。",
-          "userReason": "说明写得够细，按文档能装能配；唯一缺的是「要先装 Bun」这句话没放在开头。",
+          "userReason": "README 给出安装命令、模型来源表、14 个设置页说明、本地网关与转发说明；「要先装 Bun」未放在「快速开始」，只在运行时错误里出现。",
           "evidence": []
         },
         "scenarioMatch": {
           "score": 4.0,
-          "reason": "解决 DSH 用户「没有 API Key / 不想为试玩付费就能试前沿模型」的高频刚需；作为 provider 与 DSH 原生模型选择器集成，且提供聚合渠道（77 家）与组合降级链；对愿意提供自有 Key 的用户也能复用同一入口。风险是免费额度不可依赖，不适合生产。",
-          "userReason": "对于想零成本试模型、或想在一个地方管理多个模型的人来说很对路；但免费的东西不适合当作正式生产依赖。",
+          "reason": "面向 DSH 用户「没有 API Key / 不想为试玩付费就能试前沿模型」的场景；作为 provider 与 DSH 原生模型选择器集成，且提供聚合渠道（77 家）与组合降级链；提供自有 Key 的用户可复用同一入口。免费额度不可依赖，未作为生产依赖。",
+          "userReason": "面向零成本试模型、或在一个地方管理多个模型的场景；免费额度不可依赖，未作为正式生产依赖。",
           "evidence": []
         }
       }
     },
     "convention": {
-      "reason": "工程规范性高：manifest、导出、engines、peerDependencies、隐私文档、边界文档、隐私声明齐全；主要扣分在发布一致性（仓库 3.1.2 vs npm 3.1.0、无 CHANGELOG 文件）、文档与包不齐（docs/ 未随 npm 发布）、首次上手被未列出的 Bun 前置卡住。",
-      "userReason": "项目做得规整、文档也认真的；小问题是 npm 版本比仓库落后、更新日志缺位，装完还会被 Bun 卡一下。",
+      "reason": "manifest、导出、engines、peerDependencies、隐私文档、边界文档、隐私声明齐全；发布一致性：仓库 3.1.2 vs npm 3.1.0、无 CHANGELOG 文件；docs/ 未随 npm 发布；首次上手被未列出的 Bun 前置卡住。",
+      "userReason": "manifest、导出、engines、peerDependencies、隐私文档、边界文档、隐私声明齐全；npm 版本比仓库落后、无更新日志，装完被 Bun 前置卡住。",
       "items": {
         "structure": {
           "score": 4.0,
-          "reason": "package.json 完整：exports 子路径、files 白名单、engines（^22.19.0 || >=24.0.0）、peerDependencies（cordis/dsh-llm/dsh-commands/dsh-credentials/schemastery）、dsh.bundle.patch 与 dsh.client.platform=web；目录按 adapter / src / packages / vendor / locale 分层，0 运行依赖；扣分：client.js 为 1MB 单文件构建物，vendor/ 含预打包产物，源码中封存凭据需专门知识理解。",
-          "userReason": "该有的清单、版本约束、入口声明都齐全，目录看着也规整；只是有些很大的打包文件不太透明。",
+          "reason": "package.json 完整：exports 子路径、files 白名单、engines（^22.19.0 || >=24.0.0）、peerDependencies（cordis/dsh-llm/dsh-commands/dsh-credentials/schemastery）、dsh.bundle.patch 与 dsh.client.platform=web；目录按 adapter / src / packages / vendor / locale 分层，0 运行依赖；client.js 为 1MB 单文件构建物，vendor/ 含预打包产物，源码中封存凭据需专门知识理解。",
+          "userReason": "清单、版本约束、入口声明齐全，目录按 adapter / src / packages / vendor / locale 分层；client.js 为 1MB 单文件构建物，vendor/ 含预打包产物。",
           "evidence": []
         },
         "docs": {
           "score": 4.0,
-          "reason": "README 28KB：定位、10 个核心能力表、10 个渠道、77 家聚合、快速开始（npm/dsh/桌面/手工 tarball/独立服务）、模型来源表、14 页界面、功能详解、已知边界、网络隐私、免责声明；另附 docs/privacy-and-network.md 13.7KB。扣分：npm 包 files 仅列 155 文件，docs/ 未随包发布（README 里的 docs 链接需回 GitHub 看）；README 对免费车道需 Bun 未在快速开始说明；未提供 CHANGELOG。",
-          "userReason": "文档写得非常全，连隐私和免责都写清楚；但装完后 npm 包里看不到那些 docs 链接的文件，得回 GitHub，且 Bun 前置藏在报错里。",
+          "reason": "README 28KB：定位、10 个核心能力表、10 个渠道、77 家聚合、快速开始（npm/dsh/桌面/手工 tarball/独立服务）、模型来源表、14 页界面、功能详解、已知边界、网络隐私、免责声明；另附 docs/privacy-and-network.md 13.7KB。npm 包 files 仅列 155 文件，docs/ 未随包发布（README 里的 docs 链接需回 GitHub 看）；README 对免费车道需 Bun 未在快速开始说明；未提供 CHANGELOG。",
+          "userReason": "README 28KB 含隐私和免责声明；npm 包 files 仅列 155 文件，docs/ 未随包发布，README 里的 docs 链接需回 GitHub 看；Bun 前置只在报错里出现。",
           "evidence": []
         },
         "progressive": {
           "score": 3.5,
-          "reason": "设计上「零配置」：装上即可不填 Key 使用免费车道，进阶能力（账号渠道、聚合 Key、路由链、本地网关）在设置页分层呈现；但实测第一次配置就撞 Bun 缺失，需额外下载运行时；headless 场景还需编辑 YAML，对非 Web UI 用户不友好。",
-          "userReason": "本意是装上就用、复杂功能都放后面；实际第一次用还是得先装 Bun，纯命令行用户还得自己改配置。",
+          "reason": "设计上「零配置」：装上即可不填 Key 使用免费车道，进阶能力（账号渠道、聚合 Key、路由链、本地网关）在设置页分层呈现；实测第一次配置就撞 Bun 缺失，需额外下载运行时；headless 场景还需编辑 YAML。",
+          "userReason": "装上即可不填 Key 使用免费车道，进阶能力在设置页分层呈现；实测第一次配置撞 Bun 缺失，需额外下载运行时；headless 场景需编辑 YAML。",
           "evidence": []
         },
         "versioning": {
           "score": 3.5,
-          "reason": "npm 版本历史清楚：0.0.0-stage、2.7.4…3.0.1、3.1.0（2026-10-31 首发→2026-12-13 最新），semver 递增；manifest 更新带 Ed25519 签名与 pinned 公钥，自管安装约每 6 小时检查更新。扣分：包内无 CHANGELOG 文件；仓库 main 已到 3.1.2 而 npm 3.1.0 滞后两个补丁；npm 版本与仓库 commit 的对应无显式记录。",
-          "userReason": "版本号是认真按规则升的，还自带签名校验的更新机制；但 npm 比 GitHub 慢两个小补丁，也没有更新日志可查。",
+          "reason": "npm 版本历史：0.0.0-stage、2.7.4…3.0.1、3.1.0（2026-10-31 首发→2026-12-13 最新），semver 递增；manifest 更新带 Ed25519 签名与 pinned 公钥，自管安装约每 6 小时检查更新。包内无 CHANGELOG 文件；仓库 main 已到 3.1.2 而 npm 3.1.0 滞后两个补丁；npm 版本与仓库 commit 的对应无显式记录。",
+          "userReason": "版本号按 semver 递增，manifest 更新带 Ed25519 签名与 pinned 公钥，自管安装约每 6 小时检查更新；npm 3.1.0 比仓库 main 3.1.2 滞后两个补丁，包内无 CHANGELOG 文件。",
           "evidence": []
         }
       }
     },
     "effectiveness": {
-      "reason": "核心卖点「不填 Key 用前沿模型」在补齐 Bun 后真实成立，并能完成工具调用；但首跑门槛、单一可用通道、仅两个简单任务与较高延迟/体积让它称不上省心。",
-      "userReason": "它能真的让你不花 API 钱就用上免费模型，还能读文件干活；但是要装 Bun、只跑通了简单任务，速度也不快。",
+      "reason": "核心卖点「不填 Key 用前沿模型」在补齐 Bun 后成立，并能完成工具调用；首跑需补 Bun、可用通道单一、仅测两个简单任务，延迟与体积较高。",
+      "userReason": "不花 API 费用即可使用免费模型，并能读文件执行任务；需安装 Bun，仅跑通简单任务，速度不快。",
       "items": {
         "completion": {
           "score": 3.5,
           "reason": "T-01 Kilo 通道 fail；T-02 无 Bun fail；T-03 补 Bun 后简单问答 pass（输出 OK，EXIT 0，9.1s）；T-04 补 Bun 后带工具任务 pass（经 MCP read 读 input.txt，17+25+8 输出 50，10.8s，EXIT 0）。4 次尝试 2 次成功且均为简单任务，未测复杂编码/长上下文；按「仅完成小部分固定任务集」给 3.5。",
-          "userReason": "补好 Bun 后，问它一句话、让它读文件算数都能正确完成；更复杂的任务没试，不能保证。",
+          "userReason": "补好 Bun 后，简单问答与读文件算数任务均正确完成；更复杂任务未测。",
           "evidence": [
             { "type": "run", "label": "T-04 headless.log（输出）", "quote": "17+25+8 = 50. Only reply final number. \\n 50" }
           ]
         },
         "gain": {
           "score": 3.5,
-          "reason": "相对「没有 API Key 就不能用 DSH」或「自购 Key」，它提供了一条免登录、免付费的真实通道（实测 deepseek-v4.1-flash-free 可用并支持工具调用），还叠加 token-saver 与本地网关；但需要自备 Bun 且对网络/上游免费额度敏感，收益不稳定，未做无插件 A/B 对比。",
-          "userReason": "不用买 Key、不用注册就能让 DSH 动起来，对想白嫖先试试的人很有用；但这份免费不稳定，还得多装个 Bun。",
+          "reason": "相对「没有 API Key 就不能用 DSH」或「自购 Key」，它提供了一条免登录、免付费的通道（实测 deepseek-v4.1-flash-free 可用并支持工具调用），并叠加 token-saver 与本地网关；需自备 Bun，对网络/上游免费额度敏感，未做无插件 A/B 对比。",
+          "userReason": "不用买 Key、不用注册即可让 DSH 运行；免费通道不稳定，且需额外安装 Bun。",
           "evidence": []
         },
         "cost": {
           "score": 3.0,
-          "reason": "安装包 9.6MB（node_modules +9.6MB，vs 同类技能 <2MB）；运行时数据 14.6MB/947 文件；任务实测 9.1s / 10.8s 完成极简任务，插件统计 9 次请求输入 31,591 tokens、输出 313 tokens（含失败），首字 ttft 平均 16,277ms（stats 字段 ttftMs）；额外依赖 Bun（115MB 可执行文件，本次便携）。免费金额成本为 0，但时间/磁盘成本偏高。",
-          "userReason": "它不花钱，但装起来占近 10MB，跑一会儿又存了 15MB 文件，问一句话要十秒左右；免费通道速率还是较慢，不要跟自有模型比速度，算上安装 Bun，代价不小。",
+          "reason": "安装包 9.6MB（node_modules +9.6MB，vs 同类技能 <2MB）；运行时数据 14.6MB/947 文件；任务实测 9.1s / 10.8s 完成极简任务，插件统计 9 次请求输入 31,591 tokens、输出 313 tokens（含失败），首字 ttft 平均 16,277ms（stats 字段 ttftMs）；额外依赖 Bun（115MB 可执行文件，本次便携）。免费金额成本为 0，时间/磁盘成本偏高。",
+          "userReason": "金额成本为 0，安装占近 10MB，运行后存 15MB 文件，单次问答约十秒；免费通道速率较慢，加上安装 Bun，时间与磁盘代价不小。",
           "evidence": [
             { "type": "run", "label": "stats.json 性能聚合", "quote": "deepseek-v4.1-flash-free: calls=9 failed=4 input=31591 output=313 reasoning=253 ttftMs=16277 ttftSamples=5 decodeTokens=289" }
           ]
         },
         "delight": {
           "score": 3.5,
-          "reason": "产品化程度超出同类：14 个设置页、本地网关（OpenAI/Anthropic 兼容）、token 节省、组合降级链、签名校验的自更新与插件中心；免费模型「装上就有」的体验在补 Bun 后确实成立；但这次 headless 只验证了模型路由，未体验 Web UI 的惊喜，且 Bun 前置让首次惊喜打折。",
-          "userReason": "不只是个换模型的小插件，功能多到像个小工作台；但没在界面里点到那些花样，得自己补 Bun 才能先跑起来。",
+          "reason": "产品化程度超出同类：14 个设置页、本地网关（OpenAI/Anthropic 兼容）、token 节省、组合降级链、签名校验的自更新与插件中心；免费模型「装上就有」在补 Bun 后成立；本次 headless 只验证了模型路由，未体验 Web UI，且 Bun 前置影响首次体验。",
+          "userReason": "功能包括 14 个设置页、本地网关、token 节省、组合降级链、自更新与插件中心；本次未在 Web UI 中操作，需先补 Bun 才能运行。",
           "evidence": []
         }
       }
     }
   },
-  "summary": "实测 dsh-our-free-model 3.1.0（npm @ebony-vinyl/dsh-our-free-model，仓库 main 已到 3.1.2）。Windows 11 本机 DSH 客户端 0.3.0-rc.2 headless（独立 headless profile），通过 cordis.patch.yml 将 agent-default-model 指向 provider: our-free-model。结果：① Kilo 免费池模型 kilo-auto/free 被插件拒绝（EXIT 1，23s，「does not serve ... on this egress」）；② OpenCode 免费通道模型 deepseek-v4.1-flash-free 首跑因缺少 Bun 失败（EXIT 1，14.7s，双语错误明确给出修复）；③ 设置便携 Bun 1.4.5（OUR_FREE_MODEL_BUN）后，同模型简单问答 9.1s EXIT 0 输出 OK，工具任务 10.8s EXIT 0 正确读 input.txt 并输出 50；④ 卸载后 package.json/ node_modules（16.29→6.67MB）恢复，但 ~/.dsh/our-free-model 残留 947 文件/14.6MB；恢复配置后默认模型 3.3s 正常。安装 1.7s/+9.6MB，0 运行依赖、无安装脚本；静态审查未发现恶意代码，但包含 2.8MB channel-pack、0.94MB gzip 原生包、1MB client.js 与加密封存的 EAC 凭据，并可选读取 ~/.codex / ~/.claude / ~/.gemini 本机凭据。局限：仅 2 个简单任务且未重复 3 次；Web 设置页未实机验证；未做沙箱抓包。补充：免费通道速率还是较慢的（首字 ttft 均值约 16 秒、极简任务 9–11 秒），不要拿它跟自有模型（自有 Key / 付费通道）比速度。",
-  "userSummary": "一个让 DSH 不填 API Key 就能白嫖前沿模型的 provider 插件：要额外装个 Bun，配好后免费模型实测可用、还能读文件干活；但另一个 Kilo 免费池在这台机器上没出现，算力延迟约十秒，卸载后会留 15MB 缓存。免费通道速率还是较慢的，不要拿它跟自有模型比速度。",
+  "summary": "实测 dsh-our-free-model 3.1.0（npm @ebony-vinyl/dsh-our-free-model，仓库 main 已到 3.1.2）。Windows 11 本机 DSH 客户端 0.3.0-rc.2 headless（独立 headless profile），通过 cordis.patch.yml 将 agent-default-model 指向 provider: our-free-model。结果：① Kilo 免费池模型 kilo-auto/free 被插件拒绝（EXIT 1，23s，「does not serve ... on this egress」）；② OpenCode 免费通道模型 deepseek-v4.1-flash-free 首跑因缺少 Bun 失败（EXIT 1，14.7s，双语错误明确给出修复）；③ 设置便携 Bun 1.4.5（OUR_FREE_MODEL_BUN）后，同模型简单问答 9.1s EXIT 0 输出 OK，工具任务 10.8s EXIT 0 正确读 input.txt 并输出 50；④ 卸载后 package.json/ node_modules（16.29→6.67MB）恢复，但 ~/.dsh/our-free-model 残留 947 文件/14.6MB；恢复配置后默认模型 3.3s 正常。安装 1.7s/+9.6MB，0 运行依赖、无安装脚本；静态审查未发现恶意代码，但包含 2.8MB channel-pack、0.94MB gzip 原生包、1MB client.js 与加密封存的 EAC 凭据，并可选读取 ~/.codex / ~/.claude / ~/.gemini 本机凭据。局限：仅 2 个简单任务且未重复 3 次；Web 设置页未实机验证；未做沙箱抓包。补充：免费通道首字 ttft 均值约 16 秒、极简任务 9–11 秒；自有模型（自有 Key / 付费通道）未在本评测中测速。",
+  "userSummary": "一个让 DSH 不填 API Key 即可调用免费模型的 provider 插件：需额外安装 Bun，配好后免费模型实测可用、可读文件执行任务；另一个 Kilo 免费池在这台机器上未出现，算力延迟约十秒，卸载后残留 15MB 缓存。免费通道首字 ttft 均值约 16 秒、极简任务 9–11 秒；自有模型（自有 Key / 付费通道）未在本评测中测速。",
   "pros": [
-    "核心承诺兑现：补 Bun 后无需 Key/登录即可用 deepseek-v4.1-flash-free，简单问答 9.1s、带工具任务 10.8s 均正确完成",
-    "报错清楚可操作：缺 Bun 时中英双语给出安装命令、环境变量与 node 传输回退",
-    "隐私与边界写得罕见地透明：已知边界 8 条 + 专文列出未验证事项与 EAC #947 的未闭合政策",
-    "工程规范：0 运行依赖，无安装脚本，exports/engines/peerDependencies 齐全，更新包有 Ed25519 签名与 pinned 公钥",
-    "功能远超单一 provider：14 个设置页、聚合渠道 77 家、本地 gateway、token saver、组合降级链、兼容多种协议"
+    "补 Bun 后无需 Key/登录即可用 deepseek-v4.1-flash-free，简单问答 9.1s、带工具任务 10.8s 均正确完成",
+    "缺 Bun 时中英双语给出安装命令、环境变量与 node 传输回退",
+    "文档列出已知边界 8 条，并有专文列出未验证事项与 EAC #947 的未闭合政策",
+    "0 运行依赖，无安装脚本，exports/engines/peerDependencies 齐全，更新包有 Ed25519 签名与 pinned 公钥",
+    "包含 14 个设置页、聚合渠道 77 家、本地 gateway、token saver、组合降级链、兼容多种协议"
   ],
   "cons": [
-    "隐藏前置：README「装上即免费对话」未写要装 Bun，无 Bun 时首跑直接失败",
+    "README「装上即免费对话」未写要装 Bun，无 Bun 时首跑直接失败",
     "Kilo 免费池在本机出口不可用：配置 kilo-auto/free 被拒，目录中未出现该渠道模型",
     "卸载不完全：数据目录 ~/.dsh/our-free-model 残留 947 文件 / 14.6MB，需手动清理",
-    "包体偏大且含不透明预打包物：9.6MB / 155 文件，含 2.8MB channel-pack、0.94MB gzip 原生包、1MB client.js、封存凭据段",
-    "安全提醒：可读取本机 Codex/Claude/Gemini 登录凭据（需显式操作）；约每 2 分钟探测出口 IP；默认每 6 小时查更新",
+    "包体 9.6MB / 155 文件，含 2.8MB channel-pack、0.94MB gzip 原生包、1MB client.js、封存凭据段",
+    "可读取本机 Codex/Claude/Gemini 登录凭据（需显式操作）；约每 2 分钟探测出口 IP；默认每 6 小时查更新",
     "本评测只验证了 headless 模型路由；Web 设置页、账号渠道、本地网关、插件中心未实机验证",
-    "速率较慢：免费通道首字延迟均值约 16 秒、极简任务约 9–11 秒；这是免费池的常态，不要拿它跟自有模型（官方 API / 自有 Key）比速度",
-    "免费额度与上游可达性不由插件控制；正式/敏感用途仍应使用自有付费 API"
-  ],
-  "fitFor": [
-    "想零成本试用前沿模型、或没有 API Key 的 DSH 用户",
-    "能接受自行安装 Bun、用免费额度做一次性/非敏感任务的人",
-    "需要在同一入口管理多个模型 Key、账号渠道与降级链的折腾党",
-    "想给本机其他工具（OpenAI/Anthropic 兼容客户端）复用模型通道的开发者"
-  ],
-  "notFitFor": [
-    "不愿安装额外运行时（Bun）或希望「装上零步骤可用」的用户",
-    "处理商业机密、密钥、个人敏感信息的场景（免费池 prompt 可能被上游记录）",
-    "生产系统或需要 SLA 的稳定调用",
-    "只用 headless/纯命令行且不想改 YAML 配置的用户"
-  ],
-  "advice": "装前先准备 Bun（推荐固定版本 1.4.5+，用 OUR_FREE_MODEL_BUN 指向可执行文件最稳），模型先用 deepseek-v4.1-flash-free；如果中国网络下 Kilo 池不出现，不要手动硬填 kilo-auto/free（会被拒）。不要在免费通道发送敏感内容；正式用途把聚合渠道 Key 配上。卸载后记得手动删除 ~/.dsh/our-free-model（约 15MB）。",
-  "alternatives": [
-    { "name": "archify（架构图技能）", "href": "/zh-CN/plugins/tt-a1i-archify/" },
-    { "name": "nuwa-skill（人物视角 Skill 蒸馏）", "href": "/zh-CN/plugins/alchaincyf-nuwa-skill/" }
+    "免费通道首字延迟均值约 16 秒、极简任务约 9–11 秒；自有模型（官方 API / 自有 Key）未在本评测中测速",
+    "免费额度与上游可达性不由插件控制；正式/敏感用途使用自有付费 API"
   ],
   "tests": [
     {
@@ -278,8 +261,7 @@
       "traceRef": "trace://AGIDSH-E-2026-0004/T-05"
     }
   ],
-  "conclusion": {
-    "verdict": "depends",
+  "facts": {
     "maxCost": "不花钱，但要另装 Bun（便携版 115MB）、问一句约 10 秒；卸载后 ~/.dsh/our-free-model 残留 14.6MB。",
     "six": {
       "price": "免费池 0 元；首字延迟均值约 16 秒、极简任务 9–11 秒，免费通道较慢，不要拿它跟自有 Key 比速度。",

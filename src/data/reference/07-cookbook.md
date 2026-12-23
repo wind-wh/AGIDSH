@@ -58,7 +58,7 @@ export function apply(ctx: Context) {
 
 **二、允许时要 `return next()`。** 这是 waterfall 的规则——不调 `next()` 就是短路。
 
-官方对这个例子的说明值得记住：
+官方对这个例子的说明可参考：
 
 > 这个 waterfall 是**可重排的策略层**。沙箱、权限和 plan-mode 插件都可以使用该扩展点。
 
@@ -155,7 +155,7 @@ export function apply(ctx: Context) {
 | 服务 | ~30-60 行 | 中 |
 | 会话格式 | 数百行 | 高 |
 
-**建议路径**：钩子 → 工具 → 服务。UI 和会话格式按需。
+**路径**：钩子 → 工具 → 服务。UI 和会话格式按需。
 
 ## 一个容易忽略的点
 

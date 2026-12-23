@@ -7,13 +7,13 @@
  "author": "mvanhorn（GitHub mvanhorn/last30days-skill）",
  "license": "MIT",
  "versionEvaluated": "4.10.0",
- "commit": "v4.10.0 tag 392dc4f4fb (published 2026-12-10 04:35Z; main still receiving pushes at 2026-12-16 06:26Z)",
+ "commit": "v4.10.0 tag 392dc4f4fb（2026-12-10 04:35Z 发布；main 2026-12-16 06:26Z 仍在推送）",
  "level": "L1",
  "method": "TRACE-DSH v1.0",
  "evaluatedAt": "2026-12-17",
  "recheckDue": "2027-03-17",
  "dshVersion": "0.3.0-rc.2",
- "environment": "Ubuntu (WSL2) · Node 22.24.0 · DSH 0.3.0-rc.2 (WSL headless profile) · evaluation model TokenPlus deepseek/deepseek-v4.1-flash-1214 · Python 3.14.4 (/usr/bin/python3) · no API Key from any source (config env_only) · browser cookies disabled throughout · no Web search backend",
+ "environment": "Ubuntu (WSL2) · Node 22.24.0 · DSH 0.3.0-rc.2 (WSL headless profile) · evaluation model TokenPlus deepseek/deepseek-v4.1-flash-1214 · Python 3.14.4 (/usr/bin/python3) · no API keys from any source (config env_only) · browser cookies disabled throughout · no web search backend",
  "evaluators": [
   "AGIDSH Editorial Team"
  ],
@@ -24,47 +24,47 @@
    {
     "key": "security",
     "status": "pass",
-    "note": "Release v4.10.0's last30days.skill (sha256 602b187d…) unpacks to 198 files / 5,488,809B (scripts: 178 files, 5.17MB, including vendored bird-search): no eval( / exec( / os.system; 185 subprocess calls for optional CLIs (yt-dlp/gh etc.) and engine subprocesses; no telemetry/analytics reporting; all outbound domains are legitimate sources (reddit.com, x.com, news.ycombinator.com, hn.algolia.com, github.com, polymarket, tiktok/youtube/instagram, scrapecreators, etc.); ~/.ssh, ~/.aws, keychain, and browser cookies appear only in anti-leak/credential boundary lists and opt-in cookie extraction code (default --no-browser-cookies, diagnose shows browser_cookies.reads_values=false); the optional Rust core binary is downloaded from the official Release and SHA-256 verified (810380ea… matches SHA256SUMS). No line-by-line dynamic audit of the 5MB of code was performed."
+    "note": "Release v4.10.0's last30days.skill (sha256 602b187d…) unpacks to 198 files / 5,488,809B (scripts: 178 files, 5.17MB, including vendored bird-search): no eval( / exec( / os.system; 185 subprocess calls for optional CLIs (yt-dlp/gh, etc.) and engine subprocesses; no telemetry/analytics reporting; all outbound domains are legitimate sources (reddit.com, x.com, news.ycombinator.com, hn.algolia.com, github.com, polymarket, tiktok/youtube/instagram, scrapecreators, etc.); ~/.ssh, ~/.aws, keychain, and browser cookies appear only in leak-prevention/credential boundary lists and opt-in cookie extraction code (default --no-browser-cookies, diagnose shows browser_cookies.reads_values=false); the optional Rust core binary is downloaded from the official Release and SHA-256 verified (810380ea… matches SHA256SUMS). No line-by-line dynamic audit of the 5MB of code was performed."
    },
    {
     "key": "installable",
     "status": "pass",
-    "note": "Official Release asset last30days.skill = zip 1,635,968B / 206 entries / 198 files / 5,488,809B; unpacking to ~/.agents/skills/last30days completes installation (no pip/npm dependencies, pyproject dependencies=[], requires-python>=3.12, local Python 3.14.4); after DSH starts, last30days appears in available_skills at +0.1s, and at +2.3s the model successfully calls the skill tool to load it; engine --preflight and --diagnose both exit 0; running a regular topic directly took 108s and produced a 6,241B report; a DSH headless main task took 348s, EXIT 0, and produced a 3,293B Chinese summary. Automatic download of the optional core binary did not succeed over a direct WSL connection (~/.local/share/last30days/bin only retains .last30days-core-attempt); the Python fallback path completed the research normally."
+    "note": "Official Release asset last30days.skill = zip 1,635,968B / 206 entries / 198 files / 5,488,809B; unpacking to ~/.agents/skills/last30days completes installation (no pip/npm dependencies, pyproject dependencies=[], requires-python>=3.12, local Python 3.14.4); after DSH starts, last30days appears in available_skills at +0.1s, and at +2.3s the model successfully calls the skill tool to load it; engine --preflight and --diagnose both exit 0; running a regular topic directly takes 108s and produces a 6,241B report; a DSH headless main task takes 348s, EXIT 0, and produces a 3,293B Chinese summary. Automatic download of the optional core binary did not succeed over a direct WSL connection (~/.local/share/last30days/bin only retains .last30days-core-attempt); the Python fallback path completed the research normally."
    },
    {
     "key": "domestic",
     "status": "warn",
-    "note": "Chinese-friendly: the repo includes README.zh-CN.md at 38,606B (plus READMEs in 15 other languages), and the Chinese summary and citation format worked normally in the hands-on test; the free base (HN/GitHub/Polymarket etc.) runs with zero keys. However, coverage is limited on this network: Reddit is unreachable (RedditWeb/RedditKeyless 0 threads, brave/ddg/startpage search backends all down), the Jobs channel timed out at 45s, YouTube lacks yt-dlp, X is not enabled, and there is no web search backend (native_search=false); in the end only 2 sources returned results (Hacker News 12 / GitHub 10); automatic download of the Rust core also requires GitHub (fell back to Python after the direct connection failed). In China, a proxy or your own API key is needed for full multi-source coverage."
+    "note": "The repo includes README.zh-CN.md at 38,606B (plus READMEs in 15 other languages); hands-on testing showed the Chinese summary and citation format work normally; the free base (HN/GitHub/Polymarket, etc.) runs with zero keys. On this network: Reddit is unreachable (RedditWeb/RedditKeyless 0 threads, brave/ddg/startpage search backends all down), the Jobs channel times out at 45s, YouTube lacks yt-dlp, X is not enabled, and there is no Web search backend (native_search=false); ultimately 2 sources returned results (Hacker News 12 / GitHub 10); automatic download of the Rust core requires GitHub (falls back to Python after a direct connection fails). In China, a proxy or your own API Key is needed for full multi-source coverage."
    },
    {
     "key": "uninstallable",
     "status": "pass",
-    "note": "No system-level changes and no DSH profile modifications: deleting ~/.agents/skills/last30days (198 files / 5.7MB) uninstalls it; after also manually deleting the caches ~/.config/last30days (136KB: last-report.json) and ~/.local/share/last30days (48KB: library.db etc.), no residue remains, and ~/.agents is removed along with them; after uninstall, a regular headless task output OK in 5s."
+    "note": "No system-level changes and no DSH profile modifications: deleting ~/.agents/skills/last30days (198 files / 5.7MB) uninstalls it; after also manually deleting the caches ~/.config/last30days (136KB: last-report.json) and ~/.local/share/last30days (48KB: library.db, etc.), no residue remains, and ~/.agents is removed along with them; after uninstall, a regular headless task outputs OK in 5s."
    }
   ],
   "cap": null,
   "gateCode": null,
-  "note": "No hard-gate cap; security scan, installation and reversibility passed; domestic multi-source reachability is a warning item (warn)."
+  "note": "No hard gate cap; security scan, installation, and reversibility passed; domestic multi-source reachability is an advisory item (warn)."
  },
  "dimensions": {
   "trust": {
-   "reason": "Clear provenance (GitHub 84,990 stars / MIT / repo created 2026-01, multiple releases per week, v4.10.0 ships SHA256SUMS and all-platform core binaries); static scan of 178 Python files found no eval/exec/os.system and no telemetry reporting; all outbound connections go to legitimate sources; sensitive paths such as Cookie/SSH/AWS appear only in the leak-prevention checklist and explicit opt-in code. Deductions: large size (5.17MB of scripts) not audited line by line; very broad network surface that actively contacts dozens of social media/search endpoints; optional core binary must be downloaded from GitHub and executed (though with SHA-256 verification); some sources are unreachable/time out on direct connections from mainland China.",
+   "reason": "Clear provenance (GitHub 84,990 stars / MIT / repo created 2026-01, multiple releases per week, v4.10.0 ships SHA256SUMS and core binaries for all platforms); static scan of 178 Python files found no eval/exec/os.system and no telemetry reporting; all outbound connections go to legitimate sources; sensitive paths such as Cookie/SSH/AWS appear only in the leak-prevention checklist and explicit opt-in code. Deductions: large size (5.17MB of scripts) not audited line by line; very broad network surface that actively contacts dozens of social media/search endpoints; the optional core binary must be downloaded from GitHub and executed (though with SHA-256 verification); some sources are unreachable/timed out on direct connections from mainland China.",
    "userReason": "An 85k-star open-source project with well-behaved code: it doesn't steal keys, doesn't report data, doesn't read browser cookies (unless you explicitly agree), and only connects to the public sources it's supposed to; it's just that there are a lot of scripts, the network surface is very broad, and some sources can't be reached on direct connections from mainland China.",
    "items": {
     "scan": {
      "score": 4,
-     "reason": "Release last30days.skill (sha256 602b187d…) has 198 files / 5.49MB, of which scripts is 178 files / 5.17MB (pipeline.py 458KB, last30days.py 282KB, etc.); grep: eval( 0, exec( 0, os.system 0; subprocess appears 185 times for engines and optional CLIs (yt-dlp/gh/curl, etc.); no sentry/posthog/custom telemetry reporting; outbound domains are concentrated on the native sources reddit/x/HN/GitHub/Polymarket/YouTube/TikTok/Instagram, etc.; ~/.ssh/.aws/keychain appear only in the credential-boundary checklist (leak prevention) and macOS Cookie extraction (off by default); core binary download verifies SHA-256 (actual file 810380ea… matches SHA256SUMS). No line-by-line dynamic audit.",
-     "userReason": "Statically, there are no dangerous calls and it doesn't secretly send data to third parties; the sites it needs to reach are just the public sites it's working with."
+     "reason": "Release last30days.skill (sha256 602b187d…) has 198 files / 5.49MB, of which scripts is 178 files / 5.17MB (pipeline.py 458KB, last30days.py 282KB, etc.); grep: eval( 0, exec( 0, os.system 0; subprocess appears 185 times for engines and optional CLIs (yt-dlp/gh/curl, etc.); no sentry/posthog/custom telemetry reporting; outbound domains are concentrated on the native sources reddit/x/HN/GitHub/Polymarket/YouTube/TikTok/Instagram, etc.; ~/.ssh/.aws/keychain appear only in the credential boundary checklist (leak prevention) and macOS Cookie extraction (off by default); the core binary download verifies SHA-256 (actual file 810380ea… matches SHA256SUMS). No line-by-line dynamic audit.",
+     "userReason": "Statically, there are no dangerous calls and it doesn't secretly send data to third parties; the sites it connects to are just the public ones it's working with."
     },
     "permission": {
      "score": 4,
-     "reason": "Permission needs match functionality: reads its own skill directory, writes ~/.config/last30days cache/GMV and ~/.local/share/last30days library, can write ~/Documents/Last30Days to store reports; credentials are read only from environment variables or ~/.config/last30days/.env (comments explicitly state ~/.ssh, ~/.aws, etc. must not be leaked); browser cookies are off by default (diagnose: browser_cookies.reads_values=false) and require explicit --allow-browser-cookies plus per-browser confirmation; needs network access to multiple sources. Note: the first real run will try to download and execute the Rust core from GitHub Releases (with verification, with fallback to Python).",
-     "userReason": "It only writes inside its own config/data directories and reads the API keys you're willing to give; it doesn't touch browser login state by default; but by default it does go online and will try to download a small core program (with verification)."
+     "reason": "Permission needs match functionality: reads its own skill directory, writes ~/.config/last30days cache/GMV and ~/.local/share/last30days library, can write ~/Documents/Last30Days to store reports; credentials are read only from environment variables or ~/.config/last30days/.env (comments explicitly state ~/.ssh, ~/.aws, etc. must not be leaked); browser cookies are off by default (diagnose: browser_cookies.reads_values=false) and require explicit --allow-browser-cookies with per-browser confirmation; needs network access to multiple sources. Note: the first real run will try to download and execute the Rust core from GitHub Releases (with verification, with fallback to Python).",
+     "userReason": "It only writes inside its own config/data directories and reads the API keys you're willing to give; it doesn't touch browser login state by default; but by default it does go online and will try to fetch a small core program (with verification)."
     },
     "supplyChain": {
      "score": 4,
-     "reason": "GitHub mvanhorn/last30days-skill: 84,990 stars / 7,714 forks / 246 watchers / MIT / repo created 2026-01-23 / main still being pushed on 2026-12-16; Release v4.10.0 (2026-12-10) includes 10 assets, including all-platform last30days-core-* and last30days-core-SHA256SUMS.txt (linux-amd64 810380ea… verified to match) plus host packages; SKILL.md frontmatter version 4.10.0 and pyproject 4.10.0 align; `.skill` package sha256 602b187d… recorded; no npm package, distributed via official Release and `npx skills add`; pure Python standard library with no third-party dependencies and no install hooks.",
-     "userReason": "The repo is active, versions and release assets have hash verification, the skill package is also from the official Release, and it doesn't depend on a pile of third-party packages.",
+     "reason": "GitHub mvanhorn/last30days-skill: 84,990 stars / 7,714 forks / 246 watchers / MIT / repo created 2026-01-23 / main still being pushed on 2026-12-16; Release v4.10.0 (2026-12-10) includes 10 assets, including last30days-core-* for all platforms and last30days-core-SHA256SUMS.txt (linux-amd64 810380ea… verified to match) plus host packages; SKILL.md frontmatter version 4.10.0 and pyproject 4.10.0 are aligned; the `.skill` package sha256 602b187d… is recorded; no npm package, distributed via official Release and `npx skills add`; pure Python standard library with no third-party dependencies and no install hooks.",
+     "userReason": "The repo is active, versions and release assets have hash verification, the skill package is also published via official Release, and it doesn't depend on a pile of third-party packages.",
      "evidence": [
       {
        "type": "run",
@@ -80,8 +80,8 @@
     },
     "domestic": {
      "score": 3,
-     "reason": "Good Chinese support: README.zh-CN.md 38,606B, Chinese topics/summaries/citations tested and working normally; the free base (HN, GitHub, Polymarket, etc.) runs without a Key, and tested memory/disk cost is small. Deduction for reachability on mainland China networks: both Reddit channels returned 0 results (brave/ddg/startpage all down), Jobs channel timed out at 45s, YouTube missing yt-dlp, X/YT not enabled, no Web search backend, so in the end only 2/4 core sources had data; automatic core binary download also depends on GitHub (falls back to Python on failure). Full coverage from mainland China requires a proxy/overseas relay or your own Key.",
-     "userReason": "The docs and output are in Chinese, and it runs for free without a Key; but sources like Reddit can't be reached directly from mainland China, so this time it only got HN and GitHub; full coverage needs a proxy or configured Keys.",
+     "reason": "Good Chinese support: README.zh-CN.md 38,606B, Chinese topics/summaries/citations tested and working normally; the free base (HN, GitHub, Polymarket, etc.) runs without a Key, and tested memory/disk cost is small. Deduction for reachability from mainland China: both Reddit channels returned 0 results (brave/ddg/startpage all down), the Jobs channel timed out at 45s, YouTube lacked yt-dlp, X/YT were not enabled, and there was no Web search backend, so in the end only 2/4 core sources had data; automatic core binary download also depends on GitHub (falls back to Python on failure). From mainland China you need a proxy/overseas relay or your own Key to get full coverage.",
+     "userReason": "The docs and output are in Chinese, and it runs for free without a Key; but sources like Reddit can't be reached directly from mainland China, so this time it only got HN and GitHub; for full coverage you need a proxy or to configure a Key.",
      "evidence": [
       {
        "type": "run",
@@ -93,12 +93,12 @@
    }
   },
   "reliability": {
-   "reason": "Extremely simple install (unzip one .skill zip into ~/.agents/skills and DSH auto-discovers it), pure Python standard library with zero third-party dependencies, the engine has preflight/diagnose self-checks, failed sources are honestly marked partial and the report is still produced; uninstall is clean with no system residue. Main deductions: in the DSH session, the first engine run wrote results to /tmp, which became invisible after a cross-sandbox bash call (the agent was forced to rerun for ~110s, stretching total time from ~2.4 min to 348s); only 1 full round was run; coverage drops noticeably when network sources are unstable.",
-   "userReason": "It works as soon as it's installed, no dependencies to install, and it says plainly when a source fails; but it writes results to a temp directory and loses them once, wasting two minutes, and only one full round was verified.",
+   "reason": "Installation is extremely simple (unpack one .skill zip into ~/.agents/skills and DSH auto-discovers it), pure Python standard library with zero third-party dependencies, the engine has preflight/diagnose self-checks, and failed sources are honestly marked partial while the report is still produced; uninstall is also clean with no system residue. Main deductions: in a DSH session, the first engine run wrote results to /tmp, which became invisible after a cross-sandbox bash call (the agent was forced to rerun for ~110s, stretching total time from ~2.4 min to 348s); only 1 full round was run; coverage drops noticeably when network sources are unstable.",
+   "userReason": "It works as soon as you install it, no dependencies needed, and it says outright which sources failed; but it writes results to a temp directory and loses them once, wasting two minutes, and only one full round was verified.",
    "items": {
     "install": {
      "score": 4,
-     "reason": "Took last30days.skill from the official Release (1,635,968B / 206 entries / 198 files / 5.49MB, sha256 602b187d…), unzipped to ~/.agents/skills/last30days; after DSH started, `last30days` appeared in available_skills at +0.1s, and the model successfully called the skill tool at +2.3s; no npm/pip dependencies needed (Python 3.14.4 satisfies >=3.12); engine --preflight exit 0, --diagnose exit 0; DSH profile/package.json untouched. If direct GitHub download is slow, the package can be fetched via a Tokyo relay (8s download + 60s transfer back).",
+     "reason": "Fetched last30days.skill from the official Release (1,635,968B / 206 entries / 198 files / 5.49MB, sha256 602b187d…), unpacked to ~/.agents/skills/last30days; after DSH started, `last30days` appeared in available_skills at +0.1s, and at +2.3s the model successfully called the skill tool; no npm/pip dependencies needed (Python 3.14.4 satisfies >=3.12); engine --preflight exit 0, --diagnose exit 0; DSH profile/package.json unchanged. If direct GitHub download is slow, the package can be fetched via a Tokyo relay (8s download + 60s transfer back).",
      "userReason": "Installing is just unzipping the official skill package into a folder; DSH recognizes it automatically, no dependencies to install, takes a few seconds.",
      "evidence": [
       {
@@ -110,13 +110,13 @@
     },
     "stability": {
      "score": 3,
-     "reason": "Only 1 full DSH task (348s EXIT 0 success) and 1 direct engine run (108s, 6241B report completed); in the first DSH session the engine reran once because /tmp was invisible (the second run wrote to cwd successfully); an ordinary task ran normally in 6s. No 3 repeats were done, so per the calibration cap stability=3.0.",
+     "reason": "Only 1 full DSH task (348s EXIT 0 success) and 1 direct engine run (108s, 6241B report completed) were done; in the first DSH session the engine reran once because /tmp was invisible (the second run wrote to cwd successfully); an ordinary task ran normally in 6s. No 3 repeats were done, so per the calibration cap stability=3.0.",
      "userReason": "One full research run and one direct engine run both succeeded, but that's only one round; long-term stability wasn't repeatedly verified."
     },
     "errorHandling": {
      "score": 3.5,
-     "reason": "Good transparency on engine failures: source failures are listed one by one (Reddit no path served / Jobs timeout 45s / YouTube missing), stderr shows progress and total time (✓ Research complete 108.0s), and free fixes suggestions are given; `--diagnose` returns 4,808B of structured JSON (available_sources, external_commands, browser_cookies plan_only) with exit code 0. Deduction: in the first DSH sandbox run, the 6KB output written to /tmp disappeared across calls (the model reported cannot read /tmp/l30d_out.md not found), and the skill doesn't warn that /tmp is non-persistent or that it should write to the working directory, causing a ~110s rerun; the Jobs 45s timeout is a fixed loss.",
-     "userReason": "Missing sources and timeouts are stated plainly with fixes; but in DSH it writes results to a temp directory that the next command can't find, so it has to rerun and wastes nearly two minutes.",
+     "reason": "Failure output: source failures are listed one by one (Reddit no path served / Jobs timeout 45s / YouTube missing), stderr shows progress and total time (✓ Research complete 108.0s), and free fixes are listed; `--diagnose` returns 4,808B of structured JSON (available_sources, external_commands, browser_cookies plan_only) with exit code 0. Limitation: in the first DSH sandbox, the 6KB output written to /tmp disappeared across calls (the model reported cannot read /tmp/l30d_out.md not found); the skill doesn't warn that /tmp is non-persistent or that it should write to the working directory, causing a ~110s rerun; the 45s Jobs timeout is a fixed loss.",
+     "userReason": "Missing sources and timeouts are stated outright with fixes; but in DSH it writes results to a temp directory, which the next command can't find, so it has to rerun and wait nearly two minutes for nothing.",
      "evidence": [
       {
        "type": "run",
@@ -127,24 +127,24 @@
     },
     "reversibility": {
      "score": 4,
-     "reason": "Zero system intrusion: uninstalling only requires deleting ~/.agents/skills/last30days (198 files / 5.7MB) and the caches ~/.config/last30days (136KB), ~/.local/share/last30days (48KB, library.db, etc.); shell/system packages/DSH profile untouched. After deleting everything in the test, ~/.agents no longer existed, and an ordinary headless task output OK in 5s.",
-     "userReason": "If you don't want it anymore, delete three directories; nothing else in the system was touched, and DSH works as usual after deletion."
+     "reason": "Zero system intrusion: uninstalling only requires deleting ~/.agents/skills/last30days (198 files / 5.7MB) plus caches ~/.config/last30days (136KB) and ~/.local/share/last30days (48KB, library.db, etc.); shell/system packages/DSH profile were not modified. After deleting everything in the test, ~/.agents no longer existed and an ordinary headless task output OK in 5s.",
+     "userReason": "If you don't want it anymore, delete three directories; nothing else in the system was touched, and after deletion DSH works as usual."
     }
    }
   },
   "adaptability": {
-   "reason": "Boundaries, triggers, and I/O are all managed professionally: cross-host (DSH auto-detects via ~/.agents/skills), triggers on natural-language naming without false triggers on ordinary tasks, SKILL.md 31.9KB + 18 references spell out source requirements, Key options, output format, and disclaimers in detail, --diagnose and canonical output are clear, and topic research is a genuinely high-frequency scenario (social media/community sentiment over the last 30 days) with clear value. Deductions: the rules are numerous (LAW1-11) and heavy on the model, the first run requires reading multiple reference docs and doing ~30 steps of preparation, and it assumes /tmp is available by default.",
-   "userReason": "It's a professional tool for agents to research \"what everyone has been talking about in the last 30 days\": call its name and it works, don't call it and it stays out of the way; the docs are very complete; it's just that there are too many rules, so the first run has a long warm-up.",
+   "reason": "Boundaries, triggers, and I/O are all managed professionally: cross-host (DSH auto-detects via ~/.agents/skills), triggered by naming it in natural language without false triggers on ordinary tasks; SKILL.md 31.9KB + 18 references spell out source requirements, Key options, output format, and disclaimers in detail; --diagnose and canonical output are clear; topic research is a genuinely high-frequency scenario (social media/community sentiment over the last 30 days) with clear value. Deductions: too many rules (LAW1-11) weigh heavily on the model; the first run requires reading multiple reference docs and doing ~30 steps of preparation; and it assumes /tmp is available by default.",
+   "userReason": "It's a professional tool for agents to research \"what everyone's been talking about in the last 30 days\": call its name and it gets to work, don't call it and it stays out of the way; the docs are very complete; it's just that there are too many rules, so the first run has a long warm-up.",
    "items": {
     "boundary": {
      "score": 4,
-     "reason": "Boundaries are clearly written: the README table lists per-source Key/cost requirements (Reddit/HN/Polymarket/GitHub free; X needs token/cookie; YouTube needs yt-dlp; ScrapeCreators 10k free quota, etc.); the first paragraph of SKILL.md states it does not override host instructions and treats retrieved content as untrusted evidence; AGENTS.md, CONFIGURATION.md 174KB, READMEs in 16 languages, and SECURITY.md 17KB total; the hands-on test enabled only free sources and honestly noted the missing Reddit/YouTube.",
-     "userReason": "What it can do, whether each source costs money or needs a Key, how data is handled, and what the limits are—all written clearly, and translated into Chinese and a dozen other languages."
+     "reason": "Boundaries are clearly stated: the README table lists per-source Key/cost requirements (Reddit/HN/Polymarket/GitHub free; X needs token/cookie; YouTube needs yt-dlp; ScrapeCreators 10k free quota, etc.); the first paragraph of SKILL.md states it does not override host instructions and treats retrieved content as untrusted evidence; AGENTS.md, CONFIGURATION.md 174KB, READMEs in 16 languages, and SECURITY.md 17KB in total; the hands-on test enabled only free sources and honestly noted the missing Reddit/YouTube.",
+     "userReason": "What it can do, whether each source costs money or needs a Key, how data is handled, and what the limits are—all clearly written, and translated into Chinese and a dozen other languages."
     },
     "trigger": {
      "score": 4,
-     "reason": "Trigger design is clear: on startup DSH lists last30days in available_skills (+0.1s), and mentioning the skill name or \"last 30 days research\" in the prompt loads it (+2.3s skill tool call); an unrelated ordinary task (just replying OK) finished in 6s without loading the skill. Both positive and negative samples have hands-on evidence.",
-     "userReason": "Say \"use last30days to research...\" and it loads the skill immediately; for chit-chat tasks it doesn't touch anything and doesn't grab work.",
+     "reason": "Trigger design is clear: on startup DSH lists last30days in available_skills (+0.1s); mentioning the skill name or \"research the last 30 days\" in the prompt loads it (+2.3s skill tool call); an unrelated ordinary task (just replying OK) finished in 6s without loading the skill. Both positive and negative samples have hands-on test evidence.",
+     "userReason": "Say \"use last30days to research...\" and it loads the skill right away; for casual tasks it doesn't touch anything and doesn't grab work.",
      "evidence": [
       {
        "type": "run",
@@ -155,19 +155,19 @@
     },
     "ioClarity": {
      "score": 4,
-     "reason": "--help lists 60+ parameters and modes (--emit/--diagnose/--preflight/--clarify-angle/--plan, etc.); --diagnose outputs structured JSON (4,808B: available_sources, browser_cookies, external_commands, credential_destinations); the engine outputs canonical Markdown (badge first line, evidence clusters, Source Coverage, Warnings, footer code block), and the hands-on 6,241B direct engine output and 3,293B DSH final draft share a consistent format; error messages are readable (e.g., Reddit unreachable: no path served).",
+     "reason": "--help lists 60+ parameters and modes (--emit/--diagnose/--preflight/--clarify-angle/--plan, etc.); --diagnose outputs structured JSON (4,808B: available_sources, browser_cookies, external_commands, credential_destinations); the engine outputs canonical Markdown (badge first line, evidence clusters, Source Coverage, Warnings, footer code block); in the hands-on test, the 6,241B direct engine output and the 3,293B DSH final draft were consistent in format; error messages are readable (e.g., Reddit unreachable: no path served).",
      "userReason": "Command parameters, self-check JSON, and report output format are all tidy; one look tells you what it's doing and what's missing."
     },
     "scenarioMatch": {
      "score": 4,
-     "reason": "Hits a real high-frequency need: researching community/social media evidence on any topic over the last 30 days and giving citable conclusions (README example topics include product comparisons, event tracking, travel, prompt learning, etc.); in the hands-on DSH test, even in a sandbox with no Web search backend it still produced a Chinese summary with real HN/GitHub links and \"can dig deeper\" suggestions, which is nearly impossible without a search tool.",
-     "userReason": "Ask \"what are people in the AI coding agents circle talking about in the last 30 days\" and it really digs up new things on HN and GitHub and summarizes them for you—exactly the \"recent research with sources\" that agents lack."
+     "reason": "Researches community/social media evidence on any topic over the last 30 days and outputs conclusions with citations (README example topics include product comparisons, event tracking, travel, prompt learning, etc.); in the DSH hands-on test, with no Web search backend in the sandbox, it produced a Chinese summary with HN/GitHub links and \"can dig deeper\" items.",
+     "userReason": "Ask \"what's the AI coding agents crowd talking about in the last 30 days\" and it really digs up new stuff on HN and GitHub and summarizes it for you—exactly the \"recent news research with sources\" that agents lack."
     }
    }
   },
   "convention": {
-   "reason": "Engineering and documentation conventions are very mature: standard Agent Skills package (SKILL.md frontmatter + references/scripts/agents/assets + .skillignore), READMEs in 16 languages, 290KB CHANGELOG, release asset SHA256SUMS, semantic version 4.10.0, multi-host adaptation, and extensive tests. Deductions for progressive onboarding: the first run requires the model to read multiple long docs such as runtime/setup-wizard/research-runbook and execute ~30 steps of preparation; the rules are numerous, transparent to ordinary users but heavy.",
-   "userReason": "The open-source project is very well run: multilingual docs, an extra-long changelog, careful packaging details; but reading its instructions is like reading a manual, and the first run is a long process.",
+   "reason": "Engineering and documentation conventions are very mature: Agent Skills standard package (SKILL.md frontmatter + references/scripts/agents/assets + .skillignore), READMEs in 16 languages, 290KB CHANGELOG, release asset SHA256SUMS, semantic version 4.10.0, multi-host adaptation, and extensive tests. Deduction for progressive onboarding: the first run requires the model to read multiple long docs such as runtime/setup-wizard/research-runbook and execute ~30 steps of preparation; the rules are numerous, transparent to ordinary users but heavy.",
+   "userReason": "The open-source project is very well organized: multilingual docs, a super-long changelog, careful release packaging; but reading its instructions is like reading a manual, and the first run is a long process.",
    "items": {
     "structure": {
      "score": 4,
@@ -176,8 +176,8 @@
     },
     "docs": {
      "score": 4.5,
-     "reason": "Docs are plentiful and high quality: README.md 37,001B plus 15 language translations (README.zh-CN.md 38,606B, ja/ko/de/fr, etc.), CHANGELOG.md 290,220B, CONFIGURATION.md 174,033B, SECURITY.md 17,208B, AGENTS.md 19,202B, CONCEPTS.md 21,047B, CONTRIBUTING, HERMES_SETUP, and 18 references totaling 288KB; a dedicated DSH install section (~/.agents/skills) matches the local hands-on test.",
-     "userReason": "The instructions are extensive and detailed, with a Chinese version too, and even a separate section on how to install for DeepSeek Harness—follow it and it works.",
+     "reason": "README.md 37,001B plus 15 language translations (README.zh-CN.md 38,606B, ja/ko/de/fr, etc.), CHANGELOG.md 290,220B, CONFIGURATION.md 174,033B, SECURITY.md 17,208B, AGENTS.md 19,202B, CONCEPTS.md 21,047B, CONTRIBUTING, HERMES_SETUP, and 18 references totaling 288KB; includes a DSH install section (~/.agents/skills), consistent with the local hands-on test.",
+     "userReason": "The instructions are extensive and detailed, with a Chinese version too; it even has a separate section on how to install for DeepSeek Harness—follow it and it works.",
      "evidence": [
       {
        "type": "doc",
@@ -188,36 +188,36 @@
     },
     "progressive": {
      "score": 3.5,
-     "reason": "Works with zero configuration: free sources run without a Key (the hands-on test ran HN+GitHub directly); the setup wizard is optional; --preflight/--diagnose help with self-checks. Deductions: SKILL.md 31.9KB, strict rules like LAW1-11 + 18 references, and before running the engine on the first task the model made ~30 tool calls (reading docs/checking diagnostics/checking CLI help/protected paths), 348s total; and the docs don't warn that /tmp may not persist in a sandbox.",
-     "userReason": "It runs without creating an account or filling in a Key; but the first time it has to read a pile of rules and instructions first, so preparation is long and ordinary users will get impatient waiting."
+     "reason": "Works with zero configuration: free sources run without a Key (the hands-on test ran HN+GitHub directly); the setup wizard is optional; --preflight/--diagnose help with self-checks. Deduction: SKILL.md 31.9KB, strict rules such as LAW1-11 + 18 references; on the first task the model made ~30 tool calls before running the engine (reading docs/checking diagnostics/checking CLI help/protected paths), 348s total; and the docs don't warn that /tmp may not persist in a sandbox.",
+     "userReason": "You can run it without creating an account or entering a Key; but the first time it has to read a pile of rules and instructions first, so the preparation is long and ordinary users will get impatient waiting."
     },
     "versioning": {
      "score": 4,
-     "reason": "Semantic versioning is followed: v4.10.0 (2026-12-10) is consistent across SKILL.md, pyproject, and the Release tag; recent tags are consecutive (v4.7.0→v4.10.0); CHANGELOG.md 290KB + changelog.d/; release assets are cross-platform with a unified SHA256SUMS; release notes automatically list PR authors and links; the repo's main branch is continuously updated (still committing on 2026-12-16).",
-     "userReason": "The version number, skill file, and release page all match, the changelog is very complete, and the Release even includes a checksum file."
+     "reason": "Follows semantic versioning: v4.10.0 (2026-12-10) is consistent across SKILL.md, pyproject, and the Release tag; recent tags are consecutive (v4.7.0→v4.10.0); CHANGELOG.md 290KB + changelog.d/; Release assets are cross-platform with a unified SHA256SUMS; release notes automatically list PR authors and links; the repo's main branch is continuously updated (still had commits on 2026-12-16).",
+     "userReason": "The version number, skill file, and release page all match; the changelog is very complete, and the Release includes a checksum file."
     }
    }
   },
   "effectiveness": {
-   "reason": "Effective end to end: from a single Chinese request, DSH automatically loads the skill and produces a Chinese current-events summary with real source links (12 HN items + 10 GitHub items), filling in research capability in a sandbox with no web search tool. Deductions: incomplete coverage (Reddit 0, Jobs timed out, no YouTube/X/web search), the first run had to be rerun because /tmp was lost, bringing total elapsed time to 348s, and only 1 topic and 1 task type were verified.",
-   "userReason": "It really can research \"what people have been saying over the last 30 days\" for you and attach links; but this time only HN and GitHub had data, and a lost temp file forced one rerun, so the whole thing took nearly 6 min.",
+   "reason": "End-to-end effective: with a single Chinese request, DSH automatically loads the skill and produces a Chinese recent-activity summary with real source links (HN 12 items + GitHub 10 items), filling in research capability in a sandbox with no Web search tool. Deductions: incomplete coverage (Reddit 0, Jobs timed out, no YouTube/X/Web search), and the first run had to be rerun because /tmp was lost, bringing total elapsed time to 348s; only 1 topic and 1 task type were verified.",
+   "userReason": "It really can research \"what people have been saying over the last 30 days\" for you and attach links; but this time only HN and GitHub had data, and it had to rerun once because temporary files were lost, so the whole thing took nearly 6 min.",
    "items": {
     "completion": {
      "score": 3.5,
-     "reason": "Main task completed: DSH headless \"use last30days to research AI coding agents over the last 30 days and give a Chinese summary\" ran 348s EXIT 0 and output a 3,293B Chinese report (badge line + key findings + source links + coverage note + footer). Deductions: only 2 sources had content (HN 12 / GitHub 10; Reddit 0, Jobs timed out, no YouTube/X), and the report itself says \"the conclusions represent only these two sources, and the community side may be underestimated\"; single topic, single run; the first-round engine output was lost in /tmp, causing a rerun.",
-     "userReason": "It gave a readable Chinese summary and a bunch of real links, but the data came from only two sources, which falls short of the \"multi-source social web\" pitch.",
+     "reason": "Main task completed: DSH headless \"use last30days to research AI coding agents over the last 30 days and give a Chinese summary\" ran 348s EXIT 0 and output a 3,293B Chinese report (badge line + key findings + source links + coverage note + footer). Deductions: only 2 sources had content (HN 12 / GitHub 10; Reddit 0, Jobs timed out, no YouTube/X), and the report itself says \"the conclusions only represent these two sources; the community side may be underestimated\"; single topic, single run; the first-round engine output was lost in /tmp, causing a rerun.",
+     "userReason": "It gave a readable Chinese summary and a bunch of real links, but only two data sources, which falls short of the \"multi-source social media across the web\" pitch.",
      "evidence": [
       {
        "type": "run",
        "label": "t02-dsh-main/{run.out,headless.log}",
-       "quote": "MAIN_EXIT=0 elapsed=348s; headless.log 3293B: '🌐 last30days · AI coding agents · Nov 16 to Dec 16, 2026 · v4.10.0' ... 'Coverage note: this run returned data only from Hacker News (12 items) and GitHub (10 items); Reddit unreachable, no web search backend, Jobs timed out, X and YouTube enabled last' ... footer HN 12 stories 72 points 22 comments / GitHub 10 items"
+       "quote": "MAIN_EXIT=0 elapsed=348s; headless.log 3293B: '🌐 last30days · AI coding agents · Nov 16 to Dec 16, 2026 · v4.10.0' ... '覆盖说明：本次仅 Hacker News（12 条）与 GitHub（10 条）返回数据；Reddit 不可达、Web 无搜索后端、Jobs 超时，X 与 YouTube 最后启用' ... footer HN 12 stories 72 points 22 comments / GitHub 10 items"
       }
      ]
     },
     "gain": {
      "score": 4,
-     "reason": "Clear gain: this machine has no web search backend for DSH, so a normal agent cannot give real-time discussion from 2026-11-16~12-16 from memory; this skill uses the engine to connect directly to HN Algolia/GitHub API and similar sources, getting 22 items with dates and engagement data, producing specific conclusions and clickable links such as \"4 of the AGENTS.md-spec PRs\" and \"an HN hot post questioning plugin stacking,\" plus options for deeper digging. It saves a lot of time compared with manually browsing multiple sites.",
-     "userReason": "Normally the agent can only speak vaguely from old memory; this time it got real posts, real PRs and links from the last month, and can follow up with \"want me to dig into X?\", saving a lot of manual searching.",
+     "reason": "Clear gain: this DSH machine has no Web search backend, so a normal agent cannot give real-time discussion from 2026-11-16~12-16 from memory; this skill uses the engine to connect directly to HN Algolia/GitHub API and similar sources, getting 22 items with dates and engagement data, producing specific conclusions and clickable links such as \"AGENTS.md spec PRs account for 4 items\" and \"a hot HN post questions plugin stacking,\" plus options for deeper digging. Saves a lot of time compared with manually browsing multiple sites.",
+     "userReason": "Normally the agent can only speak in generalities from old memory; this time it got real posts, real PRs and links from the last month, and can follow up with \"want to dig into X?\", saving a lot of manual searching.",
      "evidence": [
       {
        "type": "run",
@@ -228,56 +228,41 @@
     },
     "cost": {
      "score": 3,
-     "reason": "Cost is medium-high: the skill itself is 5.7MB (198 files / 5.17MB Python, no third-party dependencies, no Key needed); the engine directly took 108s, and the DSH main task took 348s (including ~138s of first-round engine results lost + ~110s rerun + ~30 model-call steps); the engine's fetching/ranking of many items consumes network and model tokens; cache is small (config 136KB, share 48KB). Acceptable for \"a summary in 5 minutes,\" but 6 minutes is heavy for a lightweight query.",
-     "userReason": "No need to pay for a Key and it doesn't take much disk space, but one run takes five or six minutes, plus two wasted minutes for the rerun, so the time cost is not small."
+     "reason": "The skill itself is 5.7MB (198 files / 5.17MB Python, no third-party dependencies, no Key needed); direct engine 108s, DSH main task 348s (including ~138s of first-round engine results lost + ~110s rerun + ~30 model calls); the engine fetching/sorting many items consumes network and model tokens; cache config 136KB, share 48KB.",
+     "userReason": "No need to pay for a Key and it doesn't take much disk space, but one run takes five or six minutes, plus two wasted minutes waiting on a failed run, so the time cost is not small."
     },
     "delight": {
      "score": 4,
-     "reason": "The experience has pleasant surprises: the badge first line / citation format / clickable links / coverage disclaimer / follow-up suggestions all form automatically, and the Chinese output quality is high; for each failed source it not only reports the error but also gives a fix hint; honest baselines like \"Nothing solid this window\" avoid fabrication. The first-run hiccup (/tmp lost) weakened it a bit, but it ultimately self-healed.",
-     "userReason": "The output reads like a small newspaper: a badge, sources, and \"you can dig further\" options; when data is missing it says so honestly instead of making things up."
+     "reason": "Badge on the first line, citation formatting, clickable links, coverage disclaimer, follow-up question options generated automatically, Chinese output; each failed source gets a fix hint in addition to the error; outputs like \"Nothing solid this window\" avoid fabrication. The first run lost /tmp and eventually self-healed.",
+     "userReason": "The output reads like a little newspaper: a badge, sources, and \"you can dig further\" options; when data is missing it prints an explicit no-data notice."
     }
    }
   }
  },
- "summary": "Hands-on test of the Agent Skill mvanhorn/last30days-skill v4.10.0 (GitHub 84,990 stars, MIT, v4.10.0 released 2026-12-10; Release asset last30days.skill 1,635,968B sha256 602b187d…, 198 files 5.49MB, pure Python 3.12+ with zero third-party dependencies) in DSH 0.3.0-rc.2 (WSL headless, TokenPlus deepseek/deepseek-v4.1-flash-1214). Install: unpack to ~/.agents/skills/last30days; DSH discovers the skill in +0.1s and loads it in +2.3s; engine --preflight/--diagnose exit 0. Hands-on test: ① running the engine directly on \"AI coding agents\" took 108s and produced a 6,241B report (HN 12 / GitHub 10; Reddit unreachable, Brave/DDG/Startpage all down, Jobs 45s timeout, no Web search backend, yt-dlp missing); ② DSH headless main task \"use last30days to research and give a Chinese summary\" took 348s, EXIT 0, 3,293B Chinese summary (with real links and a coverage statement); the first engine run wrote output to /tmp, which was invisible across sandbox calls (not found), forcing a rerun of ~110s; ③ negative sample: an ordinary task took 6s OK with no false trigger; ④ uninstall by deleting 3 directories leaves it clean, ordinary task 5s OK. Limitations: only 1 topic, 1 round; under domestic network conditions core multi-source coverage was only 2/4 available; the optional Rust core auto-download failed on direct WSL connection (Python fallback worked normally).",
- "userSummary": "An 85k-star \"last 30 days across the web research\" Agent skill: unpack it into ~/.agents/skills and DSH recognizes it, and it runs without filling in any Key. In the hands-on test it really pulled 12 fresh Hacker News items and 10 GitHub items, giving a Chinese summary with links and follow-up deep-dive suggestions, and the quality is good; but under domestic network conditions sources like Reddit couldn't connect, and the first run's results were written to a temp directory and lost, forcing a rerun, so the whole thing took nearly 6 minutes. Good for hot-topic/community-trend research; for full multi-source coverage you need a proxy or API Key.",
+ "summary": "Hands-on test of the Agent Skill mvanhorn/last30days-skill v4.10.0 (GitHub 84,990 stars, MIT, v4.10.0 released 2026-12-10; Release asset last30days.skill 1,635,968B sha256 602b187d…, 198 files 5.49MB, pure Python 3.12+ with zero third-party dependencies) in DSH 0.3.0-rc.2 (WSL headless, TokenPlus deepseek/deepseek-v4.1-flash-1214). Install: unpack to ~/.agents/skills/last30days; DSH discovers the skill in +0.1s and loads it in +2.3s; engine --preflight/--diagnose exit 0. Hands-on test: ① running the engine directly on \"AI coding agents\" took 108s and produced a 6,241B report (HN 12 / GitHub 10; Reddit unreachable, Brave/DDG/Startpage all down, Jobs 45s timeout, no web search backend, yt-dlp missing); ② DSH headless main task \"use last30days to research and give a Chinese summary\" took 348s, EXIT 0, 3,293B Chinese summary (with real links and a coverage statement); the first engine run wrote output to /tmp, which was invisible to the cross-sandbox call (not found), forcing a rerun of ~110s; ③ negative sample, an ordinary task, 6s OK with no false trigger; ④ uninstall by deleting 3 directories leaves it clean, ordinary task 5s OK. Limitations: only 1 topic, 1 round; under domestic network conditions core multi-source coverage was only 2/4 available; the optional Rust core auto-download failed on a direct WSL connection (fallback to Python worked normally).",
+ "userSummary": "An 85k-star \"last 30 days across the web research\" Agent skill: unpack into ~/.agents/skills and DSH discovers it, and it runs without any keys. The hands-on test surfaced 12 Hacker News and 10 GitHub results, outputting a Chinese summary with links plus follow-up deep-dive items; under this domestic network, sources like Reddit could not connect, and the first run's results were lost when written to a temp directory and had to be rerun, taking nearly 6 min in total. For hot-topic/community-trend research, full multi-source coverage requires a proxy or API key.",
  "pros": [
-  "Agent Skill natively usable in DSH: unpack to ~/.agents/skills and it is auto-discovered (+0.1s), loaded and executed with one natural-language sentence, no profile changes needed",
-  "Pure Python 3.12+ standard library, zero third-party dependencies, zero Key needed to run the free base (this time the free sources directly produced 22 items with dates/interaction data)",
-  "High output quality: honesty badges + source links + coverage statement + follow-up deep-dive suggestions; the Chinese summary is fluent and traceable (3,293B)",
+  "Agent Skill natively usable in DSH: unpack to ~/.agents/skills and it is auto-discovered (+0.1s); one natural-language sentence loads and runs it, no profile changes needed",
+  "Pure Python 3.12+ standard library, zero third-party dependencies, zero keys needed to run the free base (the free sources directly produced 22 items with dates/interaction data)",
+  "Output includes an honesty badge + source links + coverage statement + follow-up deep-dive items; the Chinese summary is 3,293B and traceable",
   "Transparent failure surface: reports per source \"Reddit unreachable / Jobs timeout / YouTube missing\" and gives free fixes; --diagnose returns a 4,808B structured self-check",
-  "Source and verification hygiene: 85k stars, MIT, v4.10.0 multilingual README (including zh-CN 38.6KB), CHANGELOG 290KB, Release ships SHA256SUMS (core matched in the test)",
+  "Source and verification standards: 85k stars, MIT, v4.10.0 multilingual README (including zh-CN 38.6KB), CHANGELOG 290KB, Release ships SHA256SUMS (core matched in the test)",
   "Security-conscious: no eval/exec/telemetry reporting, browser cookies off by default and requiring explicit opt-in, credential boundaries clearly documented",
   "Very clean uninstall: delete 3 directories, no system intrusion"
  ],
  "cons": [
-  "Limited coverage under domestic network conditions: Reddit 0 results (brave/ddg/startpage all down), Jobs timeout, no Web search backend, yt-dlp missing; only HN+GitHub had data",
-  "The first DSH task wrote engine output to /tmp, invisible across sandbox calls → not found, rerun, costing an extra ~110s, total 348s (5.8 minutes)",
-  "In the sandbox / with no Web search backend, the custom Web retrieval the user wanted is missing; the optional Rust core auto-download failed on direct WSL connection (fell back to Python but with no notice)",
-  "SKILL.md 31.9KB + 18 references + LAW1-11 rules, about 30 tool calls of preparation up front; feels heavy even for lightweight questions",
-  "Only 1 topic and 1 full round completed; did not test comparison/competitor/company/hiring-signal/HTML export modes",
+  "Limited coverage under domestic network: Reddit 0 results (brave/ddg/startpage all down), Jobs timeout, no web search backend, yt-dlp missing; only HN+GitHub had data",
+  "The first DSH task wrote engine output to /tmp, invisible to the cross-sandbox call → not found, rerun, costing an extra ~110s, total 348s (5.8 min)",
+  "Custom web retrieval is missing in a sandbox/no web search backend; the optional Rust core auto-download failed on a direct WSL connection (fell back to Python but with no notice)",
+  "SKILL.md 31.9KB + 18 references + LAW1-11 rules, about 30 tool calls of preparation up front; even lightweight questions feel heavy",
+  "Only 1 topic, 1 full round completed; comparison/competitor/company/hiring-signal/HTML export modes not tested",
   "Script size 5.17MB / 178 files, no line-by-line dynamic audit; very many outbound sites (social/video/news) impose network requirements",
-  "Prompt injection surface noted (untrusted-evidence statements are present, but fetched web content still enters the model context); sensitive tasks need caution"
+  "Prompt injection surface noted (untrusted-evidence disclaimers are present, but fetched web content still enters the model context); sensitive tasks need caution"
  ],
- "fitFor": [
-  "Users who need to research the last 30 days of community/social/open-source trends on a topic with clickable sources (content topics, competitor moves, tech trends)",
-  "Network environments where DSH has no Web search backend configured but can reach Hacker News / GitHub / Polymarket",
-  "Users willing to configure a proxy or API Key (Brave/ScraperCreators/X token) to get the full Reddit/X/YouTube/TikTok source set",
-  "Researchers/marketers/developers who want Chinese output but gather evidence from English-language communities"
- ],
- "notFitFor": [
-  "Users who cannot reach overseas sources like Reddit/X/YouTube and have no proxy/API Key, yet expect full multi-source coverage in one go",
-  "Lightweight questions needing second-level answers (one research run takes 2–6 minutes)",
-  "Information scenarios requiring strictly real-time/authoritative news and not accepting subjective community samples",
-  "Minimal environments that cannot accept a Python executor/optional binary download, or are uneasy about a 5MB script of unclear origin",
-  "Production/critical research workflows that require full multi-round stability evidence before adoption (currently only L1 single run)"
- ],
- "advice": "Worth trying, especially for \"what has everyone been talking about in the last 30 days\"-type research. Install: get the official Release v4.10.0 `last30days.skill` (sha256 602b187d71f154873494b6b0795eec3296411d91087131a9f2cd793cb66a563f) and unpack to `~/.agents/skills/last30days`, or run `npx skills add mvanhorn/last30days-skill -g`; restart DSH and just say \"use last30days to research <topic>\". Notes: ① for full coverage, preconfigure a Web search backend such as Brave/Serper or provide X/YouTube/ScrapeCreators credentials; on direct domestic connections Reddit and the like are basically unavailable; ② when running in the DSH sandbox, don't write engine output to `/tmp` (it may be invisible across calls); write to the current working directory or let stdout return it; ③ the optional Rust core can be downloaded via an overseas relay to `~/.local/share/last30days/bin/last30days-core` (sha256 810380ea…, check against SHA256SUMS), otherwise it falls back to Python; ④ when no longer needed, delete `~/.agents/skills/last30days`, `~/.config/last30days`, `~/.local/share/last30days` to remove it completely.",
- "alternatives": [],
  "tests": [
   {
    "id": "T-01",
-   "task": "Download last30days.skill from the official Release v4.10.0 (verify sha256), unpack it to ~/.agents/skills/last30days, and confirm DSH can discover the skill",
+   "task": "Download last30days.skill from the official Release v4.10.0 (sha256 verification), unpack it to ~/.agents/skills/last30days, and confirm DSH can discover the skill",
    "result": "pass",
    "wallMs": 70000,
    "tokenDelta": 0,
@@ -322,7 +307,7 @@
   },
   {
    "id": "T-06",
-   "task": "Uninstall: delete ~/.agents/skills/last30days, ~/.config/last30days, and ~/.local/share/last30days, then retest a plain headless task",
+   "task": "Uninstall: delete ~/.agents/skills/last30days, ~/.config/last30days, and ~/.local/share/last30days, then re-test a plain headless task",
    "result": "pass",
    "wallMs": 5000,
    "tokenDelta": 0,
@@ -330,20 +315,19 @@
    "traceRef": "trace://AGIDSH-E-2026-0008/T-06"
   }
  ],
- "conclusion": {
-   "verdict": "install",
-   "maxCost": "One research run takes 2–6 minutes (348s measured; the first run wrote to /tmp, lost its output and re-ran, costing ~110s); direct access from mainland China gets little from Reddit and similar sources.",
-   "six": {
-     "price": "Free skill, works with no key (HN / GitHub / Polymarket free base); one run takes 108–348s; 5–6 minutes is heavy for a light question.",
-     "network": "No key needed, but Reddit is unreachable (brave/ddg/startpage all down), Jobs timed out and yt-dlp is missing; full multi-source coverage needs a proxy or Brave/X/YouTube credentials.",
-     "privacy": "No telemetry and no browser cookies read in this test (ran with --no-browser-cookies); fetched web content still enters the model context, so watch for prompt injection.",
-     "residue": "Delete ~/.agents/skills/last30days (5.7MB) to uninstall; also remove caches ~/.config/last30days (136KB) and ~/.local/share/last30days (48KB).",
-     "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL headless); skill v4.10.0, needs Python ≥ 3.12 and zero third-party dependencies.",
-     "failures": [
-       "After 3–5 minutes it reports not found: the engine wrote its output to /tmp, invisible across sandbox calls → have it write to the working directory or stdout.",
-       "No Reddit / X in the results at all: overseas sources unreachable and no web-search backend configured → add a Brave/Serper backend or proxy; HN + GitHub alone still produce a summary.",
-       "The optional Rust core silently fails to download: direct download stalls in WSL → it falls back to Python without notice; fetch it via an overseas relay and verify sha256 if you want it."
-     ]
-   }
+ "facts": {
+  "maxCost": "One research run takes 2–6 min (tested 348s; the first-round result was written to /tmp and lost, so rerunning cost ~110s extra); sources like Reddit are basically unreachable on a direct connection from mainland China.",
+  "six": {
+   "price": "The skill is free and runs with zero keys (HN / GitHub / Polymarket free backends); one research run takes 108–348s, 5–6 min.",
+   "network": "Runs without keys, but Reddit is unreachable (brave/ddg/startpage all down), Jobs times out, and yt-dlp is missing; full multi-source coverage needs a proxy or Brave/X/YouTube credentials.",
+   "privacy": "No telemetry, and this run does not read browser cookies (run with --no-browser-cookies); fetched web page content goes into the model context, so watch the prompt injection surface yourself.",
+   "residue": "Delete ~/.agents/skills/last30days (5.7MB) to uninstall; delete the caches ~/.config/last30days (136KB) and ~/.local/share/last30days (48KB) as well and nothing remains.",
+   "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL headless); skill v4.10.0, requires Python ≥ 3.12, zero third-party dependencies.",
+   "failures": [
+    "After running for three to five minutes it reports not found: engine output is written to /tmp, which cross-sandbox calls cannot see → have it write to the current working directory or return stdout.",
+    "No Reddit / X at all in the results: sources are unreachable on mainland China networks and no web search backend is configured → configure a Brave/Serper backend or a proxy; HN + GitHub alone can still produce a summary.",
+    "The optional Rust core download fails silently: it can't download on a direct WSL connection → it falls back to Python automatically and runs, but with no notice; if you want it, download via an overseas relay and verify sha256."
+   ]
+  }
  }
 }

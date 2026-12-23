@@ -70,6 +70,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const rest = zhPrefix ? clean.slice(6) || "/" : clean;
 		const portal = `${prefix}/plugins/`;
 		if (rest === "/picks") return context.redirect(portal, 301);
+		if (rest === "/decisions") return context.redirect(`${prefix}/dsharness-guide/`, 301);
 		const cat = rest.match(/^\/category\/([^/]+)$/);
 		if (cat) {
 			const scene = CATEGORY_TO_SCENE[decodeURIComponent(cat[1])];

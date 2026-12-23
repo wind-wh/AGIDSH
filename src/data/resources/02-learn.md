@@ -6,14 +6,14 @@
 
 | 你的情况 | 看这个 | 为什么 |
 |---|---|---|
-| 完全新手，想跟着做一遍 | [DeepSeek Harness 从零到一](https://yanhua1010.github.io/dsh-harness-tutorial/) | 教程站：原理、源码拆解、8 个 Demo 和一个 mini-harness 教学项目 |
+| 从零开始跟着做一遍 | [DeepSeek Harness 从零到一](https://yanhua1010.github.io/dsh-harness-tutorial/) | 教程站：原理、源码拆解、8 个 Demo 和一个 mini-harness 教学项目 |
 | 想知道默认配置长什么样 | [《从开机到拆开》电子书](https://github.com/alchaincyf/deepseek-harness-orange-book) | 中文实测电子书，有 PDF / EPUB / HTML，收录完整系统提示词、129 行默认启动清单和三份原始会话日志 |
 | 只想知道核心机制 | [《解剖 DeepSeek Harness》](https://xueai.app/slides/learn.html#dsh-1.html) | 交互式源码专题：会话、上下文、工具、沙箱、Code Mode、Subagent |
 | 写插件，想从作者视角理解框架 | [Cordis 在做什么](https://blog.antinomie.org) | 从插件作者视角讲 Cordis 心智模型，以及复杂度如何转移到系统内部 |
 | 想要一本系统手册 | [《DeepSeek Harness 白皮书》](https://github.com/Electricitysheep/dsh-handbook) | 14 章：安装、插件开发、安全与成本；中英双语，可在线看或下载 PDF，附可运行示例 |
 | 想读一个能跑的最小实现 | [NanoCordis](https://github.com/SheltonLiu-N/nano-cordis) | 约 1,600 行 TypeScript 重建 Cordis 插件框架与 DSH 形态的 Agent Runtime |
 
-## 六份教程，各自适合谁
+## 六份教程，各自对应的内容
 
 **DeepSeek Harness 从零到一**（教程站）
 中文，含原理、源码拆解、8 个 Demo 和 `mini-harness` 教学项目。想"先跑起来再理解"的人从这开始。不在本站索引里（不是插件包）。
@@ -22,7 +22,7 @@
 中文实测电子书，提供 PDF、EPUB 和 HTML 三种格式。卖点是"原始材料"：完整系统提示词、129 行默认启动清单、三份原始会话日志。想研究 DSH 默认行为长什么样，直接翻它。不在本站索引里。
 
 **《解剖 DeepSeek Harness》**（交互式源码专题）
-在线幻灯片形式，按机制拆：会话、上下文、工具、沙箱、Code Mode、Subagent。适合通勤或碎片时间过一遍。不在本站索引里。
+在线幻灯片形式，按机制拆：会话、上下文、工具、沙箱、Code Mode、Subagent。用于通勤或碎片时间过一遍。不在本站索引里。
 
 **Cordis 在做什么：从 DeepSeek Harness 看**（架构短文）
 中文博客，从插件作者视角解释 Cordis 的心智模型，讨论"复杂度如何转移到系统内部"。读完再去写插件，会少很多"为什么要这样"的困惑。
@@ -35,7 +35,7 @@
 
 ## 四篇社区长帖：一线视角
 
-以下四篇是清单挑出来的"有一手背景或完整论述"的公开长帖，适合在读完教程后看，补官方文档没写的上下文。
+以下四篇是清单挑出来的"有一手背景或完整论述"的公开长帖，可在读完教程后参考，补官方文档没写的上下文。
 
 | 长帖 | 作者与背景 | 讲了什么 |
 |---|---|---|

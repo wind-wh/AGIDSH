@@ -101,7 +101,7 @@ export const EVAL_ARTIFACTS: Record<string, EvalArtifact[]> = {
 				{ label: "图中结构", value: "18 个组件 · 26 条连线 · 4 张说明卡" },
 				{ label: "浏览器验收", value: "1440×900 与 2048×1320 各浅/深，共 4 张" },
 				{ label: "最终收据", value: "review-2 · finalize 2.7s · 诊断 0 条" },
-				{ label: "视觉复核提示", value: "12 处交叉 / 8 处绕行（建议项，不拦交付）" },
+				{ label: "视觉复核提示", value: "12 处交叉 / 8 处绕行（可读性提示，不拦交付）" },
 				{ label: "源码引用", value: "节点标注源码相对路径（项目无 Git 元数据）" },
 			],
 			provenance: [
@@ -110,7 +110,7 @@ export const EVAL_ARTIFACTS: Record<string, EvalArtifact[]> = {
 				"自动门禁 validate / deliver / check / browser-check 全部通过；浏览器验收在 1440×900 与 2048×1320 各做浅/深两套渲染，最终收据 review-2 耗时 2.7s、诊断 0 条。",
 				"浏览器验收截取的 4 张截图（1440×900 与 2048×1320 各浅色/深色）与主产物同源、同为插件交付物，原样归档在 public/artifacts/AGIDSH-E-2026-0001/screenshots/，未裁剪、未调色、未二次压缩。",
 				"本次为评测的复现归档运行（292s，EXIT 0）；评测首次运行 480s 超时未收尾（见评测报告 T-01 / T-02），两次的插件版本、DSH 版本与任务相同。",
-				"项目当时没有 Git 元数据：图中节点标注源码相对路径（如 src/middleware.ts）而非固定 commit 链接；视觉复核工具另提示 12 处连线交叉 / 8 处绕行，属可读性建议。",
+				"项目当时没有 Git 元数据：图中节点标注源码相对路径（如 src/middleware.ts）而非固定 commit 链接；视觉复核工具另提示 12 处连线交叉 / 8 处绕行，属可读性提示。",
 			],
 			note: "归档说明：评测首跑的临时产物（989,923 B）未持久化；本页展示的是同一任务复现归档的副本（972,442 B），布局与字节数与首跑不同，评测分数与结论未因归档复现改动。",
 		},

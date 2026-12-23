@@ -27,7 +27,7 @@
 
 几条要留意的：
 
-- anywhere-labs 的桌面端固定运行 DSH `0.1.1-rc.2`，且明说上游含破坏性更新——升级前先新建安全 Profile、保留插件清单。它的站内评测 3.6 分（3★），适合想直接要一个成品工作台的人。
+- anywhere-labs 的桌面端固定运行 DSH `0.1.1-rc.2`，且明说上游含破坏性更新——升级前先新建安全 Profile、保留插件清单。它的站内评测 3.6 分（3★），用于直接获取成品工作台。
 - vibeinging 的 `v0.1.9` 补了项目、Git Worktree、浏览器、Canvas、Site、Office 产物与 14 个固定 Bundle；macOS 包已签名公证，Windows x64 包未签名但过了 Windows Runner 的安装/启动/断网/恢复/卸载验收。中断的插件安装会在下次启动安全重试，用户主动卸载的插件不会被自动补回。
 - bruc3van 与 steven-kid 都是"最小桌面壳"路线：前者关掉渲染层 Node 集成、限制导航、更新包校验 SHA-256；后者用随机回环端口、Electron 沙箱与 `contextIsolation`。两者的发行包都还没走完正式签名/公证。
 - TinyWhale 直接 Fork 官方仓库；oh-dsh 把 DSH + Node.js 打成 Desktop/Web/TUI 三种形态；dsh-launcher 只做 Windows 上的静默启动与便携包。三者都是"另起一套分发"，和官方更新节奏不一定同步。
@@ -51,4 +51,4 @@
 3. **它跑在什么权限下？** 桌面壳不等于沙箱。Agent 进程通常仍拥有你当前用户的文件权限。
 4. **想退回官方怎么做？** 先备份或新建一个干净 Profile，再试第三方客户端。
 
-> 清单自己的提醒也适用：被收录不代表已签名、公证、自包含或适合生产；以各项目 README 与 Releases 的当前说明为准。
+> 清单自己的提醒也适用：被收录不代表已签名、公证、自包含或可用于生产；以各项目 README 与 Releases 的当前说明为准。

@@ -17,10 +17,9 @@ interface Props {
 	curatedHits: Card[];
 	lib: { total: number; rows: LibraryRow[] };
 	suggestions: { slug: string; nameZh: string; nameEn: string; tagZh: string; tagEn: string; color: string }[];
-	fallbackCards: Card[];
 	totalIndexed: number;
 }
-const { zh, locale, q, type, curatedHits, lib, suggestions, fallbackCards, totalIndexed } = Astro.props;
+const { zh, locale, q, type, curatedHits, lib, suggestions, totalIndexed } = Astro.props;
 const t = (en: string, cn: string) => (zh ? cn : en);
 const L = (p: string) => {
 	const u = getRelativeLocaleUrl(locale, p.replace(/^\/+|\/+$/g, ""), { normalizeLocale: false });
@@ -61,7 +60,7 @@ const swapChips = zh ? ["Excel", "PDF", "表格", "PPT", "文案", "浏览器"] 
 			<section class="pr-sec" aria-labelledby="pr-curated-title">
 				<div class="pr-sec-head">
 					<h2 id="pr-curated-title">{t(`Curated hits · ${curatedHits.length}`, `精选命中 · ${curatedHits.length}`)}</h2>
-					<span>{t("Editor judgment + L0 screening; L1 tested where shown", "编辑判断 + L0 静态体检；标「实测」的有 L1 报告")}</span>
+					<span>{t("Editorial selection + L0 screening; L1 tested where shown", "编辑筛选 + L0 静态体检；标「实测」的有 L1 报告")}</span>
 				</div>
 				<div class="pr-grid">
 					{curatedHits.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="search" pos={i + 1} />)}
@@ -72,8 +71,8 @@ const swapChips = zh ? ["Excel", "PDF", "表格", "PPT", "文案", "浏览器"] 
 		{lib.total > 0 && (
 			<section class="pr-sec" aria-labelledby="pr-lib-title">
 				<div class="pr-sec-head">
-					<h2 id="pr-lib-title">{t(`Also in the index · ${lib.total} (not curated, no verdict)`, `库里还有 ${lib.total} 条（未入选，无结论）`)}</h2>
-					<span>{t("Basic info + L0 only. Not a recommendation.", "只给基础信息与 L0，不代表推荐。")}</span>
+					<h2 id="pr-lib-title">{t(`Also in the index · ${lib.total} (not curated)`, `库里还有 ${lib.total} 条（未收录精选）`)}</h2>
+					<span>{t("Basic info + L0 screening only.", "只展示基础信息与 L0 体检结果。")}</span>
 				</div>
 				<ul class="pr-rows">
 					{lib.rows.map((r) => (
@@ -116,16 +115,9 @@ const swapChips = zh ? ["Excel", "PDF", "表格", "PPT", "文案", "浏览器"] 
 					))}
 				</div>
 
-				<div class="pr-zero-cards">
-					<span class="pr-zero-label">{t("Or start with these three", "或者先看这三张")}</span>
-					<div class="pr-grid">
-						{fallbackCards.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="search" pos={i + 1} compact />)}
-					</div>
-				</div>
-
 				<div class="pr-zero-actions">
 					<a class="pr-btn is-primary" href={nominationMailto} data-px="nomination_click" data-px-props={JSON.stringify({ src: "zero_result" })}>{t("Nominate a plugin", "提名插件")}</a>
-					<button type="button" class="pr-btn" data-fish-ask={zh ? `我想找能帮我${term}的插件，有什么推荐？` : `Which plugin can help me with ${term}?`}>{t("Ask the fish", "问小鱼")}</button>
+					<button type="button" class="pr-btn" data-fish-ask={zh ? `站内有哪些插件做「${term}」？只按清单事实回答` : `Which plugins on the site cover "${term}"? Facts only`}>{t("Ask the fish", "问小鱼")}</button>
 					<a class="pr-btn" href={correctionMailto} data-px="correction_click" data-px-props={JSON.stringify({ page: "search" })}>{t("Report a missing plugin", "纠错 / 补充")}</a>
 				</div>
 

@@ -7,7 +7,7 @@
 | 工具 | 做什么 | 星标 | 我们的核对 |
 |---|---|---:|---|
 | [dsh-plugin-check](/zh-CN/plugins/omdsh-dev-dsh-plugin-check/) | 检查 Manifest、Patch、构建陷阱与目录收录状态 | 25 | L0 通过 |
-| [DShScan](/zh-CN/plugins/shaoshi20-dshscan/) | 为 DSH 插件生成规则证据、风险分与安装建议；可离线扫本地内容，也可显式联网抓 GitHub / npm 源码、跑 `npm audit` 或外部 LLM；MIT、`0.5.0`，早期 | 12 | L0 通过 |
+| [DShScan](/zh-CN/plugins/shaoshi20-dshscan/) | 为 DSH 插件生成规则证据、风险分与安装信息；可离线扫本地内容，也可显式联网抓 GitHub / npm 源码、跑 `npm audit` 或外部 LLM；MIT、`0.5.0`，早期 | 12 | L0 通过 |
 | [DSH Harbor](/zh-CN/plugins/zseven-w-dsh-harbor/) | 为已安装插件生成 13 类能力账本与 `file:line` 证据、运行时工具 / Provider / 路由归属、同 Profile 冲突、跨 Profile 版本漂移与变更快照；MIT、`0.1.0-rc.2`，早期 | 31 | L0 注意 |
 | [HOL Guard for DSH](https://github.com/hashgraph-online/hol-guard-plugin) | 在 `tools/pre-execute` 与最终单调 Guard 两层做 fail-closed 本地策略检查，模糊决策交一次性原生审批并留回执；Apache-2.0、`v0.3.0`、Node 20+，另需 `hol-guard >=2.0.1024`，早期 | — | 未收录 |
 | [dsh-market](/zh-CN/plugins/dsh-market-dsh-market/) | DSH 内置插件市场：浏览、搜索、安装、更新、卸载登记在 `awesome-dsh-plugin` 的项目；MIT、`v1.31.1` | 14,368 | L0 注意 · [TRACE-DSH 3.5 分（3★）](/zh-CN/eval/AGIDSH-E-2026-0005/) |
@@ -16,7 +16,7 @@
 | [deepseek-harness-plugin-mcp](/zh-CN/plugins/bobleer-deepseek-harness-plugin-mcp/) | 让其他 Agent 通过 MCP 发现、检查、安装和调用 DSH 插件；安装与运行默认关闭，显式 `--allow-install` / `--allow-runtime` 才生效 | 2 | L0 通过 |
 
 - **别把任何一项当安全认证**：DShScan 自己写了"低风险不等于安全审计"；DSH Harbor 明确不是沙箱、安装门禁或策略引擎；dsh-market 明说目录收录不代表安全背书。本站的 L0 体检也是同一口径——静态扫描，不装沙箱、不做动态监控。
-- **dsh-market 的边界值得看一眼**：基于网络分区、中国大陆路由、官方源回退与可恢复安装；构建脚本默认阻止、安装端点仅同源 POST、Agent 运行时禁止更新；但代理传输不证明字节等价，ESM Bundle 仍不做语法检查。站内评测 3.5 分（3★）。
+- **dsh-market 的边界可参考**：基于网络分区、中国大陆路由、官方源回退与可恢复安装；构建脚本默认阻止、安装端点仅同源 POST、Agent 运行时禁止更新；但代理传输不证明字节等价，ESM Bundle 仍不做语法检查。站内评测 3.5 分（3★）。
 - **HOL Guard 只管管线内**：它只约束经过 DSH `ToolRuntime` 的调用，插件在管线之外自行执行的代码管不到；且尚未证明兼容当前官方 `0.1.1-rc.2`。
 - **dsh-suite 与 Radar 是"目录的目录"**：它们帮你发现和比对兼容性，但"安装成功""运行可用"都不等于安全审计或内容质量。
 

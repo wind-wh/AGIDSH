@@ -153,7 +153,7 @@ Team 要用标准 `sdk` profile（`sdk-minimal` 不含子代理和 Team 服务�
 
 已装的 wheel 仍打包完整 `web` profile 和前端产物。如果还需要浏览器应用，针对显式 `DSH_HOME` 单独跑 `dsh web`——`web` 是独立 CLI 应用，**不能**给 Python SDK client 提供服务。
 
-## 三条实践建议
+## 三条实践要点
 
 1. **隔离**：需要隔离 profile、插件、凭据、设置和会话时，用新的 home。
 2. **会话**：独立工作用新的 session id；只有继续同一段持久对话时才复用 home + id。

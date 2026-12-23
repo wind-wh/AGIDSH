@@ -37,7 +37,7 @@ const list = (items || []).slice(0, 5);
 						<span class="weekly-body">
 							<b>{zh ? w.titleZh : w.titleEn}</b>
 							<span class="weekly-sum">{zh ? w.summaryZh : w.summaryEn}</span>
-							<span class="weekly-impact">{zh ? "对你有啥用：" : "Why it matters: "}{zh ? w.impactZh : w.impactEn}</span>
+							<span class="weekly-impact">{zh ? "说明：" : "Note: "}{zh ? w.impactZh : w.impactEn}</span>
 							<span class="weekly-src">{w.source} · {w.verifiedAt} · {zh ? "最后验证" : "verified"}：{w.verifiedBy}</span>
 						</span>
 					</a>

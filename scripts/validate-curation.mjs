@@ -24,8 +24,10 @@ const err = (m) => errors.push(m);
 const warn = (m) => warnings.push(m);
 const len = (s) => [...String(s || "")].length;
 
-const BANNED_COPY = /(最|第一|唯一|全网独家|使用人数|下载量|评分|收藏|付费|官方)/;
-const LIMITS = { oneLinerZh: [4, 24], fitForZh: [4, 20], notFitForZh: [4, 20], maxCostZh: [4, 24] };
+// 硬规定 12：只做信息整理，不做选型顾问（禁用人群标签 / 推荐结论 / 评价词）
+const BANNED_COPY = /(最|第一|唯一|全网独家|使用人数|下载量|评分|收藏|付费|官方|适合谁|不适合谁|适合|不适合|推荐|首选|最佳|建议|值得|替代|必装|别装|闭眼|神器|放心|划算|新手|老手|小白|重度用户|轻量用户)/;
+const FORBIDDEN_FIELDS = ["fitForZh", "notFitForZh", "role"];
+const LIMITS = { oneLinerZh: [4, 24], maxCostZh: [4, 24] };
 
 // ── 1. 场景定义 ──
 if (SCENES.length !== 11) err(`SCENES 应为 11 条（10 场景 + 平台层），实际 ${SCENES.length}`);
@@ -43,7 +45,6 @@ for (const s of SCENES) {
 		if (s.taglineZh.includes(w)) err(`场景一句话「${s.taglineZh}」含禁用词「${w}」`);
 	}
 	if (!/^#[0-9a-f]{6}$/i.test(s.color)) err(`场景 ${s.slug} color 非法：${s.color}`);
-	if (!s.verdicts || !s.verdicts.length) warn(`场景 ${s.slug} 缺 verdicts（场景页先看结论）`);
 }
 for (const c of Object.keys(CATEGORY_TO_SCENE)) {
 	if (!(c in CATEGORY_TO_SCENE)) continue;
@@ -60,9 +61,11 @@ for (const it of all) {
 	if (!SCENE_BY_SLUG[it.primaryScene]) err(`${it.slug}: primaryScene 非法 ${it.primaryScene}`);
 	if ((it.secondaryScenes || []).length > 1) err(`${it.slug}: secondaryScenes 最多 1 个`);
 	if ((it.secondaryScenes || []).includes(it.primaryScene)) err(`${it.slug}: secondaryScenes 不能等于 primaryScene`);
+	for (const f of FORBIDDEN_FIELDS) {
+		if (Object.prototype.hasOwnProperty.call(it, f)) err(`${it.slug}: 出现已废止字段 ${f}（硬规定 12）`);
+	}
 	if (it.status === "curated") {
 		if (it.batch !== "p0") err(`${it.slug}: curated 必须标 batch=p0`);
-		if (!["must", "optional", "avoid"].includes(it.role)) err(`${it.slug}: role 非法`);
 		if (!Number.isInteger(it.weight) || it.weight < 1) err(`${it.slug}: weight 必须为正整数`);
 		for (const [field, [lo, hi]] of Object.entries(LIMITS)) {
 			const v = it[field];
@@ -105,28 +108,13 @@ for (const s of SCENES) {
 		if (weights.has(c.weight)) err(`场景 ${s.slug} weight 重复：${c.weight}（${c.slug}）`);
 		weights.add(c.weight);
 	}
-	const roles = { must: 0, optional: 0, avoid: 0 };
-	for (const c of list) roles[c.role] = (roles[c.role] || 0) + 1;
-	if (!s.isPlatform) {
-		if (roles.must < 2 || roles.must > 4) err(`场景 ${s.slug} must 数 ${roles.must} 不在 2–4`);
-		if (roles.optional < 2 || roles.optional > 4) err(`场景 ${s.slug} optional 数 ${roles.optional} 不在 2–4`);
-		if (roles.avoid > 2) err(`场景 ${s.slug} avoid 数 ${roles.avoid} > 2`);
-	} else {
-		if (roles.avoid > 0) err(`平台层 ${s.slug} 不应有 avoid`);
-	}
-	// 场景页 verdicts 指向的 slug 必须在池内且属于该场景
-	for (const v of s.verdicts || []) {
-		const card = CURATED.find((c) => c.slug === v.slug);
-		if (!card) err(`场景 ${s.slug} verdicts 指向未发布 slug：${v.slug}`);
-		else if (card.primaryScene !== s.slug) err(`场景 ${s.slug} verdicts 指向别的场景：${v.slug}`);
-	}
+	if (s.verdicts !== undefined) err(`场景 ${s.slug}: verdicts 已废止（硬规定 12：不写场景判断）`);
 }
 
-// ── 5. picks 25 唯一 slug 对应（mustHave 10 / newStar 6 / scenePack 17 卡 5 包） ──
-const mustHave = all.filter((c) => c.flags?.mustHave);
+// ── 5. flags 对应（newStar 6 / scenePack 17 卡 5 包；mustHave 已废止） ──
 const newStars = all.filter((c) => c.flags?.newStar);
-if (mustHave.length !== 10) err(`mustHave 应 10 张，实际 ${mustHave.length}`);
 if (newStars.length !== 6) err(`newStar 应 6 张，实际 ${newStars.length}`);
+for (const c of all) if (c.flags?.mustHave) err(`${c.slug}: flags.mustHave 已废止（硬规定 12）`);
 const packCounts = {};
 for (const c of all) if (c.flags?.scenePack) packCounts[c.flags.scenePack] = (packCounts[c.flags.scenePack] || 0) + 1;
 const expectedPacks = { writing: 4, design: 3, memory: 3, automation: 3, remote: 4 };
@@ -134,10 +122,7 @@ for (const [k, n] of Object.entries(expectedPacks)) {
 	if (packCounts[k] !== n) err(`scenePack ${k} 应 ${n} 张，实际 ${packCounts[k] || 0}`);
 }
 for (const k of Object.keys(packCounts)) if (!(k in expectedPacks)) err(`未知 scenePack key：${k}`);
-const flagUnique = new Set([...mustHave, ...newStars, ...all.filter((c) => c.flags?.scenePack)].map((c) => c.slug));
-if (flagUnique.size !== 25) err(`picks 唯一 slug 应 25，实际 ${flagUnique.size}`);
-const curatedPicks = mustHave.filter((c) => c.status === "curated").length;
-const curatedNewStars = newStars.filter((c) => c.status === "curated").length;
+if (!newStars.length) err("newStar 不应为空");
 
 // ── 6. 本周值班 ──
 for (const b of WEEKLY_BATCHES) {
@@ -198,7 +183,7 @@ const report = {
 	candidates: CANDIDATES.length,
 	excluded: EXCLUDED.length,
 	byScene,
-	flags: { mustHave: mustHave.length, newStar: newStars.length, scenePack: packCounts, curatedPicks, curatedNewStars },
+	flags: { newStar: newStars.length, scenePack: packCounts },
 	weeklyBatches: WEEKLY_BATCHES.map((b) => `${b.id}:${b.slugs.length}`),
 	l1: typeof l1Count !== "undefined" ? `${l1Count}/${evalTotal}` : "n/a",
 	errors: errors.length,

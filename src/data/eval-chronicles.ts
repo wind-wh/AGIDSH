@@ -467,7 +467,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 				title: "3.6 · ★★★☆☆；详情页评测报告上线",
 				status: "ok",
 				detail:
-					"五维 T 3.6 / R 3.5 / A 3.8 / C 3.8 / E 3.1 → 总分 3.6 · ★★★☆☆。主要扣分：T-01 未交付终稿（completion 2.5）、耗时与包体偏重（cost 2.5）、沙箱脚本失败；加分：三版初稿设计完成度高（delight 4.0）、卸载干净（reversibility 4.5）。",
+					"五维 T 3.6 / R 3.5 / A 3.8 / C 3.8 / E 3.1 → 总分 3.6 · ★★★☆☆。低分项：T-01 未交付终稿（completion 2.5）、耗时与包体（cost 2.5）、沙箱脚本失败；高分项：三版初稿设计完成度（delight 4.0）、卸载与恢复（reversibility 4.5）。",
 				metrics: [
 					{ label: "总分", value: "3.6 · ★★★☆☆" },
 					{ label: "测试", value: "1 条（partial）" },
@@ -617,10 +617,10 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			},
 		],
 		takeaways: [
-			"「不填 Key 就能免费用模型」在 2026-12 的国内网络下确实成立，但 OpenCode 免费通道路上有隐藏前置：本机 Bun。评测时先看运行时前置，别把「装上」当「能用」。",
-			"模型 provider 类插件在 headless 下要改 provider/model 才能验证；Kilo 免费池在这台机器上被出口判定拒绝，不适合当默认推荐，先引导用户用 deepseek-v4.1-flash-free。",
-			"免费池的隐私边界是硬约束：不要把密钥/商业机密发给免费通道；卸载后记得删 ~/.dsh/our-free-model（约 15MB）。",
-			"免费通道速率还是较慢的（首字约 16 秒），不要拿它跟自有模型比速度：免费池适合尝鲜与非敏感轻任务，别用来替代自有模型的日常/生产调用。",
+			"「不填 Key 就能免费用模型」在 2026-12 的国内网络下实测成立；OpenCode 免费通道的前置是本机 Bun。装好后仍需确认运行时前置是否齐全。",
+			"模型 provider 类插件在 headless 下需改 provider/model 才能验证；Kilo 免费池在本次出口被拒（does not serve on this egress），实测可用的是 deepseek-v4.1-flash-free。",
+			"免费池的 prompt 可能被上游记录：不要发送密钥或商业机密；卸载后 ~/.dsh/our-free-model 残留约 15MB，需手工删除。",
+			"免费通道首字延迟均值约 16 秒、极简任务 9–11 秒；免费额度与上游可达性不由插件控制；本评测未做与自有 Key 的对照。",
 		],
 	},
 	"AGIDSH-E-2026-0005": {
@@ -1333,7 +1333,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 				title: "dsh web :4388 <2s 响应，HTML 下发 19 个 linxin666 client 模块；9 界面/页签 0 报错，RSS 264MB",
 				status: "ok",
 				detail:
-					"启动 `dsh 0.3.0-rc.3 --profile web --port 4388 --host 127.0.0.1 --no-open`：日志打出 remote-bridge listening / task-board-remote board.v1 served / push off；端口 <2s 可响应（401 鉴权门），RSS 263.9MB。带 token 登录后 HTML 含 `<html data-dsh-skin=\"blue-fantasy\">` 及 19 个 @linxin666/*/client.js（web-all/plugin-manager/market/remote-bridge/session-archive/i18n/diagrams/preset-center/task-board(-github/-team/-ssh)/liangshen/usage/pet/skin-center/browser-view/web-ui-settings/agents）。首次 Playwright 启动 chrome-headless-shell 缺共享库失败，设 LD_LIBRARY_PATH 到 ~/.local/share/agidsh-eval/sysroot/usr/lib/x86_64-linux-gnu 并补装 CJK 字体（否则中文全豆腐块）后巡检 1440×900：首页（Blue Fantasy 壁纸+桌宠+今日消费/DeepSeek API ¥-0.03+梁神模式拨杆）、任务看板（Host revision 0、五列 待规划/待办/进行中…）、智能体（新建小队空态）、自动化任务（推荐 每日简报/每周回顾）、插件页、设置、远程连接、Web 扩展，全部渲染成功；0 pageerror / 0 console error / 0 失败请求。截图中插件页半透明壁纸透出导致密集文字对比度偏低（记入 cons）。",
+					"启动 `dsh 0.3.0-rc.3 --profile web --port 4388 --host 127.0.0.1 --no-open`：日志打出 remote-bridge listening / task-board-remote board.v1 served / push off；端口 <2s 可响应（401 鉴权门），RSS 263.9MB。带 token 登录后 HTML 含 `<html data-dsh-skin=\"blue-fantasy\">` 及 19 个 @linxin666/*/client.js（web-all/plugin-manager/market/remote-bridge/session-archive/i18n/diagrams/preset-center/task-board(-github/-team/-ssh)/liangshen/usage/pet/skin-center/browser-view/web-ui-settings/agents）。首次 Playwright 启动 chrome-headless-shell 缺共享库失败，设 LD_LIBRARY_PATH 到 ~/.local/share/agidsh-eval/sysroot/usr/lib/x86_64-linux-gnu 并补装 CJK 字体（否则中文全豆腐块）后巡检 1440×900：首页（Blue Fantasy 壁纸+桌宠+今日消费/DeepSeek API ¥-0.03+梁神模式拨杆）、任务看板（Host revision 0、五列 待规划/待办/进行中…）、智能体（新建小队空态）、自动化任务（模板含每日简报/每周回顾）、插件页、设置、远程连接、Web 扩展，全部渲染成功；0 pageerror / 0 console error / 0 失败请求。截图中插件页半透明壁纸透出导致密集文字对比度偏低（记入 cons）。",
 				metrics: [
 					{ label: "服务就绪 / RSS", value: "<2s / 263.9MB" },
 					{ label: "client 模块", value: "19 个 @linxin666" },
@@ -1347,7 +1347,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 				title: "headless 装 147s；rc.2 拒载提示清晰、rc.3 下 13/23 条目 pending 但任务 5s OK；工坊 9.0s 拉到 295 插件",
 				status: "warn",
 				detail:
-					"headless profile 同样预写该项 yaml 后安装 EXIT 0 / 147s（2m16s），84MB，13 引擎警告/3 peer/cpu-features 失败。对照验证版本门禁：用 rc.2 跑「只回复 OK」→ 日志打印 skipping profile bundle @linxin666/dsh-web-all（需 >=0.3.0-rc.3，可用 allow-version 豁免）后正常输出 OK（5s）；切 rc.3 → 加载 bundle 但 warning: 13 entries did not activate，逐条 pending（等待 webServer / workspaceRegistry），任务仍 5s OK（GUI 全家桶不面向 headless）。重起 web（首轮 420s timeout 自然退出）后巡 Web 扩展 5 页签：皮肤（试穿/背景遮挡 0%/气泡不透明度）、宠物（4 只：蓝喉蜂虎/OUO Neko/鲸鱼娘原版/精致版）、创意工坊 9.0s 加载 dsh-market.com 目录（编辑推荐 6/皮肤 67/宠物 12/插件 295/预设 33，卡片含作者/版本/安装数与 18.8k/14.1k 点赞）、使用统计（DeepSeek API ¥-0.03、轮询/货币设置），各页 3–9s、0 失败请求。",
+					"headless profile 同样预写该项 yaml 后安装 EXIT 0 / 147s（2m16s），84MB，13 引擎警告/3 peer/cpu-features 失败。对照验证版本门禁：用 rc.2 跑「只回复 OK」→ 日志打印 skipping profile bundle @linxin666/dsh-web-all（需 >=0.3.0-rc.3，可用 allow-version 豁免）后正常输出 OK（5s）；切 rc.3 → 加载 bundle 但 warning: 13 entries did not activate，逐条 pending（等待 webServer / workspaceRegistry），任务仍 5s OK（GUI 全家桶不面向 headless）。重起 web（首轮 420s timeout 自然退出）后巡 Web 扩展 5 页签：皮肤（试穿/背景遮挡 0%/气泡不透明度）、宠物（4 只：蓝喉蜂虎/OUO Neko/鲸鱼娘原版/精致版）、创意工坊 9.0s 加载 dsh-market.com 目录（6 个分类/皮肤 67/宠物 12/插件 295/预设 33，卡片含作者/版本/安装数与 18.8k/14.1k 点赞）、使用统计（DeepSeek API ¥-0.03、轮询/货币设置），各页 3–9s、0 失败请求。",
 				metrics: [
 					{ label: "headless 安装", value: "147s / 84MB" },
 					{ label: "headless 任务", value: "5s OK（13 条 pending）" },

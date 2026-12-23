@@ -100,7 +100,7 @@ Profile patch 可以覆盖这些默认值。
 dsh --profile web --dump-config
 ```
 
-官方对它的描述值得记住：
+官方对它的描述可参考：
 
 > 它打印出的**任何条目，都可以由你自己的 patch 替换。**
 

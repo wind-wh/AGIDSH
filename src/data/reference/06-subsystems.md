@@ -85,7 +85,7 @@
 | `lsp` | Language Server 集成 |
 | `skills` | Skills 机制 |
 
-`permission-presets` 里那三个预设名字值得记住，因为它们是 `DSH_PERMISSION_MODE` 的取值。
+`permission-presets` 里那三个预设名字可记住，因为它们是 `DSH_PERMISSION_MODE` 的取值。
 
 ## 多智能体与编排层
 

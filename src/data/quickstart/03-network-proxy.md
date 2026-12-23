@@ -47,7 +47,7 @@ export NO_PROXY=internal.example.com,.corp.example.com,registry.local
 
 1. **不支持 SOCKS 代理。** `socks5://` 会在启动时被报告并跳过，该 scheme 转为直连。把变量指向代理软件的 **HTTP 端口**——多数软件两种都提供，端口通常相邻。
 
-2. **只设 `ALL_PROXY` 也够用。** DSH 用它为两种协议兜底。但显式设 `HTTPS_PROXY` 更清楚。
+2. **只设 `ALL_PROXY` 即可覆盖。** DSH 用它为两种协议兜底。显式设 `HTTPS_PROXY` 可分别指定。
 
 3. **TLS 拦截的企业代理需要它的证书。** 代理可达但报证书错误时，启动前把 Node 指向组织的 CA 包：
 

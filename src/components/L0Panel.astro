@@ -28,16 +28,16 @@ const lead = zh
 	? result.verdict === "pass"
 		? `自动静态体检未发现注意/风险项（${cov} ${fmt(result.scannedFiles)} / ${fmt(result.candidateFiles)} 个候选文件）。`
 		: result.verdict === "warn"
-			? `自动静态体检发现 ${reasons.length || 1} 项需要留意；安装前建议先看下面的命中项与复核意见。`
+			? `自动静态体检发现 ${reasons.length || 1} 项需要留意；命中项与复核意见见下。`
 			: result.verdict === "risk"
-				? "命中高危规则或复核升级，建议先阅读证据与复核意见，谨慎安装。"
+				? "命中高危规则或复核升级；证据与复核意见见下。"
 				: "暂未取得可扫描内容，尚未完成自动体检。"
 	: result.verdict === "pass"
 		? `Automated static screening found no caution/risk items (${cov}, ${fmt(result.scannedFiles)}/${fmt(result.candidateFiles)} candidate files).`
 		: result.verdict === "warn"
-			? `Automated static screening flagged ${reasons.length || 1} item(s) to review before installing.`
+			? `Automated static screening flagged ${reasons.length || 1} item(s); findings and review notes below.`
 			: result.verdict === "risk"
-				? "High-risk pattern or escalated on review — read the evidence and review notes before installing."
+				? "High-risk pattern or escalated on review — evidence and review notes below."
 				: "No scannable content yet — automated screening could not be completed.";
 ---
 
@@ -97,7 +97,7 @@ const lead = zh
 				</span>
 			</h3>
 			{ai.reason && <p>{ai.reason}</p>}
-			{ai.advice && <p class="ds-l0-advice">{zh ? "建议：" : "Advice: "}{ai.advice}</p>}
+			{ai.advice && <p class="ds-l0-advice">{zh ? "复核备注：" : "Review note: "}{ai.advice}</p>}
 		</div>
 	)}
 

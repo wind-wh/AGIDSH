@@ -30,9 +30,10 @@ const GATE_RESULTS = new Set(["pass", "warn", "risk", "unavailable"]);
 const ALLOWED_CAPS = new Set([3.0, 3.5]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CODE_RE = /^AGIDSH-E-[A-Z0-9][A-Z0-9-]*$/;
-// R-02 结论卡：三态结论 + 必答六项（价格/速率、国内网络、隐私默认开关、卸载残留、DSH 版本区间、三种失败）
-const VERDICTS = new Set(["install", "depends", "avoid"]);
+// 硬规定 12（只做信息整理，不做选型顾问）：facts = 已知代价 + 六项事实（价格/速率、国内网络、隐私默认开关、卸载残留、DSH 版本区间、三种失败）
 const SIX_KEYS = ["price", "network", "privacy", "residue", "versionRange"];
+// 已废止字段：任何一条评测出现即校验失败（选型结论 / 人群标签 / 替代推荐）
+const LEGACY_KEYS = ["fitFor", "notFitFor", "advice", "alternatives", "conclusion", "verdict"];
 
 function die(msg) {
   console.error("✗ " + msg);
@@ -44,19 +45,24 @@ const db = new DatabaseSync(DB_PATH);
 db.exec("PRAGMA busy_timeout = 4000;");
 const schema = fs.readFileSync(path.join(process.cwd(), "src", "lib", "eval", "schema.sql"), "utf8");
 
-// 旧库补列（CREATE TABLE IF NOT EXISTS 不会给已有表加列）：R-02 conclusion_json
-function ensureColumn(table, name, type) {
+// 旧库补列（CREATE TABLE IF NOT EXISTS 不会给已有表加列）：facts_json（本地旧列 conclusion_json 改名）
+function ensureFactsColumn() {
   try {
-    const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
-    if (!cols.includes(name)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
+    const cols = db.prepare("PRAGMA table_info(ec_eval_reports)").all().map((c) => c.name);
+    if (cols.includes("facts_json")) return;
+    if (cols.includes("conclusion_json")) {
+      db.exec("ALTER TABLE ec_eval_reports RENAME COLUMN conclusion_json TO facts_json");
+      return;
+    }
+    db.exec("ALTER TABLE ec_eval_reports ADD COLUMN facts_json TEXT");
   } catch (e) {
-    console.error(`⚠ 补列 ${table}.${name} 失败（忽略）：${e.message}`);
+    console.error(`⚠ 补列 facts_json 失败（忽略）：${e.message}`);
   }
 }
 
 if (SCHEMA_ONLY) {
   db.exec(schema);
-  ensureColumn("ec_eval_reports", "conclusion_json", "TEXT");
+  ensureFactsColumn();
   console.log("✓ schema ready (CREATE TABLE/INDEX IF NOT EXISTS)");
   process.exit(0);
 }
@@ -162,55 +168,37 @@ function validate(rep, file) {
 
   if (!rep.summary || typeof rep.summary !== "string") E("summary 必填");
   if (!rep.userSummary || typeof rep.userSummary !== "string") E("userSummary 必填");
-  for (const f of ["pros", "cons", "fitFor", "notFitFor", "tests"]) {
+  for (const f of ["pros", "cons", "tests"]) {
     if (rep[f] != null && !Array.isArray(rep[f])) E(`${f} 需为数组`);
   }
   if (!rep.tests || !Array.isArray(rep.tests) || rep.tests.length === 0) E("tests 至少 1 条实测记录");
   if (rep.gateResult === "risk" && rep.total != null) E("risk 报告不应携带 total（分数会被忽略/清零）");
 
-  // R-02 结论卡（=演示数据豁免；其余 L1 报告必须逐字段填满，缺项即校验失败）
+  // 硬规定 12：已废止字段（选型结论 / 人群标签 / 替代推荐）不得出现
+  for (const k of LEGACY_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(rep, k)) E(`已废止字段 ${k}：只做信息整理，不做选型（硬规定 12）`);
+  }
+
+  // facts（演示数据豁免；其余 L1 报告必须逐字段填满，缺项即校验失败）：已知代价 + 六项事实
   if (!isDemo) {
-    const c = rep.conclusion;
+    const c = rep.facts;
     if (!c || typeof c !== "object" || Array.isArray(c)) {
-      E("conclusion 必填（R-02 结论卡：verdict / maxCost / six）");
+      E("facts 必填（信息摘要：maxCost / six）");
     } else {
-      if (!VERDICTS.has(c.verdict)) E("conclusion.verdict 需 install|depends|avoid");
-      if (typeof c.maxCost !== "string" || c.maxCost.trim().length < 8) E("conclusion.maxCost 必填（最大代价一句）");
+      if (Object.prototype.hasOwnProperty.call(c, "verdict")) E("facts.verdict 已废止（硬规定 12）");
+      if (typeof c.maxCost !== "string" || c.maxCost.trim().length < 8) E("facts.maxCost 必填（已知代价一句）");
       const six = c.six;
       if (!six || typeof six !== "object" || Array.isArray(six)) {
-        E("conclusion.six 必填（必答六项）");
+        E("facts.six 必填（装前事实清单）");
       } else {
-        for (const k of SIX_KEYS) if (typeof six[k] !== "string" || !six[k].trim()) E(`conclusion.six.${k} 必填（必答六项缺项）`);
+        for (const k of SIX_KEYS) if (typeof six[k] !== "string" || !six[k].trim()) E(`facts.six.${k} 必填（事实清单缺项）`);
         if (!Array.isArray(six.failures) || six.failures.length !== 3) {
-          E("conclusion.six.failures 需为 3 条（你会遇到的三种失败）");
+          E("facts.six.failures 需为 3 条（实测到的三种失败）");
         } else {
           six.failures.forEach((f, i) => {
-            if (typeof f !== "string" || f.trim().length < 8) E(`conclusion.six.failures[${i}] 为空或过短`);
+            if (typeof f !== "string" || f.trim().length < 8) E(`facts.six.failures[${i}] 为空或过短`);
           });
-          if (new Set(six.failures.map((f) => String(f).trim())).size !== 3) E("conclusion.six.failures 三条不得重复");
-        }
-      }
-      // 冲突规则（FR-02-5）：结论卡不得与硬门槛 / 20 项分项矛盾
-      if (dims && typeof dims === "object") {
-        const sc = computeScores({ dimensions: dims, gate: rep.gate });
-        const gateItems = Array.isArray(gate.items) ? gate.items : [];
-        const anyFail = gateItems.some((x) => x && x.status === "fail");
-        const dimVals = Object.values(sc.dims || {}).filter((v) => v != null);
-        let minItem = null;
-        for (const d of DIMS) for (const k of ITEMS[d]) {
-          const s = dims[d]?.items?.[k]?.score;
-          if (typeof s === "number" && (minItem == null || s < minItem)) minItem = s;
-        }
-        if (c.verdict === "install") {
-          if (rep.gateResult === "risk" || rep.gateResult === "unavailable") E("冲突：gateResult 为 risk/unavailable 时不得 verdict=install");
-          if (anyFail) E("冲突：硬门槛存在 fail 时不得 verdict=install");
-          if (sc.total == null || sc.total < 3.5) E(`冲突：总分 ${sc.total} < 3.5 不得 verdict=install`);
-          if (dimVals.some((v) => v < 3.0)) E("冲突：存在维度分 < 3.0 不得 verdict=install");
-          if (minItem != null && minItem <= 2.5) E(`冲突：存在子项分 ${minItem} ≤ 2.5 不得 verdict=install`);
-        }
-        if (c.verdict === "avoid") {
-          const low = (sc.total != null && sc.total < 3.0) || rep.gateResult === "risk" || rep.gateResult === "unavailable" || anyFail;
-          if (!low) E("冲突：无低分（<3.0）或硬门槛失败时不得 verdict=avoid");
+          if (new Set(six.failures.map((f) => String(f).trim())).size !== 3) E("facts.six.failures 三条不得重复");
         }
       }
     }
@@ -292,11 +280,7 @@ function normalize(rep, file) {
       user_summary: rep.userSummary,
       pros_json: JSON.stringify(rep.pros || []),
       cons_json: JSON.stringify(rep.cons || []),
-      fit_for_json: JSON.stringify(rep.fitFor || []),
-      not_fit_for_json: JSON.stringify(rep.notFitFor || []),
-      advice: rep.advice || null,
-      alternatives_json: JSON.stringify(rep.alternatives || []),
-      conclusion_json: rep.conclusion ? JSON.stringify(rep.conclusion) : null,
+      facts_json: rep.facts ? JSON.stringify(rep.facts) : null,
       tests_json: JSON.stringify(rep.tests || []),
       status,
       published_at: status === "published" ? now : null,
@@ -312,8 +296,7 @@ const cols = [
   "version_evaluated", "commit_sha", "level", "method", "evaluated_at", "recheck_due",
   "dsh_version", "environment", "evaluators", "is_demo",
   "gate_result", "gate_json", "cap", "gate_code", "dimensions_json", "total",
-  "summary", "user_summary", "pros_json", "cons_json", "fit_for_json", "not_fit_for_json",
-  "advice", "alternatives_json", "conclusion_json", "tests_json", "status", "published_at", "updated_at",
+  "summary", "user_summary", "pros_json", "cons_json", "facts_json", "tests_json", "status", "published_at", "updated_at",
 ];
 const updates = cols
   .filter((c) => !["eval_code", "published_at"].includes(c))
@@ -328,7 +311,7 @@ let inserted = 0;
 let updated = 0;
 try {
   db.exec(schema);
-  ensureColumn("ec_eval_reports", "conclusion_json", "TEXT");
+  ensureFactsColumn();
   db.exec("BEGIN");
   const existsStmt = db.prepare("SELECT 1 AS ok FROM ec_eval_reports WHERE eval_code = ? LIMIT 1");
   const ins = db.prepare(sql);

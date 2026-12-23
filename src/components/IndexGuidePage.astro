@@ -78,29 +78,29 @@ const INDEX_TOP = `${SITE_ORIGIN}/top-rank.json`;
 		</section>
 
 		<section class="ds-guide-sec">
-			<h2>{t("Which index should you add?", "两份索引怎么选")}</h2>
+			<h2>{t("What each index contains", "两份索引的内容对照")}</h2>
 			<table class="ds-guide-table">
 				<thead>
 					<tr>
 						<th>{t("Index", "索引")}</th>
 						<th>{t("Contents", "内容")}</th>
-						<th>{t("Best for", "适合")}</th>
+						<th>{t("Purpose", "用途")}</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
 						<td><code>{INDEX_FULL}</code></td>
 						<td>{t("All 7,621 entries", "全量 7,621 条")}</td>
-						<td>{t("Add this one to search the whole catalog", "想搜全站时加它")}</td>
+						<td>{t("Contains all entries — for searching the whole catalog", "含全部条目，用于搜索全站")}</td>
 					</tr>
 					<tr>
 						<td><code>{INDEX_TOP}</code></td>
 						<td>{t("Curated 200, ordered by stars", "精选 200 条，按星标降序")}</td>
-						<td>{t("Add this one if you only want the most popular plugins", "只想装最热门的那批时加它")}</td>
+						<td>{t("Contains the top 200 by stars only", "只含星标前 200 条")}</td>
 					</tr>
 				</tbody>
 			</table>
-			<p>{t("Add either one, or both (full + curated). The index is rebuilt daily.", "两份可以只加一份，也可以同时添加（全量 + 精选）。索引每天重建一次。")}</p>
+			<p>{t("Either or both can be added (full + top 200). The index is rebuilt daily.", "两份可单加也可同时添加（全量 + 前 200）。索引每天重建一次。")}</p>
 		</section>
 
 		<section class="ds-guide-sec">
