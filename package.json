@@ -17,7 +17,8 @@
     "seed:eval": "node scripts/seed-eval.mjs",
     "seed:l0": "node scripts/seed-l0.mjs",
     "test:eval": "node --test src/lib/eval/score.test.mjs",
-    "px:report": "node scripts/metrics-report.mjs"
+    "px:report": "node scripts/metrics-report.mjs",
+    "validate:curation": "node scripts/validate-curation.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.5",

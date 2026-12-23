@@ -4,6 +4,7 @@ import Base from "../layouts/Base.astro";
 import EvalReport from "./EvalReport.astro";
 import { artifactsForCode } from "../data/eval-artifacts";
 import { chronicleForCode } from "../data/eval-chronicles";
+import { getEvalScene } from "../utils/curation-data";
 
 interface Props {
 	report: any;
@@ -18,6 +19,9 @@ const desc = en
 	? `Independent TRACE-DSH evaluation of ${report.pluginName}: ${(report.userSummary || "").slice(0, 90)}`
 	: `TRACE-DSH 对 ${report.pluginName} 的独立评测：${(report.userSummary || "").slice(0, 90)}`;
 const hasArtifacts = en && (artifactsForCode(report.evalCode).length > 0 || !!chronicleForCode(report.evalCode));
+const scene = getEvalScene(report.evalCode);
+const sceneHref = scene ? (en ? `/plugins/scene/${scene.slug}/` : `/zh-CN/plugins/scene/${scene.slug}/`) : "";
+const pluginHref = report.pluginRef ? (en ? `/plugins/${report.pluginRef}/` : `/zh-CN/plugins/${report.pluginRef}/`) : "";
 ---
 
 <Base title={title} description={desc}>
@@ -36,6 +40,18 @@ const hasArtifacts = en && (artifactsForCode(report.evalCode).length > 0 || !!ch
 			<p>
 				{en ? "Independent evaluation" : "独立评测"} · {en ? "Report ID" : "评测编号"} <code>{report.evalCode}</code> · {en ? "Evaluated" : "评测日期"} {report.evaluatedAt} · {en ? "DSH" : "适用 dsh"} {report.dshVersion}
 				{report.isDemo ? (en ? " · Sample data on this page (not a real plugin evaluation)" : " · 本页为示例数据（非真实插件评测）") : ""}
+				{scene && (
+					<>
+						{" · "}
+						{en ? "Scene" : "场景"} <a href={sceneHref}>{en ? scene.nameEn : scene.nameZh}</a>
+					</>
+				)}
+				{pluginHref && (
+					<>
+						{" · "}
+						<a href={pluginHref}>{en ? "Plugin page" : "插件详情"}</a>
+					</>
+				)}
 			</p>
 		</header>
 		{report.translationMissing && (

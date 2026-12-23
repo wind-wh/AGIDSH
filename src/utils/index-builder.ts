@@ -29,13 +29,11 @@ const CATEGORY_TITLES: Record<string, { en: string; zh: string }> = {
 
 export function pluginPath(e: SiteEntry, origin: string, locale = "en"): string {
 	const prefix = locale === "zh-CN" ? "/zh-CN" : "";
-	const repo = e.repo || e.slug;
-	const short = repo.includes("/") ? repo.split("/").pop()! : repo.replace(/^.*?-/, "");
-	const owner = e.owner || (repo.includes("/") ? repo.split("/")[0] : "unknown");
-	return `${origin}${prefix}/plugins/${owner}/${short}/`;
+	// 直链真实 slug（旧 /plugins/{owner}/{short}/ 会 301 中转）
+	return `${origin}${prefix}/plugins/${e.slug}/`;
 }
 
-export function buildIndex(plugins: SiteEntry[], origin: string, limit?: number) {
+export function buildIndex(plugins: SiteEntry[], origin: string, limit?: number, curation?: Record<string, string>) {
 	const list = limit ? plugins.slice(0, limit) : plugins;
 	const cats: Record<string, { title: { en: string; zh: string } }> = {};
 	for (const p of list) {
@@ -79,6 +77,7 @@ export function buildIndex(plugins: SiteEntry[], origin: string, limit?: number)
 					category: p.categories[0] ?? "other",
 					keywords: p.categories.slice(),
 					sortKeys: { stars: p.stars },
+					...(curation && curation[p.slug] ? { curated: true, scene: curation[p.slug] } : {}),
 				},
 			};
 		}),

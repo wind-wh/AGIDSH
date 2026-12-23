@@ -30,10 +30,10 @@ export const TRIAGE: TriageItem[] = [
 	{
 		key: "pick",
 		tone: "mint",
-		href: "picks",
+		href: "plugins",
 		ask: "有没有值得先装的 DeepSeek Harness 插件推荐？",
-		zh: { title: "不知道装哪个插件", desc: "{total} 条里挑不出来", cta: "看编辑精选" },
-		en: { title: "Which plugin?", desc: "Can't pick from {total} entries", cta: "Editor picks" },
+		zh: { title: "不知道装哪个插件", desc: "{total} 条里挑不出来", cta: "按活挑插件" },
+		en: { title: "Which plugin?", desc: "Can't pick from {total} entries", cta: "Curated picks" },
 	},
 	{
 		key: "play",

@@ -1,7 +1,9 @@
 /** P7: 动态生成 sitemap.xml —— 全部 URL 由本地数据库产出 */
 import type { APIRoute } from "astro";
 import { getEmDashCollection } from "emdash";
-import { SITE_ORIGIN, fetchAllPlugins } from "../utils/site-data";
+import { SITE_ORIGIN } from "../utils/site-data";
+import { getCuratedCards } from "../utils/curation-data";
+import { SCENES } from "../data/scenes";
 import { getPublishedCodes } from "../lib/eval/repo";
 import { artifactsForCode } from "../data/eval-artifacts";
 import { chronicleForCode } from "../data/eval-chronicles";
@@ -12,7 +14,6 @@ export const prerender = false;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export const GET: APIRoute = async () => {
-	const plugins = await fetchAllPlugins();
 	const today = new Date().toISOString().slice(0, 10);
 	const urls: { loc: string; priority: string }[] = [];
 
@@ -38,8 +39,6 @@ export const GET: APIRoute = async () => {
 		["/zh-CN/play/", "0.7"],
 		["/decisions/", "0.7"],
 		["/zh-CN/decisions/", "0.7"],
-		["/picks/", "0.8"],
-		["/zh-CN/picks/", "0.8"],
 		["/evaluation/", "0.6"],
 		["/zh-CN/evaluation/", "0.6"],
 		["/l0/", "0.7"],
@@ -60,10 +59,15 @@ export const GET: APIRoute = async () => {
 	for (const e of authors.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/authors/${e.slug}/`, priority: "0.6" });
 	for (const e of posts.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/blog/${e.slug}/`, priority: "0.6" });
 	for (const e of news.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/ai-news/${e.slug}/`, priority: "0.5" });
-	// 直链真实 slug 路由（旧 {owner}/{repo} 形态会 301 中转，技术债修复）
-	for (const p of plugins) {
-		urls.push({ loc: `${SITE_ORIGIN}/plugins/${p.slug}/`, priority: "0.7" });
-		urls.push({ loc: `${SITE_ORIGIN}/zh-CN/plugins/${p.slug}/`, priority: "0.7" });
+	// 只收已发布精选（57 条 P0 → R-26b 后 72）：未入选兜底页 noindex，不进 sitemap
+	for (const c of getCuratedCards()) {
+		urls.push({ loc: `${SITE_ORIGIN}/plugins/${c.slug}/`, priority: "0.7" });
+		urls.push({ loc: `${SITE_ORIGIN}/zh-CN/plugins/${c.slug}/`, priority: "0.7" });
+	}
+	// 场景页（10 场景 + 平台层 entry = 11 页 × 2 locale）
+	for (const s of SCENES) {
+		urls.push({ loc: `${SITE_ORIGIN}/zh-CN/plugins/scene/${s.slug}/`, priority: "0.7" });
+		urls.push({ loc: `${SITE_ORIGIN}/plugins/scene/${s.slug}/`, priority: "0.6" });
 	}
 	// 已发布且非 demo 的评测页（demo 永不进 sitemap）
 	let evalCodes: string[] = [];

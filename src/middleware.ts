@@ -9,6 +9,7 @@
  */
 import { defineMiddleware } from "astro:middleware";
 import { warmupXsl } from "./lib/xsl/engine";
+import { CATEGORY_TO_SCENE } from "./data/scenes";
 
 const STATIC_MAP: Record<string, string> = {
 	"/about.html": "/",
@@ -61,9 +62,36 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		return context.redirect(`/${prefix}plugins/?view=authors`, 301);
 	}
 
+	// 2.6) 插件页精选化：/picks、22 个旧分类、?cat= / ?page= / 非法 ?type= → 301
+	{
+		const clean = path.replace(/\/+$/, "") || "/";
+		const zhPrefix = clean === "/zh-CN" || clean.startsWith("/zh-CN/");
+		const prefix = zhPrefix ? "/zh-CN" : "";
+		const rest = zhPrefix ? clean.slice(6) || "/" : clean;
+		const portal = `${prefix}/plugins/`;
+		if (rest === "/picks") return context.redirect(portal, 301);
+		const cat = rest.match(/^\/category\/([^/]+)$/);
+		if (cat) {
+			const scene = CATEGORY_TO_SCENE[decodeURIComponent(cat[1])];
+			return context.redirect(scene ? `${prefix}/plugins/scene/${scene}/` : portal, 301);
+		}
+		if (rest === "/plugins") {
+			const sp = context.url.searchParams;
+			const catParam = sp.get("cat");
+			if (catParam) {
+				const scene = CATEGORY_TO_SCENE[catParam];
+				return context.redirect(scene ? `${prefix}/plugins/scene/${scene}/` : portal, 301);
+			}
+			if (sp.has("page")) return context.redirect(portal, 301);
+			const typeParam = sp.get("type");
+			if (typeParam && !(typeParam in CATEGORY_TO_SCENE)) return context.redirect(portal, 301);
+		}
+	}
+
 	// 3) 旧插件三段路径 /plugins/{owner}/{name}/ -> /plugins/{owner}-{name}/
+	//    注意排除 /plugins/scene/{slug}/（新场景页，两段路径）
 	const plugin = path.match(/^\/(zh-CN\/)?plugins\/([^/]+)\/([^/]+)\/?$/);
-	if (plugin) {
+	if (plugin && plugin[2] !== "scene") {
 		const prefix = plugin[1] ?? "";
 		return context.redirect(`/${prefix}plugins/${plugin[2]}-${plugin[3]}/`, 301);
 	}

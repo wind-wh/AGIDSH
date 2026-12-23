@@ -20,6 +20,14 @@ const ALLOWED = new Set([
 	"eval_tab_view",
 	"eval_evidence_open",
 	"pick_click",
+	// 插件页精选化（R-26a）：场景卡 / 精选卡 / 安装复制 / 兜底页 / 提名 / 空搜索
+	"scene_card_click",
+	"curated_card_click",
+	"install_copy",
+	"fallback_view",
+	"fallback_alt_click",
+	"nomination_click",
+	"empty_search",
 ]);
 const BOT_RE = /bot|crawler|spider|slurp|bingpreview|lighthouse|headless|python-requests|curl\//i;
 const FORBIDDEN_KEYS = new Set(["q", "text", "message", "email", "prompt", "content"]);

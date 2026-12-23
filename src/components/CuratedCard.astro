@@ -1,0 +1,147 @@
+---
+/** 精选卡片（门户 / 场景页 / 结果页共用）。
+ *  证据三态只有三种写法：`实测 x.x` / `L0 有警告` / `仅提名 · 未测`；
+ *  卡面不出现 star 数字、使用人数、下载量、评分、收藏、付费、「官方」字样。 */
+import { Image } from "emdash/ui";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import type { CuratedCard } from "../utils/curation-data";
+import { SCENE_BY_SLUG } from "../data/scenes";
+
+interface Props {
+	card: CuratedCard;
+	zh: boolean;
+	locale: string;
+	/** portal | scene | weekly | collection | entry | search */
+	src: string;
+	pos?: number;
+	compact?: boolean;
+	/** 埋点事件名（默认 curated_card_click；兜底页替代传 fallback_alt_click） */
+	pxEvent?: string;
+	pxExtra?: Record<string, string | number>;
+}
+const { card, zh, locale, src, pos = 0, compact = false, pxEvent = "curated_card_click", pxExtra } = Astro.props;
+const scene = SCENE_BY_SLUG[card.scene];
+const href = getRelativeLocaleUrl(locale, `plugins/${card.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/");
+const installCmd = `dsh plugin add github:${card.repo}`;
+const name = zh ? card.title : card.titleEn || card.title;
+const oneLiner = zh ? card.oneLinerZh : card.oneLinerEn || card.oneLinerZh;
+const initial = String(name || "?").trim().slice(0, 1).toUpperCase();
+const evidenceLabel = zh
+	? card.evidence === "l1"
+		? `实测 ${Number(card.l1?.total).toFixed(1)}`
+		: card.evidence === "warn"
+			? "L0 有警告"
+			: "仅提名 · 未测"
+	: card.evidence === "l1"
+		? `Tested ${Number(card.l1?.total).toFixed(1)}`
+		: card.evidence === "warn"
+			? "L0 warning"
+			: "Nominated · untested";
+const evClass = card.evidence === "l1" ? "is-l1" : card.evidence === "warn" ? "is-warn" : "is-nom";
+const pxProps = JSON.stringify({ ...(pxExtra || {}), slug: card.slug, scene: card.scene, pos, src });
+const alt = zh ? card.oneLinerZh : card.oneLinerEn || card.titleEn;
+---
+
+<article class:list={["cc", compact && "is-compact"]} data-scene={card.scene} style={`--sc:${scene?.color || "#4a90d9"}`}>
+	<a class="cc-main" href={href} data-px={pxEvent} data-px-props={pxProps}>
+		{!compact && (
+			<span class="cc-media">
+				{
+					card.previewObj ? (
+						<Image image={card.previewObj as any} width={480} height={270} alt={alt} />
+					) : (
+						<span class="cc-initial" aria-hidden="true">{initial}</span>
+					)
+				}
+			</span>
+		)}
+		<span class="cc-body">
+			<span class="cc-top">
+				<span class="cc-name">{name}</span>
+				<span class:list={["cc-ev", evClass]}>{evidenceLabel}</span>
+			</span>
+			<span class="cc-repo">{card.owner}{card.repoShort ? ` / ${card.repoShort}` : ""}</span>
+			<span class="cc-one">{oneLiner}</span>
+			{!compact && card.fitForZh && (
+				<span class="cc-line"><b>{zh ? "适合" : "Fit"}</b>{card.fitForZh}</span>
+			)}
+			{!compact && card.notFitForZh && (
+				<span class="cc-line"><b>{zh ? "不适合" : "Not for"}</b>{card.notFitForZh}</span>
+			)}
+			{!compact && card.maxCostZh && (
+				<span class="cc-line cc-cost"><b>{zh ? "代价" : "Cost"}</b>{card.maxCostZh}</span>
+			)}
+		</span>
+	</a>
+	{
+		!compact && (
+			<div class="cc-foot">
+				<code class="cc-cmd" title={installCmd}>{installCmd}</code>
+				<button
+					type="button"
+					class="cc-copy"
+					data-cc-copy
+					data-cmd={installCmd}
+					data-slug={card.slug}
+					data-src={src}
+					data-label={zh ? "已复制" : "Copied"}
+					aria-label={zh ? `复制 ${name} 的安装命令` : `Copy install command for ${name}`}
+				>
+					{zh ? "复制" : "Copy"}
+				</button>
+			</div>
+		)
+	}
+</article>
+
+<style>
+	.cc {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		border: 1px solid var(--color-border);
+		border-radius: 0;
+		background: var(--color-surface);
+		transition: border-color 0.12s linear;
+	}
+	.cc:hover { border-color: var(--sc, var(--color-accent)); }
+	.cc-main { display: flex; flex-direction: column; flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+	.cc-media {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-bottom: 1px solid var(--color-border);
+		background: color-mix(in srgb, var(--sc, #4a90d9) 16%, #142b47);
+	}
+	.cc-media :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+	.cc-initial { font-size: 2.1rem; font-weight: 800; letter-spacing: 0.04em; color: var(--sc, #a0c4e8); opacity: 0.92; }
+	.cc-body { display: flex; flex-direction: column; gap: 0.28rem; flex: 1; padding: 0.7rem 0.8rem 0.6rem; min-width: 0; }
+	.cc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.4rem; }
+	.cc-name { font-size: 0.95rem; font-weight: 750; line-height: 1.3; color: var(--color-text); overflow-wrap: anywhere; }
+	.cc-ev { flex: none; margin-top: 0.1rem; padding: 0.08rem 0.38rem; border: 1px solid var(--color-border); font-size: 0.63rem; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+	.cc-ev.is-l1 { color: #ffd2bd; border-color: rgba(255, 107, 53, 0.75); background: rgba(255, 107, 53, 0.16); }
+	.cc-ev.is-warn { color: #ffd79a; border-color: rgba(255, 183, 77, 0.65); border-style: dashed; background: rgba(255, 183, 77, 0.1); }
+	.cc-ev.is-nom { color: var(--color-text-muted); border-color: var(--color-border); background: transparent; }
+	.cc-repo { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.66rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.cc-one { font-size: 0.83rem; line-height: 1.55; color: var(--color-text); }
+	.cc-line { font-size: 0.73rem; line-height: 1.5; color: var(--color-text-secondary); }
+	.cc-line b { margin-right: 0.35rem; font-size: 0.66rem; font-weight: 700; color: var(--color-text-muted); }
+	.cc-cost { color: #ffd9c4; }
+	.cc-foot { display: flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem 0.5rem; border-top: 1px dashed var(--color-border); }
+	.cc-cmd { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.65rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.cc-copy { flex: none; min-height: 30px; padding: 0.25rem 0.6rem; border: 1px solid var(--color-border); border-radius: 0; background: transparent; color: var(--color-text); font: inherit; font-size: 0.68rem; cursor: pointer; }
+	.cc-copy:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.cc-copy.is-copied { border-color: #a0c4e8; color: #a0c4e8; }
+
+	.cc.is-compact .cc-body { padding: 0.55rem 0.65rem 0.6rem; gap: 0.2rem; }
+	.cc.is-compact .cc-name { font-size: 0.86rem; }
+
+	@media (max-width: 759px) {
+		.cc-media { aspect-ratio: 16 / 7; }
+		.cc-line { display: none; }
+		.cc-copy { min-height: 44px; min-width: 44px; padding: 0.4rem 0.8rem; }
+	}
+</style>

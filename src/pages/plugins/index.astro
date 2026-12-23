@@ -1,15 +1,39 @@
 ---
+/** 插件门户（英文）：场景精选门户；?view=authors 仍走原作者列表。
+ *  ?q= 空串 → 302 回门户；非法 ?type= → 301 回门户；单条精选命中且无其他命中 → 302 直达详情。 */
 import ListPage from "../../components/ListPage.astro";
+import PluginPortal from "../../components/PluginPortal.astro";
+import { CATEGORY_TO_SCENE } from "../../data/scenes";
+import { searchCurated, searchLibrary } from "../../utils/curation-data";
+import { getRelativeLocaleUrl } from "astro:i18n";
 
-/** 插件目录页：?view=authors 时在同一路由内切换为作者列表（不再另起 /authors/）。 */
 const view = Astro.url.searchParams.get("view");
 const isAuthors = view === "authors";
+const locale = Astro.currentLocale ?? "en";
+const L = (p: string) => {
+	const u = getRelativeLocaleUrl(locale, p.replace(/^\/+|\/+$/g, ""), { normalizeLocale: false });
+	return u.endsWith("/") ? u : u + "/";
+};
+const portalHref = L("plugins");
+if (!isAuthors) {
+	const params = Astro.url.searchParams;
+	const qRaw = params.get("q");
+	const q = (qRaw ?? "").trim();
+	const typeRaw = (params.get("type") ?? "").trim();
+	if (qRaw !== null && !q) return Astro.redirect(portalHref, 302);
+	if (typeRaw && !(typeRaw in CATEGORY_TO_SCENE)) return Astro.redirect(portalHref, 301);
+	if (q) {
+		const hits = searchCurated(q);
+		if (hits.length === 1) {
+			const lib = searchLibrary({ q, exclude: hits.map((c) => c.slug) });
+			if (lib.total === 0) return Astro.redirect(L(`plugins/${hits[0].slug}`), 302);
+		}
+	}
+}
 ---
 
-{
-	isAuthors ? (
-		<ListPage kind="authors" collection="authors" title="Authors" heading="作者" />
-	) : (
-		<ListPage kind="plugins" collection="plugins" title="Plugins" heading="插件目录" />
-	)
-}
+{isAuthors ? (
+	<ListPage kind="authors" collection="authors" title="Authors" heading="作者" />
+) : (
+	<PluginPortal />
+)}

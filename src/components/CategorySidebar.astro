@@ -1,13 +1,12 @@
 ---
-/** 插件分类侧栏（工作台模式）：左侧常驻导航，插件列表页与分类页共用。 */
+/** 插件侧栏（作者列表视图用）：上 10 场景、下 22 类型（折叠）；旧 22 分类不再做一级导航。 */
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { PLUGIN_CATEGORIES, catLabel } from "../utils/categories";
+import { NAV_SCENES, scenePath } from "../data/scenes";
 import { getSiteStats } from "../utils/site-stats";
 
 interface Props {
-	/** 当前分类 slug；留空表示「全部插件」。 */
 	activeSlug?: string;
-	/** 当前视图：插件列表 or 作者列表（同一路由的两个视图）。 */
 	activeView?: "plugins" | "authors";
 }
 
@@ -16,54 +15,57 @@ const siteStats = getSiteStats();
 const locale = Astro.currentLocale ?? "en";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
-
 const linkTo = (path: string) => {
 	const u = getRelativeLocaleUrl(locale, path, { normalizeLocale: false });
 	return u.endsWith("/") ? u : u + "/";
 };
-const url = (slug: string) => linkTo(slug ? `category/${slug}` : "plugins");
+const portalHref = linkTo("plugins");
 ---
 
-<aside class="ds-sidebar" aria-label={t("Plugin categories", "插件分类")}>
+<aside class="ds-sidebar" aria-label={t("Plugin scenes", "插件场景")}>
 	<p class="ds-side-title">{t("Browse", "浏览")}</p>
 	<ul class="ds-side-list">
 		<li>
-			<a
-				class="ds-side-item"
-				href={url("")}
-				aria-current={activeView === "plugins" && !activeSlug ? "page" : undefined}
-			>
-				<span>{t("All plugins", "全部插件")}</span>
-				<span class="ds-side-count">{siteStats.plugins.toLocaleString("en-US")}</span>
+			<a class="ds-side-item" href={portalHref} aria-current={activeView === "plugins" && !activeSlug ? "page" : undefined}>
+				<span>{t("Curated plugins", "插件精选")}</span>
 			</a>
 		</li>
 		<li>
-			<a
-				class="ds-side-item"
-				href={`${linkTo("plugins")}?view=authors`}
-				aria-current={activeView === "authors" ? "page" : undefined}
-			>
+			<a class="ds-side-item" href={`${portalHref}?view=authors`} aria-current={activeView === "authors" ? "page" : undefined}>
 				<span>{t("Authors", "作者")}</span>
 				<span class="ds-side-count">{siteStats.authors.toLocaleString("en-US")}</span>
 			</a>
 		</li>
 	</ul>
 
-	<p class="ds-side-title">{t("Categories", "分类")}</p>
+	<p class="ds-side-title">{t("Scenes", "工作场景")}</p>
 	<ul class="ds-side-list">
-		{
-			PLUGIN_CATEGORIES.map((c) => (
+		{NAV_SCENES.map((s) => (
+			<li>
+				<a class="ds-side-item" href={linkTo(scenePath(s.slug))}>
+					<span>{s.id} {zh ? s.nameZh : s.nameEn}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+
+	<details class="ds-side-types">
+		<summary>{t("By technical type", "按技术类型")}</summary>
+		<ul class="ds-side-list">
+			{PLUGIN_CATEGORIES.map((c) => (
 				<li>
-					<a
-						class="ds-side-item"
-						href={url(c.slug)}
-						aria-current={activeSlug === c.slug ? "page" : undefined}
-					>
+					<a class="ds-side-item" href={`${portalHref}?type=${c.slug}`} aria-current={activeSlug === c.slug ? "page" : undefined}>
 						<span>{catLabel(c.slug, locale)}</span>
 						<span class="ds-side-count">{(siteStats.catCounts[c.slug] ?? c.count).toLocaleString("en-US")}</span>
 					</a>
 				</li>
-			))
-		}
-	</ul>
+			))}
+		</ul>
+	</details>
 </aside>
+
+<style>
+	.ds-side-types { margin-top: 0.8rem; }
+	.ds-side-types summary { cursor: pointer; font-size: 0.74rem; color: var(--color-text-muted); padding: 0.2rem 0; }
+	.ds-side-types[open] summary { margin-bottom: 0.3rem; }
+</style>

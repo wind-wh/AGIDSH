@@ -157,7 +157,7 @@ export function getLatestForRefs(refs) {
       for (const r of rows) {
         if (map.has(r.plugin_ref)) continue;
         const rep = rowToReport(r);
-        if (rep && rep.total != null && rep.stars != null) map.set(r.plugin_ref, { total: rep.total, stars: rep.stars });
+        if (rep && rep.total != null && rep.stars != null) map.set(r.plugin_ref, { total: rep.total, stars: rep.stars, evalCode: rep.evalCode, version: rep.versionEvaluated || "" });
       }
       return map;
     }) || map

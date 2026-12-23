@@ -19,6 +19,10 @@ import { englishReport } from "../lib/eval/en";
 import { roundStampSvg } from "../lib/eval/stamp.js";
 import { getL0Result } from "../lib/l0/repo.js";
 import { l0VerdictLabel } from "../lib/l0/labels.js";
+import PluginFallback from "./PluginFallback.astro";
+import { getCuratedBySlug, getFallbackAlternatives, getSceneCards, getMustHave } from "../utils/curation-data";
+import { SCENE_BY_SLUG, scenePath } from "../data/scenes";
+import { CURATION_META } from "../data/curation";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
@@ -40,6 +44,8 @@ const stampLabel = stampOk
 	: "";
 // L0 安全体检结论：仅中文详情页展示；缺表/坏数据降级为 null，绝不 500
 const l0 = zh ? getL0Result(slug) : null;
+/** 精选池命中 → 精选详情分支；未命中 → 同路由的未入选兜底页（200 + noindex） */
+const curated = getCuratedBySlug(slug);
 
 const { entry: plugin, error, cacheHint } = await getEmDashEntry("plugins", slug, { locale });
 if (error) throw error;
@@ -96,28 +102,22 @@ const catHref = getRelativeLocaleUrl(locale, `category/${primaryCat}`, { normali
 const pluginsHref = getRelativeLocaleUrl(locale, "plugins", { normalizeLocale: false });
 const homeHref = getRelativeLocaleUrl(locale, "", { normalizeLocale: false });
 const canonical = Astro.url.href.replace(/\/?$/, "/");
+const sceneDef = curated ? SCENE_BY_SLUG[curated.scene] : null;
+const sceneHref = curated
+	? getRelativeLocaleUrl(locale, scenePath(curated.scene), { normalizeLocale: false }).replace(/\/?$/, "/")
+	: pluginsHref;
+const fallbackAlts = curated ? { cards: [], inferred: false } : getFallbackAlternatives(cats);
 
 // 安装命令（真实可用：dsh 支持 github: 前缀；intro 里已出现该写法）
 const installCmd = `dsh plugin add github:${d.repo}`;
 const cloneCmd = `git clone https://github.com/${d.repo}.git`;
 
-// 相关推荐：同类热门（全站七家站都缺这块，是我们的差异化）
+// 相关推荐：只从精选池取（同场景 top4 + 跨场景 1），绝不出现非精选 slug
 let related: any[] = [];
-try {
-	const { entries: pool } = await getEmDashCollection("plugins", {
-		limit: 200, // 技术债修复：只取星标前 200，降低详情页查询/首字节成本
-		orderBy: { stars: "desc" },
-	});
-	related = (pool || [])
-		.filter(
-			(e: any) =>
-				e.slug !== slug &&
-				Array.isArray(e.data?.categories) &&
-				e.data.categories.some((c: string) => cats.includes(c)),
-		)
-		.slice(0, 6);
-} catch {
-	related = [];
+if (curated) {
+	const same = getSceneCards(curated.scene).filter((c) => c.slug !== slug);
+	const cross = getMustHave().find((c) => c.scene !== curated.scene && c.slug !== slug);
+	related = [...same.slice(0, 4), ...(cross ? [cross] : [])].slice(0, 5);
 }
 
 // 结构化数据
@@ -142,13 +142,14 @@ const breadcrumbLd = {
 	itemListElement: [
 		{ "@type": "ListItem", position: 1, name: zh ? "首页" : "Home", item: new URL(homeHref, canonical).href },
 		{ "@type": "ListItem", position: 2, name: zh ? "插件" : "Plugins", item: new URL(pluginsHref, canonical).href },
-		{ "@type": "ListItem", position: 3, name: catLabel(primaryCat, locale), item: new URL(catHref, canonical).href },
+		{ "@type": "ListItem", position: 3, name: sceneDef ? (zh ? sceneDef.nameZh : sceneDef.nameEn) : catLabel(primaryCat, locale), item: new URL(sceneDef ? sceneHref : catHref, canonical).href },
 		{ "@type": "ListItem", position: 4, name: d.title, item: canonical },
 	],
 };
 
 ---
 
+{curated ? (
 <Base
 	title={seo.title}
 	pageTitle={seo.ogTitle}
@@ -167,7 +168,11 @@ const breadcrumbLd = {
 			<span aria-hidden="true">›</span>
 			<a href={pluginsHref}>{zh ? "插件" : "Plugins"}</a>
 			<span aria-hidden="true">›</span>
-			<a href={catHref}>{catLabel(primaryCat, locale)}</a>
+			{sceneDef ? (
+				<a href={sceneHref}>{zh ? sceneDef.nameZh : sceneDef.nameEn}</a>
+			) : (
+				<a href={catHref}>{catLabel(primaryCat, locale)}</a>
+			)}
 			<span aria-hidden="true">›</span>
 			<span aria-current="page">{d.title}</span>
 		</nav>
@@ -177,7 +182,21 @@ const breadcrumbLd = {
 			<header class="ds-hero-card">
 				<div class="ds-hero-main">
 					<div class="ds-pills">
-						<a class="ds-pill is-accent" href={catHref}>{catLabel(primaryCat, locale)}</a>
+						{sceneDef ? (
+							<>
+								<a class="ds-pill is-accent" href={sceneHref}>{zh ? sceneDef.nameZh : sceneDef.nameEn}</a>
+								{curated?.secondaryScenes?.map((ss) => {
+									const sd = SCENE_BY_SLUG[ss];
+									return sd ? (
+										<a class="ds-pill" href={getRelativeLocaleUrl(locale, scenePath(ss), { normalizeLocale: false })}>
+											{zh ? sd.nameZh : sd.nameEn}
+										</a>
+									) : null;
+								})}
+							</>
+						) : (
+							<a class="ds-pill is-accent" href={catHref}>{catLabel(primaryCat, locale)}</a>
+						)}
 						<span class="ds-pill">{kindLabel(d.plugin_kind, locale)}</span>
 						{archived && <span class="ds-pill is-warn">{zh ? "已归档" : "Archived"}</span>}
 						{l0 && (
@@ -198,6 +217,22 @@ const breadcrumbLd = {
 
 					{d.description && (
 						<p class="ds-lede" {...plugin.edit.description}>{d.description}</p>
+					)}
+
+					{curated && (
+						<div class="ds-editor">
+							<p class="ds-editor-one">{zh ? curated.oneLinerZh : curated.oneLinerEn || curated.oneLinerZh}</p>
+							<dl class="ds-editor-grid">
+								<div><dt>{zh ? "适合" : "Fit"}</dt><dd>{curated.fitForZh}</dd></div>
+								<div><dt>{zh ? "不适合" : "Not for"}</dt><dd>{curated.notFitForZh}</dd></div>
+								<div><dt>{zh ? "最大代价" : "Cost"}</dt><dd>{curated.maxCostZh}</dd></div>
+							</dl>
+							<p class="ds-editor-meta">
+								{zh
+									? `编辑 ${curated.curatedBy} · 复核 ${curated.curatedAt} · 适用 ${CURATION_META.appliesTo}`
+									: `Edited by ${curated.curatedBy} · reviewed ${curated.curatedAt} · ${CURATION_META.appliesTo}`}
+							</p>
+						</div>
 					)}
 
 					<dl class="ds-dates">
@@ -389,25 +424,41 @@ const breadcrumbLd = {
 				</ul>
 			</section>
 
-			{/* ========== 相关推荐（差异化） ========== */}
+			{/* ========== 相关推荐（只从精选池取） ========== */}
 			{related.length > 0 && (
 				<section class="ds-related">
 					<div class="ds-section-head">
-						<h2>{zh ? "同类插件" : "Related plugins"}</h2>
-						<a href={catHref}>{zh ? "查看全部" : "View all"} →</a>
+						<h2>{zh ? "同场景的精选" : "Related picks"}</h2>
+						<a href={sceneHref}>{zh ? "看场景页" : "Scene guide"} →</a>
 					</div>
 					<div class="ds-cards">
-						{related.map((r: any) => (
-							<a class="ds-card" href={getRelativeLocaleUrl(locale, `plugins/${r.slug}`, { normalizeLocale: false })}>
-								{r.data?.preview && (
-									<span class="ds-card-media"><Image image={r.data.preview} width={320} height={180} alt={r.data.title} /></span>
+						{related.map((c: any) => (
+							<a
+								class="ds-card"
+								href={getRelativeLocaleUrl(locale, `plugins/${c.slug}`, { normalizeLocale: false })}
+								data-px="curated_card_click"
+								data-px-props={JSON.stringify({ slug: c.slug, scene: c.scene, pos: 0, src: "related" })}
+							>
+								{c.preview && (
+									<span class="ds-card-media"><img src={c.preview} alt="" loading="lazy" decoding="async" /></span>
 								)}
 								<span class="ds-card-body">
-									<span class="ds-card-title">{r.data?.title}</span>
-									<span class="ds-card-desc">{r.data?.description}</span>
+									<span class="ds-card-title">{zh ? c.title : c.titleEn || c.title}</span>
+									<span class="ds-card-desc">{zh ? c.oneLinerZh : c.oneLinerEn || c.oneLinerZh}</span>
 									<span class="ds-card-meta">
-										{typeof r.data?.stars === "number" && <span>⭐ {fmtNum(r.data.stars)}</span>}
-										{r.data?.license && <span>{r.data.license}</span>}
+										<span>
+											{zh
+												? c.evidence === "l1"
+													? `实测 ${Number(c.l1?.total).toFixed(1)}`
+													: c.evidence === "warn"
+														? "L0 有警告"
+														: "仅提名 · 未测"
+												: c.evidence === "l1"
+													? `Tested ${Number(c.l1?.total).toFixed(1)}`
+													: c.evidence === "warn"
+														? "L0 warning"
+														: "Nominated"}
+										</span>
 									</span>
 								</span>
 							</a>
@@ -619,6 +670,28 @@ const breadcrumbLd = {
 		})();
 	</script>
 </Base>
+) : (
+	<PluginFallback
+		zh={zh}
+		locale={locale}
+		slug={slug}
+		title={d.title || slug}
+		repo={d.repo || ""}
+		owner={d.owner || ""}
+		description={d.description || ""}
+		kind={d.plugin_kind || "plugin"}
+		stars={Number(stars ?? 0)}
+		license={d.license || ""}
+		lastPush={lastPush}
+		categories={cats}
+		installCmd={installCmd}
+		sourceUrl={d.source_url || `https://github.com/${d.repo}`}
+		homepage={d.homepage || ""}
+		l0={l0 || getL0Result(slug)}
+		alternatives={fallbackAlts.cards}
+		inferred={fallbackAlts.inferred}
+	/>
+)}
 
 <style>
 	.ds-detail { max-width: 1080px; margin: 0 auto; padding: 1rem 1.1rem 3.5rem; }
@@ -656,6 +729,14 @@ const breadcrumbLd = {
 	.ds-repo-sep { color: var(--color-text-muted); }
 	.ds-repo-name { font-weight: 700; }
 	.ds-lede { margin-top: 0.85rem; font-size: 0.95rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.ds-editor { margin-top: 0.85rem; padding: 0.65rem 0.75rem; border: 1px solid var(--color-border); border-left: 2px solid #ff6b35; background: var(--color-surface-2); }
+	.ds-editor-one { margin: 0; font-size: 0.9rem; font-weight: 700; line-height: 1.5; color: var(--color-text); }
+	.ds-editor-grid { display: grid; grid-template-columns: 1fr; gap: 0.25rem; margin: 0.45rem 0 0; }
+	@media (min-width: 700px) { .ds-editor-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; } }
+	.ds-editor-grid div { display: flex; flex-direction: column; gap: 0.08rem; }
+	.ds-editor-grid dt { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.04em; color: var(--color-text-muted); }
+	.ds-editor-grid dd { margin: 0; font-size: 0.76rem; line-height: 1.5; color: var(--color-text-secondary); }
+	.ds-editor-meta { margin: 0.45rem 0 0; font-size: 0.66rem; color: var(--color-text-muted); }
 	.ds-dates { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 0.9rem; }
 	.ds-dates div { display: flex; align-items: baseline; gap: 0.4rem; font-size: 0.78rem; }
 	.ds-dates dt { color: var(--color-text-muted); }

@@ -1,6 +1,7 @@
 ---
 /** /l0 与 /zh-CN/l0：TRACE-DSH L0 全站安全体检总览 + 可筛选结果表（SSR 分页）。 */
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { getCuratedCards } from "../utils/curation-data";
 import L0Badge from "./L0Badge.astro";
 import { queryL0, getL0Counts, getL0Matrix, getL0ReasonFrequency, getL0RiskList } from "../lib/l0/repo.js";
 import { L0_VERDICT, l0CoverageLabel, l0ReasonLabel, l0VerdictLabel } from "../lib/l0/labels.js";
@@ -49,6 +50,7 @@ const ai: any = (summary as any).aiReview || {};
 const maxReason = Math.max(1, ...reasons.map((r) => Number(r.repos || 0)));
 
 const pluginHref = (slug: string) => L(`plugins/${slug}`);
+const curatedSlugs = new Set(getCuratedCards().map((c) => c.slug));
 const buildHref = (changes: Record<string, string | null>) => {
 	const merged: Record<string, string> = { q, verdict, category, sort: sort === "stars" ? "" : sort };
 	for (const [k, v] of Object.entries(changes)) merged[k] = v || "";
@@ -236,7 +238,11 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 							{risks.map((p) => (
 								<tr>
 									<td>
+										{curatedSlugs.has(p.slug) ? (
 										<a href={pluginHref(p.slug)}><b>{p.title || p.slug}</b></a>
+									) : (
+										<><b>{p.title || p.slug}</b> <a class="l0-small" href={`https://github.com/${p.repo}`} target="_blank" rel="nofollow noopener noreferrer">GitHub ↗</a></>
+									)}
 										<div class="l0-small">{p.repo} · <L0Badge verdict="risk" zh={zh} compact /></div>
 									</td>
 									<td class="num">{fmt(p.stars)}</td>
@@ -257,7 +263,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 		<section class="l0-card" id="results">
 			<div class="l0-card-head">
 				<h2>{t("All screening results", "全部体检结果")}</h2>
-				<span class="l0-card-hint">{t("Filter and search; click a plugin for the full evidence panel", "筛选/搜索全部插件；点击插件名查看详情页命中证据")}</span>
+				<span class="l0-card-hint">{t("Filter and search all plugins; only curated plugins link to a detail page, others open GitHub", "筛选/搜索全部插件；仅精选插件有详情页，其余给 GitHub 外链")}</span>
 			</div>
 
 			<form class="l0-filters" method="get" action={L("l0")}>
@@ -303,7 +309,11 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 							{res.rows.map((p) => (
 								<tr>
 									<td>
+										{curatedSlugs.has(p.slug) ? (
 										<a href={pluginHref(p.slug)}><b>{p.title || p.slug}</b></a>
+									) : (
+										<><b>{p.title || p.slug}</b> <a class="l0-small" href={`https://github.com/${p.repo}`} target="_blank" rel="nofollow noopener noreferrer">GitHub ↗</a></>
+									)}
 										<div class="l0-small">{p.repo}</div>
 									</td>
 									<td class="num">{fmt(p.stars)}</td>

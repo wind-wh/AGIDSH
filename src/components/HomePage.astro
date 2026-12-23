@@ -15,12 +15,13 @@ import { getLatestRelease } from "../lib/releases/repo";
 import { releaseToWeekly } from "../data/release-notes";
 import { getPickCards } from "../utils/picks-data";
 import { getSiteStats } from "../utils/site-stats";
+import { getCuratedCards, getRecentUpdated } from "../utils/curation-data";
 
 const pickCards = getPickCards(PICKS.mustHave);
 const ROUTE_STEPS = [
 	{ key: "install", zh: "装得上", en: "Install", descZh: "3 分钟把 DSH 跑起来", descEn: "Get DSH running in 3 minutes", href: "start", ctaZh: "去装 →", ctaEn: "Start →" },
 	{ key: "config", zh: "跑得通", en: "Run", descZh: "配模型、发第一条消息", descEn: "Configure a model, send your first message", href: "dsharness-guide/quickstart/02-providers", ctaZh: "看配置 →", ctaEn: "Configure →" },
-	{ key: "pick", zh: "选得对", en: "Choose", descZh: "看编辑精选，不瞎装", descEn: "Editor picks, not blind installs", href: "picks", ctaZh: "看精选 →", ctaEn: "See picks →" },
+	{ key: "pick", zh: "选得对", en: "Choose", descZh: "按手上的活挑，不瞎装", descEn: "Pick by the job, not blind installs", href: "plugins", ctaZh: "去挑插件 →", ctaEn: "See picks →" },
 	{ key: "play", zh: "玩出花", en: "Play", descZh: "每周一个新玩法，照着就能试", descEn: "A new playbook every week, ready to try", href: "play", ctaZh: "看玩法 →", ctaEn: "See playbooks →" },
 ];
 const routeL = (p: string) => L(p);
@@ -43,10 +44,8 @@ const L = (p: string) => {
 };
 const ext = (p: string) => `https://www.agidsh.com${p}`;
 
-const { entries: recentPlugins, cacheHint: c2 } = await getEmDashCollection("plugins", {
-	orderBy: { last_push: "desc" },
-	limit: 24,
-});
+const recentCurated = getRecentUpdated(12);
+const curatedCount = getCuratedCards().length;
 const { entries: posts, cacheHint: c3 } = await getEmDashCollection("blog_posts", {
 	orderBy: { source_date: "desc" },
 	limit: 8,
@@ -55,7 +54,7 @@ const { entries: news, cacheHint: c4 } = await getEmDashCollection("ai_news", {
 	orderBy: { source_date: "desc" },
 	limit: 8,
 });
-for (const h of [c2, c3, c4]) if (Astro.cache?.enabled) Astro.cache.set(h);
+for (const h of [c3, c4]) if (Astro.cache?.enabled) Astro.cache.set(h);
 
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
 
@@ -63,7 +62,8 @@ const siteStats = getSiteStats();
 const latestRelease = getLatestRelease();
 const weeklyItems = latestRelease ? [releaseToWeekly(latestRelease), ...WEEKLY] : WEEKLY;
 const STATS = [
-	{ n: siteStats.plugins.toLocaleString("en-US"), en: "Plugins indexed", cn: "收录插件" },
+	{ n: String(curatedCount), en: "Curated plugins", cn: "精选插件" },
+	{ n: siteStats.plugins.toLocaleString("en-US"), en: "Indexed", cn: "已索引" },
 	{ n: String(siteStats.kinds), en: "Kinds", cn: "类型" },
 	{ n: String(siteStats.categories), en: "Categories", cn: "分类" },
 	{ n: `${(siteStats.stars / 1000).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}k`, en: "Total stars", cn: "总星数" },
@@ -272,32 +272,20 @@ const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n
 
 		<section class="ds-section ds-new-section">
 			<div class="ds-section-head">
-				<h2>NEW {t("New Today", "当日新增入库")}</h2>
-				<span class="ds-new-count">+{recentPlugins.length} {t("recently pushed", "最近推送")}</span>
+				<h2>{t("Recently updated picks", "最近更新的精选")}</h2>
+				<span class="ds-new-count">{recentCurated.length} {t("curated plugins", "个精选插件")}</span>
 			</div>
 			<ul class="ds-new-list">
-				{recentPlugins.slice(0, 12).map((p: any) => (
+				{recentCurated.map((c: any) => (
 					<li>
-						<a href={L(`plugins/${p.slug}`)}>{p.data.repo || p.data.title || p.slug}</a>
-						<span class="ds-new-kind">{p.data.plugin_kind || "plugin"}</span>
-						<span class="ds-new-star">★ {short(p.data.stars ?? 0)}</span>
-						<span class="ds-new-badge">NEW</span>
+						<a href={L(`plugins/${c.slug}`)}>{zh ? c.title : c.titleEn || c.title}</a>
+						<span class="ds-new-kind">{c.kind}</span>
+						<span class="ds-new-star">{c.lastPush}</span>
+						<span class="ds-new-badge">{c.evidence === "l1" ? t("Tested", "实测") : c.evidence === "warn" ? t("L0 warning", "L0 警告") : t("Nominated", "仅提名")}</span>
 					</li>
 				))}
 			</ul>
-			<button type="button" class="ds-more-btn" data-more="new">
-				{t("Show more +12 ▾", "展开更多 +12 ▾")}
-			</button>
-			<ul class="ds-new-list ds-new-extra" hidden>
-				{recentPlugins.slice(12).map((p: any) => (
-					<li>
-						<a href={L(`plugins/${p.slug}`)}>{p.data.repo || p.data.title || p.slug}</a>
-						<span class="ds-new-kind">{p.data.plugin_kind || "plugin"}</span>
-						<span class="ds-new-star">★ {short(p.data.stars ?? 0)}</span>
-						<span class="ds-new-badge">NEW</span>
-					</li>
-				))}
-			</ul>
+			<a class="ds-more-btn" href={L("plugins")}>{t("See all curated →", "看全部精选 →")}</a>
 		</section>
 
 		<section class="ds-section ds-rail-section" id="latest-rail">

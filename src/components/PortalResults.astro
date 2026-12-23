@@ -1,0 +1,209 @@
+---
+/** 门户搜索结果视图（?q= / ?type=）：精选命中 + 全库基础行 + 零结果三出口。
+ *  noindex,follow；canonical → /plugins/；单条精选命中由 PluginPortal 先行 302。 */
+import Base from "../layouts/Base.astro";
+import CuratedCard from "./CuratedCard.astro";
+import CuratedCopyScript from "./CuratedCopyScript.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { catLabel } from "../utils/categories";
+import { scenePath } from "../data/scenes";
+import type { CuratedCard as Card, LibraryRow } from "../utils/curation-data";
+
+interface Props {
+	zh: boolean;
+	locale: string;
+	q: string;
+	type: string;
+	curatedHits: Card[];
+	lib: { total: number; rows: LibraryRow[] };
+	suggestions: { slug: string; nameZh: string; nameEn: string; tagZh: string; tagEn: string; color: string }[];
+	fallbackCards: Card[];
+	totalIndexed: number;
+}
+const { zh, locale, q, type, curatedHits, lib, suggestions, fallbackCards, totalIndexed } = Astro.props;
+const t = (en: string, cn: string) => (zh ? cn : en);
+const L = (p: string) => {
+	const u = getRelativeLocaleUrl(locale, p.replace(/^\/+|\/+$/g, ""), { normalizeLocale: false });
+	return u.endsWith("/") ? u : u + "/";
+};
+const portalHref = L("plugins");
+const detailHref = (slug: string) => L(`plugins/${slug}`);
+const canonical = new URL(portalHref, Astro.url.origin).href;
+const typeLabel = type ? catLabel(type, locale) : "";
+const term = q || typeLabel;
+const zero = curatedHits.length === 0 && lib.total === 0;
+const l0Text = (v: string) =>
+	v === "pass" ? t("L0 pass", "L0 通过") : v === "warn" ? t("L0 warning", "L0 有警告") : v === "risk" ? t("L0 risk", "L0 高风险") : t("L0 unchecked", "L0 未检查");
+const title = zero ? t(`No match: ${term} — plugins`, `没找到「${term}」· 插件`) : t(`Search: ${term} — plugins`, `搜索「${term}」· 插件`);
+const nominationMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent(`[提名] ${term}`)}&body=${encodeURIComponent(zh ? `我想提名 / 寻找的插件：${term}\n说明：` : `Plugin to nominate / looking for: ${term}\nNotes: `)}`;
+const correctionMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent(`[纠错] ${term}`)}&body=${encodeURIComponent(`页面：${canonical}\n问题：`)}`;
+const swapChips = zh ? ["Excel", "PDF", "表格", "PPT", "文案", "浏览器"] : ["Excel", "PDF", "slides", "writing", "browser"];
+---
+
+<Base title={title} description={t("Search curated DSH plugins and the full index.", "搜索精选 DSH 插件与全量索引。")} canonical={canonical}>
+	<Fragment slot="head">
+		<meta name="robots" content="noindex,follow" />
+	</Fragment>
+
+	<div class="pr-page">
+		<nav class="pr-crumb" aria-label={t("Breadcrumb", "面包屑")}>
+			<a href={L("")}>{t("Home", "首页")}</a><span>›</span>
+			<a href={portalHref}>{t("Plugins", "插件")}</a><span>›</span>
+			<span aria-current="page">{q ? t(`Search: ${q}`, `搜索：${q}`) : t(`Type: ${typeLabel}`, `类型：${typeLabel}`)}</span>
+		</nav>
+
+		<form class="pr-search" action={portalHref} method="get" role="search">
+			<input type="search" name="q" value={q} placeholder={t("Search plugin name, or the job: slides, PDF, copywriting…", "搜插件名，或你想干的活：做 PPT、处理 PDF、写文案…")} aria-label={t("Search plugins", "搜索插件")} />
+			<button type="submit">{t("Search", "搜索")}</button>
+		</form>
+
+		{curatedHits.length > 0 && (
+			<section class="pr-sec" aria-labelledby="pr-curated-title">
+				<div class="pr-sec-head">
+					<h2 id="pr-curated-title">{t(`Curated hits · ${curatedHits.length}`, `精选命中 · ${curatedHits.length}`)}</h2>
+					<span>{t("Editor judgment + L0 screening; L1 tested where shown", "编辑判断 + L0 静态体检；标「实测」的有 L1 报告")}</span>
+				</div>
+				<div class="pr-grid">
+					{curatedHits.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="search" pos={i + 1} />)}
+				</div>
+			</section>
+		)}
+
+		{lib.total > 0 && (
+			<section class="pr-sec" aria-labelledby="pr-lib-title">
+				<div class="pr-sec-head">
+					<h2 id="pr-lib-title">{t(`Also in the index · ${lib.total} (not curated, no verdict)`, `库里还有 ${lib.total} 条（未入选，无结论）`)}</h2>
+					<span>{t("Basic info + L0 only. Not a recommendation.", "只给基础信息与 L0，不代表推荐。")}</span>
+				</div>
+				<ul class="pr-rows">
+					{lib.rows.map((r) => (
+						<li>
+							<a class="pr-row" href={detailHref(r.slug)}>
+								<span class="pr-row-initial" aria-hidden="true">{String(r.title || r.slug).trim().slice(0, 1).toUpperCase()}</span>
+								<span class="pr-row-body">
+									<span class="pr-row-title">{r.title}</span>
+									<span class="pr-row-sub">{r.owner} / {r.repo || r.slug}</span>
+								</span>
+								<span class="pr-row-tags">
+									<span class="pr-tag is-muted">{t("Not curated", "未入选")}</span>
+									<span class="pr-tag">{l0Text(r.l0)}</span>
+								</span>
+							</a>
+						</li>
+					))}
+				</ul>
+				{lib.total > lib.rows.length && (
+					<p class="pr-more">
+						{t(`Showing ${lib.rows.length} of ${lib.total}. Use a more specific keyword, or nominate it: `, `只显示 ${lib.rows.length} / ${lib.total} 条。换更具体的关键词，或提名它：`)}
+						<a href={nominationMailto}>{t("nominate", "提名插件")}</a>
+					</p>
+				)}
+			</section>
+		)}
+
+		{zero && (
+			<section class="pr-zero" aria-labelledby="pr-zero-title">
+				<span class="pr-kicker">NOT FOUND · TRY A SCENE</span>
+				<h2 id="pr-zero-title">{t("No direct hit — start from the job, not the name.", "没直接命中——从「你要干的活」找起。")}</h2>
+				<p>{t("A plugin may be brand new, or not indexed yet. Pick the closest scene, or nominate it so it can be seen.", "可能刚发布、也可能还没收录。先点最近的场景，或者提名它，让它被看见。")}</p>
+
+				<div class="pr-sugs">
+					{suggestions.map((s) => (
+						<a class="pr-sug" href={L(scenePath(s.slug as any))} style={`--sc:${s.color}`}>
+							<b>{zh ? s.nameZh : s.nameEn}</b>
+							<span>{zh ? s.tagZh : s.tagEn}</span>
+						</a>
+					))}
+				</div>
+
+				<div class="pr-zero-cards">
+					<span class="pr-zero-label">{t("Or start with these three", "或者先看这三张")}</span>
+					<div class="pr-grid">
+						{fallbackCards.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="search" pos={i + 1} compact />)}
+					</div>
+				</div>
+
+				<div class="pr-zero-actions">
+					<a class="pr-btn is-primary" href={nominationMailto} data-px="nomination_click" data-px-props={JSON.stringify({ src: "zero_result" })}>{t("Nominate a plugin", "提名插件")}</a>
+					<button type="button" class="pr-btn" data-fish-ask={zh ? `我想找能帮我${term}的插件，有什么推荐？` : `Which plugin can help me with ${term}?`}>{t("Ask the fish", "问小鱼")}</button>
+					<a class="pr-btn" href={correctionMailto} data-px="correction_click" data-px-props={JSON.stringify({ page: "search" })}>{t("Report a missing plugin", "纠错 / 补充")}</a>
+				</div>
+
+				<div class="pr-swaps">
+					<span>{t("Try:", "换个词试试：")}</span>
+					{swapChips.map((w) => <a href={`${portalHref}?q=${encodeURIComponent(w)}`}>{w}</a>)}
+				</div>
+			</section>
+		)}
+
+		<p class="pr-foot">
+			<a href={portalHref}>← {t("Back to curated plugins", "回到精选门户")}</a>
+			· {t(`Search covers all ${totalIndexed.toLocaleString("en-US")} indexed plugins`, `搜索覆盖全部 ${totalIndexed.toLocaleString("en-US")} 条已索引插件`)}
+		</p>
+	</div>
+
+	<CuratedCopyScript />
+
+	{zero && (
+		<script is:inline>
+			(function () {
+				try {
+					var q = new URLSearchParams(location.search).get("q") || "";
+					window.agidshPx && window.agidshPx.track("empty_search", { q_len: q.length, hits: 0 });
+				} catch (e) {}
+			})();
+		</script>
+	)}
+</Base>
+
+<style>
+	.pr-page { max-width: 1180px; margin: 0 auto; padding: 1rem 1.1rem 3.2rem; }
+	.pr-crumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.76rem; color: var(--color-text-muted); }
+	.pr-crumb a { color: inherit; text-decoration: none; }
+	.pr-crumb a:hover { text-decoration: underline; }
+	.pr-search { display: flex; gap: 0.4rem; margin: 0.8rem 0 1.2rem; max-width: 720px; }
+	.pr-search input { flex: 1; min-width: 0; padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.88rem; }
+	.pr-search input:focus { outline: 1px solid var(--color-accent); border-color: var(--color-accent); }
+	.pr-search button { padding: 0.6rem 1rem; border: 1px solid transparent; border-radius: 0; background: var(--color-accent); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+	.pr-sec { margin-top: 1.4rem; }
+	.pr-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.9rem; margin-bottom: 0.7rem; }
+	.pr-sec-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+	.pr-sec-head span { font-size: 0.74rem; color: var(--color-text-muted); }
+	.pr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+	@media (max-width: 1023px) { .pr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 759px) { .pr-grid { grid-template-columns: 1fr; } }
+	.pr-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); background: var(--color-surface); }
+	.pr-rows li + li { border-top: 1px solid var(--color-border); }
+	.pr-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.7rem; color: inherit; text-decoration: none; }
+	.pr-row:hover { background: var(--color-surface-2); }
+	.pr-row-initial { flex: none; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); background: rgba(255, 255, 255, 0.05); font-weight: 800; color: var(--color-accent-ink); }
+	.pr-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+	.pr-row-title { font-size: 0.86rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.pr-row-sub { font-family: ui-monospace, monospace; font-size: 0.66rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.pr-row-tags { flex: none; display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
+	.pr-tag { font-size: 0.64rem; padding: 0.08rem 0.38rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); white-space: nowrap; }
+	.pr-tag.is-muted { color: var(--color-text-muted); border-style: dashed; }
+	.pr-more { margin: 0.5rem 0 0; font-size: 0.76rem; color: var(--color-text-muted); }
+	.pr-more a { color: var(--color-accent-ink); }
+	.pr-zero { margin-top: 1.2rem; padding: 1rem; border: 1px dashed var(--color-border); background: var(--color-surface); }
+	.pr-kicker { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.pr-zero h2 { margin: 0.25rem 0 0.3rem; font-size: 1.25rem; font-weight: 800; }
+	.pr-zero p { margin: 0; font-size: 0.84rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.pr-sugs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
+	@media (max-width: 759px) { .pr-sugs { grid-template-columns: 1fr; } }
+	.pr-sug { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.7rem; border: 1px solid var(--color-border); border-left: 2px solid var(--sc, var(--color-accent)); color: inherit; text-decoration: none; }
+	.pr-sug:hover { border-color: var(--color-accent); }
+	.pr-sug b { font-size: 0.9rem; }
+	.pr-sug span { font-size: 0.74rem; color: var(--color-text-muted); }
+	.pr-zero-cards { margin-top: 1rem; }
+	.pr-zero-label { display: block; font-size: 0.72rem; color: var(--color-text-muted); margin-bottom: 0.4rem; }
+	.pr-zero-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+	.pr-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0.4rem 0.8rem; border: 1px solid var(--color-border); border-radius: 0; background: transparent; color: var(--color-text); font: inherit; font-size: 0.8rem; text-decoration: none; cursor: pointer; }
+	.pr-btn:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.pr-btn.is-primary { background: var(--color-accent); border-color: transparent; color: #fff; font-weight: 700; }
+	.pr-swaps { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.8rem; font-size: 0.74rem; color: var(--color-text-muted); }
+	.pr-swaps a { padding: 0.15rem 0.5rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); text-decoration: none; }
+	.pr-swaps a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.pr-foot { margin-top: 1.8rem; padding-top: 0.7rem; border-top: 1px solid var(--color-border); font-size: 0.76rem; color: var(--color-text-muted); }
+	.pr-foot a { color: var(--color-accent-ink); }
+</style>

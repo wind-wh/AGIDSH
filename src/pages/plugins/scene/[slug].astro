@@ -1,0 +1,16 @@
+---
+/** 场景页（英文）：/plugins/scene/{slug}/ —— 未知 slug 或薄场景（<5 张）→ 404。 */
+import ScenePage from "../../../components/ScenePage.astro";
+import { getScene } from "../../../data/scenes";
+import { getSceneCards } from "../../../utils/curation-data";
+
+export const prerender = false;
+const slug = Astro.params.slug || "";
+const scene = getScene(slug);
+if (!scene || getSceneCards(scene.slug).length < 5) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
+---
+
+<ScenePage slug={slug} />

@@ -2,12 +2,15 @@
 import type { APIRoute } from "astro";
 import { SITE_ORIGIN, fetchAllPlugins } from "../utils/site-data";
 import { buildIndex } from "../utils/index-builder";
+import { getCuratedCards } from "../utils/curation-data";
 
 export const prerender = false;
 
 export const GET: APIRoute = async () => {
 	const plugins = await fetchAllPlugins();
-	return new Response(JSON.stringify(buildIndex(plugins, SITE_ORIGIN)), {
+	const curation: Record<string, string> = {};
+	for (const c of getCuratedCards()) curation[c.slug] = c.scene;
+	return new Response(JSON.stringify(buildIndex(plugins, SITE_ORIGIN, undefined, curation)), {
 		headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" },
 	});
 };
