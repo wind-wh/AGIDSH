@@ -6,6 +6,18 @@ import { sqlite } from "emdash/db";
 
 export default defineConfig({
 	output: "server",
+	// 反向代理后让 Astro.url / canonical / hreflang / JSON-LD 使用真实外网源，而不是 localhost
+	security: {
+		allowedDomains: [
+			{ hostname: "www.agidsh.com", protocol: "https" },
+			{ hostname: "www.agidsh.com", protocol: "http" },
+			{ hostname: "agidsh.com", protocol: "https" },
+			{ hostname: "agidsh.com", protocol: "http" },
+			{ hostname: "114.132.220.27", protocol: "http" },
+			{ hostname: "127.0.0.1", protocol: "http" },
+			{ hostname: "localhost", protocol: "http" },
+		],
+	},
 	adapter: node({
 		mode: "standalone",
 	}),

@@ -61,6 +61,10 @@ const localeUrlAbs = (code: string) => {
 const alternates = SITE_LOCALES.map((l) => ({ hreflang: l.code, href: localeUrlAbs(l.code) }));
 const xDefaultHref = localeUrlAbs("en");
 
+// 默认 canonical / og:url：去查询串的规范路径（显式传入时以传入为准）；依赖 Astro.url.origin（由 security.allowedDomains 解析真实域名）
+const canonicalHref =
+	canonical ?? new URL(Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`, Astro.url.origin).href;
+
 const pageCtx = createPublicPageContext({
 	Astro,
 	kind: content ? "content" : "custom",
@@ -68,7 +72,7 @@ const pageCtx = createPublicPageContext({
 	title: fullTitle,
 	pageTitle: pageTitle ?? title,
 	description: pageDescription,
-	canonical,
+	canonical: canonicalHref,
 	image,
 	content,
 	siteName: siteTitle,
