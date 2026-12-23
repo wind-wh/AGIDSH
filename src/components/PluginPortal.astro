@@ -143,12 +143,6 @@ const description = zh
 					</nav>
 					<span class="pt-kicker">PLUGINS · CURATED BY EDITORS</span>
 					<h1>{t("Only what we'd recommend.", "只收我们敢推荐的。")}</h1>
-					<p class="pt-sub">
-						{t(
-							`Of ${totalIndexed.toLocaleString("en-US")} indexed plugins, only the ${cards.length} we can say why are on this page.`,
-							`${totalIndexed.toLocaleString("en-US")} 个插件里，只把「说过为什么」的 ${cards.length} 个放到这一页。`,
-						)}
-					</p>
 					<form class="pt-search" action={portalHref} method="get" role="search">
 						<input
 							id="pt-search"
@@ -425,7 +419,6 @@ const description = zh
 	.pt-hero { padding: 0.2rem 0 0.4rem; }
 	.pt-kicker { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
 	.pt-hero h1 { margin: 0.2rem 0 0.35rem; font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-	.pt-sub { margin: 0; max-width: 46rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
 	.pt-search { display: flex; gap: 0.4rem; margin: 0.9rem 0 0.5rem; max-width: 720px; }
 	.pt-search input { flex: 1; min-width: 0; padding: 0.62rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.88rem; }
 	.pt-search input::placeholder { color: var(--color-text-muted); }
