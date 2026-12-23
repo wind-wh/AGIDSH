@@ -227,7 +227,7 @@ if (WEEK) {
 
 ${firstLineAlert ? `> ${firstLineAlert}\n` : ""}> 生成：\`node scripts/metrics-report.mjs --week\`（只读 data/metrics/*.jsonl；无账号、session_id 不持久，不报「用户数」）
 
-【状态】备案：未通过（WFS 停表期，只报绝对值）｜数据文件：${files.length}/7 天${files.length ? `（${files.map((f) => path.basename(f, ".jsonl")).join("、")}）` : "（无）"}
+【状态】备案：已通过（粤ICP备2026213584号-1；D0 = 2026-12-23，WFS 开表日）｜数据文件：${files.length}/7 天${files.length ? `（${files.map((f) => path.basename(f, ".jsonl")).join("、")}）` : "（无）"}
 【北极星】WFS = ${wfs}（/start 跑通 ${setFinishedStart.size}｜小鱼 feedback up ${setFishUp.size}）｜分母 start_view = ${startView}｜Windows 占比(按 start_finish_click os) ${winFinished.win}/${winFinished.total}｜可判读：${startView >= 30 ? "是" : "否（start_view < 30）"}
 【4 指标】① WFS = ${wfs}（会话数）｜② /start 完成率 = ${startRate}｜③ 结论卡首屏可见率 = ${conclusionRate}｜④ 小鱼有用率 = ${fishRate}
 【漏斗】home_view ${events.home_view || 0} → start_view ${startView} → start_finish_click ${startFinish}（会话 ${setFinishedStart.size}）｜hero_cta_click ${events.hero_cta_click || 0}｜triage_click ${events.triage_click || 0}
