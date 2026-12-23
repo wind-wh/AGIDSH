@@ -1,6 +1,6 @@
 ---
-/** 「3 分钟跑起来」单页：双 OS 轨 + 每步验收 + 复制 + 失败折叠块 + 问小鱼。 */
-import { START_OS, START_META } from "../data/start-steps";
+/** 「3 分钟跑起来」单页：三轨 + 每步验收 + 复制 + 「没看到这个 → 你在这」分支卡 + 实机截图 + 问小鱼。 */
+import { START_OS, START_META, START_BRANCHES, START_SHOTS } from "../data/start-steps";
 import VerifyStamp from "./VerifyStamp.astro";
 import StaleBanner from "./StaleBanner.astro";
 
@@ -9,6 +9,7 @@ const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const osList = START_OS;
 const defaultOs = osList[0].key;
+const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 ---
 
 <div class="start-page">
@@ -16,8 +17,8 @@ const defaultOs = osList[0].key;
 		<nav class="start-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Get running", "3 分钟跑起来")}</span></nav>
 		<span class="start-kicker">START IN 3 MINUTES</span>
 		<h1>{t("Get DeepSeek Harness running in 3 minutes", "3 分钟跑起来 DeepSeek Harness")}</h1>
-		<p class="start-sub">{t("Pick your system. Copy each command. Check the 'what you should see' line. If it breaks, ask the fish.", "选系统 → 复制命令 → 对照「看到这个就对了」。卡住了，直接问小鱼。")}</p>
-		<VerifyStamp version={START_META.version} verifiedAt={START_META.verifiedAt} source={START_META.source} verifiedBy={START_META.verifiedBy} zh={zh} />
+		<p class="start-sub">{t("Pick your system. Copy each command. Check the 'what you should see' line. If it breaks, open the branch cards or ask the fish.", "选系统 → 复制命令 → 对照「看到这个就对了」。没看到？展开下面的分支卡，或直接问小鱼。")}</p>
+		<VerifyStamp version={START_META.version} verifiedAt={START_META.verifiedAt} source={zh ? START_META.source : START_META.sourceEn} verifiedBy={zh ? START_META.verifiedBy : START_META.verifiedByEn} zh={zh} />
 		<StaleBanner version={START_META.version} zh={zh} />
 	</header>
 
@@ -25,7 +26,7 @@ const defaultOs = osList[0].key;
 		{osList.map((o, i) => (
 			<button type="button" class="os-tab" role="tab" data-os-tab={o.key} aria-selected={i === 0 ? "true" : "false"}>
 				{o.label}
-				<span class={`os-state ${o.verified ? "is-verified" : "is-pending"}`}>{o.verified ? t("verified", "已实跑") : t("verifying", "验证中")}</span>
+				<span class={`os-state ${o.verified ? "is-verified" : "is-pending"}`}>{o.verified ? t("verified", "已实跑") : t("doc walkthrough", "文档走查")}</span>
 			</button>
 		))}
 	</div>
@@ -33,12 +34,12 @@ const defaultOs = osList[0].key;
 	{osList.map((o, oi) => (
 		<section class="os-panel" data-os-panel={o.key} hidden={oi !== 0} aria-label={o.label}>
 			{!o.verified && (
-				<p class="os-note">🧪 {zh ? o.verifyNoteZh : o.verifyNoteEn}</p>
+				<p class="os-note">{zh ? "" : "DOC WALKTHROUGH · "}{zh ? o.verifyNoteZh : o.verifyNoteEn}</p>
 			)}
-			{zh && o.verified && o.verifyNoteZh && <p class="os-note is-ok">✓ {o.verifyNoteZh}</p>}
+			{o.verified && (zh ? o.verifyNoteZh : o.verifyNoteEn) && <p class="os-note is-ok">✓ {zh ? o.verifyNoteZh : o.verifyNoteEn}</p>}
 			<ol class="start-steps">
 				{o.steps.map((s) => (
-					<li class="start-step" id={s.n === 3 ? "step-first-task" : undefined}>
+					<li class="start-step" data-step3={s.n === 3 ? "1" : undefined}>
 						<span class="step-n">{s.n}</span>
 						<div class="step-body">
 							<h2>{zh ? s.titleZh : s.titleEn}</h2>
@@ -68,6 +69,35 @@ const defaultOs = osList[0].key;
 				<a href={zh ? "/zh-CN/dsharness-guide/" : "/dsharness-guide/"}>{t("Study the guide →", "去指南系统学 →")}</a>
 			</div>
 
+			{o.key === "windows" && (
+				<section class="start-branches" aria-label={t("Did not see it? You are here", "没看到这个 → 你在这")}>
+					<div class="branches-head">
+						<h3>{t("Did not see it? → You are here", "没看到这个 → 你在这")}</h3>
+						<p>{t(`10 symptom branches from the Windows 11 on-device run (${observedCount} seen on-device, ${START_BRANCHES.length - observedCount} known symptoms). Click a title to fold/open; the fingerprint chips are the exact words to search your terminal.`, `10 个按症状拆的分支，来自 2026-12-23 Windows 11 实机复验（${observedCount} 个本机实测、${START_BRANCHES.length - observedCount} 个已知现象）。点标题展开/折叠；指纹代码就是终端里能直接搜到的字。`)}</p>
+					</div>
+					<div class="branch-list">
+						{START_BRANCHES.map((b) => (
+							<details class="branch" data-branch={b.id}>
+								<summary data-px="start_branch_click" data-px-props={JSON.stringify({ os: "windows", branch: b.id })}>
+									<span class="branch-id">{b.id}</span>
+									<span class="branch-title">{zh ? b.titleZh : b.titleEn}</span>
+									<span class={`branch-tag ${b.observed ? "is-obs" : "is-known"}`}>{b.observed ? t("on-device", "本机实测") : t("known symptom", "已知现象")}</span>
+								</summary>
+								<div class="branch-body">
+									<p class="branch-fp">{b.fp.map((f) => <code>{f}</code>)}</p>
+									<p class="branch-seen"><b>{t("What you see: ", "你会看到：")}</b>{zh ? b.seenZh : b.seenEn}</p>
+									<ol class="branch-next">
+										{(zh ? b.nextZh : b.nextEn).map((s) => <li>{s}</li>)}
+									</ol>
+									<p class="branch-stop"><b>{t("If still stuck: ", "走到这里还不行：")}</b>{zh ? b.stopZh : b.stopEn}</p>
+									<button type="button" class="trouble-ask" data-fish-ask={b.ask}>{t("Ask the fish", "问小鱼")}</button>
+								</div>
+							</details>
+						))}
+					</div>
+				</section>
+			)}
+
 			<section class="start-troubles" aria-label={t("Troubleshooting", "卡住了？")}>
 				<h3>{t("Stuck? Try these first", "卡住了？先看这几条")}</h3>
 				{o.troubles.map((tr) => (
@@ -82,8 +112,30 @@ const defaultOs = osList[0].key;
 		</section>
 	))}
 
+	<section class="start-shots" aria-label={t("Windows on-device screenshots", "Windows 实机截图")}>
+		<h3>{t("Windows on-device screenshots", "Windows 实机截图")} <span class="shots-meta">Windows 11 · 0.3.0-rc.4 · 2026-12-23 · {t("redacted", "脱敏")}</span></h3>
+		<p class="shots-note">{t("Clean DSH_HOME, Node 22.23.4; the API key and user name are masked or cropped out. Click to open the full image.", "干净 DSH_HOME、Node 22.23.4；API 密钥与用户名已打码或裁掉。点开看大图。")}</p>
+		<div class="shots-grid">
+			{START_SHOTS.map((s) => (
+				<figure class="shot">
+					<a href={`/start/${s.file}`} target="_blank" rel="noopener"><img src={`/start/${s.file}`} alt={zh ? s.captionZh : s.captionEn} loading="lazy" decoding="async" /></a>
+					<figcaption>{zh ? s.captionZh : s.captionEn}</figcaption>
+				</figure>
+			))}
+		</div>
+	</section>
+
+	<details class="start-rev">
+		<summary>{t("Revision log", "修订记录")}</summary>
+		<ul>
+			{START_META.revisions.map((r) => (
+				<li><b>{r.date} · {r.version}</b> — {zh ? r.zh : r.en}</li>
+			))}
+		</ul>
+	</details>
+
 	<p class="start-foot">
-		{t("Commands follow the official DSH README (0.3.x). DSH is a developer preview — flags may change between versions.", "命令依据 DSH 官方 README（0.3.x）整理；DSH 仍处开发者预览期，参数可能随版本变化。")}
+		{t("Commands and error texts come from the official DSH README and the 2026-12-23 Windows 11 on-device run (0.3.0-rc.4). DSH is a developer preview — flags may change between versions.", "命令与报错原文来自 DSH 官方 README 与 2026-12-23 Windows 11 实机记录（0.3.0-rc.4）；DSH 仍处开发者预览期，参数可能随版本变化。")}
 		<a href={zh ? "/zh-CN/evaluation/" : "/evaluation/"}>{t("How we verify →", "我们怎么验证 →")}</a>
 	</p>
 </div>
@@ -124,7 +176,7 @@ const defaultOs = osList[0].key;
 	try { if (window.agidshPx && window.agidshPx.track) window.agidshPx.track('start_view', {}); } catch (e) {}
 
 	// step 3 (first_task) visibility -> unlock "我跑通了" + start_step_view
-	var target = document.getElementById('step-first-task');
+	var targets = document.querySelectorAll('[data-step3]');
 	var doneBtns = document.querySelectorAll('[data-start-done] .done-btn');
 	var free = false;
 	function unlock() {
@@ -134,11 +186,11 @@ const defaultOs = osList[0].key;
 		document.querySelectorAll('.done-hint').forEach(function (h) { h.textContent = '可以点亮了'; });
 		try { if (window.agidshPx && window.agidshPx.track) window.agidshPx.track('start_step_view', { step: 'first_task' }); } catch (e) {}
 	}
-	if (target && 'IntersectionObserver' in window) {
+	if (targets.length && 'IntersectionObserver' in window) {
 		var io = new IntersectionObserver(function (entries) {
 			if (entries.some(function (en) { return en.isIntersecting; })) { unlock(); io.disconnect(); }
 		}, { threshold: 0.35 });
-		io.observe(target);
+		targets.forEach(function (el) { io.observe(el); });
 	} else { unlock(); }
 })();
 </script>
@@ -190,6 +242,29 @@ const defaultOs = osList[0].key;
 	.start-exits a, .start-exits button { font-size: 0.78rem; font-weight: 600; color: var(--color-accent-ink); text-decoration: none; padding: 0.35rem 0.65rem; border: 1px solid var(--color-border); border-radius: 0.5rem; background: var(--color-surface); cursor: pointer; }
 	.start-exits a:hover, .start-exits button:hover { border-color: var(--color-accent); }
 
+	.start-branches { margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed var(--color-border); }
+	.branches-head h3 { margin: 0 0 0.25rem; font-size: 0.95rem; font-weight: 780; }
+	.branches-head p { margin: 0 0 0.5rem; font-size: 0.76rem; line-height: 1.6; color: var(--color-text-muted); }
+	.branch-list { display: flex; flex-direction: column; gap: 0.35rem; }
+	.branch { border: 1px solid var(--color-border); border-radius: 0.6rem; background: var(--color-surface-2); }
+	.branch > summary { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.65rem; cursor: pointer; list-style: none; font-size: 0.83rem; font-weight: 650; }
+	.branch > summary::-webkit-details-marker { display: none; }
+	.branch > summary::before { content: "▸"; flex: none; font-size: 0.7rem; color: var(--color-text-muted); transition: transform 0.15s ease; }
+	.branch[open] > summary::before { transform: rotate(90deg); }
+	.branch-id { flex: none; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.68rem; font-weight: 700; padding: 0.1rem 0.35rem; border-radius: 0.35rem; background: color-mix(in srgb, var(--color-accent) 12%, transparent); color: var(--color-accent-ink); }
+	.branch-title { flex: 1; min-width: 0; }
+	.branch-tag { flex: none; font-size: 0.62rem; font-weight: 600; padding: 0.08rem 0.4rem; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-text-muted); }
+	.branch-tag.is-obs { border-color: color-mix(in srgb, currentColor 40%, transparent); color: var(--color-accent-ink); }
+	.branch-tag.is-known { border-color: var(--color-border); }
+	.branch-body { padding: 0 0.7rem 0.65rem 1.55rem; }
+	.branch-fp { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 0 0.45rem; }
+	.branch-fp code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.66rem; padding: 0.08rem 0.35rem; border-radius: 0.3rem; background: color-mix(in srgb, var(--color-text) 7%, transparent); color: var(--color-text-secondary); word-break: break-all; }
+	.branch-seen, .branch-stop { margin: 0.3rem 0; font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.branch-seen b, .branch-stop b { color: var(--color-text); font-weight: 650; }
+	.branch-next { margin: 0.3rem 0 0.3rem 1.1rem; padding: 0; font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.branch-next li { margin-bottom: 0.18rem; }
+	.branch-body .trouble-ask { margin-left: 0; margin-top: 0.15rem; }
+
 	.start-troubles { margin-top: 1rem; }
 	.start-troubles h3 { margin: 0 0 0.4rem; font-size: 0.9rem; font-weight: 750; }
 	.start-troubles details { border-bottom: 1px solid var(--color-border); padding: 0.5rem 0; }
@@ -197,6 +272,23 @@ const defaultOs = osList[0].key;
 	.start-troubles summary { cursor: pointer; font-size: 0.82rem; font-weight: 600; }
 	.start-troubles p { margin: 0.35rem 0 0.35rem 0.9rem; font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
 	.trouble-ask { margin-left: 0.9rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-accent-ink); border-radius: 0.45rem; padding: 0.25rem 0.55rem; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
+
+	.start-shots { margin-top: 1.2rem; padding-top: 0.9rem; border-top: 1px dashed var(--color-border); }
+	.start-shots h3 { margin: 0 0 0.2rem; font-size: 0.95rem; font-weight: 780; }
+	.shots-meta { font-size: 0.68rem; font-weight: 500; color: var(--color-text-muted); margin-left: 0.35rem; }
+	.shots-note { margin: 0 0 0.55rem; font-size: 0.74rem; color: var(--color-text-muted); line-height: 1.6; }
+	.shots-grid { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+	@media (min-width: 640px) { .shots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	.shot { margin: 0; border: 1px solid var(--color-border); border-radius: 0.7rem; background: var(--color-surface-2); overflow: hidden; }
+	.shot a { display: block; background: var(--color-surface); }
+	.shot img { display: block; width: 100%; height: auto; }
+	.shot figcaption { padding: 0.4rem 0.55rem; font-size: 0.72rem; line-height: 1.5; color: var(--color-text-secondary); }
+
+	.start-rev { margin-top: 0.9rem; font-size: 0.75rem; color: var(--color-text-muted); }
+	.start-rev summary { cursor: pointer; font-weight: 600; }
+	.start-rev ul { margin: 0.4rem 0 0; padding-left: 1.1rem; line-height: 1.65; }
+	.start-rev b { color: var(--color-text-secondary); }
+
 	.start-foot { margin-top: 1rem; font-size: 0.72rem; color: var(--color-text-muted); line-height: 1.7; }
 	.start-foot a { color: var(--color-accent-ink); }
 </style>

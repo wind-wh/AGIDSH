@@ -22,6 +22,7 @@
     "validate:evidence": "node scripts/validate-evidence.mjs",
     "validate:facts": "node scripts/validate-facts.mjs",
     "validate:copy": "node scripts/validate-copy.mjs",
+    "validate:start": "node scripts/validate-start.mjs",
     "px:week": "node scripts/metrics-report.mjs --week"
   },
   "dependencies": {
