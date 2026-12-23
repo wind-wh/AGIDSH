@@ -276,5 +276,21 @@
     { "id": "T-01", "task": "对 emdash-trial（Astro SSR + 小深蓝 + SQLite）生成运行时架构图并交付", "result": "partial", "wallMs": 480000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0001/T-01" },
     { "id": "T-02", "task": "补齐 ARCHIFY_CHROME 后重跑 finalize 与 browser-check", "result": "pass", "wallMs": 4071, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0001/T-02" },
     { "id": "T-03", "task": "复现归档：同一任务重放，产出可访问的实测产物（归档 972,442 B，18 组件 / 26 连线，四门禁全过）", "result": "pass", "wallMs": 292000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0001/T-03" }
-  ]
+  ],
+  "conclusion": {
+    "verdict": "install",
+    "maxCost": "单次架构任务实测 480s 超时未收尾，补 Chrome 后 finalize 4s 过门；需自备 pnpm + Chrome，装完 22.3MB。",
+    "six": {
+      "price": "插件免费。单次架构图任务实测 480s 超时未自行结束，归档重放 292s；产出一张 990KB 的离线 HTML。",
+      "network": "npm 安装与出图不依赖海外服务；默认更新检查会访问 archify.si，可设 ARCHIFY_UPDATE_CHECK_DISABLED=1 关闭。",
+      "privacy": "无遥测；仅 PR 分析功能读取 GH_TOKEN/GITHUB_TOKEN；更新检查默认开启、可关。",
+      "residue": "dsh plugin remove 后 node_modules 23MB→20K、profile 配置还原；未发现数据目录残留。",
+      "versionRange": "实测 DSH 0.3.0-rc.2 可用；官方 CHANGELOG 仅认证到 0.2.2-rc.5，0.3.x 不在兼容承诺内。",
+      "failures": [
+        "没装 pnpm：dsh plugin add 直接 ENOENT 失败 → 先 corepack enable pnpm（实测 4.3s 装好）。",
+        "本机没有 Chrome/Chromium：browser-check 停在 skipped，交付不算通过 → 设 ARCHIFY_CHROME 指向 Chrome 或 chrome-headless-shell。",
+        "大仓库连线交叉多：主任务 480s 超时卡在布局优化 → 先用 --scope 限定目录，验收看 finalize-summary 四门禁是否全 pass。"
+      ]
+    }
+  }
 }

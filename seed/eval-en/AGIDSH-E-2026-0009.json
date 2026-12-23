@@ -340,5 +340,21 @@
    "manualIntervention": true,
    "traceRef": "trace://AGIDSH-E-2026-0009/T-07"
   }
- ]
+ ],
+ "conclusion": {
+   "verdict": "depends",
+   "maxCost": "First install 384s (web) + 147s (headless), 84MB per profile, 264MB resident, 118MB pnpm store left; uninstall leaves 6 spots to clean by hand.",
+   "six": {
+     "price": "Free plugin; installing takes ~6 minutes (web 384s / headless 147s), 84MB per profile, dsh web process 263.9MB — for 23 modules.",
+     "network": "Everything core runs locally and the UI is fully in Chinese; the creative workshop catalog on dsh-market.com loaded directly in 9s; only GitHub sync and Cloudflare tunnels may need a relay.",
+     "privacy": "Anonymous install telemetry is on by default (daily, reports the family plugin list) and remote-bridge runs (/ios/v1 + 127.0.0.1:45981; the mobile app uses a public relay by default); both can be turned off in Settings → Web extensions.",
+     "residue": "remove takes 0s and package.json / dump-config are restored, but 6 state files under ~/.dsh (~44KB), 118MB pnpm store and two profile yaml edits remain (see cleanup card CL-03).",
+     "versionRange": "Requires DSH ≥ 0.3.0-rc.3 (rc.2 skips the bundle with a notice); tested on DSH 0.3.0-rc.3; 13 packages declare Node ^24.22.3 (runs on 22.24.0 with warnings).",
+     "failures": [
+       "Installing per the README fails: ERR_PNPM_IGNORED_BUILDS (cloudflared / cpu-features / ssh2) → first add allowBuilds and minimumReleaseAgeExclude: ['@linxin666/*'] to the profile's pnpm-workspace.yaml.",
+       "Installed on rc.2 but nothing shows up: the bundle is skipped silently → upgrade DSH Host to 0.3.0-rc.3 first.",
+       "Under headless, 13/23 entries stay pending and print 13 warning lines every time: they wait for webServer → use dsh web, or ignore the warnings."
+     ]
+   }
+ }
 }

@@ -271,5 +271,21 @@
    "manualIntervention": false,
    "traceRef": "trace://AGIDSH-E-2026-0002/T-03"
   }
- ]
+ ],
+ "conclusion": {
+   "verdict": "depends",
+   "maxCost": "One successful run took 277s and produced 13 files / 136KB; the retest with the manual allowed ran 10 minutes without finishing, and its own quality_check still flags 5 must-fix items.",
+   "six": {
+     "price": "Free plugin; only consumes model tokens. One successful run took 277s and produced 13 files / 136KB — a heavy pipeline.",
+     "network": "The core workflow works offline; it is not on npm, and the official github: install needs GitHub, so we used a local npm pack (1.1MB) because GitHub was unstable here.",
+     "privacy": "Zero runtime dependencies, no install scripts; its 4 scripts use only the Python standard library. The only outbound call is an optional subtitle script invoking yt-dlp when you explicitly pass a URL.",
+     "residue": "After remove, package.json matches the pre-install backup byte for byte, node_modules 3.1MB to 20K, no *nuwa* residue.",
+     "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL headless primary, Windows client secondary); package.json says 2.0.1 while SKILL.md says 2.0.2.",
+     "failures": [
+       "Its own quality gate fails: quality_check.py still reports 5 must-fix items (operating discipline / common misreadings / verbatim samples / case cards / research date) → fill those in before dropping it into .dsh/skills/.",
+       "Run aborts halfway: the retest hit DeepSeek API balance exhaustion (WSL) and a 10-minute timeout (Windows) → keep enough balance and time, avoid long runs on weak networks.",
+       "GitHub install is unstable and does not pin a commit → install from a local npm pack tgz to pin the version."
+     ]
+   }
+ }
 }

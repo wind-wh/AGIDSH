@@ -251,5 +251,21 @@
     { "id": "T-03", "task": "启动 dsh web（--no-open --port 4400），token 换 cookie 后检查根页与 /dsh-market/status、/installed、/check、/catalogs", "result": "pass", "wallMs": 12000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0005/T-03" },
     { "id": "T-04", "task": "GET /dsh-market/registry 拉取公共插件目录（25s / 100s 两次超时上限）", "result": "fail", "wallMs": 100000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0005/T-04" },
     { "id": "T-05", "task": "web/headless 两 profile 卸载 dshmarket，对比 package.json 与 node_modules 体积、检查残留", "result": "pass", "wallMs": 4000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0005/T-05" }
-  ]
+  ],
+  "conclusion": {
+    "verdict": "depends",
+    "maxCost": "核心目录接口本次 25s / 100s 两次都拉不下来，逛与一键装没跑完；默认还有每日匿名计数。",
+    "six": {
+      "price": "插件免费；安装 16s（web）/ 5s（headless）、启动 3s，不主动用 AI 搜索就不烧 token；卡目录时干等 100 秒。",
+      "network": "依赖 awesome-dsh-plugin.com 与 GitHub 拉目录，本次 WSL 出口卡死 >100s 无响应；设置里可切「中国」下载区域，但本次未能验证目录可用。",
+      "privacy": "默认开启每日匿名计数（id / 版本 / DSH 版本 / 端类型 / 区域 / 是否打开过），可设 DSH_MARKET_TELEMETRY=0 或在设置卡片关闭。",
+      "residue": "remove 后 package.json 与备份逐字节一致、node_modules 回到 2.2KB；仅留 ~/.dsh/dsh-market/telemetry.json（79B）。",
+      "versionRange": "实测 DSH 0.3.0-rc.2（WSL web + headless）；只在 web profile 有 UI 价值。",
+      "failures": [
+        "目录一直转圈：GET /dsh-market/registry 25s/100s 无响应且没有超时提示 → 先查网络（能否访问 awesome-dsh-plugin.com），别反复重装；必要时把区域切到「中国」。",
+        "桌面端装了没反应：只装进 web profile 不生效 → 用桌面应用内「插件 → 添加插件」安装。",
+        "介意匿名统计却找不到开关 → 设环境变量 DSH_MARKET_TELEMETRY=0 或在设置卡片关闭。"
+      ]
+    }
+  }
 }

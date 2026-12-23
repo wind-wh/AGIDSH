@@ -352,5 +352,21 @@
    "manualIntervention": false,
    "traceRef": "trace://AGIDSH-E-2026-0005/T-05"
   }
- ]
+ ],
+ "conclusion": {
+   "verdict": "depends",
+   "maxCost": "The core catalog API timed out at 25s and 100s in this test, so browsing and one-click install never finished; daily anonymous counting is on by default.",
+   "six": {
+     "price": "Free plugin; installs in 16s (web) / 5s (headless), starts in 3s, no token cost unless you use AI search; a stuck catalog wastes 100 seconds.",
+     "network": "Needs awesome-dsh-plugin.com and GitHub for the catalog; on this WSL egress the request hung over 100s with no response. You can switch the download region to “China”, but the catalog was not verified here.",
+     "privacy": "Daily anonymous counting is on by default (id / version / DSH version / client type / region / whether opened); turn it off with DSH_MARKET_TELEMETRY=0 or the settings card.",
+     "residue": "After remove, package.json matches the backup byte for byte and node_modules returns to 2.2KB; only ~/.dsh/dsh-market/telemetry.json (79B) remains.",
+     "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL web + headless); the UI only adds value in the web profile.",
+     "failures": [
+       "Catalog spins forever: GET /dsh-market/registry returns nothing for 25s/100s with no timeout notice → check whether awesome-dsh-plugin.com is reachable before reinstalling; switch region to “China” if needed.",
+       "Desktop app shows nothing: installing only into the web profile does not apply there → use the in-app Plugins → Add plugin entry.",
+       "Cannot find the anonymous-count switch → set DSH_MARKET_TELEMETRY=0 or toggle it in the settings card."
+     ]
+   }
+ }
 }

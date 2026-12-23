@@ -48,6 +48,32 @@
     track(ev, props);
   });
 
+  // 曝光埋点（R-02）：data-px-view="事件名"，元素 ≥50% 进入可视区时上报一次（每会话每路径每事件一次）
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    var els = document.querySelectorAll('[data-px-view]');
+    if (!els.length) return;
+    var key = 'agidsh.v.' + location.pathname;
+    var seen = {};
+    try { seen = JSON.parse(sessionStorage.getItem(key) || '{}') || {}; } catch (e) { seen = {}; }
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        var en = entries[i];
+        if (!en.isIntersecting || en.intersectionRatio < 0.5) continue;
+        var el = en.target;
+        var ev = el.getAttribute('data-px-view');
+        if (!ev || seen[ev]) { io.unobserve(el); continue; }
+        seen[ev] = 1;
+        try { sessionStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
+        var props = {};
+        try { var raw = el.getAttribute('data-px-props'); if (raw) props = JSON.parse(raw); } catch (err) {}
+        track(ev, props);
+        io.unobserve(el);
+      }
+    }, { threshold: [0.5] });
+    for (var j = 0; j < els.length; j++) io.observe(els[j]);
+  })();
+
   // 桥接小深蓝的内部事件（xsl:track）：只转发四个白名单事件，不带提问原文
   var MAP = { xsl_panel_open: 'fish_open', xsl_message_sent: 'fish_message_sent', xsl_ask: 'fish_answer_received', xsl_feedback: 'fish_feedback' };
   document.addEventListener('xsl:track', function (e) {

@@ -239,5 +239,21 @@
     { "id": "T-03", "task": "headless DSH 会话调用 memory_save 保存暗号「蓝鲸-47」并 memory_recall 召回", "result": "pass", "wallMs": 74500, "tokenDelta": 346, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0007/T-03" },
     { "id": "T-04", "task": "全新 headless 会话仅凭记忆回答 AGIDSH 评测暗号", "result": "pass", "wallMs": 8000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0007/T-04" },
     { "id": "T-05", "task": "agentmemory stop --force、remove --force，手动清理残留并复测普通 headless 任务", "result": "partial", "wallMs": 20000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0007/T-05" }
-  ]
+  ],
+  "conclusion": {
+    "verdict": "depends",
+    "maxCost": "npx 缓存约 703MB + 引擎 32.8MB + 状态 28MB，常驻约 107MB 内存；卸载还要手清配置与记忆库。",
+    "six": {
+      "price": "开源免费、默认不用任何 API Key（noop + bm25）；首次启动要从 GitHub 下 33MB 引擎（直连卡到超时），首个 MCP 会话约 74s。",
+      "network": "核心可用，但首启引擎只走 github.com 直连（实测 ~27KB/s，300s 内下不完）；文档未给国内镜像开关，需自备镜像或代理放置 iii-engine。",
+      "privacy": "本地运行、默认无需 Key；hooks 会自动记录聊天内容，可用 AGENTMEMORY_CAPTURE_ALLOW/DENY 限制；默认关闭向量检索。",
+      "residue": "remove 后保留 28MB 数据目录 + ~/.dsh/cordis.patch.yml、~/.dsh/AGENTS.md 两处配置 + ~703MB npx 缓存（见清理卡 CL-02）。",
+      "versionRange": "实测 DSH 0.3.0-rc.2（WSL headless）；插件 0.9.36，引擎 iii-engine v0.25.1。",
+      "failures": [
+        "守护进程起不来：首启自动装 iii-engine 直连 GitHub 卡在 300s 上限 → 先从镜像取 32.8MB 二进制核对 sha256 放到 ~/.agentmemory/bin/iii。",
+        "隔几天记忆工具失效：hooks 里写死了 npx 缓存绝对路径，缓存被清就断 → 重跑 agentmemory connect dsh --with-hooks 重新生成。",
+        "卸载后仍有残留：remove --force 非交互保留 28MB 数据目录与两处 DSH 配置 → 按清理卡 CL-02 手删。"
+      ]
+    }
+  }
 }

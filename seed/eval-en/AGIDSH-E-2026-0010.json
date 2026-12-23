@@ -351,5 +351,21 @@
    "manualIntervention": true,
    "traceRef": "trace://AGIDSH-E-2026-0010/T-09"
   }
- ]
+ ],
+ "conclusion": {
+   "verdict": "depends",
+   "maxCost": "537MB installer, 1.5GB unpacked, ~1.27GB RAM across 10 processes; no auto-update on Linux, so every upgrade re-downloads the whole package.",
+   "six": {
+     "price": "Open source and free; the domestic mirror downloads 537MB in 47s (11.36MB/s) and unpacking takes 7s, but 10 resident processes use ~1.27GB RAM.",
+     "network": "The installer comes from dshdesktop.cn / ModelScope mirrors (47s measured) and the plugin dialog has a Mainland China mirror; only update checks and external links go to the official site / GitHub.",
+     "privacy": "Step 6 of onboarding, “Join User Experience Improvement Program”, is ON by default; Agent Bridge and Tokens Anywhere are enabled by default and open local ports 40445/37707; turn each off in Plugins and settings.",
+     "residue": "Uninstall by deleting the tar directory — no processes or ports left; but it writes ~/.agents-anywhere/dsh-agent-bridge in your real home dir, and UI plugin uninstall leaves empty dirs and logs (~90KB + 14MB cache).",
+     "versionRange": "Desktop 2.0.29-next (next channel, 4 releases in 4 days), bundles DSH 0.3.0-rc.3 + Node 24.22.3; tested on Linux x64 only.",
+     "failures": [
+       "Will not start in WSL: five libs missing (libasound.so.2 / libnspr4 / libnss3 etc.) and no display → install the 5 libs, set DISPLAY=:0 and start with --no-sandbox.",
+       "Recovery mode will not exit: 'Quit and restart' returns to #recovery, and 'Quit' leaves 6 background processes → kill the processes externally and restart.",
+       "Not signed in but assumed it works: without a DeepSeek login, chat and agent tasks were never exercised → sign in or enter an API key from the startup dialog before judging it."
+     ]
+   }
+ }
 }

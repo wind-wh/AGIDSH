@@ -333,5 +333,21 @@
    "manualIntervention": false,
    "traceRef": "trace://AGIDSH-E-2026-0004/T-05"
   }
- ]
+ ],
+ "conclusion": {
+   "verdict": "depends",
+   "maxCost": "Free of charge, but you must add Bun (115MB portable), a prompt takes ~10s, and ~/.dsh/our-free-model keeps 14.6MB after uninstall.",
+   "six": {
+     "price": "The free pool costs nothing; mean time to first token ~16s, simple tasks 9–11s — the free channel is slow; do not compare it with your own key.",
+     "network": "The OpenCode free channel worked on mainland China networks (9.1s / 10.8s after adding Bun); the Kilo pool was rejected on this egress (does not serve ... on this egress); Bun must be downloaded separately.",
+     "privacy": "Free-pool prompts may be recorded upstream — do not send anything sensitive; local Codex/Claude/Gemini credentials are read only on explicit discover/import; the local gateway is off by default and binds 127.0.0.1 when on; egress IP is probed about every 2 minutes and updates checked every 6 hours.",
+     "residue": "After remove, package.json and node_modules were restored, but ~/.dsh/our-free-model keeps 947 files / 14.6MB and the profile default-model override must be reverted (see cleanup card CL-01).",
+     "versionRange": "Tested on DSH 0.3.0-rc.2 (Windows 11 headless); needs Bun (portable Bun 1.4.5 worked).",
+     "failures": [
+       "Bun missing: the first run exits 1 → point OUR_FREE_MODEL_BUN at the Bun executable.",
+       "Picking kilo-auto/free: rejected by the plugin (exit 1, 23s) → use deepseek-v4.1-flash-free instead; do not force a Kilo model.",
+       "Still on the free channel after uninstall: the 14.6MB data dir remains and the default model still points at it → delete ~/.dsh/our-free-model and reset the default model in settings."
+     ]
+   }
+ }
 }

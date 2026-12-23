@@ -249,5 +249,21 @@
     { "id": "T-07", "task": "异常面：二次启动单实例锁、无效 DISPLAY=:99、裸环境缺 libnspr4、无 DISPLAY 独立 HOME、`--export-diagnostics` 独立导出诊断", "result": "partial", "wallMs": 125000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0010/T-07" },
     { "id": "T-08", "task": "从 Diagnostics → Open recovery assistant 打开恢复模式（#recovery 6 tabs 与原因），尝试 Quit and restart / Quit 返回普通模式", "result": "partial", "wallMs": 60000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0010/T-08" },
     { "id": "T-09", "task": "收尾可逆性：结束全部进程、删除应用与隔离 HOME、清理真实 HOME 的 ~/.agents-anywhere，确认无残留进程/端口", "result": "pass", "wallMs": 30000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0010/T-09" }
-  ]
+  ],
+  "conclusion": {
+    "verdict": "depends",
+    "maxCost": "安装包 537MB、解压 1.5GB、10 个进程约 1.27GB 内存；Linux 没有自动更新，升级要重下整包。",
+    "six": {
+      "price": "开源免费；国内镜像下 537MB 只要 47s（11.36MB/s）、解压 7s，但常驻 10 个进程约 1.27GB 内存。",
+      "network": "安装包走国内 dshdesktop.cn / ModelScope 镜像（实测 47s），插件对话框内置 Mainland China mirror；只有检查更新与外链走官网 / GitHub。",
+      "privacy": "引导第 6 页「Join User Experience Improvement Program」默认 ON，Agent Bridge 与 Tokens Anywhere 默认启用并起本地端口 40445/37707；在 Plugins 与设置里逐项关闭。",
+      "residue": "tar 包删目录即可、无进程无端口；但会在真实家目录写 ~/.agents-anywhere/dsh-agent-bridge，UI 卸插件残留空目录与日志（约 90KB + 14MB 缓存）。",
+      "versionRange": "Desktop 2.0.29-next（next 预发布通道，4 天 4 版），内置 DSH 0.3.0-rc.3 + Node 24.22.3；仅测 Linux x64。",
+      "failures": [
+        "WSL 里起不来：缺 libasound.so.2 / libnspr4 / libnss3 等 5 个库、没有显示 → 补齐 5 个库并设 DISPLAY=:0，加 --no-sandbox 启动。",
+        "恢复模式退不出去：点 Quit and restart 仍回到 #recovery，点 Quit 后还有 6 个后台进程 → 从外部结束进程再重启。",
+        "没登录就以为能用了：未登录 DeepSeek 账号，对话与 Agent 任务都没跑过 → 启动弹窗选登录或填 API Key 后再评估。"
+      ]
+    }
+  }
 }

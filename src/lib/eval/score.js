@@ -33,6 +33,14 @@ export const ITEM_LABELS = {
   completion: "任务完成质量", gain: "体验增益", cost: "成本效率", delight: "惊喜感",
 };
 
+export const ITEM_LABELS_EN = {
+  scan: "Security scan", permission: "Least privilege", supplyChain: "Supply chain", domestic: "China availability & Chinese",
+  install: "Install & compatibility", stability: "Stability & consistency", errorHandling: "Error handling", reversibility: "Uninstall & recovery",
+  boundary: "Capability boundaries", trigger: "Trigger precision", ioClarity: "I/O clarity", scenarioMatch: "Scenario fit",
+  structure: "Structure & metadata", docs: "Documentation", progressive: "Progressive disclosure", versioning: "Versioning & changes",
+  completion: "Task completion", gain: "Experience gain", cost: "Cost efficiency", delight: "Delight",
+};
+
 /** 星级阈值：5★ ≥ 4.5 / 4★ ≥ 4.0 / 3★ ≥ 3.5 / 2★ ≥ 3.0 / 1★ < 3.0；无分 = 未评级（null，展示为 0★） */
 export const STAR_THRESHOLDS = { 5: 4.5, 4: 4.0, 3: 3.5, 2: 3.0 };
 
@@ -98,4 +106,4 @@ export function computeScores(report) {
   return { dims, total, rawTotal, stars: starsOf(total), capped, cap: cap == null ? null : round1(cap) };
 }
 
-export default { computeScores, starsOf, round1, DIMS, DIM_LABELS, ITEMS, ITEM_LABELS, STAR_THRESHOLDS, METHOD };
+export default { computeScores, starsOf, round1, DIMS, DIM_LABELS, ITEMS, ITEM_LABELS, ITEM_LABELS_EN, STAR_THRESHOLDS, METHOD };

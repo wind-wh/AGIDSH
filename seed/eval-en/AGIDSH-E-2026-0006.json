@@ -414,5 +414,21 @@
    "manualIntervention": true,
    "traceRef": "trace://AGIDSH-E-2026-0006/T-08"
   }
- ]
+ ],
+ "conclusion": {
+   "verdict": "depends",
+   "maxCost": "The plugin itself is 192KB, but you must assemble bsk (24.5MB) + a browser extension + a resident daemon yourself; GitHub direct download stalls, so you need a relay.",
+   "six": {
+     "price": "Free plugin; 192KB / 0 runtime dependencies / installs in 3–8s; the task itself takes 9s and adds no token cost; one-time manual + network setup is about 4 minutes.",
+     "network": "bsk CLI downloads only from github.com Releases and the installer has no timeout or mirror; direct download stalled for 240s with no output, while a relay via Tokyo fetched 9.69MB in 18.6s.",
+     "privacy": "No credential reads found; child_process only launches bsk and the installer; the browser is your local logged-in Edge (the extension runs in your own browser session).",
+     "residue": "After remove, node_modules and package.json are restored and no bsk remains; only an empty node_modules/@wxg-prc-cpg dir stays; bsk (~/.local/bin) and the extension must be removed by hand.",
+     "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL web + headless) with Windows Edge 159; plugin 0.7.0.",
+     "failures": [
+       "Letting it install bsk hangs: 240s timeout with an 86B log → manually fetch cli-v0.7.0 x86_64-unknown-linux-musl.tar.gz (sha256 e92f186d…), unpack to ~/.local/bin and run bsk doctor.",
+       "bsk installed but it still says no browser is connected: the browser extension is missing → load the unpacked browser-skill-extension-v0.7.0-chrome.zip in local Chrome/Edge.",
+       "Plain WSL with no desktop browser: chrome-headless-shell does not support extensions → use a Windows-side browser or install full Chromium (~206MB)."
+     ]
+   }
+ }
 }

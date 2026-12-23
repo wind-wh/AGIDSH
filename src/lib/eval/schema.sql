@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS ec_eval_reports (
   not_fit_for_json TEXT,
   advice TEXT,
   alternatives_json TEXT,
+  conclusion_json TEXT,
   tests_json TEXT,
   status TEXT NOT NULL DEFAULT 'draft',
   published_at TEXT,

@@ -72,6 +72,7 @@ function rowToReport(row) {
     notFitFor: parseJson(row.not_fit_for_json, []),
     advice: row.advice || "",
     alternatives: parseJson(row.alternatives_json, []),
+    conclusion: parseJson(row.conclusion_json, null),
     tests: parseJson(row.tests_json, []),
     publishedAt: row.published_at || null,
     updatedAt: row.updated_at || null,
@@ -173,6 +174,23 @@ export function getPublishedByCode(code) {
       .get(code);
     return rowToReport(row);
   });
+}
+
+/** /evaluation 索引用：全部已发布真实报告（新→旧，最多 limit 条；缺表返回 []） */
+export function getPublishedList(limit = 60) {
+  const n = Math.max(1, Math.min(200, Number(limit) || 60));
+  return (
+    withDb((db) => {
+      const rows = db
+        .prepare(
+          `SELECT * FROM ec_eval_reports
+           WHERE status = 'published' AND is_demo = 0 AND deleted_at IS NULL
+           ORDER BY evaluated_at DESC, id DESC LIMIT ?`,
+        )
+        .all(n);
+      return rows.map((r) => rowToReport(r)).filter(Boolean);
+    }) || []
+  );
 }
 
 /** sitemap 用：已发布且非 demo 的 eval_code 列表 */

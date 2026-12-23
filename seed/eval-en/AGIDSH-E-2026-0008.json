@@ -329,5 +329,21 @@
    "manualIntervention": false,
    "traceRef": "trace://AGIDSH-E-2026-0008/T-06"
   }
- ]
+ ],
+ "conclusion": {
+   "verdict": "install",
+   "maxCost": "One research run takes 2–6 minutes (348s measured; the first run wrote to /tmp, lost its output and re-ran, costing ~110s); direct access from mainland China gets little from Reddit and similar sources.",
+   "six": {
+     "price": "Free skill, works with no key (HN / GitHub / Polymarket free base); one run takes 108–348s; 5–6 minutes is heavy for a light question.",
+     "network": "No key needed, but Reddit is unreachable (brave/ddg/startpage all down), Jobs timed out and yt-dlp is missing; full multi-source coverage needs a proxy or Brave/X/YouTube credentials.",
+     "privacy": "No telemetry and no browser cookies read in this test (ran with --no-browser-cookies); fetched web content still enters the model context, so watch for prompt injection.",
+     "residue": "Delete ~/.agents/skills/last30days (5.7MB) to uninstall; also remove caches ~/.config/last30days (136KB) and ~/.local/share/last30days (48KB).",
+     "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL headless); skill v4.10.0, needs Python ≥ 3.12 and zero third-party dependencies.",
+     "failures": [
+       "After 3–5 minutes it reports not found: the engine wrote its output to /tmp, invisible across sandbox calls → have it write to the working directory or stdout.",
+       "No Reddit / X in the results at all: overseas sources unreachable and no web-search backend configured → add a Brave/Serper backend or proxy; HN + GitHub alone still produce a summary.",
+       "The optional Rust core silently fails to download: direct download stalls in WSL → it falls back to Python without notice; fetch it via an overseas relay and verify sha256 if you want it."
+     ]
+   }
+ }
 }

@@ -20,6 +20,7 @@
     "px:report": "node scripts/metrics-report.mjs",
     "validate:curation": "node scripts/validate-curation.mjs",
     "validate:evidence": "node scripts/validate-evidence.mjs",
+    "validate:conclusion": "node scripts/validate-conclusion.mjs",
     "px:week": "node scripts/metrics-report.mjs --week"
   },
   "dependencies": {

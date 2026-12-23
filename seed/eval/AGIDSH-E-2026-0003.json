@@ -228,5 +228,21 @@
       "manualIntervention": true,
       "traceRef": "trace://AGIDSH-E-2026-0003/T-01"
     }
-  ]
+  ],
+  "conclusion": {
+    "verdict": "depends",
+    "maxCost": "主任务 809s（13m29s）只到「请你选一版」，没有自动定稿；装完占 103MB、+26 包，包体 41MB。",
+    "six": {
+      "price": "插件免费；主任务 809s 产出三版方向稿 + 5 个 md，未出终稿——强制「三方向审批门」，需人选定方向再继续。",
+      "network": "核心 HTML 设计流程离线可跑（本次未联网也出了 3 版稿）；可选云评审 / 豆包 TTS / 生图需自备 Key，不影响核心。",
+      "privacy": "无安装脚本、未见混淆或读凭据；可选云评审/音频/生图只在主动使用时才发数据；scripts/render-video-seek.js 会调本机 ffmpeg。",
+      "residue": "remove 后 node_modules 103MB→6.7MB、过滤 *huashu* 无残留；26 个依赖随插件一起移除。",
+      "versionRange": "实测 DSH 0.3.0-rc.2（Windows 本机 headless）；未发 npm，靠本地 tarball 安装。",
+      "failures": [
+        "headless 不会自动定稿：技能停在「三版方向稿」等审批 → 先看三版并写 direction-approved.md 再继续。",
+        "沙箱里 PowerShell 被 ACL 拒绝（SetNamedSecurityInfoW Win32 5）：截图 / polish / lint / verify 全跑不了 → 换能执行脚本的环境。",
+        "空间或时间不够：41MB 包 / 103MB 依赖、安装 13.3s → 装前先留约 100MB，别用无人值守的跑法等终稿。"
+      ]
+    }
+  }
 }

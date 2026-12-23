@@ -26,6 +26,17 @@ function overlay(base, en) {
       if (a && en.alternatives[i]) a.name = en.alternatives[i].name ?? a.name;
     });
   }
+  // R-02 结论卡：verdict 是枚举沿用中文层，maxCost 与必答六项按字段覆盖（缺字段回退中文）
+  if (en.conclusion && typeof en.conclusion === "object") {
+    const bc = r.conclusion && typeof r.conclusion === "object" ? r.conclusion : {};
+    const ec = en.conclusion;
+    r.conclusion = {
+      ...bc,
+      ...ec,
+      verdict: bc.verdict || ec.verdict,
+      six: { ...(bc.six || {}), ...(ec.six || {}) },
+    };
+  }
   if (r.gate && en.gate) {
     if (typeof en.gate.note === "string") r.gate.note = en.gate.note;
     if (Array.isArray(r.gate.items) && Array.isArray(en.gate.items)) {

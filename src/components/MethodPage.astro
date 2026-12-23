@@ -1,7 +1,12 @@
 ---
-/** /evaluation 评测方法页（TRACE-DSH v1.0 公开版）。纯静态、无 JS 依赖。 */
+/** /evaluation 评测方法页（TRACE-DSH v1.0 公开版）。纯静态、无 JS 依赖。
+ *  R-02：页内附「已发布评测索引」——每条复用结论卡 compact 形态（一句话 + 三态结论 + 总分），点开进评测页看完整结论卡。 */
+import { getPublishedList } from "../lib/eval/repo";
+import { englishReport } from "../lib/eval/en";
+import ConclusionCard from "./ConclusionCard.astro";
 const locale = Astro.currentLocale ?? "en";
 const zh = locale === "zh-CN";
+const evalList = getPublishedList(60).map((rep: any) => (zh ? rep : englishReport(rep)));
 const t = (en: string, cn: string) => (zh ? cn : en);
 const DIMS = [
 	{ k: "T", zh: "Trust 可信任度", en: "Trust", q: zh ? "能不能放心用？" : "Can I trust it?", items: zh ? ["安全扫描", "最小权限", "供应链", "国内可用与中文"] : ["Security scan", "Least privilege", "Supply chain", "Accessible in China / Chinese"] },
@@ -45,6 +50,18 @@ const STARS = [
 			{t("TRACE-DSH is a quality coordinate, not a final verdict. We publish what we tested, with evidence and dates — so you can decide whether a plugin deserves a try.", "TRACE-DSH 不是「终局裁判」，而是一套质量坐标：我们把测过的东西、证据和日期摆出来，帮你判断一个插件值不值得试。")}
 		</p>
 	</header>
+
+	{evalList.length > 0 && (
+		<section class="method-card method-evals" id="reports">
+			<h2>{t(`Published evaluations — read the verdict first (${evalList.length})`, `已发布评测——先看结论（${evalList.length} 条）`)}</h2>
+			<p class="method-p">
+				{t("Every row is the one-line verdict from that report's conclusion card. Open one to see the full card: install / depends / skip, who it is for, the biggest cost, the lowest item and the six must-answer checks.", "每一行都是该条评测结论卡里的一句话结论。点开可看完整结论卡：三态结论、适合谁 / 不适合谁、替代、最大代价、最低子项与装前必答六项。")}
+			</p>
+			<div class="method-evals-list">
+				{evalList.map((rep: any) => <ConclusionCard report={rep} lang={zh ? "zh-CN" : "en"} compact />)}
+			</div>
+		</section>
+	)}
 
 	<section class="method-card">
 		<h2>{t("Five dimensions, 20 items", "五维 20 项")}</h2>
@@ -144,6 +161,7 @@ const STARS = [
 	.method-sub { margin: 0; font-size: 0.9rem; line-height: 1.75; color: var(--color-text-secondary); }
 	.method-card { border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); padding: 1rem 1.15rem; margin-bottom: 0.7rem; }
 	.method-card h2 { margin: 0 0 0.55rem; font-size: 0.98rem; font-weight: 750; }
+	.method-evals-list { display: flex; flex-direction: column; gap: 0.4rem; }
 	.method-p { margin: 0 0 0.6rem; font-size: 0.82rem; line-height: 1.7; color: var(--color-text-secondary); }
 	.method-dims { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
 	@media (max-width: 640px) { .method-dims { grid-template-columns: 1fr; } }

@@ -264,5 +264,21 @@
    "manualIntervention": true,
    "traceRef": "trace://AGIDSH-E-2026-0003/T-01"
   }
- ]
+ ],
+ "conclusion": {
+   "verdict": "depends",
+   "maxCost": "Main task took 809s (13m29s) and stopped at “pick one direction” with no final file; 103MB of dependencies, +26 packages, 41MB tarball.",
+   "six": {
+     "price": "Free plugin. Main task took 809s and produced three direction drafts + 5 markdown files, no final output — a mandatory three-direction approval gate needs a human pick first.",
+     "network": "The core HTML design flow runs offline (it produced 3 drafts with no network); optional cloud review / Doubao TTS / image generation need your own keys and are not required.",
+     "privacy": "No install scripts, no obfuscation or credential reads found; optional cloud review / audio / image features send data only when you invoke them; scripts/render-video-seek.js calls local ffmpeg.",
+     "residue": "After remove, node_modules 103MB to 6.7MB, no *huashu* residue; the 26 installed dependencies are removed with it.",
+     "versionRange": "Tested on DSH 0.3.0-rc.2 (Windows local headless); not on npm, installed from a local tarball.",
+     "failures": [
+       "headless never finalizes: the skill waits at the three-direction draft stage for approval → review the three and write direction-approved.md to continue.",
+       "PowerShell is denied by ACL in the sandbox (SetNamedSecurityInfoW Win32 5): screenshot / polish / lint / verify cannot run → use an environment where its scripts can execute.",
+       "Not enough disk or time: 41MB package / 103MB dependencies, 13.3s install → reserve about 100MB and do not expect a final draft from an unattended run."
+     ]
+   }
+ }
 }

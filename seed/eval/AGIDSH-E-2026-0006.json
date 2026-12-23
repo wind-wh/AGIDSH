@@ -414,5 +414,21 @@
       "manualIntervention": true,
       "traceRef": "trace://AGIDSH-E-2026-0006/T-08"
     }
-  ]
+  ],
+  "conclusion": {
+    "verdict": "depends",
+    "maxCost": "插件本体只有 192KB，但要手动凑齐 bsk（24.5MB）+ 浏览器扩展 + 常驻 daemon；国内直连 GitHub 下不动，得走转发。",
+    "six": {
+      "price": "插件免费；本体 192KB / 0 依赖 / 装 3–8s；任务本身 9s 不额外烧 token，一次性人工 + 网络成本约 4 分钟。",
+      "network": "bsk CLI 只从 github.com Releases 下载，安装脚本无超时无镜像；直连 240s 零输出，本次经东京转发 18.6s 才下完 9.69MB。",
+      "privacy": "未见读凭据行为；child_process 只用于拉起 bsk 与 installer；浏览器用你本机已登录的 Edge（扩展跑在你的浏览器会话里）。",
+      "residue": "remove 后 node_modules 与 package.json 还原、无 bsk 残留；仅剩空目录 node_modules/@wxg-prc-cpg；bsk（~/.local/bin）与扩展需自己删。",
+      "versionRange": "实测 DSH 0.3.0-rc.2（WSL web + headless），浏览器为 Windows Edge 159；插件 0.7.0。",
+      "failures": [
+        "让它自己装 bsk 直接卡死：240s 超时、日志仅 86B → 手动取 cli-v0.7.0 的 x86_64-unknown-linux-musl.tar.gz（sha256 e92f186d…）解压到 ~/.local/bin 再跑 bsk doctor。",
+        "bsk 装好仍报 no browser is connected：缺浏览器扩展 → 用本机 Chrome/Edge 加载 browser-skill-extension-v0.7.0-chrome.zip 解包目录。",
+        "纯 WSL 无桌面浏览器：chrome-headless-shell 不支持扩展 → 必须借 Windows 侧浏览器，或装完整 Chromium（约 206MB）。"
+      ]
+    }
+  }
 }

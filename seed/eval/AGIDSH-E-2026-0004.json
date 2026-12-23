@@ -277,5 +277,21 @@
       "manualIntervention": false,
       "traceRef": "trace://AGIDSH-E-2026-0004/T-05"
     }
-  ]
+  ],
+  "conclusion": {
+    "verdict": "depends",
+    "maxCost": "不花钱，但要另装 Bun（便携版 115MB）、问一句约 10 秒；卸载后 ~/.dsh/our-free-model 残留 14.6MB。",
+    "six": {
+      "price": "免费池 0 元；首字延迟均值约 16 秒、极简任务 9–11 秒，免费通道较慢，不要拿它跟自有 Key 比速度。",
+      "network": "OpenCode 免费通道在国内网络实测可用（补 Bun 后 9.1s/10.8s）；Kilo 免费池在本次出口被拒（does not serve ... on this egress）；Bun 需另行下载。",
+      "privacy": "免费池 prompt 可能被上游记录，敏感内容别发；仅在显式 discover/import 时读本机 Codex/Claude/Gemini 凭据；本地网关默认关闭、开启只绑 127.0.0.1；约每 2 分钟探测出口 IP，每 6 小时查更新。",
+      "residue": "remove 后 package.json 与 node_modules 已还原，但 ~/.dsh/our-free-model 残留 947 文件 / 14.6MB，profile 默认模型指向要改回（见清理卡 CL-01）。",
+      "versionRange": "实测 DSH 0.3.0-rc.2（Windows 11 headless）；需自备 Bun（实测便携 Bun 1.4.5 可用）。",
+      "failures": [
+        "没装 Bun：首跑直接 EXIT 1 失败 → 设 OUR_FREE_MODEL_BUN 指向 Bun 可执行文件。",
+        "选了 kilo-auto/free：被插件拒绝（EXIT 1，23s）→ 改用 deepseek-v4.1-flash-free，不要硬填 kilo 模型。",
+        "卸载后仍走免费通道：数据目录残留 14.6MB、默认模型还指着它 → 删 ~/.dsh/our-free-model 并在设置里把默认模型改回。"
+      ]
+    }
+  }
 }

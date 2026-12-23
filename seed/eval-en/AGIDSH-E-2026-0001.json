@@ -486,5 +486,21 @@
    "manualIntervention": false,
    "traceRef": "trace://AGIDSH-E-2026-0001/T-03"
   }
- ]
+ ],
+ "conclusion": {
+   "verdict": "install",
+   "maxCost": "One architecture run timed out at 480s without finishing; finalize passed in 4s after adding Chrome. Needs pnpm + Chrome; 22.3MB installed.",
+   "six": {
+     "price": "Free plugin. One architecture run timed out at 480s without ending itself; archived replay took 292s and produced a 990KB offline HTML.",
+     "network": "npm install and diagram generation do not depend on overseas services; the default update check hits archify.si and can be disabled with ARCHIFY_UPDATE_CHECK_DISABLED=1.",
+     "privacy": "No telemetry; only the PR-analysis feature reads GH_TOKEN/GITHUB_TOKEN; the update check is on by default and can be disabled.",
+     "residue": "After dsh plugin remove, node_modules went 23MB to 20K and the profile config was restored; no data directory left behind.",
+     "versionRange": "Tested on DSH 0.3.0-rc.2; the official CHANGELOG certifies only up to 0.2.2-rc.5, so 0.3.x is outside the compatibility promise.",
+     "failures": [
+       "No pnpm installed: dsh plugin add fails with ENOENT → run corepack enable pnpm first (installed in 4.3s in our test).",
+       "No Chrome/Chromium on the machine: browser-check stays skipped and delivery does not count as passed → set ARCHIFY_CHROME to Chrome or chrome-headless-shell.",
+       "Large repos have many crossing edges: the main task timed out at 480s stuck in layout optimization → limit scope with --scope first, and check the four gates in finalize-summary all pass."
+     ]
+   }
+ }
 }

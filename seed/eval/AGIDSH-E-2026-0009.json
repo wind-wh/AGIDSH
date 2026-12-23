@@ -250,5 +250,21 @@
     { "id": "T-05", "task": "Web 扩展子页签实测：皮肤（试穿/背景遮挡）/ 宠物（4 只）/ 创意工坊（dsh-market.com 目录）/ 使用统计（余额），记录加载耗时与失败请求", "result": "pass", "wallMs": 18000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0009/T-05" },
     { "id": "T-06", "task": "DSH 0.3.0-rc.3 headless 普通任务「只回复 OK」（同配置 headless profile 安装 147s），检查 13 条目 pending 警告与任务不受影响", "result": "pass", "wallMs": 5000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0009/T-06" },
     { "id": "T-07", "task": "卸载 web/headless profile 的 @linxin666/dsh-web-all（计时、核对 package.json/dump-config/node_modules 体积），手工清理 6 处残留后复测普通 headless 任务", "result": "pass", "wallMs": 5000, "tokenDelta": 0, "manualIntervention": true, "traceRef": "trace://AGIDSH-E-2026-0009/T-07" }
-  ]
+  ],
+  "conclusion": {
+    "verdict": "depends",
+    "maxCost": "web 首装 384s + headless 147s，每 profile 84MB、后台 RSS 264MB，pnpm store 还留 118MB；卸载有 6 处残留要手清。",
+    "six": {
+      "price": "插件免费；装一次约 6 分钟（web 384s / headless 147s）、每 profile 84MB、dsh web 进程 263.9MB；换来 23 个模块。",
+      "network": "核心全本地运行、界面全中文；创意工坊目录 dsh-market.com 国内直连 9s 可用；只有 GitHub 同步与 Cloudflare 隧道可能要走转发。",
+      "privacy": "默认开匿名安装遥测（每天一次、上报家族插件清单）与 remote-bridge（/ios/v1 + 127.0.0.1:45981，手机 App 默认公网中继）；在设置 → Web 扩展里可关。",
+      "residue": "remove 0s、package.json 与 dump-config 还原，但 ~/.dsh 下 6 处状态文件（约 44KB）+ pnpm store 118MB + profile yaml 两处改动要手清（见清理卡 CL-03）。",
+      "versionRange": "要求 DSH ≥ 0.3.0-rc.3（rc.2 会跳过 bundle 并提示）；实测 DSH 0.3.0-rc.3；13 个包声明 Node ^24.22.3（本机 22.24.0 可跑但有警告）。",
+      "failures": [
+        "按 README 直接装失败：ERR_PNPM_IGNORED_BUILDS（cloudflared / cpu-features / ssh2）→ 先在 profile 的 pnpm-workspace.yaml 写 allowBuilds 与 minimumReleaseAgeExclude: ['@linxin666/*']。",
+        "rc.2 上装了不生效：bundle 被静默跳过 → 先把 DSH Host 升到 0.3.0-rc.3。",
+        "headless 下 13/23 条目 pending 并每次刷 13 行警告：这些能力要等 webServer → 只用 dsh web，或忽略警告。"
+      ]
+    }
+  }
 }

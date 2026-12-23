@@ -243,5 +243,21 @@
     { "id": "T-04", "task": "负样本：普通任务「只回复 OK 两个字母」验证不误触发技能", "result": "pass", "wallMs": 6000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0008/T-04" },
     { "id": "T-05", "task": "引擎自检：`last30days.py --diagnose` 输出结构化可用来源/缺失组件", "result": "pass", "wallMs": 2000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0008/T-05" },
     { "id": "T-06", "task": "卸载：删除 ~/.agents/skills/last30days 与 ~/.config/last30days、~/.local/share/last30days，复测普通 headless 任务", "result": "pass", "wallMs": 5000, "tokenDelta": 0, "manualIntervention": false, "traceRef": "trace://AGIDSH-E-2026-0008/T-06" }
-  ]
+  ],
+  "conclusion": {
+    "verdict": "install",
+    "maxCost": "一次研究 2–6 分钟（实测 348s，首轮结果写 /tmp 丢失重跑多花 ~110s）；国内直连 Reddit 等来源基本拿不到。",
+    "six": {
+      "price": "技能免费、零 Key 即可跑（HN / GitHub / Polymarket 免费底座）；一次研究 108–348s，5–6 分钟对轻量提问偏重。",
+      "network": "免 Key 可跑，但 Reddit 不可达（brave/ddg/startpage 全 down）、Jobs 超时、缺 yt-dlp；要完整多源覆盖得配代理或 Brave/X/YouTube 凭据。",
+      "privacy": "无遥测、本次不读浏览器 Cookie（以 --no-browser-cookies 运行）；但抓来的网页内容会进模型上下文，提示注入面需自己留意。",
+      "residue": "删 ~/.agents/skills/last30days（5.7MB）即卸载；缓存 ~/.config/last30days（136KB）与 ~/.local/share/last30days（48KB）一并删后无残留。",
+      "versionRange": "实测 DSH 0.3.0-rc.2（WSL headless）；技能 v4.10.0，需 Python ≥ 3.12、零第三方依赖。",
+      "failures": [
+        "跑了三五分钟报 not found：引擎输出写进 /tmp，跨沙箱调用看不到 → 让它写当前工作目录或让 stdout 回传。",
+        "结果里完全没有 Reddit / X：国内网络来源不可达、也没配 Web 搜索后端 → 配 Brave/Serper 后端或代理；只靠 HN + GitHub 也能出摘要。",
+        "可选 Rust core 下载悄悄失败：WSL 直连下不动 → 自动回退 Python 能跑但无提示；要它就从境外转发下载并核对 sha256。"
+      ]
+    }
+  }
 }

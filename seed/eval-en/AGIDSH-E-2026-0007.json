@@ -317,5 +317,21 @@
    "manualIntervention": true,
    "traceRef": "trace://AGIDSH-E-2026-0007/T-05"
   }
- ]
+ ],
+ "conclusion": {
+   "verdict": "depends",
+   "maxCost": "~703MB npx cache + 32.8MB engine + 28MB state, ~107MB resident memory; uninstall still needs manual config and memory cleanup.",
+   "six": {
+     "price": "Open source and free, no API key needed by default (noop + bm25); first launch downloads a 33MB engine from GitHub (direct download timed out) and the first MCP session takes ~74s.",
+     "network": "The core works, but the first-run engine downloads only from github.com (~27KB/s, not finished within the 300s cap); no China mirror switch is documented, so bring a mirror or proxy for iii-engine.",
+     "privacy": "Runs locally with no key by default; hooks record conversations automatically, limit that with AGENTMEMORY_CAPTURE_ALLOW/DENY; vector search is off by default.",
+     "residue": "After remove, the 28MB data dir, ~/.dsh/cordis.patch.yml, ~/.dsh/AGENTS.md and ~703MB of npx cache stay (see cleanup card CL-02).",
+     "versionRange": "Tested on DSH 0.3.0-rc.2 (WSL headless); plugin 0.9.36, engine iii-engine v0.25.1.",
+     "failures": [
+       "Daemon will not start: the first-run iii-engine download from GitHub hits the 300s cap → fetch the 32.8MB binary from a mirror, verify sha256, put it at ~/.agentmemory/bin/iii.",
+       "Memory tools stop working after a while: hooks hard-code the absolute npx cache path, so clearing the cache breaks them → re-run agentmemory connect dsh --with-hooks.",
+       "Leftovers after uninstall: remove --force keeps the 28MB data dir and two DSH config files in non-interactive mode → delete them per cleanup card CL-02."
+     ]
+   }
+ }
 }
