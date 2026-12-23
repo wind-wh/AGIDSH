@@ -1,6 +1,21 @@
 ---
-/** 插件详情页 · 默认语言 (en) 入口。逻辑在共享组件中。 */
+/** 插件详情页 · 默认语言 (en) 入口。逻辑在共享组件中。
+ *  未知 slug 必须在这里判 404 并返回：在组件里 Astro.rewrite("/404") 会因已开始流式输出而变成 200 + Internal server error。 */
 import PluginPage from "../../components/PluginPage.astro";
+import { getEmDashEntry, decodeSlug } from "emdash";
+
+export const prerender = false;
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
+const { entry, error } = await getEmDashEntry("plugins", slug, { locale: Astro.currentLocale ?? "en" });
+if (error) throw error;
+if (!entry) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
 ---
 
 <PluginPage />
