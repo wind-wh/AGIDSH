@@ -1,0 +1,295 @@
+---
+/** /inspect 与 /zh-CN/inspect：自动巡检 CI 状态页（读 dsh_inspect_runs）。 */
+import { getLatestInspect, getInspectRuns } from "../lib/inspect/repo";
+
+const locale = Astro.currentLocale ?? "en";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+
+const latest = getLatestInspect();
+const runs = getInspectRuns(10);
+const total = latest?.checksTotal || 0;
+const passed = latest?.checksPassed || 0;
+const failedCount = Math.max(0, total - passed);
+const drift = !!(latest?.version && latest?.siteVersion && latest.version !== latest.siteVersion);
+const pass = latest?.status === "pass";
+
+const CHECK_LABELS: Record<string, { zh: string; en: string }> = {
+	registry_latest: { zh: "解析 npm 最新版", en: "Resolve latest npm version" },
+	install: { zh: "清空 /app 全新安装", en: "Fresh install (empty /app)" },
+	cli_version: { zh: "dsh --version", en: "dsh --version" },
+	cli_help: { zh: "dsh --help", en: "dsh --help" },
+	web_help: { zh: "dsh web --help（--no-open / --port）", en: "dsh web --help (--no-open / --port)" },
+	web_boot_and_http: { zh: "启动 Web + 带 token 首屏 HTTP", en: "Boot web + token first-page HTTP" },
+	simulated_fail: { zh: "模拟失败（测试用）", en: "Simulated failure (test)" },
+};
+const checkLabel = (name: string) => (zh ? CHECK_LABELS[name]?.zh || name : CHECK_LABELS[name]?.en || name);
+const fmtTime = (iso: string) => {
+	if (!iso) return "—";
+	try {
+		return new Intl.DateTimeFormat("zh-CN", {
+			timeZone: "Asia/Shanghai",
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			hour12: false,
+		}).format(new Date(iso));
+	} catch {
+		return iso;
+	}
+};
+const fmtDur = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms || 0}ms`);
+const issueText = (kind: string) => {
+	if (!kind) return "—";
+	if (kind === "failure" || kind === "drift") return zh ? "已自动建单" : "Issue opened";
+	if (kind.endsWith("-dedup")) return zh ? "已建单（去重）" : "Issue exists";
+	if (kind === "issue-error") return zh ? "建单失败" : "Issue failed";
+	return kind;
+};
+---
+
+<div class="ip-page">
+	<header class="ip-hero">
+		<nav class="ip-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Auto inspection", "自动巡检")}</span></nav>
+		<span class="ip-kicker">AUTO INSPECTION · {t("CI", "自动巡检 CI")} V1.0</span>
+		<h1>{t("Every day we run the newest DSH in a sandbox, so we know it broke before you do.", "每天用最新 DSH 自己跑一遍，坏了先于用户知道。")}</h1>
+		<p class="ip-sub">
+			{t(
+				"A minimal Node 24 root filesystem + Linux namespaces pulls the latest @deepseek-ai/dsh from npm, installs it from scratch, runs the CLI help commands, boots the web UI and checks the first page over HTTP. Any failure, or a newer npm version than our tracked release, opens a Gitee issue automatically.",
+				"一个 Node 24 最小 rootfs + Linux namespaces 沙箱，从 npm 拉取最新 @deepseek-ai/dsh：清空重装、跑 CLI 帮助命令、真实启动 Web 并带 token 取首屏 HTML。任一检查失败，或 npm 已发新版而站内动态还没跟上，就自动开 Gitee issue 提醒维护者。",
+			)}
+		</p>
+		<p class="ip-meta">
+			<span>{t("Runs", "调度")} {t("10:10 / 22:10", "每日 10:10 / 22:10")} ({t("Beijing", "北京时间")})</span>
+			<span>{t("Sandbox", "沙箱")} Node v24.24 · unshare(mount/pid/uts/ipc) · uid 1000</span>
+			<span>{t("Table", "结果表")} <code>dsh_inspect_runs</code></span>
+		</p>
+	</header>
+
+	{latest ? (
+		<section class={`ip-card ${pass ? "is-pass" : "is-fail"}`} aria-labelledby="ip-latest-title" data-inspect-status={latest.status} data-inspect-version={latest.version}>
+			<div class="ip-card-left">
+				<span class="ip-card-label">{t("Latest run", "最近一次巡检")}</span>
+				<span class={`ip-badge ${pass ? "is-pass" : "is-fail"}`}>{pass ? t("PASSED", "通过") : t("FAILED", "失败")}</span>
+				<div class="ip-ver">v{latest.version || "—"}</div>
+				<div class="ip-when"><time datetime={latest.runAt}>{fmtTime(latest.runAt)}</time> · {fmtDur(latest.durationMs)}</div>
+				<div class="ip-counts">
+					<span class="ip-cnt"><b>{passed}/{total}</b> {t("checks", "项通过")}</span>
+					{latest.registry && <span class="ip-cnt">{t("registry", "安装源")} <b>{latest.registry}</b></span>}
+					{latest.nodeVersion && <span class="ip-cnt">Node <b>{latest.nodeVersion}</b></span>}
+				</div>
+				{latest.issueNumber && (
+					<p class="ip-issue" data-inspect-issue>
+						<b>{t("Notified", "已提醒维护者")}</b>
+						{t("Gitee issue", "Gitee issue")} #{latest.issueNumber}
+						{latest.issueKind?.endsWith("-dedup") ? t(" (same issue already open)", "（同一问题未重复建单）") : ""}
+					</p>
+				)}
+			</div>
+			<div class="ip-card-main">
+				<h2 id="ip-latest-title">{t("Checks in this run", "本次检查明细")}</h2>
+				{drift && (
+					<p class="ip-drift" data-inspect-drift>
+						<b>{t("Version drift", "版本漂移")}</b>
+						{t(
+							`npm already ships ${latest.version}, but our release radar still tracks ${latest.siteVersion}. The sync + editorial impact note is pending.`,
+							`npm 已发布 ${latest.version}，站内「版本动态」仍记录 ${latest.siteVersion}——同步与影响解读还没跟上，已自动建单提醒。`,
+						)}
+						<a href={zh ? "/zh-CN/releases/" : "/releases/"}>{t("Release radar →", "版本动态 →")}</a>
+					</p>
+				)}
+				<ul class="ip-checks">
+					{latest.checks.map((c: any) => (
+						<li class={`ip-check ${c.skipped ? "is-skip" : c.ok ? "is-ok" : "is-fail"}`} data-check={c.name}>
+							<span class="ip-dot" aria-hidden="true"></span>
+							<div class="ip-check-body">
+								<div class="ip-check-head">
+									<b>{checkLabel(c.name)}</b>
+									<code>{c.name}</code>
+									<span class="ip-check-ms">{c.ok ? (c.ms ? fmtDur(c.ms) : "") : c.skipped ? t("skipped", "跳过") : t("FAILED", "失败")}</span>
+								</div>
+								<p>{c.detail}</p>
+							</div>
+						</li>
+					))}
+				</ul>
+				<div class="ip-actions">
+					<a href={zh ? "/zh-CN/start/" : "/start/"}>{t("Start page →", "开始页 →")}</a>
+					<a href={zh ? "/zh-CN/troubleshooting/" : "/troubleshooting/"}>{t("Troubleshooting →", "排错手册 →")}</a>
+					<a href={zh ? "/zh-CN/releases/" : "/releases/"}>{t("Release radar →", "版本动态 →")}</a>
+				</div>
+			</div>
+		</section>
+	) : (
+		<section class="ip-card is-empty">
+			<p>{t("No inspection runs recorded yet. The first scheduled run will land here.", "还没有巡检记录：等首次定时任务跑完，这里会自动显示结果。")}</p>
+		</section>
+	)}
+
+	<section class="ip-cover" aria-label={t("What it checks", "巡检口径")}>
+		<div class="ip-cov">
+			<span class="ip-cov-no">01</span>
+			<h2>{t("What it runs", "测了什么")}</h2>
+			<p>{t("Latest version from npm → fresh install (npmmirror first, official fallback) → dsh --version / --help → dsh web --help → dsh web --no-open --port 0 + token redirect to a 200 first page with the DeepSeek Harness title.", "npm 最新版本 → 清空重装（npmmirror 优先、官方回退）→ dsh --version / --help → dsh web --help（--no-open / --port）→ dsh web --no-open --port 0 启动，带 token 跟随 303 取到 200 首屏且标题为 DeepSeek Harness。")}</p>
+		</div>
+		<div class="ip-cov">
+			<span class="ip-cov-no">02</span>
+			<h2>{t("How it is isolated", "怎么隔离")}</h2>
+			<p>{t("A 145MB Node 24 rootfs under /opt/emdash/inspect (no host filesystem view), unshare mount/pid/uts/ipc namespaces, chroot and uid 1000; /app is wiped before every install.", "生产 /opt/emdash/inspect 下的 Node 24 最小 rootfs（看不到宿主机文件系统），unshare mount/pid/uts/ipc 命名空间 + chroot + uid 1000；每次安装前清空 /app。没有 Docker，也不依赖 Docker Hub。")}</p>
+		</div>
+		<div class="ip-cov">
+			<span class="ip-cov-no">03</span>
+			<h2>{t("When it opens an issue", "什么情况会建单")}</h2>
+			<p>{t("Any failed check, or npm latest newer than our tracked dsh_releases version → Gitee issue with the full check table; same version + same failure is de-duplicated.", "任一检查失败，或 npm 最新版高于站内 dsh_releases 记录 → 自动开 Gitee issue（附完整检查表与日志）；同版本同原因去重，不刷单。")}</p>
+		</div>
+		<div class="ip-cov">
+			<span class="ip-cov-no">04</span>
+			<h2>{t("What it does not cover", "没覆盖什么")}</h2>
+			<p>{t("Real model calls and plugin runtime (needs credentials / dynamic sandbox); L0 is a separate static screening. Passing here means install & boot path is healthy, not every feature.", "真实模型调用与插件运行时（需要凭据 / 动态沙箱）；L0 是另一条静态体检线。这里通过代表「安装与启动链路健康」，不代表每个功能都验证过。")}</p>
+		</div>
+	</section>
+
+	<section class="ip-history" aria-labelledby="ip-history-title">
+		<div class="ip-sec-head">
+			<div>
+				<span class="ip-kicker">HISTORY</span>
+				<h2 id="ip-history-title">{t("Recent runs", "最近巡检记录")}</h2>
+			</div>
+			<p>{t("Kept in localStorage? No — in SQLite; last 60 runs retained, newest 10 shown.", "存 SQLite（保留最近 60 次），这里展示最新 10 次。")}</p>
+		</div>
+		{runs.length > 0 ? (
+			<div class="ip-table-wrap">
+				<table class="ip-table">
+					<thead>
+						<tr>
+							<th>{t("Time (Beijing)", "时间（北京）")}</th>
+							<th>{t("Version", "版本")}</th>
+							<th>{t("Site tracks", "站内动态")}</th>
+							<th>{t("Result", "结果")}</th>
+							<th>{t("Passed", "通过")}</th>
+							<th>{t("Duration", "耗时")}</th>
+							<th>{t("Registry", "安装源")}</th>
+							<th>{t("Alert", "提醒")}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{runs.map((r) => (
+							<tr data-run={r.runAt}>
+								<td><time datetime={r.runAt}>{fmtTime(r.runAt)}</time></td>
+								<td><code>v{r.version || "—"}</code></td>
+								<td><code>{r.siteVersion ? `v${r.siteVersion}` : "—"}</code></td>
+								<td><span class={`ip-pill ${r.status === "pass" ? "is-pass" : "is-fail"}`}>{r.status === "pass" ? t("pass", "通过") : t("fail", "失败")}</span></td>
+								<td>{r.checksPassed}/{r.checksTotal}</td>
+								<td>{fmtDur(r.durationMs)}</td>
+								<td>{r.registry || "—"}</td>
+								<td>{issueText(r.issueKind)}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		) : (
+			<p class="ip-empty">{t("No history yet.", "暂无记录。")}</p>
+		)}
+	</section>
+
+	<footer class="ip-rev">
+		<h2>{t("Revision log", "修订记录")}</h2>
+		<ul>
+			<li><time>2026-12-23</time><b>v1.0</b><span>{t("First release: Node 24 rootfs + namespaces sandbox, 6 checks, Gitee issue on failure/drift with de-duplication, SQLite history, public status page.", "首版：Node 24 rootfs + namespaces 沙箱、6 项检查、失败/漂移自动建 Gitee issue 并去重、SQLite 记录、公开状态页。")}</span></li>
+		</ul>
+		<p class="ip-foot">
+			{t(
+				"Data source: dsh_inspect_runs written by /opt/emdash/scripts/dsh-inspect.mjs (cron 10:10 / 22:10 Beijing). This is static + boot-path verification, not a replacement for TRACE-DSH evaluation or L0 screening.",
+				"数据来源：`/opt/emdash/scripts/dsh-inspect.mjs` 写入的 dsh_inspect_runs（cron 每日 10:10 / 22:10）。这是安装与启动链路巡检，不替代 TRACE-DSH 评测与 L0 静态体检。",
+			)}
+		</p>
+	</footer>
+</div>
+
+<style>
+	.ip-page { max-width: 1060px; margin: 0 auto; padding: 1.1rem 0 3rem; }
+	.ip-hero { padding: 0 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+	.ip-crumb { display: flex; gap: 0.4rem; font-size: 0.78rem; color: var(--color-text-muted); }
+	.ip-crumb a { color: inherit; text-decoration: none; }
+	.ip-crumb a:hover { text-decoration: underline; }
+	.ip-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.ip-hero h1 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.27; }
+	.ip-sub { margin: 0; max-width: 54rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.ip-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; margin: 0.15rem 0 0; font-size: 0.72rem; color: var(--color-text-muted); }
+	.ip-meta code { font-family: var(--font-mono, monospace); color: var(--color-text-secondary); }
+
+	.ip-card { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 0.9rem; margin: 1rem 1rem 0; padding: 0.9rem; border: 1px solid var(--color-border); border-radius: 0.25rem; background: var(--color-surface); }
+	.ip-card.is-pass { border-color: color-mix(in srgb, #4ade80 50%, var(--color-border)); border-left: 4px solid #4ade80; }
+	.ip-card.is-fail { border-color: color-mix(in srgb, #f87171 55%, var(--color-border)); border-left: 4px solid #f87171; }
+	.ip-card.is-empty { display: block; }
+	@media (max-width: 760px) { .ip-card { grid-template-columns: 1fr; } }
+	.ip-card-left { display: flex; flex-direction: column; gap: 0.35rem; padding-right: 0.8rem; border-right: 1px dashed var(--color-border); }
+	@media (max-width: 760px) { .ip-card-left { border-right: 0; border-bottom: 1px dashed var(--color-border); padding: 0 0 0.65rem; } }
+	.ip-card-label { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; color: var(--color-text-muted); text-transform: uppercase; }
+	.ip-badge { align-self: flex-start; display: inline-flex; align-items: center; padding: 0.1rem 0.5rem; border: 1px solid currentColor; border-radius: 0.18rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; }
+	.ip-badge.is-pass { color: #86efac; background: color-mix(in srgb, #4ade80 12%, transparent); }
+	.ip-badge.is-fail { color: #fca5a5; background: color-mix(in srgb, #f87171 12%, transparent); }
+	.ip-ver { font-family: var(--font-mono, monospace); font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+	.ip-when { font-size: 0.73rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.ip-counts { display: flex; flex-direction: column; gap: 0.2rem; margin-top: 0.15rem; font-size: 0.73rem; color: var(--color-text-secondary); }
+	.ip-cnt b { color: var(--color-text); font-variant-numeric: tabular-nums; }
+	.ip-issue { margin: 0.25rem 0 0; padding: 0.35rem 0.45rem; border: 1px dashed color-mix(in srgb, #fbbf24 55%, var(--color-border)); border-radius: 0.18rem; font-size: 0.71rem; line-height: 1.6; color: var(--color-text-secondary); }
+	.ip-issue b { display: block; font-size: 0.64rem; letter-spacing: 0.04em; color: #fcd34d; }
+	.ip-card-main { min-width: 0; }
+	.ip-card-main h2 { margin: 0 0 0.4rem; font-size: 0.96rem; font-weight: 800; }
+	.ip-drift { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.45rem; margin: 0 0 0.5rem; padding: 0.45rem 0.55rem; border: 1px solid color-mix(in srgb, #fbbf24 55%, var(--color-border)); border-radius: 0.2rem; background: color-mix(in srgb, #fbbf24 7%, transparent); font-size: 0.77rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.ip-drift b { font-size: 0.66rem; letter-spacing: 0.04em; color: #fcd34d; flex: none; }
+	.ip-drift a { color: var(--color-accent-ink, var(--color-accent)); white-space: nowrap; }
+	.ip-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.32rem; }
+	.ip-check { display: flex; align-items: flex-start; gap: 0.45rem; padding: 0.42rem 0.5rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: color-mix(in srgb, #0c1b2e 35%, transparent); }
+	.ip-check.is-fail { border-color: color-mix(in srgb, #f87171 55%, var(--color-border)); background: color-mix(in srgb, #f87171 6%, transparent); }
+	.ip-check.is-skip { opacity: 0.75; }
+	.ip-dot { flex: none; width: 0.5rem; height: 0.5rem; margin-top: 0.36rem; border-radius: 50%; background: var(--color-text-muted); }
+	.ip-check.is-ok .ip-dot { background: #4ade80; }
+	.ip-check.is-fail .ip-dot { background: #f87171; }
+	.ip-check-body { min-width: 0; flex: 1; }
+	.ip-check-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.4rem; }
+	.ip-check-head b { font-size: 0.78rem; font-weight: 750; color: var(--color-text); }
+	.ip-check-head code { font-family: var(--font-mono, monospace); font-size: 0.62rem; color: var(--color-text-muted); }
+	.ip-check-ms { margin-left: auto; font-size: 0.66rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.ip-check.is-fail .ip-check-ms { color: #fca5a5; font-weight: 700; }
+	.ip-check-body p { margin: 0.12rem 0 0; font-size: 0.74rem; line-height: 1.58; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+	.ip-actions { display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; margin-top: 0.55rem; font-size: 0.74rem; }
+	.ip-actions a { color: var(--color-accent-ink, var(--color-accent)); text-decoration: none; }
+	.ip-actions a:hover { text-decoration: underline; }
+
+	.ip-cover { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; padding: 0 1rem; margin-top: 1rem; }
+	@media (max-width: 900px) { .ip-cover { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 560px) { .ip-cover { grid-template-columns: 1fr; } }
+	.ip-cov { padding: 0.65rem 0.72rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: var(--color-surface); }
+	.ip-cov-no { display: block; font-size: 0.64rem; letter-spacing: 0.1em; color: var(--color-accent); font-weight: 700; }
+	.ip-cov h2 { margin: 0.12rem 0 0.22rem; font-size: 0.84rem; font-weight: 750; }
+	.ip-cov p { margin: 0; font-size: 0.74rem; line-height: 1.64; color: var(--color-text-secondary); }
+
+	.ip-history { padding: 0 1rem; margin-top: 1.5rem; }
+	.ip-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.4rem 1rem; margin-bottom: 0.5rem; }
+	.ip-sec-head h2 { margin: 0.08rem 0 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+	.ip-sec-head p { margin: 0; font-size: 0.72rem; color: var(--color-text-muted); }
+	.ip-table-wrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: 0.2rem; background: var(--color-surface); }
+	.ip-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; min-width: 720px; }
+	.ip-table th, .ip-table td { padding: 0.45rem 0.55rem; text-align: left; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+	.ip-table th { font-size: 0.66rem; letter-spacing: 0.03em; color: var(--color-text-muted); font-weight: 700; background: color-mix(in srgb, #0c1b2e 35%, transparent); }
+	.ip-table tr:last-child td { border-bottom: 0; }
+	.ip-table code { font-family: var(--font-mono, monospace); font-size: 0.7rem; color: var(--color-text-secondary); }
+	.ip-pill { display: inline-flex; padding: 0.04rem 0.36rem; border: 1px solid currentColor; border-radius: 0.15rem; font-size: 0.64rem; font-weight: 700; }
+	.ip-pill.is-pass { color: #86efac; }
+	.ip-pill.is-fail { color: #fca5a5; }
+	.ip-empty { font-size: 0.78rem; color: var(--color-text-muted); }
+
+	.ip-rev { margin: 1.3rem 1rem 0; padding-top: 0.9rem; border-top: 1px solid var(--color-border); }
+	.ip-rev h2 { margin: 0 0 0.45rem; font-size: 0.95rem; font-weight: 750; }
+	.ip-rev ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.3rem; }
+	.ip-rev li { display: flex; flex-wrap: wrap; gap: 0.35rem 0.55rem; align-items: baseline; font-size: 0.78rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.ip-rev time { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.ip-rev li b { color: var(--color-accent); font-size: 0.72rem; }
+	.ip-foot { margin: 0.55rem 0 0; padding-top: 0.55rem; border-top: 1px dashed var(--color-border); font-size: 0.74rem; line-height: 1.7; color: var(--color-text-muted); }
+	.ip-foot code { font-family: var(--font-mono, monospace); font-size: 0.7rem; }
+</style>

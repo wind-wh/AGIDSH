@@ -1,6 +1,7 @@
 ---
 /** /releases 与 /zh-CN/releases：DSH 版本动态（Release Radar）——官方 Release 自动同步 + 编辑部影响解读。 */
 import { getReleases } from "../lib/releases/repo";
+import { getLatestInspect } from "../lib/inspect/repo";
 import {
 	RELEASE_CATS,
 	RELEASE_NOTES,
@@ -57,6 +58,7 @@ const totalReleases = releases.length;
 const prereleaseCount = releases.filter((r) => r.prerelease).length;
 const fallbackNoteCount = Object.keys(RELEASE_NOTES).length;
 const latestFetched = latest?.fetchedAt || "";
+const inspect = getLatestInspect();
 ---
 
 <div class="rl-page">
@@ -72,6 +74,12 @@ const latestFetched = latest?.fetchedAt || "";
 		</p>
 		<p class="rl-source" data-rl-source>
 			<span class="rl-src-chip">{t("Official source · auto-synced", "官方原文 · 自动同步")}</span>
+			{inspect && (
+				<a class={`rl-insp is-${inspect.status}`} href={zh ? "/zh-CN/inspect/" : "/inspect/"} data-inspect-status={inspect.status}>
+					{t("Auto inspection", "自动巡检")}：{inspect.status === "pass" ? t("passed", "通过") : t("failed", "失败")}
+					{inspect.version ? ` · v${inspect.version}` : ""} · {fmtSync(inspect.runAt).slice(0, 16)}
+				</a>
+			)}
 			<span>{t("Repo", "仓库")} <code>deepseek-ai/deepseek-harness</code></span>
 			<span>{t("Versions", "版本")} {totalReleases}（{t("prerelease", "预发布")} {prereleaseCount}）</span>
 			{latestFetched && <span>{t("Synced", "同步于")} {fmtSync(latestFetched)}</span>}
@@ -269,6 +277,10 @@ const latestFetched = latest?.fetchedAt || "";
 	.rl-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.7rem; margin: 0.15rem 0 0; font-size: 0.72rem; color: var(--color-text-muted); }
 	.rl-source code { font-family: var(--font-mono, monospace); font-size: 0.7rem; color: var(--color-text-secondary); }
 	.rl-src-chip { padding: 0.1rem 0.45rem; border: 1px solid color-mix(in srgb, #4ade80 55%, var(--color-border)); border-radius: 0.2rem; color: #86efac; font-weight: 700; letter-spacing: 0.02em; }
+	.rl-insp { padding: 0.1rem 0.45rem; border: 1px solid var(--color-border); border-radius: 0.2rem; font-size: 0.7rem; text-decoration: none; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+	.rl-insp.is-pass { border-color: color-mix(in srgb, #4ade80 45%, var(--color-border)); color: #86efac; }
+	.rl-insp.is-fail { border-color: color-mix(in srgb, #f87171 55%, var(--color-border)); color: #fca5a5; }
+	.rl-insp:hover { text-decoration: underline; }
 
 	.rl-spot { display: grid; grid-template-columns: 235px minmax(0, 1fr); gap: 0.9rem; margin: 1rem 1rem 0; padding: 0.9rem; border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-border)); border-left-width: 4px; border-radius: 0.25rem; background: color-mix(in srgb, var(--color-accent) 6%, var(--color-surface)); }
 	@media (max-width: 760px) { .rl-spot { grid-template-columns: 1fr; } }

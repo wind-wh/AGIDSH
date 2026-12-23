@@ -1,0 +1,12 @@
+---
+import Base from "../../../layouts/Base.astro";
+import InspectPage from "../../../components/InspectPage.astro";
+
+export const prerender = false;
+---
+<Base
+	title="自动巡检 CI：每天用最新 DSH 在沙箱里跑一遍 | AGIDSH"
+	description="AGIDSH 自动巡检 CI：每天在 Node 24 最小 rootfs + Linux namespaces 沙箱里从 npm 全新安装最新 @deepseek-ai/dsh，跑 CLI 检查、启动 Web 并验证首屏 HTTP；失败或版本漂移自动开 Gitee issue。"
+>
+	<InspectPage />
+</Base>

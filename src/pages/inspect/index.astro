@@ -1,0 +1,12 @@
+---
+import Base from "../../layouts/Base.astro";
+import InspectPage from "../../components/InspectPage.astro";
+
+export const prerender = false;
+---
+<Base
+	title="DSH auto inspection CI: we boot the newest release in a sandbox every day | AGIDSH"
+	description="AGIDSH auto-inspection CI: every day a Node 24 rootfs + Linux namespaces sandbox installs the latest @deepseek-ai/dsh from npm, runs CLI checks, boots the web UI and checks HTTP. Failures or version drift open a Gitee issue automatically."
+>
+	<InspectPage />
+</Base>

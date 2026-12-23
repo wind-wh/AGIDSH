@@ -32,6 +32,8 @@ export const GET: APIRoute = async () => {
 		["/zh-CN/troubleshooting/", "0.7"],
 		["/releases/", "0.7"],
 		["/zh-CN/releases/", "0.7"],
+		["/inspect/", "0.6"],
+		["/zh-CN/inspect/", "0.6"],
 		["/play/", "0.7"],
 		["/zh-CN/play/", "0.7"],
 		["/decisions/", "0.7"],
