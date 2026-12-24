@@ -13,7 +13,7 @@ import { warmupXsl } from "./lib/xsl/engine";
 import { CATEGORY_TO_SCENE } from "./data/scenes";
 
 const STATIC_MAP: Record<string, string> = {
-	"/about.html": "/",
+	"/about.html": "/about/",
 	"/kinds.html": "/plugins/",
 	"/stats.html": "/",
 	"/rankings.html": "/plugins/",

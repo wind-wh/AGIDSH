@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import AboutPage from "../components/AboutPage.astro";
+
+export const prerender = false;
+---
+<Base
+	title="关于本站"
+	description="AGI DSH · 探索者（agidsh.com）是面向中文用户的 DeepSeek Harness 社区资料站：13 个工作场景的插件门户、L0 静态体检、TRACE-DSH 实测报告与排错手册；只做信息整理，不做选型顾问。"
+>
+	<AboutPage />
+</Base>

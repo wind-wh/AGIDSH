@@ -29,6 +29,7 @@ export const GET: APIRoute = async () => {
 		["/inspect/", "0.6"],
 		["/play/", "0.7"],
 		["/evaluation/", "0.6"],
+		["/about/", "0.4"],
 		["/l0/", "0.7"],
 		["/sitemap.xml", "0.5"],
 	];

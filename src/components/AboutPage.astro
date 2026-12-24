@@ -1,0 +1,77 @@
+---
+/** /about：关于本站（事实性说明：站点是什么、有什么、内容口径、数据与纠错、备案与声明）。 */
+const BLOCKS = [
+	{
+		k: "本站有什么",
+		items: [
+			"插件门户：13 个工作场景 + 1 个平台层，公开 71 个精选条目；库内 10,751 个已发布插件。未入选条目保留独立页面并标注 noindex。",
+			"L0 静态体检：对 10,751 个插件做只读初筛（GitHub 元数据、仓库树、源码静态扫描、人工抽查）；截至 2026-12-24：通过 8,080 / 注意 2,630 / 风险 2 / 未检 39。L0 不运行插件代码，也不构成安全担保。",
+			"L1 实测评测：TRACE-DSH v1.0，五维 20 项各 0–5 分 + 硬门槛封顶；已发布 10 份报告，每份列出实测环境、版本、日期、分项证据引文与复核到期日。",
+			"其他栏目：/start 上手步骤（含 Windows 11 实机复测）、排错手册 26 条、DeepSeek Harness 指南 8 卷、玩法专栏、版本动态、自动巡检 CI、L0 结果总览。",
+		],
+	},
+	{
+		k: "内容口径",
+		items: [
+			"只做信息整理：只写可核对的功能、明确限制、集成与部署方式、价格与版本（注明来源与日期）、已知风险与待验证项；素材不足时写「素材不足，无法判断」。",
+			"不使用人群标签与结论式判断；评测分数只对应标注的版本、环境与任务集。",
+			"不接付费收录与商业推广；插件信息、体检与评测数据来自公开仓库信息与本站实跑。",
+		],
+	},
+	{
+		k: "数据与纠错",
+		items: [
+			"插件基础信息来自 GitHub / npm 公开信息；L0 结果每日对新增插件自动补检；评测报告到期后进入复核队列。",
+			"发现事实错误或过期信息：页脚「纠错 / 反馈本页」会带上本页标题与链接，7 日内公开修订；也可邮件至 sand-li@foxmail.com。",
+		],
+	},
+];
+
+const FOOT = "AGI DSH · 探索者（agidsh.com）是面向中文用户的 DeepSeek Harness（DSH）社区资料站，由社区维护，非 DeepSeek 官方；DeepSeek、DeepSeek Harness 等名称与商标归其权利人所有。";
+---
+
+<div class="about-page">
+	<header class="about-head">
+		<p class="about-kicker">ABOUT · 关于本站</p>
+		<h1>关于 AGI DSH · 探索者</h1>
+		<p class="about-lead">{FOOT}</p>
+	</header>
+
+	{BLOCKS.map((b) => (
+		<section class="about-card">
+			<h2>{b.k}</h2>
+			<ul>
+				{b.items.map((x) => <li>{x}</li>)}
+			</ul>
+		</section>
+	))}
+
+	<section class="about-card">
+		<h2>备案与联系</h2>
+		<ul>
+			<li>
+				备案号：<a href="https://beian.miit.gov.cn/" rel="noopener">粤ICP备2026213584号-1</a>
+			</li>
+			<li>评测申诉与纠错：<a href="mailto:sand-li@foxmail.com">sand-li@foxmail.com</a></li>
+			<li>联系站长：<a href="mailto:wind7342@agent.qq.com">wind7342@agent.qq.com</a></li>
+		</ul>
+	</section>
+
+	<p class="about-foot">
+		返回 <a href="/plugins/">插件门户</a> · <a href="/l0/">L0 体检总览</a> · <a href="/evaluation/">评测方法</a> · <a href="/start/">上手指南</a>
+	</p>
+</div>
+
+<style>
+	.about-page { max-width: 900px; margin: 0 auto; padding: 1.1rem 1.1rem 3rem; }
+	.about-head { border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface)); padding: 1rem 1.15rem; margin-bottom: 0.7rem; }
+	.about-kicker { margin: 0 0 0.35rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--color-accent-ink); }
+	.about-head h1 { margin: 0 0 0.45rem; font-size: 1.35rem; font-weight: 750; color: var(--color-text); }
+	.about-lead { margin: 0; font-size: 0.86rem; line-height: 1.75; color: var(--color-text-secondary); }
+	.about-card { border: 1px solid var(--color-border); border-radius: 0.9rem; background: var(--color-surface); padding: 1rem 1.15rem; margin-bottom: 0.7rem; }
+	.about-card h2 { margin: 0 0 0.55rem; font-size: 0.98rem; font-weight: 750; color: var(--color-text); }
+	.about-card ul { margin: 0; padding-left: 1.1rem; }
+	.about-card li { margin: 0.32rem 0; font-size: 0.84rem; line-height: 1.75; color: var(--color-text-secondary); }
+	.about-card a, .about-foot a { color: var(--color-accent-ink); }
+	.about-foot { margin: 0.9rem 0 0; font-size: 0.78rem; color: var(--color-text-muted); }
+</style>
