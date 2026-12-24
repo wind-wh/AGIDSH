@@ -433,13 +433,13 @@ export const START_BRANCHES: StartBranch[] = [
 
 /** Windows 实机截图（0.3.0-rc.4 / 2026-12-23 / public/start/ 脱敏版）。 */
 export const START_SHOTS: StartShot[] = [
-	{ file: "win-01-preview-notice.png", captionZh: "首次打开：预览版说明弹窗", captionEn: "First open: preview notice dialog" },
-	{ file: "win-02-first-open.png", captionZh: "「开始使用」弹窗：添加 API Key 或登录", captionEn: "'开始使用' dialog: add an API key or sign in" },
-	{ file: "win-03-no-model-tooltip.png", captionZh: "未配置模型：点「请选择模型」只显示「暂无可用模型」", captionEn: "No model configured: the picker shows 暂无可用模型" },
-	{ file: "win-04-settings-model.png", captionZh: "设置 → 模型：DeepSeek API 未配置密钥 + 添加模型提供商", captionEn: "Settings → Model: DeepSeek API has no key + add provider" },
-	{ file: "win-05-pick-models.png", captionZh: "获取可用模型：勾选模型后点「更新列表」", captionEn: "Fetch models: tick a model, then click 更新列表" },
-	{ file: "win-06-provider-created.png", captionZh: "自定义提供商建好后显示绿点", captionEn: "Custom provider created, shown with a green dot" },
-	{ file: "win-07-model-list.png", captionZh: "右下角模型菜单：选中刚加的模型", captionEn: "Bottom-right model menu: pick the new model" },
-	{ file: "win-08-typed.png", captionZh: "输入第一条消息，发送键变蓝", captionEn: "First message typed, send button turns blue" },
-	{ file: "win-09-first-reply.png", captionZh: "收到回复：「已完成，用时 2 秒」", captionEn: "Reply received: '已完成，用时 2 秒'" },
+	{ file: "win-01-preview-notice.webp", captionZh: "首次打开：预览版说明弹窗", captionEn: "First open: preview notice dialog" },
+	{ file: "win-02-first-open.webp", captionZh: "「开始使用」弹窗：添加 API Key 或登录", captionEn: "'开始使用' dialog: add an API key or sign in" },
+	{ file: "win-03-no-model-tooltip.webp", captionZh: "未配置模型：点「请选择模型」只显示「暂无可用模型」", captionEn: "No model configured: the picker shows 暂无可用模型" },
+	{ file: "win-04-settings-model.webp", captionZh: "设置 → 模型：DeepSeek API 未配置密钥 + 添加模型提供商", captionEn: "Settings → Model: DeepSeek API has no key + add provider" },
+	{ file: "win-05-pick-models.webp", captionZh: "获取可用模型：勾选模型后点「更新列表」", captionEn: "Fetch models: tick a model, then click 更新列表" },
+	{ file: "win-06-provider-created.webp", captionZh: "自定义提供商建好后显示绿点", captionEn: "Custom provider created, shown with a green dot" },
+	{ file: "win-07-model-list.webp", captionZh: "右下角模型菜单：选中刚加的模型", captionEn: "Bottom-right model menu: pick the new model" },
+	{ file: "win-08-typed.webp", captionZh: "输入第一条消息，发送键变蓝", captionEn: "First message typed, send button turns blue" },
+	{ file: "win-09-first-reply.webp", captionZh: "收到回复：「已完成，用时 2 秒」", captionEn: "Reply received: '已完成，用时 2 秒'" },
 ];

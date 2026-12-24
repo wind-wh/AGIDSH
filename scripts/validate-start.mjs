@@ -52,7 +52,7 @@ if (startIdx < 0 || endIdx < 0) {
 
 // 3) 实机截图
 const shotsSeg = endIdx >= 0 ? src.slice(endIdx) : "";
-const files = [...shotsSeg.matchAll(/file:\s*"(win-[^"]+\.png)"/g)].map((m) => m[1]);
+const files = [...shotsSeg.matchAll(/file:\s*"(win-[^"]+\.(?:png|webp))"/g)].map((m) => m[1]);
 if (files.length < 6) err(`实机截图只有 ${files.length} 张，要求 ≥6`);
 let shotBytes = 0;
 for (const f of files) {
@@ -69,7 +69,7 @@ for (const f of files) {
 const dir = path.join(root, "public", "start");
 if (fs.existsSync(dir)) {
 	for (const f of fs.readdirSync(dir)) {
-		if (f.endsWith(".png") && !files.includes(f)) err(`public/start/${f} 未被 START_SHOTS 引用`);
+		if ((f.endsWith(".png") || f.endsWith(".webp")) && !files.includes(f)) err(`public/start/${f} 未被 START_SHOTS 引用`);
 	}
 }
 ok.push(`实机截图 ${files.length} 张，public/start/ 全部存在（合计 ${(shotBytes / 1024).toFixed(0)}KB）`);
