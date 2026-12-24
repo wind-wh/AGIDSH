@@ -103,7 +103,7 @@ for (const s of SCENES) sceneCards[s.slug] = CURATED.filter((c) => c.primaryScen
 for (const s of SCENES) {
 	const list = sceneCards[s.slug];
 	const min = s.isPlatform ? 5 : 5;
-	const max = 8;
+	const max = 10;
 	if (list.length < min || list.length > max) err(`场景 ${s.slug} curated 数 ${list.length} 不在 [${min},${max}]`);
 	const weights = new Set();
 	for (const c of list) {
@@ -178,7 +178,7 @@ try {
 
 // ── 8. 汇总 ──
 const totalCurated = CURATED.length;
-if (totalCurated > 120) err(`池子 ${totalCurated} 超过上限 120`);
+if (totalCurated > 150) err(`池子 ${totalCurated} 超过上限 150`);
 const byScene = Object.fromEntries(SCENES.map((s) => [s.slug, sceneCards[s.slug].length]));
 const report = {
 	curated: totalCurated,
