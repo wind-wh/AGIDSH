@@ -1,8 +1,4 @@
-/** 站点语言配置：与 astro.config.mjs 的 i18n.locales 保持一致。
- *  顺序必须与 getRelativeLocaleUrlList() 的返回顺序相同。 */
-export const SITE_LOCALES = [
-	{ code: "en", label: "English" },
-	{ code: "zh-CN", label: "中文" },
-] as const;
+/** 站点语言配置：中文单语站（2026-12-24 起只保留 zh-CN）。 */
+export const SITE_LOCALES = [{ code: "zh-CN", label: "中文" }] as const;
 
 export type SiteLocale = (typeof SITE_LOCALES)[number]["code"];

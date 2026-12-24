@@ -10,7 +10,7 @@ interface Props {
 }
 const { cards, zh, residualBoard = false } = Astro.props;
 const t = (en: string, cn: string) => (zh ? cn : en);
-const evalHref = (code: string) => (zh ? `/zh-CN/eval/${code}/` : `/eval/${code}/`);
+const evalHref = (code: string) => (zh ? `/eval/${code}/` : `/eval/${code}/`);
 const x = (en: string, cn: string) => (zh ? cn : en);
 ---
 

@@ -2,7 +2,7 @@
  * 评测产物登记表（TRACE-DSH EVALUATION ARTIFACTS）。
  * 只登记真实评测中由被测插件生成、且已持久归档到 public/artifacts/ 的交付物；
  * 文件名 / 大小 / SHA-256 必须与磁盘文件一致；demo 不登记。
- * 页面：/zh-CN/eval/{evalCode}/artifact/（评测报告 Tab 与独立评测页自动出现「实测产物」区块）。
+ * 页面：/eval/{evalCode}/artifact/（评测报告 Tab 与独立评测页自动出现「实测产物」区块）。
  */
 export interface EvalArtifactMetric {
 	label: string;

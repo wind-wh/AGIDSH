@@ -10,14 +10,13 @@ import { PortableText, Image } from "emdash/ui";
 import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
-import { SITE_LOCALES } from "../site-locales";
 import { normalizePortableMarkdown } from "../utils/portable-markdown";
 
 const { collection = "blog_posts" } = Astro.props as { collection?: string };
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 
@@ -38,10 +37,6 @@ const L = (p: string) => {
 	return u.endsWith("/") ? u : u + "/";
 };
 
-const langLinks = SITE_LOCALES.map((l) => ({
-	...l,
-	url: getRelativeLocaleUrl(l.code, path.replace(/^\//, ""), { normalizeLocale: false }),
-}));
 
 const d = post.data as any;
 const blocks: any[] = normalizePortableMarkdown(d.content);
@@ -100,14 +95,6 @@ const listHref = `${L("blog")}?lane=${laneKey}`;
 				<a href={listHref}>{listLabel}</a>
 				<span aria-hidden="true">/</span>
 				<span aria-current="page">{t("Article", "文章")}</span>
-			</nav>
-			<nav class="lang-switch" aria-label={zh ? "语言" : "Language"}>
-				{langLinks.map((l, i) => (
-					<Fragment>
-						{i > 0 && <span aria-hidden="true"> · </span>}
-						<a href={l.url} hreflang={l.code} aria-current={l.code === locale ? "true" : undefined}>{l.label}</a>
-					</Fragment>
-				))}
 			</nav>
 		</div>
 

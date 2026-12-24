@@ -1,7 +1,7 @@
 /**
  * 评测过程记实（TRACE-DSH EVALUATION CHRONICLE）。
  * 把一次评测从供应链审查到上线验收的时间线、失败与重跑、环境前置、卸载回滚、产物与页面发布
- * 原样记录下来，挂在 /zh-CN/eval/{evalCode}/artifact/（评测报告内自动出现「评测过程记实」区块）。
+ * 原样记录下来，挂在 /eval/{evalCode}/artifact/（评测报告内自动出现「评测过程记实」区块）。
  * 只登记真实评测；内容来自当时运行日志、收据与发布单，不美化失败步骤。
  */
 export type ChronicleStatus = "ok" | "warn" | "fail" | "info";
@@ -172,7 +172,7 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 				title: "产物子页与报告区块上线",
 				status: "ok",
 				detail:
-					"生产构建 2m27s 并重启 emdash；上线 /zh-CN/eval/AGIDSH-E-2026-0001/artifact/：iframe sandbox 预览、全屏/下载、SHA-256、归档说明与阅读边界；报告 Tab 与独立评测页自动出现「实测产物」区块；sitemap 收录。",
+					"生产构建 2m27s 并重启 emdash；上线 /eval/AGIDSH-E-2026-0001/artifact/：iframe sandbox 预览、全屏/下载、SHA-256、归档说明与阅读边界；报告 Tab 与独立评测页自动出现「实测产物」区块；sitemap 收录。",
 				metrics: [
 					{ label: "构建", value: "2m27s" },
 					{ label: "子页", value: "200 · 19,190B（当时）" },

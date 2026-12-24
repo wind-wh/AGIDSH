@@ -89,7 +89,7 @@
           "score": 4,
           "reason": "卸载后 profile 与程序目录清理干净，dsh 正常启动；笔记数据保留在 ~/.dsh/notes 且文档有提示。",
           "userReason": "卸得干净，笔记文件会留着由你决定删不删。",
-          "evidence": [{ "type": "run", "label": "uninstall diff", "quote": "profile diff: 0; 重启后 /zh-CN/ 200" }]
+          "evidence": [{ "type": "run", "label": "uninstall diff", "quote": "profile diff: 0; 重启后 / 200" }]
         }
       }
     },

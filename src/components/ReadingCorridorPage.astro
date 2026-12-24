@@ -29,7 +29,7 @@ interface Props {
 }
 const { initialDoor } = Astro.props;
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 

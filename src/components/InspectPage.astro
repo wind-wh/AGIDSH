@@ -1,8 +1,8 @@
 ---
-/** /inspect 与 /zh-CN/inspect：自动巡检 CI 状态页（读 dsh_inspect_runs）。 */
+/** /inspect 与 /inspect：自动巡检 CI 状态页（读 dsh_inspect_runs）。 */
 import { getLatestInspect, getInspectRuns } from "../lib/inspect/repo";
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 
@@ -52,7 +52,7 @@ const issueText = (kind: string) => {
 
 <div class="ip-page">
 	<header class="ip-hero">
-		<nav class="ip-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Auto inspection", "自动巡检")}</span></nav>
+		<nav class="ip-crumb"><a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Auto inspection", "自动巡检")}</span></nav>
 		<span class="ip-kicker">AUTO INSPECTION · {t("CI", "自动巡检 CI")} V1.0</span>
 		<h1>{t("Every day we run the newest DSH in a sandbox, so we know it broke before you do.", "每天用最新 DSH 自己跑一遍，坏了先于用户知道。")}</h1>
 		<p class="ip-sub">
@@ -97,7 +97,7 @@ const issueText = (kind: string) => {
 							`npm already ships ${latest.version}, but our release radar still tracks ${latest.siteVersion}. The sync + editorial impact note is pending.`,
 							`npm 已发布 ${latest.version}，站内「版本动态」仍记录 ${latest.siteVersion}——同步与影响解读还没跟上，已自动建单提醒。`,
 						)}
-						<a href={zh ? "/zh-CN/releases/" : "/releases/"}>{t("Release radar →", "版本动态 →")}</a>
+						<a href={zh ? "/releases/" : "/releases/"}>{t("Release radar →", "版本动态 →")}</a>
 					</p>
 				)}
 				<ul class="ip-checks">
@@ -116,9 +116,9 @@ const issueText = (kind: string) => {
 					))}
 				</ul>
 				<div class="ip-actions">
-					<a href={zh ? "/zh-CN/start/" : "/start/"}>{t("Start page →", "开始页 →")}</a>
-					<a href={zh ? "/zh-CN/troubleshooting/" : "/troubleshooting/"}>{t("Troubleshooting →", "排错手册 →")}</a>
-					<a href={zh ? "/zh-CN/releases/" : "/releases/"}>{t("Release radar →", "版本动态 →")}</a>
+					<a href={zh ? "/start/" : "/start/"}>{t("Start page →", "开始页 →")}</a>
+					<a href={zh ? "/troubleshooting/" : "/troubleshooting/"}>{t("Troubleshooting →", "排错手册 →")}</a>
+					<a href={zh ? "/releases/" : "/releases/"}>{t("Release radar →", "版本动态 →")}</a>
 				</div>
 			</div>
 		</section>

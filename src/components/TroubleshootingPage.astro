@@ -1,11 +1,11 @@
 ---
-/** /troubleshooting 与 /zh-CN/troubleshooting：版本化「报错 → 处理」手册 v2.0（26 条 · 错误指纹 → 3 步 → 怎么知道好了）。 */
+/** /troubleshooting 与 /troubleshooting：版本化「报错 → 处理」手册 v2.0（26 条 · 错误指纹 → 3 步 → 怎么知道好了）。 */
 import VerifyStamp from "./VerifyStamp.astro";
 import StaleBanner from "./StaleBanner.astro";
 import TrustLabel from "./TrustLabel.astro";
 import { TROUBLES, TROUBLE_CATS, TROUBLE_META } from "../data/troubleshooting";
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const entries = TROUBLES;
@@ -40,7 +40,7 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 
 <div class="tr-page">
 	<header class="tr-hero">
-		<nav class="tr-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Troubleshooting", "排错手册")}</span></nav>
+		<nav class="tr-crumb"><a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Troubleshooting", "排错手册")}</span></nav>
 		<span class="tr-kicker">TROUBLESHOOTING HANDBOOK · V2.0</span>
 		<h1>{t("Something broke? Match the symptom here first.", "报错了？先在这里对症")}</h1>
 		<p class="tr-sub">
@@ -149,8 +149,8 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 		<p class="tr-foot">
 			{t("Found a mistake or a missing error?", "发现错误或漏了某条报错？")}
 			<a href="mailto:sand-li@foxmail.com?subject=%E6%8E%92%E9%94%99%E6%89%8B%E5%86%8C%E7%BA%A0%E9%94%99">{t("Tell the editors", "告诉编辑部")}</a>
-			· <a href={zh ? "/zh-CN/start/" : "/start/"}>{t("Start in 3 minutes →", "3 分钟跑起来 →")}</a>
-			· <a href={zh ? "/zh-CN/evaluation/" : "/evaluation/"}>{t("How we verify →", "我们怎么验证 →")}</a>
+			· <a href={zh ? "/start/" : "/start/"}>{t("Start in 3 minutes →", "3 分钟跑起来 →")}</a>
+			· <a href={zh ? "/evaluation/" : "/evaluation/"}>{t("How we verify →", "我们怎么验证 →")}</a>
 		</p>
 	</section>
 </div>

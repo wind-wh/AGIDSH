@@ -1,17 +1,17 @@
 ---
-/** 玩法专栏文章页（/play/<slug>/ 与 /zh-CN/play/<slug>/）。 */
+/** 玩法专栏文章页（/play/<slug>/ 与 /play/<slug>/）。 */
 import VerifyStamp from "./VerifyStamp.astro";
 import TrustLabel from "./TrustLabel.astro";
 import { getPlay } from "../data/plays";
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const article = getPlay(Astro.params.slug || "");
 if (!article) {
 	Astro.response.status = 404;
 }
-const prefix = zh ? "/zh-CN/" : "/";
+const prefix = zh ? "/" : "/";
 const x = (v: { zh: string; en: string }) => (zh ? v.zh : v.en);
 const href = (p: string) => {
 	const [pathPart, hash] = p.split("#");
@@ -36,7 +36,7 @@ const fmt = (s: string) => String(s || "").replace(/`([^`]+)`/g, "<code>$1</code
 		)}
 		<header class="pa-hero">
 			<nav class="pa-crumb">
-				<a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span>
+				<a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span>
 				<a href={`${prefix}play/`}>{t("Playbook", "玩法专栏")}</a><span>›</span>
 				<span>#{article.number}</span>
 			</nav>
@@ -186,7 +186,7 @@ const fmt = (s: string) => String(s || "").replace(/`([^`]+)`/g, "<code>$1</code
 					{t("Tried it and hit something different? ", "照着试了发现不一样？")}
 					<a href={`mailto:sand-li@foxmail.com?subject=${encodeURIComponent("玩法专栏纠错：#01 群聊远程入口")}`}>{t("Tell the editors", "告诉编辑部")}</a>
 					· <a href={`${prefix}play/`}>{t("All playbooks", "全部玩法")}</a>
-					· <a href={zh ? "/zh-CN/troubleshooting/" : "/troubleshooting/"}>{t("Troubleshooting handbook", "排错手册")}</a>
+					· <a href={zh ? "/troubleshooting/" : "/troubleshooting/"}>{t("Troubleshooting handbook", "排错手册")}</a>
 				</p>
 			</div>
 		</section>
@@ -213,7 +213,7 @@ const fmt = (s: string) => String(s || "").replace(/`([^`]+)`/g, "<code>$1</code
 ) : (
 	<div class="pa-page">
 		<header class="pa-hero">
-			<nav class="pa-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><a href={`${prefix}play/`}>{t("Playbook", "玩法专栏")}</a></nav>
+			<nav class="pa-crumb"><a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span><a href={`${prefix}play/`}>{t("Playbook", "玩法专栏")}</a></nav>
 			<h1>{t("This playbook isn't here (yet).", "这篇玩法还没上线。")}</h1>
 			<p class="pa-sub">{t("Head back to the playbook hub to see what's live.", "回玩法专栏看看已经上线的这一期。")}</p>
 			<p><a class="pa-back" href={`${prefix}play/`}>{t("← Back to playbooks", "← 回玩法专栏")}</a></p>

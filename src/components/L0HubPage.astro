@@ -1,5 +1,5 @@
 ---
-/** /l0 与 /zh-CN/l0：TRACE-DSH L0 全站安全体检总览 + 可筛选结果表（SSR 分页）。 */
+/** /l0 与 /l0：TRACE-DSH L0 全站安全体检总览 + 可筛选结果表（SSR 分页）。 */
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getCuratedCards } from "../utils/curation-data";
 import L0Badge from "./L0Badge.astro";
@@ -10,7 +10,7 @@ import CleanupCards from "./CleanupCards.astro";
 import { allCleanupCards } from "../data/cleanup";
 import summary from "../data/l0-summary.json";
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const L = (p: string) => {
@@ -137,7 +137,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 			<a href="#reasons">{t("Why caution", "注意项频次")}</a>
 			<a href="#risks">{t("Risk list", "高危风险清单")}</a>
 			<a href="#results">{t("All results", "全部结果")}</a>
-			<a href={zh ? "/zh-CN/evaluation/#l0" : "/evaluation/#l0"}>{t("What L0 means", "L0 口径说明")} →</a>
+			<a href={zh ? "/evaluation/#l0" : "/evaluation/#l0"}>{t("What L0 means", "L0 口径说明")} →</a>
 		</nav>
 
 		<div class="l0-cols">
@@ -373,7 +373,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 				<div>
 					<b>{t("Snapshot & re-check", "快照与复评")}</b>
 					<p>{zh ? `全量基线结论锁定 ${generatedDate} 的默认分支快照（treeSha / pushedAt）；每日新增插件按当天快照补检（最近更新 ${lastUpdateDate || generatedDate}）。仓库更新后结论可能变化；发现误报或作者申诉可邮件联系编辑部。` : `Baseline verdicts pinned to the default-branch snapshot on ${generatedDate} (treeSha / pushedAt); new plugins are screened daily on the day's snapshot (latest ${lastUpdateDate || generatedDate}). Findings may change after repo updates; report false positives or appeal by email.`}</p>
-					<p><a href={zh ? "/zh-CN/evaluation/#l0" : "/evaluation/#l0"}>{t("Full method & limitations →", "完整口径与局限 →")}</a> · <a href="mailto:sand-li@foxmail.com?subject=L0%20feedback">{t("Feedback / appeal", "申诉与反馈")}</a></p>
+					<p><a href={zh ? "/evaluation/#l0" : "/evaluation/#l0"}>{t("Full method & limitations →", "完整口径与局限 →")}</a> · <a href="mailto:sand-li@foxmail.com?subject=L0%20feedback">{t("Feedback / appeal", "申诉与反馈")}</a></p>
 				</div>
 			</div>
 		</section>

@@ -1,11 +1,11 @@
 ---
-/** /play 与 /zh-CN/play：玩法专栏「原来还能这么玩」总览（每周 1 篇）。 */
+/** /play 与 /play：玩法专栏「原来还能这么玩」总览（每周 1 篇）。 */
 import { PLAYS, PLAY_COUNT } from "../data/plays";
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
-const prefix = zh ? "/zh-CN/" : "/";
+const prefix = zh ? "/" : "/";
 const featured = PLAYS[0];
 const playHref = (slug: string) => `${prefix}play/${slug}/`;
 const dateText = (d: string) => d.slice(0, 10);
@@ -13,7 +13,7 @@ const dateText = (d: string) => d.slice(0, 10);
 
 <div class="pb-page">
 	<header class="pb-hero">
-		<nav class="pb-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Playbook", "玩法专栏")}</span></nav>
+		<nav class="pb-crumb"><a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Playbook", "玩法专栏")}</span></nav>
 		<span class="pb-kicker">PLAYBOOK · {zh ? "原来还能这么玩" : "Wait, it can do that?"}</span>
 		<h1>{t("DSH can do that? One playbook a week, ready to try.", "DSH 还能这么玩？每周拆一个，照着就能试。")}</h1>
 		<p class="pb-sub">
@@ -80,14 +80,14 @@ const dateText = (d: string) => d.slice(0, 10);
 		</div>
 		<div class="pb-next-actions">
 			<a class="pb-cta" href="mailto:sand-li@foxmail.com?subject=%E7%8E%A9%E6%B3%95%E6%8A%95%E7%A8%BF">{t("Submit a play →", "投稿玩法 →")}</a>
-			<a class="pb-ghost" href={zh ? "/zh-CN/start/" : "/start/"}>{t("Not running DSH yet? Start here →", "还没跑起来？先看开始页 →")}</a>
+			<a class="pb-ghost" href={zh ? "/start/" : "/start/"}>{t("Not running DSH yet? Start here →", "还没跑起来？先看开始页 →")}</a>
 		</div>
 	</section>
 
 	<footer class="pb-foot">
 		<p>
 			{t("Playbook is curated by AGIDSH editors. Plugin facts reference each plugin page and our L0 screening; official capabilities reference the DSH release notes. ", "玩法专栏由 AGIDSH 编辑部整理；插件事实参考各自详情页与站内 L0 体检，官方能力参考 DSH Release Notes。")}
-			<a href={zh ? "/zh-CN/releases/" : "/releases/"}>{t("Release radar →", "版本动态 →")}</a>
+			<a href={zh ? "/releases/" : "/releases/"}>{t("Release radar →", "版本动态 →")}</a>
 		</p>
 	</footer>
 </div>

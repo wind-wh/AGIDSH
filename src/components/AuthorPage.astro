@@ -6,12 +6,11 @@ import { Image } from "emdash/ui";
 import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
-import { SITE_LOCALES } from "../site-locales";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 
 const { entry: author, error, cacheHint } = await getEmDashEntry("authors", slug, { locale });
@@ -32,10 +31,6 @@ const rawPath = Astro.url.pathname.replace(/\/$/, "");
 const path = pathHasLocale(rawPath) ? rawPath.replace(/^\/[^/]+/, "") || "/" : rawPath;
 const seo = getSeoMeta(author, { siteTitle, siteUrl: Astro.url.origin, path });
 
-const langLinks = SITE_LOCALES.map((l) => ({
-	...l,
-	url: getRelativeLocaleUrl(l.code, path.replace(/^\//, ""), { normalizeLocale: false }),
-}));
 // 插件详情链接带语言前缀
 const pluginHref = (s: string) => getRelativeLocaleUrl(locale, `plugins/${s}`, { normalizeLocale: false });
 
@@ -53,14 +48,6 @@ const short = (n: number) => n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n)
 	content={{ collection: "authors", id: author.data.id, slug }}
 >
 	<article>
-		<nav class="lang-switch" aria-label={t("Language", "语言")}>
-			{langLinks.map((l, i) => (
-				<Fragment>
-					{i > 0 && <span aria-hidden="true"> · </span>}
-					<a href={l.url} hreflang={l.code} aria-current={l.code === locale ? "true" : undefined}>{l.label}</a>
-				</Fragment>
-			))}
-		</nav>
 
 		<header class="author-profile">
 			{d.avatar && (

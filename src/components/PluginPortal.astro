@@ -1,5 +1,5 @@
 ---
-/** 插件门户（/plugins/ 与 /zh-CN/plugins/）：10 个场景的精选入口，不是全量目录。
+/** 插件门户（/plugins/）：场景精选入口，不是全量目录。
  *  8 段：① H1 + 搜索 + 披露 → ② 10 张场景卡 → ③ 本周值班 → ④ 编辑合集 → ⑤ 平台层横条
  *        → ⑥ 单轴 chips + 折叠 22 类型 → ⑦ 10 段场景网格 → ⑧ 页脚出口
  *  ?q= / ?type= 走 PortalResults（noindex）；空 ?q= 302 回门户；非法 ?type= 301 回门户。 */
@@ -25,7 +25,7 @@ import {
 } from "../utils/curation-data";
 import { getSiteStats } from "../utils/site-stats";
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const L = (p: string) => {
@@ -183,7 +183,7 @@ const description = zh
 							<span class="pt-kicker">BY THE JOB</span>
 							<h2 id="pt-scenes-title">{t("Pick by the job on your desk", "按你手上的活找")}</h2>
 						</div>
-						<span class="pt-sec-note">{t("10 scenes · S10 is secondary", "10 个场景 · S10 为次要")}</span>
+						<span class="pt-sec-note">{NAV_SCENES.length} 个场景 · S10 为次要</span>
 					</div>
 					<div class="pt-scene-grid">
 						{NAV_SCENES.map((s) => (

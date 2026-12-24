@@ -89,7 +89,7 @@ function clip(s: string, n: number): string {
 }
 
 function buildSystemPrompt(lang: "zh" | "en", list: Candidate[]): string {
-	const prefix = lang === "zh" ? "/zh-CN" : "";
+	const prefix = "";
 	const lines = list.map((p, i) => {
 		const cats = (p.categories || []).join("、") || "未分类";
 		const intro = clip(p.intro || "", 180);

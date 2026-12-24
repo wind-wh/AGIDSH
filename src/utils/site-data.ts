@@ -21,7 +21,7 @@ export async function fetchAllPlugins(): Promise<SiteEntry[]> {
 	let cursor: string | undefined;
 	for (let i = 0; i < 40; i++) {
 		const r: any = await getEmDashCollection("plugins", {
-			locale: "en",
+			locale: "zh-CN",
 			limit: 500,
 			...(cursor ? { cursor } : {}),
 			orderBy: { stars: "desc" },
@@ -46,7 +46,7 @@ export async function fetchAllPlugins(): Promise<SiteEntry[]> {
 				pluginKind: d.plugin_kind ?? null,
 				categories: Array.isArray(cats) ? cats : [],
 				lastPush: d.last_push ?? null,
-				locale: e.locale ?? "en",
+				locale: e.locale ?? "zh-CN",
 			});
 		}
 		cursor = r.nextCursor ?? r.cursor ?? undefined;
@@ -59,8 +59,8 @@ export async function fetchAllPlugins(): Promise<SiteEntry[]> {
 export const SITE_ORIGIN = "https://www.agidsh.com";
 
 /** 由本地 slug（形如 owner-repo）推出线上形态 /plugins/<owner>/<repo>/ */
-export function pluginPath(e: SiteEntry, locale = "en"): string {
-	const prefix = locale === "zh-CN" ? "/zh-CN" : "";
+export function pluginPath(e: SiteEntry): string {
+	const prefix = "";
 	const repo = e.repo || e.slug;
 	const short = repo.includes("/") ? repo.split("/").pop()! : repo.replace(/^.*?-/, "");
 	const owner = e.owner || (repo.includes("/") ? repo.split("/")[0] : "unknown");

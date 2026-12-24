@@ -27,10 +27,9 @@ const CATEGORY_TITLES: Record<string, { en: string; zh: string }> = {
 	other: { en: "Other", zh: "其他" },
 };
 
-export function pluginPath(e: SiteEntry, origin: string, locale = "en"): string {
-	const prefix = locale === "zh-CN" ? "/zh-CN" : "";
-	// 直链真实 slug（旧 /plugins/{owner}/{short}/ 会 301 中转）
-	return `${origin}${prefix}/plugins/${e.slug}/`;
+export function pluginPath(e: SiteEntry, origin: string): string {
+	// 中文单语站：无语言前缀，直链真实 slug（旧 /plugins/{owner}/{short}/ 会 301 中转）
+	return `${origin}/plugins/${e.slug}/`;
 }
 
 export function buildIndex(plugins: SiteEntry[], origin: string, limit?: number, curation?: Record<string, string>) {
@@ -59,7 +58,7 @@ export function buildIndex(plugins: SiteEntry[], origin: string, limit?: number,
 				name: short,
 				title: { en: p.title, zh: p.title },
 				author: p.owner ?? "unknown",
-				homepage: pluginPath(p, origin, "en"),
+				homepage: pluginPath(p, origin),
 				repository: { url: repoUrl },
 				versions: [
 					{

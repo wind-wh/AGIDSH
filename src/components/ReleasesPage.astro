@@ -1,5 +1,5 @@
 ---
-/** /releases 与 /zh-CN/releases：DSH 版本动态（Release Radar）——官方 Release 自动同步 + 编辑部影响解读。 */
+/** /releases 与 /releases：DSH 版本动态（Release Radar）——官方 Release 自动同步 + 编辑部影响解读。 */
 import { getReleases } from "../lib/releases/repo";
 import { getLatestInspect } from "../lib/inspect/repo";
 import {
@@ -11,7 +11,7 @@ import {
 	dateInShanghai,
 } from "../data/release-notes";
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 
@@ -63,7 +63,7 @@ const inspect = getLatestInspect();
 
 <div class="rl-page">
 	<header class="rl-hero">
-		<nav class="rl-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("DSH releases", "版本动态")}</span></nav>
+		<nav class="rl-crumb"><a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("DSH releases", "版本动态")}</span></nav>
 		<span class="rl-kicker">DSH RELEASE RADAR · {t("LIVE", "动态")} V1.0</span>
 		<h1>{t("DSH shipped a new version. What changed in it?", "DSH 更新了，这个版本改了什么？")}</h1>
 		<p class="rl-sub">
@@ -75,7 +75,7 @@ const inspect = getLatestInspect();
 		<p class="rl-source" data-rl-source>
 			<span class="rl-src-chip">{t("Official source · auto-synced", "官方原文 · 自动同步")}</span>
 			{inspect && (
-				<a class={`rl-insp is-${inspect.status}`} href={zh ? "/zh-CN/inspect/" : "/inspect/"} data-inspect-status={inspect.status}>
+				<a class={`rl-insp is-${inspect.status}`} href={zh ? "/inspect/" : "/inspect/"} data-inspect-status={inspect.status}>
 					{t("Auto inspection", "自动巡检")}：{inspect.status === "pass" ? t("passed", "通过") : t("failed", "失败")}
 					{inspect.version ? ` · v${inspect.version}` : ""} · {fmtSync(inspect.runAt).slice(0, 16)}
 				</a>
@@ -104,7 +104,7 @@ const inspect = getLatestInspect();
 					<span class="rl-c is-total">{t("Total", "合计")} <b>{latestCounts.total}</b></span>
 				</div>
 				<div class="rl-spot-actions">
-					<a class="rl-btn is-primary" href="/zh-CN/start/">{t("Start / upgrade check →", "升级后按开始页复验 →")}</a>
+					<a class="rl-btn is-primary" href="/start/">{t("Start / upgrade check →", "升级后按开始页复验 →")}</a>
 					<a class="rl-btn" href={latest.htmlUrl} target="_blank" rel="noopener">{t("Official release ↗", "GitHub 原文 ↗")}</a>
 				</div>
 			</div>
@@ -141,7 +141,7 @@ const inspect = getLatestInspect();
 			<h2>{t("Update, then re-check", "升完复验")}</h2>
 			<p>
 				{t("Run", "重新执行")} <code>npx @deepseek-ai/dsh@latest web</code>{t(" (npm package @deepseek-ai/dsh), then walk through the start page again.", "（npm 包 @deepseek-ai/dsh），再按「3 分钟跑起来」走一遍验收点。")}
-				<a href="/zh-CN/start/">{t("Start page →", "开始页 →")}</a>
+				<a href="/start/">{t("Start page →", "开始页 →")}</a>
 			</p>
 		</div>
 	</section>

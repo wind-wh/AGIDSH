@@ -19,7 +19,7 @@ const zh = !en;
 const t = (a: string, b: string) => (en ? b : a);
 
 const six = (f && f.six) || {};
-const evalHref = r.evalCode ? (zh ? `/zh-CN/eval/${r.evalCode}/` : `/eval/${r.evalCode}/`) : "#";
+const evalHref = r.evalCode ? (zh ? `/eval/${r.evalCode}/` : `/eval/${r.evalCode}/`) : "#";
 const total = r.total == null ? "—" : Number(r.total).toFixed(1);
 const editors =
 	Array.isArray(r.evaluators) && r.evaluators.length ? r.evaluators.join(zh ? "、" : ", ") : zh ? "AGIDSH 编辑部" : "AGIDSH Editorial Team";

@@ -1,4 +1,4 @@
-/** 工作场景定义（10 个场景 + 1 个平台层）——单一数据源。
+/** 工作场景定义（13 个场景 + 1 个平台层）——单一数据源。
  *  门户场景卡 / 场景页 / chips / 旧 22 分类 301 映射都读这里。
  *  改一个场景 = 改这里一行；新增场景 = 追加一项并跑 `npm run validate:curation`。 */
 
@@ -13,6 +13,9 @@ export type SceneSlug =
 	| "model"
 	| "safety"
 	| "fun"
+	| "image"
+	| "learn"
+	| "radar"
 	| "entry";
 
 export interface SceneDef {
@@ -211,9 +214,60 @@ export const SCENES: SceneDef[] = [
 		color: "#94a3b8",
 	},
 	{
+		id: "S11",
+		slug: "image",
+		order: 11,
+		nameZh: "看图 · 生图",
+		nameEn: "Vision & Images",
+		taglineZh: "认图、OCR、截图与聊天里生图",
+		taglineEn: "See images, OCR, screenshots, generate pictures",
+		descZh: "本场景覆盖：看图问答、OCR、截图还原与在聊天里生成图片。",
+		descEn: "Covers: image Q&A, OCR, UI restoration from screenshots and image generation in chat.",
+		subScenes: ["看图问答", "OCR 取字", "截图还原界面", "抠图与像素对比", "聊天里生图", "实时看屏"],
+		searchTerms: ["看图", "OCR", "识图", "截图", "生图", "画图", "抠图", "看屏幕", "多模态"],
+		inNav: true,
+		isSecondary: false,
+		isPlatform: false,
+		color: "#06b6d4",
+	},
+	{
+		id: "S12",
+		slug: "learn",
+		order: 12,
+		nameZh: "学习 · 上手",
+		nameEn: "Learn & Onboard",
+		taglineZh: "入门路线、手册、练习与调试经验",
+		taglineEn: "Starter paths, handbooks, exercises and debugging notes",
+		descZh: "本场景覆盖：学 DSH、读手册、做项目练习与查调试经验。",
+		descEn: "Covers: learning DSH, handbooks, project exercises and debugging experience.",
+		subScenes: ["入门路线", "中文手册", "带做项目", "题库练习", "调试经验库"],
+		searchTerms: ["学习", "教程", "手册", "入门", "课程", "练习", "怎么学"],
+		inNav: true,
+		isSecondary: false,
+		isPlatform: false,
+		color: "#84cc16",
+	},
+	{
+		id: "S13",
+		slug: "radar",
+		order: 13,
+		nameZh: "刷内容 · 追资讯",
+		nameEn: "Feeds & Radar",
+		taglineZh: "全网内容流、B 站日报、抖音与 RSS",
+		taglineEn: "Content feeds, Bilibili/Douyin digests and RSS",
+		descZh: "本场景覆盖：跨平台内容订阅、B 站与抖音日报、RSS 伴读和 AI 新词雷达。",
+		descEn: "Covers: cross-platform content feeds, Bilibili/Douyin digests, RSS reading and an AI term radar.",
+		subScenes: ["跨平台内容订阅", "B 站日报", "抖音观看日报", "RSS 伴读", "AI 新词雷达"],
+		searchTerms: ["刷B站", "看B站", "抖音", "RSS", "热点", "资讯", "日报", "新词"],
+		inNav: true,
+		isSecondary: false,
+		isPlatform: false,
+		color: "#e879f9",
+	},
+	{
 		id: "P01",
 		slug: "entry",
-		order: 11,
+		order: 14,
 		nameZh: "入口与分发",
 		nameEn: "Entry & Distribution",
 		taglineZh: "先选个壳：客户端 / 市场 / 合集",
@@ -255,7 +309,7 @@ export const CATEGORY_TO_SCENE: Record<string, SceneSlug | ""> = {
 	"migrate-compat": "safety",
 	"search-web": "research",
 	"data-analysis": "research",
-	"learn-tutorial": "research",
+	"learn-tutorial": "learn",
 	productivity: "office",
 	"notify-remote": "automation",
 	"ui-theme": "fun",

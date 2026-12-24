@@ -474,7 +474,7 @@
 
   function pluginUrl(r) {
     var slug = r.slug || String(r.repo || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return (lang() === 'zh' ? '/zh-CN' : '') + '/plugins/' + encodeURIComponent(slug) + '/?from=xsl';
+    return '/plugins/' + encodeURIComponent(slug) + '/?from=xsl';
   }
   // 排序：综合分 = 匹配度 × 0.7 + 星数归一化 × 0.3
   //   · 匹配度是主诉求，占七成权重

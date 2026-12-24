@@ -155,7 +155,7 @@
       {
        "type": "run",
        "label": "uninstall diff",
-       "quote": "profile diff: 0; after restart /zh-CN/ 200"
+       "quote": "profile diff: 0; after restart / 200"
       }
      ]
     }

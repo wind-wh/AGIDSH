@@ -4,7 +4,7 @@ import { START_OS, START_META, START_BRANCHES, START_SHOTS } from "../data/start
 import VerifyStamp from "./VerifyStamp.astro";
 import StaleBanner from "./StaleBanner.astro";
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const osList = START_OS;
@@ -14,7 +14,7 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 
 <div class="start-page">
 	<header class="start-hero">
-		<nav class="start-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Get running", "3 分钟跑起来")}</span></nav>
+		<nav class="start-crumb"><a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Get running", "3 分钟跑起来")}</span></nav>
 		<span class="start-kicker">START IN 3 MINUTES</span>
 		<h1>{t("Get DeepSeek Harness running in 3 minutes", "3 分钟跑起来 DeepSeek Harness")}</h1>
 		<p class="start-sub">{t("Pick your system. Copy each command. Check the 'what you should see' line. If it breaks, open the branch cards or ask the fish.", "选系统 → 复制命令 → 对照「看到这个就对了」。没看到？展开下面的分支卡，或直接问小鱼。")}</p>
@@ -64,9 +64,9 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 				<span class="done-hint">{t("Scroll to step 3 to unlock", "看到第 3 步后解锁")}</span>
 			</div>
 			<div class="start-exits">
-				<a href={zh ? "/zh-CN/plugins/" : "/plugins/"}>{t("Browse plugins by scene →", "按场景看插件 →")}</a>
+				<a href={zh ? "/plugins/" : "/plugins/"}>{t("Browse plugins by scene →", "按场景看插件 →")}</a>
 				<button type="button" data-fish-ask={t("Which DSH plugins have hands-on reports on the site?", "站内已实测的 DSH 插件有哪些？")}>{t("Ask the fish: what has been tested", "问小鱼：站内实测了哪些插件")}</button>
-				<a href={zh ? "/zh-CN/dsharness-guide/" : "/dsharness-guide/"}>{t("Study the guide →", "去指南系统学 →")}</a>
+				<a href={zh ? "/dsharness-guide/" : "/dsharness-guide/"}>{t("Study the guide →", "去指南系统学 →")}</a>
 			</div>
 
 			{o.key === "windows" && (
@@ -107,7 +107,7 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 						<button type="button" class="trouble-ask" data-fish-ask={tr.ask}>{t("Still stuck? Ask the fish", "还是不行？问小鱼")}</button>
 					</details>
 				))}
-				<p style="margin:0.65rem 0 0;font-size:0.78rem;"><a href={zh ? "/zh-CN/troubleshooting/" : "/troubleshooting/"}>{t("Full troubleshooting handbook (26 entries) →", "查看完整排错手册（26 条）→")}</a></p>
+				<p style="margin:0.65rem 0 0;font-size:0.78rem;"><a href={zh ? "/troubleshooting/" : "/troubleshooting/"}>{t("Full troubleshooting handbook (26 entries) →", "查看完整排错手册（26 条）→")}</a></p>
 			</section>
 		</section>
 	))}
@@ -136,7 +136,7 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 
 	<p class="start-foot">
 		{t("Commands and error texts come from the official DSH README and the 2026-12-23 Windows 11 on-device run (0.3.0-rc.4). DSH is a developer preview — flags may change between versions.", "命令与报错原文来自 DSH 官方 README 与 2026-12-23 Windows 11 实机记录（0.3.0-rc.4）；DSH 仍处开发者预览期，参数可能随版本变化。")}
-		<a href={zh ? "/zh-CN/evaluation/" : "/evaluation/"}>{t("How we verify →", "我们怎么验证 →")}</a>
+		<a href={zh ? "/evaluation/" : "/evaluation/"}>{t("How we verify →", "我们怎么验证 →")}</a>
 	</p>
 </div>
 

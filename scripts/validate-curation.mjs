@@ -30,9 +30,11 @@ const FORBIDDEN_FIELDS = ["fitForZh", "notFitForZh", "role"];
 const LIMITS = { oneLinerZh: [4, 24], maxCostZh: [4, 24] };
 
 // ── 1. 场景定义 ──
-if (SCENES.length !== 11) err(`SCENES 应为 11 条（10 场景 + 平台层），实际 ${SCENES.length}`);
 const navCount = NAV_SCENES.length;
-if (navCount !== 10) err(`NAV_SCENES 应为 10，实际 ${navCount}`);
+const platformCount = SCENES.filter((s) => s.isPlatform).length;
+if (platformCount !== 1) err(`平台层场景应恰 1 条，实际 ${platformCount}`);
+if (SCENES.length !== navCount + platformCount) err(`SCENES 应等于 NAV_SCENES + 平台层，实际 ${SCENES.length} / ${navCount} + ${platformCount}`);
+if (navCount < 10) err(`NAV_SCENES 应 ≥ 10，实际 ${navCount}`);
 const seenSlug = new Set();
 const seenId = new Set();
 for (const s of SCENES) {

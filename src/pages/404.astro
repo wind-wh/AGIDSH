@@ -6,16 +6,15 @@ import Base from "../layouts/Base.astro";
 	<div class="nf">
 		<span class="nf-kicker">404 · PAGE NOT FOUND</span>
 		<h1>迷路了？让小鱼带你回去。</h1>
-		<p class="nf-en">Lost? Let the fish guide you back.</p>
 		<p class="nf-sub">这个地址没有内容。可能是链接写错、页面搬了家，或者插件已经下架。你可以直接问小鱼，或者从下面挑一个入口重新出发。</p>
 		<div class="nf-actions">
-			<a class="nf-btn is-primary" href="/zh-CN/">回首页</a>
-			<a class="nf-btn" href="/zh-CN/start/">3 分钟跑起来</a>
-			<a class="nf-btn" href="/zh-CN/troubleshooting/">排错手册</a>
-			<a class="nf-btn" href="/zh-CN/plugins/">插件精选</a>
+			<a class="nf-btn is-primary" href="/">回首页</a>
+			<a class="nf-btn" href="/start/">3 分钟跑起来</a>
+			<a class="nf-btn" href="/troubleshooting/">排错手册</a>
+			<a class="nf-btn" href="/plugins/">插件精选</a>
 			<button type="button" class="nf-btn is-fish" data-fish-ask="我打开了一个不存在的页面，能帮我通过站内搜索找到我想看的内容吗？">问小鱼</button>
 		</div>
-		<p class="nf-foot"><a href="/">English home</a> · <a href="/troubleshooting/">Troubleshooting (EN)</a></p>
+		<p class="nf-foot"><a href="/">AGIDSH 首页</a> · <a href="/plugins/">插件精选</a> · <a href="/troubleshooting/">排错手册</a></p>
 	</div>
 </Base>
 
@@ -23,7 +22,6 @@ import Base from "../layouts/Base.astro";
 	.nf { max-width: 760px; margin: 0 auto; padding: 3rem 1rem 4rem; display: flex; flex-direction: column; gap: 0.55rem; }
 	.nf-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
 	.nf h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
-	.nf-en { margin: 0; font-size: 0.86rem; color: var(--color-text-muted); }
 	.nf-sub { margin: 0.35rem 0 0; font-size: 0.9rem; line-height: 1.8; color: var(--color-text-secondary); }
 	.nf-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
 	.nf-btn { display: inline-flex; align-items: center; padding: 0.45rem 0.85rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.82rem; text-decoration: none; cursor: pointer; }

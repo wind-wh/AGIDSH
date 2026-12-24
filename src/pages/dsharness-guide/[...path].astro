@@ -1,5 +1,5 @@
 ---
-/** DSHarness Guide 子文档站（英文入口，多卷）。路径形如 /dsharness-guide/<volume>/<slug>/ */
+/** DSHarness Guide 子文档站（中文入口，多卷）。路径形如 /dsharness-guide/<volume>/<slug>/ */
 import DocSite from "../../components/DocSite.astro";
 import { VOLUMES, isVolumeKey } from "../../data/guide-volumes";
 import { GUIDE_CONTENT } from "../../data/guide-content";
@@ -16,7 +16,7 @@ if (!slug || !vol.pages.some((p) => p.slug === slug)) {
   return Astro.redirect(`/dsharness-guide/${volume}/${vol.pages[0].slug}`, 302);
 }
 
-const html = GUIDE_CONTENT[`${volume}/${slug}`] ?? "<p>Content in progress.</p>";
+const html = GUIDE_CONTENT[`${volume}/${slug}`] ?? "<p>内容整理中。</p>";
 ---
 
-<DocSite lang="en" volume={volume} slug={slug} html={html} />
+<DocSite lang="zh-CN" volume={volume} slug={slug} html={html} />

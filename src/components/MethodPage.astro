@@ -4,7 +4,7 @@
 import { getPublishedList } from "../lib/eval/repo";
 import { englishReport } from "../lib/eval/en";
 import FactCard from "./FactCard.astro";
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const evalList = getPublishedList(60).map((rep: any) => (zh ? rep : englishReport(rep)));
 const t = (en: string, cn: string) => (zh ? cn : en);
@@ -43,7 +43,7 @@ const STARS = [
 
 <div class="method-page">
 	<header class="method-hero">
-		<nav class="method-crumb"><a href={zh ? "/zh-CN/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Evaluation method", "评测方法")}</span></nav>
+		<nav class="method-crumb"><a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Evaluation method", "评测方法")}</span></nav>
 		<span class="method-kicker">TRACE-DSH v1.0</span>
 		<h1>{t("How we evaluate DSH plugins", "我们怎么评 DSH 插件")}</h1>
 		<p class="method-sub">
@@ -101,7 +101,7 @@ const STARS = [
 			)}
 		</p>
 		<p class="method-p" style="margin-bottom:0">
-			<a href={zh ? "/zh-CN/l0/" : "/l0/"}>{t("Browse all L0 screening results →", "查看全站 L0 体检结果 →")}</a>
+			<a href={zh ? "/l0/" : "/l0/"}>{t("Browse all L0 screening results →", "查看全站 L0 体检结果 →")}</a>
 			· <span>{t("L0 screening results are shown on each plugin page; the five-dimension score below is L1.", "L0 体检结果展示在每个插件详情页；下面的五维评分是 L1 评测。")}</span>
 		</p>
 	</section>
@@ -146,7 +146,7 @@ const STARS = [
 
 	<p class="method-foot">
 		{t("Method version v1.0 · last updated 2026-12-17 · published by AGIDSH (independent personal site, not affiliated with DeepSeek).", "方法版本 v1.0 · 最后更新 2026-12-17 · 由 AGIDSH 编辑部发布（个人独立站点，非 DeepSeek 官方）。")}
-		<a href={zh ? "/zh-CN/plugins/" : "/plugins/"}>{t("See curated plugins →", "去看插件精选 →")}</a>
+		<a href={zh ? "/plugins/" : "/plugins/"}>{t("See curated plugins →", "去看插件精选 →")}</a>
 	</p>
 </div>
 

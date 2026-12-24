@@ -88,6 +88,6 @@
 
   // 页面级事件：首页 / 插件详情页
   var p = location.pathname;
-  if (p === '/' || p === '/zh-CN/') track('home_view', {});
-  if (/^\/(?:zh-CN\/)?plugins\/[^/]+\/?$/.test(p)) track('plugin_view', {});
+  if (p === '/') track('home_view', {});
+  if (/^\/plugins\/[^/]+\/?$/.test(p)) track('plugin_view', {});
 })();

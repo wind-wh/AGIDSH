@@ -19,8 +19,8 @@ const ai = result.aiReview;
 const man = result.manualReview;
 const snap = String(result.snapshotAt || "").slice(0, 10);
 const cov = l0CoverageLabel(result.coverage, zh);
-const methodHref = zh ? "/zh-CN/evaluation/#l0" : "/evaluation/#l0";
-const hubHref = zh ? "/zh-CN/l0/" : "/l0/";
+const methodHref = zh ? "/evaluation/#l0" : "/evaluation/#l0";
+const hubHref = zh ? "/l0/" : "/l0/";
 const verdictText = l0VerdictLabel(result.verdict, zh);
 const fmt = (n: number) => Number(n || 0).toLocaleString("en-US");
 

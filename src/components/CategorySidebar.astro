@@ -1,5 +1,5 @@
 ---
-/** 插件侧栏（作者列表视图用）：上 10 场景、下 22 类型（折叠）；旧 22 分类不再做一级导航。 */
+/** 插件侧栏（作者列表视图用）：上全部场景、下 22 类型（折叠）；旧 22 分类不再做一级导航。 */
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { PLUGIN_CATEGORIES, catLabel } from "../utils/categories";
 import { NAV_SCENES, scenePath } from "../data/scenes";
@@ -12,7 +12,7 @@ interface Props {
 
 const { activeSlug = "", activeView = "plugins" } = Astro.props;
 const siteStats = getSiteStats();
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const linkTo = (path: string) => {

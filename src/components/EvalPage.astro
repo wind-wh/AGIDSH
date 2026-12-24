@@ -1,5 +1,5 @@
 ---
-/** 独立评测页（/zh-CN/eval/{code}/ 与 /eval/{code}/）：示例数据只允许走这里，红条 + noindex。 */
+/** 独立评测页（/eval/{code}/ 与 /eval/{code}/）：示例数据只允许走这里，红条 + noindex。 */
 import Base from "../layouts/Base.astro";
 import EvalReport from "./EvalReport.astro";
 import { artifactsForCode } from "../data/eval-artifacts";
@@ -20,8 +20,8 @@ const desc = en
 	: `TRACE-DSH 对 ${report.pluginName} 的独立评测：${(report.userSummary || "").slice(0, 90)}`;
 const hasArtifacts = en && (artifactsForCode(report.evalCode).length > 0 || !!chronicleForCode(report.evalCode));
 const scene = getEvalScene(report.evalCode);
-const sceneHref = scene ? (en ? `/plugins/scene/${scene.slug}/` : `/zh-CN/plugins/scene/${scene.slug}/`) : "";
-const pluginHref = report.pluginRef ? (en ? `/plugins/${report.pluginRef}/` : `/zh-CN/plugins/${report.pluginRef}/`) : "";
+const sceneHref = scene ? (en ? `/plugins/scene/${scene.slug}/` : `/plugins/scene/${scene.slug}/`) : "";
+const pluginHref = report.pluginRef ? (en ? `/plugins/${report.pluginRef}/` : `/plugins/${report.pluginRef}/`) : "";
 ---
 
 <Base title={title} description={desc}>
@@ -30,8 +30,8 @@ const pluginHref = report.pluginRef ? (en ? `/plugins/${report.pluginRef}/` : `/
 	</Fragment>
 	<div class="eval-page">
 		<nav class="eval-crumb" aria-label={en ? "Breadcrumb" : "面包屑"}>
-			<a href={en ? "/" : "/zh-CN/"}>{en ? "Home" : "首页"}</a><span>›</span>
-			<a href={en ? "/plugins/" : "/zh-CN/plugins/"}>{en ? "Plugins" : "插件"}</a><span>›</span>
+			<a href={en ? "/" : "/"}>{en ? "Home" : "首页"}</a><span>›</span>
+			<a href={en ? "/plugins/" : "/plugins/"}>{en ? "Plugins" : "插件"}</a><span>›</span>
 			<span>{report.pluginName}</span>
 		</nav>
 		<header class="eval-head">
@@ -60,11 +60,11 @@ const pluginHref = report.pluginRef ? (en ? `/plugins/${report.pluginRef}/` : `/
 		<EvalReport report={report} lang={lang} />
 		{hasArtifacts && (
 			<p class="eval-back">
-				<a href={`/zh-CN/eval/${report.evalCode}/#artifacts`}>{en ? "Evaluation process chronicle & archived artifacts (in Chinese) →" : "评测过程记实与实测产物 →"}</a>
+				<a href={`/eval/${report.evalCode}/#artifacts`}>{en ? "Evaluation process chronicle & archived artifacts (in Chinese) →" : "评测过程记实与实测产物 →"}</a>
 			</p>
 		)}
 		<p class="eval-back">
-			<a href={en ? "/evaluation/" : "/zh-CN/evaluation/"}>{en ? "How TRACE-DSH evaluates plugins →" : "了解评测方法 TRACE-DSH →"}</a> · <a href="mailto:sand-li@foxmail.com">{en ? "Appeal / contact the editors" : "申诉 / 联系编辑部"}</a>
+			<a href={en ? "/evaluation/" : "/evaluation/"}>{en ? "How TRACE-DSH evaluates plugins →" : "了解评测方法 TRACE-DSH →"}</a> · <a href="mailto:sand-li@foxmail.com">{en ? "Appeal / contact the editors" : "申诉 / 联系编辑部"}</a>
 		</p>
 	</div>
 </Base>

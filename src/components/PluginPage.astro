@@ -8,7 +8,6 @@ import { Image, PortableText } from "emdash/ui";
 import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
-import { SITE_LOCALES } from "../site-locales";
 import { catLabel, kindLabel, platformLabel } from "../utils/categories";
 import { normalizePortableMarkdown } from "../utils/portable-markdown";
 import EvalReport from "./EvalReport.astro";
@@ -27,7 +26,7 @@ import { CURATION_META } from "../data/curation";
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 
 // TRACE-DSH 评测报告：中文读原报告，英文叠加 seed/eval-en 译文；读不到/坏 JSON 一律降级为 null（未评测态），绝不 500
@@ -57,11 +56,6 @@ const rawPath = Astro.url.pathname.replace(/\/$/, "");
 const logicalPath = pathHasLocale(rawPath) ? rawPath.replace(/^\/[^/]+/, "") || "/" : rawPath;
 const seo = getSeoMeta(plugin, { siteTitle, siteUrl: Astro.url.origin, path: logicalPath });
 
-// 原生语言切换
-const langLinks = SITE_LOCALES.map((l) => ({
-	...l,
-	url: getRelativeLocaleUrl(l.code, logicalPath.replace(/^\//, ""), { normalizeLocale: false }),
-}));
 
 const d = plugin.data as any;
 const bodyContent = normalizePortableMarkdown(d.content);
@@ -487,7 +481,7 @@ const breadcrumbLd = {
 					<div class="ds-eval-panel ds-eval-panel-eval" id="evaluation" data-eval-panel="evaluation" role="region" aria-labelledby="eval-pane-eval-label">
 						<div class="ds-eval-pane-head">
 							<span class="ds-eval-pane-label" id="eval-pane-eval-label"><i aria-hidden="true">B</i> {zh ? "评测报告" : "Evaluation report"} <small>TRACE-DSH</small></span>
-							<a class="ds-eval-pane-link" href={zh ? `/zh-CN/eval/${evalReport.evalCode}/` : `/eval/${evalReport.evalCode}/`}>{zh ? "独立页 ↗" : "Standalone page ↗"}</a>
+							<a class="ds-eval-pane-link" href={zh ? `/eval/${evalReport.evalCode}/` : `/eval/${evalReport.evalCode}/`}>{zh ? "独立页 ↗" : "Standalone page ↗"}</a>
 						</div>
 						<EvalReport report={evalReport} lang={zh ? "zh-CN" : "en"} />
 					</div>

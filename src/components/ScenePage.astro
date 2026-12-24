@@ -1,5 +1,5 @@
 ---
-/** 场景页（/plugins/scene/{slug}/ 与 /zh-CN/plugins/scene/{slug}/，11 页 × 2 locale）。
+/** 场景页（/plugins/scene/{slug}/，每场景 1 页）。
  *  结构：面包屑 → H1 + 副题 → 已做 L1 实测 / 仅 L0 体检或提名（按证据分层）
  *        → 场景包 → 相关页面 → 上/下一场景。
  *  硬规定 12：不写「先看结论 / 先装这 N 个 / 先别装 / 编辑首选」等选型判断；只按证据三态分组。 */
@@ -16,7 +16,7 @@ interface Props {
 }
 const { slug } = Astro.props;
 const scene = SCENE_BY_SLUG[slug];
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const L = (p: string) => {
@@ -159,7 +159,7 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 						<span>{t("Install, configure, permissions and workspace notes from the official docs", "安装、配置、权限与工作区等官方文档要点整理")}</span>
 					</a>
 					{evals.length > 0 && (
-						<a href={`/zh-CN/eval/${evals[0].l1!.code}/`}>
+						<a href={`/eval/${evals[0].l1!.code}/`}>
 							<b>{t("Hands-on evaluation", "相关评测")}</b>
 							<span>{evals.map((c) => `${titleOf(c)} ${Number(c.l1?.total).toFixed(1)}`).join(" · ")}</span>
 						</a>

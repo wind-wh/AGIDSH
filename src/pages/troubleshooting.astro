@@ -3,13 +3,10 @@ import Base from "../layouts/Base.astro";
 import TroubleshootingPage from "../components/TroubleshootingPage.astro";
 
 export const prerender = false;
-
-const locale = Astro.currentLocale ?? "en";
-const zh = locale === "zh-CN";
 ---
 <Base
-	title={zh ? "排错手册：DSH 报错 → 处理（26 条）| AGIDSH" : "Troubleshooting handbook: DSH errors → fixes (26 entries) | AGIDSH"}
-	description={zh ? "DeepSeek Harness 排错手册 v2：26 条带版本号的报错 → 处理，每条按「错误指纹 → 3 步 → 怎么知道好了」组织，标来源与适用版本，附回滚底线。" : "DeepSeek Harness troubleshooting handbook v2: 26 version-pinned fixes, each with error fingerprints, 3 steps, how you know it is fixed, a source label and a rollback line."}
+	title="排错手册：DSH 报错 → 处理（26 条）| AGIDSH"
+	description="DeepSeek Harness 排错手册 v2：26 条带版本号的报错 → 处理，每条按「错误指纹 → 3 步 → 怎么知道好了」组织，标来源与适用版本，附回滚底线。"
 >
 	<TroubleshootingPage />
 </Base>

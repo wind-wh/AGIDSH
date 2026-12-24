@@ -3,11 +3,10 @@ import Base from "../layouts/Base.astro";
 import StartPage from "../components/StartPage.astro";
 
 export const prerender = false;
-const zh = (Astro.currentLocale ?? "en") === "zh-CN";
 ---
 <Base
-	title={zh ? "3 分钟跑起来 DeepSeek Harness | AGIDSH" : "Get DeepSeek Harness running in 3 minutes | AGIDSH"}
-	description={zh ? "Windows / macOS 按步骤复制命令，3 分钟让 DeepSeek Harness 跑起来；每步都有「看到这个就对了」的验收点。" : "Install DeepSeek Harness in 3 minutes on Windows or macOS — copy each command and check the 'what you should see' line."}
+	title="3 分钟跑起来 DeepSeek Harness | AGIDSH"
+	description="Windows / macOS 按步骤复制命令，3 分钟让 DeepSeek Harness 跑起来；每步都有「看到这个就对了」的验收点。"
 >
 	<StartPage />
 </Base>
