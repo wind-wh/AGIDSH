@@ -211,6 +211,8 @@ async function main() {
 	check("Baidu 验证文件可访问且内容精确", baidu.status === 200 && baidu.text.trim() === "9cb3f6c36c0ab5862515d5ee11ab995e", `${baidu.status}`);
 	const sogou = await fetchText(`${BASE}/sogousiteverification.txt`);
 	check("Sogou 验证文件可访问且内容精确", sogou.status === 200 && sogou.text.trim() === "G0Mzd7YrCx", `${sogou.status}`);
+	const idxnow = await fetchText(`${BASE}/a500771ab47708c2568a9c504c132691.txt`);
+	check("IndexNow key 文件可访问且内容精确", idxnow.status === 200 && idxnow.text.trim() === "a500771ab47708c2568a9c504c132691", `${idxnow.status}`);
 
 	const feed = await fetchText(`${BASE}/feed.xml`);
 	const feedItems = (feed.text.match(/<item>/g) || []).length;
