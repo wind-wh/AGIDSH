@@ -208,6 +208,10 @@ async function main() {
 	const bing = await fetchText(`${BASE}/BingSiteAuth.xml`);
 	check("Bing 验证文件可访问且含 token", bing.status === 200 && bing.text.includes("4B770E7448709015224C08E86DD023BF"), `${bing.status}`);
 
+	const feed = await fetchText(`${BASE}/feed.xml`);
+	const feedItems = (feed.text.match(/<item>/g) || []).length;
+	check("feed.xml 可访问（RSS 2.0，含条目）", feed.status === 200 && /<rss/.test(feed.text) && feedItems > 0, `${feed.status} · items=${feedItems}`);
+
 	const home = await fetchText(`${BASE}/`);
 	check("首页含 ICP 备案号", home.text.includes("粤ICP备2026213584号-1"));
 	check("ICP 备案号链接指向工信部", home.text.includes("beian.miit.gov.cn"));
@@ -227,6 +231,8 @@ async function main() {
 					bad.status.push(`${u} → ${r.status}`);
 					return;
 				}
+				const pathname = new URL(u).pathname;
+				if (/\.(xml|json|txt)$/i.test(pathname)) return; // 非 HTML 资源（sitemap.xml 等）只查状态码
 				const ct = r.headers.get("content-type") || "";
 				if (!/html/i.test(ct)) {
 					bad.title.push(`${u} 非 HTML (${ct})`);
@@ -309,20 +315,28 @@ async function main() {
 	check("关键页均可访问（200）", badKey.length === 0, badKey.map((k) => `${k.p} → ${k.status}`).join(" "));
 	const tgtList = [...targets].sort();
 	const t0 = Date.now();
-	const non200 = [];
-	const non200Detail = [];
-	await pool(tgtList, CONCURRENCY, async (p) => {
-		try {
-			const r = await fetchText(BASE + p, { redirect: "manual", timeout: 25000, tries: 2 });
-			if (r.status !== 200) {
-				non200.push(`${p} → ${r.status}`);
-				const loc = r.headers.get("location");
-				if (loc) non200Detail.push(`${p} → ${r.status} ${loc}`);
+	const checkOnce = async (list, conc, timeout) => {
+		const failed = [];
+		await pool(list, conc, async (p) => {
+			try {
+				const r = await fetchText(BASE + p, { redirect: "manual", timeout, tries: 1 });
+				if (r.status !== 200) {
+					const loc = r.headers.get("location");
+					failed.push({ p, msg: `${p} → ${r.status}${loc ? " " + loc : ""}` });
+				}
+			} catch (e) {
+				failed.push({ p, msg: `${p} → ERR ${e.name || e.message}` });
 			}
-		} catch (e) {
-			non200.push(`${p} → ERR ${e.name || e.message}`);
-		}
-	});
+		});
+		return failed;
+	};
+	let linkBad = await checkOnce(tgtList, CONCURRENCY, 15000);
+	if (linkBad.length) {
+		// 失败项单独低并发重试一轮（首轮并发下偶发超时）
+		const retry = linkBad.map((x) => x.p);
+		linkBad = await checkOnce(retry, Math.min(4, CONCURRENCY), 30000);
+	}
+	const non200 = linkBad.map((x) => x.msg);
 	check("关键页站内链全部 200", non200.length === 0, `检查 ${tgtList.length} 个去重内链目标（${((Date.now() - t0) / 1000).toFixed(1)}s）${non200.length ? ` · ${non200.length} 条异常` : ""}`);
 	if (non200.length) {
 		for (const x of non200.slice(0, 30)) console.log("    - " + x);
