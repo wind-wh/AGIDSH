@@ -8,6 +8,7 @@ import { getPublishedCodes } from "../lib/eval/repo";
 import { artifactsForCode } from "../data/eval-artifacts";
 import { chronicleForCode } from "../data/eval-chronicles";
 import { PLAYS } from "../data/plays";
+import { VOLUMES, VOLUME_KEYS } from "../data/guide-volumes";
 
 export const prerender = false;
 
@@ -20,6 +21,7 @@ export const GET: APIRoute = async () => {
 	const statics = [
 		["/", "1.0"],
 		["/plugins/", "0.8"],
+		["/dsharness-guide/", "0.8"],
 		["/dsh-plugin-index/", "0.7"],
 		["/blog/", "0.6"],
 		["/ai-news/", "0.6"],
@@ -49,6 +51,12 @@ export const GET: APIRoute = async () => {
 	// 只收已发布精选（57 条 P0 → R-26b 后 72）：未入选兜底页 noindex，不进 sitemap
 	for (const c of getCuratedCards()) {
 		urls.push({ loc: `${SITE_ORIGIN}/plugins/${c.slug}/`, priority: "0.7" });
+	}
+	// 指南 8 卷全部子页（VOLUMES 单一数据源；仅收 200 且 canonical 自指的规范 URL，不含 302 卷根路径）
+	for (const vk of VOLUME_KEYS) {
+		for (const p of VOLUMES[vk].pages) {
+			urls.push({ loc: `${SITE_ORIGIN}/dsharness-guide/${vk}/${p.slug}/`, priority: "0.7" });
+		}
 	}
 	// 场景页（全部场景各 1 页）
 	for (const s of SCENES) {

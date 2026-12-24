@@ -6,7 +6,8 @@
  *  2) 官方安装包 HTTP HEAD 响应头（Content-Disposition 文件名、Content-Length、Last-Modified）
  *  3) 官方仓库 apps/desktop/README.zh.md、docs/user/guide/desktop-uninstall-cleanup.zh.md、apps/desktop/docs/diagnostics/README.zh.md
  *  4) GitHub Releases：dsh-v0.3.0-rc.1 / dsh-v0.3.0-rc.5 / dsh-v0.4.0-alpha.1
- * 注意：本站尚未在干净 Windows / macOS 机器上安装 0.3.0-rc.5 安装包实机复跑，页面必须如实展示这一边界。
+ * 实机核验边界（2026-12-24 更新）：Windows 桌面端已由用户在 Windows 实机安装、启动并完成对话（22:59 截图核验，当日官网直链为 0.3.0-rc.5；
+ * 截图未展开「关于」面板，应用内精确版本号未从截图读取）。macOS 安装、安装器签名/SmartScreen 细节、托盘找回、更新安装与卸载目录保留仍未实机逐项复跑。
  */
 
 export const OFFICIAL_DESKTOP = {
@@ -19,6 +20,18 @@ export const OFFICIAL_DESKTOP = {
 	repoReadmeUrl: "https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.zh.md",
 	diagnosticsDocUrl: "https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/docs/diagnostics/README.zh.md",
 	alphaReleaseUrl: "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.1",
+
+	windowsRealRun: {
+		verifiedAt: "2026-12-24",
+		scopeZh: "用户 Windows 实机安装并运行官方桌面客户端（当日官网直链安装包 0.3.0-rc.5；截图未显示「关于」面板版本号）",
+		factsZh: [
+			"中文原生窗口正常启动：标题栏含「应用」「编辑」菜单，左上角为 deepseek HARNESS 标识，左下角显示用户头像与昵称。",
+			"左侧主导航含「新会话」「插件」「自动化任务」「更多」，下方「工作区」列表可并列多个工作区（截图含插件测评工作区、AGIDSH、DSH、默认工作区），会话条目显示相对更新时间。",
+			"会话顶部提供模式下拉（截图显示「标准模式」）与「对话」「轨迹」标签页；助手回复以 Markdown 列表渲染，完成后显示用时（该次自我介绍回复显示「已完成，用时 2 秒」）。",
+			"输入区可见「工作区内修改」权限范围下拉、模型选择器（截图显示 DeepSeek V4.1 Flash 1214 Default）、语音输入按钮；占位提示支持 / 调用指令与 @ 文件或对话。",
+			"底部状态栏展示轮次/步数、tok/s 速度、token 用量、缓存命中率与上下文占比（截图数值为单次会话瞬时读数，不代表固定性能指标）。",
+		],
+	},
 
 	installers: [
 		{
