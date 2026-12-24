@@ -4,6 +4,8 @@
 
 DSHarness 支持三种接法：直接用 DeepSeek 官方、接入自带目录里的第三方提供商、或者自己填一个兼容的模型 API。本文按这三种情况分别讲。
 
+> **官方桌面客户端同样用这套界面**：桌面端内嵌的是完整 Web 应用，「设置 → 模型」路径与保存逻辑一致，密钥同样保存在 `$DSH_HOME/.credentials.yaml`（默认 `~/.dsh/.credentials.yaml`），保存后下一次请求生效。桌面端首次欢迎页也可填 API Key；安装与数据共享说明见 [官方桌面客户端](/dsharness-guide/quickstart/11-desktop-app/)。
+
 ## 一、用 DeepSeek 官方
 
 打开「设置 → 模型」，在 DeepSeek 卡片里填 API 密钥并保存。

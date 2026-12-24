@@ -16,7 +16,7 @@
 | 本站索引对得上 | **80** | 能直接点进详情页，看分类与 L0 体检 |
 | └ L0 通过 | 60 | 扫描范围内未见注意项 |
 | └ L0 注意 | 20 | 有动态执行、安装脚本、许可证等需留意项 |
-| 已有 TRACE-DSH 评测 | 2 | 桌面端 dsh-desktop 3.6 分、插件市场 dsh-market 3.5 分，均为 3★ |
+| 已有 TRACE-DSH 评测 | 2 | 第三方桌面端 dsh-desktop 3.6 分、插件市场 dsh-market 3.5 分，均为 3★（非官方安装包） |
 | 对不上的 | 35 | 20 条不是可安装插件，3 条站内有同名项目，12 条未收录 |
 
 对上号的 80 条里，L0 注意占 25.0%；全站 9,727 个插件里 L0 注意占 24.2%。**精选榜单并没有让"需要留意"的比例更低**——清单挑的是关注度与实用性，不是安全审计。所以装之前，还是看站内结论。
@@ -50,6 +50,8 @@
 | 入口 | 地址 |
 |---|---|
 | 中文官网 | [deepseek.com/harness](https://www.deepseek.com/harness/) |
+| 官方桌面客户端下载页 | [deepseek.com/download](https://www.deepseek.com/download/)（Windows x64 与 macOS Apple 芯片） |
+| 官方桌面客户端指南（本站整理） | [安装、数据共享、卸载与排错](/dsharness-guide/quickstart/11-desktop-app/) |
 | 帮助文档（快速开始、插件开发、架构参考） | [deepseek-harness.github.io](https://deepseek-harness.github.io/deepseek-harness/guide/quickstart) |
 | 源码仓库 | [github.com/deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) |
 | npm 启动包 | [@deepseek-ai/dsh](https://www.npmjs.com/package/@deepseek-ai/dsh) |

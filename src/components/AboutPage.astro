@@ -11,17 +11,18 @@ const PATH = [
 	{
 		no: "01",
 		k: "装得上",
-		d: "从零装好 DeepSeek Harness、配好模型、发出第一条消息。",
-		note: "2026-12-23 用 Windows 11 实机复验；另附 10 个按终端报错指纹拆的排错分支。",
+		d: "可从官方桌面客户端安装包（免装 Node）或命令行 Web UI 起步，配好模型并发出第一条消息。",
+		note: "官方桌面端直链版本已核对（2026-12-24，本站未实机安装该安装包）；命令行 Windows 11 轨在 2026-12-23 实机复验，附 10 个终端排错分支。",
 		links: [
 			{ href: "/start/", label: "3 分钟上手指南" },
+			{ href: "/dsharness-guide/quickstart/11-desktop-app/", label: "官方桌面客户端" },
 			{ href: "/dsharness-guide/quickstart/01-index/", label: "快速入门卷" },
 		],
 	},
 	{
 		no: "02",
 		k: "跑得通",
-		d: "《DeepSeek Harness 使用指南》8 卷 55 页：印象、快速入门、上手开发、实战深入、术语、案例、生态、资源；卡住时按报错指纹查排错手册。",
+		d: "《DeepSeek Harness 使用指南》8 卷 56 页：印象、快速入门、上手开发、实战深入、术语、案例、生态、资源；卡住时按报错指纹查排错手册。",
 		note: "排错手册 26 条，每条给出 3 步处理与「怎么知道好了」，并标注来源：本站实跑 / 官方文档 / 社区经验。",
 		links: [
 			{ href: "/dsharness-guide/", label: "指南 8 卷" },
@@ -56,8 +57,9 @@ const GROUPS = [
 	{
 		g: "上手与排错",
 		items: [
-			{ name: "3 分钟上手指南", href: "/start/", path: "/start/", d: "安装、配模型、发出第一条消息；Windows 11 实机复验，附 10 个症状分支。" },
-			{ name: "DeepSeek Harness 指南", href: "/dsharness-guide/", path: "/dsharness-guide/", d: "8 卷 55 页：印象、快速入门、上手开发、实战深入、术语、案例、生态、资源。" },
+			{ name: "3 分钟上手指南", href: "/start/", path: "/start/", d: "官方桌面客户端下载入口 + 命令行 Web UI 安装、配模型；Windows 11 命令行轨实机复验，附 10 个症状分支。" },
+			{ name: "官方桌面客户端指南", href: "/dsharness-guide/quickstart/11-desktop-app/", path: "/dsharness-guide/quickstart/11-desktop-app/", d: "官网直链安装包版本与体积、系统要求、关窗后台运行、数据共享与卸载清理、崩溃恢复与诊断报告路径。" },
+			{ name: "DeepSeek Harness 指南", href: "/dsharness-guide/", path: "/dsharness-guide/", d: "8 卷 56 页：印象、快速入门、上手开发、实战深入、术语、案例、生态、资源。" },
 			{ name: "排错手册", href: "/troubleshooting/", path: "/troubleshooting/", d: "26 条：报错指纹 → 3 步处理 → 怎么知道好了；逐条标注来源与验证版本。" },
 		],
 	},

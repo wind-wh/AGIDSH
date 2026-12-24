@@ -2,6 +2,8 @@
 
 **不想一直开着终端？社区做了 15 个项目让你换种方式用 DSH：8 个桌面端/发行版，7 个终端、移动与 Web 客户端。先记住一点：它们几乎都不是插件，不能用 `dsh plugin add` 装。**
 
+> **官方也有自己的桌面客户端了**：DeepSeek 官网现已提供官方桌面端安装包（Windows 64 位与 macOS Apple 芯片，托管在 `download.deepseek.com`）。它不在本页第三方清单内。安装包版本、与 CLI 的数据共享规则、更新渠道、卸载与崩溃恢复见 [官方桌面客户端](/dsharness-guide/quickstart/11-desktop-app/)。本页下列项目均为社区第三方客户端或发行版。
+
 ## 先分清三种东西
 
 | 形态 | 是什么 | 能 `dsh plugin add` 装吗 |

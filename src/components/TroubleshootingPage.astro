@@ -4,6 +4,7 @@ import VerifyStamp from "./VerifyStamp.astro";
 import StaleBanner from "./StaleBanner.astro";
 import TrustLabel from "./TrustLabel.astro";
 import { TROUBLES, TROUBLE_CATS, TROUBLE_META } from "../data/troubleshooting";
+import { OFFICIAL_DESKTOP } from "../data/official-desktop";
 
 const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
@@ -51,6 +52,7 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 		</p>
 		<VerifyStamp version={TROUBLE_META.version} verifiedAt={TROUBLE_META.verifiedAt} source={zh ? TROUBLE_META.source : TROUBLE_META.sourceEn} verifiedBy={TROUBLE_META.verifiedBy} zh={zh} />
 		<StaleBanner version={TROUBLE_META.version} zh={zh} />
+		<p class="tr-desk-jump">使用官网下载的图形桌面客户端？<a href="#desktop-official">直接看「官方桌面端专题」 →</a></p>
 	</header>
 
 	<section class="tr-flow" aria-label={t("Rescue in three steps", "救砖三步")}>
@@ -133,6 +135,40 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 		))}
 		<p class="tr-empty" data-tr-empty hidden>{t("No matching entry. Try another keyword, or ask the fish directly.", "没有匹配的条目。换个关键词，或者直接问小鱼。")}</p>
 	</div>
+
+	<section class="tr-desktop" id="desktop-official" aria-labelledby="tr-desk-title">
+		<div class="tr-desk-head">
+			<div>
+				<span class="tr-kicker">OFFICIAL DESKTOP · 独立于上方 {entries.length} 条终端/Web 索引</span>
+				<h2 id="tr-desk-title">官方桌面客户端专题：关窗、卸载、凭据与更新</h2>
+			</div>
+			<span class="tr-desk-ver">官网安装包 v{OFFICIAL_DESKTOP.installerVersion} · 核对 {OFFICIAL_DESKTOP.verifiedAt}（本站未实机安装该安装包）</span>
+		</div>
+		<p class="tr-desk-lead">
+			官方桌面端安装包托管在 <code>download.deepseek.com</code>，与第三方桌面壳插件不同源。它的「关窗隐藏后台运行」「卸载保留 ~/.dsh」都是官方设计的默认行为，不是故障；下表按官方 README、诊断文档与卸载指南拆开说明。
+		</p>
+		<div class="tr-desk-list">
+			{OFFICIAL_DESKTOP.desktopTrouble.map((d, i) => (
+				<details class="tr-desk-item" id={`desk-${d.id.toLowerCase()}`} open={i === 0}>
+					<summary>
+						<span class="tr-desk-id">{d.id}</span>
+						<b>{d.q}</b>
+						<span class="tr-desk-src">官方文档</span>
+					</summary>
+					<div class="tr-desk-body">
+						<p><strong>原因：</strong>{d.cause}</p>
+						<ol>{d.steps.map((s) => <li>{s}</li>)}</ol>
+						<p class="tr-desk-rb"><strong>回滚 / 数据边界：</strong>{d.rollback}</p>
+						<p class="tr-desk-link"><a href={d.url} target="_blank" rel="noopener">出处：{d.source} ↗</a></p>
+					</div>
+				</details>
+			))}
+		</div>
+		<div class="tr-desk-footlinks">
+			<a href={OFFICIAL_DESKTOP.guideHref}>官方桌面客户端完整指南（安装/更新/卸载/诊断） →</a>
+			<a href={OFFICIAL_DESKTOP.downloadPageUrl} target="_blank" rel="noopener">官网下载页 ↗</a>
+		</div>
+	</section>
 
 	<section class="tr-rev" id="revisions">
 		<h2>{t("Revision log", "修订记录")}</h2>
@@ -331,4 +367,30 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 	.tr-stats { margin: 0.55rem 0 0; font-size: 0.76rem; line-height: 1.65; color: var(--color-text-muted); }
 	.tr-foot { margin: 0.55rem 0 0; padding-top: 0.55rem; border-top: 1px dashed var(--color-border); font-size: 0.74rem; line-height: 1.7; color: var(--color-text-muted); }
 	.tr-foot a { color: var(--color-accent-ink, var(--color-accent)); }
+</style>
+
+<style>
+	.tr-desk-jump { margin: 0.5rem 0 0; font-size: 0.82rem; }
+	.tr-desk-jump a { color: var(--color-accent-ink); font-weight: 650; }
+	.tr-desktop { margin: 2rem auto 1.2rem; max-width: 1080px; border: 1px solid var(--color-border); background: var(--color-surface); }
+	.tr-desk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem 1rem; padding: 1rem 1.1rem; border-bottom: 1px solid var(--color-border); }
+	.tr-desk-head h2 { margin: 0.2rem 0 0; font-size: 1.15rem; }
+	.tr-desk-ver { font-size: 0.72rem; color: var(--color-text-muted); }
+	.tr-desk-lead { margin: 0; padding: 0.75rem 1.1rem; font-size: 0.82rem; line-height: 1.65; color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border); }
+	.tr-desk-list { padding: 0 1.1rem; }
+	.tr-desk-item { border-bottom: 1px solid var(--color-border); }
+	.tr-desk-item summary { display: flex; align-items: center; gap: 0.6rem; padding: 0.78rem 0; cursor: pointer; list-style: none; }
+	.tr-desk-item summary::-webkit-details-marker { display: none; }
+	.tr-desk-id { flex: none; font-size: 0.72rem; padding: 0.12rem 0.4rem; border: 1px solid var(--color-border); color: var(--color-accent-ink); font-family: ui-monospace, monospace; }
+	.tr-desk-item summary b { flex: 1; font-size: 0.9rem; }
+	.tr-desk-src { font-size: 0.7rem; color: var(--color-text-muted); border: 1px solid var(--color-border); padding: 0.05rem 0.4rem; }
+	.tr-desk-body { padding: 0 0 0.85rem 0.2rem; font-size: 0.82rem; line-height: 1.65; }
+	.tr-desk-body p { margin: 0.4rem 0; }
+	.tr-desk-body ol { margin: 0.4rem 0; padding-left: 1.3rem; }
+	.tr-desk-body li { margin: 0.2rem 0; }
+	.tr-desk-rb { padding: 0.45rem 0.6rem; border-left: 2px solid var(--color-accent); background: var(--color-surface-2); }
+	.tr-desk-link a { color: var(--color-accent-ink); font-size: 0.78rem; }
+	.tr-desk-footlinks { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; padding: 0.85rem 1.1rem; font-size: 0.82rem; font-weight: 650; }
+	.tr-desk-footlinks a { color: var(--color-accent-ink); }
+	@media (max-width: 640px) { .tr-desk-head, .tr-desk-lead { padding-left: 0.8rem; padding-right: 0.8rem; } .tr-desk-list { padding: 0 0.8rem; } }
 </style>

@@ -64,9 +64,9 @@ export const VOLUMES: Record<VolumeKey, VolumeDef> = {
     tone: "lime",
     descEn:
       "DeepSeek Harness quick start guide: setup, models, proxy, SDK, automation, and plugins.",
-    descZh: "DeepSeek Harness 快速入门：安装、配置模型、代理、SDK、自动化与插件。",
-    footEn: "10 pages · rewritten from official docs",
-    footZh: "共 10 页 · 官方文档改写重组",
+    descZh: "DeepSeek Harness 快速入门：官方桌面客户端、Web UI 安装、配置模型、代理、SDK、自动化与插件。",
+    footEn: "11 pages · official desktop app + Web UI",
+    footZh: "共 11 页 · 含官方桌面客户端安装与卸载",
     pages: [
       { slug: "01-index", en: "Web UI quick start", zh: "使用 Web UI" },
       { slug: "02-providers", en: "Configure models", zh: "配置模型" },
@@ -78,6 +78,7 @@ export const VOLUMES: Record<VolumeKey, VolumeDef> = {
       { slug: "08-schedule", en: "In-session reminders", zh: "会话内提醒" },
       { slug: "09-mcp-memory", en: "Memory MCP", zh: "记忆 MCP" },
       { slug: "10-plugin-market", en: "Plugin market", zh: "插件索引" },
+      { slug: "11-desktop-app", en: "Official desktop app", zh: "官方桌面客户端" },
     ],
   },
 

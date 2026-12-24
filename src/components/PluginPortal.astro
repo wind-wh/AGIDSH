@@ -11,6 +11,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { PLUGIN_CATEGORIES, catLabel } from "../utils/categories";
 import { NAV_SCENES, SCENE_BY_SLUG, scenePath, sceneAnchor } from "../data/scenes";
 import { CANDIDATES } from "../data/curation";
+import { OFFICIAL_DESKTOP } from "../data/official-desktop";
 import {
 	getCuratedCards,
 	getSceneCounts,
@@ -319,6 +320,16 @@ const description = zh
 								{t(`All ${entryCards.length} →`, `全部 ${entryCards.length} 张 →`)}
 							</a>
 						</div>
+						<div class="pt-official-bar">
+							<div>
+								<b>官方桌面客户端（DeepSeek 出品）不混在下方第三方精选池里</b>
+								<span>官网安装包当前 v{OFFICIAL_DESKTOP.installerVersion}（{OFFICIAL_DESKTOP.verifiedAt} 核对），支持 Windows 64 位与 macOS Apple 芯片；下方卡片是社区客户端 / 市场等第三方条目。</span>
+							</div>
+							<div class="pt-official-links">
+								<a href={OFFICIAL_DESKTOP.guideHref}>官方桌面端指南 →</a>
+								<a href={OFFICIAL_DESKTOP.downloadPageUrl} target="_blank" rel="noopener">官网下载 ↗</a>
+							</div>
+						</div>
 						<div class="pt-entry-grid">
 							{entryCards.map((c, i) => (
 								<CuratedCard card={c} zh={zh} locale={locale} src="entry" pos={i + 1} compact />
@@ -546,4 +557,12 @@ const description = zh
 	.pt-foot-links a, .pt-foot-btn { color: var(--color-accent-ink); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 	.pt-foot-links a:hover, .pt-foot-btn:hover { text-decoration: underline; }
 	.pt-foot-note { margin: 0.55rem 0 0; font-size: 0.7rem; line-height: 1.6; color: var(--color-text-muted); }
+</style>
+
+<style>
+	.pt-official-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem 1rem; margin: 0.4rem 0 0.8rem; padding: 0.7rem 0.85rem; border: 1px solid rgba(160,196,232,0.45); border-left: 3px solid #ff6b35; background: rgba(16,38,64,0.55); }
+	.pt-official-bar b { display: block; font-size: 0.84rem; }
+	.pt-official-bar span { display: block; margin-top: 0.2rem; font-size: 0.76rem; line-height: 1.55; color: var(--color-text-secondary); }
+	.pt-official-links { display: flex; flex-wrap: wrap; gap: 0.8rem; font-size: 0.8rem; font-weight: 650; white-space: nowrap; }
+	.pt-official-links a { color: var(--color-accent-ink); }
 </style>

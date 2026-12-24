@@ -4,6 +4,17 @@
 
 Web UI 是最容易上手的入口——一个浏览器页面，能看文件、看会话、审批操作。本文从"服务已经跑起来"开始讲；如果还没启动，先看文末的「怎么启动」一节。
 
+## 先选运行形态：官方桌面客户端还是命令行 Web UI
+
+DSH 在本地有两条官方运行路径（另见 [DeepSeek 官网](https://www.deepseek.com/harness/) 的「下载桌面端」入口）：
+
+| 运行形态 | 前置依赖 | 支持系统（2026-12-24 官网） | 运行方式与数据 |
+|---|---|---|---|
+| **官方桌面客户端（DeepSeek Harness Desktop）** | 随包内置 Electron / Node / pnpm，免装 Node.js | Windows 10+（64 位）；macOS 13+（Apple 芯片；Intel 芯片暂不支持） | 原生窗口，关主窗口默认隐藏到托盘/Dock 继续后台运行；与 CLI 共享 `~/.dsh` 主数据 |
+| **命令行 Web UI（`npx @deepseek-ai/dsh web`）** | 本机安装 Node（`^24.22.3` 或 `≥26.13.1`） | 任意可运行 Node 的 Windows / macOS / Linux / WSL / 服务器 | 浏览器打开 `127.0.0.1:3080`（带 token），可用于远程或服务器部署 |
+
+官方桌面端的安装包版本、下载直链、更新渠道、卸载数据边界与崩溃恢复见 [官方桌面客户端](/dsharness-guide/quickstart/11-desktop-app/)；命令行三轨实机步骤见 [3 分钟跑起来](/start/)。
+
 ## 第一次进来，先做两件事
 
 新的 Web UI 打开后，会话输入框是灰的——这是正常现象，因为还缺两样东西：**模型**和**工作区**。
@@ -69,6 +80,8 @@ Summarize this repository and identify its main packages.
 ![极简模式完成一个简单任务，用量显示 1.7K tok、1 轮 2 步](/dsh/11-minimal-mode-result.png "极简模式：1.7K token 完成目录列举")
 
 ## 怎么启动
+
+以下为命令行启动 Web UI 的方式（要图形安装包请看上文「官方桌面客户端」）。
 
 **最简路径：**
 

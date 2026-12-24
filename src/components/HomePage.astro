@@ -21,6 +21,7 @@ import { getLatestInspect } from "../lib/inspect/repo";
 import { TROUBLES, TROUBLE_CATS, TROUBLE_META } from "../data/troubleshooting";
 import { PLAYS } from "../data/plays";
 import { START_OS, START_META, START_BRANCHES } from "../data/start-steps";
+import { OFFICIAL_DESKTOP } from "../data/official-desktop";
 import { DOOR_BY_KEY, doorsOf, doorOfTitle, type DoorKey } from "../utils/corridor-doors";
 import { SITE_ORIGIN } from "../utils/site-data";
 
@@ -230,7 +231,7 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
 					</p>
 					<h1 id="hp-title">从这里玩转 DeepSeek Harness</h1>
 					<p class="hp-lead">
-						从第一条命令到模型配置、报错排查、场景插件与进阶玩法——把安装步骤、版本区间、实测现象和已知代价放在同一张工程图纸上。
+						从官方桌面客户端、命令行 Web UI 到模型配置、报错排查、场景插件与进阶玩法——把安装步骤、版本区间、实测现象和已知代价放在同一张工程图纸上。
 					</p>
 
 					<div class="hp-search-panel">
@@ -265,39 +266,75 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
 				<div class="hp-terminal" id="quickstart">
 					<div class="hp-terminal-head">
 						<div>
-							<span class="hp-kicker">QUICK START · 分系统启动卡</span>
-							<h2>三步把 DSH Web 跑起来</h2>
+							<span class="hp-kicker">QUICK START · 官方桌面 / 命令行双路径</span>
+							<h2>先选安装方式，再跑通第一条消息</h2>
 						</div>
-						<span class="hp-ver-tag">v{START_META.version}</span>
+						<span class="hp-ver-tag">桌面 v{OFFICIAL_DESKTOP.installerVersion} / CLI</span>
 					</div>
-					<div class="hp-os-tabs" role="tablist" aria-label="选择操作系统">
-						{START_OS.map((os, i) => (
+					<div class="hp-os-tabs" role="tablist" aria-label="选择安装方式或操作系统">
+						<button
+							type="button"
+							role="tab"
+							id="hp-os-tab-desktop"
+							aria-controls="hp-os-panel-desktop"
+							aria-selected="true"
+							tabindex={0}
+							class="hp-os-tab is-active"
+							data-os-tab="desktop"
+						>
+							官方桌面版
+						</button>
+						{START_OS.map((os) => (
 							<button
 								type="button"
 								role="tab"
 								id={`hp-os-tab-${os.key}`}
 								aria-controls={`hp-os-panel-${os.key}`}
-								aria-selected={i === 0 ? "true" : "false"}
-								tabindex={i === 0 ? 0 : -1}
-								class:list={["hp-os-tab", i === 0 && "is-active"]}
+								aria-selected="false"
+								tabindex={-1}
+								class="hp-os-tab"
 								data-os-tab={os.key}
 							>
-								{os.label}
+								{os.key === "wsl" ? "WSL·Linux" : os.label}
 							</button>
 						))}
 					</div>
-					{START_OS.map((os, i) => (
+					<div class="hp-os-panel hp-desktop-panel" role="tabpanel" id="hp-os-panel-desktop" aria-labelledby="hp-os-tab-desktop" data-os-panel="desktop">
+						<p class="hp-os-verify is-doc">
+							◆ 官网直链已核对 · 本站未实机安装此安装包
+							<span>核对 {OFFICIAL_DESKTOP.verifiedAt}</span>
+						</p>
+						<div class="hp-dl-grid">
+							{OFFICIAL_DESKTOP.installers.map((ins) => (
+								<div class="hp-dl-card">
+									<a class="hp-dl-btn" href={ins.url} target="_blank" rel="noopener">{ins.buttonZh} ↓</a>
+									<b>{ins.requirementZh}</b>
+									<span>{ins.sizeLabel} · v{OFFICIAL_DESKTOP.installerVersion}</span>
+								</div>
+							))}
+						</div>
+						<ul class="hp-dl-points">
+							<li>内置运行时：免装 Node.js / pnpm，支持后台运行和本地文件读写。</li>
+							<li>Intel Mac 暂不支持；关主窗口默认隐藏到托盘/Dock，任务继续跑。</li>
+							<li>与 npx CLI 共享 ~/.dsh 会话与凭据，但插件激活相互隔离。</li>
+						</ul>
+						<div class="hp-dl-links">
+							<a href={OFFICIAL_DESKTOP.guideHref}>安装/更新/卸载全指南 →</a>
+							<a href={OFFICIAL_DESKTOP.downloadPageUrl} target="_blank" rel="noopener">官网下载页 ↗</a>
+						</div>
+					</div>
+					{START_OS.map((os) => (
 						<div
 							class="hp-os-panel"
 							role="tabpanel"
 							id={`hp-os-panel-${os.key}`}
 							aria-labelledby={`hp-os-tab-${os.key}`}
-							hidden={i !== 0}
+							hidden={true}
 							data-os-panel={os.key}
 						>
 							<p class:list={["hp-os-verify", os.verified ? "is-verified" : "is-doc"]}>
-								{os.verified ? "● 实机轨道已核对" : "○ 文档走查 · 未在该系统实机复跑"}
-								<span>核对 {START_META.verifiedAt}</span>
+								{os.verified ? "● CLI 实机轨道已核对" : "○ CLI 文档走查 · 未在该系统实机复跑"}
+								<span>v{START_META.version} · 核对 {START_META.verifiedAt}</span>
 							</p>
 							<ol class="hp-term-steps">
 								{os.steps.map((s, idx) => (
@@ -319,7 +356,7 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
 						</div>
 					))}
 					<div class="hp-terminal-foot">
-						<a href={L("start")}>9 张实机截图与 10 个分支卡 →</a>
+						<a href={L("start") + "#official-desktop"}>命令行 9 张实机截图 →</a>
 						<a href={L("dsharness-guide/quickstart/02-providers")}>模型配置详解 →</a>
 					</div>
 				</div>
@@ -420,6 +457,7 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
 							{HOT_FP.map((fp) => <button type="button" data-tr-fp={fp}>{fp}</button>)}
 						</div>
 						<p class="hp-side-note">命中的是错误关键字、症状描述与成因字段；每条均标注适用版本与实际核对版本。</p>
+						<a class="hp-tr-side-desk" href={L("troubleshooting") + "#desktop-official"}>官方桌面客户端故障与卸载专题 →</a>
 					</div>
 					<div class="hp-panel hp-side-box">
 						<span class="hp-kicker">START BRANCHES</span>
@@ -1139,7 +1177,7 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
 	.hp-terminal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1rem 1.15rem 0.85rem; border-bottom: 1px solid var(--hp-line); background: rgba(36, 72, 111, 0.3); }
 	.hp-terminal-head h2 { margin-top: 0.25rem; font-size: 1.12rem; font-weight: 750; }
 	.hp-ver-tag { flex: none; font-size: 0.72rem; padding: 0.22rem 0.5rem; background: rgba(255, 107, 53, 0.13); border: 1px solid var(--hp-orange); color: var(--hp-orange-hi); font-family: var(--hp-mono); }
-	.hp-os-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--hp-line); }
+	.hp-os-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--hp-line); }
 	.hp-os-tab { min-height: 40px; border: 0; border-right: 1px solid var(--hp-line); background: transparent; color: var(--hp-muted); font-size: 0.8rem; font-weight: 650; }
 	.hp-os-tab:last-child { border-right: 0; }
 	.hp-os-tab:hover { color: #fff; background: rgba(160,196,232,0.08); }
@@ -1510,5 +1548,27 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
 	@media (prefers-reduced-motion: reduce) {
 		.hp-home { scroll-behavior: auto; }
 		.hp-home * { transition: none !important; animation: none !important; }
+	}
+</style>
+
+<style is:global>
+	.hp-home .hp-dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+	.hp-home .hp-dl-card { display: flex; flex-direction: column; gap: 0.32rem; padding: 0.55rem; border: 1px solid rgba(168,204,238,0.28); background: rgba(28,57,91,0.32); min-width: 0; }
+	.hp-home .hp-dl-btn { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0.45rem 0.5rem; background: var(--hp-orange); color: #10243e !important; font-size: 0.8rem; font-weight: 800; text-align: center; }
+	.hp-home .hp-dl-btn:hover { background: #ff835b; }
+	.hp-home .hp-dl-card b { font-size: 0.72rem; font-weight: 650; color: var(--hp-ink); line-height: 1.45; }
+	.hp-home .hp-dl-card > span { font-size: 0.67rem; color: var(--hp-muted); }
+	.hp-home .hp-dl-points { list-style: none; margin: 0.65rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+	.hp-home .hp-dl-points li { font-size: 0.75rem; line-height: 1.5; color: var(--hp-sub); padding-left: 0.75rem; position: relative; }
+	.hp-home .hp-dl-points li::before { content: ""; position: absolute; left: 0; top: 0.52em; width: 4px; height: 4px; background: var(--hp-orange); }
+	.hp-home .hp-dl-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 0.8rem; margin-top: 0.65rem; font-size: 0.76rem; font-weight: 650; }
+	.hp-home .hp-dl-links a { color: var(--hp-pale); }
+	.hp-home .hp-dl-links a:hover { color: var(--hp-orange-hi); }
+	.hp-home .hp-tr-side-desk { display: inline-block; margin-top: 0.5rem; font-size: 0.75rem; color: var(--hp-pale); font-weight: 650; }
+	@media (max-width: 640px) {
+		.hp-home .hp-os-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.hp-home .hp-os-tab:nth-child(-n+2) { border-bottom: 1px solid var(--hp-line); }
+		.hp-home .hp-os-tab:nth-child(2) { border-right: 0; }
+		.hp-home .hp-dl-grid { grid-template-columns: 1fr; }
 	}
 </style>

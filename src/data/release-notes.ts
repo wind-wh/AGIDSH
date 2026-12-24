@@ -54,6 +54,36 @@ export const RELEASE_CATS: Record<string, { zh: string; en: string }> = {
 };
 
 export const RELEASE_NOTES: Record<string, ReleaseNote> = {
+	"0.4.0-alpha.1": {
+		"headlineZh": "0.4.0-alpha.1：多目录工作区、辅助模型与桌面端更新修复",
+		"headlineEn": "0.4.0-alpha.1: multi-folder workspaces, auxiliary models and desktop update fixes",
+		"factsZh": [
+			"桌面端修复：插件保持长连接时更新重启超时的问题得到修复，确认弹窗会列出将被中断的会话与后台任务；同时修复桌面端可能丢失更新渠道订阅的问题。",
+			"桌面端平台条目：Windows 桌面端支持 ARM64 原生打包、签名与更新；Linux 桌面端支持从应用菜单安装、修复和移除 dsh 终端命令（截至 2026-12-24 官网下载页未展示这两个平台的安装包入口）。",
+			"桌面端凭据文件无效时可查看原因并重置；Web 端同步桌面端产品埋点机制。",
+			"本版含多项 Cordis / Agent / Session 接口调整（见官方更新正文迁移说明），标签为预发布版本。"
+		],
+		"factsEn": [
+			"Desktop fixes: resolves update-restart timeouts when plugins hold long-lived connections and lists interrupted Sessions/jobs in the confirmation dialog; also fixes lost desktop update-channel subscription.",
+			"Desktop packaging notes: native ARM64 Windows packaging/signing/updates and Linux menu integration for the dsh command (official download page did not list these installers as of 2026-12-24).",
+			"Invalid desktop credential files show the reason and can be reset; Web aligns product analytics mechanism with Desktop.",
+			"Includes Cordis / Agent / Session API changes with migration notes; this tag is a pre-release."
+		]
+	},
+	"0.3.0-rc.5": {
+		"headlineZh": "0.3.0-rc.5：pwsh 参数兼容优化；当前官网桌面端安装包版本",
+		"headlineEn": "0.3.0-rc.5: pwsh parameter compatibility and current official desktop installer",
+		"factsZh": [
+			"官方安装包对应：2026-12-24 核对官网下载直链 HTTP 头，Windows x64（约 312.8 MB）与 macOS Apple 芯片（约 287.7 MB）安装包版本均为 0.3.0-rc.5，Last-Modified 为 2026-12-23。",
+			"本版官方更新正文共 1 条体验优化：pwsh 工具支持省略 description 参数直接运行，并改善前台命令超时转入后台时的状态显示。",
+			"官网桌面端安装包版本（0.3.0-rc.5）早于同日稍后发布的 GitHub 预发布标签 0.4.0-alpha.1；桌面端应用内更新需用户确认后才下载与安装重启。"
+		],
+		"factsEn": [
+			"Official installers: HTTP headers checked on 2026-12-24 show both Windows x64 and macOS Apple Silicon downloads at 0.3.0-rc.5, Last-Modified 2026-12-23.",
+			"Release notes contain one improvement: pwsh tool parameter compatibility (optional description) and clearer status when foreground commands time out into the background.",
+			"The desktop installer version (0.3.0-rc.5) predates GitHub pre-release tag 0.4.0-alpha.1 published later the same day; in-app desktop updates still require user confirmation to download and install."
+		]
+	},
 	"0.3.0-rc.4": {
 		"headlineZh": "Bash 工具可以省略 description，命令照样直接跑",
 		"headlineEn": "Bash tool runs even when description is omitted",

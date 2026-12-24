@@ -1,6 +1,7 @@
 ---
 /** 「3 分钟跑起来」单页：三轨 + 每步验收 + 复制 + 「没看到这个 → 你在这」分支卡 + 实机截图 + 问小鱼。 */
 import { START_OS, START_META, START_BRANCHES, START_SHOTS } from "../data/start-steps";
+import { OFFICIAL_DESKTOP } from "../data/official-desktop";
 import VerifyStamp from "./VerifyStamp.astro";
 import StaleBanner from "./StaleBanner.astro";
 
@@ -22,7 +23,68 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 		<StaleBanner version={START_META.version} zh={zh} />
 	</header>
 
-	<div class="os-tabs" role="tablist" aria-label={t("Operating system", "操作系统")}>
+	<section class="offdesk" id="official-desktop" aria-labelledby="offdesk-title">
+		<div class="offdesk-head">
+			<div>
+				<span class="start-kicker">方式一 · OFFICIAL DESKTOP</span>
+				<h2 id="offdesk-title">官方桌面客户端（图形安装包，免装 Node.js）</h2>
+			</div>
+			<div class="offdesk-badges">
+				<span>安装包版本 v{OFFICIAL_DESKTOP.installerVersion}</span>
+				<span>HTTP 头核对 {OFFICIAL_DESKTOP.verifiedAt}</span>
+			</div>
+		</div>
+		<p class="offdesk-sub">
+			DeepSeek 官网已提供官方桌面端下载：支持后台运行和本地文件读写，内置 Electron / Node / pnpm 运行时。下方 npx 三轨是另一种方式（命令行 Web UI）。
+		</p>
+		<div class="offdesk-dls">
+			{OFFICIAL_DESKTOP.installers.map((ins) => (
+				<article class="offdesk-dl">
+					<span class="offdesk-dl-label">{ins.labelZh}</span>
+					<a class="offdesk-dl-btn" href={ins.url} target="_blank" rel="noopener">{ins.shortLabel}（{ins.platform === "windows-x64" ? ".exe" : ".dmg"}） ↓</a>
+					<p class="offdesk-req">{ins.requirementZh}</p>
+					<ul class="offdesk-facts">
+						<li>大小：<b>{ins.sizeLabel}</b></li>
+						<li>文件名：<code>{ins.fileName}</code></li>
+						<li>官方 CDN 修改时间：{ins.lastModified}</li>
+					</ul>
+				</article>
+			))}
+		</div>
+		<div class="offdesk-grid">
+			<div>
+				<h3>安装到跑通 3 步（按官方文档）</h3>
+				<ol class="offdesk-steps">
+					<li><b>安装并启动：</b>Windows 运行 NSIS 安装器（仅当前用户、可选目录）；macOS 打开 DMG 拖入应用程序后从启动台打开。确认来源为 <code>download.deepseek.com</code>。</li>
+					<li><b>配模型：</b>在欢迎页填 API Key，或进「设置 → 模型」添加 DeepSeek 官方密钥 / 自定义提供商；密钥存于 <code>$DSH_HOME/.credentials.yaml</code>，保存即时生效。</li>
+					<li><b>选工作区并运行：</b>用系统文件夹对话框选择本机项目目录，右下角选模型后发消息。关主窗口默认隐藏到托盘/Dock 继续后台运行。</li>
+				</ol>
+			</div>
+			<div>
+				<h3>明确限制与数据边界</h3>
+				<ul class="offdesk-limits">
+					<li>Intel 芯片 Mac 官网标注「暂不支持」；Windows ARM64 与 Linux 在 0.4.0-alpha.1 日志里有支持条目，但 2026-12-24 实测对应固定 CDN 安装包地址返回 404，官网未开放下载按钮。</li>
+					<li>桌面端与命令行 CLI 共享 <code>~/.dsh</code>（或 <code>DSH_HOME</code>）下的会话、设置与凭据，但可执行包与插件激活隔离。</li>
+					<li>Windows 正常卸载会保留 <code>~/.dsh</code>；彻底清理脚本会永久删除会话和凭据，执行前必须先备份。</li>
+				</ul>
+			</div>
+		</div>
+		<div class="offdesk-links">
+			<a href={OFFICIAL_DESKTOP.guideHref}>官方桌面客户端完整指南（更新/卸载/恢复） →</a>
+			<a href={"/troubleshooting/#desktop-official"}>官方桌面端排错专题 →</a>
+			<a href={OFFICIAL_DESKTOP.downloadPageUrl} target="_blank" rel="noopener">官网下载页 ↗</a>
+		</div>
+		<p class="offdesk-note">
+			核验口径：以上来自官网页面、安装包 HTTP 响应头与官方文档（{OFFICIAL_DESKTOP.verifiedAt} 核对）；本站尚未在干净机器上安装 {OFFICIAL_DESKTOP.installerVersion} 官方安装包实机复跑。
+		</p>
+	</section>
+
+	<div class="offdesk-cli-head">
+		<span class="start-kicker">方式二 · CLI WEB UI</span>
+		<h2>命令行 Web UI 三轨（npx 启动，浏览器访问）</h2>
+	</div>
+
+	<div class="os-tabs" role="tablist" aria-label={t("Operating system", "操作系统")} aria-label={t("Operating system", "操作系统")}>
 		{osList.map((o, i) => (
 			<button type="button" class="os-tab" role="tab" data-os-tab={o.key} aria-selected={i === 0 ? "true" : "false"}>
 				{o.label}
@@ -67,6 +129,7 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 				<a href={zh ? "/plugins/" : "/plugins/"}>{t("Browse plugins by scene →", "按场景看插件 →")}</a>
 				<button type="button" data-fish-ask={t("Which DSH plugins have hands-on reports on the site?", "站内已实测的 DSH 插件有哪些？")}>{t("Ask the fish: what has been tested", "问小鱼：站内实测了哪些插件")}</button>
 				<a href={zh ? "/dsharness-guide/" : "/dsharness-guide/"}>{t("Study the guide →", "去指南系统学 →")}</a>
+				<a href="/dsharness-guide/quickstart/11-desktop-app/">官方桌面客户端指南 →</a>
 			</div>
 
 			{o.key === "windows" && (
@@ -291,4 +354,31 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 
 	.start-foot { margin-top: 1rem; font-size: 0.72rem; color: var(--color-text-muted); line-height: 1.7; }
 	.start-foot a { color: var(--color-accent-ink); }
+</style>
+
+<style>
+	.offdesk { margin: 1.2rem auto 1.4rem; max-width: 1080px; border: 1px solid rgba(160,196,232,0.5); background: var(--color-surface); }
+	.offdesk-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem 1rem; padding: 1rem 1.15rem; border-bottom: 1px solid var(--color-border); border-top: 3px solid var(--color-accent); }
+	.offdesk-head h2 { margin: 0.2rem 0 0; font-size: 1.2rem; }
+	.offdesk-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+	.offdesk-badges span { font-size: 0.72rem; padding: 0.18rem 0.45rem; border: 1px solid var(--color-border); color: var(--color-accent-ink); }
+	.offdesk-sub { margin: 0; padding: 0.75rem 1.15rem 0; font-size: 0.86rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.offdesk-dls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; padding: 0.85rem 1.15rem 0.2rem; }
+	.offdesk-dl { padding: 0.85rem 0.95rem; border: 1px solid var(--color-border); background: var(--color-surface-2); display: flex; flex-direction: column; gap: 0.4rem; }
+	.offdesk-dl-label { font-size: 0.84rem; font-weight: 700; }
+	.offdesk-dl-btn { display: inline-flex; justify-content: center; align-items: center; min-height: 42px; padding: 0.5rem 0.8rem; background: var(--color-accent); color: #fff; font-size: 0.88rem; font-weight: 750; text-decoration: none; }
+	.offdesk-dl-btn:hover { filter: brightness(1.08); color: #fff; }
+	.offdesk-req { margin: 0; font-size: 0.78rem; color: var(--color-text-secondary); }
+	.offdesk-facts { list-style: none; margin: 0.2rem 0 0; padding: 0; font-size: 0.72rem; line-height: 1.6; color: var(--color-text-muted); }
+	.offdesk-facts code { word-break: break-all; }
+	.offdesk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0.7rem 1.15rem 0.2rem; }
+	.offdesk-grid h3 { margin: 0 0 0.45rem; font-size: 0.92rem; }
+	.offdesk-steps, .offdesk-limits { margin: 0; padding-left: 1.2rem; font-size: 0.8rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.offdesk-steps li, .offdesk-limits li { margin: 0.3rem 0; }
+	.offdesk-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; padding: 0.8rem 1.15rem 0.3rem; font-size: 0.82rem; font-weight: 650; }
+	.offdesk-links a { color: var(--color-accent-ink); }
+	.offdesk-note { margin: 0.35rem 0 0; padding: 0 1.15rem 0.9rem; font-size: 0.73rem; color: var(--color-text-muted); line-height: 1.6; }
+	.offdesk-cli-head { margin: 1.4rem auto 0.6rem; max-width: 1080px; }
+	.offdesk-cli-head h2 { margin: 0.2rem 0 0; font-size: 1.12rem; }
+	@media (max-width: 760px) { .offdesk-dls, .offdesk-grid { grid-template-columns: 1fr; } }
 </style>
