@@ -920,10 +920,6 @@
       history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
       ask(askParam);
     }
-    var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
-    idle(function () {
-      ['idle', 'thinking'].forEach(function (n) { var i = new Image(); i.src = ASSETS + n + '.webp'; });
-    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

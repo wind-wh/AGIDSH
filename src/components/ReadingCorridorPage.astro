@@ -14,6 +14,7 @@ import { Image } from "emdash/ui";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Base from "../layouts/Base.astro";
 import { fetchAllEntries } from "../utils/list-query";
+import { getSiteStats } from "../utils/site-stats";
 import {
 	DOORS,
 	DOOR_BY_KEY,
@@ -117,18 +118,15 @@ for (const item of all) {
 }
 /* 每门内的条目按时间倒序（byDoor 是按 all 顺序 push 的，all 已排好，无需重复排序） */
 
-/* 站点的真实读数，只用于入口牌与「本站动态」房间的侧栏。
-   插件数与作者数用与首页同一套取数函数实测，不写死常量。 */
-const [pluginRows, authorRows] = await Promise.all([
-	fetchAllEntries(getEmDashCollection as any, "plugins", { title: "asc" }, setCache, { locale }),
-	fetchAllEntries(getEmDashCollection as any, "authors", { title: "asc" }, setCache, { locale }),
-]);
-
+/* 站点读数：插件 / 作者 / 星标走 site-stats（60 秒缓存，COUNT/SUM 口径，不拉全量行）。
+   2026-12-24 性能优化：此前用 fetchAllEntries 拉 10,751 条插件 + 373 位作者只为取 length，
+   单次渲染约 6 秒。 */
+const site = getSiteStats();
 const stats = siteStats({
-	plugins: (pluginRows as any[]).length,
-	authors: (authorRows as any[]).length,
+	plugins: site.plugins,
+	authors: site.authors,
 	reads: all.length,
-	stars: 1868680,
+	stars: site.stars,
 	latest: all[0]?.dateLabel ?? "—",
 });
 
