@@ -146,6 +146,7 @@ const description = zh
 							"装多了不仅拖慢启动速度、增加配置冲突风险，还会占用 token，真正高频使用的插件控制在几个到十个以内更合理。",
 						)}
 					</p>
+					<div class="pt-search-row">
 					<form class="pt-search" action={portalHref} method="get" role="search">
 						<input
 							id="pt-search"
@@ -156,6 +157,12 @@ const description = zh
 						/>
 						<button type="submit">{t("Search", "搜索")}</button>
 					</form>
+					<a class="pt-allcard" href={L("plugins/all")} data-px="library_dir_click" data-px-props={JSON.stringify({ src: "portal_hero" })}>
+						<span class="pt-allcard-kicker">ALL INDEXED · 全库目录</span>
+						<span class="pt-allcard-title">全库插件目录 · {totalIndexed.toLocaleString("en-US")} 条 →</span>
+						<span class="pt-allcard-sub">按 {siteStats.categories} 个分类浏览全部在库插件，含未入选条目</span>
+					</a>
+					</div>
 					<p class="pt-disclosure">
 						{t(
 							`Curated ${cards.length} = editorial selection + L0 static screening; only ${l1Count} have an L1 hands-on report.`,
@@ -425,7 +432,14 @@ const description = zh
 	.pt-kicker { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
 	.pt-hero h1 { margin: 0.2rem 0 0.35rem; font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 	.pt-sub { margin: 0; max-width: 46rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
-	.pt-search { display: flex; gap: 0.4rem; margin: 0.9rem 0 0.5rem; max-width: 720px; }
+	.pt-search-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0 0.5rem; }
+	.pt-search { flex: 1 1 420px; display: flex; gap: 0.4rem; max-width: 720px; margin: 0; }
+	/* 搜索右侧空白区：全库插件目录入口卡（/plugins/all/，noindex 辅助页） */
+	.pt-allcard { flex: 1 1 280px; max-width: 424px; display: flex; flex-direction: column; justify-content: center; gap: 0.12rem; padding: 0.42rem 0.85rem; border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); background: var(--color-surface); color: var(--color-text); text-decoration: none; min-width: 0; }
+	.pt-allcard:hover { border-color: var(--color-accent); background: var(--color-surface-2); }
+	.pt-allcard-kicker { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em; color: var(--color-text-muted); }
+	.pt-allcard-title { font-size: 0.86rem; font-weight: 700; line-height: 1.35; }
+	.pt-allcard-sub { font-size: 0.7rem; color: var(--color-text-muted); line-height: 1.4; }
 	.pt-search input { flex: 1; min-width: 0; padding: 0.62rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.88rem; }
 	.pt-search input::placeholder { color: var(--color-text-muted); }
 	.pt-search input:focus { outline: 1px solid var(--color-accent); border-color: var(--color-accent); }

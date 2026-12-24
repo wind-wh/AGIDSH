@@ -57,6 +57,7 @@ const KNOWN_EVENTS = [
 	"fallback_alt_click",
 	"nomination_click",
 	"empty_search",
+	"library_dir_click",
 	// 口径 v1.1 / R-05 / R-03 / R-02 / R-04 / R-01 / R-06（先入白名单，按批次接线）
 	"correction_click",
 	"cleanup_card_expand",
@@ -274,7 +275,7 @@ ${firstLineAlert ? `> ${firstLineAlert}\n` : ""}> 生成：\`node scripts/metric
 【助手】fish_open ${events.fish_open || 0}｜fish_message_sent ${events.fish_message_sent || 0}｜fish_answer_received ${events.fish_answer_received || 0}｜fish_feedback ${fishFbTotal}（up ${fbUp} / down ${fbDown}）
 【评测】plugin_view ${pluginViews}｜eval_tab_view ${events.eval_tab_view || 0}｜eval_evidence_open ${events.eval_evidence_open || 0}｜conclusion_card_view ${conclusionViews}｜cleanup_card_expand ${events.cleanup_card_expand || 0}
 ${driftLine}
-【精选门户】scene_card_click ${events.scene_card_click || 0}｜curated_card_click ${events.curated_card_click || 0}｜install_copy ${events.install_copy || 0}｜fallback_view ${events.fallback_view || 0}｜fallback_alt_click ${events.fallback_alt_click || 0}｜empty_search ${events.empty_search || 0}｜nomination_click ${events.nomination_click || 0}｜correction_click ${events.correction_click || 0}
+【精选门户】scene_card_click ${events.scene_card_click || 0}｜curated_card_click ${events.curated_card_click || 0}｜install_copy ${events.install_copy || 0}｜fallback_view ${events.fallback_view || 0}｜fallback_alt_click ${events.fallback_alt_click || 0}｜empty_search ${events.empty_search || 0}｜nomination_click ${events.nomination_click || 0}｜correction_click ${events.correction_click || 0}｜library_dir_click ${events.library_dir_click || 0}
 【排错手册】trouble_entry_expand ${events.trouble_entry_expand || 0}｜trouble_resolved ${trSolved + trUnsolved}（解决 ${trSolved} / 未解决 ${trUnsolved}）
 【护栏】事件总数 ${total}｜会话数 ${sessions.size}｜bot 剔除 ${droppedBot}｜坏行 ${badLines}｜异常回放剔除 ${replaySids.size} 会话/${replayDroppedEvents} 事件｜未知事件 ${unknownEvents}
 【口径提醒】WFS 目前 (b) 未按 entry 过滤（fish_feedback 未落盘 entry）；结论卡事件待 R-02 上线；\`eval_tab_view\` 尚未接线。

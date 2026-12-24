@@ -1,0 +1,235 @@
+---
+/** 全库插件目录（/plugins/all/）：在库全部插件的信息陈列页（分页 48/页）。
+ *  只列事实（名称/仓库/简介/星标/分类/L0 静态体检结论/更新时间），不做选型判断；
+ *  noindex,follow、不进 sitemap；条目统一链到 /plugins/<slug>/（精选 → 详情，其余 → 未入选兜底页）。 */
+import Base from "../layouts/Base.astro";
+import { CATEGORY_LABELS, catLabel, kindLabel } from "../utils/categories";
+import { getSiteStats } from "../utils/site-stats";
+import { getCuratedCards } from "../utils/curation-data";
+import { listDirectory, DIR_PAGE_SIZE, type DirSort } from "../utils/library-directory";
+
+const locale = Astro.currentLocale ?? "zh-CN";
+const params = Astro.url.searchParams;
+const q = (params.get("q") ?? "").trim().slice(0, 80);
+const catRaw = (params.get("cat") ?? "").trim();
+const cat = catRaw && catRaw in CATEGORY_LABELS ? catRaw : "";
+const sortRaw = (params.get("sort") ?? "").trim();
+const sort: DirSort = sortRaw === "updated" || sortRaw === "name" ? sortRaw : "stars";
+const pageNum = Math.max(1, Math.floor(Number(params.get("page")) || 1));
+
+const stats = getSiteStats();
+const res = listDirectory({ q, cat, sort, page: pageNum });
+const curated = new Map(getCuratedCards().map((c) => [c.slug, c.scene] as const));
+const totalText = stats.plugins.toLocaleString("en-US");
+const catSlugs = Object.keys(CATEGORY_LABELS);
+const catOptions = catSlugs
+	.map((slug) => ({ slug, label: catLabel(slug, locale), count: stats.catCounts[slug] || 0 }))
+	.sort((a, b) => b.count - a.count);
+
+const canonical = new URL("/plugins/all/", Astro.url.origin).href;
+const title = `全库插件目录 · ${totalText} 条在库 DSH 插件`;
+const description =
+	`站内已收录的全部 ${totalText} 条可安装 DeepSeek Harness（DSH）插件目录：按星标排序，可按 ${catSlugs.length} 个分类筛选、按关键词查找；只陈列基础信息与 L0 静态体检结论，不做选型判断。`;
+
+const l0Label = (v: string) => (v === "pass" ? "L0 通过" : v === "warn" ? "L0 注意" : v === "risk" ? "L0 风险" : "L0 未检");
+const l0Class = (v: string) => (v === "pass" || v === "warn" || v === "risk" ? v : "unchecked");
+const fmtDate = (iso: string) => (iso ? iso.slice(0, 10) : "");
+
+const pageHref = (n: number) => {
+	const sp = new URLSearchParams();
+	if (q) sp.set("q", q);
+	if (cat) sp.set("cat", cat);
+	if (sort !== "stars") sp.set("sort", sort);
+	if (n > 1) sp.set("page", String(n));
+	const s = sp.toString();
+	return `/plugins/all/${s ? `?${s}` : ""}`;
+};
+
+const pageNums: (number | "gap")[] = (() => {
+	if (res.pages <= 1) return [];
+	const keep = new Set<number>();
+	for (const n of [1, res.page - 2, res.page - 1, res.page, res.page + 1, res.page + 2, res.pages]) {
+		if (n >= 1 && n <= res.pages) keep.add(n);
+	}
+	const sorted = [...keep].sort((a, b) => a - b);
+	const out: (number | "gap")[] = [];
+	let prev = 0;
+	for (const n of sorted) {
+		if (prev && n - prev > 1) out.push("gap");
+		out.push(n);
+		prev = n;
+	}
+	return out;
+})();
+
+const filterNote = [cat ? `分类「${catLabel(cat, locale)}」` : "", q ? `关键词「${q}」` : ""].filter(Boolean).join(" · ");
+---
+
+<Base title={title} description={description} canonical={canonical}>
+	<Fragment slot="head">
+		<meta name="robots" content="noindex,follow" />
+	</Fragment>
+
+	<div class="ap-page">
+		<nav class="ap-crumb" aria-label="面包屑">
+			<a href="/">首页</a>
+			<span aria-hidden="true">›</span>
+			<a href="/plugins/">插件</a>
+			<span aria-hidden="true">›</span>
+			<span aria-current="page">全库目录</span>
+		</nav>
+
+		<header class="ap-head">
+			<span class="ap-kicker">FULL LIBRARY · DIRECTORY</span>
+			<h1>全库插件目录</h1>
+			<p class="ap-sub">
+				站内已收录的全部 <b>{totalText}</b> 条可安装 DSH 插件都在这里，默认按星标降序，可按 {catSlugs.length} 个分类筛选或输入关键词查找。本页只陈列基础信息与 L0 静态体检结论，不做选型判断；编辑筛选后的场景精选见 <a href="/plugins/">插件门户</a>。
+			</p>
+		</header>
+
+		<form class="ap-filter" method="get" action="/plugins/all/" role="search">
+			<input type="search" name="q" value={q} placeholder="搜插件名、仓库、作者或简介…" aria-label="搜索全库插件" />
+			<select name="cat" aria-label="按分类筛选">
+				<option value="">全部分类</option>
+				{catOptions.map((o) => (
+					<option value={o.slug} selected={o.slug === cat}>{o.label}（{o.count.toLocaleString("en-US")}）</option>
+				))}
+			</select>
+			<select name="sort" aria-label="排序方式">
+				<option value="stars" selected={sort === "stars"}>星标降序</option>
+				<option value="updated" selected={sort === "updated"}>最近更新</option>
+				<option value="name" selected={sort === "name"}>名称 A–Z</option>
+			</select>
+			<button type="submit">筛选</button>
+			{(q || cat || sort !== "stars") && <a class="ap-clear" href="/plugins/all/">重置</a>}
+		</form>
+
+		<div class="ap-meta">
+			<span>
+				共 <b>{res.total.toLocaleString("en-US")}</b> 条{filterNote ? ` · ${filterNote}` : ""}{!res.fromDb ? "（数据源暂不可用）" : ""}
+			</span>
+			<span>第 {res.page} / {res.pages} 页 · 每页 {DIR_PAGE_SIZE} 条</span>
+		</div>
+
+		{res.rows.length > 0 ? (
+			<ul class="ap-list">
+				{res.rows.map((r) => {
+					const cats = r.categories.filter((c) => c in CATEGORY_LABELS).slice(0, 3);
+					const curatedScene = curated.get(r.slug);
+					return (
+						<li>
+							<a class="ap-row" href={`/plugins/${r.slug}/`}>
+								<span class="ap-initial" aria-hidden="true">{String(r.title || r.slug).trim().slice(0, 1).toUpperCase()}</span>
+								<span class="ap-body">
+									<span class="ap-title-row">
+										<span class="ap-title">{r.title}</span>
+										{curatedScene && <span class="ap-chip is-cur">精选</span>}
+										{r.kind !== "plugin" && <span class="ap-chip">{kindLabel(r.kind, locale)}</span>}
+									</span>
+									{r.description && <span class="ap-desc">{r.description}</span>}
+									<span class="ap-meta-line">
+										<span class="ap-repo">{r.owner} / {r.repo}</span>
+										<span class="ap-dot" aria-hidden="true">·</span>
+										<span>★ {r.stars.toLocaleString("en-US")}</span>
+										{cats.length > 0 && (
+											<>
+												<span class="ap-dot" aria-hidden="true">·</span>
+												<span>{cats.map((c) => catLabel(c, locale)).join(" / ")}</span>
+											</>
+										)}
+										{fmtDate(r.lastPush) && (
+											<>
+												<span class="ap-dot" aria-hidden="true">·</span>
+												<span>更新 {fmtDate(r.lastPush)}</span>
+											</>
+										)}
+									</span>
+								</span>
+								<span class={`ap-l0 is-${l0Class(r.l0)}`}>{l0Label(r.l0)}</span>
+							</a>
+						</li>
+					);
+				})}
+			</ul>
+		) : (
+			<div class="ap-empty">
+				<p>没有匹配「{q || catLabel(cat, locale)}」的在库条目。</p>
+				<p><a href="/plugins/all/">查看全库全部 {totalText} 条</a> · 或者去 <a href="/plugins/">插件门户</a> 按工作场景找。</p>
+			</div>
+		)}
+
+		{res.pages > 1 && (
+			<nav class="ap-pager" aria-label="分页">
+				{res.page > 1 ? <a href={pageHref(res.page - 1)} rel="prev">← 上一页</a> : <span class="is-off">← 上一页</span>}
+				{pageNums.map((n) =>
+					n === "gap" ? (
+						<span class="ap-gap" aria-hidden="true">…</span>
+					) : n === res.page ? (
+						<span class="is-on" aria-current="page">{n}</span>
+					) : (
+						<a href={pageHref(n)}>{n}</a>
+					),
+				)}
+				{res.page < res.pages ? <a href={pageHref(res.page + 1)} rel="next">下一页 →</a> : <span class="is-off">下一页 →</span>}
+			</nav>
+		)}
+
+		<p class="ap-foot">
+			口径说明：L0 是只读静态体检，不是安全审计；条目按星标 / 更新时间 / 名称排序，仅代表数据顺序，不构成选型结论。每条链接到站内插件页（未入选条目为兜底页，只含基础信息）。
+		</p>
+	</div>
+</Base>
+
+<style>
+	.ap-page { max-width: 1180px; margin: 0 auto; padding: 1rem 1.1rem 3.2rem; }
+	.ap-crumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.76rem; color: var(--color-text-muted); }
+	.ap-crumb a { color: inherit; text-decoration: none; }
+	.ap-crumb a:hover { text-decoration: underline; }
+	.ap-head { margin: 0.55rem 0 0.9rem; }
+	.ap-kicker { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.ap-head h1 { margin: 0.25rem 0 0.4rem; font-size: clamp(1.5rem, 3.2vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+	.ap-sub { margin: 0; max-width: 52rem; font-size: 0.86rem; line-height: 1.75; color: var(--color-text-secondary); }
+	.ap-sub a { color: var(--color-accent-ink); }
+	.ap-filter { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.4rem; margin: 0.9rem 0 0.55rem; }
+	.ap-filter input[type="search"] { flex: 1 1 260px; min-width: 0; max-width: 460px; padding: 0.58rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.86rem; }
+	.ap-filter select { flex: 0 1 auto; max-width: 100%; padding: 0.58rem 0.6rem; border: 1px solid var(--color-border); border-radius: 0; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.8rem; }
+	.ap-filter input:focus, .ap-filter select:focus { outline: 1px solid var(--color-accent); border-color: var(--color-accent); }
+	.ap-filter button { padding: 0.58rem 1.1rem; border: 1px solid transparent; border-radius: 0; background: var(--color-accent); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+	.ap-clear { display: inline-flex; align-items: center; padding: 0 0.4rem; font-size: 0.78rem; color: var(--color-accent-ink); }
+	.ap-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 0.9rem; margin: 0.2rem 0 0.55rem; font-size: 0.74rem; color: var(--color-text-muted); }
+	.ap-meta b { color: var(--color-text); }
+	.ap-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); background: var(--color-surface); }
+	.ap-list li + li { border-top: 1px solid var(--color-border); }
+	.ap-row { display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.75rem; color: inherit; text-decoration: none; }
+	.ap-row:hover { background: var(--color-surface-2); }
+	.ap-initial { flex: none; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); background: rgba(255, 255, 255, 0.05); font-weight: 800; color: var(--color-accent-ink); }
+	.ap-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.12rem; }
+	.ap-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+	.ap-title { font-size: 0.88rem; font-weight: 700; overflow-wrap: anywhere; }
+	.ap-chip { font-size: 0.6rem; padding: 0.05rem 0.34rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); white-space: nowrap; }
+	.ap-chip.is-cur { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.ap-desc { font-size: 0.78rem; line-height: 1.55; color: var(--color-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+	.ap-meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.35rem; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.66rem; color: var(--color-text-muted); }
+	.ap-repo { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.ap-dot { opacity: 0.6; }
+	.ap-l0 { flex: none; align-self: flex-start; margin-top: 0.1rem; font-size: 0.64rem; padding: 0.08rem 0.38rem; border: 1px solid var(--color-border); white-space: nowrap; }
+	.ap-l0.is-pass { color: #4ade80; border-color: rgba(74, 222, 128, 0.45); }
+	.ap-l0.is-warn { color: #ff8b5c; border-color: rgba(255, 139, 92, 0.45); }
+	.ap-l0.is-risk { color: #ff6b81; border-color: rgba(255, 107, 129, 0.5); }
+	.ap-l0.is-unchecked { color: var(--color-text-muted); border-style: dashed; }
+	.ap-empty { padding: 1rem; border: 1px dashed var(--color-border); background: var(--color-surface); font-size: 0.86rem; color: var(--color-text-secondary); }
+	.ap-empty p { margin: 0 0 0.35rem; }
+	.ap-empty a { color: var(--color-accent-ink); }
+	.ap-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 1rem; font-size: 0.78rem; }
+	.ap-pager a, .ap-pager span { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 0.5rem; border: 1px solid var(--color-border); text-decoration: none; color: var(--color-text-secondary); }
+	.ap-pager a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.ap-pager .is-on { border-color: var(--color-accent); background: var(--color-accent); color: #fff; font-weight: 700; }
+	.ap-pager .is-off { opacity: 0.45; }
+	.ap-pager .ap-gap { border-color: transparent; min-width: 1.2rem; }
+	.ap-foot { margin-top: 1.6rem; padding-top: 0.7rem; border-top: 1px solid var(--color-border); font-size: 0.72rem; line-height: 1.7; color: var(--color-text-muted); }
+	@media (max-width: 640px) {
+		.ap-row { align-items: flex-start; }
+		.ap-initial { display: none; }
+		.ap-l0 { align-self: flex-start; }
+	}
+</style>

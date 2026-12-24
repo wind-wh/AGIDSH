@@ -28,6 +28,8 @@ const ALLOWED = new Set([
 	"fallback_alt_click",
 	"nomination_click",
 	"empty_search",
+	// 全库插件目录入口卡（V1.26.9）
+	"library_dir_click",
 	// 口径 v1.1（05-roadmap §6.3 唯一事件表）：R-05 纠错 / R-03 清理卡 / R-02 结论卡 / R-01 分支 / R-04 排错 / R-06 小鱼出口
 	"correction_click",
 	"cleanup_card_expand",
