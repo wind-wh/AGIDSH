@@ -209,6 +209,8 @@ async function main() {
 	check("Bing 验证文件可访问且含 token", bing.status === 200 && bing.text.includes("4B770E7448709015224C08E86DD023BF"), `${bing.status}`);
 	const baidu = await fetchText(`${BASE}/baidu_verify_codeva-Jad8KSEfG3.html`);
 	check("Baidu 验证文件可访问且内容精确", baidu.status === 200 && baidu.text.trim() === "9cb3f6c36c0ab5862515d5ee11ab995e", `${baidu.status}`);
+	const sogou = await fetchText(`${BASE}/sogousiteverification.txt`);
+	check("Sogou 验证文件可访问且内容精确", sogou.status === 200 && sogou.text.trim() === "G0Mzd7YrCx", `${sogou.status}`);
 
 	const feed = await fetchText(`${BASE}/feed.xml`);
 	const feedItems = (feed.text.match(/<item>/g) || []).length;
