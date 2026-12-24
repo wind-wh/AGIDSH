@@ -15,6 +15,7 @@
     "typecheck": "astro check",
     "eval:init": "node scripts/seed-eval.mjs --schema-only",
     "seed:eval": "node scripts/seed-eval.mjs",
+    "eval:drift": "node scripts/eval-drift.mjs",
     "seed:l0": "node scripts/seed-l0.mjs",
     "test:eval": "node --test src/lib/eval/score.test.mjs",
     "px:report": "node scripts/metrics-report.mjs",

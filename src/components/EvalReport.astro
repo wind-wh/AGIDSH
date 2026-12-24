@@ -6,6 +6,8 @@ import CleanupCards from "./CleanupCards.astro";
 import { DIMS, DIM_LABELS, ITEMS, ITEM_LABELS, ITEM_LABELS_EN } from "../lib/eval/score.js";
 import FactCard from "./FactCard.astro";
 import { getVersionCohort } from "../lib/eval/repo.js";
+import { getDriftFor } from "../lib/eval/drift.js";
+import StaleBanner from "./StaleBanner.astro";
 import { runFactOf, shortDshVersion } from "../data/evidence";
 import { cleanupCardsForEval } from "../data/cleanup";
 
@@ -33,6 +35,9 @@ const dshShort = shortDshVersion(r.dshVersion || "");
 const runFact = runFactOf(r.evalCode || "");
 const cleanupCards = cleanupCardsForEval(r.evalCode || "");
 const cohort = getVersionCohort();
+// R-09 复评与漂移：该报告验证版本落后上游最新版时，挂「上游已发新版」黄条（分数只对应验证版本）
+const drift = getDriftFor(r.evalCode);
+const driftBehind = !!(drift && drift.status === "behind" && drift.latestVersion);
 const versionCounts: { version: string; count: number }[] = [];
 for (const v of cohort.byVersion || []) {
 	const key = shortDshVersion(v.version) || t("未记录", "not recorded");
@@ -94,6 +99,19 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 <div class="eval-report">
 	{r.isDemo && (
 		<div class="ev-banner ev-banner-demo" role="note">{t("示例数据，非真实插件评测。", "Sample data — not a real plugin evaluation.")}</div>
+	)}
+	{driftBehind && (
+		<StaleBanner
+			version={r.versionEvaluated}
+			latest={drift.latestVersion}
+			zh={!en}
+			title={t("上游已发新版", "Newer upstream release")}
+			note={en
+				? `Upstream latest ${drift.latestVersion} (${drift.source === "npm" ? "npm" : "GitHub"}${drift.checkedAt ? `, checked ${String(drift.checkedAt).slice(0, 10)}` : ""}); this report was verified on ${r.versionEvaluated}. Scores apply to the evaluated version only.`
+				: `上游最新 ${drift.latestVersion}（${drift.source === "npm" ? "npm" : "GitHub"}${drift.checkedAt ? `，检查于 ${String(drift.checkedAt).slice(0, 10)}` : ""}），本报告验证于 ${r.versionEvaluated}；评测分数只对应验证版本。`}
+			linkHref="/evaluation/#recheck"
+			linkLabel={t("看复评队列 →", "Recheck queue →")}
+		/>
 	)}
 	{needsRecheck && !isBlocked && (
 		<div class="ev-banner ev-banner-warn" role="note">

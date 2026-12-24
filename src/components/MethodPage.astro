@@ -2,11 +2,13 @@
 /** /evaluation 评测方法页（TRACE-DSH v1.0 公开版）。纯静态、无 JS 依赖。
  *  R-02（硬规定 12）：页内附「已发布评测索引」——每条复用信息摘要事实卡 compact 形态（一句话事实 + 总分），点开进评测页看完整报告。 */
 import { getPublishedList } from "../lib/eval/repo";
+import { getEvalDriftSummary } from "../lib/eval/drift.js";
 import { englishReport } from "../lib/eval/en";
 import FactCard from "./FactCard.astro";
 const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const evalList = getPublishedList(60).map((rep: any) => (zh ? rep : englishReport(rep)));
+const drift = getEvalDriftSummary();
 const t = (en: string, cn: string) => (zh ? cn : en);
 const DIMS = [
 	{ k: "T", zh: "Trust 可信任度", en: "Trust", q: zh ? "能不能放心用？" : "Can I trust it?", items: zh ? ["安全扫描", "最小权限", "供应链", "国内可用与中文"] : ["Security scan", "Least privilege", "Supply chain", "Accessible in China / Chinese"] },
@@ -50,6 +52,47 @@ const STARS = [
 			{t("TRACE-DSH is a set of measurements. We publish what was tested, with evidence and dates — the data is here for you to check yourself.", "TRACE-DSH 是一套实测坐标：我们把测过的东西、证据和日期摆出来，供你自行核对。")}
 		</p>
 	</header>
+
+	{drift && (
+		<section class="method-card method-drift" id="recheck">
+			<h2>{t("Recheck & upstream drift", "复评与漂移")}</h2>
+			<div class="method-drift-chips">
+				<span>{t("Published", "已发布评测")} <b>{drift.total}</b> {t("reports", "条")}</span>
+				<span class={drift.behind.length ? "is-warn" : ""}>{t("Newer upstream release", "上游已发新版")} <b>{drift.behind.length}</b> {t("reports", "条")}</span>
+				<span class={drift.due.length ? "is-warn" : ""}>{t("Due for recheck", "待复评")} <b>{drift.due.length}</b> {t("reports", "条")}</span>
+				<span>{t("Checked", "最近检查")} <b>{String(drift.checkedAt || "").slice(0, 10) || "—"}</b></span>
+			</div>
+			{drift.behind.length > 0 && (
+				<ul class="method-drift-list">
+					{drift.behind.map((x: any) => (
+						<li>
+							<a href={`/eval/${x.evalCode}/`}>{x.pluginName}</a>
+							<span>{t(
+								`verified on ${x.versionEvaluated}; upstream latest ${x.latestVersion} (${x.source === "npm" ? "npm" : "GitHub"}${x.checkedAt ? `, checked ${String(x.checkedAt).slice(0, 10)}` : ""})`,
+								`本报告验证于 ${x.versionEvaluated}，上游最新 ${x.latestVersion}（${x.source === "npm" ? "npm" : "GitHub"}${x.checkedAt ? `，检查于 ${String(x.checkedAt).slice(0, 10)}` : ""}）`,
+							)}</span>
+						</li>
+					))}
+				</ul>
+			)}
+			{drift.due.length > 0 && (
+				<ul class="method-drift-list">
+					{drift.due.map((x: any) => (
+						<li>
+							<a href={`/eval/${x.evalCode}/`}>{x.pluginName}</a>
+							<span>{t(`recheck due ${x.recheckDue} (verified on ${x.versionEvaluated})`, `复评截止 ${x.recheckDue}（验证版本 ${x.versionEvaluated}）`)}</span>
+						</li>
+					))}
+				</ul>
+			)}
+			<p class="method-p" style="margin-bottom:0">
+				{t(
+					"A newer upstream version is a change signal only: a report stays valid for the version it was verified on, and scores are not lowered automatically. Due reports enter the recheck queue; any change is written into the public revision record.",
+					"上游发新版只是「有变更」信号：报告只对验证版本负责，不会自动降分；到期报告进入复评队列，复评改动写入公开修订记录。",
+				)}
+			</p>
+		</section>
+	)}
 
 	{evalList.length > 0 && (
 		<section class="method-card method-evals" id="reports">
@@ -199,4 +242,12 @@ const STARS = [
 	.method-appeal { margin: 0.6rem 0 0; padding-top: 0.6rem; border-top: 1px dashed var(--color-border); font-size: 0.8rem; color: var(--color-text-secondary); }
 	.method-appeal a, .method-foot a { color: var(--color-accent-ink); }
 	.method-foot { margin-top: 0.9rem; font-size: 0.74rem; color: var(--color-text-muted); line-height: 1.7; }
+	.method-drift-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.55rem; }
+	.method-drift-chips span { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.22rem 0.6rem; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface-2); font-size: 0.74rem; color: var(--color-text-secondary); }
+	.method-drift-chips b { color: var(--color-text); font-size: 0.82rem; }
+	.method-drift-chips span.is-warn { border-color: #fbbf24; color: #fcd34d; }
+	.method-drift-chips span.is-warn b { color: #fcd34d; }
+	.method-drift-list { margin: 0 0 0.55rem; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.8rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.method-drift-list a { color: var(--color-accent-ink); font-weight: 650; margin-right: 0.4rem; }
+	.method-drift-list span { overflow-wrap: anywhere; }
 </style>

@@ -20,6 +20,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 const args = process.argv.slice(2);
 const has = (f) => args.includes(f);
@@ -217,6 +218,45 @@ const fishRate = fishFbTotal >= 10 ? `${fbUp}/${fishFbTotal} = ${((fbUp / fishFb
 const conclusionRate = conclusionViews > 0 && pluginViews > 0 ? rate(conclusionViews, pluginViews) : "—（事件尚未上线 / 为 0）";
 const firstLineAlert = total === 0 ? "⚠ 断流：本周窗口 0 事件" : "";
 
+// ===== R-09 复评与漂移（读 eval_drift 表；缺表降级到仓库快照；无数据返回 null） =====
+function readEvalDrift() {
+	const dbFile = opt("--db") || process.env.EMDASH_DB_PATH || path.join(process.cwd(), "data.db");
+	try {
+		if (fs.existsSync(dbFile)) {
+			const db = new DatabaseSync(dbFile, { readOnly: true });
+			try {
+				const rows = db.prepare("SELECT eval_code, plugin_name, version_evaluated, latest_version, status, recheck_due, checked_at FROM eval_drift ORDER BY eval_code").all();
+				if (rows && rows.length) {
+					return rows.map((r) => ({
+						evalCode: r.eval_code,
+						pluginName: r.plugin_name || r.eval_code,
+						versionEvaluated: r.version_evaluated || "",
+						latestVersion: r.latest_version || "",
+						status: r.status || "unknown",
+						recheckDue: r.recheck_due || "",
+						checkedAt: r.checked_at || "",
+					}));
+				}
+			} finally {
+				try { db.close(); } catch {}
+			}
+		}
+	} catch {}
+	try {
+		const fb = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "eval-drift-fallback.json"), "utf8"));
+		if (Array.isArray(fb?.items) && fb.items.length) return fb.items;
+	} catch {}
+	return null;
+}
+const evalDrift = readEvalDrift();
+const driftToday = new Date(Date.now() + TZ).toISOString().slice(0, 10);
+const driftBehind = evalDrift ? evalDrift.filter((x) => x.status === "behind") : [];
+const driftDue = evalDrift ? evalDrift.filter((x) => x.recheckDue && x.recheckDue <= driftToday) : [];
+const driftChecked = evalDrift ? evalDrift.map((x) => x.checkedAt || "").sort().pop() || "" : "";
+const driftLine = evalDrift
+	? `【复评漂移】评测 ${evalDrift.length} 条｜上游已发新版 ${driftBehind.length} 条${driftBehind.length ? `（${driftBehind.slice(0, 6).map((x) => `${x.pluginName} ${x.versionEvaluated}→${x.latestVersion}`).join("、")}${driftBehind.length > 6 ? " 等" : ""}）` : ""}｜待复评 ${driftDue.length} 条${driftDue.length ? `（${driftDue.map((x) => `${x.pluginName} 截止 ${x.recheckDue}`).join("、")}）` : ""}｜最近检查 ${String(driftChecked).slice(0, 10) || "—"}`
+	: "【复评漂移】无数据（eval-drift 未运行或表缺失）";
+
 // ===== 输出：周报 markdown =====
 if (WEEK) {
 	const monday = dayKeys[0];
@@ -233,6 +273,7 @@ ${firstLineAlert ? `> ${firstLineAlert}\n` : ""}> 生成：\`node scripts/metric
 【漏斗】home_view ${events.home_view || 0} → start_view ${startView} → start_finish_click ${startFinish}（会话 ${setFinishedStart.size}）｜hero_cta_click ${events.hero_cta_click || 0}｜triage_click ${events.triage_click || 0}
 【助手】fish_open ${events.fish_open || 0}｜fish_message_sent ${events.fish_message_sent || 0}｜fish_answer_received ${events.fish_answer_received || 0}｜fish_feedback ${fishFbTotal}（up ${fbUp} / down ${fbDown}）
 【评测】plugin_view ${pluginViews}｜eval_tab_view ${events.eval_tab_view || 0}｜eval_evidence_open ${events.eval_evidence_open || 0}｜conclusion_card_view ${conclusionViews}｜cleanup_card_expand ${events.cleanup_card_expand || 0}
+${driftLine}
 【精选门户】scene_card_click ${events.scene_card_click || 0}｜curated_card_click ${events.curated_card_click || 0}｜install_copy ${events.install_copy || 0}｜fallback_view ${events.fallback_view || 0}｜fallback_alt_click ${events.fallback_alt_click || 0}｜empty_search ${events.empty_search || 0}｜nomination_click ${events.nomination_click || 0}｜correction_click ${events.correction_click || 0}
 【排错手册】trouble_entry_expand ${events.trouble_entry_expand || 0}｜trouble_resolved ${trSolved + trUnsolved}（解决 ${trSolved} / 未解决 ${trUnsolved}）
 【护栏】事件总数 ${total}｜会话数 ${sessions.size}｜bot 剔除 ${droppedBot}｜坏行 ${badLines}｜异常回放剔除 ${replaySids.size} 会话/${replayDroppedEvents} 事件｜未知事件 ${unknownEvents}
@@ -266,6 +307,7 @@ ${KNOWN_EVENTS.map((e) => `- ${e}: ${events[e] || 0}`).join("\n")}
 	if (Object.keys(triage).length) console.log("  triage_click by key:", JSON.stringify(triage));
 	if (Object.keys(cta).length) console.log("  hero_cta_click by cta:", JSON.stringify(cta));
 	console.log(`  WFS 近似（去重会话，窗口内）：${wfs}`);
+	console.log(`  ${driftLine}`);
 	const missing = ["home_view", "start_view", "start_finish_click", "fish_open", "plugin_view"].filter((e) => !events[e]);
 	if (missing.length && total > 0) console.log(`  ⚠ 无数据事件：${missing.join(", ")}（可能未触发，或埋点未落盘）`);
 	if (total === 0) process.exitCode = 2;

@@ -8,8 +8,14 @@ interface Props {
 	zh?: boolean;
 	latest?: string;
 	note?: string;
+	/** 覆盖默认标题「内容可能已过期」 */
+	title?: string;
+	/** 覆盖默认链接（/troubleshooting/） */
+	linkHref?: string;
+	/** 覆盖默认链接文案 */
+	linkLabel?: string;
 }
-const { version = "", zh = true, latest: latestProp, note } = Astro.props;
+const { version = "", zh = true, latest: latestProp, note, title, linkHref, linkLabel } = Astro.props;
 let latest = latestProp || "";
 if (!latest) {
 	try {
@@ -31,10 +37,10 @@ const msg = zh
 	<div class="stale-banner" role="note" data-stale-banner>
 		<span class="stale-ico" aria-hidden="true">!</span>
 		<div class="stale-body">
-			<b>{zh ? "内容可能已过期" : "This page may be outdated"}</b>
+			<b>{title || (zh ? "内容可能已过期" : "This page may be outdated")}</b>
 			<span>{msg}</span>
 		</div>
-		<a class="stale-link" href={zh ? "/troubleshooting/" : "/troubleshooting/"}>{zh ? "先查排错手册 →" : "Check troubleshooting →"}</a>
+		<a class="stale-link" href={linkHref || "/troubleshooting/"}>{linkLabel || (zh ? "先查排错手册 →" : "Check troubleshooting →")}</a>
 	</div>
 )}
 
