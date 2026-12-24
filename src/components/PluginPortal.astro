@@ -388,6 +388,27 @@ const description = zh
 					</p>
 				</footer>
 			</div>
+			<script is:inline>
+				(function () {
+					var page = document.querySelector(".pt-page");
+					if (!page || page.dataset.ptAnchor) return;
+					page.dataset.ptAnchor = "1";
+					page.addEventListener("click", function (e) {
+						var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+						if (!a) return;
+						var id = (a.getAttribute("href") || "").slice(1);
+						var target = id ? document.getElementById(id) : null;
+						if (!target) return;
+						e.preventDefault();
+						if (target.tagName === "DETAILS") target.open = true;
+						target.scrollIntoView({ block: "start", behavior: "auto" });
+						if (id === "pt-search") {
+							try { target.focus({ preventScroll: true }); } catch (err) {}
+						}
+						try { history.replaceState(null, "", "#" + id); } catch (err) {}
+					});
+				})();
+			</script>
 			<CuratedCopyScript />
 		</Base>
 	)
@@ -399,6 +420,8 @@ const description = zh
 	.pt-crumb a { color: inherit; text-decoration: none; }
 	.pt-crumb a:hover { text-decoration: underline; }
 	.pt-hero { padding: 0.2rem 0 0.4rem; }
+	/* 页脚锚点（收录标准 / 在 N 条里搜）跳转时避开吸顶页头 .ds-header（≈57px），否则搜索框会被盖住 */
+	#pt-search, #pt-criteria { scroll-margin-top: 78px; }
 	.pt-kicker { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
 	.pt-hero h1 { margin: 0.2rem 0 0.35rem; font-size: clamp(1.6rem, 3.4vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
 	.pt-sub { margin: 0; max-width: 46rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
