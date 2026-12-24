@@ -11,8 +11,7 @@ import WeeklyUpdates from "./WeeklyUpdates.astro";
 import { WEEKLY } from "../data/weekly";
 import { getLatestRelease } from "../lib/releases/repo";
 import { releaseToWeekly } from "../data/release-notes";
-import { getSiteStats } from "../utils/site-stats";
-import { getCuratedCards, getRecentUpdated } from "../utils/curation-data";
+import { getRecentUpdated } from "../utils/curation-data";
 import { SITE_ORIGIN } from "../utils/site-data";
 
 const ROUTE_STEPS = [
@@ -42,7 +41,6 @@ const L = (p: string) => {
 const ext = (p: string) => `${SITE_ORIGIN}${p}`;
 
 const recentCurated = getRecentUpdated(12);
-const curatedCount = getCuratedCards().length;
 const { entries: posts, cacheHint: c3 } = await getEmDashCollection("blog_posts", {
 	orderBy: { source_date: "desc" },
 	limit: 8,
@@ -55,16 +53,8 @@ for (const h of [c3, c4]) if (Astro.cache?.enabled) Astro.cache.set(h);
 
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
 
-const siteStats = getSiteStats();
 const latestRelease = getLatestRelease();
 const weeklyItems = latestRelease ? [releaseToWeekly(latestRelease), ...WEEKLY] : WEEKLY;
-const STATS = [
-	{ n: String(curatedCount), en: "Curated plugins", cn: "精选插件" },
-	{ n: siteStats.plugins.toLocaleString("en-US"), en: "Indexed", cn: "已索引" },
-	{ n: String(siteStats.kinds), en: "Kinds", cn: "类型" },
-	{ n: String(siteStats.categories), en: "Categories", cn: "分类" },
-	{ n: `${(siteStats.stars / 1000).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}k`, en: "Total stars", cn: "总星数" },
-];
 
 const INDEX_FULL = `${SITE_ORIGIN}/index.json`;
 const INDEX_TOP = `${SITE_ORIGIN}/top-rank.json`;
@@ -100,14 +90,6 @@ const short = (n: number) => (n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n
 				<button type="button" class="ds-hero-btn is-ghost" data-fish-ask={t("I'm new to DeepSeek Harness — where do I start?", "我刚开始用 DeepSeek Harness，该先做什么？")} data-px="hero_cta_click" data-px-props={JSON.stringify({ cta: "fish" })}>
 					{t("Ask the fish", "问小鱼")}
 				</button>
-			</div>
-			<div class="ds-stats">
-				{STATS.map((s) => (
-					<div class="ds-stat">
-						<strong>{s.n}</strong>
-						<span>{zh ? s.cn : s.en}</span>
-					</div>
-				))}
 			</div>
 			<div class="ds-search">
 				<form action={L("plugins")} method="get">

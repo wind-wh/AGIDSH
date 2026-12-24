@@ -1,54 +1,187 @@
 ---
-/** /about：关于本站（事实性说明：站点是什么、有什么、内容口径、数据与纠错、备案与声明）。 */
-const BLOCKS = [
+/**
+ * /about：关于本站。
+ * 先讲站点定位（从这里玩转 DeepSeek Harness——中文用户的 DSH 指南与玩法社区），
+ * 再按「装得上 → 跑得通 → 按场景找 → 玩出花」四段路径展开到全部栏目，
+ * 最后是内容口径（硬规定 12）、数据与纠错、声明与联系。
+ */
+const CHIPS = ["装得上", "跑得通", "按场景找", "玩出花"];
+
+const PATH = [
 	{
-		k: "本站有什么",
-		items: [
-			"插件门户：13 个工作场景 + 1 个平台层，每个工作场景 10 个精选条目（合计 130 个，另有平台层 6 个）；库内 10,751 个已发布插件。未入选条目保留独立页面并标注 noindex。",
-			"L0 静态体检：对 10,751 个插件做只读初筛（GitHub 元数据、仓库树、源码静态扫描、人工抽查）；截至 2026-12-24：通过 8,080 / 注意 2,630 / 风险 2 / 未检 39。L0 不运行插件代码，也不构成安全担保。",
-			"L1 实测评测：TRACE-DSH v1.0，五维 20 项各 0–5 分 + 硬门槛封顶；已发布 10 份报告，每份列出实测环境、版本、日期、分项证据引文与复核到期日。",
-			"其他栏目：/start 上手步骤（含 Windows 11 实机复测）、排错手册 26 条、DeepSeek Harness 指南 8 卷、玩法专栏、版本动态、自动巡检 CI、L0 结果总览。",
+		no: "01",
+		k: "装得上",
+		d: "从零装好 DeepSeek Harness、配好模型、发出第一条消息。",
+		note: "2026-12-23 用 Windows 11 实机复验；另附 10 个按终端报错指纹拆的排错分支。",
+		links: [
+			{ href: "/start/", label: "3 分钟上手指南" },
+			{ href: "/dsharness-guide/quickstart/01-index/", label: "快速入门卷" },
 		],
 	},
 	{
-		k: "内容口径",
-		items: [
-			"只做信息整理：只写可核对的功能、明确限制、集成与部署方式、价格与版本（注明来源与日期）、已知风险与待验证项；素材不足时写「素材不足，无法判断」。",
-			"不使用人群标签与结论式判断；评测分数只对应标注的版本、环境与任务集。",
-			"不接付费收录与商业推广；插件信息、体检与评测数据来自公开仓库信息与本站实跑。",
+		no: "02",
+		k: "跑得通",
+		d: "《DeepSeek Harness 使用指南》8 卷 55 页：印象、快速入门、上手开发、实战深入、术语、案例、生态、资源；卡住时按报错指纹查排错手册。",
+		note: "排错手册 26 条，每条给出 3 步处理与「怎么知道好了」，并标注来源：本站实跑 / 官方文档 / 社区经验。",
+		links: [
+			{ href: "/dsharness-guide/", label: "指南 8 卷" },
+			{ href: "/troubleshooting/", label: "排错手册" },
 		],
 	},
 	{
-		k: "数据与纠错",
-		items: [
-			"插件基础信息来自 GitHub / npm 公开信息；L0 结果每日对新增插件自动补检；评测报告到期后进入复核队列。",
-			"发现事实错误或过期信息：页脚「纠错 / 反馈本页」会带上本页标题与链接，7 日内公开修订；也可邮件至 sand-li@foxmail.com。",
+		no: "03",
+		k: "按场景找",
+		d: "插件门户按 13 个工作场景 + 1 个平台层整理 136 个精选条目；背后是全站 10,751 个插件的 L0 静态体检，以及 10 份 TRACE-DSH 实测报告。",
+		note: "未入选的插件保留独立页面（返回 200，带 noindex,follow），不进 sitemap。",
+		links: [
+			{ href: "/plugins/", label: "插件精选" },
+			{ href: "/l0/", label: "L0 体检" },
+			{ href: "/evaluation/", label: "评测方法" },
+		],
+	},
+	{
+		no: "04",
+		k: "玩出花",
+		d: "玩法专栏每期拆一个能照着做的玩法；版本动态跟住 DSH 每次 Release；自动巡检 CI 每天用最新 DSH 在最小 rootfs 里跑一遍。",
+		note: "玩法已发 1 期；巡检每日 10:10 / 22:10 各一次，结果与历史公开。",
+		links: [
+			{ href: "/play/", label: "玩法专栏" },
+			{ href: "/releases/", label: "版本动态" },
+			{ href: "/inspect/", label: "巡检 CI" },
 		],
 	},
 ];
 
-const FOOT = "AGI DSH · 探索者（agidsh.com）是面向中文用户的 DeepSeek Harness（DSH）社区资料站，由社区维护，非 DeepSeek 官方；DeepSeek、DeepSeek Harness 等名称与商标归其权利人所有。";
+const GROUPS = [
+	{
+		g: "上手与排错",
+		items: [
+			{ name: "3 分钟上手指南", href: "/start/", path: "/start/", d: "安装、配模型、发出第一条消息；Windows 11 实机复验，附 10 个症状分支。" },
+			{ name: "DeepSeek Harness 指南", href: "/dsharness-guide/", path: "/dsharness-guide/", d: "8 卷 55 页：印象、快速入门、上手开发、实战深入、术语、案例、生态、资源。" },
+			{ name: "排错手册", href: "/troubleshooting/", path: "/troubleshooting/", d: "26 条：报错指纹 → 3 步处理 → 怎么知道好了；逐条标注来源与验证版本。" },
+		],
+	},
+	{
+		g: "数据与判断",
+		items: [
+			{ name: "插件精选门户", href: "/plugins/", path: "/plugins/", d: "13 个工作场景 + 平台层：每场景 10 个、平台层 6 个，合计 136 个精选；库内 10,751 个已发布插件。" },
+			{ name: "L0 安全体检", href: "/l0/", path: "/l0/", d: "10,751 个插件的只读静态初筛（2026-12-24 快照）：通过 8,080 / 注意 2,630 / 风险 2 / 未检 39。不运行插件代码，不构成安全担保。" },
+			{ name: "TRACE-DSH 评测", href: "/evaluation/", path: "/evaluation/", d: "五维 20 项各 0–5 分，硬门槛封顶；10 份已发布报告，每份锁定被测版本、环境、日期与证据引文，90 天后进入复核。" },
+		],
+	},
+	{
+		g: "玩法与动态",
+		items: [
+			{ name: "玩法专栏", href: "/play/", path: "/play/", d: "每期一个能照着做的玩法；第 01 期《在群里 @ 一下，让家里的电脑替我干活》。" },
+			{ name: "版本动态", href: "/releases/", path: "/releases/", d: "DSH 各版本 Release 的中文速读与影响卡。" },
+			{ name: "自动巡检 CI", href: "/inspect/", path: "/inspect/", d: "每日 10:10 / 22:10 用最新 DSH 在最小 rootfs 里跑 6 项检查（npm 安装、CLI 版本与帮助、Web 启动等），失败或版本漂移自动建单。" },
+		],
+	},
+	{
+		g: "阅读与分发",
+		items: [
+			{ name: "阅读走廊", href: "/blog/", path: "/blog/", d: "博客 180 篇 + AI 快讯 197 条，按时间排列。" },
+			{ name: "小深蓝 · 站内助手", href: "", path: "全站右下角", d: "在已发布插件库里做 BM25 + 向量混合检索，取前 6 个候选后流式回答；模型不可用时降级为搜索摘要与卡片。" },
+			{ name: "索引源", href: "/dsh-plugin-index/", path: "/dsh-plugin-index/", d: "把 agidsh.com 加进 DSH「发现」页的索引源：/index.json 全量 10,751 条，/top-rank.json 136 条精选。" },
+			{ name: "RSS 订阅", href: "/feed.xml", path: "/feed.xml", d: "订阅站内最新内容（60 条）。" },
+		],
+	},
+];
+
+const RULES = [
+	"只写可核对的内容：功能、明确限制、集成与部署方式、价格与版本（注明来源与日期）、已知风险与待验证项；素材不足时写「素材不足，无法判断」。",
+	"不写人群标签，也不做选型结论；评测分数只对应报告标注的版本、环境与任务集。",
+	"不接付费收录、付费改分与商业推广；插件信息、体检与评测数据来自公开仓库信息与本站实跑。",
+	"每条评测与排错都标来源和日期：评测锁定被测版本，90 天后进入复核；排错标注「本站实跑 / 官方文档 / 社区经验」。",
+];
+
+const DATA_NOTES = [
+	"插件基础信息来自 GitHub / npm 公开信息，每日同步；L0 对新增插件每日自动补检；自动巡检每日 2 次（10:10 / 22:10）。",
+	"发现事实错误或过期信息：页脚「纠错 / 反馈本页」会自动带上本页标题与链接，7 日内公开修订；也可邮件至 sand-li@foxmail.com。评测申诉同样 7 日内答复。",
+	"sitemap 只收可索引页面；未入选的插件兜底页返回 200 但带 noindex,follow，不进 sitemap。",
+	"站内统计为第一方、无 Cookie、无第三方脚本，只记录页面浏览与按钮点击事件。",
+];
 ---
 
 <div class="about-page">
-	<header class="about-head">
+	<nav class="about-crumb" aria-label="面包屑">
+		<a href="/">首页</a><span aria-hidden="true">›</span><span>关于本站</span>
+	</nav>
+
+	<header class="about-hero">
 		<p class="about-kicker">ABOUT · 关于本站</p>
 		<h1>关于 AGI DSH · 探索者</h1>
-		<p class="about-lead">{FOOT}</p>
+		<p class="about-lead">
+			<strong>从这里玩转 DeepSeek Harness</strong>——面向中文用户的 DeepSeek Harness（DSH）指南与玩法社区。把 DSH 从安装、配置、找插件、看实测到排错和玩法的信息整理在一起；非 DeepSeek 官方，社区维护，不设付费墙。
+		</p>
+		<div class="about-chips">
+			{CHIPS.map((c) => <span>{c}</span>)}
+		</div>
 	</header>
 
-	{BLOCKS.map((b) => (
-		<section class="about-card">
-			<h2>{b.k}</h2>
-			<ul>
-				{b.items.map((x) => <li>{x}</li>)}
-			</ul>
-		</section>
-	))}
+	<section class="about-card">
+		<h2>一条路径，四段都有入口</h2>
+		<div class="about-path">
+			{
+				PATH.map((p) => (
+					<article class="pcard">
+						<div class="pcard-head">
+							<span class="pcard-no">{p.no}</span>
+							<b>{p.k}</b>
+						</div>
+						<p class="pcard-d">{p.d}</p>
+						<p class="pcard-note">{p.note}</p>
+						<div class="pcard-links">
+							{p.links.map((l) => <a href={l.href}>{l.label} →</a>)}
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</section>
 
 	<section class="about-card">
-		<h2>备案与联系</h2>
-		<ul>
+		<h2>栏目一览</h2>
+		<div class="about-dir">
+			{
+				GROUPS.map((grp) => (
+					<div class="about-group">
+						<h3>{grp.g}</h3>
+						<div class="dir-grid">
+							{grp.items.map((it) => (
+								<div class="dir-item">
+									<div class="dir-head">
+										{it.href ? <a class="dir-name" href={it.href}>{it.name}</a> : <span class="dir-name">{it.name}</span>}
+										<span class="dir-path">{it.path}</span>
+									</div>
+									<p class="dir-d">{it.d}</p>
+								</div>
+							))}
+						</div>
+					</div>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="about-card">
+		<h2>内容口径：只做信息整理，不做选型顾问</h2>
+		<ul class="about-list">
+			{RULES.map((r) => <li>{r}</li>)}
+		</ul>
+	</section>
+
+	<section class="about-card">
+		<h2>数据、更新与纠错</h2>
+		<ul class="about-list">
+			{DATA_NOTES.map((n) => <li>{n}</li>)}
+		</ul>
+	</section>
+
+	<section class="about-card">
+		<h2>声明与联系</h2>
+		<ul class="about-list">
+			<li>AGI DSH · 探索者（agidsh.com）为社区维护的个人独立站点，非 DeepSeek 官方，不代表官方立场；DeepSeek、DeepSeek Harness 等名称与商标归其权利人所有。</li>
 			<li>
 				备案号：<a href="https://beian.miit.gov.cn/" rel="noopener">粤ICP备2026213584号-1</a>
 			</li>
@@ -58,20 +191,55 @@ const FOOT = "AGI DSH · 探索者（agidsh.com）是面向中文用户的 DeepS
 	</section>
 
 	<p class="about-foot">
-		返回 <a href="/plugins/">插件门户</a> · <a href="/l0/">L0 体检总览</a> · <a href="/evaluation/">评测方法</a> · <a href="/start/">上手指南</a>
+		返回 <a href="/">首页</a> · <a href="/plugins/">插件精选</a> · <a href="/start/">上手指南</a> · <a href="/evaluation/">评测方法</a> · <a href="/troubleshooting/">排错手册</a>
 	</p>
 </div>
 
 <style>
-	.about-page { max-width: 900px; margin: 0 auto; padding: 1.1rem 1.1rem 3rem; }
-	.about-head { border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface)); padding: 1rem 1.15rem; margin-bottom: 0.7rem; }
-	.about-kicker { margin: 0 0 0.35rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--color-accent-ink); }
-	.about-head h1 { margin: 0 0 0.45rem; font-size: 1.35rem; font-weight: 750; color: var(--color-text); }
-	.about-lead { margin: 0; font-size: 0.86rem; line-height: 1.75; color: var(--color-text-secondary); }
-	.about-card { border: 1px solid var(--color-border); border-radius: 0.9rem; background: var(--color-surface); padding: 1rem 1.15rem; margin-bottom: 0.7rem; }
-	.about-card h2 { margin: 0 0 0.55rem; font-size: 0.98rem; font-weight: 750; color: var(--color-text); }
-	.about-card ul { margin: 0; padding-left: 1.1rem; }
-	.about-card li { margin: 0.32rem 0; font-size: 0.84rem; line-height: 1.75; color: var(--color-text-secondary); }
-	.about-card a, .about-foot a { color: var(--color-accent-ink); }
+	.about-page { max-width: 920px; margin: 0 auto; padding: 1.1rem 1.1rem 3rem; }
+	.about-crumb { display: flex; gap: 0.4rem; font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.7rem; }
+	.about-crumb a { color: inherit; text-decoration: none; }
+	.about-crumb a:hover { text-decoration: underline; }
+
+	.about-hero { border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface)); padding: 1.05rem 1.2rem; margin-bottom: 0.75rem; }
+	.about-kicker { margin: 0 0 0.35rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.about-hero h1 { margin: 0 0 0.5rem; font-size: clamp(1.4rem, 3.2vw, 1.85rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; color: var(--color-text); }
+	.about-lead { margin: 0; font-size: 0.9rem; line-height: 1.8; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+	.about-lead strong { color: var(--color-text); font-weight: 750; }
+	.about-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+	.about-chips span { display: inline-flex; align-items: center; padding: 0.18rem 0.6rem; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); font-size: 0.74rem; font-weight: 650; color: var(--color-accent-ink); }
+
+	.about-card { border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); padding: 1rem 1.15rem; margin-bottom: 0.7rem; }
+	.about-card h2 { margin: 0 0 0.65rem; font-size: 0.98rem; font-weight: 750; color: var(--color-text); }
+	.about-card a { color: var(--color-accent-ink); }
+	.about-list { margin: 0; padding-left: 1.1rem; }
+	.about-list li { margin: 0.32rem 0; font-size: 0.84rem; line-height: 1.75; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+
+	.about-path { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+	.pcard { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; border: 1px solid var(--color-border); border-radius: 0.7rem; background: var(--color-surface-2); padding: 0.75rem 0.85rem; }
+	.pcard-head { display: flex; align-items: baseline; gap: 0.45rem; }
+	.pcard-no { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; color: var(--color-accent-ink); }
+	.pcard-head b { font-size: 0.94rem; font-weight: 750; color: var(--color-text); }
+	.pcard-d { margin: 0; font-size: 0.81rem; line-height: 1.7; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+	.pcard-note { margin: 0; font-size: 0.74rem; line-height: 1.6; color: var(--color-text-muted); overflow-wrap: anywhere; }
+	.pcard-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.75rem; margin-top: 0.15rem; }
+	.pcard-links a { font-size: 0.78rem; font-weight: 650; text-decoration: none; }
+	.pcard-links a:hover { text-decoration: underline; }
+
+	.about-dir { display: flex; flex-direction: column; gap: 0.8rem; }
+	.about-group h3 { margin: 0 0 0.4rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: var(--color-text-muted); }
+	.dir-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+	.dir-item { min-width: 0; border: 1px solid var(--color-border); border-radius: 0.6rem; background: var(--color-surface-2); padding: 0.6rem 0.7rem; }
+	.dir-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.5rem; }
+	.dir-name { font-size: 0.84rem; font-weight: 700; color: var(--color-text); text-decoration: none; }
+	.dir-name[href]:hover { text-decoration: underline; }
+	.dir-path { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.66rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
+	.dir-d { margin: 0.25rem 0 0; font-size: 0.76rem; line-height: 1.65; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+
 	.about-foot { margin: 0.9rem 0 0; font-size: 0.78rem; color: var(--color-text-muted); }
+	.about-foot a { color: var(--color-accent-ink); }
+
+	@media (max-width: 640px) {
+		.about-path, .dir-grid { grid-template-columns: 1fr; }
+	}
 </style>
