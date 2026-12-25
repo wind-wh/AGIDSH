@@ -764,7 +764,7 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "fv-u6",
-            "label": "动态统计令牌 {{stat:pluginTotal}} 与 {{stat:curatedCount}}",
+            "label": "动态统计令牌 pluginTotal、curatedCount 与 sceneCount",
             "groupId": "browse"
           }
         ]
