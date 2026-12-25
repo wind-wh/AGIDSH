@@ -11,7 +11,6 @@ import {
 	ONLINE_UNITS,
 	ONLINE_HUBS,
 	UNIT_INTRO,
-	ACTIVE_301_PATHS,
 	isDirect200Href,
 } from "../data/guide/registry";
 
@@ -35,7 +34,7 @@ for (const vk of VOLUME_KEYS) {
 	for (const p of VOLUMES[vk].pages) legacyTitleByHref.set(`/dsharness-guide/${vk}/${p.slug}/`, p.zh);
 }
 
-// 尚未上线导学 hub 的路径：从仍 200 的旧子页里挑 3 篇相关度高的作为过渡阅读入口（全部经 isDirect200Href 校验）
+// 尚未上线导学 hub 的路径：仅在已上线 29 个新 URL 内挑相关阅读入口（旧子页已全部下线，经 isDirect200Href 过滤）
 const FALLBACK_LEGACY_FOR_PLANNED: Record<string, string[]> = {
 	use: ["/dsharness-guide/impression/05-quick-try/", "/dsharness-guide/quickstart/05-deepseek-chat-import/", "/dsharness-guide/reference/01-index/"],
 	develop: ["/dsharness-guide/development/01-index/", "/dsharness-guide/development/02-plugin-basics/", "/dsharness-guide/reference/01-index/"],

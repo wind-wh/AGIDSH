@@ -414,10 +414,10 @@ export function validateGuideData(input) {
 			err("redirect-inactive-target", `active 301 的目标页尚未上线/未在验收批次内: ${r.path} -> ${r.target}`);
 		}
 	}
-	// sitemap 集合模拟：新上线 URL + 未激活 301 的旧子页（仍 200），410 源绝不可入
+	// sitemap 集合模拟：仅已上线新 URL；旧文档站未推送，全部旧地址 410 下线，绝不可入 sitemap
 	const sitemapGuideUrls = new Set([...units.map((u) => u.meta?.canonical).filter(Boolean), ...extraOnlineUrls]);
 	for (const r of legacyRules) {
-		if (!r.active && r.kind === "child" && r.status === 301) sitemapGuideUrls.add(r.path);
+		if (sitemapGuideUrls.has(r.path)) err("sitemap-offline-legacy", `已下线旧地址出现在 sitemap: ${r.path}`);
 	}
 	for (const s of s410) if (sitemapGuideUrls.has(s)) err("sitemap-410", `410 源出现在 sitemap: ${s}`);
 	for (const s of s301) {

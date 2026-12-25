@@ -1,9 +1,8 @@
 /**
  * 旧站 URL / 旧中文前缀 → 中文单语站（2026-12-24 起全站只有中文，路径不带语言前缀）的 301 重定向。
- * 指南旧地址迁移（16 号方案 §4、§10）：
- *  - 位于 /zh-CN 通用跳转之前，激活的 301 规则对 /dsharness-guide/* 与 /zh-CN/dsharness-guide/* 一跳直达新目标；
- *  - utm_* 查询串由 resolveLegacyGuide 透传，Location 不带 #hash；
- *  - 激活的 410 规则返回 410 Gone（带 noindex 说明页）；未激活规则一律不跳转。
+ * 指南旧地址（2026-12-25 决策）：旧文档站从未对外推送，全部 301 撤销、旧页下线，
+ * /dsharness-guide/* 与 /zh-CN/dsharness-guide/* 的 63 个旧地址统一返回 410 Gone（带 noindex 说明页）；
+ * 位于 /zh-CN 通用跳转之前，避免旧地址先 301 到新前缀再被误判。
  *
  * 其他覆盖：
  * 0. 旧中文前缀：/zh-CN、/zh-CN/* -> /*
@@ -30,28 +29,23 @@ const STATIC_MAP: Record<string, string> = {
 };
 
 function gonePageHtml(): string {
-	return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>页面已停止维护（410）| AGIDSH</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"></head><body style="background:#1e3a5f;color:#fff;font-family:system-ui,sans-serif;line-height:1.7;padding:3rem 1.5rem;max-width:720px;margin:0 auto"><h1>该旧页已停止维护（410 Gone）</h1><p>这篇旧版整理稿的内容已不再单独维护，部分信息已并入新版指南的对应主题页。</p><p><a style="color:#9ec5ff" href="/dsharness-guide/">返回 DeepSeek Harness 使用指南总览</a></p></body></html>`;
+	return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>页面已下线（410）| AGIDSH</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"></head><body style="background:#1e3a5f;color:#fff;font-family:system-ui,sans-serif;line-height:1.7;padding:3rem 1.5rem;max-width:720px;margin:0 auto"><h1>该旧地址已下线（410 Gone）</h1><p>旧版文档地址已停止提供访问，当前公开内容以新版 DeepSeek Harness 使用指南为准。</p><p><a style="color:#9ec5ff" href="/dsharness-guide/">返回 DeepSeek Harness 使用指南总览</a></p></body></html>`;
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
 	const path = context.url.pathname;
 
-	// 0a) 指南旧地址分波迁移：必须在 /zh-CN 通用跳转之前，保证一跳直达
+	// 0a) 指南旧地址统一下线：必须在 /zh-CN 通用跳转之前，旧地址全部 410 Gone
 	if (/^\/(zh-CN\/)?dsharness-guide(\/|$)/.test(path)) {
 		const resolved = resolveLegacyGuide(path + context.url.search);
-		if (resolved) {
-			if (resolved.status === 301 && resolved.location) {
-				return context.redirect(resolved.location, 301);
-			}
-			if (resolved.status === 410) {
-				return new Response(gonePageHtml(), {
-					status: 410,
-					headers: {
-						"Content-Type": "text/html; charset=utf-8",
-						"X-Robots-Tag": "noindex, nofollow",
-					},
-				});
-			}
+		if (resolved && resolved.status === 410) {
+			return new Response(gonePageHtml(), {
+				status: 410,
+				headers: {
+					"Content-Type": "text/html; charset=utf-8",
+					"X-Robots-Tag": "noindex, nofollow",
+				},
+			});
 		}
 	}
 

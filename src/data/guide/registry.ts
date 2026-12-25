@@ -1,7 +1,6 @@
 import type { CourseUnit } from "./course-unit";
 import { GUIDE_SECTIONS, GUIDE_LEAVES, GUIDE_ROOT, type GuideSectionKey, type GuideSectionDef } from "./guide-ia";
-import { LEGACY_GUIDE_REDIRECTS } from "./legacy-redirects";
-import { VOLUMES, VOLUME_KEYS } from "../guide-volumes";
+import { LEGACY_GUIDE_ALL_PATHS, LEGACY_GUIDE_REDIRECTS } from "./legacy-redirects";
 
 import { UNIT as INSTALL_DESKTOP_APP } from "./units/install__desktop-app";
 import { UNIT as INSTALL_DESKTOP_UNINSTALL } from "./units/install__desktop-uninstall";
@@ -75,21 +74,16 @@ export const ONLINE_NEW_URLS: string[] = [
 
 export const ONLINE_NEW_URL_SET = new Set<string>(ONLINE_NEW_URLS);
 
-/** 当前激活的 301 源路径集合 */
+/** 当前激活的 301 源路径集合（旧站未推送，恒为空） */
 export const ACTIVE_301_PATHS = new Set<string>(
 	LEGACY_GUIDE_REDIRECTS.filter((r) => r.active && r.status === 301).map((r) => r.path),
 );
 
-export const ACTIVE_410_PATHS = new Set<string>(
-	LEGACY_GUIDE_REDIRECTS.filter((r) => r.active && r.status === 410).map((r) => r.path),
-);
+/** 全部已下线旧地址（410），不进入 sitemap 与站内链接 */
+export const ACTIVE_410_PATHS = new Set<string>(LEGACY_GUIDE_ALL_PATHS);
 
-/** 仍未激活跳转、保持 200 的旧子页规范路径（Wave 1+2+3 之后剩 20 个） */
-export const LEGACY_200_CHILD_PATHS: string[] = VOLUME_KEYS.flatMap((vk) =>
-	VOLUMES[vk].pages
-		.map((p) => `/dsharness-guide/${vk}/${p.slug}/`)
-		.filter((p) => !ACTIVE_301_PATHS.has(p)),
-);
+/** 旧文档站全部下线，无 200 旧子页 */
+export const LEGACY_200_CHILD_PATHS: string[] = [];
 export const LEGACY_200_CHILD_SET = new Set<string>(LEGACY_200_CHILD_PATHS);
 
 const STATIC_200_INTERNAL = new Set([

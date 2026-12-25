@@ -1,4 +1,4 @@
-/** 动态生成 sitemap.xml —— 中文单语站；指南 URL 由已上线集合 + 未激活旧子页动态计算，不写死总数 */
+/** 动态生成 sitemap.xml —— 中文单语站；指南 URL 仅含已上线 29 个新 URL，旧地址全部下线不入表 */
 import type { APIRoute } from "astro";
 import { getEmDashCollection } from "emdash";
 import { SITE_ORIGIN } from "../utils/site-data";
@@ -8,8 +8,8 @@ import { getPublishedCodes } from "../lib/eval/repo";
 import { artifactsForCode } from "../data/eval-artifacts";
 import { chronicleForCode } from "../data/eval-chronicles";
 import { PLAYS } from "../data/plays";
-import { LEGACY_GUIDE_REDIRECTS } from "../data/guide/legacy-redirects";
-import { ONLINE_NEW_URLS, ACTIVE_301_PATHS, ACTIVE_410_PATHS } from "../data/guide/registry";
+import { LEGACY_GUIDE_ALL_PATHS } from "../data/guide/legacy-redirects";
+import { ONLINE_NEW_URLS } from "../data/guide/registry";
 
 export const prerender = false;
 
@@ -53,15 +53,9 @@ export const GET: APIRoute = async () => {
 		urls.push({ loc: `${SITE_ORIGIN}/plugins/${c.slug}/`, priority: "0.7" });
 	}
 
-	// 指南 URL 动态计算：已上线新 URL（总览 + 在线 hub + 在线叶子）+ 未激活 301 的旧子页（仍 200 自指 canonical）。
-	// 激活的 301 / 410 源路径与未上线过渡卷根一律不进 sitemap。
+	// 指南 URL：仅已上线 29 个新 URL（总览 + 在线 hub + 在线叶子）；旧地址全部 410 下线，绝不可入 sitemap。
 	for (const u of ONLINE_NEW_URLS) {
 		urls.push({ loc: `${SITE_ORIGIN}${u}`, priority: u === "/dsharness-guide/" ? "0.8" : "0.7" });
-	}
-	for (const r of LEGACY_GUIDE_REDIRECTS) {
-		if (r.kind === "child" && !r.active) {
-			urls.push({ loc: `${SITE_ORIGIN}${r.path}`, priority: "0.7" });
-		}
 	}
 
 	// 场景页（全部场景各 1 页）
@@ -82,8 +76,8 @@ export const GET: APIRoute = async () => {
 		}
 	}
 
-	// 防御：按 loc 去重，并剔除任何当前激活 301 / 410 的源路径
-	const blocked = new Set<string>([...ACTIVE_301_PATHS, ...ACTIVE_410_PATHS]);
+	// 防御：按 loc 去重，并剔除任何旧文档地址
+	const blocked = new Set<string>(LEGACY_GUIDE_ALL_PATHS);
 	const seen = new Set<string>();
 	const dedup = urls.filter((u) => {
 		if (seen.has(u.loc)) return false;

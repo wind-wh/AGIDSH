@@ -1,88 +1,38 @@
 ---
-import Base from "../../layouts/Base.astro";
-import DocSite from "../../components/DocSite.astro";
 import CourseUnitPage from "../../components/CourseUnitPage.astro";
 import GuideHubPage from "../../components/GuideHubPage.astro";
 import HarnessGuidePage from "../../components/HarnessGuidePage.astro";
-import { VOLUMES, isVolumeKey, type VolumeKey } from "../../data/guide-volumes";
 import type { GuideSectionKey } from "../../data/guide/guide-ia";
-import type { CourseUnit } from "../../data/guide/course-unit";
-import { GUIDE_CONTENT } from "../../data/guide-content";
-import { LEGACY_GUIDE_REDIRECTS } from "../../data/guide/legacy-redirects";
-import legacySeoMeta from "../../data/guide/legacy-seo-meta.json";
 import { ONLINE_HUB_MAP, findOnlineUnit } from "../../data/guide/registry";
-import { toDirectGuideHref } from "../../utils/guide-links";
 
 export const prerender = false;
 
 const path = Astro.params.path ?? "";
 const parts = path.split("/").filter(Boolean);
 
-let mode: "overview" | "hub" | "unit" | "doc" | "transition" = "overview";
+let mode: "overview" | "hub" | "unit" = "overview";
 let hubSectionKey: GuideSectionKey = "install";
-let activeUnit: CourseUnit | undefined;
-let docVolume: VolumeKey = "impression";
-let docSlug = "";
-let docHtml = "";
-let docDesc: string | undefined;
-let docDate: string | undefined;
-let transVolZh = "";
-let transRows: Array<{ zh: string; moved: boolean; href: string }> = [];
+let activeUnit: import("../../data/guide/course-unit").CourseUnit | undefined;
 
 if (parts.length === 0) {
 	mode = "overview";
 } else if (parts.length === 1) {
-	const seg = parts[0];
-	const hub = ONLINE_HUB_MAP.get(seg);
+	const hub = ONLINE_HUB_MAP.get(parts[0]);
 	if (hub) {
 		mode = "hub";
 		hubSectionKey = hub.key;
 	} else {
-		const vr = LEGACY_GUIDE_REDIRECTS.find((r) => r.kind === "volume-root" && r.active && r.path === `/dsharness-guide/${seg}/`);
-		if (vr && vr.status === 301 && vr.target) {
-			return Astro.redirect(vr.target, 301);
-		}
-		if (isVolumeKey(seg)) {
-			const vol = VOLUMES[seg];
-			mode = "transition";
-			transVolZh = vol.zh;
-			transRows = vol.pages.map((p) => {
-				const oldHref = `/dsharness-guide/${seg}/${p.slug}/`;
-				const r = LEGACY_GUIDE_REDIRECTS.find((x) => x.path === oldHref && x.active);
-				return {
-					zh: p.zh,
-					moved: Boolean(r),
-					href: toDirectGuideHref(r && r.target ? r.target : oldHref),
-				};
-			});
-		} else {
-			Astro.response.status = 404;
-			return Astro.rewrite("/404");
-		}
+		Astro.response.status = 404;
+		return Astro.rewrite("/404");
 	}
 } else if (parts.length === 2) {
-	const [sec, slug] = parts;
-	const unit = findOnlineUnit(`${sec}/${slug}`);
+	const unit = findOnlineUnit(`${parts[0]}/${parts[1]}`);
 	if (unit) {
 		mode = "unit";
 		activeUnit = unit;
 	} else {
-		const rule = LEGACY_GUIDE_REDIRECTS.find((r) => r.kind === "child" && r.active && r.path === `/dsharness-guide/${sec}/${slug}/`);
-		if (rule && rule.status === 301 && rule.target) {
-			return Astro.redirect(rule.target, 301);
-		}
-		if (isVolumeKey(sec) && VOLUMES[sec].pages.some((p) => p.slug === slug)) {
-			mode = "doc";
-			docVolume = sec;
-			docSlug = slug;
-			docHtml = GUIDE_CONTENT[`${sec}/${slug}`] ?? "<p>内容整理中。</p>";
-			const lm = (legacySeoMeta as Record<string, { description: string; dateModified: string }>)[`${sec}/${slug}`];
-			docDesc = lm?.description;
-			docDate = lm?.dateModified;
-		} else {
-			Astro.response.status = 404;
-			return Astro.rewrite("/404");
-		}
+		Astro.response.status = 404;
+		return Astro.rewrite("/404");
 	}
 } else {
 	Astro.response.status = 404;
@@ -93,41 +43,3 @@ if (parts.length === 0) {
 {mode === "overview" && <HarnessGuidePage />}
 {mode === "hub" && <GuideHubPage sectionKey={hubSectionKey} />}
 {mode === "unit" && activeUnit && <CourseUnitPage unit={activeUnit} />}
-{mode === "doc" && (
-	<DocSite lang="zh-CN" volume={docVolume} slug={docSlug} html={docHtml} description={docDesc} dateModified={docDate} />
-)}
-{mode === "transition" && (
-	<Base
-		title={`${transVolZh}（旧卷过渡目录）| AGIDSH`}
-		description={`${transVolZh}卷正在按新路径重排，本页列出该卷仍保留的子页与已迁入新页面的去向。`}
-		canonical={`https://www.agidsh.com/dsharness-guide/${parts[0]}/`}
-	>
-		<Fragment slot="head">
-			<meta name="robots" content="noindex,follow" />
-		</Fragment>
-		<div class="tr-wrap">
-			<p class="tr-crumb"><a href="/">首页</a> / <a href="/dsharness-guide/">使用指南</a> / {transVolZh}</p>
-			<h1>{transVolZh}卷 · 旧卷过渡目录</h1>
-			<p class="tr-lead">本卷根地址在旧版只返回 302 跳第一子页；新结构重排期间改为可直接阅读的目录页（不进 sitemap）。已重做的子页直接列出其新地址，其余子页保留原地址继续返回 200。</p>
-			<ul class="tr-list">
-				{transRows.map((r) => (
-					<li>
-						<a href={r.href}>{r.zh}</a>
-						<span>{r.moved ? "已并入新版页面" : "旧版整理稿 · 200 保留"}</span>
-					</li>
-				))}
-			</ul>
-			<p class="tr-back"><a href="/dsharness-guide/">← 返回使用指南总览</a></p>
-		</div>
-	</Base>
-)}
-
-<style>
-	.tr-wrap { max-width: 860px; margin: 0 auto; padding: 1.6rem 1.2rem 3.5rem; color: var(--neo-ink, #fff); }
-	.tr-crumb { font-size: .88rem; margin-bottom: 1rem; }
-	.tr-crumb a, .tr-list a, .tr-back a { color: #cfe2ff; }
-	.tr-lead { line-height: 1.75; color: rgba(255,255,255,.88); }
-	.tr-list { list-style: none; padding: 0; margin: 1.2rem 0; display: grid; gap: .5rem; }
-	.tr-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 1px solid rgba(255,255,255,.24); background: rgba(14,34,60,.7); padding: .7rem 1rem; border-radius: 6px; }
-	.tr-list li span { font-size: .82rem; color: rgba(255,255,255,.72); }
-</style>
