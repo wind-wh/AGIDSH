@@ -2,7 +2,6 @@
 import Base from "../layouts/Base.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
 import { OFFICIAL_DESKTOP } from "../data/official-desktop";
-import { VOLUMES, VOLUME_KEYS } from "../data/guide-volumes";
 import { getStatTokenValues } from "../data/guide/stats-tokens";
 import sourcesLock from "../data/guide/sources.lock.json";
 import {
@@ -11,12 +10,11 @@ import {
 	ONLINE_UNITS,
 	ONLINE_HUBS,
 	UNIT_INTRO,
-	isDirect200Href,
 } from "../data/guide/registry";
 
 const canonicalUrl = SITE_ORIGIN + GUIDE_ROOT.href;
 const description =
-	"DeepSeek Harness 使用指南按安装与配置、日常使用、插件与索引、插件开发、运行机制与速查六条路径重排。首批上线桌面客户端 12 屏互动课件、Web UI、模型配置、卸载、索引源与 40 条术语速查，所有结论标注核对版本与出处。";
+	"DeepSeek Harness 使用指南按安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语六条路径重排，共 43 个新 URL（1 总览、6 导学速查表、36 篇互动主题页），所有结论标注核对版本与出处；旧文档地址全部 410 下线。";
 
 let statsAsOf = OFFICIAL_DESKTOP.verifiedAt;
 try {
@@ -29,29 +27,11 @@ const desktopCommitUrl = `https://github.com/deepseek-ai/deepseek-harness/tree/$
 const alphaTag = String(baselines["latest-prerelease-0.4.0-alpha.1"]?.tag || "dsh-v0.4.0-alpha.1");
 
 const onlineUnitBySection = (key: string) => ONLINE_UNITS.filter((u) => u.meta.section === key);
-const legacyTitleByHref = new Map<string, string>();
-for (const vk of VOLUME_KEYS) {
-	for (const p of VOLUMES[vk].pages) legacyTitleByHref.set(`/dsharness-guide/${vk}/${p.slug}/`, p.zh);
-}
-
-// 尚未上线导学 hub 的路径：仅在已上线 29 个新 URL 内挑相关阅读入口（旧子页已全部下线，经 isDirect200Href 过滤）
-const FALLBACK_LEGACY_FOR_PLANNED: Record<string, string[]> = {
-	use: ["/dsharness-guide/impression/05-quick-try/", "/dsharness-guide/quickstart/05-deepseek-chat-import/", "/dsharness-guide/reference/01-index/"],
-	develop: ["/dsharness-guide/development/01-index/", "/dsharness-guide/development/02-plugin-basics/", "/dsharness-guide/reference/01-index/"],
-	arch: ["/dsharness-guide/impression/02-why-plugins/", "/dsharness-guide/impression/01-index/", "/dsharness-guide/reference/02-seams/", "/dsharness-guide/reference/01-index/"],
-};
 
 const onlineDirectoryRows = [
 	...ONLINE_HUBS.map((h) => ({ href: h.hubHref, title: `${h.titleZh}导学速查`, kind: "导学速查表", note: `${h.hubRows.length} 行参数对照，已上线 ${onlineUnitBySection(h.key).length} 篇叶子页` })),
 	...ONLINE_UNITS.map((u) => ({ href: u.meta.canonical, title: u.meta.title, kind: `${u.meta.level} 级主题页`, note: `${u.screens.length} 屏互动 · ${u.facts.length} 条事实 · ${u.meta.description.slice(0, 42)}…` })),
 ];
-
-const legacyGroups = VOLUME_KEYS.map((vk) => {
-	const items = VOLUMES[vk].pages
-		.map((p) => ({ zh: p.zh, href: `/dsharness-guide/${vk}/${p.slug}/` }))
-		.filter((x) => isDirect200Href(x.href));
-	return { key: vk, zh: VOLUMES[vk].zh, items };
-}).filter((g) => g.items.length > 0);
 
 const crumbItems = [
 	{ name: "首页", url: `${SITE_ORIGIN}/` },
@@ -96,7 +76,7 @@ const jsonLd = JSON.stringify({
 				<div class="go-hero-main">
 					<p class="go-kicker">DEEPSEEK HARNESS GUIDE · 重排版</p>
 					<h1>{GUIDE_ROOT.titleZh}</h1>
-					<p class="go-lead">指南按「安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语」六条任务路径重排，取代原来的八卷序号结构。首批已上线 1 个总览、3 个导学速查表与 6 篇主题页，其余主题正在按波次重做并逐批把旧地址 301 到承接页。</p>
+					<p class="go-lead">指南按「安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语」六条任务路径重排，取代原来的八卷序号结构。现已全部上线：1 个总览、6 个导学速查表与 36 篇互动主题页，共 43 个新 URL；旧版文档地址全部下线返回 410，不再设置跳转。</p>
 					<div class="go-hero-actions">
 						<a class="go-btn is-primary" href="/dsharness-guide/install/desktop-app/">打开桌面客户端 12 屏互动课 →</a>
 						<a class="go-btn" href="/dsharness-guide/install/">安装与配置速查表</a>
@@ -117,13 +97,12 @@ const jsonLd = JSON.stringify({
 			<section class="go-block" aria-labelledby="go-paths-title">
 				<div class="go-sec-head">
 					<h2 id="go-paths-title">六条任务路径</h2>
-					<span>在线路径点标题进导学表；整理中的路径先给旧版保留页入口</span>
+					<span>六条路径已全部上线，点标题进导学速查表；旧文档地址统一 410 下线</span>
 				</div>
 				<div class="go-path-grid">
 					{GUIDE_SECTIONS.map((s, i) => {
 						const leaves = onlineUnitBySection(s.key);
 						const isOnline = s.hubStatus === "online";
-						const fbLinks = (FALLBACK_LEGACY_FOR_PLANNED[s.key] || []).filter((h) => isDirect200Href(h));
 						return (
 							<article class="go-path-card">
 								<div class="go-path-top"><span>PATH {String(i + 1).padStart(2, "0")}</span><b class={isOnline ? "is-on" : ""}>{isOnline ? "导学已上线" : `第 ${s.wave} 波整理中`}</b></div>
@@ -132,13 +111,6 @@ const jsonLd = JSON.stringify({
 								{leaves.length > 0 && (
 									<ul class="go-leaf-list">
 										{leaves.map((u) => <li><a href={u.meta.canonical}>{u.meta.title}<span aria-hidden="true">→</span></a></li>)}
-									</ul>
-								)}
-								{!isOnline && (
-									<ul class="go-leaf-list">
-										{fbLinks.slice(0, 3).map((h) => <li><a href={h}>{legacyTitleByHref.get(h) || '旧版整理稿'}<span aria-hidden="true">→</span></a></li>)}
-										{s.key === "use" && <li><a href="/dsharness-guide/install/web-ui/">先看 Web UI 启动与工作区配置<span aria-hidden="true">→</span></a></li>}
-										{s.key === "arch" && <li><a href="/dsharness-guide/reference/glossary/">先查 seam、scope 等核心术语<span aria-hidden="true">→</span></a></li>}
 									</ul>
 								)}
 							</article>
@@ -167,21 +139,6 @@ const jsonLd = JSON.stringify({
 				</div>
 			</section>
 
-			<section class="go-block" aria-labelledby="go-legacy-title">
-				<details class="go-details">
-					<summary id="go-legacy-title">迁移中的旧版整理页（{legacyGroups.reduce((n, g) => n + g.items.length, 0)} 篇仍返回 200，点开查看）</summary>
-					<p class="go-note">以下旧地址在本波尚未全部迁入新页面，继续保持 200 且各自带独立描述与核对日期。已完成重做的旧页已通过 301 直接跳到上方对应的新页面，不再重复列出。侧栏和页脚的内链也会直达 200 地址。</p>
-					{legacyGroups.map((g) => (
-						<div class="go-legacy-group">
-							<h3>{g.zh}（{g.items.length}）</h3>
-							<ul>
-								{g.items.map((it) => <li><a href={it.href}>{it.zh}</a></li>)}
-							</ul>
-						</div>
-					))}
-				</details>
-			</section>
-
 			<section class="go-block" aria-labelledby="go-rules-title">
 				<h2 id="go-rules-title">取材与核对规则</h2>
 				<ol class="go-rules">
@@ -189,7 +146,7 @@ const jsonLd = JSON.stringify({
 					<li>桌面界面与后台行为在实机安装环境逐项操作核对，截图先做账号与工作区脱敏，再转成公开 WebP 图。</li>
 					<li>插件总数、精选数与体检计数由服务端读取数据库实时渲染，避免正文写死统计后过期失真。</li>
 					<li>每条主题页公开完整事实核对表，标明形态、系统、核对日期与证据类型；区分「官方文档写明」与「本机实测看到」。</li>
-					<li>内链只指向直接返回 200 的地址；已完成重做的旧子页和旧卷根以 301 一跳直达承接页，未知路径返回真 404。</li>
+					<li>内链只指向直接返回 200 的 43 个新地址；旧版文档子页与旧卷根全部返回 410 Gone，不设 301 跳转，未知路径返回真 404。</li>
 					<li>同一页面提供互动课件与完整文档两种读法，数据同源；关闭脚本时自动展开完整文档正文。</li>
 				</ol>
 				<p class="go-note">本指南由社区维护，非 DeepSeek 官方出品。插件目录与精选内容可前往 <a href="/plugins/">插件精选</a> 浏览；遇到报错可先查 <a href="/troubleshooting/">排错手册</a>。</p>

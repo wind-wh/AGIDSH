@@ -2,7 +2,6 @@
 import Base from "../layouts/Base.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
 import { renderStatTokens, getStatTokenValues, type StatTokenValues } from "../data/guide/stats-tokens";
-import { VOLUMES } from "../data/guide-volumes";
 import sourcesLock from "../data/guide/sources.lock.json";
 import {
 	GUIDE_SECTIONS,
@@ -71,11 +70,6 @@ const jsonLd = JSON.stringify({
 
 const lockFiles = Object.entries((sourcesLock as any).files || {}) as Array<[string, { tag: string; blobSha: string; sourceUrl: string }]>;
 const baselines = (sourcesLock as any).baselines || {};
-const legacyRefPages = sectionKey === "reference"
-	? VOLUMES.reference.pages
-			.map((p) => ({ zh: p.zh, href: `/dsharness-guide/reference/${p.slug}/` }))
-			.filter((x) => isDirect200Href(x.href))
-	: [];
 ---
 
 <Base title={title} description={seo.description} canonical={canonicalUrl}>
@@ -133,7 +127,7 @@ const legacyRefPages = sectionKey === "reference"
 
 			<section class="gh-block" aria-labelledby="gh-table-title">
 				<h2 id="gh-table-title">{section.hubTableTitleZh}（{section.hubRows.length} 行）</h2>
-				<p class="gh-note">表中数值可直接复制到本地核对；尚未在本波重做的叶子项保留纯文本参数说明，不把链接指向未上线地址或 301 跳转。</p>
+				<p class="gh-note">表中数值可直接复制到本地核对；链接只指向直接返回 200 的新指南页面或固定 commit 官方原文，未单独成页的条目以纯文本保留参数说明。</p>
 				<div class="gh-table-wrap">
 					<table class="gh-table">
 						<thead><tr><th>核对项</th><th>参数与事实说明</th><th>出处 / 详情</th></tr></thead>
@@ -163,11 +157,13 @@ const legacyRefPages = sectionKey === "reference"
 			{sectionKey === "reference" && (
 				<>
 					<section class="gh-block" aria-labelledby="gh-manual-title">
-						<h2 id="gh-manual-title">速查手册与原「实战深入」各篇位置说明</h2>
-						<p class="gh-lead-sm">「reference」旧卷原来存放安装之后的进阶实战与命令行说明。重排期间该卷根地址已原地升级为当前速查导学页（返回 200、不跳转），原有各篇整理稿中未激活迁移的页面仍保留 200，可从下方直达：</p>
+						<h2 id="gh-manual-title">速查手册与事实来源入口</h2>
+						<p class="gh-lead-sm">「reference」导学页汇总术语全表、命令行参数与配置字段速查、官方定位与边界、三方机制事实对照。旧「实战深入」卷各地址已全部下线返回 410，不再保留旧版整理页入口。</p>
 						<ul class="gh-link-list">
-							{legacyRefPages.map((p) => <li><a href={p.href}>{p.zh}</a></li>)}
-							<li><a href="/dsharness-guide/reference/glossary/">术语全表速查（已重做上线）</a></li>
+							<li><a href="/dsharness-guide/reference/glossary/">术语全表速查</a></li>
+							<li><a href="/dsharness-guide/reference/cli-config/">CLI 命令参数与配置文件字段速查</a></li>
+							<li><a href="/dsharness-guide/reference/positioning/">定位、功能范围与已知限制</a></li>
+							<li><a href="/dsharness-guide/reference/compare/">DSH、Claude Code、Codex 机制事实对照</a></li>
 							<li><a href="/troubleshooting/">报错指纹排错手册</a></li>
 						</ul>
 					</section>

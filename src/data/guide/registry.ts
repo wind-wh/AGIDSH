@@ -25,6 +25,19 @@ import { UNIT as DEVELOP_PUBLISH } from "./units/develop__publish";
 import { UNIT as DEVELOP_TESTING } from "./units/develop__testing";
 import { UNIT as PLUGINS_FIND_AND_VERIFY } from "./units/plugins__find-and-verify";
 import { UNIT as PLUGINS_CLIENTS_AND_TOOLS } from "./units/plugins__clients-and-tools";
+import { UNIT as USE_PYTHON_SDK } from "./units/use__python-sdk";
+import { UNIT as USE_GITHUB_REVIEW } from "./units/use__github-review";
+import { UNIT as USE_COMPUTER_USE } from "./units/use__computer-use";
+import { UNIT as ARCH_OVERVIEW } from "./units/arch__overview";
+import { UNIT as ARCH_TURN_LIFECYCLE } from "./units/arch__turn-lifecycle";
+import { UNIT as ARCH_REVERSIBLE_EFFECTS } from "./units/arch__reversible-effects";
+import { UNIT as ARCH_SEAMS } from "./units/arch__seams";
+import { UNIT as ARCH_TOOL_PIPELINE } from "./units/arch__tool-pipeline";
+import { UNIT as ARCH_SUBSYSTEMS } from "./units/arch__subsystems";
+import { UNIT as ARCH_COOKBOOK } from "./units/arch__cookbook";
+import { UNIT as REFERENCE_CLI_CONFIG } from "./units/reference__cli-config";
+import { UNIT as REFERENCE_POSITIONING } from "./units/reference__positioning";
+import { UNIT as REFERENCE_COMPARE } from "./units/reference__compare";
 
 export { GLOSSARY_TERMS, type GlossaryTerm } from "./units/reference__glossary";
 export { GUIDE_SECTIONS, GUIDE_LEAVES, GUIDE_ROOT, type GuideSectionKey, type GuideSectionDef };
@@ -53,6 +66,19 @@ export const ONLINE_UNITS: CourseUnit[] = [
 	DEVELOP_TESTING,
 	PLUGINS_FIND_AND_VERIFY,
 	PLUGINS_CLIENTS_AND_TOOLS,
+	USE_PYTHON_SDK,
+	USE_GITHUB_REVIEW,
+	USE_COMPUTER_USE,
+	ARCH_OVERVIEW,
+	ARCH_TURN_LIFECYCLE,
+	ARCH_REVERSIBLE_EFFECTS,
+	ARCH_SEAMS,
+	ARCH_TOOL_PIPELINE,
+	ARCH_SUBSYSTEMS,
+	ARCH_COOKBOOK,
+	REFERENCE_CLI_CONFIG,
+	REFERENCE_POSITIONING,
+	REFERENCE_COMPARE,
 ];
 
 export const ONLINE_UNIT_MAP: Map<string, CourseUnit> = new Map(ONLINE_UNITS.map((u) => [u.meta.unitId, u]));
@@ -65,7 +91,7 @@ export function findOnlineUnit(pathname: string): CourseUnit | undefined {
 export const ONLINE_HUBS: GuideSectionDef[] = GUIDE_SECTIONS.filter((s) => s.hubStatus === "online");
 export const ONLINE_HUB_MAP: Map<string, GuideSectionDef> = new Map(ONLINE_HUBS.map((h) => [h.slug, h]));
 
-/** 已上线新 URL 全集（Wave 1+2+3：1 总览 + 5 导学 hub + 23 叶子 = 29 个） */
+/** 已上线新 URL 全集（Wave 1+2+3+4：1 总览 + 6 导学 hub + 36 叶子 = 43 个） */
 export const ONLINE_NEW_URLS: string[] = [
 	GUIDE_ROOT.href,
 	...ONLINE_HUBS.map((h) => h.hubHref),
@@ -74,7 +100,7 @@ export const ONLINE_NEW_URLS: string[] = [
 
 export const ONLINE_NEW_URL_SET = new Set<string>(ONLINE_NEW_URLS);
 
-/** 当前激活的 301 源路径集合（旧站未推送，恒为空） */
+/** 当前激活的 301 源路径集合（旧站未推送，恒为空；旧地址全部 410 下线） */
 export const ACTIVE_301_PATHS = new Set<string>(
 	LEGACY_GUIDE_REDIRECTS.filter((r) => r.active && r.status === 301).map((r) => r.path),
 );
@@ -219,9 +245,42 @@ export const UNIT_INTRO: Record<string, string> = {
 		"插件发现页与来源核验指南按 0.3.0-rc.5 官方索引文档与两张脱敏桌面截图，说明自定义插件索引开关、URL 与 format 1 规则、安装确认框核对，以及目录 JSON 与索引的分工。",
 	"plugins/clients-and-tools":
 		"社区客户端与工具仓库对照基于 2026-12-25 GitHub REST API 对 32 个仓库的逐项核对，记录 31 项成功与 1 项 404，按许可、推送时间与官方索引来源核验边界陈述。",
+
+	"use/python-sdk":
+		"Python SDK 指南依据官方软件开发工具包文档与固定版本源码，说明原生运行时安装、同步调用上下文管理器、极简配置组合的工具权限边界、补丁挂载方式与会话日志落盘位置。",
+	"use/github-review":
+		"GitHub 评审指南依据官方评审回调文档与固定版本源码，说明签名密钥生成、实验插件安装、隔离监听端点、拉取请求状态匹配规则、只读评审会话预设与响应语义边界。",
+	"use/computer-use":
+		"Computer Use 指南依据官方键鼠控制与 MCP 文档，说明默认开启状态、系统权限与平台范围、按会话应用授权、三项偏好设置与独立 MCP 服务的同意环境变量边界。",
+	"arch/overview":
+		"架构总览依据官方架构文档与包目录，说明一切皆插件的运行时结构、Cordis 与 profile 组合包、核心 ctx 键、三个事件域以及 Node、Python SDK 与 Electron 桌面端入口。",
+	"arch/turn-lifecycle":
+		"一轮对话执行流程依据官方 Agent 生命周期文档，说明轮次与步骤边界、从排队唤醒到轮次结束的事件序列、流式输出与失败重试记录，以及工具流水线与停机检查点。",
+	"arch/reversible-effects":
+		"Cordis 可逆效应指南依据官方入门与生命周期教程，说明 ctx 服务容器与 inject 依赖、effect 与 disposer 契约、五种事件分发模式、Fiber 状态机与热替换清理顺序。",
+	"arch/seams":
+		"能力 seam 指南依据官方接缝文档与术语表，说明服务声明、提供方与消费方三角色，shell 与文件系统共享执行世界，以及上下文键与策略注册的分工边界。",
+	"arch/tool-pipeline":
+		"工具流水线指南依据官方工具执行管线文档，说明从工具调用、预执行、单调守卫到执行、后处理与结果返回的节点顺序，以及策略拦截与并发安全边界。",
+	"arch/subsystems":
+		"子系统清单指南依据官方子系统与会话格式文档，说明核心分组、会话格式版本与迁移链、消息派生与持久化目录，并给出按问题定位子系统的方法。",
+	"arch/cookbook":
+		"扩展开发手册依据官方扩展手册与添加包文档，说明按修改目标定位扩展点、五类扩展形态、workspace 包逐文件清单与 README 门禁。",
+	"reference/cli-config":
+		"命令行与配置字段速查依据官方命令行帮助与插件配置目录，按启动器、子命令、Web 监听与包字段分组，标明补丁叠加、信任围栏与配置目录的生成校验边界。",
+	"reference/positioning":
+		"定位与边界指南依据官方 README、官网与桌面端文档，梳理开源智能体框架定位、开发者预览声明、三类运行入口、桌面壳前置条件以及共享目录与更新中断等事实。",
+	"reference/compare":
+		"机制事实对照依据 DSH、Claude Code 与 Codex 三家官方公开文档，按扩展底座、常驻上下文、配置文件、权限控制与 MCP 入口对比可核验机制，不做主观结论。",
 };
 
-export const HUB_SEO: Partial<Record<GuideSectionKey, { description: string; lead: string }>> & Record<"install" | "plugins" | "use" | "develop" | "reference", { description: string; lead: string }> = {
+export const HUB_SEO: Partial<Record<GuideSectionKey, { description: string; lead: string }>> & Record<"install" | "plugins" | "use" | "develop" | "arch" | "reference", { description: string; lead: string }> = {
+	arch: {
+		description:
+			"运行机制与架构导学：汇总官方架构、Agent 生命周期、Cordis 入门与教程、能力 seam、工具执行流水线、子系统与扩展手册的可核对事实，逐项标注固定 commit 出处与机制边界。",
+		lead:
+			"本页按从运行时结构到扩展点的顺序整理源码包地图与问题路线表。表中链接只指向已上线的架构叶子课件或固定 commit 官方原文，所有结论标注核对版本与出处。",
+	},
 	install: {
 		description:
 			"安装与配置导学：汇总官方桌面客户端 0.3.0-rc.5 各平台直链与系统要求、内置运行时、Web UI 端口与首次工作区配置、模型接口凭据位置与卸载数据边界，逐项标注核对日期与出处。",
@@ -248,8 +307,8 @@ export const HUB_SEO: Partial<Record<GuideSectionKey, { description: string; lea
 	},
 	reference: {
 		description:
-			"速查与术语导学：提供 40 条核心术语全表与按组速查入口，列出官方固定 commit 文档来源、事实核对方法与案例外部资料采信规则，并说明原实战深入卷各篇在重排期间的查阅位置。",
+			"速查与术语导学：提供 40 条核心术语全表、命令行与配置字段速查、官方定位与边界、三方机制事实对照，以及官方固定 commit 文档来源与核对方法。",
 		lead:
-			"本页承担速查与出处核对入口：一是术语与硬参数速查表，二是官方固定版本来源清单与核对方法。原「实战深入」卷的各篇整理稿在重排完成前仍按原地址保留，可从本页下方直达。",
+			"本页承担速查与出处核对入口：术语与硬参数速查表、命令行与配置字段速查、官方定位与边界、三方机制事实对照，以及官方固定版本来源清单与核对方法。旧版「实战深入」卷地址已全部下线。",
 	},
 };

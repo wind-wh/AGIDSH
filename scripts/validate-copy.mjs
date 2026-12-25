@@ -7,7 +7,7 @@
  *   - src/components/**\/*.astro、src/pages/**\/*.astro、src/layouts/**\/*.astro：去 frontmatter / script / style / 注释后的可见文案
  *   - src/data/<volume>/*.md：正文（跳过围栏代码块）
  *  白名单（外部引用/生成物/死数据）：releases-fallback.json（官方 Release 原文）、corridor-cats.json（路径词）、
- *   eval-en.ts / guide-content.ts（生成物，源已受检）。
+ *   eval-en.ts（生成物，源已受检）。
  * 用法：node scripts/validate-copy.mjs
  */
 import fs from "node:fs";
@@ -31,7 +31,6 @@ const WHITELIST_FILES = new Set([
 	"src/data/releases-fallback.json",
 	"src/data/corridor-cats.json",
 	"src/data/eval-en.ts",
-	"src/data/guide-content.ts",
 ]);
 
 const errors = [];

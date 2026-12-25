@@ -530,7 +530,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
     "titleZh": "运行机制与架构",
     "hubHref": "/dsharness-guide/arch/",
     "wave": 4,
-    "hubStatus": "planned",
+    "hubStatus": "online",
     "hubTableTitleZh": "架构包地图与机制问题速查表",
     "hubRows": [
       {

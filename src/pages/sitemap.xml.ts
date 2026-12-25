@@ -1,4 +1,4 @@
-/** 动态生成 sitemap.xml —— 中文单语站；指南 URL 仅含已上线 29 个新 URL，旧地址全部下线不入表 */
+/** 动态生成 sitemap.xml —— 中文单语站；指南 URL 仅含已上线 43 个新 URL，旧地址全部下线不入表 */
 import type { APIRoute } from "astro";
 import { getEmDashCollection } from "emdash";
 import { SITE_ORIGIN } from "../utils/site-data";
@@ -53,7 +53,7 @@ export const GET: APIRoute = async () => {
 		urls.push({ loc: `${SITE_ORIGIN}/plugins/${c.slug}/`, priority: "0.7" });
 	}
 
-	// 指南 URL：仅已上线 29 个新 URL（总览 + 在线 hub + 在线叶子）；旧地址全部 410 下线，绝不可入 sitemap。
+	// 指南 URL：仅已上线 43 个新 URL（总览 + 在线 hub + 在线叶子）；旧地址全部 410 下线，绝不可入 sitemap。
 	for (const u of ONLINE_NEW_URLS) {
 		urls.push({ loc: `${SITE_ORIGIN}${u}`, priority: u === "/dsharness-guide/" ? "0.8" : "0.7" });
 	}

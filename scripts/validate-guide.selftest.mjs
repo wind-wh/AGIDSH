@@ -39,11 +39,11 @@ const cases = [
 	["T1 双 goal 真值源", "state-goal-dup", (u, all) => { const t1 = all.flatMap((x) => x.screens || []).find((s) => s.template === "T1"); t1.body.goal = ["x"]; }],
 	["T2 级联孤儿子项", "t2-cascade", (u, all) => { const t2 = all.flatMap((x) => x.screens || []).find((s) => s.template === "T2" && s.body.controls?.some((c) => c.optionsByParent)); t2.body.controls.find((c) => c.optionsByParent).optionsByParent["INVALID_KEY"] = ["x"]; }],
 	["docAnchor 不存在", "doc-anchor", (u) => { u.screens[0].docAnchor = "no-such-anchor"; }],
-	["已激活 301 目标未上线", "redirect-inactive-target", (u, all, full) => { full.legacyRules[0].active = true; full.legacyRules[0].target = "/dsharness-guide/arch/turn-lifecycle/"; }],
-	["301 链式跳转", "redirect-chain", (u, all, full) => { const r0 = full.legacyRules.find((r) => r.kind === "child" && r.status === 301); const other = full.legacyRules.find((r) => r.kind === "child" && r.status === 301 && r.path !== r0.path); r0.target = other.path; }],
+	["已激活 301 目标未上线", "redirect-inactive-target", (u, all, full) => { full.legacyRules[0].status = 301; full.legacyRules[0].active = true; full.legacyRules[0].target = "/dsharness-guide/arch/turn-lifecycle/"; full.units = []; }],
+	["301 链式跳转", "redirect-chain", (u, all, full) => { const r0 = full.legacyRules[0]; r0.status = 301; r0.target = full.legacyRules[1].path; }],
 	["导学 hub 薄页", "hub-thin", (u, all, full) => { full.sections[0].hubStatus = "online"; full.sections[0].hubRows = full.sections[0].hubRows.slice(0, 5); }],
-	["301 目标不存在于规划 URL", "redirect-unknown-target", (u, all, full) => { full.legacyRules.find((r) => r.status === 301).target = "/dsharness-guide/ghost-page/"; }],
-	["sitemap 混入已激活 301 源", "sitemap-301", (u, all, full) => { full.extraOnlineUrls = [full.legacyRules[0].path]; full.legacyRules[0].active = true; }],
+	["301 目标不存在于规划 URL", "redirect-unknown-target", (u, all, full) => { const r = full.legacyRules[0]; r.status = 301; r.target = "/dsharness-guide/ghost-page/"; }],
+	["sitemap 混入已激活 301 源", "sitemap-301", (u, all, full) => { full.legacyRules[0].status = 301; full.legacyRules[0].active = true; full.extraOnlineUrls = [full.legacyRules[0].path]; }],
 ];
 
 let passCount = 0;

@@ -23,26 +23,18 @@ const ONLINE_NEW_URLS = [
 
 const OLD_VOLS = ["impression", "quickstart", "development", "reference", "glossary", "cases", "ecosystem", "resources"];
 
-function listActualLegacyChildKeys() {
-	const keys = [];
+test("56 个旧子页 key 每个有且仅有一条记录（旧内容已下线移除，离线映射审计完整）", () => {
 	for (const v of OLD_VOLS) {
-		const dir = path.join(process.cwd(), "src/data", v);
-		if (!fs.existsSync(dir)) continue;
-		for (const f of fs.readdirSync(dir)) {
-			if (/^[0-9].*\.md$/.test(f)) keys.push(`${v}/${f.slice(0, -3)}`);
-		}
+		assert.equal(fs.existsSync(path.join(process.cwd(), "src/data", v)), false, `旧卷目录应已移除: ${v}`);
 	}
-	return keys.sort();
-}
-
-test("56 个旧子页 key 每个有且仅有一条记录（离线映射审计完整）", () => {
-	const actual = listActualLegacyChildKeys();
-	assert.equal(actual.length, 56);
 	const childRules = LEGACY_GUIDE_REDIRECTS.filter((r) => r.kind === "child");
 	assert.equal(childRules.length, 56);
-	const keys = childRules.map((r) => r.key).sort();
-	assert.deepEqual(keys, actual);
-	for (const r of childRules) assert.ok(r.status === 301 || r.status === 410, r.key);
+	const keys = childRules.map((r) => r.key);
+	assert.equal(new Set(keys).size, 56);
+	for (const r of childRules) {
+		assert.match(r.key, /^(impression|quickstart|development|reference|glossary|cases|ecosystem|resources)\/\d\d-.+$/);
+		assert.ok(r.status === 301 || r.status === 410, r.key);
+	}
 });
 
 test("8 个旧卷根：7 条下线映射 + 1 个原地新版速查 hub，无 200 过渡目录", () => {
@@ -64,8 +56,8 @@ test("全部 301 已撤销：active 规则 0 条，63 个旧地址默认统一 4
 	}
 });
 
-test("29 个新指南 URL 均不被误判下线，/zh-CN 新总览仍走通用前缀 301", () => {
-	assert.equal(ONLINE_NEW_URLS.length, 29);
+test("43 个新指南 URL 均不被误判下线，/zh-CN 新总览仍走通用前缀 301", () => {
+	assert.equal(ONLINE_NEW_URLS.length, 43);
 	for (const u of ONLINE_NEW_URLS) {
 		assert.equal(resolveLegacyGuide(u), null, "新 URL 不应命中旧地址下线: " + u);
 		assert.equal(resolveLegacyGuide("/zh-CN" + u), null, "新 URL 加前缀不应命中旧地址下线: " + u);

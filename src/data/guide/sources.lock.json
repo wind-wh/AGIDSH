@@ -442,6 +442,160 @@
       "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
       "blobSha": "c8e84d67ef2f7d0f932ac38e3cb507bed54f5f65",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/AGENTS.md"
+    },
+    "docs/user/guide/python-sdk.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md"
+    },
+    "docs/user/guide/github-review.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md"
+    },
+    "docs/user/guide/computer-use.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "23205fcd3532076394370128bc3ebe3260272d7c",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use.zh.md"
+    },
+    "docs/user/guide/computer-use-mcp.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "8f2a5be97d01a1614478397ff658d5d0f24a2170",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use-mcp.zh.md"
+    },
+    "docs/architecture.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md"
+    },
+    "docs/agent-lifecycle.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md"
+    },
+    "docs/capability-seams.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "48bb5d159bea6a0eea4fa5066df2fed8e294dd9b",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/capability-seams.zh.md"
+    },
+    "docs/persistence-catalog.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "4cfc9e3558e31126cb8c8b8ae3bd0467f2a7eaef",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/persistence-catalog.zh.md"
+    },
+    "docs/session-format-status.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "1894d407055aa8ca72388f40c5306f3dfff33fa0",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/session-format-status.zh.md"
+    },
+    "docs/subsystems/README.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "6f6946942e3b8552bb654dfd99d17871e3d13750",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/README.zh.md"
+    },
+    "docs/cookbook/adding-a-package.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "7d1ac03e9c860a420181b827147753c6fd5885e6",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-package.zh.md"
+    },
+    "docs/cookbook/adding-a-plugin-preview.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "bc6d208ac3003a59db929eb9bae7b5708694c55a",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-plugin-preview.zh.md"
+    },
+    "docs/cookbook/adding-a-remote-api.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "af84fcfe74c108e8e2f2419a115d3675b54253c0",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-remote-api.zh.md"
+    },
+    "docs/cookbook/adding-a-session-format-version.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "e3161bacfe5f2227302e169f3e414514f9949bbe",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-session-format-version.zh.md"
+    },
+    "docs/cookbook/adding-a-settings-card.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "064b1f24e8d77d483250c4d30f71a2fb56a9ee0c",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-settings-card.zh.md"
+    },
+    "docs/cookbook/adding-a-vendored-package.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "459356453d76a8c42f51841122f4e8804c9b5701",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-vendored-package.zh.md"
+    },
+    "docs/cookbook/contributing-system-messages.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "0e35060762032dc8620071d0e5eaecdf6118d0a9",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/contributing-system-messages.zh.md"
+    },
+    "docs/cookbook/maintaining-dsh-code-review.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "fca56ffeb35309660ac5284cb8e877eb8648405a",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/maintaining-dsh-code-review.zh.md"
+    },
+    "docs/cookbook/reviewing-persistence-type-changes.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "ad6ddcded89885c6ea70020f1e595ae65fce7ce7",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/reviewing-persistence-type-changes.zh.md"
+    },
+    "docs/cookbook/reviewing-ui-design.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "2a13d4aa2c74bc87f420b0c05ac4d434c8ec16de",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/reviewing-ui-design.zh.md"
+    },
+    "docs/upgrade-guide/v0.3.0-rc.2/computer-use-skill/guide.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "c18676ca394d24bfe051ecebdfb5b9afbda7a3dc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/upgrade-guide/v0.3.0-rc.2/computer-use-skill/guide.zh.md"
+    },
+    "docs/upgrade-guide/v0.3.0-rc.1/cua-bundle-retired/guide.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "blobSha": "ee8b8d6e455973c8058898691692b7c82667a65f",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/upgrade-guide/v0.3.0-rc.1/cua-bundle-retired/guide.zh.md"
     }
   }
 }
