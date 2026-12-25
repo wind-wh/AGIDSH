@@ -6,7 +6,7 @@
  *   - src/data/**\/*.ts：字符串字面量 + 废止字段名（fitForZh / notFitForZh / verdict / verdicts / role / mustHave）
  *   - src/components/**\/*.astro、src/pages/**\/*.astro、src/layouts/**\/*.astro：去 frontmatter / script / style / 注释后的可见文案
  *   - src/data/<volume>/*.md：正文（跳过围栏代码块）
- *  白名单（外部引用/生成物/死数据）：releases-fallback.json（官方 Release 原文）、corridor-cats.json（路径词）、
+ *  白名单（外部引用/生成物/死数据）：releases-fallback.json（官方 Release 原文）、
  *   eval-en.ts（生成物，源已受检）。
  * 用法：node scripts/validate-copy.mjs
  */
@@ -29,7 +29,6 @@ const LEGACY_KEYS = ["fitFor", "notFitFor", "advice", "alternatives", "conclusio
 const SKIP_PATH = /\.(quote|label|task|evalCode|pluginRef|pluginName|repo|npm|author|license|versionEvaluated|commit|environment|evaluators|dshVersion|evaluatedAt|recheckDue|source|sourceZh|sourceEn|url|href|link|slug|primaryScene|secondaryScenes|key|code)$/;
 const WHITELIST_FILES = new Set([
 	"src/data/releases-fallback.json",
-	"src/data/corridor-cats.json",
 	"src/data/eval-en.ts",
 ]);
 

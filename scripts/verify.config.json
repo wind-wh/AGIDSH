@@ -29,10 +29,10 @@
     "url": "http://127.0.0.1:9222"
   },
   "invariants": [
-    { "name": "no-unhandled-error-ui", "expr": "location.hostname !== '127.0.0.1' || !document.querySelector('[data-error], .error-boundary')" },
-    { "name": "document-alive", "expr": "location.hostname !== '127.0.0.1' || document.readyState !== \"loading\"" },
-    { "name": "skin-valid", "expr": "location.hostname !== '127.0.0.1' || ['playful','blueprint'].includes(document.documentElement.dataset.skin)" },
-    { "name": "no-horizontal-overflow", "expr": "location.hostname !== '127.0.0.1' || document.documentElement.scrollWidth <= window.innerWidth + 2" }
+    { "name": "no-unhandled-error-ui", "expr": "!(location.protocol === 'http:' && location.hostname === '127.0.0.1' && location.port === '4321') || !document.querySelector('[data-error], .error-boundary')" },
+    { "name": "document-alive", "expr": "!(location.protocol === 'http:' && location.hostname === '127.0.0.1' && location.port === '4321') || document.readyState !== \"loading\"" },
+    { "name": "skin-valid", "expr": "!(location.protocol === 'http:' && location.hostname === '127.0.0.1' && location.port === '4321') || ['playful','blueprint'].includes(document.documentElement.dataset.skin)" },
+    { "name": "no-horizontal-overflow", "expr": "!(location.protocol === 'http:' && location.hostname === '127.0.0.1' && location.port === '4321') || document.documentElement.scrollWidth <= window.innerWidth + 2" }
   ],
   "explore": {
     "steps": 30,

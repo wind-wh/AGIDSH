@@ -22,7 +22,6 @@ import { TROUBLES, TROUBLE_CATS, TROUBLE_META } from "../data/troubleshooting";
 import { PLAYS } from "../data/plays";
 import { START_OS, START_META, START_BRANCHES } from "../data/start-steps";
 import { OFFICIAL_DESKTOP } from "../data/official-desktop";
-import { DOOR_BY_KEY, doorsOf, doorOfTitle, type DoorKey } from "../utils/corridor-doors";
 import { SITE_ORIGIN } from "../utils/site-data";
 
 const L = (p: string) => {
@@ -42,16 +41,6 @@ for (const h of [postRes.cacheHint, newsRes.cacheHint]) {
 	if (h && Astro.cache?.enabled) Astro.cache.set(h);
 }
 
-type DoorInfo = { key: DoorKey; label: string };
-const DOOR_LABEL_OVERRIDE: Partial<Record<DoorKey, string>> = {
-	plugins: "插件观察",
-};
-const doorLabel = (key: DoorKey) => DOOR_LABEL_OVERRIDE[key] || DOOR_BY_KEY[key]?.zh || "学习笔记";
-const DOOR_NAV: DoorInfo[] = (["plugins", "notes", "site", "agents", "open-source", "tutorials"] as DoorKey[]).map((key) => ({
-	key,
-	label: doorLabel(key),
-}));
-
 const toPost = (entry: any, kind: "blog" | "ai-news") => {
 	const d = entry?.data ?? {};
 	const title = String(d.title || entry?.slug || "");
@@ -61,15 +50,26 @@ const toPost = (entry: any, kind: "blog" | "ai-news") => {
 	const date = Number.isNaN(dt.getTime())
 		? raw.slice(0, 10)
 		: `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
-	const keys = doorsOf(kind === "blog" ? "blog_posts" : "ai_news", String(entry?.slug || ""));
-	const key: DoorKey = keys.length ? keys[0] : doorOfTitle(title, excerpt);
-	return { slug: String(entry?.slug || ""), title, excerpt, cover: d.cover || null, date, doorKey: key, doorLabel: doorLabel(key) };
+	return {
+		slug: String(entry?.slug || ""),
+		title,
+		excerpt,
+		cover: d.cover || null,
+		date,
+		doorLabel: kind === "blog" ? "专题深读" : "专题快讯",
+	};
 };
 
 const allPosts = postRes.entries.map((e: any) => toPost(e, "blog")).filter((p: any) => p.title && p.slug);
 const pluginPosts = allPosts.filter((p: any) => /dsh|plugin|插件|deepseek/i.test(`${p.title} ${p.excerpt}`));
 const featuredPosts = (pluginPosts.length >= 4 ? pluginPosts : allPosts).slice(0, 4);
-const latestNews = newsRes.entries.map((e: any) => toPost(e, "ai-news")).filter((p: any) => p.title && p.slug).slice(0, 6);
+
+const dshLinks = [
+	{ no: "01", title: "36 节互动主题课", desc: "安装、使用、插件与开发，按路径学", href: "/dsharness-guide/" },
+	{ no: "02", title: "版本动态", desc: "官方 Release 的中文速读与影响卡", href: "/releases/" },
+	{ no: "03", title: "插件精选", desc: "按工作场景整理的 DSH 插件目录", href: "/plugins/" },
+	{ no: "04", title: "TRACE-DSH 评测", desc: "五维 20 项实机评测报告", href: "/evaluation/" },
+];
 
 const clip = (s: unknown, max: number) => {
 	const text = String(s || "").replace(/\s+/g, " ").trim();
@@ -379,7 +379,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					<a href="#scenes">场景插件</a>
 					<a href="#evidence">实测与体检</a>
 					<a href="#guide">玩法与指南</a>
-					<a href="#reading">阅读走廊</a>
+					<a href="#reading">DSH 专题</a>
 					<a href="#releases">版本与索引</a>
 				</div>
 				<span class="hp-toc-meta">SHEET 01 · INFO DESK</span>
@@ -732,26 +732,20 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 			</div>
 		</section>
 
-		<!-- 05 阅读走廊 -->
+		<!-- 05 DSH 专题 -->
 		<section class="hp-block" id="reading" aria-labelledby="hp-reading-title">
 			<div class="hp-sec-head">
 				<div class="hp-sec-title">
 					<span class="hp-sec-no">05</span>
 					<div>
-						<span class="hp-kicker">READING CORRIDOR · ZH</span>
-						<h2 id="hp-reading-title">阅读走廊：深度实测与行业快讯</h2>
+						<span class="hp-kicker">DSH TOPIC · ZH</span>
+						<h2 id="hp-reading-title">DSH 专题：DeepSeek Harness 资讯</h2>
 					</div>
 				</div>
 				<div class="hp-sec-side">
-					<span>仅展示中文条目，日期统一为 YYYY-MM-DD</span>
-					<a href={L("blog")}>进入走廊 →</a>
-					<a href={L("ai-news")}>AI 资讯列表 →</a>
+					<span>实操观察、版本动态与插件评测，持续收录</span>
+					<a href={L("blog")}>进入专题 →</a>
 				</div>
-			</div>
-
-			<div class="hp-door-row" aria-label="按栏目浏览走廊">
-				<span>栏目直达</span>
-				{DOOR_NAV.map((d) => <a href={`${L("blog")}?door=${d.key}`}>{d.label}</a>)}
 			</div>
 
 			<div class="hp-reading-layout">
@@ -774,17 +768,16 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					))}
 				</div>
 
-				<aside class="hp-panel hp-news-panel" aria-label="最新 AI 资讯">
-					<div class="hp-news-head"><h3>AI 资讯快报</h3><a href={L("ai-news")}>全部 →</a></div>
+				<aside class="hp-panel hp-news-panel" aria-label="继续学习 DSH">
+					<div class="hp-news-head"><h3>继续学习 DSH</h3><a href={L("dsharness-guide")}>全部课程 →</a></div>
 					<ul>
-						{latestNews.map((n: any, i: number) => (
+						{dshLinks.map((n) => (
 							<li>
-								<a href={L(`ai-news/${n.slug}`)}>
-									<span class="hp-news-idx">{String(i + 1).padStart(2, "0")}</span>
+								<a href={n.href}>
+									<span class="hp-news-idx">{n.no}</span>
 									<div>
-										<div class="hp-news-meta"><span>{n.doorLabel}</span><time>{n.date}</time></div>
 										<h4>{n.title}</h4>
-										<p>{clip(n.excerpt, 70)}</p>
+										<p>{n.desc}</p>
 									</div>
 								</a>
 							</li>
@@ -1397,13 +1390,10 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 	.hp-guide-card li a span { color: var(--hp-muted); font-size: 0.7rem; }
 	.hp-guide-card li a:hover { color: var(--hp-orange-hi); }
 
-	/* 05 READING */
-	.hp-door-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.8rem; }
-	.hp-door-row > span { font-size: 0.75rem; color: var(--hp-muted); margin-right: 0.3rem; }
-	.hp-door-row a { padding: 0.24rem 0.65rem; border: 1px solid rgba(168,204,238,0.3); background: rgba(16,38,64,0.65); font-size: 0.75rem; color: var(--hp-sub); }
-	.hp-door-row a:hover { border-color: var(--hp-pale); background: #24486f; }
+	/* 05 DSH TOPIC */
 	.hp-reading-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(310px, 1fr); gap: 0.85rem; align-items: stretch; }
 	.hp-post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+	.hp-post-grid:has(.hp-post-card:only-child) { grid-template-columns: 1fr; }
 	.hp-post-card { display: flex; flex-direction: column; border: 1px solid var(--hp-line); background: var(--hp-panel); overflow: hidden; transition: border-color 0.15s, transform 0.15s; }
 	.hp-post-card:hover { border-color: var(--hp-pale); transform: translateY(-2px); }
 	.hp-cover, .hp-cover-fallback { aspect-ratio: 16 / 9; background: #24486f; overflow: hidden; border-bottom: 1px solid var(--hp-line); }
