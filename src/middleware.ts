@@ -29,7 +29,7 @@ const STATIC_MAP: Record<string, string> = {
 };
 
 function gonePageHtml(): string {
-	return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>页面已下线（410）| AGIDSH</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"></head><body style="background:#1e3a5f;color:#fff;font-family:system-ui,sans-serif;line-height:1.7;padding:3rem 1.5rem;max-width:720px;margin:0 auto"><h1>该旧地址已下线（410 Gone）</h1><p>旧版文档地址已停止提供访问，当前公开内容以新版 DeepSeek Harness 大讲堂为准。</p><p><a style="color:#9ec5ff" href="/dsharness-guide/">返回 DeepSeek Harness 大讲堂总览</a></p></body></html>`;
+	return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>页面已迁移 | AGIDSH</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"></head><body style="background:#1e3a5f;color:#fff;font-family:system-ui,sans-serif;line-height:1.7;padding:3rem 1.5rem;max-width:720px;margin:0 auto"><h1>这个页面已迁移到新位置</h1><p>这里的课程内容已经整理进 DeepSeek Harness 大讲堂，请从总览进入查找你要的章节。</p><p><a style="color:#9ec5ff" href="/dsharness-guide/">返回 DeepSeek Harness 大讲堂总览</a></p></body></html>`;
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {

@@ -115,7 +115,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F7",
-      "text": "Wave 3 隔离环境本地运行 C2：Config Schema 生效，输出 [w3-config] applied={\"greeting\":\"Hi there\",\"maxRetries\":5,\"verbose\":false}，其中 verbose 为 schema 默认值 false，未由 patch 提供。",
+      "text": "隔离环境本地运行验证：Config Schema 生效，输出 [w3-config] applied={\"greeting\":\"Hi there\",\"maxRetries\":5,\"verbose\":false}，其中 verbose 为 schema 默认值 false，未由 patch 提供。",
       "surface": "web-cli",
       "version": "0.3.0-rc.5",
       "os": [
@@ -131,7 +131,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F8",
-      "text": "Wave 3 本地运行 C2b：把 maxRetries 写成 not-a-number 后，启动器打印 dsh: warning: 1 entry did not activate，并出现 ValidationError: invalid config: - $.maxRetries expected number but got not-a-number (at maxRetries)，Host 仍启动但该项未激活。",
+      "text": "本地运行验证：把 maxRetries 写成 not-a-number 后，启动器打印 dsh: warning: 1 entry did not activate，并出现 ValidationError: invalid config: - $.maxRetries expected number but got not-a-number (at maxRetries)，Host 仍启动但该项未激活。",
       "surface": "web-cli",
       "version": "0.3.0-rc.5",
       "os": [

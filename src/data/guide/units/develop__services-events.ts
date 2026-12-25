@@ -179,7 +179,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F11",
-      "text": "Wave 3 本地运行 C4 同时验证服务提供、事件分发与依赖注入：输出 [w3metrics] event={\"from\":\"provider\"}、effect armed、service ready、record tool_call=1、[w3consumer] inject ready，收尾输出 effect cleanup。",
+      "text": "本地运行验证同时验证服务提供、事件分发与依赖注入：输出 [w3metrics] event={\"from\":\"provider\"}、effect armed、service ready、record tool_call=1、[w3consumer] inject ready，收尾输出 effect cleanup。",
       "surface": "web-cli",
       "version": "0.3.0-rc.5",
       "os": [

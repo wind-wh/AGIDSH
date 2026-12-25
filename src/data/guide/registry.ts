@@ -277,13 +277,13 @@ export const UNIT_INTRO: Record<string, string> = {
 export const HUB_SEO: Partial<Record<GuideSectionKey, { description: string; lead: string }>> & Record<"install" | "plugins" | "use" | "develop" | "arch" | "reference", { description: string; lead: string }> = {
 	arch: {
 		description:
-			"运行机制与架构导学：汇总官方架构、Agent 生命周期、Cordis 入门与教程、能力 seam、工具执行流水线、子系统与扩展手册的可核对事实，逐项标注固定 commit 出处与机制边界。",
+			"运行机制与架构导学：汇总官方架构、Agent 生命周期、Cordis 入门与教程、能力 seam、工具执行流水线、子系统与扩展手册的可核对事实，逐项标注对应版本与机制边界。",
 		lead:
-			"本页按从运行时结构到扩展点的顺序整理源码包地图与问题路线表。表中链接指向架构主题页或固定 commit 官方原文，所有结论标注核对版本与出处。",
+			"本页按从运行时结构到扩展点的顺序整理源码包地图与问题路线表。表中链接指向架构主题页或固定 commit 官方原文，所有结论标注对应版本与核对日期。",
 	},
 	install: {
 		description:
-			"安装与配置导学：汇总官方桌面客户端 0.3.0-rc.5 各平台直链与系统要求、内置运行时、Web UI 端口与首次工作区配置、模型接口凭据位置与卸载数据边界，逐项标注核对日期与出处。",
+			"安装与配置导学：汇总官方桌面客户端 0.3.0-rc.5 各平台直链与系统要求、内置运行时、Web UI 端口与首次工作区配置、模型接口凭据位置与卸载数据边界，逐项标注对应版本与核对日期。",
 		lead:
 			"本页汇总安装形态、下载渠道、内置运行时、目录分工与模型配置的可核对事实。先在下表对照各系统与部署形态的参数，再进入下方主题页查看操作步骤与报错排查。",
 	},
@@ -295,20 +295,20 @@ export const HUB_SEO: Partial<Record<GuideSectionKey, { description: string; lea
 	},
 	develop: {
 		description:
-			"插件开发导学：汇总官方 develop/basic、config、tools、service、events、cordis-tutorial、practice、publish 与 testing 文档的可核对事实，配合 0.3.0-rc.5 本地插件加载、配置校验、工具注册、服务事件与打包安装日志，逐项标注证据与边界。",
+			"插件开发导学：汇总官方 develop/basic、config、tools、service、events、cordis-tutorial、practice、publish 与 testing 文档的可核对事实，配合 0.3.0-rc.5 本地插件加载、配置校验、工具注册、服务事件与打包安装日志，逐项标注验证结论与边界。",
 		lead:
 			"本页按插件工程的实际顺序整理目录入口、配置 Schema、工具注册、服务与事件、Cordis 基础、进阶模式、打包安装与测试命令的速查参数。表格链接指向开发主题页或固定 commit 官方原文，其余条目以速查参数说明呈现。",
 	},
 	use: {
 		description:
-			"日常使用导学：汇总聊天记录导入、运行模式预设与权限范围、自动化定时提醒和记忆 MCP 接入的可核对事实，逐条标注桌面端 0.3.0-rc.5 界面文案、官方出处与实测边界。",
+			"日常使用导学：汇总聊天记录导入、运行模式预设与权限范围、自动化定时提醒和记忆 MCP 接入的可核对事实，逐条标注桌面端 0.3.0-rc.5 界面文案与实测边界。",
 		lead:
 			"本页按日常操作顺序整理导入、模式、权限、定时与记忆 MCP 的关键参数与边界。表格中链接指向对应主题页或固定 commit 官方原文，其余条目以速查参数说明呈现。",
 	},
 	reference: {
 		description:
-			"速查与术语导学：提供 40 条核心术语全表、命令行与配置字段速查、官方定位与边界、三方机制事实对照，以及官方固定 commit 文档来源与核对方法。",
+			"速查与术语导学：提供 40 条核心术语全表、命令行与配置字段速查、官方定位与边界，以及三方机制的事实对照。",
 		lead:
-			"本页承担速查与出处核对入口：术语与硬参数速查表、命令行与配置字段速查、官方定位与边界、三方机制事实对照，以及官方固定版本来源清单与核对方法。",
+			"本页是速查手册：术语与硬参数速查表、命令行与配置字段速查、官方定位与边界，以及三方机制的事实对照。",
 	},
 };

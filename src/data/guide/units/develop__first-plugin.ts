@@ -131,7 +131,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F8",
-      "text": "Wave 3 隔离环境本地运行 C1：dsh web --patch /home/uwind/dsh-rc5-w3/hello/cordis.yml --no-open --host 127.0.0.1 --port 18338 输出 `[hello-plugin] plugin loaded!` 与 dsh web: http://127.0.0.1:18338/?token=<REDACTED>，进程退出前已通过 SIGTERM 收尾。",
+      "text": "隔离环境本地运行验证：dsh web --patch /home/uwind/dsh-rc5-w3/hello/cordis.yml --no-open --host 127.0.0.1 --port 18338 输出 `[hello-plugin] plugin loaded!` 与 dsh web: http://127.0.0.1:18338/?token=<REDACTED>，进程退出前已通过 SIGTERM 收尾。",
       "surface": "web-cli",
       "version": "0.3.0-rc.5",
       "os": [
@@ -357,7 +357,7 @@ export const UNIT: CourseUnit = {
       ],
       "boundaries": [
         "若把 name 写成相对路径，loader 会按 profile 目录解析，找不到目标模块。",
-        "--patch 必须紧跟 web 子命令；本地 Wave 3 实验用独立 DSH_HOME 与高端口避免与桌面端冲突。"
+        "--patch 必须紧跟 web 子命令；本地验证用独立 DSH_HOME 与高端口避免与桌面端冲突。"
       ],
       "factRefs": [
         "F3",

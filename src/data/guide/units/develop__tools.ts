@@ -99,7 +99,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F6",
-      "text": "Wave 3 隔离环境本地运行 C3：注册 greet 工具时输出 [w3-tool] registered=greet params=[\"type\",\"properties\",\"required\"] 与 [w3-tool] effect armed；进程收尾输出 [w3-tool] effect cleanup，证明工具注册随 effect 清理。",
+      "text": "隔离环境本地运行验证：注册 greet 工具时输出 [w3-tool] registered=greet params=[\"type\",\"properties\",\"required\"] 与 [w3-tool] effect armed；进程收尾输出 [w3-tool] effect cleanup，证明工具注册随 effect 清理。",
       "surface": "web-cli",
       "version": "0.3.0-rc.5",
       "os": [
@@ -115,7 +115,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F7",
-      "text": "Wave 3 本地运行 C7 对 URL 元信息工具核心逻辑做了离线夹具复现：title=true、desc=true、summaryLen=120，rendered 返回 [{\"type\":\"text\",\"text\":\"Title: Wave 3 Local Fixture...\"}]，非法协议返回 Error: unsupported protocol，http200WithFixture=true。",
+      "text": "本地运行验证对 URL 元信息工具核心逻辑做了离线夹具复现：title=true、desc=true、summaryLen=120，rendered 返回 [{\"type\":\"text\",\"text\":\"Title: Local Fixture...\"}]，非法协议返回 Error: unsupported protocol，http200WithFixture=true。",
       "surface": "web-cli",
       "version": "0.3.0-rc.5",
       "os": [
@@ -308,7 +308,7 @@ export const UNIT: CourseUnit = {
       "appliesLine": "适用：理解旧案例 cases/02-arxiv 与 cases/03-url-meta 的工具核心",
       "steps": [
         "夹具输入下 title=true、desc=true，摘要截断长度 summaryLen=120。",
-        "rendered 输出 [{\"type\":\"text\",\"text\":\"Title: Wave 3 Local Fixture...\"}]，符合文本块呈现方式。",
+        "rendered 输出 [{\"type\":\"text\",\"text\":\"Title: Local Fixture...\"}]，符合文本块呈现方式。",
         "传入非 http/https 协议时返回 Error: unsupported protocol，http200WithFixture=true。"
       ],
       "boundaries": [

@@ -83,7 +83,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F5",
-      "text": "Wave 3 本地运行 C5：dsh plugin --profile w3demo add ./hello-plugin 初始化 w3demo profile 并链接 checkout，dsh --profile w3demo --dump-config 输出 # == dsh-hello-plugin 层，含 - id: hello 与 name: dsh-hello-plugin。",
+      "text": "本地运行验证：dsh plugin --profile w3demo add ./hello-plugin 初始化 w3demo profile 并链接 checkout，dsh --profile w3demo --dump-config 输出 # == dsh-hello-plugin 层，含 - id: hello 与 name: dsh-hello-plugin。",
       "surface": "web-cli",
       "version": "0.3.0-rc.5",
       "os": [
@@ -99,7 +99,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F6",
-      "text": "Wave 3 本地运行 C5b：engines.dsh 设为 >=99.0.0 的组合包被拒绝，输出 dsh: installation rejected: Plugin dsh-hello-plugin-bad@0.1.0 is incompatible with dsh 0.3.0-rc.5: requirements {\"engines.dsh\":\">=99.0.0\"} 与 dsh: nothing was installed.，退出码 1。",
+      "text": "本地运行验证：engines.dsh 设为 >=99.0.0 的组合包被拒绝，输出 dsh: installation rejected: Plugin dsh-hello-plugin-bad@0.1.0 is incompatible with dsh 0.3.0-rc.5: requirements {\"engines.dsh\":\">=99.0.0\"} 与 dsh: nothing was installed.，退出码 1。",
       "surface": "web-cli",
       "version": "0.3.0-rc.5",
       "os": [

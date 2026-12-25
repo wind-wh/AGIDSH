@@ -3,7 +3,6 @@ import Base from "../layouts/Base.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
 import type { CourseUnit } from "../data/guide/course-unit";
 import { renderStatTokens, getStatTokenValues, type StatTokenValues } from "../data/guide/stats-tokens";
-import sourcesLock from "../data/guide/sources.lock.json";
 import {
 	ONLINE_UNITS,
 	IMAGE_MAP,
@@ -99,7 +98,6 @@ const idxInOnline = ONLINE_UNITS.findIndex((u) => u.meta.unitId === meta.unitId)
 const prevUnit = idxInOnline > 0 ? ONLINE_UNITS[idxInOnline - 1] : null;
 const nextUnit = idxInOnline >= 0 && idxInOnline < ONLINE_UNITS.length - 1 ? ONLINE_UNITS[idxInOnline + 1] : null;
 
-const lockFiles = Object.entries((sourcesLock as any).files || {}) as Array<[string, { tag: string; blobSha: string; sourceUrl: string }]>;
 const isGlossary = meta.unitId === "reference/glossary";
 
 const headExtras = `<script type="application/ld+json">${jsonLd}</script><script>(function(){${earlyModeJs}})();</script>`;
@@ -229,7 +227,7 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 					</div>
 					<div class="table-wrap">
 						<table class="fact-table">
-							<thead><tr><th>术语</th><th>分组</th><th>定义</th><th>出处与事实</th></tr></thead>
+							<thead><tr><th>术语</th><th>分组</th><th>定义</th><th>参考与事实</th></tr></thead>
 							<tbody>
 								{GLOSSARY_TERMS.map((t, i) => (
 									<tr class="glossary-row" id={`gloss-${i}`} data-gtext={`${t.term} ${t.groupZh} ${t.def}`.toLowerCase()}>
@@ -297,10 +295,10 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 									<td>{SURFACE_LABEL_ZH[f.surface] || f.surface} · {f.version}<br /><span class="muted">{f.os.join("、")} · {f.verifiedAt}</span></td>
 									<td class="fact-src">
 										<span class={`ev-tag ev-${f.evidenceType}`}>{EVIDENCE_LABEL_ZH[f.evidenceType] || f.evidenceType}</span>
-										<div class="src-path"><a class="src-ext-link" href={f.sourceUrl} target="_blank" rel="noopener">查看来源链接 ↗</a></div>
+										<div class="src-path"><a class="src-ext-link" href={f.sourceUrl} target="_blank" rel="noopener">查看参考链接 ↗</a></div>
 										{f.sourcePath && <div class="src-path">{f.sourcePath}</div>}
-										{f.evidencePath && <div class="ev-path">核对记录：{f.evidencePath}</div>}
-										{f.ref && <div class="ref-line">引用源：{f.ref}</div>}
+										{f.evidencePath && <div class="ev-path">核验记录：{f.evidencePath}</div>}
+										{f.ref && <div class="ref-line">参考：{f.ref}</div>}
 									</td>
 								</tr>
 							))}
@@ -308,21 +306,6 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 					</table>
 				</div>
 
-				<h3 style="margin:22px 0 10px;font-size:1.1rem">官方固定版本来源清单</h3>
-				<div class="table-wrap">
-					<table class="lock-table">
-						<thead><tr><th>官方文件路径</th><th>标签与 Git Blob SHA</th><th>永久链接</th></tr></thead>
-						<tbody>
-							{lockFiles.map(([p, info]) => (
-								<tr>
-									<td class="src-path" style="font-size:.84rem;color:#14213d">{p}</td>
-									<td class="src-path" style="color:#14213d">{info.tag}<br />{info.blobSha.slice(0, 12)}…</td>
-									<td class="fact-src"><a class="src-ext-link" href={info.sourceUrl} target="_blank" rel="noopener">固定 commit 原文 ↗</a></td>
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
 					</div>
 				</details>
 

@@ -121,10 +121,10 @@ const jsonLd = JSON.stringify({
 
 			<section class="gh-block" aria-labelledby="gh-table-title">
 				<h2 id="gh-table-title">{section.hubTableTitleZh}（{section.hubRows.length} 行）</h2>
-				<p class="gh-note">表中数值可直接复制到本地核对；链接只指向直接返回 200 的新指南页面或固定 commit 官方原文，未单独成页的条目以纯文本保留参数说明。</p>
+				<p class="gh-note">表中数值可直接复制到本地验证；链接指向可直接打开的指南页面或官方原文，未单独成页的条目以纯文本保留参数说明。</p>
 				<div class="gh-table-wrap">
 					<table class="gh-table">
-						<thead><tr><th>核对项</th><th>参数与事实说明</th><th>出处 / 详情</th></tr></thead>
+						<thead><tr><th>核对项</th><th>参数与事实说明</th><th>参考 / 详情</th></tr></thead>
 						<tbody>
 							{section.hubRows.map((r) => {
 								const ok = isDirect200Href(r.href);
@@ -151,8 +151,8 @@ const jsonLd = JSON.stringify({
 			{sectionKey === "reference" && (
 				<>
 					<section class="gh-block" aria-labelledby="gh-manual-title">
-						<h2 id="gh-manual-title">速查手册与事实来源入口</h2>
-						<p class="gh-lead-sm">速查与术语路径汇总术语全表、命令行参数与配置字段速查、官方定位与边界、三方机制事实对照，以及固定 commit 官方出处与核对方法。</p>
+						<h2 id="gh-manual-title">速查手册入口</h2>
+						<p class="gh-lead-sm">速查与术语路径汇总术语全表、命令行参数与配置字段速查、官方定位与边界，以及三方机制的事实对照。</p>
 						<ul class="gh-link-list">
 							<li><a href="/dsharness-guide/reference/glossary/">术语全表速查</a></li>
 							<li><a href="/dsharness-guide/reference/cli-config/">CLI 命令参数与配置文件字段速查</a></li>

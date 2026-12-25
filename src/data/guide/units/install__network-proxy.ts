@@ -1126,7 +1126,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "本页结论在 0.3.0-rc.4 或 0.4.0-alpha 上也完全适用吗？",
-      "answer": "本页核对基线是 0.3.0-rc.5（与桌面安装包标签一致）的官方文档与 npm 安装包本地运行结果；其他版本行为以对应标签文档与复测为准。2026-12-25 查询 npm dist-tags 显示 latest 为 0.3.0-rc.4、next 为 0.3.0-rc.5。",
+      "answer": "本页结论对应 0.3.0-rc.5（与桌面安装包标签一致）的官方文档与 npm 安装包本地运行结果；其他版本行为以对应标签文档与复测为准。2026-12-25 查询 npm dist-tags 显示 latest 为 0.3.0-rc.4、next 为 0.3.0-rc.5。",
       "factRefs": [
         "F2",
         "F3"

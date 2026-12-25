@@ -147,7 +147,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F9",
-      "text": "Wave 3 本地运行 C6：在隔离目录用 Node 原生 node --test tests/config.test.mjs 跑两项无密钥单元测试（config schema fills defaults and validates override、defineTool exposes name, description and parameters），结果 2 pass / 0 fail。",
+      "text": "本地运行验证：在隔离目录用 Node 原生 node --test tests/config.test.mjs 跑两项无密钥单元测试（config schema fills defaults and validates override、defineTool exposes name, description and parameters），结果 2 pass / 0 fail。",
       "surface": "web-cli",
       "version": "0.3.0-rc.5",
       "os": [
@@ -264,7 +264,7 @@ export const UNIT: CourseUnit = {
       "conclusionZh": "C6 用 Node 原生测试运行器验证 Config schema 与 defineTool descriptor，不依赖模型密钥。",
       "appliesLine": "适用：隔离环境快速核对纯函数与 schema 契约",
       "steps": [
-        "在 Wave 3 隔离目录运行 node --test tests/config.test.mjs。",
+        "在隔离环境运行 node --test tests/config.test.mjs。",
         "两项测试分别验证 schema 默认值与覆盖校验、defineTool 暴露 name、description 与 parameters。",
         "结果为 TAP version 13、2 pass、0 fail，进程正常结束。"
       ],
@@ -872,7 +872,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "C6 能代替官方完整测试套件吗？",
-      "answer": "不能。C6 只在 Wave 3 隔离目录用 Node 原生测试运行两项纯函数契约，证明 Config schema 与 defineTool descriptor 的本地行为；仓库完整门禁仍需按官方 test、test:coverage、test:snapshot、test:bench 与 test:web 流程执行。",
+      "answer": "不能。C6 只在隔离环境用 Node 原生测试运行两项纯函数契约，证明 Config schema 与 defineTool descriptor 的本地行为；仓库完整门禁仍需按官方 test、test:coverage、test:snapshot、test:bench 与 test:web 流程执行。",
       "factRefs": [
         "F9",
         "F10"
