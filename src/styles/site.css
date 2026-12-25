@@ -895,3 +895,80 @@ body {
 	--color-accent-soft: var(--ds-accent-soft);
 	--color-accent-ink: var(--ds-accent-ink);
 }
+/* ---------- 双皮肤切换器（Blueprint / Playful） ---------- */
+.ds-skin-switch {
+	display: inline-flex;
+	align-items: stretch;
+	flex: none;
+	border: 1px solid rgba(255, 255, 255, 0.42);
+	background: #142b47;
+	border-radius: 0;
+}
+.ds-skin-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.3rem;
+	min-height: 30px;
+	padding: 0.25rem 0.52rem;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: #cfe1f4;
+	font-family: var(--ds-font);
+	font-size: 0.68rem;
+	font-weight: 700;
+	line-height: 1;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ds-skin-btn svg {
+	flex: none;
+	display: block;
+}
+.ds-skin-btn + .ds-skin-btn {
+	border-left: 1px solid rgba(255, 255, 255, 0.3);
+}
+.ds-skin-btn:hover {
+	background: #24486f;
+	color: #ffffff;
+}
+.ds-skin-btn[aria-pressed="true"] {
+	background: #ff6b35;
+	color: #10243e;
+}
+.ds-skin-btn:focus-visible {
+	outline: 2px solid #ff6b35;
+	outline-offset: -2px;
+}
+@media (min-width: 860px) and (max-width: 1240px) {
+	html[data-theme="blueprint"] .ds-header .ds-nav {
+		flex-wrap: wrap;
+		height: auto;
+		min-height: 60px;
+		padding-block: 0.45rem;
+		row-gap: 0.45rem;
+	}
+}
+@media (max-width: 859px) {
+	html[data-theme="blueprint"] .ds-header .ds-skin-switch {
+		order: 1;
+		margin-left: auto;
+	}
+	html[data-theme="blueprint"] body .ds-header .ds-nav-actions {
+		order: 2;
+		flex: 1 1 100% !important;
+		max-width: none !important;
+		min-width: 0 !important;
+		margin-left: 0 !important;
+		justify-content: stretch !important;
+	}
+	html[data-theme="blueprint"] body .ds-header .ds-nav-actions .emdash-live-search {
+		flex: 1 1 auto !important;
+		max-width: none !important;
+	}
+	html[data-theme="blueprint"] body .ds-header .ds-nav-actions .emdash-live-search-input {
+		width: 100% !important;
+	}
+}
