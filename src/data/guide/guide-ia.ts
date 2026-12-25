@@ -297,6 +297,11 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
     "hubTableTitleZh": "实时读库生态概览与索引速查表",
     "hubRows": [
       {
+        "label": "本站可用市场索引",
+        "value": "https://www.agidsh.com/dsh/market/index.json（543 个 npm 插件，实机已加载）",
+        "href": "/dsharness-guide/plugins/index-source/"
+      },
+      {
         "label": "全库可安装插件数",
         "value": "{{stat:pluginTotal}} 条（构建/渲染期实时读库）",
         "href": "/plugins/"

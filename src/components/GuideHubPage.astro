@@ -127,7 +127,7 @@ const legacyRefPages = sectionKey === "reference"
 						<div class="gh-stat"><b>{String(tv.l0Risk)} / {String(tv.l0Unchecked)}</b><span>L0 风险 / 未检</span></div>
 						<div class="gh-stat"><b>{String(tv.statsAsOf)}</b><span>统计核对日期</span></div>
 					</div>
-					<p class="gh-note">数据来自本站数据库与精选复核记录（<a href="/plugins/">插件精选门户</a>、<a href="/l0/">L0 体检页</a>、<a href="/evaluation/">评测方法</a>）。目录接口提供 <a href="https://www.agidsh.com/index.json">index.json</a> 与 <a href="https://www.agidsh.com/top-rank.json">top-rank.json</a>，但这两个文件的字段细节与桌面客户端「发现」页校验规则存在差异，直接添加前请先读 <a href="/dsharness-guide/plugins/index-source/">插件索引源添加与格式说明</a>。</p>
+					<p class="gh-note">数据来自本站数据库与精选复核记录（<a href="/plugins/">插件精选门户</a>、<a href="/l0/">L0 体检页</a>、<a href="/evaluation/">评测方法</a>）。客户端「发现」页可直接添加专用市场索引 <a href="https://www.agidsh.com/dsh/market/index.json">dsh/market/index.json</a>（543 个 npm 插件，已实机核对加载）。网页目录接口 <a href="https://www.agidsh.com/index.json">index.json</a> 与 <a href="https://www.agidsh.com/top-rank.json">top-rank.json</a> 供脚本读取，格式区别见 <a href="/dsharness-guide/plugins/index-source/">插件索引源添加与格式说明</a>。</p>
 				</section>
 			)}
 

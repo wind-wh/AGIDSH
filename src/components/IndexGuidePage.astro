@@ -1,126 +1,149 @@
 ---
-/** 本站公开目录 JSON 说明与桌面端「发现」页兼容实测（2026-12-25 实机核对后重写） */
+/** 本站 DSH 客户端「发现」专用市场索引说明 + 网页目录 JSON 接口说明（2026-12-25 实机验证后更新） */
 import Base from "../layouts/Base.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
 import { CURATED, CURATION_META } from "../data/curation";
 
+const INDEX_MARKET = `${SITE_ORIGIN}/dsh/market/index.json`;
 const INDEX_FULL = `${SITE_ORIGIN}/index.json`;
 const INDEX_TOP = `${SITE_ORIGIN}/top-rank.json`;
 const curatedLen = CURATED.length;
 ---
 
 <Base
-	title="本站目录 JSON 与「发现」页兼容实测 - AGIDSH"
-	description="本站 index.json 与 top-rank.json 两份公开目录 JSON 的字段口径，以及在桌面客户端 0.3.0-rc.5「发现」页实机添加被拒的报错记录与官方 format 1 格式差异说明。"
+	title="DSH 插件索引源与目录 JSON 说明 - AGIDSH"
+	description="可直接导入 DSH 客户端「发现」页的 AGIDSH 专用市场索引地址（543 个 npm 精选插件，桌面端 0.3.0-rc.5 实机验证可加载）与添加步骤，并说明网页目录 index.json 与 top-rank.json 的用途和格式差异。"
 >
 	<article class="ds-guide">
-		<h1>本站目录 JSON 与 DSH「发现」索引兼容说明</h1>
+		<h1>把 AGIDSH 插件索引加进客户端「发现」页</h1>
 
 		<p class="ds-guide-lead">
-			本站发布的 <code>/index.json</code> 与 <code>/top-rank.json</code> 目前定位是<strong>公开目录数据接口</strong>（供网页展示、浏览器查看与脚本读取），字段里尚缺可安装的真实提交 SHA。2026-12-25 在官方桌面客户端 <strong>0.3.0-rc.5</strong> 实机把这两个地址填进「发现」页「添加索引源」，两份均被客户端格式校验拒绝，当前不能直接作为「发现」页索引源使用。
+			官方桌面客户端 <strong>DSH 不内置任何索引源</strong>，需要手动添加一个符合官方 <code>format: 1</code> 格式的索引 JSON 地址。本站已生成专用市场索引 <strong>{INDEX_MARKET}</strong>，并于 2026-12-25 在 Windows 桌面客户端 <strong>0.3.0-rc.5</strong> 实机完成添加、加载、搜索排序、详情阅读与安装确认框核对。
 		</p>
 
 		<div class="ds-guide-indexes">
-			<div class="ds-guide-index-card">
-				<h2>全量目录 JSON</h2>
-				<p>完整在库条目（实时条数以 JSON 内 plugins 数组长度为准），按目录默认顺序排列。</p>
-				<div class="ds-index-url"><code>{INDEX_FULL}</code><button type="button" data-copy={INDEX_FULL}>复制</button></div>
-			</div>
-			<div class="ds-guide-index-card">
-				<h2>精选榜单 JSON</h2>
-				<p>精选复核池 {curatedLen} 条（13 个工作场景各 10 条 + 平台层 6 条，复核日 {CURATION_META.reviewedAt}）。</p>
-				<div class="ds-index-url"><code>{INDEX_TOP}</code><button type="button" data-copy={INDEX_TOP}>复制</button></div>
+			<div class="ds-guide-index-card" style="border:2px solid #0f4c81;">
+				<h2>客户端「发现」专用索引（直接添加此地址）</h2>
+				<p>543 个 npm 插件组合包 · 10 个中文分类按钮 · GitHub 星标排序 · 添加后来源名为「AGI DSH 精选插件」。</p>
+				<div class="ds-index-url"><code>{INDEX_MARKET}</code><button type="button" data-copy={INDEX_MARKET}>复制</button></div>
 			</div>
 		</div>
 
 		<section class="ds-guide-sec">
-			<h2>实机添加测试记录（桌面客户端 0.3.0-rc.5，Windows 11）</h2>
-			<p>测试步骤：插件 → 实验性插件开启「自定义插件索引」→「发现」标签 → 「+ 添加索引源」→ 分别粘贴下表两个地址并点「+ 添加」。</p>
+			<h2>在客户端添加的步骤</h2>
+			<ol>
+				<li>打开桌面客户端左侧「插件」，确认「实验性插件」下的<strong>「自定义插件索引」开关已开启</strong>（开启后顶部会出现「发现」标签）。</li>
+				<li>进入「发现」标签，点击「+ 添加索引源」（或在左上角来源下拉底部点「管理索引源…」）。</li>
+				<li>在「源地址」输入框粘贴 <code>{INDEX_MARKET}</code>，点击「+ 添加」。</li>
+				<li>「索引源」列表出现「AGI DSH 精选插件」且无红字报错即成功。若之前添加过其它同名主机名的报错来源，可在列表右侧点垃圾桶图标移除，只保留这一条。</li>
+			</ol>
+			<p style="color:#64748b;font-size:14px;">提示：索引属于当前 profile（配置文件中的 <code>plugin-market.config.indexes</code> 数组），更换 profile 后需在该 profile 下重新添加。</p>
+		</section>
+
+		<section class="ds-guide-sec">
+			<h2>实机核对结果（2026-12-25，桌面客户端 0.3.0-rc.5，Windows）</h2>
 			<table class="ds-guide-table">
 				<thead>
 					<tr>
-						<th>源地址</th>
-						<th>HTTP 直连检查</th>
-						<th>「发现」页显示</th>
-						<th>「索引源」弹窗内红字详情</th>
+						<th>地址</th>
+						<th>类型与用途</th>
+						<th>客户端「添加索引源」实测结果</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
+						<td><code>{INDEX_MARKET}</code></td>
+						<td>格式 1 市场索引（官方生成器生成 + AGIDSH 分类/星标增强）</td>
+						<td><strong>添加成功、无报错</strong>；下拉显示「AGI DSH 精选插件」，分类与星标排序可用，详情 README 正常加载，安装确认框显示精确软件包名@版本（核对后点「取消」未安装）。</td>
+					</tr>
+					<tr>
 						<td><code>{INDEX_FULL}</code></td>
-						<td>200，无重定向，<code>format: 1</code></td>
-						<td>此索引的格式无效（附「重试」）</td>
-						<td><code>$.metadata.sortKeys.stars must be an object</code></td>
+						<td>网页全量目录数据（供浏览器与脚本读取）</td>
+						<td>不作为客户端索引源使用：直接填入报「此索引的格式无效」，弹窗红字为 <code>$.metadata.sortKeys.stars must be an object</code>。</td>
 					</tr>
 					<tr>
 						<td><code>{INDEX_TOP}</code></td>
-						<td>200，无重定向，<code>format: 1</code></td>
-						<td>此索引的格式无效（附「重试」）</td>
-						<td><code>$.metadata.sortKeys.stars must be an object</code></td>
+						<td>网页精选榜单数据（供浏览器与脚本读取）</td>
+						<td>同上：属于网页目录数据格式，客户端导入请改用顶部的专用市场索引地址。</td>
 					</tr>
 				</tbody>
 			</table>
-			<p class="ds-guide-warn">
-				补充观察：添加后「索引源」对话框和左侧来源下拉里，两条来源的标题都显示为 <code>www.agidsh.com</code>（同名）。想区分具体对应哪条 URL，需要打开来源下拉底部的「管理索引源…」查看完整地址；同列表右侧垃圾桶图标可删除已添加条目。
-			</p>
+
+			<h3 style="margin-top:24px;">实机截图（已脱敏）：来源显示「AGI DSH 精选插件」，列表与分类按钮正常加载</h3>
+			<p><img src="/dsh/course/install/desktop-app/market-discover-list.webp" alt="AGI DSH 精选插件索引源在客户端发现页正常加载插件列表与分类按钮" style="max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:8px;" loading="lazy" /></p>
+
+			<h3 style="margin-top:24px;">实机截图（已脱敏）：安装确认框显示精确 npm 软件包与版本</h3>
+			<p><img src="/dsh/course/install/desktop-app/market-install-confirm.webp" alt="安装确认框显示软件包 @ebony-vinyl/dsh-our-free-model@3.1.5" style="max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:8px;" loading="lazy" /></p>
 		</section>
 
 		<section class="ds-guide-sec">
-			<h2>被拒的具体原因：与官方 format 1 的三处字段差异</h2>
-			<p>客户端只按官方格式规则校验 JSON 结构，任何一条已知字段违规都会拒绝整个索引文件（不会只跳过出错的那一条）。对照官方文档与官方校验库 <code>@deepseek-ai/dsh-plugin-market-index</code>，本站当前文件主要有以下差异：</p>
-			<ol class="ds-guide-steps">
-				<li>
-					<h3>1. 根级 metadata.sortKeys 的值写成了字符串</h3>
-					<p>官方要求每个排序键映射为对象 <code>&#123;"title": LocalizedText, "order": "asc" | "desc"&#125;</code>（其中 <code>order</code> 是初始排序方向），而本站当前写成 <code>&#123;"stars": "Stars", ...&#125;</code> 的字符串映射，这正是实机报错的第一处路径。</p>
-				</li>
-				<li>
-					<h3>2. versions[].source.commit 是占位文本而非真实提交 SHA</h3>
-					<p>官方要求 Git 来源的 <code>commit</code> 必须是 40 位小写十六进制提交 SHA。本站当前两份 JSON 中所有条目的 commit 都写为占位文本 <code>TODO_PENDING_DATA_SOURCE_ADAPTER</code>。用官方校验器在内存中模拟修好 sortKeys 后，下一处报错即 <code>$.plugins[0].versions[0].source.commit: must be a lowercase 40-hex-digit commit SHA</code>。</p>
-				</li>
-				<li>
-					<h3>3. versions[].version 固定为 0.0.0</h3>
-					<p>当前生成脚本 <code>src/utils/index-builder.ts</code> 尚未接入仓库真实发布版本号与发布时间字段，版本号统一写为 <code>0.0.0</code>。即使格式校验通过，也无法代表插件的真实可安装版本，因此不能靠伪造 commit 或版本号硬凑兼容。</p>
-				</li>
-			</ol>
+			<h2>为什么旧目录地址不能直接导入</h2>
+			<p>客户端「发现」页对整份 JSON 做严格的 <code>format: 1</code> 校验，任一已知字段不合规即整份拒绝。关键规则与本站两类文件的对照如下：</p>
+			<table class="ds-guide-table">
+				<thead>
+					<tr>
+						<th>字段</th>
+						<th>官方格式 1 要求</th>
+						<th>专用市场索引 <code>/dsh/market/index.json</code></th>
+						<th>网页目录 <code>/index.json</code> / <code>/top-rank.json</code></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><code>metadata.sortKeys</code></td>
+						<td>每个键为对象：&#123; "title": LocalizedText, "order": "asc" | "desc" &#125;</td>
+						<td>已声明 <code>github_stars</code> 对象</td>
+						<td>写成了字符串映射（如 <code>"stars": "Stars"</code>）</td>
+					</tr>
+					<tr>
+						<td><code>versions[].version</code></td>
+						<td>精确的 SemVer 版本（在插件内唯一）</td>
+						<td>取自 npm 注册表真实 SemVer（多个版本）</td>
+						<td>固定写为 <code>0.0.0</code></td>
+					</tr>
+					<tr>
+						<td><code>versions[].source</code></td>
+						<td><code>&#123; "type": "npm" &#125;</code> 或 <code>git</code> + 40 位十六进制 commit SHA</td>
+						<td><code>&#123; "type": "npm" &#125;</code>（安装走 npm registry）</td>
+						<td><code>git</code> 类型但 commit 为占位文本</td>
+					</tr>
+					<tr>
+						<td><code>plugins[].name</code></td>
+						<td>合法 npm 包名，且全索引内唯一</td>
+						<td>取自包自身 manifest 的唯一包名</td>
+						<td>取自仓库短名，未保证全索引唯一</td>
+					</tr>
+				</tbody>
+			</table>
+			<p>因此 <code>/index.json</code> 与 <code>/top-rank.json</code> 保持网页目录接口的定位不变，供网页展示、浏览器查看和外部脚本统计使用；客户端「发现」页请只添加 <code>{INDEX_MARKET}</code>。</p>
 		</section>
 
 		<section class="ds-guide-sec">
-			<h2>那想在「发现」页加可用索引，该怎么办</h2>
+			<h2>这份市场索引是怎么生成与核对的</h2>
 			<ul>
-				<li>如果只是浏览和筛选本站收录的插件，直接用本站网页入口：<a href="/plugins/">插件精选门户</a> 或 <a href="/plugins/all/">全库目录</a>，无需往客户端导入 JSON。</li>
-				<li>如果需要桌面客户端「发现」页可用的自定义索引，应按官方 format 1 规范自建并托管静态 JSON：commit 填真实 40 位 SHA、version 填包的真实 SemVer、根级 sortKeys 写成对象结构，发布前用官方校验器自检。</li>
-				<li>完整字段规则、URL 限制（http/https、禁账号密码与 # 片段、不跟随重定向）、官方参考生成器命令与本页交互自检工具，见本站 <a href="/dsharness-guide/plugins/index-source/">插件索引源添加方法与索引 JSON 格式</a>。</li>
-				<li>同理，把上述两个 URL 写进 profile 配置文件 <code>cordis.patch.yml</code> 的索引列表也不会绕过校验：客户端加载时执行的是同一套格式检查，格式不符照样报错。</li>
+				<li><strong>只读生成</strong>：使用官方源码仓库标签 <code>dsh-v0.3.0-rc.5</code> 自带的参考生成器 <code>@deepseek-ai/dsh-plugin-market-generator</code>，输入为 npm 上声明了 <code>dsh.bundle</code> 且非 <code>private</code> 的包名列表。生成器只下载读取包文件，不安装、不运行包代码。</li>
+				<li><strong>真实版本与兼容性</strong>：列出的每个版本号、发布时间（Unix 秒）、<code>source.type=npm</code> 和 <code>engines.dsh</code> 均来自 npm registry 与包 manifest 推导，未使用占位字段。</li>
+				<li><strong>AGIDSH 增强</strong>：在生成器输出基础上，按本站收录仓库星标补充了 <code>github_stars</code> 数值与排序键声明、10 个核心中文分类（根级已声明对应 id）与中文检索关键词，并按星标降序排列默认顺序。</li>
+				<li><strong>体积与校验</strong>：超过 2 KiB 的图标写入旁边的 <code>icons/</code> 目录由客户端按需加载，主 JSON 约 3.1 MB（远低于官方 128 MiB 上限）；整份文件已通过官方 <code>parseMarketIndex</code> 全量校验。</li>
 			</ul>
+			<p><strong>信任提示</strong>：索引是第三方内容，标题、描述、图标、作者等均由包作者声明，客户端只检查文件格式，不替作者背书。每次安装前请在确认框核对软件包名与版本；也可打开详情页核对 README 与源代码仓库链接。</p>
 		</section>
 
 		<section class="ds-guide-sec">
-			<h2>常见问题</h2>
-			<dl class="ds-guide-faq">
-				<dt>「发现」页会自带默认索引源吗？</dt>
-				<dd>官方文档写明 DSH 不内置任何索引源。实机在未添加任何源时，「发现」页显示「还没有插件索引」与「+ 添加索引源」按钮。下拉里已有的其他地址属于当前 profile 先前添加保存的记录。</dd>
-				<dt>「无法读取此索引」和「此索引的格式无效」有什么区别？</dt>
-				<dd>前者指索引内容未能成功读取；后者（如本次实机测试结果）指文件已下载返回，但字段格式未通过官方校验。两种情况下都可以去「管理索引源…」查看具体原因。</dd>
-				<dt>这两个 JSON 地址以后会变吗？</dt>
-				<dd>在浏览器与脚本读取层面保持稳定。若后续补齐真实 commit SHA 与版本字段并通过官方校验器自检、实机验证，我们会在「插件索引源」指南页与更新记录中同步说明。</dd>
-				<dt>怎么删掉已经添加的索引源？</dt>
-				<dd>点「发现」页左上角来源下拉 → 底部「管理索引源…」，或在弹出的「索引源」对话框列表里点对应条目右侧的垃圾桶图标即可移除。</dd>
-			</dl>
+			<h2>网页目录 JSON（供脚本与浏览器读取）</h2>
+			<div class="ds-guide-indexes">
+				<div class="ds-guide-index-card">
+					<h2>全量目录 JSON</h2>
+					<p>完整在库条目（实时条数以 JSON 内 plugins 数组长度为准）。</p>
+					<div class="ds-index-url"><code>{INDEX_FULL}</code><button type="button" data-copy={INDEX_FULL}>复制</button></div>
+				</div>
+				<div class="ds-guide-index-card">
+					<h2>精选榜单 JSON</h2>
+					<p>精选复核池 {curatedLen} 条（复核日 {CURATION_META.reviewedAt}）。</p>
+					<div class="ds-index-url"><code>{INDEX_TOP}</code><button type="button" data-copy={INDEX_TOP}>复制</button></div>
+				</div>
+			</div>
+			<p style="margin-top:20px;">进一步阅读：<a href="/dsharness-guide/plugins/index-source/">插件索引源添加方法与格式课件（含交互练习与报错对照）→</a></p>
 		</section>
-
-		<p class="ds-guide-foot">客户端界面行为与报错原文核对于 DeepSeek Harness 桌面客户端 0.3.0-rc.5（2026-12-25）；官方格式依据为固定提交 dsh-v0.3.0-rc.5 的 plugin-market 文档。</p>
 	</article>
 </Base>
-
-<script is:inline>
-(function () {
-	document.querySelectorAll('[data-copy]').forEach(function (btn) {
-		btn.addEventListener('click', function () {
-			if (navigator.clipboard) navigator.clipboard.writeText(btn.getAttribute('data-copy'));
-			var old = btn.textContent;
-			btn.textContent = '已复制';
-			setTimeout(function () { btn.textContent = old; }, 1600);
-		});
-	});
-})();
-</script>

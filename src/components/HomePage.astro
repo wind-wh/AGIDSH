@@ -220,6 +220,7 @@ const fmtTime = (iso: string) => {
 
 const INDEX_FULL = `${SITE_ORIGIN}/index.json`;
 const INDEX_TOP = `${SITE_ORIGIN}/top-rank.json`;
+const INDEX_MARKET = `${SITE_ORIGIN}/dsh/market/index.json`;
 const guideCount = guideVolumes.reduce((sum, v) => sum + v.chapters.length, 0);
 ---
 
@@ -840,25 +841,24 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.chapters.length, 0);
 
 				<aside class="hp-rel-side">
 					<div class="hp-panel hp-index-box">
-						<span class="hp-kicker">SITE CATALOG JSON</span>
-						<h3>本站公开目录 JSON 与兼容现状</h3>
-						<p class="hp-index-desc">这两个地址是本站公开目录数据，可直接在浏览器或脚本读取。2026-12-25 在桌面端 0.3.0-rc.5「发现」页实机添加均被格式校验拒绝（提示「此索引的格式无效」），暂不能直接导入客户端。</p>
+						<span class="hp-kicker">DSH MARKET INDEX</span>
+						<h3>把本站插件源加进客户端「发现」</h3>
+						<p class="hp-index-desc">专用市场索引地址（543 个 npm 精选插件），已按官方 format 1 生成并在桌面端 0.3.0-rc.5 实机验证可正常加载。</p>
 						<div class="hp-index-url">
-							<div><b>全量目录 JSON</b><span>完整在库条目数据</span></div>
-							<div class="hp-url-line"><code>{INDEX_FULL}</code><button type="button" data-hp-copy={INDEX_FULL} aria-label={`复制 ${INDEX_FULL}`}><span data-copy-label>复制</span></button></div>
-						</div>
-						<div class="hp-index-url">
-							<div><b>精选榜单 JSON</b><span>精选复核池条目数据</span></div>
-							<div class="hp-url-line"><code>{INDEX_TOP}</code><button type="button" data-hp-copy={INDEX_TOP} aria-label={`复制 ${INDEX_TOP}`}><span data-copy-label>复制</span></button></div>
+							<div><b>DSH「发现」专用索引</b><span>添加后显示「AGI DSH 精选插件」</span></div>
+							<div class="hp-url-line"><code>{INDEX_MARKET}</code><button type="button" data-hp-copy={INDEX_MARKET} aria-label={`复制 ${INDEX_MARKET}`}><span data-copy-label>复制</span></button></div>
 						</div>
 						<ol class="hp-index-steps">
-							<li><b>1</b>「发现」索引需官方 format 1 格式与真实 40 位 commit</li>
-							<li><b>2</b>本站当前 sortKeys 结构不符且 commit 为占位串</li>
-							<li><b>3</b>自建合规索引可按官方生成器产出后再导入</li>
+							<li><b>1</b>开启「自定义插件索引」开关，打开「发现」标签</li>
+							<li><b>2</b>点「+ 添加索引源」，粘贴上方专用索引地址</li>
+							<li><b>3</b>支持 10 个中文分类筛选与 GitHub 星标排序</li>
 						</ol>
+						<div class="hp-index-url">
+							<div><b>网页目录 JSON（供脚本读取）</b><span>不作客户端导入用：全量 <a href={INDEX_FULL}>index.json</a> · 精选 <a href={INDEX_TOP}>top-rank.json</a></span></div>
+						</div>
 						<div class="hp-index-links">
-							<a href={L("dsharness-guide/plugins/index-source")}>格式与实机核对 →</a>
-							<a href={L("dsh-plugin-index")}>目录 JSON 说明 →</a>
+							<a href={L("dsharness-guide/plugins/index-source")}>添加步骤与格式课件 →</a>
+							<a href={L("dsh-plugin-index")}>索引源与目录 JSON 说明 →</a>
 						</div>
 					</div>
 

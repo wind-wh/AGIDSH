@@ -9,7 +9,7 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/plugins/index-source/",
     "title": "插件索引源添加方法与索引 JSON 格式",
     "titleTag": "DeepSeek Harness 插件索引源添加与索引 JSON 格式 - AGIDSH",
-    "description": "按官方插件索引文档与实机界面核对「发现」标签页与自定义插件索引开关、索引源 URL 规则、format 1 JSON 必填字段与 40 位提交 SHA 要求，并纠正本站索引旧口径与占位字段现状。",
+    "description": "按官方插件索引文档与实机界面核对「发现」标签页开关、索引源 URL 规则与 format 1 字段要求；本站专用市场索引 /dsh/market/index.json 已实机验证可直接导入，并说明网页目录 JSON 的边界。",
     "level": "B",
     "sectionTitleZh": "插件与索引",
     "baselineKeys": [
@@ -274,7 +274,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F17",
-      "text": "2026-12-25 实测线上 https://www.agidsh.com/top-rank.json 与 https://www.agidsh.com/index.json 均直接 200 返回（无重定向）且 format 为 1，但实机填入「发现」添加索引源后两份均被整份拒绝，页面提示「此索引的格式无效」。源码 src/utils/index-builder.ts 写出的 versions[].version 固定为 0.0.0、commit 为占位字符串 TODO_PENDING_DATA_SOURCE_ADAPTER（非 40 位 hex），根级 metadata.sortKeys 的值也是字符串而非 { title, order } 对象。",
+      "text": "本站专用市场索引 https://www.agidsh.com/dsh/market/index.json 在桌面端 0.3.0-rc.5「发现」页实机添加成功：无报错提示，来源下拉与索引源对话框均显示标题「AGI DSH 精选插件」，列表加载出 543 个 npm 插件组合包卡片（含图标、标题、描述、版本与发布日期、安装按钮），工具栏出现 10 个中文分类按钮，「排序」菜单提供 GitHub 星标数选项。",
       "surface": "index-service",
       "version": "0.3.0-rc.5",
       "os": [
@@ -282,11 +282,11 @@ export const UNIT: CourseUnit = {
       ],
       "verifiedAt": "2026-12-25",
       "evidenceType": "local-run",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://www.agidsh.com/dsh/market/index.json",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
       "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd",
       "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md",
-      "imageKey": "discover-format-error"
+      "imageKey": "market-discover-list"
     },
     {
       "id": "F18",
@@ -305,7 +305,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F19",
-      "text": "实机点「+ 添加索引源」弹出的对话框标题为「索引源」，说明文字为「可以从 JSON 地址或 Git 仓库添加插件索引」，字段标签「源地址」的占位文本是 https://example.com/index.json，按钮「+ 添加」在输入为空时置灰不可点；底部提示「索引由第三方提供。只添加你信任的来源；其中的插件安装后以你的权限运行」。",
+      "text": "实机「索引源」对话框标题为「索引源」，字段标签「源地址」；添加 https://www.agidsh.com/dsh/market/index.json 后，列表仅显示一条标题为「AGI DSH 精选插件」的来源及该 URL，下方无任何报错红字。底部提示「索引由第三方提供。只添加你信任的来源；其中的插件安装后以你的权限运行」。",
       "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
@@ -317,11 +317,11 @@ export const UNIT: CourseUnit = {
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
       "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd",
       "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md",
-      "imageKey": "index-source-dialog"
+      "imageKey": "market-add-dialog"
     },
     {
       "id": "F20",
-      "text": "2026-12-25 实机同时添加本站两份 JSON 后，「索引源」对话框列表里两条来源标题均显示为 www.agidsh.com，下方红字分别给出对应完整 URL 加 $.metadata.sortKeys.stars must be an object；关闭弹窗后「发现」页显示红字「此索引的格式无效」与「重试」按钮，左侧来源下拉列出两条同名 www.agidsh.com（选中项带对勾）以及底部「管理索引源…」，同域多源在下拉里同名、需进管理列表看完整 URL 区分。",
+      "text": "2026-12-25 实机把网页目录地址 https://www.agidsh.com/index.json 与 https://www.agidsh.com/top-rank.json 填入「添加索引源」时，客户端整份拒绝并提示「此索引的格式无效」，来源下方红字给出 $.metadata.sortKeys.stars must be an object；这两个地址是网页目录数据格式，客户端导入应改用专用市场索引 /dsh/market/index.json。",
       "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
@@ -331,7 +331,7 @@ export const UNIT: CourseUnit = {
       "evidenceType": "local-run",
       "sourceUrl": "https://www.agidsh.com/top-rank.json",
       "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md",
-      "imageKey": "index-source-error-list"
+      "imageKey": "discover-format-error"
     }
   ],
   "quickFacts": [
@@ -366,8 +366,8 @@ export const UNIT: CourseUnit = {
       "factRef": "F2"
     },
     {
-      "label": "本站索引现状",
-      "value": "两份 URL 均 200 直达，实机添加后均报「此索引的格式无效」",
+      "label": "本站可用索引源",
+      "value": "https://www.agidsh.com/dsh/market/index.json（543 个 npm 精选插件，实机已验证加载）",
       "factRef": "F17"
     },
     {
@@ -386,7 +386,7 @@ export const UNIT: CourseUnit = {
         "打开左侧主导航「插件」，在「已安装」视图下方找到「实验性插件」区域，开启「自定义插件索引」开关。",
         "点进新出现的「发现」标签页：未添加任何源时界面显示「还没有插件索引」与「+ 添加索引源」按钮。",
         "点「+ 添加索引源」打开「索引源」对话框，在「源地址」输入框粘贴地址后，「+ 添加」按钮由灰变亮。",
-        "来源添加成功后顶部出现索引源下拉与「管理索引源…」菜单项；下拉按来源名展示，同域名的多个来源在下拉里同名，可进管理列表按完整 URL 区分。"
+        "来源添加成功后顶部出现来源下拉与分类按钮；下拉显示索引标题（本站专用索引显示「AGI DSH 精选插件」），多个来源名称相近时可进「管理索引源…」按完整 URL 区分。"
       ],
       "images": [
         {
@@ -398,8 +398,8 @@ export const UNIT: CourseUnit = {
           "alt": "「发现」标签未添加源时的空白提示与添加索引源按钮"
         },
         {
-          "imageKey": "index-source-dialog",
-          "alt": "「索引源」对话框填入本站 index.json 地址后的界面"
+          "imageKey": "market-add-dialog",
+          "alt": "「索引源」对话框添加本站专用市场索引后显示 AGI DSH 精选插件且无报错"
         }
       ],
       "boundaries": [
@@ -495,22 +495,22 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "agidsh-index-truth",
-      "heading": "本站索引 JSON 的真实计数与当前兼容边界",
-      "conclusionZh": "本站精选池当前为 {{stat:curatedCount}} 条、全库 {{stat:pluginTotal}} 条；但 JSON 内 commit 占位字段尚未接真实提交 SHA，不能直接填进「发现」。",
+      "heading": "本站可用索引源地址与网页目录 JSON 的区别",
+      "conclusionZh": "客户端「发现」页添加 https://www.agidsh.com/dsh/market/index.json 已实测可用；网页目录 /index.json 与 /top-rank.json 供浏览器和脚本读取，不用于客户端导入。",
       "appliesLine": "适用：插件索引 index-service · 2026-12-25 线上实测与源码核对",
       "steps": [
-        "先在浏览器打开 https://www.agidsh.com/top-rank.json 或 https://www.agidsh.com/index.json，确认它们是直接 200 返回的 JSON（不经重定向）。",
-        "这两个文件可用于在线浏览、脚本拉取与统计核对：精选池当前 {{stat:curatedCount}} 条，全库 {{stat:pluginTotal}} 条。",
-        "查看任一 plugins[i].versions[0].source.commit：目前值是占位文本 TODO_PENDING_DATA_SOURCE_ADAPTER，version 固定写 0.0.0，根级 metadata.sortKeys 的值也是字符串。",
-        "2026-12-25 实机把这两个地址填进「发现」的「添加索引源」，客户端均拒绝导入并显示「此索引的格式无效」，弹窗首条报错为 $.metadata.sortKeys.stars must be an object；因此当前不要把它们当作可直接使用的「发现」索引源，自建合规索引用下方官方生成器。"
+        "打开「发现」页的「添加索引源」对话框，填入 https://www.agidsh.com/dsh/market/index.json 并点「+ 添加」。该索引由官方参考生成器从 543 个声明了 dsh.bundle 的 npm 包生成，版本号与发布时间取自 npm 真实发布数据。",
+        "添加后对话框列表显示「AGI DSH 精选插件」且无红字报错；回到「发现」页可看到 10 个中文分类按钮，右上角「排序」菜单提供默认顺序、发布时间与 GitHub 星标数。",
+        "避开旧口径：本站 /index.json 与 /top-rank.json 是网页目录数据（sortKeys 值为字符串、commit 为占位串），填入「添加索引源」会报「此索引的格式无效」，它们只供浏览器和脚本读取。",
+        "自建索引时按官方参考生成器规则准备 npm 包名或 https Git URL 列表，生成后用 @deepseek-ai/dsh-plugin-market-index 的 parseMarketIndex 全量校验再托管。"
       ],
       "commands": [
         "# 官方参考生成器：从每行一个 npm 包名或 https Git URL 的 plugins.txt 生成索引（在官方源码仓库内执行）",
         "pnpm --filter @deepseek-ai/dsh-plugin-market-generator start --input plugins.txt --output site/index.json --title \"Team plugins\""
       ],
       "boundaries": [
-        "官方生成器只下载读取包文件、不运行包代码；npm 项仅收声明 dsh.bundle 的版本。",
-        "实机报错先看弹窗里的 JSON 路径，格式无效不等同于网络不通。"
+        "索引只声明来源，安装前仍须在确认框核对 npm 包名与版本。",
+        "格式无效报错先按弹窗内 JSON 路径排查，与网络不通区分。"
       ],
       "factRefs": [
         "F16",
@@ -520,25 +520,25 @@ export const UNIT: CourseUnit = {
       ],
       "images": [
         {
-          "imageKey": "index-source-error-list",
-          "alt": "实机添加本站两份 JSON 后弹窗内显示 sortKeys 格式校验错误"
+          "imageKey": "market-discover-list",
+          "alt": "添加本站专用市场索引后「发现」页展示 AGI DSH 精选插件列表与分类按钮"
         },
         {
           "imageKey": "discover-format-error",
-          "alt": "添加不合规索引后「发现」页提示此索引的格式无效与重试按钮"
+          "alt": "误填网页目录 JSON 时「发现」页提示此索引的格式无效"
         }
       ]
     },
     {
       "id": "install-confirm-safety",
       "heading": "安装确认框与第三方索引的信任边界",
-      "conclusionZh": "格式校验只检查 JSON 结构，不替发布者背书；每次安装前看确认框里的真实仓库与提交。",
+      "conclusionZh": "格式校验只检查 JSON 结构，不替发布者背书；每次安装前在确认框核对真实软件包名与版本。",
       "appliesLine": "适用：插件索引 index-service · 版本 0.3.0-rc.5",
       "steps": [
-        "浏览索引时搜索匹配名称、作者、关键词、标题、描述、分类与标签，支持拼写容错。",
-        "点「安装」后先看确认框：npm 来源核对包名、版本与注册表地址；Git 来源核对仓库 URL、完整 commit 与目录 path。",
-        "确认无误再点继续，DSH 随后执行常规的兼容性检查与注册表检查；没点确认前不会下载安装。",
-        "卡片显示「已安装」「有新版本」或「随 DSH 提供」时点它会直接打开已安装组合包，而不是重复安装。"
+        "浏览索引时搜索匹配名称、作者、关键词、标题、描述、分类与标签；也可点分类按钮或按星标、发布时间排序。",
+        "点「安装」后先看确认框：npm 来源核对软件包名@版本与注册表，Git 来源核对仓库 URL、完整 commit 与目录 path。",
+        "实机在本站索引源中打开 Our Free Model 详情页，README 详细介绍正常加载；点「安装」弹出确认框显示软件包 @ebony-vinyl/dsh-our-free-model@3.1.5，本次核对后点「取消」未安装。",
+        "只有确认来源无误并点「安装」后，DSH 才执行常规安装、兼容性检查与注册表检查；未点确认前不会下载或安装任何内容。"
       ],
       "boundaries": [
         "索引里的标题、描述、图标和作者都是发布者填写的声明，DSH 只校验 JSON 格式、不核实宣传语真实性。",
@@ -547,7 +547,18 @@ export const UNIT: CourseUnit = {
       "factRefs": [
         "F12",
         "F13",
-        "F1"
+        "F1",
+        "F17"
+      ],
+      "images": [
+        {
+          "imageKey": "market-detail-readme",
+          "alt": "本站索引源中 Our Free Model 详情页正常显示版本、作者与 README 详细介绍"
+        },
+        {
+          "imageKey": "market-install-confirm",
+          "alt": "安装确认框显示软件包 @ebony-vinyl/dsh-our-free-model@3.1.5 与取消、安装按钮"
+        }
       ]
     }
   ],
@@ -979,13 +990,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "symptom": "「发现」页红字提示「此索引的格式无效」或弹窗给出字段错误路径",
-      "cause": "文件能下载但已知字段违规即整份被拒。实机添加本站 JSON 时先报 $.metadata.sortKeys.stars must be an object（根级排序键需为 { title, order } 对象），其后 versions 的 commit 还须为 40 位小写十六进制 SHA。",
-      "firstStep": "在「管理索引源…」复制该源下方红字的完整 JSON 路径，修正对应字段后重新托管并点「重试」。",
+      "cause": "文件能下载但未通过官方 format 1 校验。实机把本站网页目录 /index.json 或 /top-rank.json 填入时会报 $.metadata.sortKeys.stars must be an object；填专用市场索引 https://www.agidsh.com/dsh/market/index.json 则正常加载。",
+      "firstStep": "在「索引源」对话框核对来源 URL：若是网页目录地址，删除该条并改填 https://www.agidsh.com/dsh/market/index.json；若是自建索引，按红字中的 JSON 路径修正字段后点「重试」。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/",
       "factRefs": [
         "F6",
         "F8",
-        "F9",
+        "F17",
         "F20"
       ]
     },
@@ -1018,11 +1029,12 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "question": "为什么本站 top-rank.json 不能直接填进 DSH 的「添加索引源」使用？",
-      "answer": "2026-12-25 实测该 URL 虽直接 200 返回 format:1 JSON，但源码 src/utils/index-builder.ts 生成的 versions[].source.commit 仍是占位字符串 TODO_PENDING_DATA_SOURCE_ADAPTER（非 40 位 hex）、version 固定 0.0.0、metadata.sortKeys 值形状也不符合官方定义，会被客户端整份拒绝。",
+      "question": "本站哪个地址可以直接填进客户端「添加索引源」？与 /index.json 有什么区别？",
+      "answer": "直接可用于客户端的是 https://www.agidsh.com/dsh/market/index.json：符合官方 format 1 格式，收录 543 个 npm 插件组合包，在桌面端 0.3.0-rc.5 实测添加成功并正常展示。而 /index.json 与 /top-rank.json 是网页目录数据接口，sortKeys 结构及 commit 占位字段不符合格式 1，填入会报「此索引的格式无效」。",
       "factRefs": [
         "F17",
-        "F8"
+        "F20",
+        "F16"
       ]
     },
     {
@@ -1073,7 +1085,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "添加索引源后为什么「发现」页显示「此索引的格式无效」？",
-      "answer": "这个提示表示地址已返回内容，但 JSON 没通过官方 format 1 校验，与网络读取失败不同。打开「管理索引源…」或「索引源」对话框，来源下方红字会给出具体 URL 和出错字段的 JSON 路径（例如 $.metadata.sortKeys.stars），按路径修正字段即可，不必重装客户端。",
+      "answer": "该提示表示地址能返回文件但未通过官方 format 1 校验。若填的是本站网页目录 /index.json 或 /top-rank.json，它们属于网页数据格式（报 sortKeys 结构错误），请改填本站专用市场索引 https://www.agidsh.com/dsh/market/index.json（桌面端 0.3.0-rc.5 实机已正常加载 543 个插件）。若是自建索引，打开「管理索引源…」看红字 JSON 路径修正字段即可。",
       "factRefs": [
         "F17",
         "F20"
