@@ -19,8 +19,12 @@ data.db*
 .cursor/
 .vscode/
 .emdash/
-seed/*.bak-*
 *.log
+
+# Backups — 历史手工备份曾被提交进仓库并随构建发布；一律不入库、不打包
+*.bak*
+*.orig
+*.rej
 
 # Runtime artifacts (V1.34.0)
 pnpm-lock.yaml
