@@ -100,7 +100,10 @@ export function isDirect200Href(href: string): boolean {
 export const IMAGE_MAP: Record<string, { src: string; width: number; height: number }> = {
 	"main-window": { src: "/dsh/course/install/desktop-app/main-window.webp", width: 1280, height: 822 },
 	"plugins-installed": { src: "/dsh/course/install/desktop-app/plugins-installed.webp", width: 1280, height: 822 },
-	"discover-index-error": { src: "/dsh/course/install/desktop-app/discover-index-error.webp", width: 1280, height: 822 },
+	"discover-empty": { src: "/dsh/course/install/desktop-app/discover-empty.webp", width: 1280, height: 822 },
+	"discover-format-error": { src: "/dsh/course/install/desktop-app/discover-format-error.webp", width: 1280, height: 822 },
+	"index-source-dialog": { src: "/dsh/course/install/desktop-app/index-source-dialog.webp", width: 474, height: 290 },
+	"index-source-error-list": { src: "/dsh/course/install/desktop-app/index-source-error-list.webp", width: 474, height: 492 },
 	"update-card": { src: "/dsh/course/install/desktop-app/update-card.webp", width: 575, height: 190 },
 	"update-dropdown": { src: "/dsh/course/install/desktop-app/update-dropdown.webp", width: 572, height: 218 },
 	"nightly-risk-dialog": { src: "/dsh/course/install/desktop-app/nightly-risk-dialog.webp", width: 375, height: 216 },

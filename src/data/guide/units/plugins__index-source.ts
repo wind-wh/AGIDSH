@@ -34,8 +34,8 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F2",
-      "text": "官方插件索引通用文档写明「DSH 不内置任何索引源」；但本机桌面端 0.3.0-rc.5 开启该开关后「发现」下拉默认显示 cdn.dsh.so 并提示红字「无法读取此索引」（附重试按钮），外部探测 https://cdn.dsh.so 根地址返回 HTTP 404，具体接口路径未确认。",
-      "surface": "index-service",
+      "text": "官方插件索引文档写明「DSH 不内置任何索引源」。2026-12-25 桌面端 0.3.0-rc.5 实机核对：开启「自定义插件索引」且未添加任何源时，「发现」标签页显示空白状态「还没有插件索引」、说明「添加一个插件索引，即可在这里浏览和安装其中的插件」与中央按钮「+ 添加索引源」，左侧下拉不会预置来源。",
+      "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
         "win-x64"
@@ -45,8 +45,8 @@ export const UNIT: CourseUnit = {
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
       "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd",
-      "evidencePath": "deliverables/guide-evidence/install/desktop-app/verification-log.md",
-      "imageKey": "discover-index-error"
+      "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md",
+      "imageKey": "discover-empty"
     },
     {
       "id": "F3",
@@ -274,7 +274,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F17",
-      "text": "2026-12-25 实测线上 https://www.agidsh.com/top-rank.json 与 https://www.agidsh.com/index.json 均直接返回 HTTP 200（无重定向）且 format 字段为 1；但源码 src/utils/index-builder.ts 与线上返回中 versions[0].version 写死 0.0.0、commit 写为占位字符串 TODO_PENDING_DATA_SOURCE_ADAPTER（非 40 位 hex），根级 metadata.sortKeys 的值也是字符串而非对象，直接作为「发现」索引源添加会被官方规则拒绝。",
+      "text": "2026-12-25 实测线上 https://www.agidsh.com/top-rank.json 与 https://www.agidsh.com/index.json 均直接 200 返回（无重定向）且 format 为 1，但实机填入「发现」添加索引源后两份均被整份拒绝，页面提示「此索引的格式无效」。源码 src/utils/index-builder.ts 写出的 versions[].version 固定为 0.0.0、commit 为占位字符串 TODO_PENDING_DATA_SOURCE_ADAPTER（非 40 位 hex），根级 metadata.sortKeys 的值也是字符串而非 { title, order } 对象。",
       "surface": "index-service",
       "version": "0.3.0-rc.5",
       "os": [
@@ -285,7 +285,8 @@ export const UNIT: CourseUnit = {
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
       "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd",
-      "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md"
+      "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md",
+      "imageKey": "discover-format-error"
     },
     {
       "id": "F18",
@@ -301,6 +302,36 @@ export const UNIT: CourseUnit = {
       "evidenceType": "site-db",
       "sourceUrl": "https://www.agidsh.com/top-rank.json",
       "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md"
+    },
+    {
+      "id": "F19",
+      "text": "实机点「+ 添加索引源」弹出的对话框标题为「索引源」，说明文字为「可以从 JSON 地址或 Git 仓库添加插件索引」，字段标签「源地址」的占位文本是 https://example.com/index.json，按钮「+ 添加」在输入为空时置灰不可点；底部提示「索引由第三方提供。只添加你信任的来源；其中的插件安装后以你的权限运行」。",
+      "surface": "desktop",
+      "version": "0.3.0-rc.5",
+      "os": [
+        "win-x64"
+      ],
+      "verifiedAt": "2026-12-25",
+      "evidenceType": "local-run",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourcePath": "docs/user/guide/plugin-market.zh.md",
+      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd",
+      "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md",
+      "imageKey": "index-source-dialog"
+    },
+    {
+      "id": "F20",
+      "text": "2026-12-25 实机同时添加本站两份 JSON 后，「索引源」对话框列表里两条来源标题均显示为 www.agidsh.com，下方红字分别给出对应完整 URL 加 $.metadata.sortKeys.stars must be an object；关闭弹窗后「发现」页显示红字「此索引的格式无效」与「重试」按钮，左侧来源下拉列出两条同名 www.agidsh.com（选中项带对勾）以及底部「管理索引源…」，同域多源在下拉里同名、需进管理列表看完整 URL 区分。",
+      "surface": "desktop",
+      "version": "0.3.0-rc.5",
+      "os": [
+        "win-x64"
+      ],
+      "verifiedAt": "2026-12-25",
+      "evidenceType": "local-run",
+      "sourceUrl": "https://www.agidsh.com/top-rank.json",
+      "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md",
+      "imageKey": "index-source-error-list"
     }
   ],
   "quickFacts": [
@@ -330,13 +361,13 @@ export const UNIT: CourseUnit = {
       "factRef": "F8"
     },
     {
-      "label": "本机默认源状态",
-      "value": "实机下拉显示 cdn.dsh.so，提示「无法读取此索引」",
+      "label": "未添加源时的界面",
+      "value": "显示「还没有插件索引」与「+ 添加索引源」按钮，无自带索引源",
       "factRef": "F2"
     },
     {
       "label": "本站索引现状",
-      "value": "可在线读 JSON 目录，但 commit 为占位串，直接填进「发现」会被拒",
+      "value": "两份 URL 均 200 直达，实机添加后均报「此索引的格式无效」",
       "factRef": "F17"
     },
     {
@@ -348,14 +379,14 @@ export const UNIT: CourseUnit = {
   "doc": [
     {
       "id": "enable-discover-tab",
-      "heading": "打开「发现」标签页与默认源现状",
-      "conclusionZh": "「发现」页来自实验性「自定义插件索引」开关，关掉开关标签页就会消失。",
+      "heading": "打开「发现」标签页与初始界面现状",
+      "conclusionZh": "「发现」页来自实验性「自定义插件索引」开关；官方不内置索引源，未加源时显示空白页与添加按钮。",
       "appliesLine": "适用：桌面客户端与插件索引 cross · 版本 0.3.0-rc.5 · 官方文档 + 实机核对（2026-12-25）",
       "steps": [
-        "打开左侧主导航「插件」，切到「已安装」视图并向下找到「实验性插件」区域。",
-        "把「自定义插件索引」开关打开，观察标签栏在「已安装」旁多出「发现」标签页。",
-        "点进「发现」标签页：本机当前默认下拉显示 cdn.dsh.so，下方红字提示「无法读取此索引」，右侧有「重试」按钮。",
-        "点「管理索引源…」查看当前 profile 下各索引源最近一次的错误详情；如果不用第三方索引可直接关掉该开关还原。"
+        "打开左侧主导航「插件」，在「已安装」视图下方找到「实验性插件」区域，开启「自定义插件索引」开关。",
+        "点进新出现的「发现」标签页：未添加任何源时界面显示「还没有插件索引」与「+ 添加索引源」按钮。",
+        "点「+ 添加索引源」打开「索引源」对话框，在「源地址」输入框粘贴地址后，「+ 添加」按钮由灰变亮。",
+        "来源添加成功后顶部出现索引源下拉与「管理索引源…」菜单项；下拉按来源名展示，同域名的多个来源在下拉里同名，可进管理列表按完整 URL 区分。"
       ],
       "images": [
         {
@@ -363,17 +394,22 @@ export const UNIT: CourseUnit = {
           "alt": "桌面端插件页已安装标签与实验性插件区域"
         },
         {
-          "imageKey": "discover-index-error",
-          "alt": "发现页显示默认源与无法读取此索引红字提示"
+          "imageKey": "discover-empty",
+          "alt": "「发现」标签未添加源时的空白提示与添加索引源按钮"
+        },
+        {
+          "imageKey": "index-source-dialog",
+          "alt": "「索引源」对话框填入本站 index.json 地址后的界面"
         }
       ],
       "boundaries": [
-        "官方写「不内置索引源」，本机桌面下拉却显示 cdn.dsh.so，两条观察分开看。",
-        "外部探测 https://cdn.dsh.so 根路径返回 HTTP 404（2026-12-25），索引客户端实际请求的接口 URL 未在包内静态字符串中检出，因此不编造接口地址。"
+        "官方写明不内置索引源，未添加源时下拉不会自带第三方地址。",
+        "对话框提示索引由第三方提供，插件安装后以本机权限运行。"
       ],
       "factRefs": [
         "F1",
-        "F2"
+        "F2",
+        "F19"
       ]
     },
     {
@@ -466,20 +502,31 @@ export const UNIT: CourseUnit = {
         "先在浏览器打开 https://www.agidsh.com/top-rank.json 或 https://www.agidsh.com/index.json，确认它们是直接 200 返回的 JSON（不经重定向）。",
         "这两个文件可用于在线浏览、脚本拉取与统计核对：精选池当前 {{stat:curatedCount}} 条，全库 {{stat:pluginTotal}} 条。",
         "查看任一 plugins[i].versions[0].source.commit：目前值是占位文本 TODO_PENDING_DATA_SOURCE_ADAPTER，version 固定写 0.0.0，根级 metadata.sortKeys 的值也是字符串。",
-        "因此不要把本站这两个 URL 直接当作已兼容的「发现」索引源添加；需要桌面「发现」页可用的索引时，用下方官方参考生成器或按第 3 节格式自建并先自检。"
+        "2026-12-25 实机把这两个地址填进「发现」的「添加索引源」，客户端均拒绝导入并显示「此索引的格式无效」，弹窗首条报错为 $.metadata.sortKeys.stars must be an object；因此当前不要把它们当作可直接使用的「发现」索引源，自建合规索引用下方官方生成器。"
       ],
       "commands": [
         "# 官方参考生成器：从每行一个 npm 包名或 https Git URL 的 plugins.txt 生成索引（在官方源码仓库内执行）",
         "pnpm --filter @deepseek-ai/dsh-plugin-market-generator start --input plugins.txt --output site/index.json --title \"Team plugins\""
       ],
       "boundaries": [
-        "官方生成器只下载与读取包文件、从不安装或运行包代码；npm 索引项只收未弃用、非私有且声明 dsh.bundle 的版本。",
-        "旧文案里的「七千多条例证」或「前 200」均已废弃，本页数字一律读实时统计令牌。"
+        "官方生成器只下载读取包文件、不运行包代码；npm 项仅收声明 dsh.bundle 的版本。",
+        "实机报错先看弹窗里的 JSON 路径，格式无效不等同于网络不通。"
       ],
       "factRefs": [
         "F16",
         "F17",
-        "F18"
+        "F18",
+        "F20"
+      ],
+      "images": [
+        {
+          "imageKey": "index-source-error-list",
+          "alt": "实机添加本站两份 JSON 后弹窗内显示 sortKeys 格式校验错误"
+        },
+        {
+          "imageKey": "discover-format-error",
+          "alt": "添加不合规索引后「发现」页提示此索引的格式无效与重试按钮"
+        }
       ]
     },
     {
@@ -520,21 +567,22 @@ export const UNIT: CourseUnit = {
         "F3",
         "F4",
         "F8",
-        "F17"
+        "F17",
+        "F20"
       ],
       "docAnchor": "enable-discover-tab",
       "body": {
         "scenarios": [
           {
             "id": "isc1",
-            "title": "场景一：开启「自定义插件索引」后「发现」页红字「无法读取此索引」",
-            "symptom": "本机默认下拉显示 cdn.dsh.so，右侧有「重试」，管理索引源里看不到你自己加的源。",
-            "factRef": "F2",
+            "title": "场景一：选中某个索引源后「发现」页红字「无法读取此索引」",
+            "symptom": "已添加并选中一个索引源，列表区提示「无法读取此索引」，右侧有「重试」按钮。",
+            "factRef": "F4",
             "options": [
               {
-                "label": "先在「添加索引源」填一个已知可访问的自建 https 索引地址测试",
+                "label": "先在「管理索引源…」查看该源最近错误，再点「重试」或换一个确认可达的 https 索引源对照",
                 "correct": true,
-                "explain": "默认下拉源当前读取失败，添加可用索引源并切换源能验证客户端本身是否正常。"
+                "explain": "管理列表能看到该源具体失败原因；换已知可用源对照可判断是当前源不可达还是本地配置问题。"
               },
               {
                 "label": "删除整个 ~/.dsh 目录重置插件配置",
@@ -563,14 +611,14 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "isc3",
-            "title": "场景三：把本站 index.json 链接填进「添加索引源」后被拒",
-            "symptom": "URL 能打开且 HTTP 200，但客户端仍提示索引校验失败。",
-            "factRef": "F17",
+            "title": "场景三：把本站目录 JSON 链接填进「添加索引源」后提示格式无效",
+            "symptom": "URL 在浏览器能打开且返回 200，但客户端「发现」页红字提示「此索引的格式无效」。",
+            "factRef": "F20",
             "options": [
               {
-                "label": "核对 URL 格式规则与 JSON 内 commit 是否为 40 位 hex（本站当前 commit 为占位串）",
+                "label": "查看弹窗内的具体 JSON 路径（本站当前先报 metadata.sortKeys 结构错，commit 也为占位串）",
                 "correct": true,
-                "explain": "HTTP 200 只代表能下载，不代表通过官方格式参考的全部字段规则。"
+                "explain": "HTTP 200 只代表能下载文件，不代表通过官方 format 1 的字段类型与 commit SHA 规则。"
               },
               {
                 "label": "把链接改成 http 协议就能绕过格式校验",
@@ -921,8 +969,8 @@ export const UNIT: CourseUnit = {
   "troubles": [
     {
       "symptom": "「发现」页红字：无法读取此索引",
-      "cause": "当前选中的索引源未返回可用索引 JSON；本机默认源 cdn.dsh.so 实测根域 404，具体接口原因未确认。",
-      "firstStep": "打开「管理索引源…」看具体错误；在「添加索引源」填一个已知可访问的自建 https 索引源并切换。",
+      "cause": "当前选中的索引源未成功返回可读取的 JSON 内容（如网络不可达或地址返回非 JSON 页面），与格式校验失败的提示不同。",
+      "firstStep": "打开左侧索引源下拉底部的「管理索引源…」看该源最近错误，确认地址可达后点「重试」。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/",
       "factRefs": [
         "F2",
@@ -930,14 +978,15 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "symptom": "自建索引填了 URL 但提示整份校验失败",
-      "cause": "官方规则是任一已知字段违规即拒绝整个索引（如 commit 非 40 位 hex、title 缺 en、publishTimestamp 非 Unix 秒）。",
-      "firstStep": "打开「管理索引源…」复制报错下方的 JSON 路径，回到索引 JSON 对应字段修改后重新托管。",
+      "symptom": "「发现」页红字提示「此索引的格式无效」或弹窗给出字段错误路径",
+      "cause": "文件能下载但已知字段违规即整份被拒。实机添加本站 JSON 时先报 $.metadata.sortKeys.stars must be an object（根级排序键需为 { title, order } 对象），其后 versions 的 commit 还须为 40 位小写十六进制 SHA。",
+      "firstStep": "在「管理索引源…」复制该源下方红字的完整 JSON 路径，修正对应字段后重新托管并点「重试」。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/",
       "factRefs": [
         "F6",
         "F8",
-        "F9"
+        "F9",
+        "F20"
       ]
     },
     {
@@ -1000,11 +1049,12 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "question": "官方文档说「DSH 不内置任何索引源」，为什么我的「发现」下拉里有 cdn.dsh.so？",
-      "answer": "官方 plugin-market.zh.md 通用说明写的是不内置索引源，而本机桌面端 0.3.0-rc.5 开启实验开关后的实机下拉默认显示了 cdn.dsh.so 且读取报错。两者是不同观察层面的记录，本页并列给出、不臆测其下发链路。",
+      "question": "「发现」页未添加索引源时会自带默认源吗？",
+      "answer": "不会。官方文档写明 DSH 不内置任何索引源，0.3.0-rc.5 实机在未添加源时显示「还没有插件索引」空白页。如果下拉里已有其他地址，那是本 profile 先前添加保留下来的记录，可在「索引源」对话框列表中通过条目右侧的删除按钮移除。",
       "factRefs": [
         "F1",
-        "F2"
+        "F2",
+        "F19"
       ]
     },
     {
@@ -1019,6 +1069,14 @@ export const UNIT: CourseUnit = {
       "answer": "全库可检索收录为 {{stat:pluginTotal}} 条，首页与精选池同源 curated 精选为 {{stat:curatedCount}} 条（按 {{stat:sceneCount}} 个业务场景组织），实时读数不写死。",
       "factRefs": [
         "F18"
+      ]
+    },
+    {
+      "question": "添加索引源后为什么「发现」页显示「此索引的格式无效」？",
+      "answer": "这个提示表示地址已返回内容，但 JSON 没通过官方 format 1 校验，与网络读取失败不同。打开「管理索引源…」或「索引源」对话框，来源下方红字会给出具体 URL 和出错字段的 JSON 路径（例如 $.metadata.sortKeys.stars），按路径修正字段即可，不必重装客户端。",
+      "factRefs": [
+        "F17",
+        "F20"
       ]
     }
   ]

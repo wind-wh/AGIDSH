@@ -1,4 +1,4 @@
-/** 由 P0 事实管线生成：官方桌面客户端样板课单元数据（Wave 0 离线，未接入线上路由） */
+/** 官方桌面客户端样板课单元数据（Wave 1 已上线；2026-12-25 按实机复核修正「发现」页事实） */
 import type { CourseUnit } from "../course-unit";
 
 export const UNIT: CourseUnit = {
@@ -444,32 +444,33 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F29",
-      "text": "插件页「发现」标签顶部索引源下拉默认显示 cdn.dsh.so，右侧排序默认显示「默认顺序」；本机当前网络下该源列表区显示红字「无法读取此索引」与「重试」按钮。",
+      "text": "插件页「发现」标签在未添加任何索引源时显示「还没有插件索引」与「添加一个插件索引，即可在这里浏览和安装其中的插件」提示，中央按钮为「+ 添加索引源」；添加来源后顶部左侧出现来源下拉与搜索框，右侧排序默认显示「默认顺序」。",
       "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
         "win-x64"
       ],
       "verifiedAt": "2026-12-25",
-      "evidenceType": "screenshot",
+      "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
       "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd",
       "evidencePath": "deliverables/guide-evidence/install/desktop-app/verification-log.md",
-      "imageKey": "discover-index-error"
+      "imageKey": "discover-empty"
     },
     {
       "id": "F30",
-      "text": "2026-12-25 从外部网络访问 https://cdn.dsh.so 根地址及 /index.json 路径均返回 HTTP 404；桌面端实际请求的索引接口完整 URL 未在本地包静态字符串中直接检出，根路径 404 与该页加载失败之间的因果关系不作推断。",
+      "text": "2026-12-25 实机向「发现」页分别添加 https://www.agidsh.com/index.json 与 https://www.agidsh.com/top-rank.json（两者均直接 200 返回、无重定向），桌面端均拒绝加载并在列表区显示红字「此索引的格式无效」（附「重试」按钮）；来源弹窗内对应条目下给出 $.metadata.sortKeys.stars must be an object 校验错误。",
       "surface": "index-service",
-      "version": "2026-12-25 探测",
+      "version": "0.3.0-rc.5",
       "os": [
         "cross"
       ],
       "verifiedAt": "2026-12-25",
       "evidenceType": "local-run",
-      "sourceUrl": "https://cdn.dsh.so",
-      "evidencePath": "deliverables/guide-evidence/install/desktop-app/verification-log.md"
+      "sourceUrl": "https://www.agidsh.com/index.json",
+      "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md",
+      "imageKey": "discover-format-error"
     }
   ],
   "quickFacts": [
@@ -609,13 +610,13 @@ export const UNIT: CourseUnit = {
           "alt": "插件页已安装标签截图：内置插件配置五项与实验性插件开关"
         },
         {
-          "imageKey": "discover-index-error",
-          "alt": "插件页发现标签显示默认源 cdn.dsh.so 无法读取此索引与重试按钮"
+          "imageKey": "discover-empty",
+          "alt": "插件页「发现」标签未添加索引源时的空白提示与添加索引源按钮"
         }
       ],
       "boundaries": [
         "底部 tok/s、token 与缓存命中率是单次会话读数，不代表机器固定性能。",
-        "本机「发现」页默认源 cdn.dsh.so 实测显示「无法读取此索引」，需重试或核对自定义索引地址。",
+        "「发现」页未加源时为空态，添加不合规索引会提示「此索引的格式无效」。",
         "「自动电脑操作」开关允许智能体操作本机应用，截图时处于关闭状态。"
       ],
       "factRefs": [
@@ -814,7 +815,7 @@ export const UNIT: CourseUnit = {
         "打开「关于 DeepSeek Harness」记下弹窗中的版本号，并与设置里的「当前版本」对照。",
         "用只读命令查看 ~/.dsh 是否存在、%APPDATA%\\@deepseek-ai\\dsh-desktop 下是否有 desktop 与 logs 目录。",
         "点开系统托盘 ^ 面板找到鲸鱼图标，右键确认菜单文字为「打开 DeepSeek Harness」和「退出 DeepSeek Harness」。",
-        "若你在「发现」页看到「无法读取此索引」，记录当时顶部选择的索引源名称与网络环境，再点「重试」。"
+        "若你在「发现」页看到「无法读取此索引」或「此索引的格式无效」，记录当时顶部选择的索引源名称，再点「重试」并去「管理索引源…」看错误详情。"
       ],
       "commands": [],
       "images": [],
@@ -1771,9 +1772,9 @@ export const UNIT: CourseUnit = {
   ],
   "troubles": [
     {
-      "symptom": "「发现」页红字提示：无法读取此索引（右侧附「重试」）",
-      "cause": "索引源未返回可用索引数据；本机默认源显示为 cdn.dsh.so，外部探测其根地址返回 404（具体接口地址未确认）。",
-      "firstStep": "先点「重试」，记录当前选中的索引源 URL；自建索引核对地址是否直接返回 200 JSON。",
+      "symptom": "「发现」页红字提示「无法读取此索引」或「此索引的格式无效」（右侧附「重试」）",
+      "cause": "「无法读取此索引」指索引内容未成功读取；「此索引的格式无效」指 JSON 已取到但字段未通过官方 format 1 校验（实机添加本站当前 JSON 即属后者）。",
+      "firstStep": "先点「重试」，再打开左侧索引源下拉底部的「管理索引源…」，查看该源下方红字给出的错误详情与 JSON 路径。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/#desktop-official",
       "factRefs": [
         "F29",

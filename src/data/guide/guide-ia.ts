@@ -342,13 +342,13 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
         "href": "/dsharness-guide/plugins/index-source/"
       },
       {
-        "label": "发现页默认索引源",
-        "value": "实机下拉显示 cdn.dsh.so",
+        "label": "发现页未加源时界面",
+        "value": "显示「还没有插件索引」与「+ 添加索引源」按钮，不内置索引源",
         "href": "/dsharness-guide/plugins/index-source/"
       },
       {
-        "label": "索引读取失败提示",
-        "value": "实机红字报错为「无法读取此索引」，右侧附「重试」按钮",
+        "label": "索引失败两类提示",
+        "value": "实机红字分「无法读取此索引」与「此索引的格式无效」，均附「重试」按钮",
         "href": "/dsharness-guide/plugins/index-source/"
       },
       {

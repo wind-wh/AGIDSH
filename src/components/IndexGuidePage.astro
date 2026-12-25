@@ -1,163 +1,124 @@
 ---
-/** P5：DSH 索引源接入指南（对齐线上 dsh-plugin-index.html，中英双语） */
+/** 本站公开目录 JSON 说明与桌面端「发现」页兼容实测（2026-12-25 实机核对后重写） */
 import Base from "../layouts/Base.astro";
-import { getSiteSettings } from "emdash";
-import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { SITE_ORIGIN } from "../utils/site-data";
-
-const zh = Astro.currentLocale === "zh-CN";
-const t = (en: string, cn: string) => (zh ? cn : en);
-const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
+import { CURATED, CURATION_META } from "../data/curation";
 
 const INDEX_FULL = `${SITE_ORIGIN}/index.json`;
 const INDEX_TOP = `${SITE_ORIGIN}/top-rank.json`;
+const curatedLen = CURATED.length;
 ---
 
-<Base title={t("Add agidsh.com as a DSH plugin index source", "把 agidsh.com 加为 DSH 插件索引源")} description={siteTagline}>
+<Base
+	title="本站目录 JSON 与「发现」页兼容实测 - AGIDSH"
+	description="本站 index.json 与 top-rank.json 两份公开目录 JSON 的字段口径，以及在桌面客户端 0.3.0-rc.5「发现」页实机添加被拒的报错记录与官方 format 1 格式差异说明。"
+>
 	<article class="ds-guide">
-		<h1>{t("Add agidsh.com as a DSH plugin index source", "把 agidsh.com 加为 DSH 插件索引源")}</h1>
+		<h1>本站目录 JSON 与 DSH「发现」索引兼容说明</h1>
 
 		<p class="ds-guide-lead">
-			<strong>{t("Requires", "适用版本")}：</strong>
-			{t(
-				"DSH ≥ 0.2.1-alpha.4 (from 0.2.2-alpha.2 the switch is called “Custom plugin indexes”; before that “Custom plugin markets” — same place). The index is a public static JSON file — no API key, no login, DSH fetches it directly.",
-				"DSH ≥ 0.2.1-alpha.4（0.2.2-alpha.2 起开关叫「Custom plugin indexes」，此前叫「Custom plugin markets」，同一个位置）。索引是公开静态 JSON，无需 API Key、无需登录，DSH 直接拉取。",
-			)}
+			本站发布的 <code>/index.json</code> 与 <code>/top-rank.json</code> 目前定位是<strong>公开目录数据接口</strong>（供网页展示、浏览器查看与脚本读取），字段里尚缺可安装的真实提交 SHA。2026-12-25 在官方桌面客户端 <strong>0.3.0-rc.5</strong> 实机把这两个地址填进「发现」页「添加索引源」，两份均被客户端格式校验拒绝，当前不能直接作为「发现」页索引源使用。
 		</p>
 
 		<div class="ds-guide-indexes">
 			<div class="ds-guide-index-card">
-				<h2>{t("Full market", "全量市场")}</h2>
-				<p>{t("7,621 installable plugin bundles", "7,621 个可安装插件包")}</p>
-				<div class="ds-index-url"><code>{INDEX_FULL}</code><button type="button" data-copy={INDEX_FULL}>{t("Copy", "复制")}</button></div>
+				<h2>全量目录 JSON</h2>
+				<p>完整在库条目（实时条数以 JSON 内 plugins 数组长度为准），按目录默认顺序排列。</p>
+				<div class="ds-index-url"><code>{INDEX_FULL}</code><button type="button" data-copy={INDEX_FULL}>复制</button></div>
 			</div>
 			<div class="ds-guide-index-card">
-				<h2>{t("Top rank", "精选榜单")}</h2>
-				<p>{t("Top 200 by stars · every category covered", "星标前 200 · 各分类都有")}</p>
-				<div class="ds-index-url"><code>{INDEX_TOP}</code><button type="button" data-copy={INDEX_TOP}>{t("Copy", "复制")}</button></div>
+				<h2>精选榜单 JSON</h2>
+				<p>精选复核池 {curatedLen} 条（13 个工作场景各 10 条 + 平台层 6 条，复核日 {CURATION_META.reviewedAt}）。</p>
+				<div class="ds-index-url"><code>{INDEX_TOP}</code><button type="button" data-copy={INDEX_TOP}>复制</button></div>
 			</div>
 		</div>
 
 		<section class="ds-guide-sec">
-			<h2>{t("Three steps", "三步接入")}</h2>
-			<ol class="ds-guide-steps">
-				<li>
-					<h3>{t("① Enable “Custom plugin indexes”", "① 启用「自定义插件索引」")}</h3>
-					<p>
-						{t(
-							"Open the Plugins page in the DSH sidebar → More next to Experimental plugins → enable the switch. The Plugins page then gains a Discover tab; before you add an index source it stays empty and says “No plugin indexes”.",
-							"打开侧边栏的 Plugins 页 → Experimental plugins（实验插件）旁的 More → 打开开关。打开后 Plugins 页会多出一个 Discover 标签；没添加任何索引源之前它是空的，显示 “No plugin indexes”。",
-						)}
-					</p>
-				</li>
-				<li>
-					<h3>{t("② Discover → Add index source", "② 发现页 → 添加索引源")}</h3>
-					<p>
-						{t(
-							"On the Discover tab click Add index source and paste the URL above → confirm. Manage index sources… lets you add, remove or switch index sources later.",
-							"Discover 标签 → Add index source → 粘贴上面的 URL → 确认。Manage index sources… 里可以随时增删或切换索引源。",
-						)}
-					</p>
-					<p class="ds-guide-warn">
-						⚠ {t(
-							"Use the final URL — dsh fetches indexes with redirects disabled, so a trailing slash or a redirecting link fails outright.",
-							"必须填最终地址：DSH 取索引时不跟随跳转，带跳转的链接或尾斜杠会直接失败。",
-						)}
-					</p>
-				</li>
-				<li>
-					<h3>{t("③ Search and install", "③ 搜索并安装")}</h3>
-					<p>
-						{t(
-							"The Discover tab lists the plugins in the index: search across package names, titles, descriptions, authors, keywords, categories and labels (fuzzy, works for CJK text without spaces), filter by category and labels, sort by stars or publish time, see each plugin’s versions and publish times, and install with one click (equivalent to dsh plugin add). Installed bundles show up under the installed tab.",
-							"Discover 页会列出索引里的插件：可搜索（包名、标题、简介、作者、关键字、分类、标签；模糊匹配，中文不加分词也能搜）、按分类与标签筛选、按星标或发布时间排序、查看每个插件的版本与发布时间、一键安装（等价于 dsh plugin add）。装好的插件出现在 Installed 标签。",
-						)}
-					</p>
-				</li>
-			</ol>
-		</section>
-
-		<section class="ds-guide-sec">
-			<h2>{t("What each index contains", "两份索引的内容对照")}</h2>
+			<h2>实机添加测试记录（桌面客户端 0.3.0-rc.5，Windows 11）</h2>
+			<p>测试步骤：插件 → 实验性插件开启「自定义插件索引」→「发现」标签 → 「+ 添加索引源」→ 分别粘贴下表两个地址并点「+ 添加」。</p>
 			<table class="ds-guide-table">
 				<thead>
 					<tr>
-						<th>{t("Index", "索引")}</th>
-						<th>{t("Contents", "内容")}</th>
-						<th>{t("Purpose", "用途")}</th>
+						<th>源地址</th>
+						<th>HTTP 直连检查</th>
+						<th>「发现」页显示</th>
+						<th>「索引源」弹窗内红字详情</th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
 						<td><code>{INDEX_FULL}</code></td>
-						<td>{t("All 7,621 entries", "全量 7,621 条")}</td>
-						<td>{t("Contains all entries — for searching the whole catalog", "含全部条目，用于搜索全站")}</td>
+						<td>200，无重定向，<code>format: 1</code></td>
+						<td>此索引的格式无效（附「重试」）</td>
+						<td><code>$.metadata.sortKeys.stars must be an object</code></td>
 					</tr>
 					<tr>
 						<td><code>{INDEX_TOP}</code></td>
-						<td>{t("Curated 200, ordered by stars", "精选 200 条，按星标降序")}</td>
-						<td>{t("Contains the top 200 by stars only", "只含星标前 200 条")}</td>
+						<td>200，无重定向，<code>format: 1</code></td>
+						<td>此索引的格式无效（附「重试」）</td>
+						<td><code>$.metadata.sortKeys.stars must be an object</code></td>
 					</tr>
 				</tbody>
 			</table>
-			<p>{t("Either or both can be added (full + top 200). The index is rebuilt daily.", "两份可单加也可同时添加（全量 + 前 200）。索引每天重建一次。")}</p>
-		</section>
-
-		<section class="ds-guide-sec">
-			<h2>{t("Or configure it in the profile", "也可以写进 profile")}</h2>
-			<p>
-				{t(
-					"If you would rather not use the UI every time, put the index source in your profile’s cordis.patch.yml:",
-					"不想每次手动点 UI，可以把索引源写进 profile 的 cordis.patch.yml：",
-				)}
+			<p class="ds-guide-warn">
+				补充观察：添加后「索引源」对话框和左侧来源下拉里，两条来源的标题都显示为 <code>www.agidsh.com</code>（同名）。想区分具体对应哪条 URL，需要打开来源下拉底部的「管理索引源…」查看完整地址；同列表右侧垃圾桶图标可删除已添加条目。
 			</p>
-			<pre class="ds-guide-code"><code>- id: plugin-market
-  name: '@deepseek-ai/dsh-plugin-market'
-  config:
-    indexes:
-      - {INDEX_FULL}</code></pre>
-			<p>{t("Restart dsh afterwards — or let HMR pick it up.", "改完重启 dsh（或让它 HMR 热加载）即可生效。")}</p>
 		</section>
 
 		<section class="ds-guide-sec">
-			<h2>{t("What is inside the index", "索引里是什么")}</h2>
+			<h2>被拒的具体原因：与官方 format 1 的三处字段差异</h2>
+			<p>客户端只按官方格式规则校验 JSON 结构，任何一条已知字段违规都会拒绝整个索引文件（不会只跳过出错的那一条）。对照官方文档与官方校验库 <code>@deepseek-ai/dsh-plugin-market-index</code>，本站当前文件主要有以下差异：</p>
+			<ol class="ds-guide-steps">
+				<li>
+					<h3>1. 根级 metadata.sortKeys 的值写成了字符串</h3>
+					<p>官方要求每个排序键映射为对象 <code>&#123;"title": LocalizedText, "order": "asc" | "desc"&#125;</code>（其中 <code>order</code> 是初始排序方向），而本站当前写成 <code>&#123;"stars": "Stars", ...&#125;</code> 的字符串映射，这正是实机报错的第一处路径。</p>
+				</li>
+				<li>
+					<h3>2. versions[].source.commit 是占位文本而非真实提交 SHA</h3>
+					<p>官方要求 Git 来源的 <code>commit</code> 必须是 40 位小写十六进制提交 SHA。本站当前两份 JSON 中所有条目的 commit 都写为占位文本 <code>TODO_PENDING_DATA_SOURCE_ADAPTER</code>。用官方校验器在内存中模拟修好 sortKeys 后，下一处报错即 <code>$.plugins[0].versions[0].source.commit: must be a lowercase 40-hex-digit commit SHA</code>。</p>
+				</li>
+				<li>
+					<h3>3. versions[].version 固定为 0.0.0</h3>
+					<p>当前生成脚本 <code>src/utils/index-builder.ts</code> 尚未接入仓库真实发布版本号与发布时间字段，版本号统一写为 <code>0.0.0</code>。即使格式校验通过，也无法代表插件的真实可安装版本，因此不能靠伪造 commit 或版本号硬凑兼容。</p>
+				</li>
+			</ol>
+		</section>
+
+		<section class="ds-guide-sec">
+			<h2>那想在「发现」页加可用索引，该怎么办</h2>
 			<ul>
-				<li>{t("Only bundles DSH can actually install (repositories whose package.json declares dsh.bundle.patch) — 7,621 entries across 22 categories today.", "只收 DSH 装得上的 bundle（仓库 package.json 里声明了 dsh.bundle.patch 的条目），当前 7,621 条、覆盖 22 个分类。")}</li>
-				<li>{t("Every entry pins a specific commit of its GitHub repository; the version and publish time come from that commit’s package.json.", "每条都钉到 GitHub 仓库的具体 commit；版本号与发布时间取自该 commit 的 package.json，不猜。")}</li>
-				<li>{t("We only index: no plugin code is hosted here, nothing is distributed, and we take no part in the install — DSH installs from the author’s own repository.", "我们只做索引：不托管插件代码、不分发、不参与安装 —— DSH 装的是插件作者自己的仓库。")}</li>
-				<li>{t("The index is rebuilt daily and validated with the official checker (@deepseek-ai/dsh-plugin-market-index); a failing build never overwrites the live file.", "索引每天重建，生成后用官方校验器（@deepseek-ai/dsh-plugin-market-index）自检一遍，不通过就不覆盖线上文件。")}</li>
+				<li>如果只是浏览和筛选本站收录的插件，直接用本站网页入口：<a href="/plugins/">插件精选门户</a> 或 <a href="/plugins/all/">全库目录</a>，无需往客户端导入 JSON。</li>
+				<li>如果需要桌面客户端「发现」页可用的自定义索引，应按官方 format 1 规范自建并托管静态 JSON：commit 填真实 40 位 SHA、version 填包的真实 SemVer、根级 sortKeys 写成对象结构，发布前用官方校验器自检。</li>
+				<li>完整字段规则、URL 限制（http/https、禁账号密码与 # 片段、不跟随重定向）、官方参考生成器命令与本页交互自检工具，见本站 <a href="/dsharness-guide/plugins/index-source/">插件索引源添加方法与索引 JSON 格式</a>。</li>
+				<li>同理，把上述两个 URL 写进 profile 配置文件 <code>cordis.patch.yml</code> 的索引列表也不会绕过校验：客户端加载时执行的是同一套格式检查，格式不符照样报错。</li>
 			</ul>
 		</section>
 
 		<section class="ds-guide-sec">
-			<h2>{t("FAQ", "常见问题")}</h2>
+			<h2>常见问题</h2>
 			<dl class="ds-guide-faq">
-				<dt>{t("Does dsh follow redirects?", "DSH 会跟随跳转吗？")}</dt>
-				<dd>{t("No. The index URL must be the final address, otherwise the fetch fails outright.", "不会。索引 URL 必须是最终地址，否则直接失败。")}</dd>
-				<dt>{t("How is the Discover list ordered by default?", "加进去之后默认按什么排序？")}</dt>
-				<dd>{t("By the order of the index document — ours is ordered by stars, descending. The toolbar can also switch to publish time or to the sort keys the index declares.", "按索引文档里的顺序 —— 我们的索引就是星标降序。工具栏还可以切到发布时间，或切到索引声明的排序键。")}</dd>
-				<dt>{t("Does search work in Chinese?", "能搜中文吗？")}</dt>
-				<dd>{t("Yes — it is a fuzzy match, and it works for CJK text without word separators.", "能，是模糊匹配，中文不加分词也能搜到。")}</dd>
-				<dt>{t("How often is the index updated?", "索引多久更新？")}</dt>
-				<dd>{t("Rebuilt daily; dsh re-fetches it whenever you open Discover.", "每天重建一次；DSH 每次打开 Discover 都会重新拉取。")}</dd>
-				<dt>{t("How do I remove it?", "怎么删掉？")}</dt>
-				<dd>{t("Remove it from Discover → Manage index sources…", "Discover → Manage index sources… 里删掉即可。")}</dd>
+				<dt>「发现」页会自带默认索引源吗？</dt>
+				<dd>官方文档写明 DSH 不内置任何索引源。实机在未添加任何源时，「发现」页显示「还没有插件索引」与「+ 添加索引源」按钮。下拉里已有的其他地址属于当前 profile 先前添加保存的记录。</dd>
+				<dt>「无法读取此索引」和「此索引的格式无效」有什么区别？</dt>
+				<dd>前者指索引内容未能成功读取；后者（如本次实机测试结果）指文件已下载返回，但字段格式未通过官方校验。两种情况下都可以去「管理索引源…」查看具体原因。</dd>
+				<dt>这两个 JSON 地址以后会变吗？</dt>
+				<dd>在浏览器与脚本读取层面保持稳定。若后续补齐真实 commit SHA 与版本字段并通过官方校验器自检、实机验证，我们会在「插件索引源」指南页与更新记录中同步说明。</dd>
+				<dt>怎么删掉已经添加的索引源？</dt>
+				<dd>点「发现」页左上角来源下拉 → 底部「管理索引源…」，或在弹出的「索引源」对话框列表里点对应条目右侧的垃圾桶图标即可移除。</dd>
 			</dl>
 		</section>
 
-		<p class="ds-guide-foot">
-			{t("The client-side feature follows the official DSH documentation; this page only describes our index and how to connect it.", "客户端功能以 DSH 官方文档为准；本页只描述我们这一侧的索引与接入方式。")}
-		</p>
+		<p class="ds-guide-foot">客户端界面行为与报错原文核对于 DeepSeek Harness 桌面客户端 0.3.0-rc.5（2026-12-25）；官方格式依据为固定提交 dsh-v0.3.0-rc.5 的 plugin-market 文档。</p>
 	</article>
 </Base>
 
-<script is:inline define:vars={{ copied: t("Copied ✓", "已复制 ✓"), copyLabel: t("Copy", "复制") }}>
+<script is:inline>
 (function () {
 	document.querySelectorAll('[data-copy]').forEach(function (btn) {
 		btn.addEventListener('click', function () {
 			if (navigator.clipboard) navigator.clipboard.writeText(btn.getAttribute('data-copy'));
 			var old = btn.textContent;
-			btn.textContent = copied;
+			btn.textContent = '已复制';
 			setTimeout(function () { btn.textContent = old; }, 1600);
 		});
 	});

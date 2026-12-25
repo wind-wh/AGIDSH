@@ -840,25 +840,25 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.chapters.length, 0);
 
 				<aside class="hp-rel-side">
 					<div class="hp-panel hp-index-box">
-						<span class="hp-kicker">DSH CUSTOM INDEX SOURCE</span>
-						<h3>把本站加进 DSH「发现」页</h3>
-						<p class="hp-index-desc">添加索引 URL 后可直接在客户端浏览与安装。插件安装后以本机权限运行，添加第三方来源前先核对仓库。</p>
+						<span class="hp-kicker">SITE CATALOG JSON</span>
+						<h3>本站公开目录 JSON 与兼容现状</h3>
+						<p class="hp-index-desc">这两个地址是本站公开目录数据，可直接在浏览器或脚本读取。2026-12-25 在桌面端 0.3.0-rc.5「发现」页实机添加均被格式校验拒绝（提示「此索引的格式无效」），暂不能直接导入客户端。</p>
 						<div class="hp-index-url">
-							<div><b>全量市场索引</b><span>完整在库条目</span></div>
+							<div><b>全量目录 JSON</b><span>完整在库条目数据</span></div>
 							<div class="hp-url-line"><code>{INDEX_FULL}</code><button type="button" data-hp-copy={INDEX_FULL} aria-label={`复制 ${INDEX_FULL}`}><span data-copy-label>复制</span></button></div>
 						</div>
 						<div class="hp-index-url">
-							<div><b>精选榜单索引</b><span>按场景与编辑序排列</span></div>
+							<div><b>精选榜单 JSON</b><span>精选复核池条目数据</span></div>
 							<div class="hp-url-line"><code>{INDEX_TOP}</code><button type="button" data-hp-copy={INDEX_TOP} aria-label={`复制 ${INDEX_TOP}`}><span data-copy-label>复制</span></button></div>
 						</div>
 						<ol class="hp-index-steps">
-							<li><b>1</b>插件页启用实验项「自定义插件索引」</li>
-							<li><b>2</b>发现页 → 添加索引源</li>
-							<li><b>3</b>搜索并安装</li>
+							<li><b>1</b>「发现」索引需官方 format 1 格式与真实 40 位 commit</li>
+							<li><b>2</b>本站当前 sortKeys 结构不符且 commit 为占位串</li>
+							<li><b>3</b>自建合规索引可按官方生成器产出后再导入</li>
 						</ol>
 						<div class="hp-index-links">
-							<a href={L("dsh-plugin-index")}>完整接入指南 →</a>
-							<a href={L("plugins/all")}>全库目录 →</a>
+							<a href={L("dsharness-guide/plugins/index-source")}>格式与实机核对 →</a>
+							<a href={L("dsh-plugin-index")}>目录 JSON 说明 →</a>
 						</div>
 					</div>
 
