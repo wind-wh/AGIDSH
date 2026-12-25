@@ -16,6 +16,16 @@ import { UNIT as USE_CHAT_IMPORT } from "./units/use__chat-import";
 import { UNIT as USE_MODES_PERMISSIONS } from "./units/use__modes-permissions";
 import { UNIT as USE_SCHEDULE } from "./units/use__schedule";
 import { UNIT as USE_MEMORY_MCP } from "./units/use__memory-mcp";
+import { UNIT as DEVELOP_FIRST_PLUGIN } from "./units/develop__first-plugin";
+import { UNIT as DEVELOP_CONFIG } from "./units/develop__config";
+import { UNIT as DEVELOP_TOOLS } from "./units/develop__tools";
+import { UNIT as DEVELOP_SERVICES_EVENTS } from "./units/develop__services-events";
+import { UNIT as DEVELOP_CORDIS_BASICS } from "./units/develop__cordis-basics";
+import { UNIT as DEVELOP_ADVANCED_PATTERNS } from "./units/develop__advanced-patterns";
+import { UNIT as DEVELOP_PUBLISH } from "./units/develop__publish";
+import { UNIT as DEVELOP_TESTING } from "./units/develop__testing";
+import { UNIT as PLUGINS_FIND_AND_VERIFY } from "./units/plugins__find-and-verify";
+import { UNIT as PLUGINS_CLIENTS_AND_TOOLS } from "./units/plugins__clients-and-tools";
 
 export { GLOSSARY_TERMS, type GlossaryTerm } from "./units/reference__glossary";
 export { GUIDE_SECTIONS, GUIDE_LEAVES, GUIDE_ROOT, type GuideSectionKey, type GuideSectionDef };
@@ -34,6 +44,16 @@ export const ONLINE_UNITS: CourseUnit[] = [
 	USE_MODES_PERMISSIONS,
 	USE_SCHEDULE,
 	USE_MEMORY_MCP,
+	DEVELOP_FIRST_PLUGIN,
+	DEVELOP_CONFIG,
+	DEVELOP_TOOLS,
+	DEVELOP_SERVICES_EVENTS,
+	DEVELOP_CORDIS_BASICS,
+	DEVELOP_ADVANCED_PATTERNS,
+	DEVELOP_PUBLISH,
+	DEVELOP_TESTING,
+	PLUGINS_FIND_AND_VERIFY,
+	PLUGINS_CLIENTS_AND_TOOLS,
 ];
 
 export const ONLINE_UNIT_MAP: Map<string, CourseUnit> = new Map(ONLINE_UNITS.map((u) => [u.meta.unitId, u]));
@@ -46,7 +66,7 @@ export function findOnlineUnit(pathname: string): CourseUnit | undefined {
 export const ONLINE_HUBS: GuideSectionDef[] = GUIDE_SECTIONS.filter((s) => s.hubStatus === "online");
 export const ONLINE_HUB_MAP: Map<string, GuideSectionDef> = new Map(ONLINE_HUBS.map((h) => [h.slug, h]));
 
-/** 已上线新 URL 全集（Wave 1+2：1 总览 + 4 导学 hub + 13 叶子 = 18 个） */
+/** 已上线新 URL 全集（Wave 1+2+3：1 总览 + 5 导学 hub + 23 叶子 = 29 个） */
 export const ONLINE_NEW_URLS: string[] = [
 	GUIDE_ROOT.href,
 	...ONLINE_HUBS.map((h) => h.hubHref),
@@ -64,7 +84,7 @@ export const ACTIVE_410_PATHS = new Set<string>(
 	LEGACY_GUIDE_REDIRECTS.filter((r) => r.active && r.status === 410).map((r) => r.path),
 );
 
-/** 仍未激活跳转、保持 200 的旧子页规范路径（Wave 1+2 之后剩 36 个） */
+/** 仍未激活跳转、保持 200 的旧子页规范路径（Wave 1+2+3 之后剩 20 个） */
 export const LEGACY_200_CHILD_PATHS: string[] = VOLUME_KEYS.flatMap((vk) =>
 	VOLUMES[vk].pages
 		.map((p) => `/dsharness-guide/${vk}/${p.slug}/`)
@@ -143,6 +163,18 @@ export const IMAGE_MAP: Record<string, { src: string; width: number; height: num
 	"schedule-manual-form": { src: "/dsh/course/use/schedule/schedule-manual-form.webp", width: 522, height: 850 },
 	"schedule-target-menu": { src: "/dsh/course/use/schedule/schedule-target-menu.webp", width: 462, height: 186 },
 	"schedule-repeat-menu": { src: "/dsh/course/use/schedule/schedule-repeat-menu.webp", width: 468, height: 474 },
+
+	"plugins-installed-tab": { src: "/dsh/course/plugins/find-and-verify/plugins-installed-tab.webp", width: 1062, height: 790 },
+	"plugins-discover-tab": { src: "/dsh/course/plugins/find-and-verify/plugins-discover-tab.webp", width: 1062, height: 790 },
+	"w3-hello-loaded": { src: "/dsh/course/develop/first-plugin/w3-hello-loaded.webp", width: 980, height: 186 },
+	"w3-config-applied": { src: "/dsh/course/develop/config/w3-config-applied.webp", width: 980, height: 186 },
+	"w3-config-error": { src: "/dsh/course/develop/config/w3-config-error.webp", width: 980, height: 290 },
+	"w3-tool-registered": { src: "/dsh/course/develop/tools/w3-tool-registered.webp", width: 980, height: 238 },
+	"w3-service-events": { src: "/dsh/course/develop/services-events/w3-service-events.webp", width: 980, height: 316 },
+	"w3-profile-add": { src: "/dsh/course/develop/publish/w3-profile-add.webp", width: 980, height: 316 },
+	"w3-engines-reject": { src: "/dsh/course/develop/publish/w3-engines-reject.webp", width: 980, height: 420 },
+	"w3-node-test": { src: "/dsh/course/develop/testing/w3-node-test.webp", width: 980, height: 264 },
+	"w3-urlmeta": { src: "/dsh/course/develop/tools/w3-urlmeta.webp", width: 980, height: 316 },
 };
 
 export const UNIT_INTRO: Record<string, string> = {
@@ -172,9 +204,30 @@ export const UNIT_INTRO: Record<string, string> = {
 		"定时提醒指南结合官方 schedule 文档与 0.3.0-rc.5 实机自动化任务页，说明哪些模式能建提醒、手动创建表单字段、八类重复周期与执行位置、宿主运行前提、收件箱投递与至少一次语义边界。",
 	"use/memory-mcp":
 		"记忆 MCP 指南依据官方记忆 MCP 文档与 0.3.0-rc.5 隔离环境实测，说明三份参考 overlay 的启用方式、工具命名、子进程凭据与 DSH_ 环境变量剥离、JSONL 存储位置、断线重连与生命周期边界。",
+
+	"develop/first-plugin":
+		"第一个插件指南按官方 develop/basic 文档与本地 0.3.0-rc.5 实机日志，说明插件目录、package.json 入口、注册函数与 effect 清理，以及插件加载的验证方式。",
+	"develop/config":
+		"插件配置指南依据官方 Config 类型与 Schemastery 声明，说明默认值、profile 与 cordis.patch.yml 覆盖顺序、非法配置被拒绝的报错形态，以及热替换边界。",
+	"develop/tools":
+		"自定义工具指南对照官方 defineTool 契约与本地复现日志，说明参数 schema、执行函数与副作用清理，并界定 url-meta 工具核心离线夹具复现与真实外网抓取的差别。",
+	"develop/services-events":
+		"服务与事件指南围绕 ctx.provide、Service 类与 inject 依赖注入，拆解 Cordis 事件与持久化会话事件的分层，以及 emit、bail、serial、waterfall 四种分发方式。",
+	"develop/cordis-basics":
+		"Cordis 基础练习按官方七章教程与无密钥临时目录启动器，说明副作用与插件句柄卸载、cordis.yml 的 id 与 disabled 字段、PENDING 诊断以及上下文扩展和隔离。",
+	"develop/advanced-patterns":
+		"进阶模式指南依据官方 practice 文档与源码 seam，说明三角色接缝、LLM 适配器 StreamChunk 协议与 LlmError、环境变量凭据写法，以及动态 Cordis 插件加载边界。",
+	"develop/publish":
+		"插件打包发布指南对照官方 bundle 与 profile 文档，说明 dsh.bundle.patch 与 dsh.profile.bundles 两种清单、engines.dsh 版本拒绝记录，以及源码安装的构建授权边界。",
+	"develop/testing":
+		"插件测试指南按官方测试命令清单与本地 node --test 输出，说明 test、coverage、e2e、expected、bench、snapshot 与 web 各自入口，以及真实连接和 teardown 的要求。",
+	"plugins/find-and-verify":
+		"插件发现页与来源核验指南按 0.3.0-rc.5 官方索引文档与两张脱敏桌面截图，说明自定义插件索引开关、URL 与 format 1 规则、安装确认框核对，以及目录 JSON 与索引的分工。",
+	"plugins/clients-and-tools":
+		"社区客户端与工具仓库对照基于 2026-12-25 GitHub REST API 对 32 个仓库的逐项核对，记录 31 项成功与 1 项 404，按许可、推送时间与官方索引来源核验边界陈述。",
 };
 
-export const HUB_SEO: Partial<Record<GuideSectionKey, { description: string; lead: string }>> & Record<"install" | "plugins" | "use" | "reference", { description: string; lead: string }> = {
+export const HUB_SEO: Partial<Record<GuideSectionKey, { description: string; lead: string }>> & Record<"install" | "plugins" | "use" | "develop" | "reference", { description: string; lead: string }> = {
 	install: {
 		description:
 			"安装与配置导学：汇总官方桌面客户端 0.3.0-rc.5 各平台直链与系统要求、内置运行时、Web UI 端口与首次工作区配置、模型接口凭据位置与卸载数据边界，逐项标注核对日期与出处。",
@@ -186,6 +239,12 @@ export const HUB_SEO: Partial<Record<GuideSectionKey, { description: string; lea
 			"插件与索引导学：给出本站插件精选、场景分类、L0 静态体检与索引源实时口径，说明桌面端「发现」页官方 format 1 索引格式、来源确认机制，以及本站提供的官方格式市场索引与目录 JSON 各自用途。",
 		lead:
 			"本页把插件目录的实时统计、精选复核口径与桌面客户端「发现」页的索引机制放在一起对照。要在桌面端发现页直接添加索引源，应使用本站已提供的官方 format 1 市场索引；目录 JSON 仅作统计浏览用途。",
+	},
+	develop: {
+		description:
+			"插件开发导学：汇总官方 develop/basic、config、tools、service、events、cordis-tutorial、practice、publish 与 testing 文档的可核对事实，配合 0.3.0-rc.5 本地插件加载、配置校验、工具注册、服务事件与打包安装日志，逐项标注证据与边界。",
+		lead:
+			"本页按插件工程的实际顺序整理目录入口、配置 Schema、工具注册、服务与事件、Cordis 基础、进阶模式、打包安装与测试命令的速查参数。表格链接只指向本波已上线的八篇开发叶子课件，未上线条目以纯文本保留。",
 	},
 	use: {
 		description:

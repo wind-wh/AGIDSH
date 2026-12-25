@@ -59,10 +59,27 @@ const ONLINE_ACTIVE_PATHS = [
   "/dsharness-guide/cases/05-creator/",
   "/dsharness-guide/quickstart/",
   "/dsharness-guide/ecosystem/",
-  "/dsharness-guide/glossary/"
+  "/dsharness-guide/glossary/",
+  "/dsharness-guide/development/01-index/",
+  "/dsharness-guide/development/02-first-plugin/",
+  "/dsharness-guide/development/03-config/",
+  "/dsharness-guide/development/04-tools/",
+  "/dsharness-guide/development/05-framework/",
+  "/dsharness-guide/development/06-cordis-tutorial/",
+  "/dsharness-guide/development/07-practice/",
+  "/dsharness-guide/development/08-publish/",
+  "/dsharness-guide/cases/02-arxiv/",
+  "/dsharness-guide/cases/03-url-meta/",
+  "/dsharness-guide/ecosystem/02-find/",
+  "/dsharness-guide/ecosystem/04-publish/",
+  "/dsharness-guide/ecosystem/05-health/",
+  "/dsharness-guide/resources/03-clients/",
+  "/dsharness-guide/resources/06-integrations/",
+  "/dsharness-guide/resources/07-devtools/",
+  "/dsharness-guide/development/",
 ];
 
-test("Wave 1+2 精确激活 23 条（20 子页 + 3 卷根），未激活规则默认解析返回 null", () => {
+test("Wave 1+2+3 精确激活 40 条（36 子页 + 4 卷根），未激活规则默认解析返回 null", () => {
 	const active = LEGACY_GUIDE_REDIRECTS.filter((r) => r.active).map((r) => r.path).sort();
 	assert.deepEqual(active, [...ONLINE_ACTIVE_PATHS].sort());
 	for (const r of LEGACY_GUIDE_REDIRECTS) {
@@ -93,6 +110,16 @@ test("所有 active 301 的目标均已上线或为跨栏目白名单（不接�
 		"/dsharness-guide/use/schedule/",
 		"/dsharness-guide/use/memory-mcp/",
 		"/plugins/",
+		"/dsharness-guide/develop/",
+		"/dsharness-guide/develop/advanced-patterns/",
+		"/dsharness-guide/develop/config/",
+		"/dsharness-guide/develop/cordis-basics/",
+		"/dsharness-guide/develop/first-plugin/",
+		"/dsharness-guide/develop/publish/",
+		"/dsharness-guide/develop/services-events/",
+		"/dsharness-guide/develop/tools/",
+		"/dsharness-guide/plugins/clients-and-tools/",
+		"/dsharness-guide/plugins/find-and-verify/",
 	]);
 	for (const r of LEGACY_GUIDE_REDIRECTS.filter((x) => x.active && x.status === 301)) {
 		assert.ok(onlineTargets.has(r.target), r.path + " target not in online set: " + r.target);

@@ -414,7 +414,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
     "titleZh": "插件开发",
     "hubHref": "/dsharness-guide/develop/",
     "wave": 3,
-    "hubStatus": "planned",
+    "hubStatus": "online",
     "hubTableTitleZh": "插件工程结构与配置速查表",
     "hubRows": [
       {

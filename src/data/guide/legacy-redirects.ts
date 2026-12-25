@@ -28,7 +28,8 @@ export interface LegacyResolveResult {
 	location: string | null;
 }
 
-export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
+export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = 
+[
   {
     "kind": "child",
     "key": "impression/01-index",
@@ -206,7 +207,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/first-plugin/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "并入首个插件课"
   },
   {
@@ -216,7 +217,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/first-plugin/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "首个插件页重做承接"
   },
   {
@@ -226,7 +227,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/config/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "插件配置页重做承接"
   },
   {
@@ -236,7 +237,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/tools/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "自定义工具页重做承接"
   },
   {
@@ -246,7 +247,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/services-events/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "服务与事件页重做承接"
   },
   {
@@ -256,7 +257,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/cordis-basics/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "Cordis 基础练习页承接"
   },
   {
@@ -266,7 +267,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/advanced-patterns/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "进阶模式页重做承接"
   },
   {
@@ -276,7 +277,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/publish/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "插件发布页重做承接"
   },
   {
@@ -436,7 +437,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/tools/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "前置条件为本地复跑通过才激活，否则改 410",
     "fallbackStatus": 410
   },
@@ -447,7 +448,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/tools/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "前置条件为本地复跑通过才激活，否则改 410",
     "fallbackStatus": 410
   },
@@ -488,7 +489,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/plugins/find-and-verify/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "并入插件查找与核验页"
   },
   {
@@ -508,7 +509,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/publish/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "并入插件发布页"
   },
   {
@@ -518,7 +519,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/plugins/find-and-verify/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "并入插件查找与核验页"
   },
   {
@@ -548,7 +549,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/plugins/clients-and-tools/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "客户端信息核对表承接"
   },
   {
@@ -578,7 +579,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/plugins/clients-and-tools/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "集成方式并入周边工具核对表"
   },
   {
@@ -588,7 +589,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/plugins/clients-and-tools/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "开发工具并入周边工具核对表"
   },
   {
@@ -618,7 +619,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/develop/",
     "activeWave": 3,
-    "active": false,
+    "active": true,
     "noteZh": "旧卷根原返回 302，切换后改为 301 直达目标"
   },
   {
