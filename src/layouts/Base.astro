@@ -283,6 +283,123 @@ const NAV = [
 			});
 		})();
 	</script>
+
+	<!-- 俏皮皮肤大字精装：上黑实色 + 下描边硬影双色海报字（不改 SSR 文案，切回蓝图完整还原） -->
+	<script is:inline>
+		(function () {
+			var CLASS_DONE = "pl-big-done";
+			var originals = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+			function isSkinPlayful() {
+				return document.documentElement.getAttribute("data-skin") === "playful";
+			}
+			function isCjk(ch) { return /[\u3400-\u9fff]/.test(ch); }
+			function pickCut(text) {
+				var n = text.length;
+				if (n < 4) return 0;
+				if (n === 4) return 2;
+				var minC = Math.max(2, Math.ceil(n * 0.2)), maxC = Math.min(n - 2, Math.floor(n * 0.88));
+				if (minC > maxC) { minC = Math.floor(n / 2); maxC = minC; }
+				function ok(c) { return c >= 2 && c <= n - 2 && !/[，。、；：？！,.!?;:·）)\]]/.test(text.charAt(c)); }
+				// 1. Punctuation break (colon, question, comma) right after the mark
+				for (var c1 = minC; c1 <= maxC; c1++) {
+					var ch = text.charAt(c1 - 1);
+					if (ch === "：" || ch === ":" || ch === "？" || ch === "?" || ch === "，" || ch === "," || ch === "、") {
+						if (ok(c1)) return c1;
+					}
+				}
+				// 2. CJK <-> Latin boundary space (keeps bilingual phrases intact)
+				var bestB = -1, bestBd = 1e9;
+				for (var b = minC; b <= maxC; b++) {
+					if (text.charAt(b - 1) === " ") {
+						var li = b - 2; while (li >= 0 && text.charAt(li) === " ") li--;
+						var ri = b; while (ri < n && text.charAt(ri) === " ") ri++;
+						var lc = li >= 0 ? text.charAt(li) : "", rc = ri < n ? text.charAt(ri) : "";
+						if ((isCjk(lc) && /[A-Za-z0-9]/.test(rc)) || (/[A-Za-z0-9]/.test(lc) && isCjk(rc))) {
+							if (ok(b)) {
+								var db = Math.abs(b - n * 0.5);
+								if (db < bestBd) { bestBd = db; bestB = b; }
+							}
+						}
+					}
+				}
+				if (bestB > 0) return bestB;
+				// 3. Any space closest to visual midpoint
+				var bestSpace = -1, bestDist = 1e9;
+				for (var s = minC; s <= maxC; s++) {
+					if (text.charAt(s - 1) === " " && ok(s)) {
+						var d = Math.abs(s - n * 0.52);
+						if (d < bestDist) { bestDist = d; bestSpace = s; }
+					}
+				}
+				if (bestSpace > 0) return bestSpace;
+				// 4. Conjunction break right after it
+				for (var w = minC; w <= maxC; w++) {
+					if ((text.charAt(w - 1) === "与" || text.charAt(w - 1) === "和") && ok(w)) return w;
+				}
+				// 5. Poster cut: top slightly longer for wide poster feel
+				var cut = Math.round(n * (n <= 6 ? 0.62 : 0.56));
+				while (cut > 2 && !ok(cut)) cut--;
+				return ok(cut) ? cut : 0;
+			}
+			function matches(el) {
+				if (!el || (el.tagName !== "H1" && el.tagName !== "H2")) return false;
+				if (el.classList.contains(CLASS_DONE)) return true;
+				if (el.children.length > 0) return false;
+				if (el.closest("pre, code, .cu-body, .docs-article, .ds-prose, .hp-terminal")) return false;
+				var t = (el.textContent || "").trim();
+				if (t.length < 4 || t.length > 28) return false;
+				if (el.tagName === "H2") return !!(el.closest(".hp-sec-title") && el.closest(".hp-home"));
+				return true;
+			}
+			function collect() {
+				var list = [];
+				var all = document.querySelectorAll("main h1, .hp-home h2");
+				for (var i = 0; i < all.length; i++) if (matches(all[i])) list.push(all[i]);
+				return list;
+			}
+			function enhance(el) {
+				var orig = originals ? originals.get(el) : null;
+				if (orig == null) orig = el.textContent || "";
+				if (originals) originals.set(el, orig);
+				var t = el.textContent || "";
+				var cut = pickCut(t);
+				if (!cut || cut <= 0 || cut >= t.length) return;
+				var a = t.slice(0, cut), b = t.slice(cut);
+				if (a + b !== t) return;
+				var s1 = document.createElement("span");
+				s1.className = "pl-big-l1";
+				s1.textContent = a;
+				var s2 = document.createElement("span");
+				s2.className = "pl-big-l2";
+				s2.textContent = b;
+				el.textContent = "";
+				el.appendChild(s1);
+				el.appendChild(s2);
+				el.classList.add(CLASS_DONE);
+			}
+			function restore(el) {
+				if (!el.classList.contains(CLASS_DONE)) return;
+				var orig = originals ? originals.get(el) : null;
+				el.textContent = orig != null ? orig : el.textContent;
+				el.classList.remove(CLASS_DONE);
+			}
+			function run() {
+				var list = collect();
+				var pl = isSkinPlayful();
+				for (var i = 0; i < list.length; i++) {
+					if (pl) enhance(list[i]); else restore(list[i]);
+				}
+			}
+			run();
+			window.addEventListener("agidsh:skin-change", run);
+			window.addEventListener("storage", function (e) {
+				if (e.key === "agidsh:skin") setTimeout(run, 0);
+			});
+			if (typeof MutationObserver !== "undefined") {
+				new MutationObserver(function () { run(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-skin"] });
+			}
+		})();
+	</script>
 	<!-- 小深蓝全局悬浮 AI 助手（旧站 xsl-assistant.js 适配版，全站只注入这一处） -->
 	<script is:inline src="/assets/xsl-assistant.js?v=20261224-perf" data-rollout="100" defer></script>
 	</body>

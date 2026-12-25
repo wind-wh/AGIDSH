@@ -5,7 +5,6 @@ import { renderStatTokens, getStatTokenValues, type StatTokenValues } from "../d
 import sourcesLock from "../data/guide/sources.lock.json";
 import {
 	GUIDE_SECTIONS,
-	GUIDE_LEAVES,
 	ONLINE_UNITS,
 	UNIT_INTRO,
 	HUB_SEO,
@@ -38,7 +37,6 @@ const fmtStat = (s: string) => {
 };
 
 const onlineLeaves = ONLINE_UNITS.filter((u) => u.meta.section === sectionKey);
-const plannedLeaves = GUIDE_LEAVES.filter((l) => l.section === sectionKey && !onlineLeaves.some((u) => u.meta.canonical === l.href));
 
 const crumbItems = [
 	{ name: "首页", url: `${SITE_ORIGIN}/` },
@@ -90,14 +88,13 @@ const baselines = (sourcesLock as any).baselines || {};
 				<h1>{section.titleZh}导学</h1>
 				<p class="gh-lead">{seo.lead}</p>
 				<div class="gh-pills">
-					<span class="gh-pill is-accent">Wave {section.wave} 已上线</span>
-					<span class="gh-pill">速查表 {section.hubRows.length} 行</span>
-					<span class="gh-pill">已上线主题页 {onlineLeaves.length} 篇</span>
+					<span class="gh-pill is-accent">速查表 {section.hubRows.length} 行</span>
+					<span class="gh-pill">主题页 {onlineLeaves.length} 篇</span>
 				</div>
 			</header>
 
 			<section class="gh-block" aria-labelledby="gh-online-title">
-				<h2 id="gh-online-title">本导学已上线主题页（{onlineLeaves.length}）</h2>
+				<h2 id="gh-online-title">本路径主题页（{onlineLeaves.length}）</h2>
 				<div class="gh-cards">
 					{onlineLeaves.map((u) => (
 						<article class="gh-card">
@@ -143,7 +140,7 @@ const baselines = (sourcesLock as any).baselines || {};
 											{ok ? (
 												<a href={r.href} target={isExt ? "_blank" : undefined} rel={isExt ? "noopener" : undefined}>{isExt ? "官方原文 ↗" : "查看详情 →"}</a>
 											) : (
-												<span class="gh-pending">本波未单独成页</span>
+												<span class="gh-pending">见速查表参数说明</span>
 											)}
 										</td>
 									</tr>
@@ -158,7 +155,7 @@ const baselines = (sourcesLock as any).baselines || {};
 				<>
 					<section class="gh-block" aria-labelledby="gh-manual-title">
 						<h2 id="gh-manual-title">速查手册与事实来源入口</h2>
-						<p class="gh-lead-sm">「reference」导学页汇总术语全表、命令行参数与配置字段速查、官方定位与边界、三方机制事实对照。旧「实战深入」卷各地址已全部下线返回 410，不再保留旧版整理页入口。</p>
+						<p class="gh-lead-sm">速查与术语路径汇总术语全表、命令行参数与配置字段速查、官方定位与边界、三方机制事实对照，以及固定 commit 官方出处与核对方法。</p>
 						<ul class="gh-link-list">
 							<li><a href="/dsharness-guide/reference/glossary/">术语全表速查</a></li>
 							<li><a href="/dsharness-guide/reference/cli-config/">CLI 命令参数与配置文件字段速查</a></li>
@@ -204,14 +201,6 @@ const baselines = (sourcesLock as any).baselines || {};
 				</>
 			)}
 
-			{plannedLeaves.length > 0 && (
-				<section class="gh-block" aria-labelledby="gh-later-title">
-					<h2 id="gh-later-title">后续波次整理计划（暂为文字预告）</h2>
-					<ul class="gh-link-list is-plain">
-						{plannedLeaves.map((l) => <li>{l.h1}<span>（第 {l.wave} 波重做上线，当前未生成新地址链接）</span></li>)}
-					</ul>
-				</section>
-			)}
 		</div>
 	</div>
 </Base>
@@ -254,6 +243,5 @@ const baselines = (sourcesLock as any).baselines || {};
 	.gh-table a { color: #a9ccff; white-space: nowrap; }
 	.gh-pending { font-size: .8rem; color: rgba(255,255,255,.6); }
 	.gh-link-list { margin: .4rem 0 0; padding-left: 1.3rem; line-height: 1.85; }
-	.gh-link-list.is-plain li span { font-size: .84rem; color: rgba(255,255,255,.72); margin-left: .35rem; }
 	code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; background: rgba(0,0,0,.25); padding: 1px 5px; border-radius: 3px; }
 </style>

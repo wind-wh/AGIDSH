@@ -155,10 +155,10 @@ const OS_BRIEF: Record<string, string[]> = {
 const play = PLAYS[0] || null;
 const GUIDE_PLAIN_DESC: Record<string, string> = {
 	install: "官方桌面客户端安装与卸载、Web UI 启动、模型接口配置与数据目录分工。",
-	use: "聊天记录导入、运行模式与权限、自动化任务等日常使用说明（按波次整理中）。",
+	use: "聊天记录导入、运行模式与权限、自动化任务、Python SDK、GitHub 评审与 Computer Use 的日常使用说明。",
 	plugins: "插件目录、精选复核、索引源格式与客户端「发现」页索引机制。",
-	develop: "插件工程结构、配置补丁、工具与事件接口等开发主题（按波次整理中）。",
-	arch: "seam、作用域、轮次与生命周期等运行机制主题（按波次整理中）。",
+	develop: "插件工程结构、配置补丁、工具与事件接口、Cordis 基础、进阶模式、打包发布与测试等开发主题。",
+	arch: "seam、Cordis 可逆效应、轮次与生命周期、工具流水线、子系统与扩展开发等运行机制主题。",
 	reference: "核心术语、命令参数与速查手册入口，固定 commit 官方出处可回溯。",
 };
 const guideVolumes = GUIDE_SECTIONS.map((sec, i) => {
@@ -166,10 +166,10 @@ const guideVolumes = GUIDE_SECTIONS.map((sec, i) => {
 	const isHubOnline = sec.hubStatus === "online";
 	return {
 		key: sec.key,
-		label: `PATH.${String(i + 1).padStart(2, "0")}`,
+		label: `路径 ${i + 1}`,
 		zh: sec.titleZh,
 		descZh: GUIDE_PLAIN_DESC[sec.key] || sec.hubTableTitleZh,
-		countText: onlineForSec.length ? `已上线 ${onlineForSec.length} 篇` : `第 ${sec.wave} 波整理中`,
+		countText: `${onlineForSec.length} 篇主题页`,
 		home: isHubOnline ? sec.hubHref : "/dsharness-guide/",
 		chapters: onlineForSec.slice(0, 4).map((u) => ({ zh: u.meta.title, href: u.meta.canonical })),
 	};
@@ -221,7 +221,7 @@ const fmtTime = (iso: string) => {
 const INDEX_FULL = `${SITE_ORIGIN}/index.json`;
 const INDEX_TOP = `${SITE_ORIGIN}/top-rank.json`;
 const INDEX_MARKET = `${SITE_ORIGIN}/dsh/market/index.json`;
-const guideCount = guideVolumes.reduce((sum, v) => sum + v.chapters.length, 0);
+const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 ---
 
 <Base title={siteTitle} description={siteTagline}>
@@ -265,7 +265,7 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.chapters.length, 0);
 					</div>
 
 					<dl class="hp-content-ledger" aria-label="站内整理内容规模">
-						<div><dt>指南</dt><dd>{`六路径 · 首批 ${guideCount} 篇`}</dd></div>
+						<div><dt>指南</dt><dd>{`六路径 · ${GUIDE_SECTIONS.length} 张导学速查表 + ${ONLINE_TOTAL_COUNT} 篇主题页`}</dd></div>
 						<div><dt>排错</dt><dd>{`${TROUBLES.length} 条指纹记录`}</dd></div>
 						<div><dt>场景整理</dt><dd>{`${NAV_SCENES.length} 个工作场景`}</dd></div>
 						<div><dt>精选复核</dt><dd>{CURATION_META.reviewedAt}</dd></div>
