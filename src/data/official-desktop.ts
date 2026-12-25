@@ -15,10 +15,10 @@ export const OFFICIAL_DESKTOP = {
 	installerVersion: "0.3.0-rc.5",
 	pageUrl: "https://www.deepseek.com/harness/",
 	downloadPageUrl: "https://www.deepseek.com/download/",
-	guideHref: "/dsharness-guide/quickstart/11-desktop-app/",
+	guideHref: "/dsharness-guide/install/desktop-app/",
 	uninstallDocUrl: "https://deepseek-harness.github.io/deepseek-harness/guide/desktop-uninstall-cleanup",
-	repoReadmeUrl: "https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.zh.md",
-	diagnosticsDocUrl: "https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/docs/diagnostics/README.zh.md",
+	repoReadmeUrl: "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+	diagnosticsDocUrl: "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md",
 	alphaReleaseUrl: "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.1",
 
 	windowsRealRun: {
@@ -122,7 +122,7 @@ export const OFFICIAL_DESKTOP = {
 			],
 			rollback: "在退出确认框点「取消」（或按 Esc）不会改变窗口与任务状态。",
 			source: "官方 apps/desktop/README.zh.md「关闭窗口与退出」",
-			url: "https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.zh.md",
+			url: "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
 		},
 		{
 			id: "D02",
@@ -148,7 +148,7 @@ export const OFFICIAL_DESKTOP = {
 			],
 			rollback: "改名后的 .bak 文件仍保留旧凭据，确认不再回退后请自行删除；「重置并重启」不改变任务、会话、设置与插件状态。",
 			source: "官方 apps/desktop/docs/diagnostics/README.zh.md",
-			url: "https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/docs/diagnostics/README.zh.md",
+			url: "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md",
 		},
 		{
 			id: "D04",
@@ -161,7 +161,7 @@ export const OFFICIAL_DESKTOP = {
 			],
 			rollback: "已安装的插件包和备份文件都会保留，home 级 patch 不被这一步修改；但原 profile 自定义 patch 已被移到 .bak 文件，恢复自定义配置需人工比对备份。",
 			source: "官方诊断文档「遇到故障怎么办」",
-			url: "https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/docs/diagnostics/README.zh.md",
+			url: "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md",
 		},
 		{
 			id: "D05",

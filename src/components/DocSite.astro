@@ -1,16 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
-import { getRelativeLocaleUrl } from "astro:i18n";
+import { SITE_ORIGIN } from "../utils/site-data";
 import { VOLUMES, type VolumeKey } from "../data/guide-volumes";
+import { toDirectGuideHref } from "../utils/guide-links";
 
 interface Props {
   lang: "en" | "zh-CN";
   volume: VolumeKey;
   slug: string;
   html: string;
+  description?: string;
+  dateModified?: string;
 }
 
-const { lang, volume, slug, html } = Astro.props;
+const { lang, volume, slug, html, description, dateModified } = Astro.props;
 const zh = lang === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 
@@ -23,49 +26,94 @@ const title = t(current.en, current.zh);
 const prev = idx > 0 ? NAV[idx - 1] : null;
 const next = idx >= 0 && idx < NAV.length - 1 ? NAV[idx + 1] : null;
 
-const pageUrl = (s: string) =>
-  getRelativeLocaleUrl(lang, `dsharness-guide/${volume}/${s}`, {
-    normalizeLocale: false,
-  });
-const guideUrl = getRelativeLocaleUrl(lang, "dsharness-guide", {
-  normalizeLocale: false,
-});
+// 直接生成带尾斜杠地址，并把已激活 301 的兄弟页替换为其最终新地址（内链全 200）
+const pageUrl = (s: string) => toDirectGuideHref(`/dsharness-guide/${volume}/${s}/`);
+const selfHref = `/dsharness-guide/${volume}/${slug}/`;
+const pageCanonical = `${SITE_ORIGIN}${selfHref}`;
+const guideUrl = "/dsharness-guide/";
 
 const volTitle = t(vol.en, vol.zh);
-const pageDesc = t(vol.descEn, vol.descZh);
+const pageDesc = description || t(vol.descEn, vol.descZh);
+const revisedAt = dateModified || "2026-12-17";
+
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": pageCanonical + "#article",
+      headline: `${title}（旧版${volTitle}整理稿）`,
+      description: pageDesc,
+      url: pageCanonical,
+      inLanguage: "zh-CN",
+      dateModified: revisedAt,
+      mainEntityOfPage: pageCanonical,
+      author: { "@type": "Organization", name: "AGIDSH", url: SITE_ORIGIN + "/" },
+      publisher: { "@type": "Organization", name: "AGIDSH", url: SITE_ORIGIN + "/" },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": pageCanonical + "#breadcrumb",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "首页", item: SITE_ORIGIN + "/" },
+        { "@type": "ListItem", position: 2, name: "使用指南总览", item: SITE_ORIGIN + "/dsharness-guide/" },
+        { "@type": "ListItem", position: 3, name: `${volTitle} · ${title}`, item: pageCanonical },
+      ],
+    },
+  ],
+}).replace(/</g, "\\u003c");
+
+// 正文内的旧指南内链同样直达 200 目标
+const directHtml = html.replace(/href="(\/dsharness-guide\/[^"]*)"/g, (_m, h: string) => `href="${toDirectGuideHref(h)}"`);
 ---
 
 <Base
-  title={`${title} · ${volTitle}`}
+  title={`${title} · ${volTitle} | AGIDSH`}
   pageTitle={`${title} · ${volTitle}`}
   description={pageDesc}
+  canonical={pageCanonical}
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={jsonLd}></script>
+  </Fragment>
   <div class="doc-site" data-doc-site={volume} data-tone={vol.tone}>
     <aside class="docs-side" aria-label={t(`${vol.en} pages`, `${vol.zh}子页`)}>
       <a class="docs-back" href={guideUrl}>
         <span aria-hidden="true">←</span>
         {t("All guides", "返回指南总览")}
       </a>
-      <div class="docs-side-title">{volTitle}</div>
+      <div class="docs-side-title">{volTitle}（旧版保留页）</div>
       <nav class="docs-nav">
         {
-          NAV.map((item, i) => (
-            <a
-              class:list={["docs-nav-item", { current: item.slug === slug }]}
-              href={pageUrl(item.slug)}
-              aria-current={item.slug === slug ? "page" : undefined}
-            >
-              <span class="docs-num">{String(i + 1).padStart(2, "0")}</span>
-              <span class="docs-label">{t(item.en, item.zh)}</span>
-            </a>
-          ))
+          NAV.map((item, i) => {
+            const href = pageUrl(item.slug);
+            const isSelf = item.slug === slug && href === selfHref;
+            return (
+              <a
+                class:list={["docs-nav-item", { current: isSelf }]}
+                href={href}
+                aria-current={isSelf ? "page" : undefined}
+              >
+                <span class="docs-num">{String(i + 1).padStart(2, "0")}</span>
+                <span class="docs-label">{t(item.en, item.zh)}</span>
+              </a>
+            );
+          })
         }
       </nav>
       <div class="docs-side-foot">{t(vol.footEn, vol.footZh)}</div>
     </aside>
 
     <main class="docs-main" id="main-content">
-      <article class="docs-article" set:html={html}></article>
+      <nav class="docs-crumb" aria-label="面包屑">
+        <a href="/">首页</a> <span aria-hidden="true">/</span>
+        <a href={guideUrl}>使用指南</a> <span aria-hidden="true">/</span>
+        <span aria-current="page">{volTitle} · {title}</span>
+      </nav>
+      <div class="docs-legacy-note">
+        本篇为旧版{volTitle}整理稿（文件最近修订于 {revisedAt}），正在按新的六路径结构重排；当前页面正常保留，左侧已迁移条目会直接跳到新版页面。
+      </div>
+      <article class="docs-article" set:html={directHtml}></article>
 
       <nav class="docs-pager" aria-label={t("Page navigation", "子页导航")}>
         {
@@ -106,9 +154,11 @@ const pageDesc = t(vol.descEn, vol.descZh);
     position: sticky;
     top: 1rem;
     padding: 1.1rem 1rem 1.25rem;
-    border: var(--neo-line-thick, 3px) solid var(--neo-ink, #111);
-    background: var(--neo-paper, #fffdf4);
-    box-shadow: 6px 6px 0 var(--neo-ink, #111);
+    border: 1px solid rgba(255,255,255,.28);
+    background: rgba(18, 42, 72, .72);
+    border-radius: 8px;
+    margin-top: 1rem;
+    margin-left: .8rem;
   }
   .docs-back {
     display: inline-flex;
@@ -117,49 +167,55 @@ const pageDesc = t(vol.descEn, vol.descZh);
     font-size: 0.82rem;
     font-weight: 700;
     text-decoration: none;
-    color: var(--neo-ink, #111);
-    border-bottom: 2px solid var(--neo-ink, #111);
-    padding-bottom: 2px;
+    color: #cfe2ff;
   }
-  .docs-back:hover { color: var(--neo-pink, #ff006e); }
+  .docs-back:hover { color: #fff; text-decoration: underline; }
   .docs-side-title {
     margin: 1.1rem 0 0.65rem;
-    font-family: var(--ds-font-display, inherit);
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 800;
-    letter-spacing: 0.04em;
+    color: #fff;
   }
   .docs-nav { display: flex; flex-direction: column; gap: 2px; }
   .docs-nav-item {
     display: flex;
     align-items: baseline;
     gap: 0.55rem;
-    padding: 0.42rem 0.5rem;
-    font-size: 0.88rem;
+    padding: 0.45rem 0.55rem;
+    font-size: 0.86rem;
     font-weight: 600;
     text-decoration: none;
-    color: var(--neo-ink, #111);
-    border-left: 4px solid transparent;
+    color: rgba(255,255,255,.9);
+    border-left: 3px solid transparent;
+    border-radius: 4px;
   }
-  .docs-nav-item:hover,
-  .docs-nav-item:focus-visible { background: color-mix(in srgb, var(--ds-vol, var(--neo-lime)) 32%, transparent); }
+  .docs-nav-item:hover { background: rgba(47, 111, 237, .25); color: #fff; }
   .docs-nav-item.current {
-    border-left-color: var(--ds-vol, var(--neo-lime));
-    background: color-mix(in srgb, var(--ds-vol, var(--neo-lime)) 45%, transparent);
+    border-left-color: #5b93ff;
+    background: rgba(47, 111, 237, .32);
+    color: #fff;
   }
-  .docs-num {
-    font-family: var(--ds-font, monospace);
-    font-size: 0.72rem;
-    opacity: 0.6;
-  }
+  .docs-num { font-size: 0.72rem; opacity: 0.65; }
   .docs-side-foot {
     margin-top: 1rem;
     padding-top: 0.6rem;
-    border-top: 2px dashed color-mix(in srgb, var(--neo-ink, #111) 45%, transparent);
-    font-size: 0.72rem;
-    color: var(--neo-mute, #666);
+    border-top: 1px dashed rgba(255,255,255,.28);
+    font-size: 0.74rem;
+    color: rgba(255,255,255,.72);
   }
-  .docs-main { min-width: 0; padding: 1rem 0 3rem 2rem; }
+  .docs-main { min-width: 0; padding: 1.3rem 1.4rem 3rem 2rem; }
+  .docs-crumb { font-size: .88rem; display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .8rem; color: rgba(255,255,255,.85); }
+  .docs-crumb a { color: #cfe2ff; text-decoration: underline; text-underline-offset: 3px; }
+  .docs-legacy-note {
+    font-size: .85rem;
+    line-height: 1.65;
+    color: #e6f0ff;
+    background: rgba(47, 111, 237, .2);
+    border: 1px solid rgba(120, 165, 255, .35);
+    border-radius: 6px;
+    padding: .65rem .85rem;
+    margin-bottom: 1.1rem;
+  }
   .docs-article { max-width: 74ch; }
   .docs-pager {
     display: flex;
@@ -167,7 +223,7 @@ const pageDesc = t(vol.descEn, vol.descZh);
     gap: 1rem;
     margin-top: 2.5rem;
     padding-top: 1rem;
-    border-top: var(--neo-line-thick, 3px) solid var(--neo-ink, #111);
+    border-top: 1px solid rgba(255,255,255,.25);
   }
   .docs-pager-link {
     display: flex;
@@ -175,30 +231,22 @@ const pageDesc = t(vol.descEn, vol.descZh);
     gap: 0.2rem;
     max-width: 45%;
     padding: 0.7rem 0.9rem;
-    border: 2px solid var(--neo-ink, #111);
-    color: var(--neo-ink, #111);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 6px;
+    color: #fff;
     text-decoration: none;
-    box-shadow: 3px 3px 0 var(--neo-ink, #111);
+    background: rgba(14, 34, 60, .7);
   }
-  .docs-pager-link:hover { background: color-mix(in srgb, var(--ds-vol, var(--neo-cyan)) 30%, transparent); }
-  .docs-pager-dir { font-size: 0.74rem; font-weight: 700; opacity: 0.7; }
-  .docs-pager-title { font-weight: 800; }
+  .docs-pager-link:hover { border-color: #5b93ff; }
+  .docs-pager-dir { font-size: 0.74rem; opacity: 0.78; }
+  .docs-pager-title { font-weight: 700; }
   .docs-pager-link.next { margin-left: auto; text-align: right; }
-
-  /* 卷的 tone → 侧栏与翻页的强调色 */
-  .doc-site[data-tone="lime"] { --ds-vol: var(--neo-lime); }
-  .doc-site[data-tone="cyan"] { --ds-vol: var(--neo-cyan); }
-  .doc-site[data-tone="orange"] { --ds-vol: var(--neo-orange); }
-  .doc-site[data-tone="yellow"] { --ds-vol: var(--neo-yellow); }
-  .doc-site[data-tone="purple"] { --ds-vol: var(--neo-purple); }
-  .doc-site[data-tone="mint"] { --ds-vol: var(--neo-mint); }
-  .doc-site[data-tone="pink"] { --ds-vol: var(--neo-pink); }
 
   @media (max-width: 900px) {
     .doc-site { grid-template-columns: 1fr; }
-    .docs-side { position: static; margin-bottom: 1.25rem; }
+    .docs-side { position: static; margin: 1rem 1rem 0; }
     .docs-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .docs-main { padding-left: 0; }
+    .docs-main { padding: 1rem 1rem 2.5rem; }
   }
   @media (max-width: 520px) {
     .docs-nav { grid-template-columns: 1fr; }

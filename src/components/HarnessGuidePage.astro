@@ -1,178 +1,283 @@
 ---
 import Base from "../layouts/Base.astro";
-import InlineDocs from "./InlineDocs.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
+import { OFFICIAL_DESKTOP } from "../data/official-desktop";
+import { VOLUMES, VOLUME_KEYS } from "../data/guide-volumes";
+import { getStatTokenValues } from "../data/guide/stats-tokens";
+import sourcesLock from "../data/guide/sources.lock.json";
+import {
+	GUIDE_SECTIONS,
+	GUIDE_ROOT,
+	ONLINE_UNITS,
+	ONLINE_HUBS,
+	UNIT_INTRO,
+	ACTIVE_301_PATHS,
+	isDirect200Href,
+} from "../data/guide/registry";
 
-const zh = Astro.currentLocale === "zh-CN";
-const t = (en: string, cn: string) => (zh ? cn : en);
+const canonicalUrl = SITE_ORIGIN + GUIDE_ROOT.href;
+const description =
+	"DeepSeek Harness 使用指南按安装与配置、日常使用、插件与索引、插件开发、运行机制与速查六条路径重排。首批上线桌面客户端 12 屏互动课件、Web UI、模型配置、卸载、索引源与 40 条术语速查，所有结论标注核对版本与出处。";
 
-// 栏目表：加一栏只需在此追加一项，选中态 / 面板 / 暗色规则由下方按表生成。
-// tone 需与 theme-neo.css 的 --neo-* 变量同名；DEEP 为该色在暗色下的同色相深调。
-const TABS = [
-	{
-		key: "impression",
-		en: "Impression",
-		zh: "印象",
-		url: "https://www.deepseek.com/harness/",
-		host: "deepseek.com/harness/",
-		leadEn: "What Harness is, and why it is built this way.",
-		leadZh: "Harness 是什么，以及它为什么这样设计。",
-		tone: "pink",
-		volume: "impression",
-	},
-	{
-		key: "quickstart",
-		en: "Quick start",
-		zh: "快速入门",
-		url: "https://deepseek-harness.github.io/deepseek-harness/guide/quickstart",
-		host: "deepseek-harness.github.io /guide/quickstart",
-		leadEn: "Install, configure a model, and run your first task.",
-		leadZh: "安装、配置模型，跑通第一个任务。",
-		tone: "lime",
-		volume: "quickstart",
-	},
-	{
-		key: "development",
-		en: "Development",
-		zh: "上手开发",
-		url: "https://deepseek-harness.github.io/deepseek-harness/develop/basic/",
-		host: "deepseek-harness.github.io /develop/basic/",
-		leadEn: "Project layout, config surface, and where your own logic hooks in.",
-		leadZh: "工程结构、配置面，以及你自己的逻辑挂在哪里。",
-		tone: "cyan",
-		volume: "development",
-	},
-	{
-		key: "cases",
-		en: "Cases",
-		zh: "案例",
-		url: "https://github.com/deepseek-ai/deepseek-harness/discussions/1351",
-		host: "github.com /discussions/1351",
-		leadEn: "Real builds: from a problem to a working plugin.",
-		leadZh: "真实例子：从一个问题到一个能用的插件。",
-		tone: "yellow",
-		volume: "cases",
-	},
-	{
-		key: "reference",
-		en: "Reference",
-		zh: "实战深入",
-		url: "https://deepseek-harness.github.io/deepseek-harness/reference/",
-		host: "deepseek-harness.github.io /reference/",
-		leadEn: "The full reference — every surface, option, and edge case.",
-		leadZh: "完整参考 —— 所有接口、选项与边界情况。",
-		tone: "orange",
-		volume: "reference",
-	},
-	{
-		key: "ecosystem",
-		en: "Ecosystem",
-		zh: "生态",
-		url: `${SITE_ORIGIN}/`,
-		host: "agidsh.com / 插件索引",
-		leadEn: "Plugins, skins, clients — our own index of 9,877 projects.",
-		leadZh: "插件、皮肤、客户端 —— 本站索引收录 9,877 个项目。",
-		tone: "purple",
-		volume: "ecosystem",
-	},
-	{
-		key: "glossary",
-		en: "Glossary",
-		zh: "术语",
-		url: "https://deepseek-harness.github.io/deepseek-harness/reference/",
-		host: "deepseek-harness.github.io /reference/",
-		leadEn: "Cordis, profile, seam, ctx — the words you will keep meeting.",
-		leadZh: "Cordis、profile、seam、ctx —— 你会反复遇到的词。",
-		tone: "mint",
-		volume: "glossary",
-	},
-	{
-		key: "resources",
-		en: "Resources",
-		zh: "资源",
-		url: "https://github.com/libukai/awesome-deepseek-harness",
-		host: "github.com /libukai/awesome-deepseek-harness",
-		leadEn: "Community tutorials, clients, picked plugins, integrations, and dev tools — reconciled with our own index.",
-		leadZh: "社区教程、客户端、精选插件、外部集成与开发工具——逐条对回本站索引。",
-		tone: "pink",
-		volume: "resources",
-	},
+let statsAsOf = OFFICIAL_DESKTOP.verifiedAt;
+try {
+	statsAsOf = String(getStatTokenValues().statsAsOf || statsAsOf);
+} catch {}
+
+const baselines = (sourcesLock as any).baselines || {};
+const desktopCommit = String(baselines["desktop-0.3.0-rc.5"]?.commit || "");
+const desktopCommitUrl = `https://github.com/deepseek-ai/deepseek-harness/tree/${desktopCommit}`;
+const alphaTag = String(baselines["latest-prerelease-0.4.0-alpha.1"]?.tag || "dsh-v0.4.0-alpha.1");
+
+const onlineUnitBySection = (key: string) => ONLINE_UNITS.filter((u) => u.meta.section === key);
+const legacyTitleByHref = new Map<string, string>();
+for (const vk of VOLUME_KEYS) {
+	for (const p of VOLUMES[vk].pages) legacyTitleByHref.set(`/dsharness-guide/${vk}/${p.slug}/`, p.zh);
+}
+
+// 尚未上线导学 hub 的路径：从仍 200 的旧子页里挑 3 篇相关度高的作为过渡阅读入口（全部经 isDirect200Href 校验）
+const FALLBACK_LEGACY_FOR_PLANNED: Record<string, string[]> = {
+	use: ["/dsharness-guide/impression/05-quick-try/", "/dsharness-guide/quickstart/05-deepseek-chat-import/", "/dsharness-guide/reference/01-index/"],
+	develop: ["/dsharness-guide/development/01-index/", "/dsharness-guide/development/02-plugin-basics/", "/dsharness-guide/reference/01-index/"],
+	arch: ["/dsharness-guide/impression/02-why-plugins/", "/dsharness-guide/impression/01-index/", "/dsharness-guide/reference/02-seams/", "/dsharness-guide/reference/01-index/"],
+};
+
+const onlineDirectoryRows = [
+	...ONLINE_HUBS.map((h) => ({ href: h.hubHref, title: `${h.titleZh}导学速查`, kind: "导学速查表", note: `${h.hubRows.length} 行参数对照，已上线 ${onlineUnitBySection(h.key).length} 篇叶子页` })),
+	...ONLINE_UNITS.map((u) => ({ href: u.meta.canonical, title: u.meta.title, kind: `${u.meta.level} 级主题页`, note: `${u.screens.length} 屏互动 · ${u.facts.length} 条事实 · ${u.meta.description.slice(0, 42)}…` })),
 ];
 
-const DEEP = {
-	pink: "#124a36",
-	lime: "#3d2557",
-	cyan: "#5c2820",
-	yellow: "#2a2d5c",
-	orange: "#1c3557",
-	purple: "#324d18",
-	mint: "#5c2039",
-};
-const DARK_ON = "#f4f6f9";
+const legacyGroups = VOLUME_KEYS.map((vk) => {
+	const items = VOLUMES[vk].pages
+		.map((p) => ({ zh: p.zh, href: `/dsharness-guide/${vk}/${p.slug}/` }))
+		.filter((x) => isDirect200Href(x.href));
+	return { key: vk, zh: VOLUMES[vk].zh, items };
+}).filter((g) => g.items.length > 0);
 
-const HG_THEMES = 'html:is([data-theme="blueprint"],[data-theme="neo"])';
-
-const tabCss = TABS.map((tab) => `
-${HG_THEMES} #hg-tab-${tab.key}:checked ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { transform: translate(4px, 4px); box-shadow: none; background: var(--neo-${tab.tone}); ${tab.tone === "lime" ? "color: var(--neo-ink);" : ""} }
-${HG_THEMES} #hg-tab-${tab.key}:focus-visible ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { outline: 3px solid var(--neo-pink); outline-offset: 3px; }
-${HG_THEMES} #hg-tab-${tab.key}:checked ~ .hg-panels #hg-panel-${tab.key} { display: block; }
-html[data-theme="neo"][data-mode="dark"] #hg-tab-${tab.key}:checked ~ .hg-tabs .hg-tab[for="hg-tab-${tab.key}"] { background: ${DEEP[tab.tone] || "#2a2d5c"}; color: ${DARK_ON}; }
-`).join("");
-
-const n = TABS.length;
-const pageTitle = t("DeepSeek Harness Guide", "DeepSeek Harness 使用指南");
-const pageDesc = t(
-	`${n} tabs into DeepSeek Harness: ${TABS.map((tab) => tab.en.toLowerCase()).join(", ")}.`,
-	`DeepSeek Harness ${n} 个入口：${TABS.map((tab) => tab.zh).join("、")}。`,
-);
+const crumbItems = [
+	{ name: "首页", url: `${SITE_ORIGIN}/` },
+	{ name: "DeepSeek Harness 使用指南", url: canonicalUrl },
+];
+const jsonLd = JSON.stringify({
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "TechArticle",
+			"@id": canonicalUrl + "#overview",
+			headline: "DeepSeek Harness 使用指南",
+			description,
+			url: canonicalUrl,
+			inLanguage: "zh-CN",
+			dateModified: statsAsOf,
+			mainEntityOfPage: canonicalUrl,
+			author: { "@type": "Organization", name: "AGIDSH", url: SITE_ORIGIN + "/" },
+			publisher: { "@type": "Organization", name: "AGIDSH", url: SITE_ORIGIN + "/" },
+		},
+		{
+			"@type": "BreadcrumbList",
+			"@id": canonicalUrl + "#breadcrumb",
+			itemListElement: crumbItems.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })),
+		},
+	],
+}).replace(/</g, "\\u003c");
 ---
 
-<Base title={pageTitle} pageTitle={pageTitle} description={pageDesc}>
-	<Fragment set:html={`<style>${tabCss}</style>`} />
-	<div class="harness-guide">
-		<header class="hg-sign">
-			<span class="hg-kicker">DEEPSEEK HARNESS · GUIDE</span>
-			<h1>{t("DeepSeek Harness Guide", "DeepSeek Harness 使用指南")}</h1>
-		</header>
+<Base title="DeepSeek Harness 使用指南：六路径导学与桌面课件 | AGIDSH" description={description} canonical={canonicalUrl}>
+	<Fragment slot="head">
+		<script type="application/ld+json" is:inline set:html={jsonLd}></script>
+	</Fragment>
 
-		<div class="hg-switch">
-			{TABS.map((tab, i) => (
-				<input
-					class="hg-tab-input"
-					type="radio"
-					name="hg-tab"
-					id={`hg-tab-${tab.key}`}
-					checked={i === 0}
-				/>
-			))}
-
-			<nav class="hg-tabs" aria-label={t("Guide sections", "指南栏目")}>
-				{TABS.map((tab) => (
-					<label class={`hg-tab tone-${tab.tone}`} for={`hg-tab-${tab.key}`}>
-						<span class="hg-tab-name">{zh ? tab.zh : tab.en}</span>
-						<span class="hg-tab-go" aria-hidden="true">›</span>
-					</label>
-				))}
+	<div class="go-page">
+		<div class="go-wrap">
+			<nav class="go-crumb" aria-label="面包屑">
+				<a href="/">首页</a> <span>/</span> <span aria-current="page">使用指南</span>
 			</nav>
 
-			<div class="hg-panels">
-				{TABS.map((tab) => (
-					<section
-						class={`hg-panel tone-${tab.tone}`}
-						id={`hg-panel-${tab.key}`}
-						data-slot={tab.key}
-					>
-						{tab.volume ? (
-							<InlineDocs lang={zh ? "zh-CN" : "en"} volume={tab.volume} />
-						) : (
-							<header class="hg-panel-head">
-								<h2>{zh ? tab.zh : tab.en}</h2>
-								<p class="hg-panel-lead">{zh ? tab.leadZh : tab.leadEn}</p>
-							</header>
-						)}
-					</section>
-				))}
-			</div>
+			<header class="go-hero">
+				<div class="go-hero-main">
+					<p class="go-kicker">DEEPSEEK HARNESS GUIDE · 重排版</p>
+					<h1>{GUIDE_ROOT.titleZh}</h1>
+					<p class="go-lead">指南按「安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语」六条任务路径重排，取代原来的八卷序号结构。首批已上线 1 个总览、3 个导学速查表与 6 篇主题页，其余主题正在按波次重做并逐批把旧地址 301 到承接页。</p>
+					<div class="go-hero-actions">
+						<a class="go-btn is-primary" href="/dsharness-guide/install/desktop-app/">打开桌面客户端 12 屏互动课 →</a>
+						<a class="go-btn" href="/dsharness-guide/install/">安装与配置速查表</a>
+						<a class="go-btn" href="/dsharness-guide/reference/glossary/">40 条术语速查</a>
+					</div>
+				</div>
+				<aside class="go-status" aria-label="核对基线版本卡">
+					<h2>核对基线与版本状态</h2>
+					<dl>
+						<div><dt>桌面安装包版本</dt><dd>{OFFICIAL_DESKTOP.installerVersion}（Win x64 / Mac arm64）</dd></div>
+						<div><dt>官方文档基线 commit</dt><dd><a href={desktopCommitUrl} target="_blank" rel="noopener">{desktopCommit.slice(0, 12)}… ↗</a></dd></div>
+						<div><dt>同日最新预发布</dt><dd>{alphaTag}<span class="go-mini">（仅作对照，不与桌面端事实混写）</span></dd></div>
+						<div><dt>最近核对日期</dt><dd>{statsAsOf}</dd></div>
+					</dl>
+				</aside>
+			</header>
+
+			<section class="go-block" aria-labelledby="go-paths-title">
+				<div class="go-sec-head">
+					<h2 id="go-paths-title">六条任务路径</h2>
+					<span>在线路径点标题进导学表；整理中的路径先给旧版保留页入口</span>
+				</div>
+				<div class="go-path-grid">
+					{GUIDE_SECTIONS.map((s, i) => {
+						const leaves = onlineUnitBySection(s.key);
+						const isOnline = s.hubStatus === "online";
+						const fbLinks = (FALLBACK_LEGACY_FOR_PLANNED[s.key] || []).filter((h) => isDirect200Href(h));
+						return (
+							<article class="go-path-card">
+								<div class="go-path-top"><span>PATH {String(i + 1).padStart(2, "0")}</span><b class={isOnline ? "is-on" : ""}>{isOnline ? "导学已上线" : `第 ${s.wave} 波整理中`}</b></div>
+								<h3>{isOnline ? <a href={s.hubHref}>{s.titleZh}</a> : s.titleZh}</h3>
+								<p class="go-path-sub">{isOnline ? s.hubTableTitleZh : `导学速查表将在第 ${s.wave} 波上线`}</p>
+								{leaves.length > 0 && (
+									<ul class="go-leaf-list">
+										{leaves.map((u) => <li><a href={u.meta.canonical}>{u.meta.title}<span aria-hidden="true">→</span></a></li>)}
+									</ul>
+								)}
+								{!isOnline && (
+									<ul class="go-leaf-list">
+										{fbLinks.slice(0, 3).map((h) => <li><a href={h}>{legacyTitleByHref.get(h) || '旧版整理稿'}<span aria-hidden="true">→</span></a></li>)}
+										{s.key === "use" && <li><a href="/dsharness-guide/install/web-ui/">先看 Web UI 启动与工作区配置<span aria-hidden="true">→</span></a></li>}
+										{s.key === "arch" && <li><a href="/dsharness-guide/reference/glossary/">先查 seam、scope 等核心术语<span aria-hidden="true">→</span></a></li>}
+									</ul>
+								)}
+							</article>
+						);
+					})}
+				</div>
+			</section>
+
+			<section class="go-block" aria-labelledby="go-online-title">
+				<div class="go-sec-head">
+					<h2 id="go-online-title">已上线新页面目录（{onlineDirectoryRows.length} 个 URL）</h2>
+					<div class="go-filter-box">
+						<label for="guide-filter" class="sr-only">筛选指南页面</label>
+						<input type="search" id="guide-filter" placeholder="输入关键词筛选，如 卸载、索引、术语…" />
+						<span data-online-count>{onlineDirectoryRows.length} / {onlineDirectoryRows.length} 项</span>
+					</div>
+				</div>
+				<div class="go-online-list">
+					{onlineDirectoryRows.map((r) => (
+						<a class="go-online-row" href={r.href} data-grow-text={`${r.title} ${r.kind} ${r.note}`.toLowerCase()}>
+							<span class="go-kind">{r.kind}</span>
+							<span class="go-otitle">{r.title}</span>
+							<span class="go-onote">{r.note}</span>
+						</a>
+					))}
+				</div>
+			</section>
+
+			<section class="go-block" aria-labelledby="go-legacy-title">
+				<details class="go-details">
+					<summary id="go-legacy-title">迁移中的旧版整理页（{legacyGroups.reduce((n, g) => n + g.items.length, 0)} 篇仍返回 200，点开查看）</summary>
+					<p class="go-note">以下旧地址在本波尚未全部迁入新页面，继续保持 200 且各自带独立描述与核对日期。已完成重做的旧页已通过 301 直接跳到上方对应的新页面，不再重复列出。侧栏和页脚的内链也会直达 200 地址。</p>
+					{legacyGroups.map((g) => (
+						<div class="go-legacy-group">
+							<h3>{g.zh}（{g.items.length}）</h3>
+							<ul>
+								{g.items.map((it) => <li><a href={it.href}>{it.zh}</a></li>)}
+							</ul>
+						</div>
+					))}
+				</details>
+			</section>
+
+			<section class="go-block" aria-labelledby="go-rules-title">
+				<h2 id="go-rules-title">取材与核对规则</h2>
+				<ol class="go-rules">
+					<li>官方文档链接全部钉死 40 位 commit，不使用分支名浮动链接；桌面客户端以安装包 0.3.0-rc.5 对应标签为事实基线。</li>
+					<li>桌面界面与后台行为在实机安装环境逐项操作核对，截图先做账号与工作区脱敏，再转成公开 WebP 图。</li>
+					<li>插件总数、精选数与体检计数由服务端读取数据库实时渲染，避免正文写死统计后过期失真。</li>
+					<li>每条主题页公开完整事实核对表，标明形态、系统、核对日期与证据类型；区分「官方文档写明」与「本机实测看到」。</li>
+					<li>内链只指向直接返回 200 的地址；已完成重做的旧子页和旧卷根以 301 一跳直达承接页，未知路径返回真 404。</li>
+					<li>同一页面提供互动课件与完整文档两种读法，数据同源；关闭脚本时自动展开完整文档正文。</li>
+				</ol>
+				<p class="go-note">本指南由社区维护，非 DeepSeek 官方出品。插件目录与精选内容可前往 <a href="/plugins/">插件精选</a> 浏览；遇到报错可先查 <a href="/troubleshooting/">排错手册</a>。</p>
+			</section>
 		</div>
 	</div>
+
+	<script is:inline>
+		(function () {
+			var input = document.getElementById("guide-filter");
+			if (!input) return;
+			var rows = Array.prototype.slice.call(document.querySelectorAll("[data-grow-text]"));
+			var count = document.querySelector("[data-online-count]");
+			input.addEventListener("input", function () {
+				var q = input.value.trim().toLowerCase();
+				var n = 0;
+				rows.forEach(function (r) {
+					var ok = !q || r.getAttribute("data-grow-text").indexOf(q) !== -1;
+					r.style.display = ok ? "" : "none";
+					if (ok) n++;
+				});
+				if (count) count.textContent = n + " / " + rows.length + " 项";
+			});
+		})();
+	</script>
 </Base>
+
+<style>
+	.go-page { padding: 1.4rem 1rem 3.6rem; color: var(--neo-ink, #fff); }
+	.go-wrap { max-width: 1160px; margin: 0 auto; }
+	.go-crumb { font-size: .88rem; display: flex; gap: .45rem; margin-bottom: .9rem; color: rgba(255,255,255,.85); }
+	.go-crumb a { color: #cfe2ff; text-decoration: underline; text-underline-offset: 3px; }
+	.go-hero { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 1.2rem; margin-bottom: 1.3rem; }
+	.go-hero-main, .go-status { border: 1px solid rgba(255,255,255,.28); background: rgba(18, 42, 72, .75); border-radius: 8px; padding: 1.5rem 1.6rem; }
+	.go-kicker { margin: 0 0 .45rem; font-size: .78rem; font-weight: 700; letter-spacing: .12em; color: #9ec5ff; }
+	.go-hero h1 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 3.8vw, 2.5rem); color: #fff; }
+	.go-lead { margin: 0 0 1.1rem; line-height: 1.75; color: rgba(255,255,255,.92); }
+	.go-hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+	.go-btn { display: inline-flex; align-items: center; min-height: 42px; padding: .45rem .9rem; border: 1px solid rgba(255,255,255,.45); border-radius: 5px; color: #fff; text-decoration: none; font-weight: 600; font-size: .9rem; }
+	.go-btn:hover { background: rgba(47,111,237,.3); }
+	.go-btn.is-primary { background: #2f6fed; border-color: #2f6fed; }
+	.go-btn.is-primary:hover { background: #245fd0; }
+	.go-status h2 { margin: 0 0 .8rem; font-size: 1.05rem; color: #fff; }
+	.go-status dl { margin: 0; display: grid; gap: .6rem; }
+	.go-status dl > div { border-bottom: 1px dashed rgba(255,255,255,.2); padding-bottom: .5rem; }
+	.go-status dt { font-size: .8rem; color: #cfe2ff; }
+	.go-status dd { margin: .15rem 0 0; font-size: .92rem; color: #fff; }
+	.go-status dd a { color: #a9ccff; }
+	.go-mini { display: block; font-size: .78rem; color: rgba(255,255,255,.72); }
+	.go-block { border: 1px solid rgba(255,255,255,.24); background: rgba(22, 48, 82, .62); border-radius: 8px; padding: 1.35rem 1.5rem; margin-bottom: 1.3rem; }
+	.go-block h2 { margin: 0; font-size: 1.3rem; color: #fff; }
+	.go-sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .7rem; margin-bottom: 1rem; }
+	.go-sec-head > span { font-size: .84rem; color: rgba(255,255,255,.78); }
+	.go-path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .95rem; }
+	.go-path-card { border: 1px solid rgba(255,255,255,.24); background: rgba(14, 34, 60, .78); border-radius: 6px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .45rem; }
+	.go-path-top { display: flex; justify-content: space-between; align-items: center; font-size: .76rem; color: #cfe2ff; letter-spacing: .06em; }
+	.go-path-top b { font-weight: 600; color: rgba(255,255,255,.75); letter-spacing: 0; }
+	.go-path-top b.is-on { color: #8fd3a8; }
+	.go-path-card h3 { margin: .1rem 0; font-size: 1.12rem; color: #fff; }
+	.go-path-card h3 a { color: #fff; text-decoration: none; }
+	.go-path-card h3 a:hover { color: #9ec5ff; text-decoration: underline; }
+	.go-path-sub { margin: 0 0 .4rem; font-size: .82rem; color: rgba(255,255,255,.75); }
+	.go-leaf-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .3rem; }
+	.go-leaf-list a { display: flex; justify-content: space-between; gap: .5rem; color: #cfe2ff; text-decoration: none; font-size: .88rem; padding: .28rem .35rem; border-radius: 4px; line-height: 1.45; }
+	.go-leaf-list a:hover { background: rgba(47,111,237,.28); color: #fff; }
+	.go-filter-box { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+	.go-filter-box input { min-height: 40px; width: min(340px, 80vw); padding: .4rem .75rem; border: 1px solid rgba(255,255,255,.4); border-radius: 5px; background: rgba(10,26,46,.85); color: #fff; font: inherit; font-size: .88rem; }
+	.go-filter-box input::placeholder { color: rgba(255,255,255,.6); }
+	.go-filter-box span { font-size: .84rem; color: #cfe2ff; }
+	.go-online-list { display: grid; gap: .5rem; }
+	.go-online-row { display: grid; grid-template-columns: 120px minmax(200px, 1.1fr) minmax(0, 2fr); gap: .8rem; align-items: baseline; padding: .65rem .85rem; border: 1px solid rgba(255,255,255,.2); background: rgba(14,34,60,.72); border-radius: 5px; text-decoration: none; color: #fff; }
+	.go-online-row:hover { border-color: #5b93ff; background: rgba(47,111,237,.24); }
+	.go-kind { font-size: .78rem; color: #9ec5ff; font-weight: 700; }
+	.go-otitle { font-weight: 700; color: #fff; }
+	.go-onote { font-size: .84rem; color: rgba(255,255,255,.8); }
+	.go-details summary { cursor: pointer; font-size: 1.08rem; font-weight: 700; color: #fff; padding: .2rem 0; }
+	.go-legacy-group { margin-top: 1rem; }
+	.go-legacy-group h3 { margin: 0 0 .4rem; font-size: 1rem; color: #cfe2ff; }
+	.go-legacy-group ul { margin: 0; padding-left: 1.2rem; columns: 2; column-gap: 2rem; }
+	.go-legacy-group li { margin-bottom: .25rem; break-inside: avoid; }
+	.go-legacy-group a, .go-note a { color: #a9ccff; text-decoration: underline; text-underline-offset: 3px; }
+	.go-note { font-size: .88rem; color: rgba(255,255,255,.84); line-height: 1.65; margin: .8rem 0 .4rem; }
+	.go-rules { margin: 0; padding-left: 1.3rem; line-height: 1.85; color: rgba(255,255,255,.92); }
+	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+	@media (max-width: 980px) {
+		.go-hero, .go-path-grid { grid-template-columns: 1fr; }
+		.go-online-row { grid-template-columns: 1fr; gap: .2rem; }
+		.go-legacy-group ul { columns: 1; }
+	}
+</style>

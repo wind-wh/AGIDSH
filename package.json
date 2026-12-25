@@ -26,7 +26,9 @@
     "validate:start": "node scripts/validate-start.mjs",
     "validate:trouble": "node scripts/validate-troubleshooting.mjs",
     "px:week": "node scripts/metrics-report.mjs --week",
-    "check:site": "node scripts/site-selfcheck.mjs"
+    "check:site": "node scripts/site-selfcheck.mjs",
+    "validate:guide": "node scripts/validate-guide.mjs",
+    "test:guide": "node --test src/data/guide/legacy-redirects.test.mjs && node scripts/validate-guide.selftest.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.5",

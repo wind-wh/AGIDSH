@@ -8,7 +8,7 @@ import { getEmDashCollection, getSiteSettings } from "emdash";
 import { Image } from "emdash/ui";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
-import { VOLUMES, firstSlug, type VolumeKey } from "../data/guide-volumes";
+import { GUIDE_SECTIONS, ONLINE_UNITS } from "../data/guide/registry";
 import { NAV_SCENES, SCENE_BY_SLUG, scenePath } from "../data/scenes";
 import { CURATION_META } from "../data/curation";
 import { getCuratedCards, getSceneCards, getSceneCounts, getWeeklyBatch, type CuratedCard } from "../utils/curation-data";
@@ -151,19 +151,27 @@ const OS_BRIEF: Record<string, string[]> = {
 	],
 };
 
-// 玩法与 8 卷指南
+// 玩法与六路径指南
 const play = PLAYS[0] || null;
-const GUIDE_ORDER: VolumeKey[] = ["impression", "quickstart", "development", "cases", "reference", "ecosystem", "glossary", "resources"];
-const guideVolumes = GUIDE_ORDER.map((key) => {
-	const vol = VOLUMES[key];
-	const chapters = vol.pages.filter((p) => p.slug !== "01-index").slice(0, 3);
+const GUIDE_PLAIN_DESC: Record<string, string> = {
+	install: "官方桌面客户端安装与卸载、Web UI 启动、模型接口配置与数据目录分工。",
+	use: "聊天记录导入、运行模式与权限、自动化任务等日常使用说明（按波次整理中）。",
+	plugins: "插件目录、精选复核、索引源格式与客户端「发现」页索引机制。",
+	develop: "插件工程结构、配置补丁、工具与事件接口等开发主题（按波次整理中）。",
+	arch: "seam、作用域、轮次与生命周期等运行机制主题（按波次整理中）。",
+	reference: "核心术语、命令参数与速查手册入口，固定 commit 官方出处可回溯。",
+};
+const guideVolumes = GUIDE_SECTIONS.map((sec, i) => {
+	const onlineForSec = ONLINE_UNITS.filter((u) => u.meta.section === sec.key);
+	const isHubOnline = sec.hubStatus === "online";
 	return {
-		key,
-		zh: vol.zh,
-		descZh: vol.descZh,
-		count: vol.pages.length,
-		home: L(`dsharness-guide/${key}/${firstSlug(key)}`),
-		chapters: chapters.map((p) => ({ zh: p.zh, href: L(`dsharness-guide/${key}/${p.slug}`) })),
+		key: sec.key,
+		label: `PATH.${String(i + 1).padStart(2, "0")}`,
+		zh: sec.titleZh,
+		descZh: GUIDE_PLAIN_DESC[sec.key] || sec.hubTableTitleZh,
+		countText: onlineForSec.length ? `已上线 ${onlineForSec.length} 篇` : `第 ${sec.wave} 波整理中`,
+		home: isHubOnline ? sec.hubHref : "/dsharness-guide/",
+		chapters: onlineForSec.slice(0, 4).map((u) => ({ zh: u.meta.title, href: u.meta.canonical })),
 	};
 });
 
@@ -212,7 +220,7 @@ const fmtTime = (iso: string) => {
 
 const INDEX_FULL = `${SITE_ORIGIN}/index.json`;
 const INDEX_TOP = `${SITE_ORIGIN}/top-rank.json`;
-const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
+const guideCount = guideVolumes.reduce((sum, v) => sum + v.chapters.length, 0);
 ---
 
 <Base title={siteTitle} description={siteTagline}>
@@ -256,7 +264,7 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
 					</div>
 
 					<dl class="hp-content-ledger" aria-label="站内整理内容规模">
-						<div><dt>指南</dt><dd>{`8 卷 · ${guideCount} 页`}</dd></div>
+						<div><dt>指南</dt><dd>{`六路径 · 首批 ${guideCount} 篇`}</dd></div>
 						<div><dt>排错</dt><dd>{`${TROUBLES.length} 条指纹记录`}</dd></div>
 						<div><dt>场景整理</dt><dd>{`${NAV_SCENES.length} 个工作场景`}</dd></div>
 						<div><dt>精选复核</dt><dd>{CURATION_META.reviewedAt}</dd></div>
@@ -357,7 +365,7 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
 					))}
 					<div class="hp-terminal-foot">
 						<a href={L("start") + "#official-desktop"}>命令行 9 张实机截图 →</a>
-						<a href={L("dsharness-guide/quickstart/02-providers")}>模型配置详解 →</a>
+						<a href={L("dsharness-guide/install/providers")}>模型配置详解 →</a>
 					</div>
 				</div>
 			</div>
@@ -663,8 +671,8 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
 				<div class="hp-sec-title">
 					<span class="hp-sec-no">04</span>
 					<div>
-						<span class="hp-kicker">PLAYBOOKS & 8-VOLUME HANDBOOK</span>
-						<h2 id="hp-guide-title">玩法拆解与八卷指南地图</h2>
+						<span class="hp-kicker">PLAYBOOKS & GUIDE PATHS</span>
+						<h2 id="hp-guide-title">玩法拆解与指南路径地图</h2>
 					</div>
 				</div>
 				<div class="hp-sec-side">
@@ -712,7 +720,7 @@ const guideCount = guideVolumes.reduce((sum, v) => sum + v.count, 0);
 			<div class="hp-guide-grid">
 				{guideVolumes.map((v, i) => (
 					<article class="hp-guide-card">
-						<div class="hp-guide-top"><span>VOL.{String(i + 1).padStart(2, "0")}</span><b>{v.count} 页</b></div>
+						<div class="hp-guide-top"><span>{v.label}</span><b>{v.countText}</b></div>
 						<h3><a href={v.home}>{v.zh}</a></h3>
 						<p>{v.descZh}</p>
 						<ul>

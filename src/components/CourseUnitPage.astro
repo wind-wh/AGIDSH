@@ -1,0 +1,369 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
+import type { CourseUnit } from "../data/guide/course-unit";
+import { renderStatTokens, getStatTokenValues, type StatTokenValues } from "../data/guide/stats-tokens";
+import sourcesLock from "../data/guide/sources.lock.json";
+import {
+	ONLINE_UNITS,
+	IMAGE_MAP,
+	UNIT_INTRO,
+	GLOSSARY_TERMS,
+} from "../data/guide/registry";
+import {
+	renderScreenCard,
+	TEMPLATE_LABEL_ZH,
+	EVIDENCE_LABEL_ZH,
+	SURFACE_LABEL_ZH,
+} from "../utils/course-render";
+import courseCss from "../assets/guide/course-inline.css?raw";
+import courseJs from "../assets/guide/course-inline.js?raw";
+
+interface Props {
+	unit: CourseUnit;
+}
+
+const { unit } = Astro.props;
+const meta = unit.meta;
+const canonicalUrl = SITE_ORIGIN + meta.canonical;
+const courseEnabled = String((typeof process !== "undefined" && process.env.COURSEWARE_ENABLED) || import.meta.env.COURSEWARE_ENABLED || "1") !== "0";
+
+let tokenVals: StatTokenValues | null = null;
+try {
+	tokenVals = getStatTokenValues();
+} catch {
+	tokenVals = null;
+}
+function txt(s: string): string {
+	try {
+		return tokenVals ? renderStatTokens(s, tokenVals) : s.replace(/\{\{stat:[^}]+\}\}/g, "见页面实时统计");
+	} catch {
+		return s;
+	}
+}
+
+const verifiedDates = unit.facts.map((f) => f.verifiedAt).filter(Boolean).sort();
+const dateModified = verifiedDates.length ? verifiedDates[verifiedDates.length - 1] : (tokenVals?.statsAsOf as string) || "2026-12-25";
+const intro = UNIT_INTRO[meta.unitId] || meta.description;
+const levelLabel = meta.level === "A" ? "A 级 · 实机核对课件" : meta.level === "B" ? "B 级 · 官方文档核对" : "S 级 · 全量速查表";
+
+const hubHref = `/dsharness-guide/${meta.section}/`;
+const crumbItems = [
+	{ name: "首页", url: `${SITE_ORIGIN}/` },
+	{ name: "使用指南总览", url: `${SITE_ORIGIN}/dsharness-guide/` },
+	{ name: meta.sectionTitleZh, url: `${SITE_ORIGIN}${hubHref}` },
+	{ name: meta.title, url: canonicalUrl },
+];
+
+const jsonLd = JSON.stringify({
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "TechArticle",
+			"@id": canonicalUrl + "#article",
+			headline: meta.title,
+			description: meta.description,
+			url: canonicalUrl,
+			inLanguage: "zh-CN",
+			dateModified,
+			articleSection: meta.sectionTitleZh,
+			mainEntityOfPage: canonicalUrl,
+			author: { "@type": "Organization", name: "AGIDSH", url: SITE_ORIGIN + "/" },
+			publisher: { "@type": "Organization", name: "AGIDSH", url: SITE_ORIGIN + "/" },
+		},
+		{
+			"@type": "BreadcrumbList",
+			"@id": canonicalUrl + "#breadcrumb",
+			itemListElement: crumbItems.map((c, i) => ({
+				"@type": "ListItem",
+				position: i + 1,
+				name: c.name,
+				item: c.url,
+			})),
+		},
+	],
+}).replace(/</g, "\\u003c");
+
+const earlyModeJs = `(function(){var on=${courseEnabled ? "true" : "false"};var m="course";try{var s=localStorage.getItem("agidsh:guide-mode");if(s==="doc"||s==="course")m=s;}catch(e){}if(!on)m="doc";var d=document.documentElement;d.classList.add("js","mode-"+m);if(!on)d.classList.add("no-course");})();`;
+
+const unitJson = JSON.stringify({ screens: unit.screens }).replace(/</g, "\\u003c");
+const anchorMap: Record<string, number[]> = {};
+unit.screens.forEach((sc, i) => {
+	if (!anchorMap[sc.docAnchor]) anchorMap[sc.docAnchor] = [];
+	anchorMap[sc.docAnchor].push(i);
+});
+const anchorMapJson = JSON.stringify(anchorMap).replace(/</g, "\\u003c");
+const validDocAnchors = new Set(unit.doc.map((d) => d.id));
+
+const idxInOnline = ONLINE_UNITS.findIndex((u) => u.meta.unitId === meta.unitId);
+const prevUnit = idxInOnline > 0 ? ONLINE_UNITS[idxInOnline - 1] : null;
+const nextUnit = idxInOnline >= 0 && idxInOnline < ONLINE_UNITS.length - 1 ? ONLINE_UNITS[idxInOnline + 1] : null;
+
+const lockFiles = Object.entries((sourcesLock as any).files || {}) as Array<[string, { tag: string; blobSha: string; sourceUrl: string }]>;
+const isGlossary = meta.unitId === "reference/glossary";
+
+const headExtras = `<script type="application/ld+json">${jsonLd}</script><script>(function(){${earlyModeJs}})();</script>`;
+---
+
+<Base title={`${meta.title} | AGIDSH`} description={txt(meta.description)} canonical={canonicalUrl}>
+	<Fragment slot="head" set:html={headExtras} />
+	<Fragment set:html={`<style>\n${courseCss}\n</style>`} />
+
+	<div class="cu-scope" data-unit-id={meta.unitId}>
+		<div class="wrap">
+			<nav class="crumb" aria-label="面包屑">
+				<a href="/">首页</a> <span aria-hidden="true">/</span>
+				<a href="/dsharness-guide/">使用指南</a> <span aria-hidden="true">/</span>
+				<a href={hubHref}>{meta.sectionTitleZh}</a> <span aria-hidden="true">/</span>
+				<span aria-current="page">{meta.title}</span>
+			</nav>
+
+			<header class="hero">
+				<p class="hero-kicker">{meta.sectionTitleZh} · 互动课件与核对文档</p>
+				<h1>{meta.title}</h1>
+				<p class="hero-desc">{intro}</p>
+				<div class="badge-row">
+					<span class="pill pill-dark">{levelLabel}</span>
+					<span class="pill">{unit.screens.length} 屏课件</span>
+					<span class="pill">{unit.facts.length} 条公开事实</span>
+					<span class="pill">核对日期 {dateModified}</span>
+				</div>
+			</header>
+
+			<section class="blk" id="quick-facts" aria-labelledby="blk-quick">
+				<div class="blk-head">
+					<h2 id="blk-quick"><span class="blk-num">01</span>先看结论：速查卡</h2>
+					<p class="blk-sub">数值与界面文案均标注核对日期</p>
+				</div>
+				<div class="qf-grid">
+					{unit.quickFacts.map((q) => (
+						<div class="qf-card"><p class="qf-label">{q.label}</p><p class="qf-val">{txt(q.value)}</p>{q.factRef && <p class="fact-chips"><a class="fact-chip" href={`#fact-${q.factRef}`}>依据 {q.factRef}</a></p>}</div>
+					))}
+				</div>
+			</section>
+
+			<div class="topbar" role="region" aria-label="学习与阅读模式切换">
+				<div class="topbar-inner">
+					<div class="topbar-left">
+						<span class="proto-tag">同一来源 · 两种读法</span>
+						<span class="muted">互动沙盘与完整文档共用同一份事实数据</span>
+					</div>
+					<div class="mode-tabs" role="tablist" aria-label="学习模式">
+						<button type="button" role="tab" class="mode-tab" data-mode="course" aria-selected={courseEnabled ? "true" : "false"} aria-controls="cu-course-pane">互动课件</button>
+						<button type="button" role="tab" class="mode-tab" data-mode="doc" aria-selected={courseEnabled ? "false" : "true"} aria-controls="cu-doc-pane">完整文档</button>
+					</div>
+				</div>
+			</div>
+
+			<section class="blk cu-course-pane" id="cu-course-pane" aria-labelledby="blk-course">
+				<div class="blk-head">
+					<h2 id="blk-course"><span class="blk-num">02</span>互动课件：{unit.screens.length} 屏过一遍</h2>
+					<p class="blk-sub" data-progress-text>第 1 / {unit.screens.length} 屏</p>
+				</div>
+				<p class="muted">键盘说明：Tab 键移动焦点，Enter/空格确认；聚焦屏按钮或模式按钮后可用左右方向键切换。沙盘只在页面内模拟状态变化，不会在你的电脑上执行任何命令。</p>
+				<div class="stab-grid" role="tablist" aria-label={`课件 ${unit.screens.length} 屏导航`}>
+					{unit.screens.map((sc, i) => (
+						<button type="button" role="tab" class="stab" id={`tab-${sc.id}`} aria-controls={sc.id} aria-selected={i === 0 ? "true" : "false"} data-screen-idx={i}>
+							<span class="stab-num">{String(i + 1).padStart(2, "0")}</span>
+							<span class="stab-tpl">{TEMPLATE_LABEL_ZH[sc.template] || sc.template}</span>
+						</button>
+					))}
+				</div>
+				<div class="screen-progress-track"><div class="screen-progress-bar"></div></div>
+				<div class="screens-wrap">
+					<Fragment set:html={unit.screens.map((sc, i) => renderScreenCard(sc, i, unit.screens.length, IMAGE_MAP, validDocAnchors)).join("\n")} />
+				</div>
+			</section>
+
+			<section class="blk cu-doc-pane" id="cu-doc-pane" aria-labelledby="blk-doc">
+				<div class="blk-head">
+					<h2 id="blk-doc"><span class="blk-num">03</span>完整文档：按小节查阅</h2>
+					<p class="blk-sub">无脚本环境下本区默认完整展开</p>
+				</div>
+				<nav class="doc-toc" aria-label="文档小节目录">
+					{unit.doc.map((d) => <a href={`#${d.id}`}>{d.heading}</a>)}
+				</nav>
+				{unit.doc.map((d) => {
+					const tids = (d as unknown as { termsGroupIds?: string[] }).termsGroupIds;
+					const relTerms = tids ? GLOSSARY_TERMS.map((t, gi) => ({ ...t, gi })).filter((t) => tids.includes(t.groupId)) : [];
+					return (
+						<section class="doc-sec" id={d.id}>
+							<div class="doc-sec-head">
+								<h3>{d.heading}</h3>
+								{anchorMap[d.id] && (
+									<button type="button" class="btn btn-sm btn-ghost jump-screen-btn js-only" data-anchor={d.id}>在互动课件中查看 →</button>
+								)}
+							</div>
+							<p class="doc-concl">{txt(d.conclusionZh)}</p>
+							<p class="doc-applies">适用条件：{d.appliesLine}</p>
+							<h4>操作步骤</h4>
+							<ol class="step-list">{d.steps.map((s) => <li>{txt(s)}</li>)}</ol>
+							{d.commands && d.commands.length > 0 && (
+								<div>{d.commands.map((c) => <pre class="code-block"><code>{c}</code></pre>)}</div>
+							)}
+							{d.images && d.images.length > 0 && d.images.map((im) => {
+								const info = IMAGE_MAP[im.imageKey];
+								return info ? (
+									<figure class="doc-fig">
+										<img src={info.src} width={info.width} height={info.height} alt={im.alt} loading="lazy" decoding="async" />
+										<figcaption>{im.alt}</figcaption>
+									</figure>
+								) : null;
+							})}
+							<h4>边界与例外</h4>
+							<ul class="bound-list">{d.boundaries.map((b) => <li>{txt(b)}</li>)}</ul>
+							{relTerms.length > 0 && (
+								<div class="fact-chips"><span class="muted">本节术语：</span>{relTerms.map((t) => <a class="fact-chip" href={`#gloss-${t.gi}`}>{t.term}</a>)}</div>
+							)}
+							{d.factRefs && d.factRefs.length > 0 && (
+								<div class="fact-chips"><span class="muted">依据事实：</span>{d.factRefs.map((f) => <a class="fact-chip" href={`#fact-${f}`}>{f}</a>)}</div>
+							)}
+							{d.relatedUrl && <p><a href={d.relatedUrl}>相关核对页面 →</a></p>}
+						</section>
+					);
+				})}
+			</section>
+
+			{isGlossary && (
+				<section class="blk" id="glossary-table" aria-labelledby="blk-glossary">
+					<div class="blk-head">
+						<h2 id="blk-glossary"><span class="blk-num">04</span>术语全表：{GLOSSARY_TERMS.length} 条</h2>
+						<p class="blk-sub" data-glossary-count>显示 {GLOSSARY_TERMS.length} / {GLOSSARY_TERMS.length} 条术语</p>
+					</div>
+					<div class="table-tools">
+						<input type="search" id="glossary-filter" class="search-input" placeholder="输入术语名称、英文缩写或定义关键词筛选" aria-label="筛选术语" />
+						<button type="button" class="btn btn-sm" data-glossary-clear>清空筛选</button>
+					</div>
+					<div class="table-wrap">
+						<table class="fact-table">
+							<thead><tr><th>术语</th><th>分组</th><th>定义</th><th>出处与事实</th></tr></thead>
+							<tbody>
+								{GLOSSARY_TERMS.map((t, i) => (
+									<tr class="glossary-row" id={`gloss-${i}`} data-gtext={`${t.term} ${t.groupZh} ${t.def}`.toLowerCase()}>
+										<td class="fact-id"><strong>{t.term}</strong></td>
+										<td>{t.groupZh}</td>
+										<td>{t.def}</td>
+										<td class="fact-src">
+											<a href={t.sourceUrl} target="_blank" rel="noopener">官方原文 ↗</a>
+											<div class="ref-line"><a class="fact-chip" href={`#fact-${t.factRef}`}>{t.factRef}</a></div>
+										</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			)}
+
+			<section class="blk" id="troubles" aria-labelledby="blk-trouble">
+				<div class="blk-head">
+					<h2 id="blk-trouble"><span class="blk-num">05</span>报错与异常现象对照</h2>
+					<p class="blk-sub">先按现象定位，再查第一步动作</p>
+				</div>
+				<div class="table-wrap">
+					<table class="trouble-table">
+						<thead><tr><th>现象</th><th>常见原因</th><th>第一步核对</th><th>深入入口</th></tr></thead>
+						<tbody>
+							{unit.troubles.map((t) => (
+								<tr>
+									<td>{txt(t.symptom)}</td>
+									<td>{txt(t.cause)}</td>
+									<td>{txt(t.firstStep)}</td>
+									<td>
+										{t.troubleHref && <a href={t.troubleHref}>排错手册 ↗</a>}
+										<div class="fact-chips">{t.factRefs.map((f) => <a class="fact-chip" href={`#fact-${f}`}>{f}</a>)}</div>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<section class="blk" id="facts" aria-labelledby="blk-facts">
+				<div class="blk-head">
+					<h2 id="blk-facts"><span class="blk-num">06</span>事实核对表（{unit.facts.length} 条）</h2>
+					<p class="blk-sub">每条结论可回溯到固定版本链接或核对证据</p>
+				</div>
+				<div class="table-tools">
+					<input type="search" class="search-input" placeholder="输入关键词或编号筛选事实，如 F1、托盘、3080" aria-label="筛选事实" />
+					<button type="button" class="btn btn-sm fact-clear-btn">清空</button>
+					<span class="muted" data-fact-count>显示 {unit.facts.length} / {unit.facts.length} 条事实</span>
+				</div>
+				<div class="table-wrap">
+					<table class="fact-table">
+						<thead><tr><th>编号</th><th>白描事实</th><th>形态 / 版本 / 核对日</th><th>证据类型与来源</th></tr></thead>
+						<tbody>
+							{unit.facts.map((f) => (
+								<tr class="fact-row" id={`fact-${f.id}`} data-fact-text={`${f.id} ${txt(f.text)} ${f.version} ${f.os.join(" ")}`.toLowerCase()}>
+									<td class="fact-id">{f.id}</td>
+									<td class="fact-text">
+										{txt(f.text)}
+										{f.imageKey && IMAGE_MAP[f.imageKey] && (
+											<img src={IMAGE_MAP[f.imageKey].src} width={IMAGE_MAP[f.imageKey].width} height={IMAGE_MAP[f.imageKey].height} alt={`${f.id} 脱敏证据截图`} loading="lazy" decoding="async" style="max-width:260px;margin-top:8px;border:1px solid #cfd5e0" />
+										)}
+									</td>
+									<td>{SURFACE_LABEL_ZH[f.surface] || f.surface} · {f.version}<br /><span class="muted">{f.os.join("、")} · {f.verifiedAt}</span></td>
+									<td class="fact-src">
+										<span class={`ev-tag ev-${f.evidenceType}`}>{EVIDENCE_LABEL_ZH[f.evidenceType] || f.evidenceType}</span>
+										<div class="src-path"><a class="src-ext-link" href={f.sourceUrl} target="_blank" rel="noopener">查看来源链接 ↗</a></div>
+										{f.sourcePath && <div class="src-path">{f.sourcePath}</div>}
+										{f.evidencePath && <div class="ev-path">核对记录：{f.evidencePath}</div>}
+										{f.ref && <div class="ref-line">引用源：{f.ref}</div>}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+
+				<h3 style="margin:22px 0 10px;font-size:1.1rem">官方固定版本来源清单</h3>
+				<div class="table-wrap">
+					<table class="lock-table">
+						<thead><tr><th>官方文件路径</th><th>标签与 Git Blob SHA</th><th>永久链接</th></tr></thead>
+						<tbody>
+							{lockFiles.map(([p, info]) => (
+								<tr>
+									<td class="src-path" style="font-size:.84rem;color:#14213d">{p}</td>
+									<td class="src-path" style="color:#14213d">{info.tag}<br />{info.blobSha.slice(0, 12)}…</td>
+									<td class="fact-src"><a class="src-ext-link" href={info.sourceUrl} target="_blank" rel="noopener">固定 commit 原文 ↗</a></td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<section class="blk" id="self-test" aria-labelledby="blk-self">
+				<div class="blk-head">
+					<h2 id="blk-self"><span class="blk-num">07</span>课后自测与常见问题</h2>
+					<p class="blk-sub">点开查看参考答案与依据事实</p>
+				</div>
+				{unit.quiz.map((q, i) => (
+					<details class="qa-item">
+						<summary>自测 {i + 1}：{q.question}</summary>
+						<div class="qa-body"><p>{q.answer}</p><div class="fact-chips">{q.factRefs.map((f) => <a class="fact-chip" href={`#fact-${f}`}>{f}</a>)}</div></div>
+					</details>
+				))}
+				{unit.faq.map((q, i) => (
+					<details class="qa-item">
+						<summary>常见疑问 {i + 1}：{q.question}</summary>
+						<div class="qa-body"><p>{txt(q.answer)}</p><div class="fact-chips">{q.factRefs.map((f) => <a class="fact-chip" href={`#fact-${f}`}>{f}</a>)}</div></div>
+					</details>
+				))}
+			</section>
+
+			<section class="blk" aria-label="继续阅读">
+				<div class="screen-pager">
+					{prevUnit ? <a class="btn" href={prevUnit.meta.canonical}>← 上一篇：{prevUnit.meta.title}</a> : <span />}
+					{nextUnit ? <a class="btn btn-primary" href={nextUnit.meta.canonical}>下一篇：{nextUnit.meta.title} →</a> : <a class="btn btn-primary" href={hubHref}>返回本导学速查表 →</a>}
+				</div>
+				<p class="muted" style="margin-top:12px">还想看同组其他页面？返回 <a href={hubHref}>{meta.sectionTitleZh}导学速查表</a> 或 <a href="/dsharness-guide/">使用指南总览</a>。</p>
+			</section>
+		</div>
+	</div>
+
+	<script id="unit-json" type="application/json" set:html={unitJson}></script>
+	<script id="anchor-map" type="application/json" set:html={anchorMapJson}></script>
+	<Fragment set:html={`<script>\n${courseJs}\n</script>`} />
+</Base>

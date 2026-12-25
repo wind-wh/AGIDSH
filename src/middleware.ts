@@ -1,16 +1,20 @@
 /**
  * 旧站 URL / 旧中文前缀 → 中文单语站（2026-12-24 起全站只有中文，路径不带语言前缀）的 301 重定向。
+ * 指南旧地址迁移（16 号方案 §4、§10）：
+ *  - 位于 /zh-CN 通用跳转之前，激活的 301 规则对 /dsharness-guide/* 与 /zh-CN/dsharness-guide/* 一跳直达新目标；
+ *  - utm_* 查询串由 resolveLegacyGuide 透传，Location 不带 #hash；
+ *  - 激活的 410 规则返回 410 Gone（带 noindex 说明页）；未激活规则一律不跳转。
  *
- * 覆盖：
- * 0. 旧中文前缀：/zh-CN、/zh-CN/* -> /*（保留查询串）
+ * 其他覆盖：
+ * 0. 旧中文前缀：/zh-CN、/zh-CN/* -> /*
  * 1. 文章 .html 后缀：/blog/{slug}.html -> /blog/{slug}/
  * 2. 旧插件三段路径：/plugins/{owner}/{name}/ -> /plugins/{owner}-{name}/
  * 3. 静态数据页：/kinds.html 等 -> 对应列表页
- * 4. 旧列表页：/blog/index.html、/ai-news/index.html -> 列表页
  */
 import { defineMiddleware } from "astro:middleware";
 import { warmupXsl } from "./lib/xsl/engine";
 import { CATEGORY_TO_SCENE } from "./data/scenes";
+import { resolveLegacyGuide } from "./data/guide/legacy-redirects";
 
 const STATIC_MAP: Record<string, string> = {
 	"/about.html": "/about/",
@@ -25,8 +29,31 @@ const STATIC_MAP: Record<string, string> = {
 	"/ai-news/index/": "/ai-news/",
 };
 
+function gonePageHtml(): string {
+	return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>页面已停止维护（410）| AGIDSH</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"></head><body style="background:#1e3a5f;color:#fff;font-family:system-ui,sans-serif;line-height:1.7;padding:3rem 1.5rem;max-width:720px;margin:0 auto"><h1>该旧页已停止维护（410 Gone）</h1><p>这篇旧版整理稿的内容已不再单独维护，部分信息已并入新版指南的对应主题页。</p><p><a style="color:#9ec5ff" href="/dsharness-guide/">返回 DeepSeek Harness 使用指南总览</a></p></body></html>`;
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
 	const path = context.url.pathname;
+
+	// 0a) 指南旧地址分波迁移：必须在 /zh-CN 通用跳转之前，保证一跳直达
+	if (/^\/(zh-CN\/)?dsharness-guide(\/|$)/.test(path)) {
+		const resolved = resolveLegacyGuide(path + context.url.search);
+		if (resolved) {
+			if (resolved.status === 301 && resolved.location) {
+				return context.redirect(resolved.location, 301);
+			}
+			if (resolved.status === 410) {
+				return new Response(gonePageHtml(), {
+					status: 410,
+					headers: {
+						"Content-Type": "text/html; charset=utf-8",
+						"X-Robots-Tag": "noindex, nofollow",
+					},
+				});
+			}
+		}
+	}
 
 	// 0) 旧中文前缀 /zh-CN/* -> 根路径 301（保留查询串）
 	if (path === "/zh-CN" || path.startsWith("/zh-CN/")) {
@@ -93,8 +120,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	}
 
 	const res = await next();
-	// 启动预热（每个进程只做一次）：首个页面响应返回后，在后台把 BM25 索引建好，
-	// 第一位访客点开小深蓝时就不用再等冷启动建索引（生产约 3~7 秒）。
+	// 启动预热（每个进程只做一次）：首个页面响应返回后，在后台把 BM25 索引建好
 	const g = globalThis as any;
 	if (!g.__agidshXslWarmScheduled) {
 		g.__agidshXslWarmScheduled = true;

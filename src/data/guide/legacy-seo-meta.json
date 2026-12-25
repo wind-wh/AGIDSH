@@ -1,0 +1,338 @@
+{
+  "impression/01-index": {
+    "description": "旧版印象「DeepSeekHarness是什么」整理稿：它是DeepSeek开源的智能体工作台——不发明新模型，而是把已有的大模型变成一个真能干活的助手。先分清两个东西大部分人第……（核对2026-12-24，重排中）",
+    "dateModified": "2026-12-24",
+    "slugTitle": "DeepSeek Harness 是什么",
+    "volumeZh": "印象"
+  },
+  "impression/02-why-plugins": {
+    "description": "旧版印象「为什么一切皆插件」整理稿：\"一切皆插件\"不是一个修辞，是一条能验证的工程决定——它让替换的边界从\"改内核\"挪到了\"换一个插件\"。先说一个思维实验大部分人第一次听到\"连……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "为什么一切皆插件",
+    "volumeZh": "印象"
+  },
+  "impression/03-compare": {
+    "description": "旧版印象「和ClaudeCode、Codex有什么不同」整理稿：三者都跑同一个循环，差别不在循环里，而在\"循环周围怎么组织\"——所以不是谁更强，是三者在优化不同的问题。先看共同点……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "和 Claude Code、Codex 有什么不同",
+    "volumeZh": "印象"
+  },
+  "impression/04-what-it-does": {
+    "description": "旧版印象「能做什么，以及真实的短板」整理稿：它的能力方向很清楚——能自己往前推进的长任务；它的短板也很清楚——慢、费token、学习曲线陡。这一页不吹。前半是能干什么，后半是别人真……（核对2026-12-24，重排中）",
+    "dateModified": "2026-12-24",
+    "slugTitle": "能做什么，以及真实的短板",
+    "volumeZh": "印象"
+  },
+  "impression/05-quick-try": {
+    "description": "旧版印象「三分钟跑起来」整理稿：一条命令起服务，配一个模型密钥，选一个目录——就能开始干活。这一页只做一件事：让你亲眼看到它跑起来。它不讲原理（前面几页讲了），不讲配置细节（「快……（核对2026-12-24，重排中）",
+    "dateModified": "2026-12-24",
+    "slugTitle": "三分钟跑起来",
+    "volumeZh": "印象"
+  },
+  "impression/06-sources": {
+    "description": "旧版印象「延伸阅读与出处」整理稿：这一页把前面几页的每个关键说法，都指回它真正的出处——你不需要信我，你自己去看。一手材料材料是什么在哪产品页官方对DSH的定位与介绍，语气与措辞……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "延伸阅读与出处",
+    "volumeZh": "印象"
+  },
+  "quickstart/01-index": {
+    "description": "旧版快速入门「使用WebUI」整理稿：装好DSHarness、配上模型、选个目录，就能让助手开始干活。WebUI是最容易上手的入口——一个浏览器页面，能看文件、看会话、审批操作……（核对2026-12-24，重排中）",
+    "dateModified": "2026-12-24",
+    "slugTitle": "使用 Web UI",
+    "volumeZh": "快速入门"
+  },
+  "quickstart/02-providers": {
+    "description": "旧版快速入门「配置模型」整理稿：在「设置→模型」里填密钥或加接口，下一次请求就生效——不用重启。DSHarness支持三种接法：直接用DeepSeek官方、接入自带目录里的第三……（核对2026-12-24，重排中）",
+    "dateModified": "2026-12-24",
+    "slugTitle": "配置模型",
+    "volumeZh": "快速入门"
+  },
+  "quickstart/03-network-proxy": {
+    "description": "旧版快速入门「网络代理」整理稿：DSH走标准代理环境变量——导出两个变量就行，但有几条路径出于设计保持直连。DSH会把自己的出站请求——模型调用、网页搜索、页面抓取、走HTTP的……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "网络代理",
+    "volumeZh": "快速入门"
+  },
+  "quickstart/04-public-deployments": {
+    "description": "旧版快速入门「公开部署」整理稿：WebUI默认只监听本机，要给别人访问得放一个反向代理，并告诉DSH浏览器实际用的是哪个地址。不要拿官方桌面客户端做公网部署：官方桌面端（Desk……（核对2026-12-24，重排中）",
+    "dateModified": "2026-12-24",
+    "slugTitle": "公开部署",
+    "volumeZh": "快速入门"
+  },
+  "quickstart/05-deepseek-chat-import": {
+    "description": "旧版快速入门「导入DeepSeek对话」整理稿：把chat.deepseek.com的历史对话搬进DSH，每段对话成为工作区里的一个会话，保留原标题和时间，还能接着聊。本文假定D……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "导入 DeepSeek 对话",
+    "volumeZh": "快速入门"
+  },
+  "quickstart/06-python-sdk": {
+    "description": "旧版快速入门「PythonSDK」整理稿：把dsh当子进程用——Python通过stdio讲JSON-RPC，给你一个不用写async的同步接口。本文讲怎么装已发布的Python……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "Python SDK",
+    "volumeZh": "快速入门"
+  },
+  "quickstart/07-github-review": {
+    "description": "旧版快速入门「GitHub评审会话」整理稿：装一个可选的webhookoverlay，PR从草稿变为可评审时，DSH自动建一个只读评审会话。这个方案给dshweb加一个带签名的Gi……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "GitHub 评审会话",
+    "volumeZh": "快速入门"
+  },
+  "quickstart/08-schedule": {
+    "description": "旧版快速入门「会话内提醒」整理稿：在对话里让模型建提醒，到点把指令投进现有对话或新对话——也可以从侧栏的自动化任务页手工创建和管理。发布的Webprofile自带Schedule……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "会话内提醒",
+    "volumeZh": "快速入门"
+  },
+  "quickstart/09-mcp-memory": {
+    "description": "旧版快速入门「记忆MCP」整理稿：用三份默认关闭的参考配置，把一个第三方记忆系统接到DSH——工具会以mcp__server__tool出现在同一张工具表里。这三份配置是互操作参考……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "记忆 MCP",
+    "volumeZh": "快速入门"
+  },
+  "quickstart/10-plugin-market": {
+    "description": "旧版快速入门「插件索引」整理稿：插件索引是一个JSON文件，列出可安装的组合包；打开实验性的「自定义插件索引」后，就能在插件页的「发现」标签里浏览和安装。要发布索引，写一个（或……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "插件索引",
+    "volumeZh": "快速入门"
+  },
+  "quickstart/11-desktop-app": {
+    "description": "旧版快速入门「官方桌面客户端」整理稿：DeepSeekHarness有官方桌面客户端（DeepSeekHarnessDesktop）：不用自己装Node.js，下载安装包双击安装……（核对2026-12-24，重排中）",
+    "dateModified": "2026-12-24",
+    "slugTitle": "官方桌面客户端",
+    "volumeZh": "快速入门"
+  },
+  "development/01-index": {
+    "description": "旧版上手开发「你的代码挂在哪里」整理稿：在DSHarness里写扩展，就是写一个导出apply函数的模块——没有框架特有的继承、没有注册宏、没有特殊目录约定。这一页先给一张地图……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "你的代码挂在哪里",
+    "volumeZh": "上手开发"
+  },
+  "development/02-first-plugin": {
+    "description": "旧版上手开发「15行写第一个插件」整理稿：一个插件就是一个导出apply的模块，apply里拿到ctx，用它注册能力。就这么简单。这一页从头走一遍最小可运行路径：建目录、写插件、挂……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "15 行写第一个插件",
+    "volumeZh": "上手开发"
+  },
+  "development/03-config": {
+    "description": "旧版上手开发「插件配置」整理稿：导出一个Config类型+同名schema，用户就能在cordis.yml里给你传参，框架负责校验和补默认值。写插件时最容易犯的错，是把可调参数……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "插件配置",
+    "volumeZh": "上手开发"
+  },
+  "development/04-tools": {
+    "description": "旧版上手开发「添加工具」整理稿：用defineTool声明名字、参数、输出结构和执行函数，注册到ctx.tools，模型就能调用它。工具是DSHarness里最实用的一类扩展—……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "添加工具",
+    "volumeZh": "上手开发"
+  },
+  "development/05-framework": {
+    "description": "旧版上手开发「服务、事件与ctx」整理稿：ctx上挂着所有能力——你要么用它（inject），要么往上挂（Service），要么在它上面收发消息（emit/on）。前面几页都在\"往……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "服务、事件与 ctx",
+    "volumeZh": "上手开发"
+  },
+  "development/06-cordis-tutorial": {
+    "description": "旧版上手开发「Cordis七步教程」整理稿：Cordis是DSHarness底下的插件框架——七个小练习就能把它摸透，不需要API密钥，全部在你自己的临时目录里跑。官方这套教程……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "Cordis 七步教程",
+    "volumeZh": "上手开发"
+  },
+  "development/07-practice": {
+    "description": "旧版上手开发「实战：动态插件与LLM适配器」整理稿：这一页讲两个\"高级但常见\"的场景——把一项能力拆成三种角色的可替换包，以及给DSH接一个新模型提供方。前六页都在讲单个插件。……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "实战：动态插件与 LLM 适配器",
+    "volumeZh": "上手开发"
+  },
+  "development/08-publish": {
+    "description": "旧版上手开发「发布，以及文档没明说的四件事」整理稿：把插件打包成组合包（bundle）再用dshpluginadd装进profile；另外有四条只有读源码才能发现的事实，官方文档……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "发布，以及文档没明说的四件事",
+    "volumeZh": "上手开发"
+  },
+  "reference/01-index": {
+    "description": "旧版实战深入「架构总览」整理稿：运行中的DSH是一棵插件树，由启动时按序叠加的几层配置组合而成——没有特权内核，任何条目都能被你的patch替换。这一卷比「上手开发」更深入一层……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "架构总览",
+    "volumeZh": "实战深入"
+  },
+  "reference/02-lifecycle": {
+    "description": "旧版实战深入「一轮是怎么转的」整理稿：一个轮次从\"领取输入\"开始，循环做\"组装上下文→问模型→执行工具\"，直到不再欠活才关闭。这一页是DSH的\"心跳\"。理解了它，你看轨迹视图时……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "一轮是怎么转的",
+    "volumeZh": "实战深入"
+  },
+  "reference/03-cordis": {
+    "description": "旧版实战深入「Cordis：可逆效应」整理稿：Cordis的全部设计都围绕一句话——\"注册是可逆的副作用\"。理解了这句话，热插拔、热重载、替换提供方这些看似神奇的能力，全都是它的必然……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "Cordis：可逆效应",
+    "volumeZh": "实战深入"
+  },
+  "reference/04-seams": {
+    "description": "旧版实战深入「能力seam：能力怎么换」整理稿：一项能力如果拆成\"定义/提供方/消费方\"三个角色，就能在不改调用方的前提下替换实现。这个完整的三层就叫seam。这一页要解决一个具体问……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "能力 seam：能力怎么换",
+    "volumeZh": "实战深入"
+  },
+  "reference/05-tools": {
+    "description": "旧版实战深入「工具目录与执行流水线」整理稿：模型说\"调某个工具\"到真正执行完，中间过七道关卡——前置策略、单调守卫、审批、环绕分发、执行体、后置策略、结果定稿。每一道你都能插进去。……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "工具目录与执行流水线",
+    "volumeZh": "实战深入"
+  },
+  "reference/06-subsystems": {
+    "description": "旧版实战深入「子系统地图」整理稿：DSH有47个子系统、11个功能层。这一页给你一张地图——不问\"有哪些\"，只答\"我要改的东西在哪一层\"。官方文档把每个子系统都写了一页，但没人……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "子系统地图",
+    "volumeZh": "实战深入"
+  },
+  "reference/07-cookbook": {
+    "description": "旧版实战深入「扩展手册」整理稿：DSH有五种扩展形态——工具、钩子、UI、服务、会话格式。这一页给你\"什么需求用哪种形态\"的判断规则和最小代码。「上手开发」卷教了怎么写插件。这一……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "扩展手册",
+    "volumeZh": "实战深入"
+  },
+  "reference/08-tour": {
+    "description": "旧版实战深入「16步导览」整理稿：这份导览原本是图谱站的16步浏览路线，每步配一节\"语言课\"。这里把它压成六条主线——按\"你想搞清什么问题\"来读，而不是按顺序。图谱站的导览覆盖核心运……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "16 步导览",
+    "volumeZh": "实战深入"
+  },
+  "glossary/01-index": {
+    "description": "旧版术语「怎么用这本术语表」整理稿：每个词给一句人话，配一个\"它不是什么\"——因为DSH的术语最容易错在\"听起来像另一个东西\"。读DSH文档最挫败的体验，是每个词都认识，连起来……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "怎么用这本术语表",
+    "volumeZh": "术语"
+  },
+  "glossary/02-foundations": {
+    "description": "旧版术语「地基词」整理稿：这五个词撑起整个DSH的结构。理解了它们，\"profile里装了哪些bundle、bundle里有哪些patch\"这种句子就自动通了。agent——不……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "地基词",
+    "volumeZh": "术语"
+  },
+  "glossary/03-assembly": {
+    "description": "旧版术语「组装词」整理稿：写插件时会反复遇到这六个词：plugin、ctx、inject、service、effect、seam。它们描述\"能力怎么挂上去、怎么被找到、怎么撤下来\"……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "组装词",
+    "volumeZh": "术语"
+  },
+  "glossary/04-work": {
+    "description": "旧版术语「干活词」整理稿：一次任务从你说一句话开始，到agent停下来结束。中间经历会话→轮次→步骤。这三个词的区别，决定了你看日志时能不能看懂。session（会话）——一段连……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "干活词",
+    "volumeZh": "术语"
+  },
+  "glossary/05-shapes": {
+    "description": "旧版术语「形态与模式」整理稿：DSH有四种运行模式、两个作用域层、一个目标机制。这些词决定\"agent用什么姿势干活\"，比工具参数更影响结果。四种运行模式（preset）preset……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "形态与模式",
+    "volumeZh": "术语"
+  },
+  "glossary/06-confusions": {
+    "description": "旧版术语「三个最容易混的」整理稿：这三组词，官方文档里都出现过\"看起来差不多\"的表述，但实际含义差很远。搞混了会直接写错配置或代码。一、profile≠模型配置看起来：都在~/.……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "三个最容易混的",
+    "volumeZh": "术语"
+  },
+  "cases/01-index": {
+    "description": "旧版案例「怎么读这些案例」整理稿：这些不是\"成功故事\"，是\"完整过程记录\"——包括做错的地方、报错、返工。因为真正有价值的信息在返工里。为什么用案例而不是功能清单DSHarness……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "怎么读这些案例",
+    "volumeZh": "案例"
+  },
+  "cases/02-arxiv": {
+    "description": "旧版案例「arXiv搜索插件」整理稿：起点问题：能不能给DSH加一个\"搜arXiv论文\"的能力？——然后作者决定，干脆让模型自己写。结果：模型读完两份文档，自己拆任务、写代码……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "arXiv 搜索插件",
+    "volumeZh": "案例"
+  },
+  "cases/03-url-meta": {
+    "description": "旧版案例「URL元信息工具」整理稿：起点问题：让Agent汇总一批链接的要点，它却用bash+curl抓整个HTML，再grep/sed硬抠标题——几十KB全灌进上下文，token哗哗掉，还……（本篇核对于2026-12-23，指南改版重排进行中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "URL 元信息工具",
+    "volumeZh": "案例"
+  },
+  "cases/04-audit": {
+    "description": "旧版案例「审计：76条缺陷变4个插件」整理稿：起点问题：DSH0.1.0-rc.6刚发布，作者的第一反应是\"帮我找找毛病\"。做法：让跑在DSH里的agent对DSH自己做了深度审……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "审计：76 条缺陷变 4 个插件",
+    "volumeZh": "案例"
+  },
+  "cases/05-creator": {
+    "description": "旧版案例「创造模式五步」整理稿：起点问题：你想要一个功能（比如\"复制过的每段文字都能找回来\"）。插件市场搜不到，会写代码的同事没空——过去这事就黄了。现在：你用大白话把需求说一遍……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "创造模式五步",
+    "volumeZh": "案例"
+  },
+  "ecosystem/01-index": {
+    "description": "旧版生态「生态全貌」整理稿：agidsh.com收录了9,877个插件/皮肤/桌面端，覆盖21个分类；其中DSH真正装得上的插件包是7,707个，来自5,822个作者。这一卷不铺清单，只给你……（本篇核对于2026-12-23，指南改版重排进行中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "生态全貌",
+    "volumeZh": "生态"
+  },
+  "ecosystem/02-find": {
+    "description": "旧版生态「按你要干的活找」整理稿：21个分类不用全看。这一页按\"你想干什么\"给你入口，每类只举几个真实存在的例子。下面所有插件名和星标都来自我们索引里的真实记录。举例子是为了说明……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "按你要干的活找",
+    "volumeZh": "生态"
+  },
+  "ecosystem/03-catalog": {
+    "description": "旧版生态「插件索引是怎么运作的」整理稿：插件发现靠一个公开的静态JSON文件。agidsh.com就是这样一个索引源——你可以直接加进DSH，也可以自己搭一个。这一页讲机制。理……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "插件索引是怎么运作的",
+    "volumeZh": "生态"
+  },
+  "ecosystem/04-publish": {
+    "description": "旧版生态「发布你的插件」整理稿：给仓库补上dsh.bundle.patch→发npm→打dsh-plugin标签→我们的索引会自动收你。这一页只讲发布，不重讲怎么写插件。还没写……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "发布你的插件",
+    "volumeZh": "生态"
+  },
+  "ecosystem/05-health": {
+    "description": "旧版生态「怎么看这些数字」整理稿：生态里的数字有四种口径——收录条目、可安装包、星标、单次实测。这四种不能互相换算。这一页解决一个很具体的问题：你会遇到各种\"DSH生态有多大\"的……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "怎么看这些数字",
+    "volumeZh": "生态"
+  },
+  "resources/01-index": {
+    "description": "旧版资源「资源地图」整理稿：这一卷把一份社区维护的DSH资源清单拆开重编，并逐条拿回本站索引核对：115个GitHub仓库里，80个站内能查到详情页（60个L0通过、20个要注意），另外35……（本篇核对于2026-12-24，指南改版重排进行中）",
+    "dateModified": "2026-12-24",
+    "slugTitle": "资源地图",
+    "volumeZh": "资源"
+  },
+  "resources/02-learn": {
+    "description": "旧版资源「教程与长文」整理稿：清单里最值钱的不是插件，是6份把DSH拆开讲的中文资料，和4篇带一手背景的长帖。想少走弯路，先从这页挑一篇。先看哪一篇你的情况看这个为什么从零开始跟着做一遍De……（本篇核对于2026-12-23，指南改版重排进行中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "教程与长文",
+    "volumeZh": "资源"
+  },
+  "resources/03-clients": {
+    "description": "旧版资源「第三方客户端」整理稿：不想一直开着终端？社区做了15个项目让你换种方式用DSH：8个桌面端/发行版，7个终端、移动与Web客户端。先记住一点：它们几乎都不是插件，不能用d……（核对2026-12-24，重排中）",
+    "dateModified": "2026-12-24",
+    "slugTitle": "第三方客户端",
+    "volumeZh": "资源"
+  },
+  "resources/04-plugins-core": {
+    "description": "旧版资源「插件精选：工作流」整理稿：清单的「精选插件」共56条，分五组。上篇是前两组：工作流与Agent（16条）、上下文/会话/输入（17条）。56条里44条能在本站查到详情页（32条L0……（本篇核对于2026-12-23，指南改版重排进行中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "插件精选：工作流",
+    "volumeZh": "资源"
+  },
+  "resources/05-plugins-ui": {
+    "description": "旧版资源「插件精选：界面与执行」整理稿：下篇是另外三组：浏览器、视觉与界面（18条），沙箱与执行（4条），主题与皮肤（1条）。这一组与权限、许可证和兼容性的关联最直接。浏览器、视觉与界……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "插件精选：界面与执行",
+    "volumeZh": "资源"
+  },
+  "resources/06-integrations": {
+    "description": "旧版资源「外部集成」整理稿：DSH不该是一座孤岛。清单收了21条\"把DSH接进别的系统\"的方案：IM机器人、云资源与数据库、模型服务、可观测与用量。它们大多能装，但凭据、账号和……（核对2026-12-17，重排中）",
+    "dateModified": "2026-12-17",
+    "slugTitle": "外部集成",
+    "volumeZh": "资源"
+  },
+  "resources/07-devtools": {
+    "description": "旧版资源「开发与质检工具」整理稿：这一组是给\"造插件的人\"和\"装插件前想多看一眼的人\"的：18条工具里，有一半能在安装之前帮你少踩一个坑。装之前：体检、扫描与市场（8条）工具做什么……（核对2026-12-23，重排中）",
+    "dateModified": "2026-12-23",
+    "slugTitle": "开发与质检工具",
+    "volumeZh": "资源"
+  }
+}

@@ -1,4 +1,4 @@
-/** P7: 动态生成 sitemap.xml —— 中文单语站（2026-12-24 起），URL 由本地数据库产出 */
+/** 动态生成 sitemap.xml —— 中文单语站；指南 URL 由已上线集合 + 未激活旧子页动态计算，不写死总数 */
 import type { APIRoute } from "astro";
 import { getEmDashCollection } from "emdash";
 import { SITE_ORIGIN } from "../utils/site-data";
@@ -8,7 +8,8 @@ import { getPublishedCodes } from "../lib/eval/repo";
 import { artifactsForCode } from "../data/eval-artifacts";
 import { chronicleForCode } from "../data/eval-chronicles";
 import { PLAYS } from "../data/plays";
-import { VOLUMES, VOLUME_KEYS } from "../data/guide-volumes";
+import { LEGACY_GUIDE_REDIRECTS } from "../data/guide/legacy-redirects";
+import { ONLINE_NEW_URLS, ACTIVE_301_PATHS, ACTIVE_410_PATHS } from "../data/guide/registry";
 
 export const prerender = false;
 
@@ -21,7 +22,6 @@ export const GET: APIRoute = async () => {
 	const statics = [
 		["/", "1.0"],
 		["/plugins/", "0.8"],
-		["/dsharness-guide/", "0.8"],
 		["/dsh-plugin-index/", "0.7"],
 		["/blog/", "0.6"],
 		["/ai-news/", "0.6"],
@@ -45,19 +45,25 @@ export const GET: APIRoute = async () => {
 		getEmDashCollection("blog_posts", { locale: "zh-CN", limit: 1000 }),
 		getEmDashCollection("ai_news", { locale: "zh-CN", limit: 1000 }),
 	]);
-	for (const e of authors.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/authors/${e.slug}/`, priority: "0.6" });
-	for (const e of posts.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/blog/${e.slug}/`, priority: "0.6" });
-	for (const e of news.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/ai-news/${e.slug}/`, priority: "0.5" });
-	// 只收已发布精选（57 条 P0 → R-26b 后 72）：未入选兜底页 noindex，不进 sitemap
+	for (const e of authors.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/authors/${(e as any).slug}/`, priority: "0.6" });
+	for (const e of posts.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/blog/${(e as any).slug}/`, priority: "0.6" });
+	for (const e of news.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/ai-news/${(e as any).slug}/`, priority: "0.5" });
+	// 只收已发布精选：未入选兜底页 noindex，不进 sitemap
 	for (const c of getCuratedCards()) {
 		urls.push({ loc: `${SITE_ORIGIN}/plugins/${c.slug}/`, priority: "0.7" });
 	}
-	// 指南 8 卷全部子页（VOLUMES 单一数据源；仅收 200 且 canonical 自指的规范 URL，不含 302 卷根路径）
-	for (const vk of VOLUME_KEYS) {
-		for (const p of VOLUMES[vk].pages) {
-			urls.push({ loc: `${SITE_ORIGIN}/dsharness-guide/${vk}/${p.slug}/`, priority: "0.7" });
+
+	// 指南 URL 动态计算：已上线新 URL（总览 + 在线 hub + 在线叶子）+ 未激活 301 的旧子页（仍 200 自指 canonical）。
+	// 激活的 301 / 410 源路径与未上线过渡卷根一律不进 sitemap。
+	for (const u of ONLINE_NEW_URLS) {
+		urls.push({ loc: `${SITE_ORIGIN}${u}`, priority: u === "/dsharness-guide/" ? "0.8" : "0.7" });
+	}
+	for (const r of LEGACY_GUIDE_REDIRECTS) {
+		if (r.kind === "child" && !r.active) {
+			urls.push({ loc: `${SITE_ORIGIN}${r.path}`, priority: "0.7" });
 		}
 	}
+
 	// 场景页（全部场景各 1 页）
 	for (const s of SCENES) {
 		urls.push({ loc: `${SITE_ORIGIN}/plugins/scene/${s.slug}/`, priority: "0.7" });
@@ -76,9 +82,20 @@ export const GET: APIRoute = async () => {
 		}
 	}
 
+	// 防御：按 loc 去重，并剔除任何当前激活 301 / 410 的源路径
+	const blocked = new Set<string>([...ACTIVE_301_PATHS, ...ACTIVE_410_PATHS]);
+	const seen = new Set<string>();
+	const dedup = urls.filter((u) => {
+		if (seen.has(u.loc)) return false;
+		const p = u.loc.startsWith(SITE_ORIGIN) ? u.loc.slice(SITE_ORIGIN.length).split("#")[0].split("?")[0] : "";
+		if (p && blocked.has(p.endsWith("/") ? p : p + "/")) return false;
+		seen.add(u.loc);
+		return true;
+	});
+
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`).join("\n")}
+${dedup.map((u) => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`).join("\n")}
 </urlset>
 `;
 	return new Response(xml, {

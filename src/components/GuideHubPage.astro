@@ -1,0 +1,263 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
+import { renderStatTokens, getStatTokenValues, type StatTokenValues } from "../data/guide/stats-tokens";
+import { VOLUMES } from "../data/guide-volumes";
+import sourcesLock from "../data/guide/sources.lock.json";
+import {
+	GUIDE_SECTIONS,
+	GUIDE_LEAVES,
+	ONLINE_UNITS,
+	UNIT_INTRO,
+	HUB_SEO,
+	isDirect200Href,
+	type GuideSectionKey,
+} from "../data/guide/registry";
+
+interface Props {
+	sectionKey: GuideSectionKey;
+}
+
+const { sectionKey } = Astro.props;
+const section = GUIDE_SECTIONS.find((s) => s.key === sectionKey)!;
+const seo = HUB_SEO[sectionKey as "install" | "plugins" | "reference"];
+const canonicalUrl = SITE_ORIGIN + section.hubHref;
+const title = `${section.titleZh}导学速查 | AGIDSH`;
+
+let tv: StatTokenValues | null = null;
+try {
+	tv = getStatTokenValues();
+} catch {
+	tv = null;
+}
+const fmtStat = (s: string) => {
+	try {
+		return tv ? renderStatTokens(s, tv) : s;
+	} catch {
+		return s;
+	}
+};
+
+const onlineLeaves = ONLINE_UNITS.filter((u) => u.meta.section === sectionKey);
+const plannedLeaves = GUIDE_LEAVES.filter((l) => l.section === sectionKey && !onlineLeaves.some((u) => u.meta.canonical === l.href));
+
+const crumbItems = [
+	{ name: "首页", url: `${SITE_ORIGIN}/` },
+	{ name: "使用指南总览", url: `${SITE_ORIGIN}/dsharness-guide/` },
+	{ name: section.titleZh, url: canonicalUrl },
+];
+const jsonLd = JSON.stringify({
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "TechArticle",
+			"@id": canonicalUrl + "#article",
+			headline: `${section.titleZh}导学速查`,
+			description: seo.description,
+			url: canonicalUrl,
+			inLanguage: "zh-CN",
+			dateModified: "2026-12-25",
+			mainEntityOfPage: canonicalUrl,
+			author: { "@type": "Organization", name: "AGIDSH", url: SITE_ORIGIN + "/" },
+			publisher: { "@type": "Organization", name: "AGIDSH", url: SITE_ORIGIN + "/" },
+		},
+		{
+			"@type": "BreadcrumbList",
+			"@id": canonicalUrl + "#breadcrumb",
+			itemListElement: crumbItems.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.url })),
+		},
+	],
+}).replace(/</g, "\\u003c");
+
+const lockFiles = Object.entries((sourcesLock as any).files || {}) as Array<[string, { tag: string; blobSha: string; sourceUrl: string }]>;
+const baselines = (sourcesLock as any).baselines || {};
+const legacyRefPages = sectionKey === "reference"
+	? VOLUMES.reference.pages
+			.map((p) => ({ zh: p.zh, href: `/dsharness-guide/reference/${p.slug}/` }))
+			.filter((x) => isDirect200Href(x.href))
+	: [];
+---
+
+<Base title={title} description={seo.description} canonical={canonicalUrl}>
+	<Fragment slot="head">
+		<script type="application/ld+json" is:inline set:html={jsonLd}></script>
+	</Fragment>
+
+	<div class="gh-page">
+		<div class="gh-wrap">
+			<nav class="gh-crumb" aria-label="面包屑">
+				<a href="/">首页</a> <span>/</span>
+				<a href="/dsharness-guide/">使用指南</a> <span>/</span>
+				<span aria-current="page">{section.titleZh}</span>
+			</nav>
+
+			<header class="gh-hero">
+				<p class="gh-kicker">GUIDE HUB · 六路径导学</p>
+				<h1>{section.titleZh}导学</h1>
+				<p class="gh-lead">{seo.lead}</p>
+				<div class="gh-pills">
+					<span class="gh-pill is-accent">Wave 1 已上线</span>
+					<span class="gh-pill">速查表 {section.hubRows.length} 行</span>
+					<span class="gh-pill">已上线主题页 {onlineLeaves.length} 篇</span>
+				</div>
+			</header>
+
+			<section class="gh-block" aria-labelledby="gh-online-title">
+				<h2 id="gh-online-title">本导学已上线主题页（{onlineLeaves.length}）</h2>
+				<div class="gh-cards">
+					{onlineLeaves.map((u) => (
+						<article class="gh-card">
+							<div class="gh-card-top"><span class="gh-tag">{u.meta.level} 级</span><span>{u.screens.length} 屏 · {u.facts.length} 条事实</span></div>
+							<h3><a href={u.meta.canonical}>{u.meta.title}</a></h3>
+							<p>{UNIT_INTRO[u.meta.unitId] || u.meta.description}</p>
+							<a class="gh-more" href={u.meta.canonical}>打开主题页 →</a>
+						</article>
+					))}
+				</div>
+			</section>
+
+			{sectionKey === "plugins" && tv && (
+				<section class="gh-block" aria-labelledby="gh-stats-title">
+					<h2 id="gh-stats-title">本站插件与精选实时口径</h2>
+					<div class="gh-stats-grid">
+						<div class="gh-stat"><b>{String(tv.pluginTotal)}</b><span>目录插件总数</span></div>
+						<div class="gh-stat"><b>{String(tv.curatedCount)}</b><span>精选复核条目</span></div>
+						<div class="gh-stat"><b>{String(tv.sceneCount)}</b><span>工作场景分类</span></div>
+						<div class="gh-stat"><b>{String(tv.l0Pass)} / {String(tv.l0Warn)}</b><span>L0 通过 / 警告</span></div>
+						<div class="gh-stat"><b>{String(tv.l0Risk)} / {String(tv.l0Unchecked)}</b><span>L0 风险 / 未检</span></div>
+						<div class="gh-stat"><b>{String(tv.statsAsOf)}</b><span>统计核对日期</span></div>
+					</div>
+					<p class="gh-note">数据来自本站数据库与精选复核记录（<a href="/plugins/">插件精选门户</a>、<a href="/l0/">L0 体检页</a>、<a href="/evaluation/">评测方法</a>）。目录接口提供 <a href="https://www.agidsh.com/index.json">index.json</a> 与 <a href="https://www.agidsh.com/top-rank.json">top-rank.json</a>，但这两个文件的字段细节与桌面客户端「发现」页校验规则存在差异，直接添加前请先读 <a href="/dsharness-guide/plugins/index-source/">插件索引源添加与格式说明</a>。</p>
+				</section>
+			)}
+
+			<section class="gh-block" aria-labelledby="gh-table-title">
+				<h2 id="gh-table-title">{section.hubTableTitleZh}（{section.hubRows.length} 行）</h2>
+				<p class="gh-note">表中数值可直接复制到本地核对；尚未在本波重做的叶子项保留纯文本参数说明，不把链接指向未上线地址或 301 跳转。</p>
+				<div class="gh-table-wrap">
+					<table class="gh-table">
+						<thead><tr><th>核对项</th><th>参数与事实说明</th><th>出处 / 详情</th></tr></thead>
+						<tbody>
+							{section.hubRows.map((r) => {
+								const ok = isDirect200Href(r.href);
+								const isExt = /^https?:\/\//.test(r.href) && !r.href.startsWith("https://www.agidsh.com");
+								return (
+									<tr>
+										<td><strong>{r.label}</strong></td>
+										<td>{fmtStat(r.value)}</td>
+										<td>
+											{ok ? (
+												<a href={r.href} target={isExt ? "_blank" : undefined} rel={isExt ? "noopener" : undefined}>{isExt ? "官方原文 ↗" : "查看详情 →"}</a>
+											) : (
+												<span class="gh-pending">本波未单独成页</span>
+											)}
+										</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			{sectionKey === "reference" && (
+				<>
+					<section class="gh-block" aria-labelledby="gh-manual-title">
+						<h2 id="gh-manual-title">速查手册与原「实战深入」各篇位置说明</h2>
+						<p class="gh-lead-sm">「reference」旧卷原来存放安装之后的进阶实战与命令行说明。重排期间该卷根地址已原地升级为当前速查导学页（返回 200、不跳转），原有各篇整理稿中未激活迁移的页面仍保留 200，可从下方直达：</p>
+						<ul class="gh-link-list">
+							{legacyRefPages.map((p) => <li><a href={p.href}>{p.zh}</a></li>)}
+							<li><a href="/dsharness-guide/reference/glossary/">术语全表速查（已重做上线）</a></li>
+							<li><a href="/troubleshooting/">报错指纹排错手册</a></li>
+						</ul>
+					</section>
+
+					<section class="gh-block" aria-labelledby="gh-src-title">
+						<h2 id="gh-src-title">事实来源与核对方法</h2>
+						<p class="gh-lead-sm">桌面端事实以 GitHub 标签 <code>dsh-v0.3.0-rc.5</code>（commit <code>{String(baselines["desktop-0.3.0-rc.5"]?.commit || "").slice(0, 12)}…</code>）为基线；同日最新预发布标签 <code>{baselines["latest-prerelease-0.4.0-alpha.1"]?.tag}</code> 只用于版本差对照，不与桌面安装包实机事实混写。所有引用官方仓库的链接都钉死 40 位 commit，不使用随时变动的分支名。</p>
+						<div class="gh-table-wrap">
+							<table class="gh-table">
+								<thead><tr><th>官方文件</th><th>核对方式</th><th>固定链接</th></tr></thead>
+								<tbody>
+									{lockFiles.map(([p, info]) => (
+										<tr>
+											<td><code>{p}</code></td>
+											<td>Git Blob SHA <code>{info.blobSha.slice(0, 10)}…</code></td>
+											<td><a href={info.sourceUrl} target="_blank" rel="noopener">固定 commit 原文 ↗</a></td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+						<ul class="gh-link-list">
+							<li>界面与窗口行为：在本站核对机实际安装桌面客户端后逐项点击截图，记录进程与窗口状态变化。</li>
+							<li>命令行与配置字段：对照固定 commit 的官方 Markdown 原文与 <code>--help</code> 生成文档，并标注系统与版本号。</li>
+							<li>动态统计：插件总数、精选数与 L0 计数由服务端实时读取本站数据库渲染，不抄死数字。</li>
+						</ul>
+					</section>
+
+					<section class="gh-block" aria-labelledby="gh-rule-title">
+						<h2 id="gh-rule-title">案例与外部资料采信规则</h2>
+						<ul class="gh-link-list">
+							<li>官方文档与源码优先：能由固定版本官方文档或本机实测证实的内容，才写进速查卡。</li>
+							<li>外部文章与视频仅作线索：未在本站核对环境中复现的外部教程结论，标注来源性质，不混入实测事实。</li>
+							<li>版本与日期必须同写：桌面端 0.3.0-rc.5 的行为不直接套用到后续 0.4.x 预发布构建；版本升级后按核对日期复查。</li>
+							<li>边界不写评价：只陈述「会做什么、不会做什么、在哪台系统上核对过」，不写优劣判断。</li>
+						</ul>
+					</section>
+				</>
+			)}
+
+			{plannedLeaves.length > 0 && (
+				<section class="gh-block" aria-labelledby="gh-later-title">
+					<h2 id="gh-later-title">后续波次整理计划（暂为文字预告）</h2>
+					<ul class="gh-link-list is-plain">
+						{plannedLeaves.map((l) => <li>{l.h1}<span>（第 {l.wave} 波重做上线，当前未生成新地址链接）</span></li>)}
+					</ul>
+				</section>
+			)}
+		</div>
+	</div>
+</Base>
+
+<style>
+	.gh-page { padding: 1.4rem 1rem 3.5rem; color: var(--neo-ink, #fff); }
+	.gh-wrap { max-width: 1100px; margin: 0 auto; }
+	.gh-crumb { font-size: .88rem; opacity: .9; margin-bottom: .9rem; display: flex; flex-wrap: wrap; gap: .45rem; }
+	.gh-crumb a { color: #cfe2ff; text-decoration: underline; text-underline-offset: 3px; }
+	.gh-hero { border: 1px solid rgba(255,255,255,.28); background: rgba(18, 42, 72, .72); padding: 1.6rem 1.7rem; border-radius: 8px; margin-bottom: 1.4rem; }
+	.gh-kicker { font-size: .78rem; letter-spacing: .12em; font-weight: 700; color: #9ec5ff; margin: 0 0 .5rem; }
+	.gh-hero h1 { margin: 0 0 .7rem; font-size: clamp(1.7rem, 3.6vw, 2.4rem); }
+	.gh-lead { margin: 0 0 1rem; line-height: 1.75; color: rgba(255,255,255,.92); max-width: 900px; }
+	.gh-lead-sm { margin: 0 0 .8rem; line-height: 1.7; color: rgba(255,255,255,.9); }
+	.gh-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+	.gh-pill { border: 1px solid rgba(255,255,255,.35); padding: .2rem .65rem; border-radius: 999px; font-size: .8rem; }
+	.gh-pill.is-accent { background: #2f6fed; border-color: #2f6fed; color: #fff; font-weight: 700; }
+	.gh-block { border: 1px solid rgba(255,255,255,.24); background: rgba(22, 48, 82, .62); border-radius: 8px; padding: 1.35rem 1.5rem; margin-bottom: 1.3rem; }
+	.gh-block h2 { margin: 0 0 .9rem; font-size: 1.3rem; color: #fff; }
+	.gh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: .9rem; }
+	.gh-card { border: 1px solid rgba(255,255,255,.25); background: rgba(14, 34, 60, .75); padding: 1rem 1.1rem; border-radius: 6px; display: flex; flex-direction: column; gap: .45rem; }
+	.gh-card h3 { margin: 0; font-size: 1.08rem; line-height: 1.4; }
+	.gh-card h3 a { color: #fff; text-decoration: none; }
+	.gh-card h3 a:hover { color: #9ec5ff; text-decoration: underline; }
+	.gh-card p { margin: 0; font-size: .9rem; color: rgba(255,255,255,.85); line-height: 1.65; flex: 1; }
+	.gh-card-top { display: flex; justify-content: space-between; font-size: .78rem; color: #cfe2ff; }
+	.gh-tag { background: rgba(47,111,237,.3); padding: 0 .4rem; border-radius: 3px; }
+	.gh-more { color: #9ec5ff; font-weight: 700; font-size: .88rem; text-decoration: none; }
+	.gh-more:hover { text-decoration: underline; }
+	.gh-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .7rem; margin-bottom: .9rem; }
+	.gh-stat { border: 1px solid rgba(255,255,255,.22); background: rgba(14,34,60,.7); padding: .7rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .2rem; }
+	.gh-stat b { font-size: 1.25rem; color: #fff; }
+	.gh-stat span { font-size: .8rem; color: #cfe2ff; }
+	.gh-note { font-size: .88rem; color: rgba(255,255,255,.85); line-height: 1.65; margin: 0 0 .8rem; }
+	.gh-note a, .gh-link-list a { color: #a9ccff; text-decoration: underline; text-underline-offset: 3px; }
+	.gh-table-wrap { overflow-x: auto; border: 1px solid rgba(255,255,255,.26); border-radius: 6px; }
+	.gh-table { width: 100%; border-collapse: collapse; font-size: .88rem; background: rgba(14, 34, 60, .85); }
+	.gh-table th, .gh-table td { border-bottom: 1px solid rgba(255,255,255,.15); padding: .65rem .75rem; text-align: left; vertical-align: top; color: #fff; }
+	.gh-table th { background: rgba(47, 111, 237, .28); font-weight: 700; }
+	.gh-table a { color: #a9ccff; white-space: nowrap; }
+	.gh-pending { font-size: .8rem; color: rgba(255,255,255,.6); }
+	.gh-link-list { margin: .4rem 0 0; padding-left: 1.3rem; line-height: 1.85; }
+	.gh-link-list.is-plain li span { font-size: .84rem; color: rgba(255,255,255,.72); margin-left: .35rem; }
+	code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .86em; background: rgba(0,0,0,.25); padding: 1px 5px; border-radius: 3px; }
+</style>

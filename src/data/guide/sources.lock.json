@@ -1,0 +1,79 @@
+{
+  "repo": "deepseek-ai/deepseek-harness",
+  "capturedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
+  "baselines": {
+    "desktop-0.3.0-rc.5": {
+      "tag": "dsh-v0.3.0-rc.5",
+      "commit": "42235f1263a2e7bd2e07617d27f498dcbb77a261",
+      "noteZh": "官网桌面安装包 0.3.0-rc.5 对应标签；桌面端文档与桌面代码以此为准"
+    },
+    "latest-prerelease-0.4.0-alpha.1": {
+      "tag": "dsh-v0.4.0-alpha.1",
+      "commit": "e018ed8b99eca2bef24dcd5299146e4e9ab002c4",
+      "noteZh": "同日 GitHub 最新预发布标签；用于版本差对照与 drift 对比，不与桌面端实机事实混写"
+    }
+  },
+  "files": {
+    "apps/desktop/README.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md"
+    },
+    "docs/user/guide/desktop-uninstall-cleanup.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md"
+    },
+    "apps/desktop/docs/diagnostics/README.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "blobSha": "c593e5bdd8ec2ff406b936d89cfeb8d7d02a0fd1",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md"
+    },
+    "docs/user/guide/plugin-market.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md"
+    },
+    "docs/glossary.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "blobSha": "36e3912be7c5008344001339973623e1e22d3d4e",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/glossary.zh.md"
+    },
+    "docs/user/guide/providers.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "blobSha": "f962bc7fa6aa4c894b81497386df4b750708e765",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/providers.zh.md"
+    },
+    "docs/cli-help.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md"
+    },
+    "README.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md"
+    },
+    "docs/user/guide/network-proxy.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "blobSha": "346be090ee2429866c30d841abce832d9a0d5e56",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md"
+    },
+    "docs/user/guide/index.zh.md": {
+      "baseline": "desktop-0.3.0-rc.5",
+      "tag": "dsh-v0.3.0-rc.5",
+      "blobSha": "5d3fa1445e4f2fd71ab2ebf3446e17681902995a",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/index.zh.md"
+    }
+  }
+}
