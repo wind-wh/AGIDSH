@@ -36,7 +36,7 @@ test("8 个旧卷根：7 个 301 映射 + 1 个原地 200（reference）", () =>
 	assert.equal(LEGACY_GUIDE_KEEP_200_ROOTS[0], "/dsharness-guide/reference/");
 });
 
-const WAVE1_ACTIVE_PATHS = [
+const ONLINE_ACTIVE_PATHS = [
   "/dsharness-guide/quickstart/11-desktop-app/",
   "/dsharness-guide/quickstart/02-providers/",
   "/dsharness-guide/impression/05-quick-try/",
@@ -51,14 +51,20 @@ const WAVE1_ACTIVE_PATHS = [
   "/dsharness-guide/glossary/06-confusions/",
   "/dsharness-guide/resources/04-plugins-core/",
   "/dsharness-guide/resources/05-plugins-ui/",
+  "/dsharness-guide/quickstart/03-network-proxy/",
+  "/dsharness-guide/quickstart/04-public-deployments/",
+  "/dsharness-guide/quickstart/05-deepseek-chat-import/",
+  "/dsharness-guide/quickstart/08-schedule/",
+  "/dsharness-guide/quickstart/09-mcp-memory/",
+  "/dsharness-guide/cases/05-creator/",
   "/dsharness-guide/quickstart/",
   "/dsharness-guide/ecosystem/",
   "/dsharness-guide/glossary/"
 ];
 
-test("Wave 1 精确激活 17 条（14 子页 + 3 卷根），未激活规则默认解析返回 null", () => {
+test("Wave 1+2 精确激活 23 条（20 子页 + 3 卷根），未激活规则默认解析返回 null", () => {
 	const active = LEGACY_GUIDE_REDIRECTS.filter((r) => r.active).map((r) => r.path).sort();
-	assert.deepEqual(active, [...WAVE1_ACTIVE_PATHS].sort());
+	assert.deepEqual(active, [...ONLINE_ACTIVE_PATHS].sort());
 	for (const r of LEGACY_GUIDE_REDIRECTS) {
 		if (r.active) {
 			const res = resolveLegacyGuide(r.path);
@@ -70,8 +76,8 @@ test("Wave 1 精确激活 17 条（14 子页 + 3 卷根），未激活规则默�
 	}
 });
 
-test("所有 active 301 的目标均已在 Wave 1 上线或为跨栏目白名单（不接未上线目标）", () => {
-	const wave1Targets = new Set([
+test("所有 active 301 的目标均已上线或为跨栏目白名单（不接未上线目标）", () => {
+	const onlineTargets = new Set([
 		"/dsharness-guide/install/desktop-app/",
 		"/dsharness-guide/install/desktop-uninstall/",
 		"/dsharness-guide/install/providers/",
@@ -80,10 +86,16 @@ test("所有 active 301 的目标均已在 Wave 1 上线或为跨栏目白名单
 		"/dsharness-guide/reference/glossary/",
 		"/dsharness-guide/install/",
 		"/dsharness-guide/plugins/",
+		"/dsharness-guide/install/network-proxy/",
+		"/dsharness-guide/install/public-deployment/",
+		"/dsharness-guide/use/chat-import/",
+		"/dsharness-guide/use/modes-permissions/",
+		"/dsharness-guide/use/schedule/",
+		"/dsharness-guide/use/memory-mcp/",
 		"/plugins/",
 	]);
 	for (const r of LEGACY_GUIDE_REDIRECTS.filter((x) => x.active && x.status === 301)) {
-		assert.ok(wave1Targets.has(r.target), r.path + " target not in wave1 online set: " + r.target);
+		assert.ok(onlineTargets.has(r.target), r.path + " target not in online set: " + r.target);
 	}
 	// 对已激活的 /zh-CN 请求直接一跳到最终新目标（不传 all 也应命中）
 	const zh = resolveLegacyGuide("/zh-CN/dsharness-guide/quickstart/11-desktop-app/?utm_source=test&a=1");

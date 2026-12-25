@@ -116,7 +116,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/install/network-proxy/",
     "activeWave": 2,
-    "active": false,
+    "active": true,
     "noteZh": "网络代理页重做承接"
   },
   {
@@ -126,7 +126,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/install/public-deployment/",
     "activeWave": 2,
-    "active": false,
+    "active": true,
     "noteZh": "公网部署页重做承接"
   },
   {
@@ -136,7 +136,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/use/chat-import/",
     "activeWave": 2,
-    "active": false,
+    "active": true,
     "noteZh": "聊天导入页重做承接"
   },
   {
@@ -166,7 +166,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/use/schedule/",
     "activeWave": 2,
-    "active": false,
+    "active": true,
     "noteZh": "定时提醒页重做承接"
   },
   {
@@ -176,7 +176,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/use/memory-mcp/",
     "activeWave": 2,
-    "active": false,
+    "active": true,
     "noteZh": "记忆 MCP 页重做承接"
   },
   {
@@ -468,7 +468,7 @@ export const LEGACY_GUIDE_REDIRECTS: LegacyRedirectRule[] = [
     "status": 301,
     "target": "/dsharness-guide/use/modes-permissions/",
     "activeWave": 2,
-    "active": false,
+    "active": true,
     "noteZh": "创造模式并入模式与权限页"
   },
   {

@@ -172,7 +172,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
     "titleZh": "日常使用",
     "hubHref": "/dsharness-guide/use/",
     "wave": 2,
-    "hubStatus": "planned",
+    "hubStatus": "online",
     "hubTableTitleZh": "功能入口与前置条件速查表",
     "hubRows": [
       {
@@ -182,22 +182,22 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       },
       {
         "label": "导入包格式",
-        "value": "官方说明针对网页版导出的 ZIP 压缩包",
+        "value": "官网导出的 deepseek_data-*.zip（export_format_version 须为 3）",
         "href": "/dsharness-guide/use/chat-import/"
       },
       {
         "label": "重复导入行为",
-        "value": "以官方 deepseek-chat-import 文档与本机导入结果核对为准",
+        "value": "再次导入会重复写入已导入过的对话；官网后续新对话不会自动同步",
         "href": "/dsharness-guide/use/chat-import/"
       },
       {
         "label": "运行模式选择",
-        "value": "会话顶部模式下拉可切换运行模式（截图含「标准模式」）",
+        "value": "开启「显示代码工作视图」时，新会话模式菜单含标准、聊天、PTC、极简、创造 5 项",
         "href": "/dsharness-guide/use/modes-permissions/"
       },
       {
         "label": "权限范围下拉",
-        "value": "输入区提供权限范围下拉（截图显示「工作区内修改」）",
+        "value": "默认 3 项：仅可查看、工作区内修改、完全权限；开启实验自动授权审查后当前会话多「自动审查 EXP」",
         "href": "/dsharness-guide/use/modes-permissions/"
       },
       {
@@ -207,7 +207,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       },
       {
         "label": "定时提醒触发条件",
-        "value": "桌面端定时提醒依赖应用处于运行态并加载对应会话",
+        "value": "宿主运行时到期投递；宿主关闭期间停止调度，重启后补投逾期一次性任务或最近一次错过的重复时点",
         "href": "/dsharness-guide/use/schedule/"
       },
       {
@@ -217,12 +217,12 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       },
       {
         "label": "记忆存储位置",
-        "value": "接入记忆 MCP 后数据落点取决于所选记忆服务实现",
+        "value": "MCP Reference Memory 落盘为本地 JSONL（默认 ~/.dsh-mcp-reference-memory.jsonl）",
         "href": "/dsharness-guide/use/memory-mcp/"
       },
       {
         "label": "MCP 配置入口",
-        "value": "在配置文件或设置对应区域声明 MCP 服务参数",
+        "value": "通过 --patch 传入 MCP overlay 或合并进 profile 的 cordis.patch.yml，默认三份参考配置均关闭",
         "href": "/dsharness-guide/use/memory-mcp/"
       },
       {
@@ -253,12 +253,12 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       {
         "label": "语音输入开关",
         "value": "实验性插件「语音输入」可开启，支持云端识别或本地模型",
-        "href": "/dsharness-guide/use/modes-permissions/"
+        "href": "/plugins/"
       },
       {
         "label": "语音朗读开关",
         "value": "实验性插件「语音朗读」按字符计费，默认关闭（本次实机截图）",
-        "href": "/dsharness-guide/use/modes-permissions/"
+        "href": "/plugins/"
       },
       {
         "label": "工作区列表管理",
@@ -861,7 +861,7 @@ export const GUIDE_LEAVES: GuideLeafDef[] = [
     "section": "use",
     "slug": "modes-permissions",
     "href": "/dsharness-guide/use/modes-permissions/",
-    "h1": "四种运行模式与权限范围设置",
+    "h1": "运行模式预设与权限范围设置",
     "level": "A",
     "wave": 2,
     "sourceNoteZh": "对齐官方模式说明与实机权限下拉/开关核对",

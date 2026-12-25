@@ -20,7 +20,7 @@ interface Props {
 
 const { sectionKey } = Astro.props;
 const section = GUIDE_SECTIONS.find((s) => s.key === sectionKey)!;
-const seo = HUB_SEO[sectionKey as "install" | "plugins" | "reference"];
+const seo = HUB_SEO[sectionKey] ?? { description: `${section.titleZh}导学速查`, lead: "" };
 const canonicalUrl = SITE_ORIGIN + section.hubHref;
 const title = `${section.titleZh}导学速查 | AGIDSH`;
 
@@ -96,7 +96,7 @@ const legacyRefPages = sectionKey === "reference"
 				<h1>{section.titleZh}导学</h1>
 				<p class="gh-lead">{seo.lead}</p>
 				<div class="gh-pills">
-					<span class="gh-pill is-accent">Wave 1 已上线</span>
+					<span class="gh-pill is-accent">Wave {section.wave} 已上线</span>
 					<span class="gh-pill">速查表 {section.hubRows.length} 行</span>
 					<span class="gh-pill">已上线主题页 {onlineLeaves.length} 篇</span>
 				</div>
