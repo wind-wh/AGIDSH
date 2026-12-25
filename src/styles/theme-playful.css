@@ -3931,10 +3931,22 @@ html[data-skin="playful"] body .room-tab-count {
 html[data-skin="playful"] body .gate-door { background-image: none !important; }
 html[data-skin="playful"] body .go-sec-head span { color: #000000 !important; }
 html[data-skin="playful"] body .cu-scope .topbar .proto-tag {
-  background: #ffe66d !important;
+  background: #ffffff !important;
   color: #000000 !important;
   border: 2px solid #000000 !important;
   border-radius: 0 !important;
+  box-shadow: 3px 3px 0 #000000 !important;
+  padding: 4px 10px !important;
+  font-weight: 800 !important;
+}
+html[data-skin="playful"] body .cu-scope .topbar .mode-tabs {
+  border: 0 !important;
+  background: transparent !important;
+  gap: 6px !important;
+}
+html[data-skin="playful"] body .cu-scope .topbar .mode-tab + .mode-tab {
+  border-left: 2px solid #000000 !important;
+  margin-left: 2px !important;
 }
 
 /* Plugin cards & scene badges */
