@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "stack": "node",
+  "commands": [
+    { "name": "public-copy", "cmd": "npm run -s validate:publiccopy" },
+    { "name": "copy-guard", "cmd": "npm run -s validate:copy" },
+    { "name": "guide-guard", "cmd": "npm run -s validate:guide" },
+    { "name": "guide-selftest", "cmd": "npm run -s test:guide" },
+    { "name": "facts-guard", "cmd": "npm run -s validate:facts" },
+    { "name": "curation-guard", "cmd": "npm run -s validate:curation" },
+    { "name": "evidence-guard", "cmd": "npm run -s validate:evidence" },
+    { "name": "start-guard", "cmd": "npm run -s validate:start" },
+    { "name": "trouble-guard", "cmd": "npm run -s validate:trouble" },
+    { "name": "eval-unit", "cmd": "npm run -s test:eval" },
+    { "name": "typecheck", "cmd": "npm run -s typecheck" },
+    { "name": "build", "cmd": "npm run -s build" }
+  ],
+  "baseline": [
+    {
+      "name": "typecheck",
+      "mode": "count",
+      "regex": "-\\s*(\\d+)\\s+errors",
+      "max": 21,
+      "reason": "历史遗留 21 条 astro check 类型错误（清理前即存在，构建可通过）；只减不增，修一条把 max 调低一条，不得靠改宽配置回到绿"
+    }
+  ],
+  "allowSkip": false,
+  "cdp": {
+    "url": "http://127.0.0.1:9222"
+  },
+  "invariants": [
+    { "name": "no-unhandled-error-ui", "expr": "location.hostname !== '127.0.0.1' || !document.querySelector('[data-error], .error-boundary')" },
+    { "name": "document-alive", "expr": "location.hostname !== '127.0.0.1' || document.readyState !== \"loading\"" },
+    { "name": "skin-valid", "expr": "location.hostname !== '127.0.0.1' || ['playful','blueprint'].includes(document.documentElement.dataset.skin)" },
+    { "name": "no-horizontal-overflow", "expr": "location.hostname !== '127.0.0.1' || document.documentElement.scrollWidth <= window.innerWidth + 2" }
+  ],
+  "explore": {
+    "steps": 30,
+    "bombadil": false
+  }
+}

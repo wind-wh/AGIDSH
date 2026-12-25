@@ -7,7 +7,7 @@ AGIDSH（agidsh.com）是面向 DeepSeek Harness（DSH）的中文插件评测�
 ## 技术栈
 
 - Astro 7（SSR，`@astrojs/node`）+ EmDash CMS + SQLite（`node:sqlite`）
-- Node.js 22；单主题 Blueprint 设计（`src/styles/theme-blueprint.css`）
+- Node.js 22；双皮肤设计，默认「俏皮野兽派」，可切换「Blueprint」（`src/styles/theme-playful.css`、`src/styles/theme-blueprint.css`）
 - 小深蓝助手：`public/assets/xsl-assistant.js`（Shadow DOM）+ `src/lib/xsl/*` + `/api/chat` 等
 - TRACE-DSH：`src/lib/eval/score.js`（五维 20 项 / 封顶 / 等级）、`seed/eval/*.json`、`scripts/seed-eval.mjs`
 
