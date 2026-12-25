@@ -1,4 +1,3 @@
-/** 官方桌面客户端样板课单元数据（Wave 1 已上线；2026-12-25 按实机复核修正「发现」页事实） */
 import type { CourseUnit } from "../course-unit";
 
 export const UNIT: CourseUnit = {
@@ -1759,7 +1758,7 @@ export const UNIT: CourseUnit = {
             "prompt": "如果你在插件页「发现」标签看到「无法读取此索引」，第一步应该记录什么？",
             "options": [
               "立即卸载桌面客户端并删除 ~/.dsh",
-              "记录当前选中的索引源名称（如默认显示的 cdn.dsh.so），先点「重试」并核对自定义索引地址",
+              "记录当前选中的索引源名称与地址，先点「重试」并在「管理索引源…」核对具体错误",
               "连点五次版本号"
             ],
             "correctIndex": 1,
