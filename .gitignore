@@ -21,3 +21,7 @@ data.db*
 .emdash/
 seed/*.bak-*
 *.log
+
+# Runtime artifacts (V1.34.0)
+pnpm-lock.yaml
+data/metrics/

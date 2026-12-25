@@ -149,18 +149,18 @@
     ':host{all:initial}',
     ':host{--xsl-blue:#5FB3F0;--xsl-navy:#121D4D;--xsl-accent:#5FC0B8;--xsl-accent-glow:rgba(123,205,195,.16);--xsl-page:#01263C;--xsl-warn:#E8B84A;--xsl-danger:#FF7A6E}',
     '.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
-    '.launch{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:56px;height:56px;padding:0;border:1px solid rgba(123,205,195,.40);border-radius:50%;background:#0B2F49;cursor:pointer;z-index:900;transition:transform .2s ease-out;overflow:visible}',
+    '.launch{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:84px;height:96px;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;z-index:900;transition:transform .2s ease-out;overflow:visible;filter:drop-shadow(0 4px 10px rgba(0,10,18,.45))}',
     '.launch:hover,.launch:focus-visible{transform:scale(1.05)}',
     '.launch:active{transform:scale(.95);transition-duration:.12s}',
-    '.launch img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}',
-    '.launch .dot{position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--xsl-accent,#5FC0B8);border:2px solid var(--xsl-page,#01263C)}',
-    '.launch .busy{position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:var(--xsl-warn,#E8B84A);border:2px solid var(--xsl-page,#01263C)}',
+    '.launch img{display:block;width:100%;height:100%;border-radius:0;object-fit:contain}',
+    '.launch .dot{position:absolute;right:0;top:22px;width:12px;height:12px;border-radius:50%;background:var(--xsl-accent,#5FC0B8);border:2px solid var(--xsl-page,#01263C)}',
+    '.launch .busy{position:absolute;right:-4px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--xsl-warn,#E8B84A);border:2px solid var(--xsl-page,#01263C)}',
     '.launch:focus-visible,.p button:focus-visible,.p a:focus-visible,.p textarea:focus-visible,.tip:focus-visible{outline:2px solid var(--xsl-accent,#5FC0B8);outline-offset:2px}',
-    '.tip{position:fixed;right:24px;bottom:calc(90px + env(safe-area-inset-bottom,0px));max-width:min(300px,calc(100vw - 48px));padding:10px 13px;border-radius:14px;border:1px solid rgba(123,205,195,.30);background:#0B2F49;color:#E6F0F4;font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;cursor:pointer;z-index:900;text-align:left;white-space:normal;box-shadow:0 10px 28px -14px rgba(0,10,18,.75);animation:tipIn .24s ease-out}',
+    '.tip{position:fixed;right:24px;bottom:calc(132px + env(safe-area-inset-bottom,0px));max-width:min(300px,calc(100vw - 48px));padding:10px 13px;border-radius:14px;border:1px solid rgba(123,205,195,.30);background:#0B2F49;color:#E6F0F4;font:13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;cursor:pointer;z-index:900;text-align:left;white-space:normal;box-shadow:0 10px 28px -14px rgba(0,10,18,.75);animation:tipIn .24s ease-out}',
     '.tip .tip-q{display:block}',
     '.tip .tip-by{display:block;margin-top:4px;font-size:12px;color:#A9C3D0;text-align:right}',
     '@keyframes tipIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
-    '.panel{position:fixed;right:24px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100vw - 48px));height:min(640px,calc(100vh - 120px));display:flex;flex-direction:column;background:#0B2F49;color:#E6F0F4;border:1px solid rgba(123,205,195,.40);border-radius:16px;overflow:hidden;z-index:900;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;opacity:0;transform:translateY(8px);transition:opacity .24s cubic-bezier(.2,.8,.3,1),transform .24s cubic-bezier(.2,.8,.3,1)}',
+    '.panel{position:fixed;right:24px;bottom:calc(136px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100vw - 48px));height:min(640px,calc(100vh - 120px));display:flex;flex-direction:column;background:#0B2F49;color:#E6F0F4;border:1px solid rgba(123,205,195,.40);border-radius:16px;overflow:hidden;z-index:900;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;opacity:0;transform:translateY(8px);transition:opacity .24s cubic-bezier(.2,.8,.3,1),transform .24s cubic-bezier(.2,.8,.3,1)}',
     '.panel.on{opacity:1;transform:none;pointer-events:auto}',
     /* 2026-12-08 华哥报：收起后面板只剩 opacity:0，DOM 仍在原位置接收事件，
        鼠标划过「空白区」会误触里面的列表项/tooltip。收起即断事件。 */
@@ -245,7 +245,7 @@
     '.hist{position:absolute;inset:56px 0 auto 0;padding:8px 12px 12px;background:#0B2F49;border-bottom:1px solid rgba(123,205,195,.22);display:flex;flex-direction:column;gap:6px}',
     '.hist button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px;font-size:13px}',
     '.panel [hidden]{display:none}',
-    '@media (max-width:575px){.row .st{display:none}.row .rn{font-size:12.5px}.panel{left:0;right:0;bottom:0;width:100%;height:min(calc(var(--xsl-vh,100vh) * .72),560px);border-radius:16px 16px 0 0;border-bottom:0;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.3,1)}.panel.on{transform:none}.launch{right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}.tip{right:16px;bottom:calc(82px + env(safe-area-inset-bottom,0px))}}',
+    '@media (max-width:575px){.row .st{display:none}.row .rn{font-size:12.5px}.panel{left:0;right:0;bottom:0;width:100%;height:min(calc(var(--xsl-vh,100vh) * .72),560px);border-radius:16px 16px 0 0;border-bottom:0;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.3,1)}.panel.on{transform:none}.launch{right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:72px;height:82px}.tip{right:16px;bottom:calc(110px + env(safe-area-inset-bottom,0px))}}',
     /* 2026-12-08 华哥定：导航收窄到 84px，助手球按新栏宽重新居中。
        导航：right:24 / width:84 / top:98 / height:min(520px,100vh-220px)
        球：54px 直径，水平居中 -> right = 24 + 42 - 27 = 39
@@ -257,7 +257,7 @@
     '*,*::before,*::after{border-radius:0!important;box-shadow:none!important}',
     ':host{--xsl-blue:#4a90d9!important;--xsl-navy:#142b47!important;--xsl-accent:#a0c4e8!important;--xsl-accent-glow:rgba(74,144,217,.22)!important;--xsl-page:#1e3a5f!important;--xsl-warn:#ff6b35!important;--xsl-danger:#ff6b35!important}',
     '.panel,.tip,.panel *,.tip *{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Microsoft YaHei",monospace!important}',
-    '.launch{background:#142b47!important;border:1px solid rgba(255,255,255,.5)!important}',
+    '.launch{background:transparent!important;border:0!important}',
     '.launch .dot{border-color:#142b47!important}',
     '.tip,.panel,.head,.hist,.composer{background:#142b47!important}',
     '.tip,.panel{border-color:rgba(255,255,255,.35)!important;color:#eaf2fb!important}',
@@ -279,7 +279,7 @@
   var HTML = '<h2 class="sr">AI 助手小深蓝</h2>'
     + '<button type="button" class="tip" hidden></button>'
     + '<button type="button" class="launch" aria-expanded="false" aria-controls="xsl-panel" aria-label="打开 AI 助手小深蓝">'
-    + '<img src="' + ASSETS + 'avatar.webp" alt="" width="56" height="56" decoding="async" onerror="this.parentNode.classList.add(\'noimg\')">'
+    + '<img src="' + ASSETS + 'idle.webp" alt="" width="84" height="96" decoding="async" onerror="this.parentNode.classList.add(\'noimg\')">'
     + '<span class="dot" hidden></span><span class="busy" hidden></span></button>'
     + '<section class="p panel" id="xsl-panel" role="dialog" aria-label="小深蓝 · 社区插件助手（非官方）" hidden>'
     + '<header class="head"><span class="ava"><img src="' + ASSETS + 'avatar.webp" alt="" width="40" height="40" decoding="async"></span>'

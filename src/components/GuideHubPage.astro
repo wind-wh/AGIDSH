@@ -2,7 +2,6 @@
 import Base from "../layouts/Base.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
 import { renderStatTokens, getStatTokenValues, type StatTokenValues } from "../data/guide/stats-tokens";
-import sourcesLock from "../data/guide/sources.lock.json";
 import {
 	GUIDE_SECTIONS,
 	ONLINE_UNITS,
@@ -66,8 +65,6 @@ const jsonLd = JSON.stringify({
 	],
 }).replace(/</g, "\\u003c");
 
-const lockFiles = Object.entries((sourcesLock as any).files || {}) as Array<[string, { tag: string; blobSha: string; sourceUrl: string }]>;
-const baselines = (sourcesLock as any).baselines || {};
 ---
 
 <Base title={title} description={seo.description} canonical={canonicalUrl}>
@@ -84,24 +81,24 @@ const baselines = (sourcesLock as any).baselines || {};
 			</nav>
 
 			<header class="gh-hero">
-				<p class="gh-kicker">GUIDE HUB · 六路径导学</p>
+				<p class="gh-kicker">GUIDE HUB · 六条学习路径导学</p>
 				<h1>{section.titleZh}导学</h1>
 				<p class="gh-lead">{seo.lead}</p>
 				<div class="gh-pills">
 					<span class="gh-pill is-accent">速查表 {section.hubRows.length} 行</span>
-					<span class="gh-pill">主题页 {onlineLeaves.length} 篇</span>
+					<span class="gh-pill">主题课 {onlineLeaves.length} 节</span>
 				</div>
 			</header>
 
 			<section class="gh-block" aria-labelledby="gh-online-title">
-				<h2 id="gh-online-title">本路径主题页（{onlineLeaves.length}）</h2>
+				<h2 id="gh-online-title">本路径主题课（{onlineLeaves.length}）</h2>
 				<div class="gh-cards">
 					{onlineLeaves.map((u) => (
 						<article class="gh-card">
 							<div class="gh-card-top"><span class="gh-tag">{u.meta.level} 级</span><span>{u.screens.length} 屏 · {u.facts.length} 条事实</span></div>
 							<h3><a href={u.meta.canonical}>{u.meta.title}</a></h3>
 							<p>{UNIT_INTRO[u.meta.unitId] || u.meta.description}</p>
-							<a class="gh-more" href={u.meta.canonical}>打开主题页 →</a>
+							<a class="gh-more" href={u.meta.canonical}>开始上课 →</a>
 						</article>
 					))}
 				</div>
@@ -165,39 +162,6 @@ const baselines = (sourcesLock as any).baselines || {};
 						</ul>
 					</section>
 
-					<section class="gh-block" aria-labelledby="gh-src-title">
-						<h2 id="gh-src-title">事实来源与核对方法</h2>
-						<p class="gh-lead-sm">桌面端事实以 GitHub 标签 <code>dsh-v0.3.0-rc.5</code>（commit <code>{String(baselines["desktop-0.3.0-rc.5"]?.commit || "").slice(0, 12)}…</code>）为基线；同日最新预发布标签 <code>{baselines["latest-prerelease-0.4.0-alpha.1"]?.tag}</code> 只用于版本差对照，不与桌面安装包实机事实混写。所有引用官方仓库的链接都钉死 40 位 commit，不使用随时变动的分支名。</p>
-						<div class="gh-table-wrap">
-							<table class="gh-table">
-								<thead><tr><th>官方文件</th><th>核对方式</th><th>固定链接</th></tr></thead>
-								<tbody>
-									{lockFiles.map(([p, info]) => (
-										<tr>
-											<td><code>{p}</code></td>
-											<td>Git Blob SHA <code>{info.blobSha.slice(0, 10)}…</code></td>
-											<td><a href={info.sourceUrl} target="_blank" rel="noopener">固定 commit 原文 ↗</a></td>
-										</tr>
-									))}
-								</tbody>
-							</table>
-						</div>
-						<ul class="gh-link-list">
-							<li>界面与窗口行为：在本站核对机实际安装桌面客户端后逐项点击截图，记录进程与窗口状态变化。</li>
-							<li>命令行与配置字段：对照固定 commit 的官方 Markdown 原文与 <code>--help</code> 生成文档，并标注系统与版本号。</li>
-							<li>动态统计：插件总数、精选数与 L0 计数由服务端实时读取本站数据库渲染，不抄死数字。</li>
-						</ul>
-					</section>
-
-					<section class="gh-block" aria-labelledby="gh-rule-title">
-						<h2 id="gh-rule-title">案例与外部资料采信规则</h2>
-						<ul class="gh-link-list">
-							<li>官方文档与源码优先：能由固定版本官方文档或本机实测证实的内容，才写进速查卡。</li>
-							<li>外部文章与视频仅作线索：未在本站核对环境中复现的外部教程结论，标注来源性质，不混入实测事实。</li>
-							<li>版本与日期必须同写：桌面端 0.3.0-rc.5 的行为不直接套用到后续 0.4.x 预发布构建；版本升级后按核对日期复查。</li>
-							<li>边界不写评价：只陈述「会做什么、不会做什么、在哪台系统上核对过」，不写优劣判断。</li>
-						</ul>
-					</section>
 				</>
 			)}
 

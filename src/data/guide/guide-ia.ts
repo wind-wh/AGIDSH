@@ -35,7 +35,7 @@ export interface GuideLeafDef {
 
 export const GUIDE_ROOT = {
 	href: "/dsharness-guide/",
-	titleZh: "DeepSeek Harness 使用指南",
+	titleZh: "DeepSeek Harness 大讲堂",
 	wave: 1,
 } as const;
 

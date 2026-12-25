@@ -130,24 +130,19 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 				</div>
 			</header>
 
-			<section class="blk" id="quick-facts" aria-labelledby="blk-quick">
-				<div class="blk-head">
-					<h2 id="blk-quick"><span class="blk-num">01</span>先看结论：速查卡</h2>
-					<p class="blk-sub">数值与界面文案均标注核对日期</p>
-				</div>
+			<details class="blk cu-fold" id="quick-facts">
+				<summary class="cu-fold-head"><span class="blk-num">01</span><span class="cu-fold-title" id="blk-quick">速查卡 · {unit.quickFacts.length} 条</span><span class="cu-fold-meta">数值与界面文案均标注核对日期</span></summary>
+				<div class="cu-fold-body">
 				<div class="qf-grid">
 					{unit.quickFacts.map((q) => (
 						<div class="qf-card"><p class="qf-label">{q.label}</p><p class="qf-val">{txt(q.value)}</p>{q.factRef && <p class="fact-chips"><a class="fact-chip" href={`#fact-${q.factRef}`}>依据 {q.factRef}</a></p>}</div>
 					))}
 				</div>
-			</section>
+				</div>
+			</details>
 
 			<div class="topbar" role="region" aria-label="学习与阅读模式切换">
 				<div class="topbar-inner">
-					<div class="topbar-left">
-						<span class="proto-tag">同一来源 · 两种读法</span>
-						<span class="muted">互动沙盘与完整文档共用同一份事实数据</span>
-					</div>
 					<div class="mode-tabs" role="tablist" aria-label="学习模式">
 						<button type="button" role="tab" class="mode-tab" data-mode="course" aria-selected={courseEnabled ? "true" : "false"} aria-controls="cu-course-pane">互动课件</button>
 						<button type="button" role="tab" class="mode-tab" data-mode="doc" aria-selected={courseEnabled ? "false" : "true"} aria-controls="cu-doc-pane">完整文档</button>
@@ -225,11 +220,9 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 			</section>
 
 			{isGlossary && (
-				<section class="blk" id="glossary-table" aria-labelledby="blk-glossary">
-					<div class="blk-head">
-						<h2 id="blk-glossary"><span class="blk-num">04</span>术语全表：{GLOSSARY_TERMS.length} 条</h2>
-						<p class="blk-sub" data-glossary-count>显示 {GLOSSARY_TERMS.length} / {GLOSSARY_TERMS.length} 条术语</p>
-					</div>
+				<details class="blk cu-fold" id="glossary-table">
+					<summary class="cu-fold-head"><span class="blk-num">04</span><span class="cu-fold-title" id="blk-glossary">术语全表 · {GLOSSARY_TERMS.length} 条</span><span class="cu-fold-meta" data-glossary-count>显示 {GLOSSARY_TERMS.length} / {GLOSSARY_TERMS.length} 条术语</span></summary>
+					<div class="cu-fold-body">
 					<div class="table-tools">
 						<input type="search" id="glossary-filter" class="search-input" placeholder="输入术语名称、英文缩写或定义关键词筛选" aria-label="筛选术语" />
 						<button type="button" class="btn btn-sm" data-glossary-clear>清空筛选</button>
@@ -252,14 +245,13 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 							</tbody>
 						</table>
 					</div>
-				</section>
+					</div>
+				</details>
 			)}
 
-			<section class="blk" id="troubles" aria-labelledby="blk-trouble">
-				<div class="blk-head">
-					<h2 id="blk-trouble"><span class="blk-num">05</span>报错与异常现象对照</h2>
-					<p class="blk-sub">先按现象定位，再查第一步动作</p>
-				</div>
+			<details class="blk cu-fold" id="troubles">
+				<summary class="cu-fold-head"><span class="blk-num">05</span><span class="cu-fold-title" id="blk-trouble">报错与异常现象对照 · {unit.troubles.length} 条</span><span class="cu-fold-meta">先按现象定位，再查第一步动作</span></summary>
+				<div class="cu-fold-body">
 				<div class="table-wrap">
 					<table class="trouble-table">
 						<thead><tr><th>现象</th><th>常见原因</th><th>第一步核对</th><th>深入入口</th></tr></thead>
@@ -278,13 +270,12 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 						</tbody>
 					</table>
 				</div>
-			</section>
+					</div>
+				</details>
 
-			<section class="blk" id="facts" aria-labelledby="blk-facts">
-				<div class="blk-head">
-					<h2 id="blk-facts"><span class="blk-num">06</span>事实核对表（{unit.facts.length} 条）</h2>
-					<p class="blk-sub">每条结论可回溯到固定版本链接或核对证据</p>
-				</div>
+			<details class="blk cu-fold" id="facts">
+				<summary class="cu-fold-head"><span class="blk-num">06</span><span class="cu-fold-title" id="blk-facts">事实核对表 · {unit.facts.length} 条</span><span class="cu-fold-meta">每条结论可回溯到固定版本链接或核对证据</span></summary>
+				<div class="cu-fold-body">
 				<div class="table-tools">
 					<input type="search" class="search-input" placeholder="输入关键词或编号筛选事实，如 F1、托盘、3080" aria-label="筛选事实" />
 					<button type="button" class="btn btn-sm fact-clear-btn">清空</button>
@@ -332,13 +323,12 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 						</tbody>
 					</table>
 				</div>
-			</section>
+					</div>
+				</details>
 
-			<section class="blk" id="self-test" aria-labelledby="blk-self">
-				<div class="blk-head">
-					<h2 id="blk-self"><span class="blk-num">07</span>课后自测与常见问题</h2>
-					<p class="blk-sub">点开查看参考答案与依据事实</p>
-				</div>
+			<details class="blk cu-fold" id="self-test">
+				<summary class="cu-fold-head"><span class="blk-num">07</span><span class="cu-fold-title" id="blk-self">课后自测与常见问题 · {unit.quiz.length + unit.faq.length} 题</span><span class="cu-fold-meta">点开查看参考答案与依据事实</span></summary>
+				<div class="cu-fold-body">
 				{unit.quiz.map((q, i) => (
 					<details class="qa-item">
 						<summary>自测 {i + 1}：{q.question}</summary>
@@ -351,7 +341,8 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 						<div class="qa-body"><p>{txt(q.answer)}</p><div class="fact-chips">{q.factRefs.map((f) => <a class="fact-chip" href={`#fact-${f}`}>{f}</a>)}</div></div>
 					</details>
 				))}
-			</section>
+					</div>
+				</details>
 
 			<section class="blk" aria-label="继续阅读">
 				<div class="screen-pager">

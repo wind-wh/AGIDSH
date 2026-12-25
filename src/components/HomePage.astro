@@ -151,7 +151,7 @@ const OS_BRIEF: Record<string, string[]> = {
 	],
 };
 
-// 玩法与六路径指南
+// 玩法与六条学习路径指南
 const play = PLAYS[0] || null;
 const GUIDE_PLAIN_DESC: Record<string, string> = {
 	install: "官方桌面客户端安装与卸载、Web UI 启动、模型接口配置与数据目录分工。",
@@ -169,7 +169,7 @@ const guideVolumes = GUIDE_SECTIONS.map((sec, i) => {
 		label: `路径 ${i + 1}`,
 		zh: sec.titleZh,
 		descZh: GUIDE_PLAIN_DESC[sec.key] || sec.hubTableTitleZh,
-		countText: `${onlineForSec.length} 篇主题页`,
+		countText: `${onlineForSec.length} 节主题课`,
 		home: isHubOnline ? sec.hubHref : "/dsharness-guide/",
 		chapters: onlineForSec.slice(0, 4).map((u) => ({ zh: u.meta.title, href: u.meta.canonical })),
 	};
@@ -265,7 +265,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					</div>
 
 					<dl class="hp-content-ledger" aria-label="站内整理内容规模">
-						<div><dt>指南</dt><dd>{`六路径 · ${GUIDE_SECTIONS.length} 张导学速查表 + ${ONLINE_TOTAL_COUNT} 篇主题页`}</dd></div>
+						<div><dt>指南</dt><dd>{`六条学习路径 · ${GUIDE_SECTIONS.length} 张导学速查表 + ${ONLINE_TOTAL_COUNT} 节互动主题课`}</dd></div>
 						<div><dt>排错</dt><dd>{`${TROUBLES.length} 条指纹记录`}</dd></div>
 						<div><dt>场景整理</dt><dd>{`${NAV_SCENES.length} 个工作场景`}</dd></div>
 						<div><dt>精选复核</dt><dd>{CURATION_META.reviewedAt}</dd></div>

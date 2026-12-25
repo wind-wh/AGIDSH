@@ -438,6 +438,32 @@
     });
   });
 
+
+  // ---- V1.34.0: 折叠块（<details class="cu-fold">）内的锚点定位自动展开 ----
+  function openFoldAncestors(el) {
+    var p = el;
+    while (p) {
+      if (p.tagName === "DETAILS" && p.classList && p.classList.contains("cu-fold") && !p.open) p.open = true;
+      p = p.parentElement;
+    }
+  }
+  document.addEventListener("click", function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute("href").slice(1);
+    var target = id && document.getElementById(id);
+    if (target) openFoldAncestors(target);
+  });
+  window.addEventListener("hashchange", function () {
+    var id = location.hash ? location.hash.slice(1) : "";
+    var target = id && document.getElementById(id);
+    if (target) openFoldAncestors(target);
+  });
+  if (location.hash) {
+    var h0 = document.getElementById(location.hash.slice(1));
+    if (h0) openFoldAncestors(h0);
+  }
+
   var courseOn = window.__COURSE_ENABLED__ !== false;
   setMode(!courseOn || root.classList.contains('mode-doc') ? 'doc' : 'course', false);
   showScreen(0, false);

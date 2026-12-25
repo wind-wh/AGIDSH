@@ -1,13 +1,15 @@
 ---
 /**
- * 阅读走廊 —— 一条拐着弯的通道，两侧开着不同的门。
+ * 阅读走廊 —— 一条九扇门的走廊，每扇门后是一个放满阅读的房间。
  *
  * 两种视图共用这一页（由 ?door= 决定）：
- * 1) 走廊视图：SVG 折线画出蜿蜒路径，七扇门贴着路径左右错落排布。
- * 2) 房间视图：?door=<key> 时走廊推近，当前门打开，房间墙上挂着这一门的文章目录。
+ * 1) 走廊视图：通栏页头（大字 + 读数 + 九扇门跳转索引）+ 门牌网格（三条过道分组）+ 最近更新 + 结束句。
+ * 2) 房间视图：?door=<key> 时打开这扇门，按月列出这一门的全部文章。
  *
- * 内容分区的规则见 utils/corridor-doors.ts —— 数据库里没有主题 taxonomy，
- * 所以门是按语义关键词把现有条目就近归类的，规则和取舍理由都写在那里。
+ * V1.34.0 重设计 v2：
+ * - 门牌网格分成三条过道（本站三条 / AI 资讯三条 / 其余三条），带过道标签，找门更快；
+ * - 房间视图的九个门牌做成真实分页（不再让激活态只剩「白块」不可读）；
+ * - 数据、URL、分类规则（corridor-doors.ts）与 /ai-news/ 入口均不变。
  */
 import { getEmDashCollection } from "emdash";
 import { Image } from "emdash/ui";
@@ -44,8 +46,7 @@ const setCache = (hint: unknown) => {
 	if (Astro.cache?.enabled && hint) Astro.cache.set(hint as any);
 };
 const orderBy = { source_date: "desc" } as Record<string, "asc" | "desc">;
-/* 只取当前语言的条目：中英各 180 / 198 篇严格配对（translation_group 相同）。
-   早先两侧都取回来混排，导致中文页上混进英文标题，总数也被算成两倍。 */
+/* 只取当前语言的条目：中英各 180 / 198 篇严格配对（translation_group 相同）。 */
 const [deepRows, flashRows] = await Promise.all([
 	fetchAllEntries(getEmDashCollection as any, "blog_posts", orderBy, setCache, { locale }),
 	fetchAllEntries(getEmDashCollection as any, "ai_news", orderBy, setCache, { locale }),
@@ -80,8 +81,7 @@ const toItem = (e: any, kind: Kind): Item => {
 	);
 	const title = String(d.title ?? e.slug ?? "");
 	const excerpt = String(d.excerpt ?? "");
-	/* 栏目一律以线上站已定好的归属为准（线上 27 篇跨栏，所以是数组）。
-	   查不到时才退回标题关键词 —— 实际只有 2 条空标题占位会走到这条路。 */
+	/* 栏目一律以线上站已定好的归属为准（线上 27 篇跨栏，所以是数组）。 */
 	const collection = kind === "deep" ? "blog_posts" : "ai_news";
 	const doors = doorsOf(collection, String(e.slug ?? ""));
 	return {
@@ -116,11 +116,8 @@ for (const item of all) {
 		byDoor.set(key, arr);
 	}
 }
-/* 每门内的条目按时间倒序（byDoor 是按 all 顺序 push 的，all 已排好，无需重复排序） */
 
-/* 站点读数：插件 / 作者 / 星标走 site-stats（60 秒缓存，COUNT/SUM 口径，不拉全量行）。
-   2026-12-24 性能优化：此前用 fetchAllEntries 拉 10,751 条插件 + 373 位作者只为取 length，
-   单次渲染约 6 秒。 */
+/* 站点读数：插件 / 作者 / 星标走 site-stats（60 秒缓存，COUNT/SUM 口径，不拉全量行）。 */
 const site = getSiteStats();
 const stats = siteStats({
 	plugins: site.plugins,
@@ -130,7 +127,7 @@ const stats = siteStats({
 	latest: all[0]?.dateLabel ?? "—",
 });
 
-/** 九扇门，每扇门的篇数与最近一篇文章。 */
+/** 九扇门：篇数、最近一篇、以及最新文章的门色标签。 */
 const doors = DOORS.map((d, i) => {
 	const items = byDoor.get(d.key) ?? [];
 	return {
@@ -141,8 +138,45 @@ const doors = DOORS.map((d, i) => {
 	};
 }).filter((d) => d.count > 0);
 
+/**
+ * 三条过道：把九扇门按来源分组，门牌网格按过道成行，读者一眼能按主题找门。
+ * 分组规则固定：前三条为本站栏目，中间三条为 AI 资讯，其余归「更多方向」。
+ */
+const aisleDefs = [
+	{
+		key: "site",
+		zh: "本站栏目",
+		en: "Site desks",
+		hintZh: "本站动态、插件精选、学习笔记",
+		hintEn: "Site updates, plugin picks and study notes",
+	},
+	{
+		key: "news",
+		zh: "AI 资讯",
+		en: "AI news desks",
+		hintZh: "智能体、开源权重、教程",
+		hintEn: "Agents, open weights and tutorials",
+	},
+	{
+		key: "more",
+		zh: "更多方向",
+		en: "More desks",
+		hintZh: "语音、机器人与政策研究",
+		hintEn: "Voice, robotics and policy research",
+	},
+];
+const aisles = aisleDefs.map((a, idx) => {
+	const list =
+		idx === 0
+			? doors.filter((d) => ["site", "plugins", "notes"].includes(d.key))
+			: idx === 1
+				? doors.filter((d) => ["agents", "open-source", "tutorials"].includes(d.key))
+				: doors.filter((d) => !["site", "plugins", "notes", "agents", "open-source", "tutorials"].includes(d.key));
+	return { ...a, doors: list };
+}).filter((a) => a.doors.length > 0);
+
 const totalReads = all.length;
-const fullRooms = doors.filter((d) => d.count >= 20).length;
+const latestReads = all.slice(0, 8);
 
 /** 指向某个门的 URL：保留语言前缀，清掉分页参数。 */
 const doorHref = (key: DoorKey | null) => {
@@ -159,152 +193,193 @@ for (const item of roomItems) {
 	else roomMonths.push({ key: item.monthKey, label: item.monthLabel, items: [item] });
 }
 
+/** 门色 → 中文短标签（用于最近更新条带）。 */
+const kindLabel = (item: Item) =>
+	item.kind === "deep" ? t("DEPTH", "深度") : t("FLASH", "快讯");
+
 const pageTitle = openDoor
 	? `${zh ? openDoor.zh : openDoor.en} · ${t("Reading Corridor", "阅读走廊")}`
 	: t("Reading Corridor", "阅读走廊");
 const pageDesc = openDoor
 	? t("Articles on the shelf of this room.", "这个房间书架上的文章。")
 	: t(
-			"One bent corridor, seven doors. Each door opens into a room of reads.",
-			"一条拐着弯的走廊，七扇门。每扇门后是一个放满阅读的房间。",
+			"One bent corridor, nine doors. Each door opens into a room of reads.",
+			"一条走廊，九扇门。每扇门后是一个放满阅读的房间。",
 		);
-
-/* 走廊的“弯”由样式层负责：每扇门用 ::after 往下一扇门的方向画一段虚线，
-   线跟着门的真实位置走，不会像 SVG 按比例缩放那样越往下越偏。
-   见 theme-neo.css §13 .gate::after。 */
 ---
 
 <Base title={pageTitle} pageTitle={pageTitle} description={pageDesc}>
 	{!openDoor ? (
 		/* ============ 走廊视图 ============ */
-		<div class="corridor">
-			<header class="corridor-sign">
-				<div class="corridor-kicker">
-					<span>READING CORRIDOR</span>
-					<span class="corridor-kicker-cn">阅读走廊</span>
-				</div>
-				<h1>{t("Reading Corridor", "阅读走廊")}</h1>
-				<div class="corridor-gauge">
-					<span>
-						<strong>{String(totalReads).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</strong>
-						{t("reads", "篇阅读")}
-					</span>
-					<span><strong>{doors.length}</strong>{t("doors", "扇门")}</span>
-					<span><strong>{fullRooms}</strong>{t("rooms well stocked", "间已满架")}</span>
+		<div class="cr-page">
+			<header class="cr-hero">
+				<div class="cr-hero-inner">
+					<div class="cr-hero-grid">
+						<div class="cr-hero-main">
+							<p class="cr-kicker"><span>READING CORRIDOR</span><span class="cr-kicker-cn">阅读走廊</span></p>
+							<h1>{t("Reading Corridor", "阅读走廊")}</h1>
+							<p class="cr-lead">
+								{t(
+									"Nine doors, one for each beat we keep covering: site updates, plugin picks, study notes, and the news desks under AI.",
+									"九扇门：本站动态、插件精选、学习笔记，以及 AI 资讯的六个方向。推门进去，是一个按月份排好的书架。",
+								)}
+							</p>
+							<div class="cr-gauge">
+								<span><strong>{String(totalReads).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</strong>{t("reads", "篇阅读")}</span>
+								<span><strong>{doors.length}</strong>{t("doors", "扇门")}</span>
+								<span><strong>{all[0]?.dateLabel ?? "—"}</strong>{t("last update", "最近更新")}</span>
+							</div>
+						</div>
+						<nav class="cr-hero-index" aria-label={t("Jump to a door", "跳到某一扇门")}>
+							<p class="cr-index-title">{t("Jump to a door", "直达某一扇门")}</p>
+							<ul class="cr-index-list">
+								{doors.map((d) => (
+									<li>
+										<a class={`cr-index-item tone-${d.tone}`} href={doorHref(d.key)}>
+											<span class="cr-index-no">{String(d.index).padStart(2, "0")}</span>
+											<span class="cr-index-name">{zh ? d.zh : d.en}</span>
+											<span class="cr-index-count">{d.count}</span>
+										</a>
+									</li>
+								))}
+							</ul>
+						</nav>
+					</div>
 				</div>
 			</header>
 
-			<div class="corridor-walls">
-				<div class="corridor-bend">
-					{doors.map((d, i) => (
-						<a
-							class={`gate tone-${d.tone} ${i % 2 === 0 ? "gate-left" : "gate-right"}`}
-							href={doorHref(d.key)}
-						>
-							<span class="gate-plate">
-								<span class="gate-no">{String(d.index).padStart(2, "0")}</span>
-								<span class="gate-name">{zh ? d.zh : d.en}</span>
-							</span>
-							<span class="gate-door" aria-hidden="true">
-								<span class="gate-code">{d.code}</span>
-								<span class="gate-handle"></span>
-							</span>
-							<span class="gate-foot">
-								<span class="gate-count">{d.count} {t("reads", "篇")}</span>
-								<span class="gate-latest">{d.latest?.title ?? t("Empty room", "空房间")}</span>
-							</span>
-						</a>
+			<main class="cr-body">
+				<section class="cr-section" aria-labelledby="cr-doors-title">
+					<div class="cr-sec-head">
+						<h2 id="cr-doors-title">{t("The nine doors", "九扇门")}</h2>
+						<span>{t("Pick a door to open its shelf", "推一扇门，看这一门的书架")}</span>
+					</div>
+					{aisles.map((a) => (
+						<div class="cr-aisle">
+							<div class="cr-aisle-head">
+								<h3>{zh ? a.zh : a.en}</h3>
+								<span>{zh ? a.hintZh : a.hintEn}</span>
+							</div>
+							<div class="cr-doors">
+								{a.doors.map((d) => (
+									<a class={`cr-door tone-${d.tone}`} href={doorHref(d.key)}>
+										<span class="cr-door-top">
+											<span class="cr-door-no">{String(d.index).padStart(2, "0")}</span>
+											<span class="cr-door-code">{d.code}</span>
+											<span class="cr-door-count"><b>{d.count}</b>{t("reads", "篇")}</span>
+										</span>
+										<span class="cr-door-name">{zh ? d.zh : d.en}</span>
+										<span class="cr-door-latest">{d.latest?.title ?? t("Empty room", "空房间")}</span>
+										<span class="cr-door-go" aria-hidden="true">{t("Open the door", "推门进去")} →</span>
+									</a>
+								))}
+							</div>
+						</div>
 					))}
-				</div>
+				</section>
 
-				<p class="corridor-end">
+				<section class="cr-section" aria-labelledby="cr-latest-title">
+					<div class="cr-sec-head">
+						<h2 id="cr-latest-title">{t("Latest reads", "最近更新")}</h2>
+						<span>{t("Across all nine doors, newest first", "跨九扇门，按时间倒序")}</span>
+					</div>
+					<ol class="cr-latest">
+						{latestReads.map((item) => (
+							<li class={`cr-latest-item kind-${item.kind}`}>
+								<a class="cr-latest-link" href={item.url}>
+									<span class="cr-latest-top">
+										<span class="cr-kind">{kindLabel(item)}</span>
+										{item.doors.slice(0, 2).map((k) => (
+											<span class="cr-door-tag">{zh ? DOOR_BY_KEY[k].zh : DOOR_BY_KEY[k].en}</span>
+										))}
+										<span class="cr-date">{item.dateLabel}</span>
+									</span>
+									<span class="cr-latest-title">{item.title}</span>
+									{item.excerpt && <span class="cr-latest-excerpt">{item.excerpt.slice(0, 90)}</span>}
+								</a>
+							</li>
+						))}
+					</ol>
+				</section>
+
+				<p class="cr-end">
 					<span aria-hidden="true">◆</span>
 					{t("End of the corridor. Pick a door and go back in.", "走廊到头了。挑一扇门，再走回去。")}
 				</p>
-			</div>
+			</main>
 		</div>
 	) : (
 		/* ============ 房间视图 ============ */
-		<div class="room">
-			<nav class="room-crumb" aria-label={t("Breadcrumb", "面包屑")}>
+		<div class="cr-room">
+			<nav class="cr-crumb cr-crumb-room" aria-label={t("Breadcrumb", "面包屑")}>
 				<a href={doorHref(null)}>← {t("Reading Corridor", "阅读走廊")}</a>
 				<span aria-hidden="true">/</span>
 				<span>{zh ? openDoor.zh : openDoor.en}</span>
 			</nav>
 
-			<nav class="room-doors" aria-label={t("Other doors", "其他门")}>
+			<nav class="cr-room-doors" aria-label={t("Other doors", "其他门")}>
 				{doors.map((d) => (
 					<a
-						class={`room-tab tone-${d.tone}`}
+						class={`cr-room-tab tone-${d.tone}`}
 						href={doorHref(d.key)}
 						aria-current={d.key === openDoor.key ? "true" : undefined}
 					>
-						<span class="room-tab-no">{String(d.index).padStart(2, "0")}</span>
-						<span class="room-tab-name">{zh ? d.zh : d.en}</span>
-						<span class="room-tab-count">{d.count}</span>
+						<span class="cr-room-tab-no">{String(d.index).padStart(2, "0")}</span>
+						<span class="cr-room-tab-name">{zh ? d.zh : d.en}</span>
+						<span class="cr-room-tab-count">{d.count}</span>
 					</a>
 				))}
 			</nav>
 
-			<header class={`room-head tone-${openDoor.tone}`}>
-				<div class="room-head-meta">
-					<span class="room-head-no">{String(doors.find((d) => d.key === openDoor.key)?.index ?? 0).padStart(2, "0")}</span>
-					<span class="room-head-label">ROOM · {openDoor.en.toUpperCase()}</span>
+			<header class={`cr-room-head tone-${openDoor.tone}`}>
+				<div class="cr-room-head-meta">
+					<span class="cr-room-no">{String(doors.find((d) => d.key === openDoor.key)?.index ?? 0).padStart(2, "0")}</span>
+					<span class="cr-room-en">ROOM · {openDoor.en.toUpperCase()} · {openDoor.code}</span>
 				</div>
-				<div class="room-head-main">
-					<h1>{zh ? openDoor.zh : openDoor.en}</h1>
-					{openDoor.key === "site" && (
-						<ul class="room-head-stats" aria-label={t("Site stats", "站点读数")}>
-							{stats.map((row) => (
-								<li class="room-head-stat">
-									<span class="room-head-stat-label">{zh ? row.labelZh : row.labelEn}</span>
-									<strong class="room-head-stat-value">{row.value}</strong>
-								</li>
-							))}
-						</ul>
-					)}
-				</div>
-				<div class="room-head-foot">
-					<span>
-						<strong>{roomItems.length}</strong>
-						{t("reads on the shelf", "篇在架上")}
-					</span>
+				<h1>{zh ? openDoor.zh : openDoor.en}</h1>
+				<div class="cr-room-head-foot">
+					<span><strong>{roomItems.length}</strong>{t("reads on the shelf", "篇在架上")}</span>
 					<span><strong>{roomMonths.length}</strong> {t("months", "个月份")}</span>
 				</div>
+				{openDoor.key === "site" && (
+					<ul class="cr-room-stats" aria-label={t("Site stats", "站点读数")}>
+						{stats.map((row) => (
+							<li>
+								<span>{zh ? row.labelZh : row.labelEn}</span>
+								<strong>{row.value}</strong>
+							</li>
+						))}
+					</ul>
+				)}
 			</header>
 
-
 			{roomItems.length === 0 ? (
-				<p class="room-empty">
+				<p class="cr-empty">
 					{t(
 						"This room is still empty. The corridor keeps it open for what comes next.",
 						"这间房还空着。走廊给它留着，等下一批内容搬进来。",
 					)}
 				</p>
 			) : (
-				<div class="room-shelf">
+				<div class="cr-shelf">
 					{roomMonths.map((m) => (
-						<section class="room-month">
-							<h2 class="room-month-h">
+						<section class="cr-month">
+							<h2 class="cr-month-h">
 								<span>{m.label}</span>
-								<span class="room-month-n">{m.items.length}</span>
+								<span class="cr-month-n">{m.items.length}</span>
 							</h2>
-							<ol class="room-list">
+							<ol class="cr-list">
 								{m.items.map((item) => (
-									<li class={`room-item kind-${item.kind}`}>
-										<a class="room-link" href={item.url}>
-											<div class="room-link-body">
-												<div class="room-link-top">
-													<span class="room-kind">
-														{item.kind === "deep" ? t("DEPTH", "深度") : t("FLASH", "快讯")}
-													</span>
-													<span class="room-date">{item.dateLabel}</span>
-													{/* 这篇同时挂在别的门里时点出来，读者知道还能去哪儿找它。
-												    用 span 不用 a：外层整块已经是链接，嵌链接不合法。 */}
+									<li class={`cr-item kind-${item.kind}`}>
+										<a class="cr-link" href={item.url}>
+											<div class="cr-link-body">
+												<div class="cr-link-top">
+													<span class="cr-kind">{kindLabel(item)}</span>
+													<span class="cr-date">{item.dateLabel}</span>
 													{item.doors
 														.filter((k) => k !== openDoor.key)
 														.map((k) => (
-															<span class="room-also">
+															<span class="cr-also">
 																+ {zh ? DOOR_BY_KEY[k].zh : DOOR_BY_KEY[k].en}
 															</span>
 														))}
@@ -313,7 +388,7 @@ const pageDesc = openDoor
 												{item.excerpt && <p>{item.excerpt.slice(0, 120)}</p>}
 											</div>
 											{item.cover && (
-												<figure class="room-thumb">
+												<figure class="cr-thumb">
 													<Image image={item.cover} alt={item.title} width={128} height={86} />
 												</figure>
 											)}

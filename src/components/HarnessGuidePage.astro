@@ -2,34 +2,36 @@
 import Base from "../layouts/Base.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
 import { OFFICIAL_DESKTOP } from "../data/official-desktop";
-import { getStatTokenValues } from "../data/guide/stats-tokens";
-import sourcesLock from "../data/guide/sources.lock.json";
 import {
 	GUIDE_SECTIONS,
 	GUIDE_ROOT,
 	ONLINE_UNITS,
-	UNIT_INTRO,
 } from "../data/guide/registry";
 
 const canonicalUrl = SITE_ORIGIN + GUIDE_ROOT.href;
 const description =
-	"DeepSeek Harness 使用指南按安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语六条任务路径整理：6 张导学速查表与 36 篇互动主题页（含互动课件与完整文档两种读法），所有结论标注核对版本与出处。";
+	"DeepSeek Harness 大讲堂按安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语六条学习路径整理：6 张导学速查表与 36 节互动主题课（含互动课件与完整文档两种读法），所有结论标注核对版本与出处。";
 
-let statsAsOf = OFFICIAL_DESKTOP.verifiedAt;
-try {
-	statsAsOf = String(getStatTokenValues().statsAsOf || statsAsOf);
-} catch {}
-
-const baselines = (sourcesLock as any).baselines || {};
-const desktopCommit = String(baselines["desktop-0.3.0-rc.5"]?.commit || "");
-const desktopCommitUrl = `https://github.com/deepseek-ai/deepseek-harness/tree/${desktopCommit}`;
-const alphaTag = String(baselines["latest-prerelease-0.4.0-alpha.1"]?.tag || "dsh-v0.4.0-alpha.1");
+const statsAsOf = OFFICIAL_DESKTOP.verifiedAt;
 
 const onlineUnitBySection = (key: string) => ONLINE_UNITS.filter((u) => u.meta.section === key);
 
+// 版面读数：全部来自既有数据，不新增事实
+const lessonCount = ONLINE_UNITS.length;
+const pathCount = GUIDE_SECTIONS.length;
+const cheatCount = GUIDE_SECTIONS.filter((s) => s.hubStatus === "online").length;
+const roadmap = GUIDE_SECTIONS.map((s, i) => ({
+	no: String(i + 1).padStart(2, "0"),
+	key: s.key,
+	title: s.titleZh,
+	hubHref: s.hubHref,
+	rows: s.hubRows.length,
+	lessons: onlineUnitBySection(s.key).length,
+}));
+
 const crumbItems = [
 	{ name: "首页", url: `${SITE_ORIGIN}/` },
-	{ name: "DeepSeek Harness 使用指南", url: canonicalUrl },
+	{ name: "DeepSeek Harness 大讲堂", url: canonicalUrl },
 ];
 const jsonLd = JSON.stringify({
 	"@context": "https://schema.org",
@@ -37,7 +39,7 @@ const jsonLd = JSON.stringify({
 		{
 			"@type": "TechArticle",
 			"@id": canonicalUrl + "#overview",
-			headline: "DeepSeek Harness 使用指南",
+			headline: "DeepSeek Harness 大讲堂",
 			description,
 			url: canonicalUrl,
 			inLanguage: "zh-CN",
@@ -55,130 +57,454 @@ const jsonLd = JSON.stringify({
 }).replace(/</g, "\\u003c");
 ---
 
-<Base title="DeepSeek Harness 使用指南：六路径导学与桌面课件 | AGIDSH" description={description} canonical={canonicalUrl}>
+	<Base title="DeepSeek Harness 大讲堂：六条学习路径与桌面课件 | AGIDSH" description={description} canonical={canonicalUrl}>
 	<Fragment slot="head">
 		<script type="application/ld+json" is:inline set:html={jsonLd}></script>
 	</Fragment>
 
 	<div class="go-page">
-		<div class="go-wrap">
-			<nav class="go-crumb" aria-label="面包屑">
-				<a href="/">首页</a> <span>/</span> <span aria-current="page">使用指南</span>
-			</nav>
-
-			<header class="go-hero">
-				<div class="go-hero-main">
-					<p class="go-kicker">DEEPSEEK HARNESS GUIDE · 六条任务路径</p>
-					<h1>{GUIDE_ROOT.titleZh}</h1>
-					<p class="go-lead">按「安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语」六条任务路径查找：每条路径先看导学速查表对照参数，再进 36 篇互动主题页看操作步骤、报错排查与完整文档，所有结论标注核对版本与出处。</p>
-					<div class="go-hero-actions">
-						<a class="go-btn is-primary" href="/dsharness-guide/install/desktop-app/">打开桌面客户端 12 屏互动课 →</a>
-						<a class="go-btn" href="/dsharness-guide/install/">安装与配置速查表</a>
-						<a class="go-btn" href="/dsharness-guide/reference/glossary/">40 条术语速查</a>
+		<header class="go-hero">
+			<div class="go-wrap">
+				<nav class="go-crumb" aria-label="面包屑">
+					<a href="/">首页</a> <span aria-hidden="true">/</span> <span aria-current="page">大讲堂</span>
+				</nav>
+				<div class="go-hero-grid">
+					<div class="go-hero-main">
+						<p class="go-kicker">DEEPSEEK HARNESS 课堂 · 六条学习路径</p>
+						<h1>{GUIDE_ROOT.titleZh}</h1>
+						<p class="go-lead">
+							这门课共六条学习路径：「安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语」。按六条学习路径查找，先听导学速查表划重点，再进 36 节互动主题课上课：每节都有互动课件，也能切到完整文档当讲义，所有结论都标了核对版本与出处。
+						</p>
+						<ul class="go-stats" aria-label="课程读数">
+							<li><b>{pathCount}</b><span>条学习路径</span></li>
+							<li><b>{lessonCount}</b><span>节互动主题课</span></li>
+							<li><b>{cheatCount}</b><span>张导学速查表</span></li>
+						</ul>
+						<div class="go-hero-actions">
+							<a class="go-btn is-primary" href="/dsharness-guide/install/desktop-app/">先听第一课：桌面客户端 12 屏互动课 <span aria-hidden="true">→</span></a>
+							<a class="go-btn" href="/dsharness-guide/install/">安装与配置导学速查表</a>
+							<a class="go-btn" href="/dsharness-guide/reference/glossary/">40 条术语速查表</a>
+						</div>
 					</div>
+					<ol class="go-roadmap" aria-label="课程地图">
+						{roadmap.map((r) => (
+							<li class="go-roadmap-item">
+								<a href={r.hubHref}>
+									<span class="go-roadmap-no">{r.no}</span>
+									<span class="go-roadmap-title">{r.title}</span>
+									<span class="go-roadmap-meta">{r.lessons} 节 · {r.rows} 行速查</span>
+								</a>
+							</li>
+						))}
+					</ol>
 				</div>
-				<aside class="go-status" aria-label="核对基线版本卡">
-					<h2>核对基线与版本状态</h2>
-					<dl>
-						<div><dt>桌面安装包版本</dt><dd>{OFFICIAL_DESKTOP.installerVersion}（Win x64 / Mac arm64）</dd></div>
-						<div><dt>官方文档基线 commit</dt><dd><a href={desktopCommitUrl} target="_blank" rel="noopener">{desktopCommit.slice(0, 12)}… ↗</a></dd></div>
-						<div><dt>同日最新预发布</dt><dd>{alphaTag}<span class="go-mini">（仅作对照，不与桌面端事实混写）</span></dd></div>
-						<div><dt>最近核对日期</dt><dd>{statsAsOf}</dd></div>
-					</dl>
-				</aside>
-			</header>
+			</div>
+		</header>
 
-			<section class="go-block" aria-labelledby="go-paths-title">
-				<div class="go-sec-head">
-					<h2 id="go-paths-title">六条任务路径</h2>
-					<span>点路径标题进导学速查表，下方主题页可直接进入互动课件或完整文档</span>
-				</div>
-				<div class="go-path-grid">
-					{GUIDE_SECTIONS.map((s, i) => {
-						const leaves = onlineUnitBySection(s.key);
-						const isOnline = s.hubStatus === "online";
-						return (
-							<article class="go-path-card">
-								<div class="go-path-top"><span>路径 {i + 1}</span><b>{leaves.length} 篇主题页 · {s.hubRows.length} 行参数</b></div>
-								<h3><a href={s.hubHref}>{s.titleZh}</a></h3>
-								<p class="go-path-sub">{s.hubTableTitleZh}</p>
-								{leaves.length > 0 && (
-									<ul class="go-leaf-list">
-										{leaves.map((u) => <li><a href={u.meta.canonical}>{u.meta.title}<span aria-hidden="true">→</span></a></li>)}
-									</ul>
-								)}
-							</article>
-						);
-					})}
-				</div>
-			</section>
+		<main class="go-body">
+			<div class="go-wrap">
+				<section class="go-block" aria-labelledby="go-paths-title">
+					<div class="go-sec-head">
+						<div class="go-sec-title">
+							<p class="go-sec-kicker">STUDY PATHS</p>
+							<h2 id="go-paths-title">六条学习路径</h2>
+						</div>
+						<p class="go-sec-note">选一条路径开始：点标题看导学速查表，点下面的标题直接进课堂（互动课件 / 完整文档随时切换）</p>
+					</div>
+					<div class="go-path-grid">
+						{GUIDE_SECTIONS.map((s, i) => {
+							const leaves = onlineUnitBySection(s.key);
+							return (
+								<article class="go-path-card">
+									<header class="go-path-head">
+										<span class="go-path-top"><span class="go-path-no">第 {i + 1} 课</span><b>{leaves.length} 节主题课 · {s.hubRows.length} 行速查</b></span>
+										<h3><a href={s.hubHref}>{s.titleZh}</a></h3>
+										<p class="go-path-sub">{s.hubTableTitleZh}</p>
+									</header>
+									{leaves.length > 0 && (
+										<ul class="go-leaf-list">
+											{leaves.map((u, k) => <li><a href={u.meta.canonical}><span class="go-leaf-no" aria-hidden="true">{String(k + 1).padStart(2, "0")}</span><span class="go-leaf-title">{u.meta.title}</span><span class="go-leaf-arrow" aria-hidden="true">→</span></a></li>)}
+										</ul>
+									)}
+									<footer class="go-path-foot">
+										<a class="go-path-open" href={s.hubHref}>看导学速查表 <span aria-hidden="true">→</span></a>
+										<span class="go-path-count">本路径 {leaves.length} 节</span>
+									</footer>
+								</article>
+							);
+						})}
+					</div>
+				</section>
 
-			<section class="go-block" aria-labelledby="go-rules-title">
-				<h2 id="go-rules-title">取材与核对规则</h2>
-				<ol class="go-rules">
-					<li>官方文档链接全部钉死 40 位 commit，不使用分支名浮动链接；桌面客户端以安装包 0.3.0-rc.5 对应标签为事实基线。</li>
-					<li>桌面界面与后台行为在实机安装环境逐项操作核对，截图先做账号与工作区脱敏，再转成公开 WebP 图。</li>
-					<li>插件总数、精选数与体检计数由服务端读取数据库实时渲染，避免正文写死统计后过期失真。</li>
-					<li>每条主题页公开完整事实核对表，标明形态、系统、核对日期与证据类型；区分「官方文档写明」与「本机实测看到」。</li>
-					<li>站内链接只指向可正常访问的指南页面，外链与固定 commit 官方原文逐条核对；每条结论同时标注核对版本与日期。</li>
-					<li>同一页面提供互动课件与完整文档两种读法，数据同源；关闭脚本时自动展开完整文档正文。</li>
-				</ol>
-				<p class="go-note">本指南由社区维护，非 DeepSeek 官方出品。插件目录与精选内容可前往 <a href="/plugins/">插件精选</a> 浏览；遇到报错可先查 <a href="/troubleshooting/">排错手册</a>。</p>
-			</section>
-		</div>
+				<p class="go-note go-note-standalone">本课件由 AGIDSH 独立开发并维护，非 DeepSeek 官方出品。想顺路逛逛插件，去 <a href="/plugins/">插件精选</a>；上课遇到报错，先翻 <a href="/troubleshooting/">排错手册</a>。</p>
+			</div>
+		</main>
 	</div>
 
 </Base>
 
 <style>
-	.go-page { padding: 1.4rem 1rem 3.6rem; color: var(--neo-ink, #fff); }
-	.go-wrap { max-width: 1160px; margin: 0 auto; }
-	.go-crumb { font-size: .88rem; display: flex; gap: .45rem; margin-bottom: .9rem; color: rgba(255,255,255,.85); }
-	.go-crumb a { color: #cfe2ff; text-decoration: underline; text-underline-offset: 3px; }
-	.go-hero { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 1.2rem; margin-bottom: 1.3rem; }
-	.go-hero-main, .go-status { border: 1px solid rgba(255,255,255,.28); background: rgba(18, 42, 72, .75); border-radius: 8px; padding: 1.5rem 1.6rem; }
-	.go-kicker { margin: 0 0 .45rem; font-size: .78rem; font-weight: 700; letter-spacing: .12em; color: #9ec5ff; }
-	.go-hero h1 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 3.8vw, 2.5rem); color: #fff; }
-	.go-lead { margin: 0 0 1.1rem; line-height: 1.75; color: rgba(255,255,255,.92); }
-	.go-hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-	.go-btn { display: inline-flex; align-items: center; min-height: 42px; padding: .45rem .9rem; border: 1px solid rgba(255,255,255,.45); border-radius: 5px; color: #fff; text-decoration: none; font-weight: 600; font-size: .9rem; }
-	.go-btn:hover { background: rgba(47,111,237,.3); }
-	.go-btn.is-primary { background: #2f6fed; border-color: #2f6fed; }
-	.go-btn.is-primary:hover { background: #245fd0; }
-	.go-status h2 { margin: 0 0 .8rem; font-size: 1.05rem; color: #fff; }
-	.go-status dl { margin: 0; display: grid; gap: .6rem; }
-	.go-status dl > div { border-bottom: 1px dashed rgba(255,255,255,.2); padding-bottom: .5rem; }
-	.go-status dt { font-size: .8rem; color: #cfe2ff; }
-	.go-status dd { margin: .15rem 0 0; font-size: .92rem; color: #fff; }
-	.go-status dd a { color: #a9ccff; }
-	.go-mini { display: block; font-size: .78rem; color: rgba(255,255,255,.72); }
-	.go-block { border: 1px solid rgba(255,255,255,.24); background: rgba(22, 48, 82, .62); border-radius: 8px; padding: 1.35rem 1.5rem; margin-bottom: 1.3rem; }
-	.go-block h2 { margin: 0; font-size: 1.3rem; color: #fff; }
-	.go-sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .7rem; margin-bottom: 1rem; }
-	.go-sec-head > span { font-size: .84rem; color: rgba(255,255,255,.78); }
-	.go-path-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .95rem; }
-	.go-path-card { border: 1px solid rgba(255,255,255,.24); background: rgba(14, 34, 60, .78); border-radius: 6px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .45rem; }
-	.go-path-top { display: flex; justify-content: space-between; align-items: center; font-size: .76rem; color: #cfe2ff; letter-spacing: .06em; }
-	.go-path-top b { font-weight: 600; color: rgba(255,255,255,.75); letter-spacing: 0; }
-	.go-path-top b { color: #1a1a1a; }
-	.go-path-card h3 { margin: .1rem 0; font-size: 1.12rem; color: #fff; }
-	.go-path-card h3 a { color: #fff; text-decoration: none; }
-	.go-path-card h3 a:hover { color: #9ec5ff; text-decoration: underline; }
-	.go-path-sub { margin: 0 0 .4rem; font-size: .82rem; color: rgba(255,255,255,.75); }
-	.go-leaf-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .3rem; }
-	.go-leaf-list a { display: flex; justify-content: space-between; gap: .5rem; color: #cfe2ff; text-decoration: none; font-size: .88rem; padding: .28rem .35rem; border-radius: 4px; line-height: 1.45; }
-	.go-leaf-list a:hover { background: rgba(47,111,237,.28); color: #fff; }
-	.go-details summary { cursor: pointer; font-size: 1.08rem; font-weight: 700; color: #fff; padding: .2rem 0; }
-	.go-legacy-group { margin-top: 1rem; }
-	.go-legacy-group h3 { margin: 0 0 .4rem; font-size: 1rem; color: #cfe2ff; }
-	.go-legacy-group ul { margin: 0; padding-left: 1.2rem; columns: 2; column-gap: 2rem; }
-	.go-legacy-group li { margin-bottom: .25rem; break-inside: avoid; }
-	.go-legacy-group a, .go-note a { color: #a9ccff; text-decoration: underline; text-underline-offset: 3px; }
-	.go-note { font-size: .88rem; color: rgba(255,255,255,.84); line-height: 1.65; margin: .8rem 0 .4rem; }
-	.go-rules { margin: 0; padding-left: 1.3rem; line-height: 1.85; color: rgba(255,255,255,.92); }
-	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
-	@media (max-width: 980px) {
-		.go-hero, .go-path-grid { grid-template-columns: 1fr; }
-		.go-legacy-group ul { columns: 1; }
+	/* ============================================================
+	   /dsharness-guide/ 版面（V1.34.0 重设计 · 双皮肤）
+	   - 蓝图皮肤：本组件自带的浅色骨架直接读 blueprint token
+	   - 俏皮皮肤：theme-playful.css 尾部 `.go-page` 覆盖（白底彩带大字）
+	   - 结构与数据未变，仅重排层级与信息密度
+	   ============================================================ */
+
+	/* ---------- 外框与画布 ---------- */
+	.go-page {
+		padding: 1.6rem 1rem 3.6rem;
+		color: var(--neo-ink, #fff);
 	}
+	.go-wrap {
+		max-width: 1160px;
+		margin: 0 auto;
+	}
+
+	/* ---------- 面包屑 ---------- */
+	.go-crumb {
+		font-size: .84rem;
+		display: flex;
+		align-items: center;
+		gap: .45rem;
+		margin-bottom: 1rem;
+		color: rgba(255, 255, 255, .82);
+	}
+	.go-crumb a {
+		color: #cfe2ff;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.go-crumb a:hover { color: #ffffff; }
+
+	/* ---------- Hero 通栏 ---------- */
+	.go-hero {
+		position: relative;
+		padding: 1.5rem 0 1.9rem;
+	}
+	.go-hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.32fr) minmax(280px, .92fr);
+		gap: 1.1rem;
+		align-items: stretch;
+	}
+	.go-hero-main {
+		border: 1px solid rgba(255, 255, 255, .28);
+		border-radius: 8px;
+		padding: 1.5rem 1.6rem 1.55rem;
+		background: rgba(18, 42, 72, .72);
+	}
+	.go-kicker {
+		margin: 0 0 .55rem;
+		font-size: .76rem;
+		font-weight: 700;
+		letter-spacing: .12em;
+		color: #9ec5ff;
+	}
+	.go-hero h1 {
+		margin: 0 0 .8rem;
+		font-size: clamp(1.75rem, 3.6vw, 2.6rem);
+		color: #fff;
+	}
+	.go-lead {
+		margin: 0 0 1.05rem;
+		line-height: 1.75;
+		color: rgba(255, 255, 255, .92);
+	}
+	.go-stats {
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: .45rem .7rem;
+		margin: 0 0 1.15rem;
+		padding: 0;
+	}
+	.go-stats li {
+		display: inline-flex;
+		align-items: baseline;
+		gap: .3rem;
+		padding: .22rem .6rem;
+		border: 1px solid rgba(255, 255, 255, .32);
+		border-radius: 3px;
+		background: rgba(255, 255, 255, .05);
+		font-size: .76rem;
+		line-height: 1.4;
+		color: rgba(255, 255, 255, .8);
+	}
+	.go-stats b {
+		font-size: 1rem;
+		font-weight: 900;
+		color: #fff;
+		font-variant-numeric: tabular-nums;
+	}
+	.go-hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .6rem;
+	}
+	.go-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: .35rem;
+		box-sizing: border-box;
+		min-height: 44px;
+		line-height: 1.35;
+		padding: .5rem .95rem;
+		border: 1px solid rgba(255, 255, 255, .45);
+		border-radius: 5px;
+		color: #fff;
+		text-decoration: none;
+		font-weight: 700;
+		font-size: .9rem;
+		transition: background-color .2s ease, transform .2s ease;
+	}
+	.go-btn:hover { background: rgba(47, 111, 237, .3); }
+	.go-btn.is-primary {
+		background: #2f6fed;
+		border-color: #2f6fed;
+	}
+	.go-btn.is-primary:hover {
+		background: #245fd0;
+		transform: translateY(-1px);
+	}
+
+	/* ---------- Hero 侧栏：课程地图（1 屏看全 6 条路径） ---------- */
+	.go-roadmap {
+		list-style: none;
+		margin: 0;
+		padding: .35rem;
+		border: 1px solid rgba(255, 255, 255, .28);
+		border-radius: 8px;
+		background: rgba(14, 34, 60, .82);
+		display: grid;
+		gap: .18rem;
+		align-content: center;
+	}
+	.go-roadmap-item a {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: baseline;
+		gap: .55rem;
+		padding: .42rem .5rem;
+		border-radius: 4px;
+		text-decoration: none;
+		transition: background-color .18s ease;
+	}
+	.go-roadmap-item a:hover { background: rgba(255, 255, 255, .12); }
+	.go-roadmap-no {
+		font-size: .74rem;
+		font-weight: 700;
+		letter-spacing: .04em;
+		color: #9ec5ff;
+		font-variant-numeric: tabular-nums;
+	}
+	.go-roadmap-title {
+		font-size: .9rem;
+		font-weight: 700;
+		color: #fff;
+	}
+	.go-roadmap-meta {
+		font-size: .74rem;
+		color: rgba(255, 255, 255, .72);
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+	.go-roadmap-item a:hover .go-roadmap-title { text-decoration: underline; text-underline-offset: 3px; }
+
+	/* ---------- 内容区 ---------- */
+	.go-body { padding-top: .2rem; }
+	.go-block {
+		border: 1px solid rgba(255, 255, 255, .24);
+		border-radius: 8px;
+		background: rgba(22, 48, 82, .62);
+		padding: 1.35rem 1.5rem 1.5rem;
+		margin-bottom: 1rem;
+	}
+	.go-sec-head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: .5rem .9rem;
+		margin-bottom: 1.1rem;
+	}
+	.go-sec-title { min-width: 0; }
+	.go-sec-kicker {
+		margin: 0 0 .2rem;
+		font-size: .68rem;
+		font-weight: 700;
+		letter-spacing: .14em;
+		color: #9ec5ff;
+	}
+	.go-block h2 {
+		margin: 0;
+		font-size: 1.34rem;
+		color: #fff;
+		line-height: 1.25;
+	}
+	.go-sec-note {
+		margin: 0;
+		font-size: .82rem;
+		line-height: 1.55;
+		color: rgba(255, 255, 255, .78);
+		max-width: 46ch;
+	}
+
+	/* ---------- 六张路径板 ---------- */
+	.go-path-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: .95rem;
+	}
+	.go-path-card {
+		border: 1px solid rgba(255, 255, 255, .24);
+		background: rgba(14, 34, 60, .78);
+		border-radius: 6px;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		transition: transform .22s ease, border-color .22s ease;
+	}
+	.go-path-card:hover { border-color: rgba(255, 255, 255, .5); }
+	.go-path-head {
+		padding: .95rem 1.05rem .8rem;
+		border-bottom: 1px dashed rgba(255, 255, 255, .2);
+	}
+	.go-path-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: .5rem;
+		font-size: .74rem;
+		line-height: 1.3;
+		color: #cfe2ff;
+	}
+	.go-path-no {
+		display: inline-flex;
+		align-items: center;
+		padding: .12rem .45rem;
+		border: 1px solid rgba(255, 255, 255, .38);
+		border-radius: 3px;
+		font-weight: 700;
+		letter-spacing: .04em;
+		color: #fff;
+		white-space: nowrap;
+	}
+	.go-path-top b {
+		font-weight: 600;
+		color: rgba(255, 255, 255, .82);
+		letter-spacing: 0;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+	.go-path-card h3 {
+		margin: .5rem 0 .2rem;
+		font-size: 1.14rem;
+		line-height: 1.25;
+		color: #fff;
+	}
+	.go-path-card h3 a {
+		color: #fff;
+		text-decoration: none;
+	}
+	.go-path-card h3 a:hover { color: #9ec5ff; text-decoration: underline; text-underline-offset: 3px; }
+	.go-path-sub {
+		margin: 0;
+		font-size: .8rem;
+		color: rgba(255, 255, 255, .72);
+		line-height: 1.5;
+	}
+	.go-leaf-list {
+		margin: 0;
+		padding: .4rem .35rem .35rem;
+		list-style: none;
+		display: grid;
+		gap: .06rem;
+		flex: 1;
+	}
+	.go-leaf-list a {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: .5rem;
+		color: #cfe2ff;
+		text-decoration: none;
+		font-size: .86rem;
+		padding: .34rem .45rem;
+		border-radius: 4px;
+		line-height: 1.5;
+		transition: background-color .16s ease, color .16s ease;
+	}
+	.go-leaf-no {
+		font-size: .7rem;
+		font-weight: 700;
+		color: rgba(255, 255, 255, .45);
+		font-variant-numeric: tabular-nums;
+	}
+	.go-leaf-title { min-width: 0; overflow-wrap: anywhere; }
+	.go-leaf-arrow { color: rgba(255, 255, 255, .55); }
+	.go-leaf-list a:hover {
+		background: rgba(47, 111, 237, .28);
+		color: #fff;
+	}
+	.go-leaf-list a:hover .go-leaf-no,
+	.go-leaf-list a:hover .go-leaf-arrow { color: #fff; }
+	.go-path-foot {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: .5rem;
+		padding: .6rem 1.05rem;
+		border-top: 1px solid rgba(255, 255, 255, .16);
+		font-size: .78rem;
+	}
+	.go-path-open {
+		color: #9ec5ff;
+		text-decoration: none;
+		font-weight: 700;
+	}
+	.go-path-open:hover { text-decoration: underline; text-underline-offset: 3px; }
+	.go-path-count {
+		color: rgba(255, 255, 255, .62);
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* ---------- 尾注 ---------- */
+	.go-note {
+		font-size: .86rem;
+		color: rgba(255, 255, 255, .84);
+		line-height: 1.65;
+		margin: .9rem 0 .4rem;
+	}
+	.go-note a {
+		color: #a9ccff;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	/* ---------- 响应式：先行小屏，再向上增强 ---------- */
+	@media (max-width: 1040px) {
+		.go-hero-grid { grid-template-columns: 1fr; }
+		.go-roadmap { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+	}
+	@media (max-width: 980px) {
+		.go-path-grid { grid-template-columns: 1fr; }
+		.go-block { padding: 1.15rem 1rem 1.2rem; }
+		.go-path-head { padding: .85rem .9rem .7rem; }
+		.go-path-foot { padding: .55rem .9rem; }
+	}
+	@media (max-width: 640px) {
+		.go-page { padding: 1.1rem .7rem 2.6rem; }
+		.go-hero { padding: 1rem 0 1.4rem; }
+		.go-hero-main { padding: 1.1rem 1rem 1.2rem; }
+		.go-hero-actions { gap: .5rem; }
+		.go-btn { width: 100%; justify-content: center; min-height: 44px; }
+		.go-roadmap { grid-template-columns: 1fr; }
+		.go-section-head, .go-sec-head { align-items: flex-start; }
+		.go-sec-note { max-width: none; }
+		.go-leaf-list a { font-size: .84rem; padding: .4rem .4rem; }
+	}
+	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
 </style>
