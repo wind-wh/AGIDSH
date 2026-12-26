@@ -6355,3 +6355,18 @@ html[data-skin="playful"] body .ds-pill.ds-l0p-pill.is-ok { background: #95e1d3 
 html[data-skin="playful"] body .ds-pill.ds-l0p-pill.is-partial { background: #ffe66d !important; color: #000000 !important; border-color: #000000 !important; }
 html[data-skin="playful"] body .ds-pill.ds-l0p-pill.is-blocked { background: #ffb3b3 !important; color: #000000 !important; border-color: #000000 !important; }
 html[data-skin="playful"] body .ds-pill.ds-l0p-pill.is-unchecked { background: #e5e5e5 !important; color: #000000 !important; border-color: #000000 !important; }
+
+/* --- V1.40.0: /plugins/all/ 左侧分类栏（跟随滚动） --- */
+html[data-skin="playful"] body .ap-side-stick {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 3px solid #000000 !important;
+  box-shadow: 5px 5px 0 #4ecdc4 !important;
+  border-radius: 0 !important;
+  color: #000000 !important;
+}
+html[data-skin="playful"] body .ap-side-title { color: #000000 !important; border-bottom: 2px solid #000000 !important; }
+html[data-skin="playful"] body .ap-cat { color: #000000 !important; border-left-color: transparent !important; }
+html[data-skin="playful"] body .ap-cat:hover { background: #fff3b0 !important; }
+html[data-skin="playful"] body .ap-cat.is-active { background: #ffe66d !important; border-left-color: #000000 !important; }
+html[data-skin="playful"] body .ap-cat b { color: #000000 !important; }

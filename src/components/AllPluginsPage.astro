@@ -63,6 +63,16 @@ const pageNums: (number | "gap")[] = (() => {
 })();
 
 const filterNote = [cat ? `分类「${catLabel(cat, locale)}」` : "", q ? `关键词「${q}」` : ""].filter(Boolean).join(" · ");
+
+/** 左侧分类栏链接：保留当前搜索词与排序，只换分类 */
+const catHref = (slug: string) => {
+	const sp = new URLSearchParams();
+	if (q) sp.set("q", q);
+	if (slug) sp.set("cat", slug);
+	if (sort !== "stars") sp.set("sort", sort);
+	const s = sp.toString();
+	return `/plugins/all/${s ? `?${s}` : ""}`;
+};
 ---
 
 <Base title={title} description={description} canonical={canonical}>
@@ -87,14 +97,32 @@ const filterNote = [cat ? `分类「${catLabel(cat, locale)}」` : "", q ? `关�
 			</p>
 		</header>
 
+		<div class="ap-shell">
+			<aside class="ap-side" aria-label="按分类筛选">
+				<div class="ap-side-stick">
+					<div class="ap-side-title">
+						<span>全部分类</span>
+						<span>{catOptions.length} 类</span>
+					</div>
+					<nav class="ap-cats">
+						<a class={`ap-cat${cat === "" ? " is-active" : ""}`} href={catHref("")} aria-current={cat === "" ? "page" : undefined}>
+							<span class="ap-cat-name">全部</span>
+							<b>{stats.plugins.toLocaleString("en-US")}</b>
+						</a>
+						{catOptions.map((o) => (
+							<a class={`ap-cat${o.slug === cat ? " is-active" : ""}`} href={catHref(o.slug)} aria-current={o.slug === cat ? "page" : undefined}>
+								<span class="ap-cat-name">{o.label}</span>
+								<b>{o.count.toLocaleString("en-US")}</b>
+							</a>
+						))}
+					</nav>
+				</div>
+			</aside>
+
+			<div class="ap-main">
 		<form class="ap-filter" method="get" action="/plugins/all/" role="search">
 			<input type="search" name="q" value={q} placeholder="搜插件名、仓库、作者或简介…" aria-label="搜索全库插件" />
-			<select name="cat" aria-label="按分类筛选">
-				<option value="">全部分类</option>
-				{catOptions.map((o) => (
-					<option value={o.slug} selected={o.slug === cat}>{o.label}（{o.count.toLocaleString("en-US")}）</option>
-				))}
-			</select>
+			{cat && <input type="hidden" name="cat" value={cat} />}
 			<select name="sort" aria-label="排序方式">
 				<option value="stars" selected={sort === "stars"}>星标降序</option>
 				<option value="updated" selected={sort === "updated"}>最近更新</option>
@@ -177,11 +205,25 @@ const filterNote = [cat ? `分类「${catLabel(cat, locale)}」` : "", q ? `关�
 		<p class="ap-foot">
 			口径说明：L0 是只读静态体检，不是安全审计；条目按星标 / 更新时间 / 名称排序，仅代表数据顺序，不构成选型结论。每条链接到站内插件详情页（未入选条目同样显示完整详情，页面带 noindex,follow、不进 sitemap）。
 		</p>
+			</div>
+		</div>
 	</div>
 </Base>
 
 <style>
 	.ap-page { max-width: 1180px; margin: 0 auto; padding: 1rem 1.1rem 3.2rem; }
+	.ap-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1rem; align-items: start; }
+	.ap-side { min-width: 0; }
+	.ap-main { min-width: 0; }
+	.ap-side-stick { position: sticky; top: 5.1rem; max-height: calc(100vh - 5.85rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border: 1px solid var(--color-border); background: var(--color-surface); padding: 0.5rem 0.4rem 0.55rem; }
+	.ap-side-title { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.1rem 0.35rem 0.45rem; margin-bottom: 0.35rem; border-bottom: 1px solid var(--color-border); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; color: var(--color-text-muted); }
+	.ap-cats { display: flex; flex-direction: column; gap: 1px; }
+	.ap-cat { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.36rem 0.4rem; border-left: 2px solid transparent; color: var(--color-text-secondary); text-decoration: none; font-size: 0.79rem; line-height: 1.35; }
+	.ap-cat:hover { background: var(--color-surface-2); color: var(--color-text); }
+	.ap-cat.is-active { border-left-color: var(--color-accent); background: var(--color-surface-2); color: var(--color-text); font-weight: 700; }
+	.ap-cat-name { min-width: 0; overflow-wrap: anywhere; }
+	.ap-cat b { flex: none; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.66rem; font-weight: 600; color: var(--color-text-muted); }
+	.ap-cat.is-active b { color: var(--color-accent-ink); }
 	.ap-crumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.76rem; color: var(--color-text-muted); }
 	.ap-crumb a { color: inherit; text-decoration: none; }
 	.ap-crumb a:hover { text-decoration: underline; }
@@ -227,6 +269,14 @@ const filterNote = [cat ? `分类「${catLabel(cat, locale)}」` : "", q ? `关�
 	.ap-pager .is-off { opacity: 0.45; }
 	.ap-pager .ap-gap { border-color: transparent; min-width: 1.2rem; }
 	.ap-foot { margin-top: 1.6rem; padding-top: 0.7rem; border-top: 1px solid var(--color-border); font-size: 0.72rem; line-height: 1.7; color: var(--color-text-muted); }
+	@media (max-width: 900px) {
+		.ap-shell { grid-template-columns: 1fr; gap: 0.6rem; }
+		.ap-side-stick { position: static; max-height: none; overflow: visible; padding: 0.5rem; }
+		.ap-side-title { display: none; }
+		.ap-cats { flex-direction: row; gap: 0.35rem; overflow-x: auto; padding-bottom: 0.15rem; }
+		.ap-cat { flex: none; border: 1px solid var(--color-border); padding: 0.3rem 0.55rem; white-space: nowrap; }
+		.ap-cat.is-active { border-color: var(--color-accent); }
+	}
 	@media (max-width: 640px) {
 		.ap-row { align-items: flex-start; }
 		.ap-initial { display: none; }
