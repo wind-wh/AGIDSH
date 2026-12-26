@@ -1,14 +1,13 @@
 ---
-/** 一级类目页（/plugins/c/<l1-slug>/）：9 个一级类目（D1–D9）各自的落地页。
- *  结构：面包屑 → H1 + 一句话范围 + 计数 → 二级类目筛选 chips（?l2=<slug>）
- *        → 编辑判断层精选卡（6–10 张，按标签任一命中）→ 99 星池规则说明
- *        → 全库目录（listDirectory，l1 过滤 + 可选 l2 过滤 + 关键词 + 排序 + 分页）
- *  本页只陈列事实与规则，不做选型判断（硬规定 12）。 */
+/** 一级类目页（/plugins/c/<l1-slug>/）：9 个一级类目各自的「全库目录 · 类目视图」。
+ *  结构：面包屑 → H1 + 一句话范围 + 计数 → 说明（目录视图；按场景挑精选去 7 个场景专区）
+ *        → 二级类目标签筛选 chips（?l2=<slug>）
+ *        → 全库目录（listDirectory，l1 标签命中 + 可选 l2 标签命中 + 关键词 + 排序 + 分页）
+ *  本页只陈列事实与规则，不做选型判断（硬规定 12）；不做编辑精选区块（精选按场景专区组织）。 */
 import Base from "../layouts/Base.astro";
-import CuratedCard from "./CuratedCard.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { L1_BY_CODE, L1_BY_SLUG, TAXONOMY_L2, TAXONOMY_L1, l2Label, type L1Code } from "../data/taxonomy";
-import { getClassCards, getCuratedCards, type CuratedCard as Card } from "../utils/curation-data";
+import { L1_BY_CODE, L1_BY_SLUG, TAXONOMY_L2, TAXONOMY_L1, ZONES, l2Label, type L1Code } from "../data/taxonomy";
+import { getCuratedCards } from "../utils/curation-data";
 import { getTaxonomyStats, STAR_POOL_MIN } from "../utils/taxonomy-data";
 import { listDirectory, DIR_PAGE_SIZE, type DirSort } from "../utils/library-directory";
 import { catLabel, kindLabel } from "../utils/categories";
@@ -37,18 +36,16 @@ const q = (params.get("q") ?? "").trim().slice(0, 80);
 const stats = getTaxonomyStats();
 const res = listDirectory({ q: q || undefined, l1: slug, cat: l2 || undefined, sort, page: pageNum });
 const curatedSlugs = new Set(getCuratedCards().map((c) => c.slug));
-const classCards: Card[] = getClassCards(code);
 const l2s = TAXONOMY_L2.filter((x) => x.l1 === code);
-const poolCount = stats.starPool.poolByL1[code] ?? 0;
 const classCount = stats.l1Counts[code] ?? 0;
+const relatedZones = ZONES.filter((z) => z.l1.includes(code));
 
-const title = `${l1.zh}：DSH 插件类目`;
-const description = `${l1.zh}（${l1.en}）类目：${l1.tagline}。当前收录 ${classCount.toLocaleString("en-US")} 条，含 ${l2s.length} 个二级类目；页面只陈列基础信息与 L0 静态体检结论。`;
+const title = `${l1.zh} · 全库目录（DSH 插件）`;
+const description = `${l1.zh}（${l1.en}）全库目录视图：${l1.tagline}。含本类标签的在库插件 ${classCount.toLocaleString("en-US")} 条（同一插件可带多个标签，可跨类重复出现），含 ${l2s.length} 个二级类目标签；页面只陈列基础信息与 L0 静态体检结论。`;
 const canonical = new URL(L(`plugins/c/${l1.slug}`), Astro.url.origin).href;
 const homeHref = L("");
 const portalHref = L("plugins");
 const classHref = (c: string) => L(`plugins/c/${L1_BY_CODE[c as L1Code].slug}`);
-const l2Href = (s: string) => `/plugins/?c=${encodeURIComponent(s)}`;
 
 const classPageHref = (opts: { l2?: string; sort?: DirSort; page?: number; q?: string } = {}) => {
 	const sp = new URLSearchParams();
@@ -105,13 +102,23 @@ const breadcrumbLd = {
 		</nav>
 
 		<header class="cp-head">
-			<span class="cp-kicker">{l1.code} · {l1.en.toUpperCase()}</span>
+			<span class="cp-kicker">全库目录 · 一级类目</span>
 			<h1>{l1.zh}</h1>
 			<p class="cp-tag">{l1.tagline}</p>
 			<p class="cp-meta">
-				<b>{classCount.toLocaleString("en-US")}</b> 条命中本类（任一标签命中，类内去重） · 主分类 <b>{(stats.primaryL1Counts[code] ?? 0).toLocaleString("en-US")}</b> 条 · <b>{l2s.length}</b> 个二级类目 · 编辑层精选命中 <b>{classCards.length}</b> 条
+				<b>{classCount.toLocaleString("en-US")}</b> 条在库条目带本类标签（同一插件可带多个标签，跨类会重复出现，数量不宜相加） · <b>{l2s.length}</b> 个二级类目标签
 			</p>
 		</header>
+
+		<div class="cp-note">
+			<p>这里是<b>全库目录</b>的类目视图：按标签筛出全部在库条目（含未入选），只陈列基础信息与 L0 体检结论，不做选型判断。本页不做编辑精选。</p>
+			<p>
+				想按「手上的活」挑编辑精选 → <a href={portalHref}>插件门户的 7 个场景专区</a>{(relatedZones.length > 0 ? "：" : "。")}
+				{relatedZones.map((z) => (
+					<a href={L(`plugins/scene/${z.slug}`)}>{z.zh}</a>
+				))}
+			</p>
+		</div>
 
 		<nav class="cp-l2" aria-label="二级类目筛选">
 			<a class:list={["cp-chip", !l2 && "is-on"]} href={classPageHref({})}>全部</a>
@@ -121,25 +128,6 @@ const breadcrumbLd = {
 				</a>
 			))}
 		</nav>
-
-		{classCards.length > 0 && (
-			<section class="cp-sec" aria-labelledby="cp-pick-title">
-				<div class="cp-sec-head">
-					<h2 id="cp-pick-title">编辑精选 · 命中本类 {classCards.length} 条</h2>
-					<span>编辑判断层：一句话功能叙述 + 已知代价；不写选型结论</span>
-				</div>
-				<div class="cp-grid">
-					{classCards.slice(0, 10).map((c, i) => <CuratedCard card={c} zh={true} locale={locale} src="class" pos={i + 1} />)}
-				</div>
-			</section>
-		)}
-
-		<section class="cp-rule" aria-labelledby="cp-rule-title">
-			<h2 id="cp-rule-title">{STAR_POOL_MIN} 星精选池 · 本类 {poolCount} 条</h2>
-			<p>
-				判定规则（只写事实）：<code>ec_plugins.stars ≥ {STAR_POOL_MIN}</code>（含 {STAR_POOL_MIN}）且已发布、中文条目、未删除、未归档 → 自动列入精选池；第三方桌面客户端不进新增池（现存编辑判断层条目保留）。星数是仓库星数快照，不是插件质量评分。
-			</p>
-		</section>
 
 		<section class="cp-sec" aria-labelledby="cp-all-title">
 			<div class="cp-sec-head">
@@ -223,16 +211,16 @@ const breadcrumbLd = {
 		</section>
 
 		<nav class="cp-others" aria-label="其他一级类目">
-			<span>其他一级类目</span>
+			<span>其他一级类目（全库目录视图）</span>
 			<div>
 				{TAXONOMY_L1.filter((x) => x.code !== code).map((x) => (
-					<a href={classHref(x.code)}>{x.code} {x.zh} <i>{(stats.l1Counts[x.code] ?? 0).toLocaleString("en-US")}</i></a>
+					<a href={classHref(x.code)}>{x.zh} <i>{(stats.l1Counts[x.code] ?? 0).toLocaleString("en-US")}</i></a>
 				))}
 			</div>
 		</nav>
 
 		<p class="cp-foot">
-			口径：一级类目 = 任一标签命中即计入（类内去重，跨一级会重复出现）；主分类每插件只设 1 个（命中二级里 primaryRank 最小者所属一级）。二级类目筛选与旧标签 1:1，旧地址 <code>/category/&lt;slug&gt;/</code> 已 301 到 <code>/plugins/?c=&lt;slug&gt;</code>。去 <a href={portalHref}>插件门户</a> 按专区找，或 <a href={L("plugins/all")}>全库目录</a> 看全部。
+			口径：本页按标签筛选（含该一级类目标签即计入，同一插件可出现在多个类目与二级标签下，数量不宜相加）。旧地址 <code>/category/&lt;slug&gt;/</code> 仍可访问（301）。按场景挑精选去 <a href={portalHref}>插件门户</a>，查全部条目去 <a href={L("plugins/all")}>全库目录</a>。
 		</p>
 	</div>
 </Base>
@@ -258,14 +246,6 @@ const breadcrumbLd = {
 	.cp-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 0.9rem; margin-bottom: 0.6rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--color-border); }
 	.cp-sec-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
 	.cp-sec-head span { font-size: 0.72rem; color: var(--color-text-muted); }
-	.cp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
-	@media (max-width: 1199px) { .cp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-	@media (max-width: 1023px) { .cp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-	@media (max-width: 759px) { .cp-grid { grid-template-columns: 1fr; } }
-	.cp-rule { margin-top: 1.2rem; padding: 0.65rem 0.8rem; border: 1px dashed var(--color-border); background: var(--color-surface); }
-	.cp-rule h2 { margin: 0 0 0.25rem; font-size: 0.88rem; font-weight: 800; }
-	.cp-rule p { margin: 0; font-size: 0.76rem; line-height: 1.7; color: var(--color-text-secondary); }
-	.cp-rule code { font-family: ui-monospace, monospace; font-size: 0.72rem; }
 	.cp-filter { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.2rem 0 0.55rem; }
 	.cp-filter input[type="search"] { flex: 1 1 240px; min-width: 0; max-width: 440px; padding: 0.55rem 0.7rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.84rem; }
 	.cp-filter select { padding: 0.55rem 0.5rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.8rem; }
@@ -311,4 +291,10 @@ const breadcrumbLd = {
 		.cp-row { align-items: flex-start; }
 		.cp-initial { display: none; }
 	}
+	.cp-note { margin: 0.6rem 0 0.4rem; padding: 0.55rem 0.8rem; border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); background: var(--color-surface); font-size: 0.78rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.cp-note p { margin: 0; }
+	.cp-note p + p { margin-top: 0.2rem; }
+	.cp-note b { color: var(--color-text); }
+	.cp-note a { color: var(--color-accent-ink); text-decoration: none; margin-right: 0.5rem; }
+	.cp-note a:hover { text-decoration: underline; }
 </style>

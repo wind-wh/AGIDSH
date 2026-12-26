@@ -25,7 +25,7 @@ const scene = card.scene ? SCENE_BY_SLUG[card.scene] : null;
 const l1Def = card.l1Code !== "other" ? L1_BY_CODE[card.l1Code] : null;
 const portalBase = getRelativeLocaleUrl(locale, "plugins", { normalizeLocale: false }).replace(/\/?$/, "/");
 const classHref = l1Def ? getRelativeLocaleUrl(locale, `plugins/c/${l1Def.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/") : `${portalBase}all/?cat=other`;
-const l2Href = `${portalBase}?c=${card.l2}`;
+const l2Href = `${portalBase}all/?cat=${card.l2}`;
 const href = getRelativeLocaleUrl(locale, `plugins/${card.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/");
 const installCmd = `dsh plugin add github:${card.repo}`;
 const name = zh ? card.title : card.titleEn || card.title;

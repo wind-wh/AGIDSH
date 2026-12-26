@@ -1,10 +1,14 @@
 ---
 /** 全库插件目录（/plugins/all/）：在库全部插件的信息陈列页（分页 48/页）。
  *  只列事实（名称/仓库/简介/星标/分类/L0 静态体检结论/更新时间），不做选型判断；
- *  noindex,follow、不进 sitemap；条目统一链到 /plugins/<slug>/（全库共用完整详情页；未入选页带 noindex,follow）。 */
+ *  noindex,follow、不进 sitemap；条目统一链到 /plugins/<slug>/（全库共用完整详情页；未入选页带 noindex,follow）。
+ *  V1.41.1：左栏 = 全部 → 9 个一级类目（链到 /plugins/c/<slug>/ 类目视图）→ 21 个二级类目标签（?cat=）+ 其他；
+ *  计数 = 标签筛选命中数（同一插件可带多个标签，可同时出现在多个类目，各项数字不相加）。 */
 import Base from "../layouts/Base.astro";
-import { CATEGORY_LABELS, catLabel, kindLabel } from "../utils/categories";
+import { TAXONOMY_L1, TAXONOMY_L2, TAXONOMY_FALLBACK, isL2Slug, l2Label } from "../data/taxonomy";
+import { catLabel, kindLabel } from "../utils/categories";
 import { getSiteStats } from "../utils/site-stats";
+import { getTaxonomyStats } from "../utils/taxonomy-data";
 import { getCuratedCards } from "../utils/curation-data";
 import { listDirectory, DIR_PAGE_SIZE, type DirSort } from "../utils/library-directory";
 
@@ -12,24 +16,28 @@ const locale = Astro.currentLocale ?? "zh-CN";
 const params = Astro.url.searchParams;
 const q = (params.get("q") ?? "").trim().slice(0, 80);
 const catRaw = (params.get("cat") ?? "").trim();
-const cat = catRaw && catRaw in CATEGORY_LABELS ? catRaw : "";
+const cat = isL2Slug(catRaw) || catRaw === TAXONOMY_FALLBACK.slug ? catRaw : "";
 const sortRaw = (params.get("sort") ?? "").trim();
 const sort: DirSort = sortRaw === "updated" || sortRaw === "name" ? sortRaw : "stars";
 const pageNum = Math.max(1, Math.floor(Number(params.get("page")) || 1));
 
 const stats = getSiteStats();
+const tstats = getTaxonomyStats();
 const res = listDirectory({ q, cat, sort, page: pageNum });
-const curated = new Map(getCuratedCards().map((c) => [c.slug, c.scene] as const));
+const curated = new Set(getCuratedCards().map((c) => c.slug));
 const totalText = stats.plugins.toLocaleString("en-US");
-const catSlugs = Object.keys(CATEGORY_LABELS);
-const catOptions = catSlugs
-	.map((slug) => ({ slug, label: catLabel(slug, locale), count: stats.catCounts[slug] || 0 }))
-	.sort((a, b) => b.count - a.count);
+const l1Options = TAXONOMY_L1.map((l) => ({ slug: l.slug, zh: l.zh, count: tstats.l1Counts[l.code] ?? 0 }));
+const l2Options = TAXONOMY_L2.map((l) => ({
+	slug: l.slug,
+	label: l2Label(l.slug, locale),
+	count: tstats.l2Counts[l.slug] ?? stats.catCounts[l.slug] ?? 0,
+})).sort((a, b) => b.count - a.count);
+const otherCount = stats.catCounts[TAXONOMY_FALLBACK.slug] ?? 0;
 
 const canonical = new URL("/plugins/all/", Astro.url.origin).href;
 const title = `全库插件目录 · ${totalText} 条在库 DSH 插件`;
 const description =
-	`站内已收录的全部 ${totalText} 条可安装 DeepSeek Harness（DSH）插件目录：按星标排序，可按 ${catSlugs.length} 个二级类目标签筛选、按关键词查找；只陈列基础信息与 L0 静态体检结论，不做选型判断。`;
+	`站内已收录的全部 ${totalText} 条可安装 DeepSeek Harness（DSH）插件目录：按星标排序，可按 ${TAXONOMY_L1.length} 个一级类目 / ${TAXONOMY_L2.length} 个二级类目标签筛选、按关键词查找；只陈列基础信息与 L0 静态体检结论，不做选型判断。`;
 
 const l0Label = (v: string) => (v === "pass" ? "L0 通过" : v === "warn" ? "L0 注意" : v === "risk" ? "L0 风险" : "L0 未检");
 const l0Class = (v: string) => (v === "pass" || v === "warn" || v === "risk" ? v : "unchecked");
@@ -62,7 +70,7 @@ const pageNums: (number | "gap")[] = (() => {
 	return out;
 })();
 
-const filterNote = [cat ? `二级类目「${catLabel(cat, locale)}」` : "", q ? `关键词「${q}」` : ""].filter(Boolean).join(" · ");
+const filterNote = [cat ? `二级类目标签「${l2Label(cat, locale)}」` : "", q ? `关键词「${q}」` : ""].filter(Boolean).join(" · ");
 
 /** 左侧分类栏链接：保留当前搜索词与排序，只换分类 */
 const catHref = (slug: string) => {
@@ -93,29 +101,46 @@ const catHref = (slug: string) => {
 			<span class="ap-kicker">FULL LIBRARY · DIRECTORY</span>
 			<h1>全库插件目录</h1>
 			<p class="ap-sub">
-				站内已收录的全部 <b>{totalText}</b> 条可安装 DSH 插件都在这里，默认按星标降序，可按 {catSlugs.length} 个二级类目标签筛选或输入关键词查找。本页只陈列基础信息与 L0 静态体检结论，不做选型判断；编辑筛选后的场景精选见 <a href="/plugins/">插件门户</a>。
+				站内已收录的全部 <b>{totalText}</b> 条可安装 DSH 插件都在这里，默认按星标降序；可按 {TAXONOMY_L1.length} 个一级类目（进类目视图）或 {TAXONOMY_L2.length} 个二级类目标签筛选，也可输入关键词查找。本页只陈列基础信息与 L0 静态体检结论，不做选型判断；编辑筛选后的场景精选见 <a href="/plugins/">插件门户</a> 的 7 个场景专区。
 			</p>
 		</header>
 
 		<div class="ap-shell">
-			<aside class="ap-side" aria-label="按二级类目标签筛选">
+			<aside class="ap-side" aria-label="按类目筛选">
 				<div class="ap-side-stick">
 					<div class="ap-side-title">
-						<span>二级类目标签</span>
-						<span>{catOptions.length} 类</span>
+						<span>分类筛选</span>
+						<span>9 类 · 21 标签</span>
 					</div>
 					<nav class="ap-cats">
 						<a class={`ap-cat${cat === "" ? " is-active" : ""}`} href={catHref("")} aria-current={cat === "" ? "page" : undefined}>
-							<span class="ap-cat-name">全部</span>
+							<span class="ap-cat-name">全部在库条目</span>
 							<b>{stats.plugins.toLocaleString("en-US")}</b>
 						</a>
-						{catOptions.map((o) => (
+					</nav>
+					<p class="ap-side-sub">一级类目（打开类目视图）</p>
+					<nav class="ap-cats">
+						{l1Options.map((o) => (
+							<a class="ap-cat" href={`/plugins/c/${o.slug}/`}>
+								<span class="ap-cat-name">{o.zh}</span>
+								<b>{o.count.toLocaleString("en-US")}</b>
+							</a>
+						))}
+					</nav>
+					<p class="ap-side-sub">二级类目标签</p>
+					<nav class="ap-cats">
+						{l2Options.map((o) => (
 							<a class={`ap-cat${o.slug === cat ? " is-active" : ""}`} href={catHref(o.slug)} aria-current={o.slug === cat ? "page" : undefined}>
 								<span class="ap-cat-name">{o.label}</span>
 								<b>{o.count.toLocaleString("en-US")}</b>
 							</a>
 						))}
+						<a class={`ap-cat${cat === TAXONOMY_FALLBACK.slug ? " is-active" : ""}`} href={catHref(TAXONOMY_FALLBACK.slug)} aria-current={cat === TAXONOMY_FALLBACK.slug ? "page" : undefined}>
+							<span class="ap-cat-name">{TAXONOMY_FALLBACK.zh}</span>
+							<b>{otherCount.toLocaleString("en-US")}</b>
+						</a>
 					</nav>
+					<p class="ap-side-note">按标签筛选：同一插件可带多个标签，会同时出现在多个类目，各项数字不相加。</p>
 				</div>
 			</aside>
 
@@ -142,8 +167,8 @@ const catHref = (slug: string) => {
 		{res.rows.length > 0 ? (
 			<ul class="ap-list">
 				{res.rows.map((r) => {
-					const cats = r.categories.filter((c) => c in CATEGORY_LABELS).slice(0, 3);
-					const curatedScene = curated.get(r.slug);
+					const cats = r.categories.filter((c) => isL2Slug(c)).slice(0, 3);
+					const isCurated = curated.has(r.slug);
 					return (
 						<li>
 							<a class="ap-row" href={`/plugins/${r.slug}/`}>
@@ -151,7 +176,7 @@ const catHref = (slug: string) => {
 								<span class="ap-body">
 									<span class="ap-title-row">
 										<span class="ap-title">{r.title}</span>
-										{curatedScene && <span class="ap-chip is-cur">精选</span>}
+										{isCurated && <span class="ap-chip is-cur">精选</span>}
 										{r.kind !== "plugin" && <span class="ap-chip">{kindLabel(r.kind, locale)}</span>}
 									</span>
 									{r.description && <span class="ap-desc">{r.description}</span>}
@@ -182,7 +207,7 @@ const catHref = (slug: string) => {
 		) : (
 			<div class="ap-empty">
 				<p>没有匹配「{q || catLabel(cat, locale)}」的在库条目。</p>
-				<p><a href="/plugins/all/">查看全库全部 {totalText} 条</a> · 或者去 <a href="/plugins/">插件门户</a> 按场景专区或一级类目找。</p>
+				<p><a href="/plugins/all/">查看全库全部 {totalText} 条</a> · 或者去 <a href="/plugins/">插件门户</a> 按 7 个场景专区找精选。</p>
 			</div>
 		)}
 
@@ -203,7 +228,7 @@ const catHref = (slug: string) => {
 		)}
 
 		<p class="ap-foot">
-			口径说明：L0 是只读静态体检，不是安全审计；条目按星标 / 更新时间 / 名称排序，仅代表数据顺序，不构成选型结论。每条链接到站内插件详情页（未入选条目同样显示完整详情，页面带 noindex,follow、不进 sitemap）。
+			口径说明：分类为标签筛选（带该标签即计入，同一插件可带多个标签、可同时出现在多个类目，各项数字不相加）；L0 是只读静态体检，不是安全审计；条目按星标 / 更新时间 / 名称排序，仅代表数据顺序，不构成选型结论。每条链接到站内插件详情页（未入选条目同样显示完整详情，页面带 noindex,follow、不进 sitemap）。
 		</p>
 			</div>
 		</div>
@@ -217,6 +242,8 @@ const catHref = (slug: string) => {
 	.ap-main { min-width: 0; }
 	.ap-side-stick { position: sticky; top: 5.1rem; max-height: calc(100vh - 5.85rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border: 1px solid var(--color-border); background: var(--color-surface); padding: 0.5rem 0.4rem 0.55rem; }
 	.ap-side-title { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.1rem 0.35rem 0.45rem; margin-bottom: 0.35rem; border-bottom: 1px solid var(--color-border); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; color: var(--color-text-muted); }
+	.ap-side-sub { margin: 0.6rem 0 0.2rem; padding: 0.35rem 0.4rem 0; border-top: 1px solid var(--color-border); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em; color: var(--color-text-muted); }
+	.ap-side-note { margin: 0.55rem 0.35rem 0.1rem; font-size: 0.66rem; line-height: 1.6; color: var(--color-text-muted); }
 	.ap-cats { display: flex; flex-direction: column; gap: 1px; }
 	.ap-cat { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.36rem 0.4rem; border-left: 2px solid transparent; color: var(--color-text-secondary); text-decoration: none; font-size: 0.79rem; line-height: 1.35; }
 	.ap-cat:hover { background: var(--color-surface-2); color: var(--color-text); }
@@ -273,6 +300,7 @@ const catHref = (slug: string) => {
 		.ap-shell { grid-template-columns: 1fr; gap: 0.6rem; }
 		.ap-side-stick { position: static; max-height: none; overflow: visible; padding: 0.5rem; }
 		.ap-side-title { display: none; }
+		.ap-side-sub { margin: 0.4rem 0 0.2rem; }
 		.ap-cats { flex-direction: row; gap: 0.35rem; overflow-x: auto; padding-bottom: 0.15rem; }
 		.ap-cat { flex: none; border: 1px solid var(--color-border); padding: 0.3rem 0.55rem; white-space: nowrap; }
 		.ap-cat.is-active { border-color: var(--color-accent); }

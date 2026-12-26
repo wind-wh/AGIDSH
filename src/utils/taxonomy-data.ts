@@ -1,7 +1,8 @@
 /**
  * 分类体系动态统计层（只读 DB + 60s 进程内缓存）。
- *  - 一级类目计数：任一标签命中该 L1 去重计 1（§2 口径）；主分类分布另存（插件只设 1 个主分类）。
- *  - 二级类目计数：原 22 标签命中数。
+ *  - 一级类目计数：任一标签命中该 L1 去重计 1（= 类目视图 / 全库目录 ?cat= 标签筛选的命中数；可重叠、不相加）。
+ *  - 主分类分布另存（卡片徽标 / 面包屑只认主分类，每插件仅 1 个）。
+ *  - 二级类目计数：原 22 标签任一命中数（可重叠、不相加）。
  *  - 99 星精选池（§8）：stars ≥ 99 且 published / zh-CN / 未删除 / 未归档；第三方桌面客户端不进「新增」池，
  *    现存编辑判断层（CURATED）原样保留 → 池 = CURATED ∪ (达线 ∧ 非 desktop-client)。
  *  - 缺表 / 库异常一律降级为 0，不 500。
@@ -43,11 +44,11 @@ export interface StarPoolStats {
 
 export interface TaxonomyStats {
 	plugins: number;
-	/** 一级类目任一命中计数（D1..D9） */
+	/** 一级类目任一命中计数（D1..D9；与类目视图标签筛选同口径，可重叠） */
 	l1Counts: Record<string, number>;
 	/** 主分类分布（D1..D9 + other） */
 	primaryL1Counts: Record<string, number>;
-	/** 原 22 标签命中计数（含 other） */
+	/** 原 22 标签任一命中计数（含 other；可重叠） */
 	l2Counts: Record<string, number>;
 	/** 仅有 other（或未知）标签的插件数 */
 	otherOnly: number;

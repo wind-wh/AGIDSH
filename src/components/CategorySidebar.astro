@@ -51,7 +51,7 @@ const portalHref = linkTo("plugins");
 		{TAXONOMY_L1.map((l) => (
 			<li>
 				<a class="ds-side-item" href={linkTo(`plugins/c/${l.slug}`)} aria-current={activeSlug === l.slug ? "page" : undefined}>
-					<span><i class="ds-side-code">{l.code}</i>{zh ? l.zh : l.en}</span>
+					<span>{zh ? l.zh : l.en}</span>
 					<span class="ds-side-count">{(tstats.l1Counts[l.code] ?? 0).toLocaleString("en-US")}</span>
 				</a>
 			</li>
@@ -63,7 +63,7 @@ const portalHref = linkTo("plugins");
 		{NAV_SCENES.map((s) => (
 			<li>
 				<a class="ds-side-item" href={linkTo(scenePath(s.slug))} aria-current={activeSlug === s.slug ? "page" : undefined}>
-					<span>{s.id} {zh ? s.nameZh : s.nameEn}</span>
+					<span>{zh ? s.nameZh : s.nameEn}</span>
 				</a>
 			</li>
 		))}
@@ -74,7 +74,7 @@ const portalHref = linkTo("plugins");
 		<ul class="ds-side-list">
 			{TAXONOMY_L2.map((c) => (
 				<li>
-					<a class="ds-side-item" href={`${portalHref}?c=${c.slug}`} aria-current={activeSlug === c.slug ? "page" : undefined}>
+					<a class="ds-side-item" href={`${linkTo("plugins/all")}?cat=${c.slug}`} aria-current={activeSlug === c.slug ? "page" : undefined}>
 						<span>{l2Label(c.slug, locale)}</span>
 						<span class="ds-side-count">{(tstats.l2Counts[c.slug] ?? siteStats.catCounts[c.slug] ?? 0).toLocaleString("en-US")}</span>
 					</a>

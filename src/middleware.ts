@@ -4,11 +4,12 @@
  * /dsharness-guide/* 与 /zh-CN/dsharness-guide/* 的 63 个旧地址统一返回 410 Gone（带 noindex 说明页）；
  * 位于 /zh-CN 通用跳转之前，避免旧地址先 301 到新前缀再被误判。
  *
- * 分类体系 v1.3（2026-12-26）重定向：
- * - /category/<22 个旧标签>/ → /plugins/?c=<二级 slug>（other → /plugins/all/?cat=other）
+ * 分类体系 v1.3 + V1.41.1（2026-12-26）重定向：
+ * - /category/<22 个旧标签>/ → /plugins/all/?cat=<二级 slug>（other → /plugins/all/?cat=other）
+ * - /plugins/?c= / ?type=（二级 slug 或 other）→ /plugins/all/?cat=<slug>；?c=<一级 slug> → /plugins/c/<一级 slug>/
  * - 7 个撤并 / 并入的旧场景：/plugins/scene/{coding,office,memory,model,safety,learn}/ → /plugins/c/<一级 slug>/
  *   /plugins/scene/image/ → /plugins/scene/visual/；6 个保留专区与 7 个专区 slug 原样放行
- * - 旧 ?cat= / ?type= / ?c=（L1）/ ?page= 兼容
+ * - 旧 ?cat= / ?page= 兼容
  *
  * 其他覆盖：
  * 0. 旧中文前缀：/zh-CN、/zh-CN/* -> /*
@@ -57,7 +58,7 @@ function legacySceneTarget(slug: string): string | null {
 
 /** 旧 ?cat= 参数 → 新 URL；未识别返回 null */
 function legacyCatTarget(raw: string): string | null {
-	if (isL2Slug(raw)) return `/plugins/?c=${encodeURIComponent(raw)}`;
+	if (isL2Slug(raw)) return `/plugins/all/?cat=${encodeURIComponent(raw)}`;
 	if (raw === TAXONOMY_FALLBACK.slug) return `/plugins/all/?cat=${TAXONOMY_FALLBACK.slug}`;
 	if (isL1Slug(raw)) return `/plugins/c/${raw}/`;
 	if (raw in LEGACY_SCENE_DISPOSITIONS) return legacySceneTarget(raw);
@@ -122,11 +123,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		if (clean === "/picks") return context.redirect(portal, 301);
 		if (clean === "/decisions") return context.redirect("/dsharness-guide/", 301);
 
-		// 22 个旧 /category/<slug>/ → 二级筛选项（other → 全库目录 other 筛选）
+		// 22 个旧 /category/<slug>/ → 全库目录二级类目标签筛选（other → other 筛选）
 		const cat = clean.match(/^\/category\/([^/]+)$/);
 		if (cat) {
 			const slug = decodeURIComponent(cat[1]);
-			if (isL2Slug(slug)) return context.redirect(`/plugins/?c=${encodeURIComponent(slug)}`, 301);
+			if (isL2Slug(slug)) return context.redirect(`/plugins/all/?cat=${encodeURIComponent(slug)}`, 301);
 			if (slug === TAXONOMY_FALLBACK.slug) return context.redirect(`/plugins/all/?cat=${TAXONOMY_FALLBACK.slug}`, 301);
 			return context.redirect(portal, 301);
 		}
@@ -153,16 +154,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				return context.redirect(legacyCatTarget(catParam) || portal, 301);
 			}
 			if (sp.has("page")) return context.redirect(portal, 301);
-			const typeParam = sp.get("type");
-			if (typeParam && !isL2Slug(typeParam)) {
-				if (typeParam === TAXONOMY_FALLBACK.slug) return context.redirect(`/plugins/all/?cat=${TAXONOMY_FALLBACK.slug}`, 301);
-				return context.redirect(portal, 301);
-			}
-			const cParam = sp.get("c");
-			if (cParam && !isL2Slug(cParam)) {
-				// ?c=<一级 slug> → 一级类目页；其余非法值 → 门户
-				if (isL1Slug(cParam)) return context.redirect(`/plugins/c/${cParam}/`, 301);
-				if (cParam === TAXONOMY_FALLBACK.slug) return context.redirect(`/plugins/all/?cat=${TAXONOMY_FALLBACK.slug}`, 301);
+			// ?type= / ?c=：二级标签或 other → 全库目录筛选；?c=<一级 slug> → 类目视图；其余 → 门户
+			for (const key of ["type", "c"]) {
+				const val = (sp.get(key) ?? "").trim();
+				if (!val) continue;
+				if (isL2Slug(val) || val === TAXONOMY_FALLBACK.slug) {
+					return context.redirect(`/plugins/all/?cat=${encodeURIComponent(val)}`, 301);
+				}
+				if (key === "c" && isL1Slug(val)) return context.redirect(`/plugins/c/${val}/`, 301);
 				return context.redirect(portal, 301);
 			}
 		}

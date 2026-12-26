@@ -8,10 +8,9 @@ import CuratedCard from "./CuratedCard.astro";
 import CuratedCopyScript from "./CuratedCopyScript.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { NAV_SCENES, SCENE_BY_SLUG, scenePath, type SceneSlug } from "../data/scenes";
-import { L1_BY_CODE, ZONE_BY_SLUG, ZONE_OF_LEGACY_SCENE, l1Label } from "../data/taxonomy";
+import { L1_BY_CODE, ZONE_BY_SLUG, l1Label } from "../data/taxonomy";
 import { CURATION_META } from "../data/curation";
-import { getSceneCards, getSceneEvals, getScenePacks, type CuratedCard as Card } from "../utils/curation-data";
-import { STAR_POOL_MIN, getTaxonomyStats } from "../utils/taxonomy-data";
+import { getSceneCards, getSceneEvals, type CuratedCard as Card } from "../utils/curation-data";
 
 interface Props {
 	slug: string;
@@ -38,12 +37,9 @@ const name = scene ? (zh ? scene.nameZh : scene.nameEn) : "";
 const tagline = scene ? (zh ? scene.taglineZh : scene.taglineEn) : "";
 const desc = scene ? (zh ? scene.descZh : scene.descEn) : "";
 const cards = scene ? getSceneCards(scene.slug) : [];
-const reported = cards.filter((c) => c.evidence === "l1");
-const screened = cards.filter((c) => c.evidence !== "l1");
-const packs = scene ? getScenePacks().filter((p) => ZONE_OF_LEGACY_SCENE[p.scene] === scene.slug) : [];
 const evals = scene ? getSceneEvals(scene.slug) : [];
 const isFlagship = !!scene?.isFlagship;
-const isSecondary = !!scene?.isSecondary;
+const gridCards = [...cards].sort((a, b) => a.weight - b.weight || b.stars - a.stars);
 
 const zoneDef = scene ? ZONE_BY_SLUG[scene.slug] : null;
 const zoneL1 = (zoneDef?.l1 ?? []).map((c) => L1_BY_CODE[c]).filter(Boolean);
@@ -57,9 +53,6 @@ const segGroups = isFlagship
 			}))
 			.filter((g) => g.cards.length > 0)
 	: [];
-
-const tstats = getTaxonomyStats();
-const poolByL1 = zoneL1.map((l) => ({ l, count: tstats.starPool.poolByL1[l.code] ?? 0 }));
 
 const navIdx = scene ? NAV_SCENES.findIndex((s) => s.slug === scene.slug) : -1;
 const prev = navIdx >= 0 ? NAV_SCENES[(navIdx - 1 + NAV_SCENES.length) % NAV_SCENES.length] : null;
@@ -111,22 +104,19 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 		</nav>
 
 		<header class="sp-head">
-			<span class="sp-kicker">
-				{scene?.id} · {isFlagship ? t("FLAGSHIP ZONE", "旗舰专区") : t("SCENE ZONE", "场景专区")}{isSecondary ? ` · ${t("SECONDARY", "次要")}` : ""}
-			</span>
+			<span class="sp-kicker">{t("SCENE ZONE", "场景专区")}</span>
 			<h1>{name}</h1>
 			<p class="sp-tag">{tagline}</p>
 			<p class="sp-meta">
 				{t(`Curated ${cards.length}`, `已精选 ${cards.length}`)} · {t(`Reviewed ${reviewedAt}`, `复核 ${reviewedAt}`)} · {CURATION_META.appliesTo}
 			</p>
 			<p class="sp-desc">{desc}</p>
-			<nav class="sp-l1" aria-label={t("Related categories", "所属一级类目")}>
-				<span>{t("Related categories", "所属一级类目")}</span>
-				{poolByL1.map(({ l, count }) => (
-					<a href={classHref(l.slug)}>
-						{l.code} {l1Label(l.code, locale)} <i>{count.toLocaleString("en-US")}</i>
-					</a>
+			<nav class="sp-l1" aria-label={t("Full library categories", "全库目录相关类目")}>
+				<span>{t("Browse full library by category", "想按类目翻全库")}</span>
+				{zoneL1.map((l) => (
+					<a href={classHref(l.slug)}>{l1Label(l.code, locale)} →</a>
 				))}
+				<a href={L("plugins/all")}>{t("Full directory", "全库目录")} →</a>
 			</nav>
 		</header>
 
@@ -150,71 +140,25 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 			</div>
 		)}
 
-		{!isFlagship && reported.length > 0 && (
-			<section class="sp-group" aria-labelledby="sp-rep-title">
+		{!isFlagship && gridCards.length > 0 && (
+			<section class="sp-group" aria-labelledby="sp-pick-title">
 				<div class="sp-group-head">
-					<h2 id="sp-rep-title">{t(`With an L1 hands-on report (${reported.length})`, `已做 L1 实测（${reported.length}）`)}</h2>
-					<span>{t("Scores and evidence from TRACE-DSH reports", "TRACE-DSH 评测报告：分数与证据")}</span>
+					<h2 id="sp-pick-title">{t(`Curated in this zone (${gridCards.length})`, `本专区精选（${gridCards.length} 条）`)}</h2>
+					<span>{t("Editorial selection + L0 screening; the badge on each card shows L1 score / L0 warning / nominated", "编辑筛选 + L0 静态体检；卡片角标标明实测分 / L0 有警告 / 仅提名")}</span>
 				</div>
 				<div class="sp-grid">
-					{reported.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
+					{gridCards.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
 				</div>
-			</section>
-		)}
-
-		{!isFlagship && screened.length > 0 && (
-			<section class="sp-group" aria-labelledby="sp-scr-title">
-				<div class="sp-group-head">
-					<h2 id="sp-scr-title">{t(`L0 screening only (${screened.length})`, `仅 L0 静态体检 / 仅提名（${screened.length}）`)}</h2>
-					<span>{t("No L1 hands-on report for these yet", "尚未做 L1 实测，暂无实测分")}</span>
-				</div>
-				<div class="sp-grid">
-					{screened.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
-				</div>
-			</section>
-		)}
-
-		<section class="sp-pool" aria-labelledby="sp-pool-title">
-			<h2 id="sp-pool-title">{STAR_POOL_MIN} 星精选池规则</h2>
-			<p>
-				专区卡片只取编辑判断层（跨一级类目策展，本专区 {cards.length} 条）。另有 {STAR_POOL_MIN} 星精选池按事实规则派生：<code>ec_plugins.stars ≥ {STAR_POOL_MIN}</code>（含 {STAR_POOL_MIN}）且已发布、中文条目、未删除、未归档 → 自动列入；第三方桌面客户端不进新增池（现存编辑判断层条目保留）。星数是仓库星数快照，不是插件质量评分。
-			</p>
-			<div class="sp-pool-links">
-				{poolByL1.map(({ l, count }) => (
-					<a href={classHref(l.slug)}>
-						{l.code} {l1Label(l.code, locale)} · {t(`${count} in pool`, `池内 ${count} 条`)}
-					</a>
-				))}
-			</div>
-		</section>
-
-		{packs.length > 0 && (
-			<section class="sp-packs" aria-labelledby="sp-packs-title">
-				<h2 id="sp-packs-title">{t("Scene pack", "场景包")}</h2>
-				{packs.map((p) => (
-					<div class="sp-pack">
-						<b>{zh ? p.zh : p.en}</b>
-						<span>{zh ? p.descZh : p.descEn}</span>
-						<div class="sp-pack-items">
-							{p.cards.map((c) => (
-								<a href={detailHref(c.slug)}>{titleOf(c)}</a>
-							))}
-							{p.pending > 0 && <i>{t(`${p.pending} pending review`, `还有 ${p.pending} 件待复核`)}</i>}
-						</div>
-					</div>
-				))}
 			</section>
 		)}
 
 		<section class="sp-links" aria-labelledby="sp-links-title">
 			<h2 id="sp-links-title">{t("More pages", "相关页面")}</h2>
 			<div class="sp-link-grid">
-				{poolByL1.slice(0, 1).map(({ l }) => (
-					<a href={classHref(l.slug)}>
-						<b>{l1Label(l.code, locale)} · 一级类目页</b>
-						<span>{l.tagline}</span>
-					</a>
-				))}
+				<a href={L("plugins/all")}>
+					<b>{t("Full plugin directory", "全库插件目录")}</b>
+					<span>{t("All indexed plugins, filtered by category tags", "按 9 个一级类目 / 21 个二级类目标签翻全部在库条目")}</span>
+				</a>
 				<a href={troubleHref}>
 					<b>{t("Troubleshooting handbook", "排错手册")}</b>
 					<span>{t("Fingerprint → 3 steps → how to know it's fixed", "报错指纹 → 三步 → 怎么知道好了")}</span>
@@ -240,7 +184,7 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 		)}
 
 		<p class="sp-foot">
-			<a href={portalHref}>← {t("All zones", "回到精选门户")}</a> · <a href={evalHref}>{t("How we evaluate", "评测方法")}</a>
+			<a href={portalHref}>← {t("All zones", "全部场景专区")}</a> · <a href={evalHref}>{t("How we evaluate", "评测方法")}</a>
 		</p>
 	</div>
 
@@ -261,7 +205,6 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 	.sp-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.65rem; font-size: 0.72rem; color: var(--color-text-muted); }
 	.sp-l1 a { padding: 0.18rem 0.45rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); text-decoration: none; font-size: 0.72rem; }
 	.sp-l1 a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
-	.sp-l1 i { font-style: normal; color: var(--color-text-muted); font-size: 0.62rem; margin-left: 0.15rem; }
 
 	.sp-group { margin-top: 1.5rem; }
 	.sp-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 0.8rem; margin-bottom: 0.55rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--color-border); border-left: 2px solid var(--sc, var(--color-accent)); padding-left: 0.55rem; }
@@ -273,25 +216,6 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 	@media (max-width: 1199px) { .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 	@media (max-width: 1023px) { .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 759px) { .sp-grid { grid-template-columns: 1fr; } }
-
-	.sp-pool { margin-top: 1.4rem; padding: 0.65rem 0.8rem; border: 1px dashed var(--color-border); background: var(--color-surface); }
-	.sp-pool h2 { margin: 0 0 0.25rem; font-size: 0.88rem; font-weight: 800; }
-	.sp-pool p { margin: 0; font-size: 0.76rem; line-height: 1.7; color: var(--color-text-secondary); }
-	.sp-pool code { font-family: ui-monospace, monospace; font-size: 0.72rem; }
-	.sp-pool-links { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.45rem; }
-	.sp-pool-links a { padding: 0.16rem 0.42rem; border: 1px solid var(--color-border); font-size: 0.7rem; color: var(--color-text-secondary); text-decoration: none; }
-	.sp-pool-links a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
-
-	.sp-packs { margin-top: 1.5rem; padding: 0.75rem 0.85rem; border: 1px solid var(--color-border); background: var(--color-surface); }
-	.sp-packs h2 { margin: 0 0 0.4rem; font-size: 0.95rem; font-weight: 800; }
-	.sp-pack { padding: 0.35rem 0; border-top: 1px dashed var(--color-border); }
-	.sp-pack:first-of-type { border-top: 0; padding-top: 0; }
-	.sp-pack b { display: block; font-size: 0.82rem; }
-	.sp-pack > span { display: block; font-size: 0.72rem; line-height: 1.55; color: var(--color-text-muted); margin: 0.1rem 0 0.3rem; }
-	.sp-pack-items { display: flex; flex-wrap: wrap; gap: 0.2rem 0.65rem; align-items: center; }
-	.sp-pack-items a { font-size: 0.76rem; color: var(--color-accent-ink); text-decoration: none; }
-	.sp-pack-items a:hover { text-decoration: underline; }
-	.sp-pack-items i { font-style: normal; font-size: 0.64rem; color: var(--color-text-muted); border: 1px dashed var(--color-border); padding: 0.02rem 0.3rem; }
 
 	.sp-links { margin-top: 1.5rem; }
 	.sp-links h2 { margin: 0 0 0.5rem; font-size: 0.98rem; font-weight: 800; }

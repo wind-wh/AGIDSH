@@ -1,11 +1,10 @@
 ---
-/** 门户搜索结果视图（?q= / ?type=）：精选命中 + 全库基础行 + 零结果三出口。
+/** 门户搜索结果视图（?q=）：精选命中 + 全库基础行 + 零结果三出口。
  *  noindex,follow；canonical → /plugins/；单条精选命中由 PluginPortal 先行 302。 */
 import Base from "../layouts/Base.astro";
 import CuratedCard from "./CuratedCard.astro";
 import CuratedCopyScript from "./CuratedCopyScript.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { catLabel } from "../utils/categories";
 import { scenePath } from "../data/scenes";
 import type { CuratedCard as Card, LibraryRow } from "../utils/curation-data";
 
@@ -13,13 +12,12 @@ interface Props {
 	zh: boolean;
 	locale: string;
 	q: string;
-	type: string;
 	curatedHits: Card[];
 	lib: { total: number; rows: LibraryRow[] };
 	suggestions: { slug: string; nameZh: string; nameEn: string; tagZh: string; tagEn: string; color: string }[];
 	totalIndexed: number;
 }
-const { zh, locale, q, type, curatedHits, lib, suggestions, totalIndexed } = Astro.props;
+const { zh, locale, q, curatedHits, lib, suggestions, totalIndexed } = Astro.props;
 const t = (en: string, cn: string) => (zh ? cn : en);
 const L = (p: string) => {
 	const u = getRelativeLocaleUrl(locale, p.replace(/^\/+|\/+$/g, ""), { normalizeLocale: false });
@@ -28,8 +26,7 @@ const L = (p: string) => {
 const portalHref = L("plugins");
 const detailHref = (slug: string) => L(`plugins/${slug}`);
 const canonical = new URL(portalHref, Astro.url.origin).href;
-const typeLabel = type ? catLabel(type, locale) : "";
-const term = q || typeLabel;
+const term = q;
 const zero = curatedHits.length === 0 && lib.total === 0;
 const l0Text = (v: string) =>
 	v === "pass" ? t("L0 pass", "L0 通过") : v === "warn" ? t("L0 warning", "L0 有警告") : v === "risk" ? t("L0 risk", "L0 高风险") : t("L0 unchecked", "L0 未检查");
@@ -48,7 +45,7 @@ const swapChips = zh ? ["Excel", "PDF", "表格", "PPT", "文案", "浏览器"] 
 		<nav class="pr-crumb" aria-label={t("Breadcrumb", "面包屑")}>
 			<a href={L("")}>{t("Home", "首页")}</a><span>›</span>
 			<a href={portalHref}>{t("Plugins", "插件")}</a><span>›</span>
-			<span aria-current="page">{q ? t(`Search: ${q}`, `搜索：${q}`) : t(`Type: ${typeLabel}`, `类型：${typeLabel}`)}</span>
+			<span aria-current="page">{t(`Search: ${q}`, `搜索：${q}`)}</span>
 		</nav>
 
 		<form class="pr-search" action={portalHref} method="get" role="search">

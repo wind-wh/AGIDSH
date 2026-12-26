@@ -1,15 +1,14 @@
 /** 精选池读路径（只读）：TS seed（curation.ts）+ 按 slug 批量读库。
  *  性能约定：一次请求最多 2 条 SQL（plugins+L0 一条 LEFT JOIN；评测徽章走 getLatestForRefs），
  *  进程内 60s 缓存；绝不 fetchAllPlugins。缺表/坏数据/DB 异常一律降级为「无卡片」，不 500。
- *  分类体系 v1.3：卡片带主分类（l1Code / l2）与专区归属（zones）；专区 = 跨类目策展，不参与计数去重。 */
+ *  分类体系 v1.3：卡片带主分类（l1Code / l2）与专区归属（zones）；专区 = 跨类目策展，不参与计数去重。
+ *  V1.41.1：专区是精选主入口；类目视图只做全库目录标签筛选（ClassPage 不再调 getClassCards），getClassCards 仅服务详情页同类推荐。 */
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import {
 	CURATED,
-	CURATION,
 	CURATION_META,
-	SCENE_PACKS,
 	WEEKLY_BATCHES,
 	zonesOfCurationItem,
 	type CurationFlags,
@@ -21,7 +20,6 @@ import {
 	l1CodesOf,
 	TAXONOMY_FALLBACK,
 	type L1Code,
-	type LegacySceneSlug,
 } from "../data/taxonomy";
 import { getLatestForRefs } from "../lib/eval/repo";
 
@@ -281,10 +279,9 @@ export function getSceneCounts(): Record<string, number> {
 	return out;
 }
 
-/** 一级类目精选池：任一所含标签命中该 L1（§2「精选命中」口径） */
+/** 一级类目精选池：主分类在该 L1 的精选（详情页同类推荐 / 兜底替代用；类目视图不做编辑精选） */
 export function getClassCards(code: L1Code | "other"): CuratedCard[] {
-	if (code === "other") return [];
-	return getCuratedCards().filter((c) => c.l1Hits.includes(code));
+	return getCuratedCards().filter((c) => c.l1Code === code);
 }
 
 export function getNewStars(): CuratedCard[] {
@@ -295,28 +292,6 @@ export function getRecentUpdated(n = 12): CuratedCard[] {
 	return [...getCuratedCards()]
 		.sort((a, b) => String(b.lastPush).localeCompare(String(a.lastPush)) || b.stars - a.stars)
 		.slice(0, n);
-}
-
-export interface ScenePackView {
-	key: string;
-	scene: LegacySceneSlug;
-	zh: string;
-	en: string;
-	descZh: string;
-	descEn: string;
-	cards: CuratedCard[];
-	/** 还有几件候补待复核 */
-	pending: number;
-}
-
-export function getScenePacks(): ScenePackView[] {
-	const cards = getCuratedCards();
-	const candidates = CURATION.filter((c) => c.status === "candidate" && c.flags?.scenePack);
-	return SCENE_PACKS.map((p) => {
-		const members = cards.filter((c) => c.flags.scenePack === p.key);
-		const pending = candidates.filter((c) => c.flags?.scenePack === p.key).length;
-		return { ...p, cards: members, pending };
-	}).filter((p) => p.cards.length > 0);
 }
 
 export interface WeeklyBatchView {

@@ -1,10 +1,9 @@
 ---
 /** 插件门户（中文）：场景精选门户；?view=authors 仍走原作者列表（兼容旧 /authors/ 跳转与侧栏链接）。
- *  ?q= 空串 → 302 回门户；非法 ?type= → 301 回门户；单条精选命中且无其他命中 → 302 直达详情。
+ *  ?q= 空串 → 302 回门户；单条精选命中且无其他命中 → 302 直达详情；?c= / ?type= 由 middleware 先 301 到全库目录筛选。
  *  （重定向必须在页面 frontmatter 做：在子组件里 return Response 会撞上流式渲染已发头。） */
 import ListPage from "../../components/ListPage.astro";
 import PluginPortal from "../../components/PluginPortal.astro";
-import { isL2Slug } from "../../data/taxonomy";
 import { searchCurated, searchLibrary } from "../../utils/curation-data";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
@@ -20,9 +19,7 @@ if (!isAuthors) {
 	const params = Astro.url.searchParams;
 	const qRaw = params.get("q");
 	const q = (qRaw ?? "").trim();
-	const typeRaw = (params.get("type") ?? "").trim();
 	if (qRaw !== null && !q) return Astro.redirect(portalHref, 302);
-	if (typeRaw && !isL2Slug(typeRaw)) return Astro.redirect(portalHref, 301);
 	if (q) {
 		const hits = searchCurated(q);
 		if (hits.length === 1) {

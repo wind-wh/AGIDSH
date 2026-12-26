@@ -102,10 +102,11 @@ const primaryL1 = primaryL1Code(cats);
 const primaryL2 = primaryL2Slug(cats);
 const primaryLabel = l1Label(primaryL1, locale);
 const primaryL1Def = primaryL1 !== "other" ? L1_BY_CODE[primaryL1] : null;
+const allHref = getRelativeLocaleUrl(locale, "plugins/all", { normalizeLocale: false }).replace(/\/?$/, "/");
 const catHref = primaryL1Def
 	? getRelativeLocaleUrl(locale, `plugins/c/${primaryL1Def.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/")
-	: `${getRelativeLocaleUrl(locale, "plugins/all", { normalizeLocale: false }).replace(/\/?$/, "/")}?cat=other`;
-const l2HrefOf = (slug: string) => `${pluginsHref.replace(/\/?$/, "/")}?c=${slug}`;
+	: `${allHref}?cat=other`;
+const l2HrefOf = (slug: string) => `${allHref}?cat=${slug}`;
 const sceneDef = curated?.scene ? SCENE_BY_SLUG[curated.scene] : null;
 const sceneHref = sceneDef && curated?.scene
 	? getRelativeLocaleUrl(locale, scenePath(curated.scene), { normalizeLocale: false }).replace(/\/?$/, "/")

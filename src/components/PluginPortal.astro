@@ -1,23 +1,19 @@
 ---
-/** 插件门户（/plugins/）：7 个场景专区 + 9 个一级类目的精选入口，不是全量目录。
- *  8 段：① H1 + 搜索 + 披露 → ② 7 张专区卡 → ③ 本周值班 → ④ 编辑合集 → ⑤ 9 个一级类目 + 官方客户端说明
- *        → ⑥ 专区 chips + 折叠 21 个二级类目 → ⑦ 7 段专区网格 → ⑧ 页脚出口
- *  ?q= / ?c=<二级 slug> / ?type=<二级 slug> 走 PortalResults（noindex）；空 ?q= 302 回门户；非法 ?type= 301 回门户。 */
+/** 插件门户（/plugins/）：以 7 个场景专区为主入口的编辑精选页，不是全量目录。
+ *  结构：① H1 + 搜索 + 全库目录卡 + 披露 → ② 7 张专区卡 → ③ 本周新收录 → ④ 全库目录入口（9 个一级类目文字链 + 官方桌面端说明）→ ⑤ 页脚出口
+ *  9 个一级类目 / 21 个二级类目只在「全库目录」里做筛选视图，不在门户重复陈列。
+ *  ?q= 走 PortalResults（noindex）；?c= / ?type= 由 middleware 301 到全库目录筛选（/plugins/all/?cat=<二级 slug>）；空 ?q= 302 回门户。 */
 import Base from "../layouts/Base.astro";
 import CuratedCard from "./CuratedCard.astro";
 import CuratedCopyScript from "./CuratedCopyScript.astro";
 import PortalResults from "./PortalResults.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { catLabel } from "../utils/categories";
-import { NAV_SCENES, scenePath, sceneAnchor } from "../data/scenes";
-import { TAXONOMY_L1, TAXONOMY_L2, l2Label } from "../data/taxonomy";
-import { CANDIDATES } from "../data/curation";
+import { NAV_SCENES, scenePath } from "../data/scenes";
+import { TAXONOMY_L1, TAXONOMY_L2 } from "../data/taxonomy";
 import { OFFICIAL_DESKTOP } from "../data/official-desktop";
 import {
 	getCuratedCards,
 	getSceneCounts,
-	getNewStars,
-	getScenePacks,
 	getWeeklyBatch,
 	searchCurated,
 	searchLibrary,
@@ -25,7 +21,6 @@ import {
 	type LibraryRow,
 } from "../utils/curation-data";
 import { getSiteStats } from "../utils/site-stats";
-import { getTaxonomyStats } from "../utils/taxonomy-data";
 
 const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
@@ -38,10 +33,6 @@ const L = (p: string) => {
 const params = Astro.url.searchParams;
 const qRaw = params.get("q");
 const q = (qRaw ?? "").trim();
-const typeRaw = (params.get("type") ?? "").trim();
-const cRaw = (params.get("c") ?? "").trim();
-const catKey = typeRaw || cRaw;
-const tstats = getTaxonomyStats();
 const portalHref = L("plugins");
 
 const cards = getCuratedCards();
@@ -50,18 +41,18 @@ const siteStats = getSiteStats();
 const totalIndexed = siteStats.plugins;
 const l1Count = cards.filter((c) => c.l1).length;
 
-const isResult = !!q || !!catKey;
+const isResult = !!q;
 let curatedHits: Card[] = [];
 let lib: { total: number; rows: LibraryRow[] } = { total: 0, rows: [] };
 if (isResult) {
-	curatedHits = q ? searchCurated(q) : cards.filter((c) => c.categories.includes(catKey));
-	lib = searchLibrary({ q, category: catKey || undefined, exclude: curatedHits.map((c) => c.slug) });
+	curatedHits = searchCurated(q);
+	lib = searchLibrary({ q, exclude: curatedHits.map((c) => c.slug) });
 }
 
 /** 零结果建议：按 q 命中场景搜索词排序，取前 2 个 */
 const suggestions = (() => {
 	if (!isResult) return [];
-	const needle = (q || catLabel(catKey, locale) || "").toLowerCase();
+	const needle = q.toLowerCase();
 	const scored = NAV_SCENES.map((s) => {
 		let score = 0;
 		const hay = [s.nameZh, s.nameEn, s.taglineZh, s.taglineEn, ...s.searchTerms, ...s.subScenes].map((x) => String(x).toLowerCase());
@@ -82,25 +73,9 @@ const suggestions = (() => {
 	}));
 })();
 
-const newStars = getNewStars();
-const pendingNewStars = CANDIDATES.filter((c) => c.flags?.newStar).length;
-const packs = getScenePacks();
 const batch = getWeeklyBatch(params.get("batch"));
-const categories = TAXONOMY_L2.map((c) => ({
-	slug: c.slug,
-	label: l2Label(c.slug, locale),
-	count: tstats.l2Counts[c.slug] ?? siteStats.catCounts[c.slug] ?? 0,
-}));
-const classCards = TAXONOMY_L1.map((l) => ({
-	code: l.code,
-	slug: l.slug,
-	zh: l.zh,
-	en: l.en,
-	tagline: l.tagline,
-	count: tstats.l1Counts[l.code] ?? 0,
-}));
+const classLinks = TAXONOMY_L1.map((l) => ({ slug: l.slug, zh: l.zh, en: l.en }));
 
-const detailHref = (slug: string) => L(`plugins/${slug}`);
 const classHref = (slug: string) => L(`plugins/c/${slug}`);
 const sceneHref = (slug: string) => L(scenePath(slug as any));
 const troubleHref = L("troubleshooting");
@@ -108,24 +83,10 @@ const evalHref = L("evaluation");
 const homeHref = L("");
 const correctionMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent(`[纠错] 插件精选页`)}&body=${encodeURIComponent(`页面：${portalHref}\n问题：`)}`;
 const nominationMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent("[提名] 插件精选")}&body=${encodeURIComponent(zh ? "我想提名的插件（名字或 GitHub 仓库）：\n能做什么 / 证据链接：\n" : "Plugin to nominate (name or GitHub repo):\nWhat it does / evidence links:\n")}`;
-const evText = (c: Card) =>
-	zh
-		? c.evidence === "l1"
-			? `实测 ${Number(c.l1?.total).toFixed(1)}`
-			: c.evidence === "warn"
-				? "L0 有警告"
-				: "仅提名 · 未测"
-		: c.evidence === "l1"
-			? `Tested ${Number(c.l1?.total).toFixed(1)}`
-			: c.evidence === "warn"
-				? "L0 warning"
-				: "Nominated · untested";
-const evClass = (c: Card) => (c.evidence === "l1" ? "is-l1" : c.evidence === "warn" ? "is-warn" : "is-nom");
-const nameOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
-const title = zh ? "插件精选：按场景专区与一级类目整理" : "Curated plugins: organized by zone and category";
+const title = zh ? "插件精选：按 7 个场景专区整理" : "Curated plugins: organized by 7 zones";
 const description = zh
-	? `精选 ${cards.length} 个 DeepSeek Harness 插件：编辑筛选 + L0 静态体检，按 ${NAV_SCENES.length} 个场景专区与 ${TAXONOMY_L1.length} 个一级类目整理；全量 ${totalIndexed.toLocaleString("en-US")} 条可搜。`
-	: `${cards.length} curated DeepSeek Harness plugins organized by ${NAV_SCENES.length} zones and ${TAXONOMY_L1.length} categories — editorial selection + L0 static screening; all ${totalIndexed} indexed plugins stay searchable.`;
+	? `精选 ${cards.length} 个 DeepSeek Harness 插件：编辑筛选 + L0 静态体检，按 ${NAV_SCENES.length} 个场景专区整理；全库 ${totalIndexed.toLocaleString("en-US")} 条可按类目浏览或搜索。`
+	: `${cards.length} curated DeepSeek Harness plugins organized by ${NAV_SCENES.length} zones — editorial selection + L0 static screening; all ${totalIndexed} indexed plugins stay searchable in the full library.`;
 ---
 
 {
@@ -134,7 +95,6 @@ const description = zh
 			zh={zh}
 			locale={locale}
 			q={q}
-			type={catKey}
 			curatedHits={curatedHits}
 			lib={lib}
 			suggestions={suggestions}
@@ -177,8 +137,8 @@ const description = zh
 					</div>
 					<p class="pt-disclosure">
 						{t(
-							`Curated ${cards.length} = editorial selection + L0 static screening; 99-star pool is derived from repository stars ≥ 99; only ${l1Count} have an L1 hands-on report.`,
-							`精选 ${cards.length} = 编辑筛选 + L0 静态体检；99 星池由仓库星数 ≥ 99 自动派生；L1 实测只有 ${l1Count} 条。`,
+							`Curated ${cards.length} = editorial selection + L0 static screening; only ${l1Count} have an L1 hands-on report.`,
+							`精选 ${cards.length} 条 = 编辑筛选 + L0 静态体检；其中 L1 实测只有 ${l1Count} 条。`,
 						)}
 					</p>
 					<details class="pt-criteria" id="pt-criteria">
@@ -202,7 +162,7 @@ const description = zh
 							<span class="pt-kicker">BY THE JOB</span>
 							<h2 id="pt-scenes-title">{t("Pick by the job on your desk", "按你手上的活找")}</h2>
 						</div>
-						<span class="pt-sec-note">{NAV_SCENES.length} 个场景专区 · Z0 为旗舰、Z5 为次要</span>
+						<span class="pt-sec-note">{t(`${NAV_SCENES.length} zones · each opens a full curated list`, `${NAV_SCENES.length} 个场景专区 · 每个专区一页完整精选`)}</span>
 					</div>
 					<div class="pt-scene-grid">
 						{NAV_SCENES.map((s) => (
@@ -213,20 +173,13 @@ const description = zh
 									data-px="scene_card_click"
 									data-px-props={JSON.stringify({ scene: s.slug, src: "card" })}
 								>
-									<span class="pt-scene-no">{s.id}</span>
 									<h3 class="pt-scene-name">{zh ? s.nameZh : s.nameEn}</h3>
 									<p class="pt-scene-tag">{zh ? s.taglineZh : s.taglineEn}</p>
-									<span class="pt-scene-count">
-										{t(`Curated ${counts[s.slug] || 0}`, `已精选 ${counts[s.slug] || 0}`)}
-										{s.isSecondary && <em>{t("Secondary", "次要")}</em>}
-									</span>
+									<span class="pt-scene-count">{t(`Curated ${counts[s.slug] || 0}`, `已精选 ${counts[s.slug] || 0}`)}</span>
 								</a>
 								<ul class="pt-scene-paths">
 									<li>
-										<a href={`#${sceneAnchor(s.slug)}`}>{t(`See all ${counts[s.slug] || 0}`, `查看全部 ${counts[s.slug] || 0} 个`)}</a>
-									</li>
-									<li>
-										<a href={sceneHref(s.slug)}>{t("Zone page", "专区页")}</a>
+										<a href={sceneHref(s.slug)}>{t("Zone page →", "专区页 →")}</a>
 									</li>
 									<li>
 										<a href={troubleHref}>{t("Troubleshooting", "踩坑手册")}</a>
@@ -260,88 +213,31 @@ const description = zh
 					</section>
 				)}
 
-				{/* ④ 编辑合集（承接原 /picks） */}
-				<section class="pt-collections" aria-labelledby="pt-coll-title">
+				{/* ④ 全库目录入口（9 个一级类目只在这里做文字链）+ 官方桌面客户端说明 */}
+				<section class="pt-lib" id="pt-lib" aria-labelledby="pt-lib-title">
 					<div class="pt-sec-head">
 						<div>
-							<span class="pt-kicker">EDITOR COLLECTIONS</span>
-							<h2 id="pt-coll-title">{t("Lists & packs", "索引与清单")}</h2>
+							<span class="pt-kicker">FULL LIBRARY</span>
+							<h2 id="pt-lib-title">{t("Full library · browse everything by category", "全库目录 · 按类目翻全部在库条目")}</h2>
 						</div>
-						<span class="pt-sec-note">{t("Lists built from the same curation data", "按同一份精选数据整理")}</span>
+						<a class="pt-sec-link" href={L("plugins/all")}>{t(`Open the full library (${totalIndexed.toLocaleString("en-US")}) →`, `打开全库目录（${totalIndexed.toLocaleString("en-US")} 条）→`)}</a>
 					</div>
-					<div class="pt-col-grid">
-						<div class="pt-col" id="packs">
-							<h3>
-								<span>02</span>
-								{t(`${packs.length} scene packs`, `${packs.length} 个场景包`)}
-							</h3>
-							{packs.map((p) => (
-								<div class="pt-pack">
-									<b>{zh ? p.zh : p.en}</b>
-									<span class="pt-pack-desc">{zh ? p.descZh : p.descEn}</span>
-									<div class="pt-pack-items">
-										{p.cards.map((c) => (
-											<a href={detailHref(c.slug)} data-px="curated_card_click" data-px-props={JSON.stringify({ slug: c.slug, scene: c.scene, pos: 0, src: "collection" })}>
-												{nameOf(c)}
-											</a>
-										))}
-										{p.pending > 0 && (
-											<span class="pt-pack-pending">{t(`${p.pending} pending review`, `还有 ${p.pending} 件待复核`)}</span>
-										)}
-									</div>
-								</div>
-							))}
-						</div>
-						<div class="pt-col" id="new-faces">
-							<h3>
-								<span>03</span>
-								{t(`New this week ${newStars.length}`, `本周新收录 ${newStars.length}`)}
-							</h3>
-							<ol class="pt-col-list">
-								{newStars.map((c, i) => (
-									<li>
-										<a
-											href={detailHref(c.slug)}
-											data-px="curated_card_click"
-											data-px-props={JSON.stringify({ slug: c.slug, scene: c.scene, pos: i + 1, src: "collection" })}
-										>
-											<span class="pt-col-rank">{i + 1}</span>
-											<span class="pt-col-name">{nameOf(c)}</span>
-											<span class:list={["pt-col-ev", evClass(c)]}>{evText(c)}</span>
-										</a>
-									</li>
-								))}
-							</ol>
-							{pendingNewStars > 0 && (
-								<p class="pt-col-note">{t(`${pendingNewStars} more pending review`, `还有 ${pendingNewStars} 张待复核`)}</p>
-							)}
-						</div>
-					</div>
-				</section>
-
-				{/* ⑤ 一级类目 + 官方桌面客户端说明 */}
-				<section class="pt-l1" id="pt-l1" aria-labelledby="pt-l1-title">
-					<div class="pt-sec-head">
-						<div>
-							<span class="pt-kicker">BY CATEGORY</span>
-							<h2 id="pt-l1-title">{t("Or browse by category", "或按一级类目找")}</h2>
-						</div>
-						<span class="pt-sec-note">{t(`${classCards.length} categories · 1 primary category per plugin`, `${classCards.length} 个一级类目 · 每插件只设 1 个主分类`)}</span>
-					</div>
-					<div class="pt-l1-grid">
-						{classCards.map((c) => (
-							<a class="pt-l1-card" href={classHref(c.slug)} data-px="class_card_click" data-px-props={JSON.stringify({ l1: c.code, src: "portal" })}>
-								<span class="pt-l1-code">{c.code}</span>
-								<b>{zh ? c.zh : c.en}</b>
-								<span class="pt-l1-tag">{c.tagline}</span>
-								<span class="pt-l1-count">{t(`${c.count.toLocaleString("en-US")} plugins`, `${c.count.toLocaleString("en-US")} 条命中`)}</span>
-							</a>
+					<p class="pt-lib-note">
+						{t(
+							`The full library lists all ${totalIndexed.toLocaleString("en-US")} indexed plugins (including ones not in the curated ${cards.length}) — browse by 9 top-level categories / 21 sub-category tags or search by keyword. Facts and L0 screening only; one plugin may carry several tags, so category counts overlap and should not be summed.`,
+							`全库目录收全部 ${totalIndexed.toLocaleString("en-US")} 条在库插件（含未入选），按 9 个一级类目 / 21 个二级类目标签筛选或搜索关键词；只陈列基础信息与 L0 体检结论，不做选型判断。同一插件可带多个标签，类目之间会重叠，数量不宜相加。`,
+						)}
+					</p>
+					<nav class="pt-lib-row" aria-label={t("Full library categories", "全库目录一级类目")}>
+						{classLinks.map((c) => (
+							<a class="pt-lib-link" href={classHref(c.slug)}>{zh ? c.zh : c.en}</a>
 						))}
-					</div>
+						<a class="pt-lib-link is-all" href={L("plugins/all")}>{t("All · search / filter →", "全部 · 搜索 / 筛选 →")}</a>
+					</nav>
 					<div class="pt-official-bar">
 						<div>
-							<b>官方桌面客户端（DeepSeek 出品）不混在下方第三方精选池里</b>
-							<span>官网安装包当前 v{OFFICIAL_DESKTOP.installerVersion}（{OFFICIAL_DESKTOP.verifiedAt} 核对），支持 Windows 64 位与 macOS Apple 芯片；第三方社区客户端 / 市场条目在「入口与生态」一级类目单独陈列。</span>
+							<b>官方桌面客户端（DeepSeek 出品）不混入第三方精选池</b>
+							<span>官网安装包当前 v{OFFICIAL_DESKTOP.installerVersion}（{OFFICIAL_DESKTOP.verifiedAt} 核对），支持 Windows 64 位与 macOS Apple 芯片；第三方社区客户端 / 市场条目在全库目录的「入口与生态」类目里单独陈列。</span>
 						</div>
 						<div class="pt-official-links">
 							<a href={OFFICIAL_DESKTOP.guideHref}>官方桌面端指南 →</a>
@@ -350,59 +246,6 @@ const description = zh
 					</div>
 				</section>
 
-				{/* ⑥ chips + 折叠类型 */}
-				<nav class="pt-chips" aria-label={t("Scenes", "场景")}>
-					{NAV_SCENES.map((s) => (
-						<a
-							href={`#${sceneAnchor(s.slug)}`}
-							data-px="scene_card_click"
-							data-px-props={JSON.stringify({ scene: s.slug, src: "chip" })}
-						>
-							{s.id} {zh ? s.nameZh : s.nameEn}
-						</a>
-					))}
-				</nav>
-				<details class="pt-types">
-					<summary>{t(`By sub-category (${categories.length})`, `按二级类目找（${categories.length} 个）`)}</summary>
-					<div class="pt-type-list">
-						{categories.map((c) => (
-							<a href={`${portalHref}?c=${c.slug}`}>
-								{c.label} <i>{c.count.toLocaleString("en-US")}</i>
-							</a>
-						))}
-					</div>
-				</details>
-
-				{/* ⑦ 场景精选网格 */}
-				<div class="pt-groups">
-					{NAV_SCENES.map((s) => {
-						const rawList = cards.filter((c) => c.zones.includes(s.slug));
-						const list = s.slug === "opc-one-person"
-							? [...rawList].sort((a, b) => (a.opcSegment ?? 9) - (b.opcSegment ?? 9) || a.weight - b.weight)
-							: rawList;
-						if (!list.length) return null;
-						return (
-							<section class:list={["pt-group", s.isFlagship && "is-flagship", s.isSecondary && "is-secondary"]} id={sceneAnchor(s.slug)} style={`--sc:${s.color}`}>
-								<div class="pt-group-head">
-									<h2>
-										<span class="pt-group-no">{s.id}</span>
-										{zh ? s.nameZh : s.nameEn}
-										<small>{t(`Curated ${list.length}`, `已精选 ${list.length}`)}</small>
-										{s.isSecondary && <em>{t("Secondary", "次要")}</em>}
-									</h2>
-									<a href={sceneHref(s.slug)}>{t("Zone page →", "看专区页 →")}</a>
-								</div>
-								<p class="pt-group-desc">{zh ? s.descZh : s.descEn}</p>
-								<div class="pt-grid">
-									{list.map((c, i) => (
-										<CuratedCard card={c} zh={zh} locale={locale} src="portal" pos={i + 1} />
-									))}
-								</div>
-							</section>
-						);
-					})}
-				</div>
-
 				{/* ⑧ 页脚出口 */}
 				<footer class="pt-foot">
 					<div class="pt-foot-links">
@@ -410,7 +253,7 @@ const description = zh
 						<a href={nominationMailto} data-px="nomination_click" data-px-props={JSON.stringify({ src: "portal_footer" })}>{t("Nominate a plugin", "提名插件")}</a>
 						<a href={correctionMailto} data-px="correction_click" data-px-props={JSON.stringify({ page: "portal" })}>{t("Report an error", "纠错")}</a>
 						<a href={evalHref}>{t("Evaluation method", "评测方法")}</a>
-						<button type="button" class="pt-foot-btn" data-fish-ask={zh ? "帮我按场景专区或一级类目找一个 DSH 插件，我平时主要做什么？" : "Help me find a DSH plugin by zone or category."}>{t("Ask the fish", "问小鱼")}</button>
+						<button type="button" class="pt-foot-btn" data-fish-ask={zh ? "帮我按场景专区找一个 DSH 插件，我平时主要做什么？" : "Help me find a DSH plugin by zone."}>{t("Ask the fish", "问小鱼")}</button>
 						<a href="#pt-search">{t(`Search all ${totalIndexed.toLocaleString("en-US")} →`, `在 ${totalIndexed.toLocaleString("en-US")} 条里搜 →`)}</a>
 					</div>
 					<p class="pt-foot-note">
@@ -490,11 +333,9 @@ const description = zh
 	.pt-scene.is-secondary { background: color-mix(in srgb, var(--sc, #94a3b8) 8%, var(--color-surface)); }
 	.pt-scene.is-flagship { border-left-width: 4px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc, #ffb020) 32%, transparent); }
 	.pt-scene-main { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; padding: 0.65rem 0.7rem 0.5rem; color: inherit; text-decoration: none; }
-	.pt-scene-no { font-family: ui-monospace, monospace; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; color: var(--sc, var(--color-accent-ink)); }
 	.pt-scene-name { margin: 0; font-size: 0.92rem; font-weight: 750; line-height: 1.3; }
 	.pt-scene-tag { margin: 0; font-size: 0.72rem; line-height: 1.5; color: var(--color-text-muted); }
 	.pt-scene-count { margin-top: 0.15rem; font-size: 0.68rem; color: var(--color-text-secondary); }
-	.pt-scene-count em { margin-left: 0.35rem; padding: 0.02rem 0.3rem; border: 1px solid var(--color-border); font-style: normal; font-size: 0.6rem; color: var(--color-text-muted); }
 	.pt-scene-paths { list-style: none; margin: 0; padding: 0.35rem 0.7rem 0.55rem; border-top: 1px dashed var(--color-border); display: flex; flex-direction: column; gap: 0.18rem; }
 	.pt-scene-paths a { font-size: 0.68rem; color: var(--color-accent-ink); text-decoration: none; }
 	.pt-scene-paths a:hover { text-decoration: underline; }
@@ -512,69 +353,6 @@ const description = zh
 	.pt-week-track > * { scroll-snap-align: start; }
 	@media (min-width: 1100px) { .pt-week-track { grid-auto-columns: calc((100% - 4 * 0.55rem) / 4.5); } }
 
-	/* ④ 编辑合集 */
-	.pt-col-grid { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 0.6rem; }
-	@media (max-width: 1023px) { .pt-col-grid { grid-template-columns: 1fr; } }
-	.pt-col { border: 1px solid var(--color-border); background: var(--color-surface); padding: 0.7rem 0.75rem 0.8rem; min-width: 0; }
-	.pt-col h3 { margin: 0 0 0.45rem; font-size: 0.9rem; font-weight: 800; display: flex; align-items: baseline; gap: 0.4rem; }
-	.pt-col h3 span { font-family: ui-monospace, monospace; font-size: 0.64rem; color: var(--color-text-muted); }
-	.pt-col-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
-	.pt-col-list a { display: flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.1rem; color: inherit; text-decoration: none; }
-	.pt-col-list a:hover .pt-col-name { color: var(--color-accent-ink); text-decoration: underline; }
-	.pt-col-rank { flex: none; width: 1.25rem; font-family: ui-monospace, monospace; font-size: 0.66rem; color: var(--color-text-muted); }
-	.pt-col-name { flex: 1; min-width: 0; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-	.pt-col-ev { flex: none; font-size: 0.6rem; padding: 0.02rem 0.32rem; border: 1px solid var(--color-border); white-space: nowrap; }
-	.pt-col-ev.is-l1 { color: #ffd2bd; border-color: rgba(255, 107, 53, 0.75); }
-	.pt-col-ev.is-warn { color: #ffd79a; border-color: rgba(255, 183, 77, 0.65); border-style: dashed; }
-	.pt-col-ev.is-nom { color: var(--color-text-muted); }
-	.pt-pack { padding: 0.35rem 0; border-top: 1px dashed var(--color-border); }
-	.pt-pack:first-of-type { border-top: 0; }
-	.pt-pack b { display: block; font-size: 0.78rem; font-weight: 700; }
-	.pt-pack-desc { display: block; font-size: 0.68rem; line-height: 1.5; color: var(--color-text-muted); margin: 0.1rem 0 0.25rem; }
-	.pt-pack-items { display: flex; flex-wrap: wrap; gap: 0.15rem 0.55rem; align-items: center; }
-	.pt-pack-items a { font-size: 0.72rem; color: var(--color-accent-ink); text-decoration: none; }
-	.pt-pack-items a:hover { text-decoration: underline; }
-	.pt-pack-pending { font-size: 0.64rem; color: var(--color-text-muted); border: 1px dashed var(--color-border); padding: 0.02rem 0.3rem; }
-	.pt-col-note { margin: 0.4rem 0 0; font-size: 0.68rem; color: var(--color-text-muted); }
-
-	/* ⑤ 一级类目 */
-	.pt-l1-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-	@media (max-width: 1023px) { .pt-l1-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-	@media (max-width: 759px) { .pt-l1-grid { grid-template-columns: 1fr; } }
-	.pt-l1-card { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.7rem; border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); background: var(--color-surface); color: inherit; text-decoration: none; min-width: 0; }
-	.pt-l1-card:hover { border-color: var(--color-accent); background: var(--color-surface-2); }
-	.pt-l1-code { font-family: ui-monospace, monospace; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; color: var(--color-text-muted); }
-	.pt-l1-card b { font-size: 0.92rem; font-weight: 750; }
-	.pt-l1-tag { font-size: 0.72rem; line-height: 1.5; color: var(--color-text-muted); }
-	.pt-l1-count { font-size: 0.68rem; color: var(--color-text-secondary); }
-
-	/* ⑥ chips + 类型 */
-	.pt-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1.6rem; }
-	.pt-chips a { padding: 0.28rem 0.55rem; border: 1px solid var(--color-border); border-radius: 0; font-size: 0.72rem; color: var(--color-text-secondary); text-decoration: none; }
-	.pt-chips a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
-	.pt-types { margin-top: 0.55rem; font-size: 0.76rem; color: var(--color-text-secondary); }
-	.pt-types summary { cursor: pointer; color: var(--color-text-muted); }
-	.pt-type-list { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.45rem; }
-	.pt-type-list a { padding: 0.16rem 0.45rem; border: 1px dashed var(--color-border); font-size: 0.68rem; color: var(--color-text-secondary); text-decoration: none; }
-	.pt-type-list a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
-	.pt-type-list i { font-style: normal; color: var(--color-text-muted); font-size: 0.62rem; }
-
-	/* ⑦ 场景网格 */
-	.pt-group { margin-top: 1.6rem; scroll-margin-top: 5rem; }
-	.pt-group.is-flagship > .pt-group-head { border-left-width: 4px; }
-	.pt-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 0.8rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--color-border); border-left: 2px solid var(--sc, var(--color-accent)); padding-left: 0.55rem; }
-	.pt-group-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; }
-	.pt-group-no { font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 700; color: var(--sc, var(--color-accent-ink)); }
-	.pt-group-head h2 small { font-size: 0.68rem; font-weight: 500; color: var(--color-text-muted); }
-	.pt-group-head h2 em { font-style: normal; font-size: 0.62rem; border: 1px solid var(--color-border); padding: 0.02rem 0.3rem; color: var(--color-text-muted); }
-	.pt-group-head a { font-size: 0.76rem; color: var(--color-accent-ink); text-decoration: none; }
-	.pt-group-head a:hover { text-decoration: underline; }
-	.pt-group-desc { margin: 0.35rem 0 0.55rem; font-size: 0.76rem; color: var(--color-text-muted); }
-	.pt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
-	@media (max-width: 1199px) { .pt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-	@media (max-width: 1023px) { .pt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-	@media (max-width: 759px) { .pt-grid { grid-template-columns: 1fr; } }
-
 	/* ⑧ 页脚 */
 	.pt-foot { margin-top: 2rem; padding-top: 0.8rem; border-top: 1px solid var(--color-border); }
 	.pt-foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; font-size: 0.78rem; }
@@ -589,4 +367,10 @@ const description = zh
 	.pt-official-bar span { display: block; margin-top: 0.2rem; font-size: 0.76rem; line-height: 1.55; color: var(--color-text-secondary); }
 	.pt-official-links { display: flex; flex-wrap: wrap; gap: 0.8rem; font-size: 0.8rem; font-weight: 650; white-space: nowrap; }
 	.pt-official-links a { color: var(--color-accent-ink); }
+	.pt-lib { margin-top: 1.6rem; padding-top: 0.2rem; }
+	.pt-lib-note { margin: 0.1rem 0 0.6rem; max-width: 62rem; font-size: 0.8rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.pt-lib-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.8rem; }
+	.pt-lib-link { padding: 0.24rem 0.6rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); text-decoration: none; font-size: 0.76rem; }
+	.pt-lib-link:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.pt-lib-link.is-all { border-color: var(--color-accent); color: var(--color-accent-ink); font-weight: 700; }
 </style>

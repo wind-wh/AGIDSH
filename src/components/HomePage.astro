@@ -10,10 +10,8 @@ import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { GUIDE_SECTIONS, ONLINE_UNITS } from "../data/guide/registry";
 import { NAV_SCENES, scenePath } from "../data/scenes";
-import { TAXONOMY_L1 } from "../data/taxonomy";
 import { CURATION_META } from "../data/curation";
 import { getCuratedCards, getSceneCards, getSceneCounts, getWeeklyBatch, type CuratedCard } from "../utils/curation-data";
-import { getTaxonomyStats } from "../utils/taxonomy-data";
 import { getPublishedList } from "../lib/eval/repo";
 import { getEvalDriftSummary } from "../lib/eval/drift.js";
 import { L0_VERDICT } from "../lib/l0/labels.js";
@@ -69,7 +67,7 @@ const featuredPosts = (pluginPosts.length >= 4 ? pluginPosts : allPosts).slice(0
 const dshLinks = [
 	{ no: "01", title: "36 节互动主题课", desc: "安装、使用、插件与开发，按路径学", href: "/dsharness-guide/" },
 	{ no: "02", title: "版本动态", desc: "官方 Release 的中文速读与影响卡", href: "/releases/" },
-	{ no: "03", title: "插件精选", desc: "按场景专区与一级类目整理的 DSH 插件目录", href: "/plugins/" },
+	{ no: "03", title: "插件精选", desc: "按 7 个场景专区整理的 DSH 插件精选，全库条目另设目录", href: "/plugins/" },
 	{ no: "04", title: "TRACE-DSH 评测", desc: "五维 20 项实机评测报告", href: "/evaluation/" },
 ];
 
@@ -100,8 +98,6 @@ const sceneRows = NAV_SCENES.map((s) => ({
 	count: sceneCounts[s.slug] || 0,
 	picks: scenePicks(s.slug),
 }));
-const tstats = getTaxonomyStats();
-const classRows = TAXONOMY_L1.map((l) => ({ l, url: L(`plugins/c/${l.slug}`), count: tstats.l1Counts[l.code] ?? 0 }));
 const batch = getWeeklyBatch("01");
 const weeklyCards = batch.cards.slice(0, 6);
 
@@ -510,8 +506,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 				{sceneRows.map(({ scene: s, url, count, picks }) => (
 					<article class="hp-scene-card" style={`--scene-c:${s.color}`}>
 						<div class="hp-sc-top">
-							<span class="hp-sc-id">{s.id}</span>
-							<span class="hp-sc-count">{`整理 ${count} 条`}</span>
+							<span class="hp-sc-count">{`已精选 ${count} 条`}</span>
 						</div>
 						<h3><a href={url}>{s.nameZh}</a></h3>
 						<p class="hp-sc-tag">{s.taglineZh}</p>
@@ -530,19 +525,19 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 				))}
 
 				<article class="hp-scene-card hp-utility-card">
-					<div class="hp-sc-top"><span class="hp-sc-id">ALL</span><span class="hp-sc-count">全库目录</span></div>
+					<div class="hp-sc-top"><span class="hp-sc-count">全库目录</span></div>
 					<h3><a href={L("plugins/all")}>全库插件目录</a></h3>
-					<p class="hp-sc-tag">按分类浏览全部在库条目，含未入选项</p>
-					<div class="hp-sc-subs"><span>分类筛选</span><span>关键词检索</span><span>分页浏览</span></div>
+					<p class="hp-sc-tag">按 9 个一级类目 / 21 个二级类目标签浏览全部在库条目，含未入选项</p>
+					<div class="hp-sc-subs"><span>9 个一级类目</span><span>21 个二级标签</span><span>关键词检索</span></div>
 					<div class="hp-sc-picks">
 						<a href={L("plugins/all")}><span>打开全库目录</span><em>目录 →</em></a>
-						<a href={L("plugins")}><span>只看编辑整理池</span><em>门户 →</em></a>
+						<a href={L("plugins")}><span>回场景专区挑精选</span><em>门户 →</em></a>
 					</div>
 					<a class="hp-sc-more" href={L("plugins/all")}>进入全库插件目录 →</a>
 				</article>
 
 				<article class="hp-scene-card hp-legend-card">
-					<div class="hp-sc-top"><span class="hp-sc-id">LEGEND</span><span class="hp-sc-count">图例</span></div>
+					<div class="hp-sc-top"><span class="hp-sc-count">图例</span></div>
 					<h3>怎么读证据标签</h3>
 					<ul class="hp-ev-legend">
 						<li><i class="hp-ev-dot is-l1"></i><div><b>实测 x.x</b><span>有 TRACE-DSH 报告分</span></div></li>
@@ -554,13 +549,6 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 
 			</div>
 
-			<nav class="hp-l1-row" aria-label="一级类目">
-				<span class="hp-l1-label">一级类目 · {classRows.length} 个</span>
-				{classRows.map(({ l, url, count }) => (
-					<a href={url}><i>{l.code}</i>{l.zh}<em>{count.toLocaleString("en-US")}</em></a>
-				))}
-			</nav>
-
 			<div class="hp-scene-footnote">卡片内优先列出该专区已有 L1 实测的记录，不足两条时按编辑序补足；点击插件名看详情，点击底部进入完整专区。</div>
 
 			<div class="hp-subhead">
@@ -568,7 +556,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					<span class="hp-kicker">CURATED BATCH #{batch.id} · {batch.date}</span>
 					<h3>本周整理批次：能力与已知代价一起读</h3>
 				</div>
-				<a href={L("plugins")}>在门户查看全部合集与收录标准 →</a>
+				<a href={`${L("plugins")}#pt-criteria`}>回门户看 7 个场景专区与收录标准 →</a>
 			</div>
 			<div class="hp-weekly-grid">
 				{weeklyCards.map((c) => (
