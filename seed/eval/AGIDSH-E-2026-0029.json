@@ -1,0 +1,599 @@
+{
+  "evalCode": "AGIDSH-E-2026-0029",
+  "pluginRef": "duskriver-dsh-opencode-go",
+  "pluginName": "dsh-opencode-go（DSH 插件：OpenCode Go 订阅模型接入 + 设置面板四页签 + 输入栏/侧栏额度 + 账号池）",
+  "repo": "https://github.com/Duskriver/dsh-opencode-go",
+  "npm": "npm registry 上 dsh-opencode-go 共 58 个版本（created 2026-09-15T14:44:14Z），dist-tags.latest=0.7.12（发布 2026-12-26T15:31:05.678Z；license MIT，unpackedSize 1,088,107，fileCount 22，dependencies 3 个 exact pin（@opencode/ai 0.0.0-dev-1608、@silvia-odwyer/photon-node 0.3.4、undici 8.14.1），peerDependencies 27（其中 16 个 optional），dist.shasum 10a15657df5719a2c72a3ab1df170aea3cf2f4b0，dist.integrity sha512-2Ms1J2bUNAwHhmQO9PKYbIeg5kdDP+X2K5Ulx7Q5TC9Fp96wVsT2kp+KPhEd0pUL+YFHetYK0WRk/wUM/7di/g==，dist.attestations 有（SLSA provenance v1），_npmUser GitHub Actions + trustedPublisher.oidcConfigId；engines.dsh \">=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0\"，engines.node \"^24.22.3 || >=26.13.1\"；scripts 只有 prepare 与 prepublishOnly，无 postinstall/preinstall/install；维护者 tanglei123 <2231198734tanglei@gmail.com>）",
+  "author": "Duskriver（GitHub 账号；仓库 503★ / 33 fork / 5 open issues，2026-09-15 建）；npm 单一维护者 tanglei123 <2231198734tanglei@gmail.com>，发布由 GitHub Actions OIDC 完成（_npmUser=GitHub Actions，trustedPublisher oidcConfigId e8e0b7a6-…），仓库提交未见 bot 署名",
+  "license": "MIT（LICENSE 1,141 B 标准 MIT 全文，3 行版权：Copyright (c) 2025 opencode / (c) 2026 DeepSeek / (c) 2026 dsh-opencode-go contributors，无附加条款；3 个 runtime 依赖为 MIT / MIT / Apache-2.0，未打包进 lib，由 npm 依赖树携带）",
+  "versionEvaluated": "0.7.12",
+  "commit": "22d2f7158249e147d505c9642ef5947df1ef4785（Merge PR #224 release/v0.7.12，2026-12-26T15:26:52Z，仓库 HEAD；npm 0.7.12 的 SLSA provenance gitCommit 与之一致，ref refs/tags/v0.7.12；仓库根 dsh-opencode-go-0.7.12.tgz 与 npm tarball blob sha1 相同）",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-27",
+  "recheckDue": "2027-03-27",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（web profile :3095 + headless profile 均装 0.7.12；package engines.dsh \">=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0\" 区间内，安装未触发 --allow-version）",
+  "environment": "Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4（web 127.0.0.1:3095 + headless）· Playwright 1.66.1 + chrome-headless-shell 1259 · Playwright 1440×900 · 模型通道 TokenPlus deepseek/deepseek-v4.1-flash-1214 与 deepseek-official（默认模型链）· 评测机无 OpenCode Go 订阅 key（仅用明显伪造的占位串 sk-eval-****，不打印）",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "warn",
+        "note": "无 P0/P1；P2-info×5（自定义 baseURL 允许 http 携带 Key、目录可下发逐模型 base_url、autoEnableNewModels 默认 true、密钥输入可切明文、目录 contributor 模型 training:true 未呈现）+ info×4（DSH_GO_TIMING 可选日志、包内缺 2 图、npm audit 未跑、attributionHeaders 未验证）；eval( / new Function / node:child_process / node:vm / 动态 import 均 0；外联仅 opencode.ai；凭据走宿主 credentials 只存 ref；RPC 写操作 requireOwner。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "G2 通过：两 profile plugin add exit 0（headless 8s / web 4s，+70 包，node_modules 44K→106M），engines.dsh 区间内无需 --allow-version，--dump-config 各 +3 行（无 config 段 = 全默认），web :3095 起、headless 4s 冒烟输出 OK，模型目录 34 与设置四页签可用。"
+      },
+      {
+        "key": "domestic",
+        "status": "warn",
+        "note": "CN 移动出口（AS9808）无代理实测 /models 200 / 0.85s / 58,958 B，不触发 G4（cap 保持 null）；/usage 与 /console/api/v2/usage/export 无鉴权 401；对话 / 额度 / 用量依赖 OpenCode Go 订阅（海外付费）+ 官方 Console，无国内镜像端点、无本地降级；proxyURL 支持 http/https/socks5；中文 README + zh/en locale 完整。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "plugin remove 两 profile exit 0（web 1,434ms / headless 1,868ms，-70 包）；package.json 185B / 191B、pnpm-lock 115B、pnpm-workspace 108B / 134B 回落装前；web cordis.patch.yml 按备份回写 959B 逐字节一致（宿主不自动还原）；cordis.yml 与 ~/.dsh/cache/dsh-opencode-go/ 已清；credentials 中 DSH_OPENCODE_GO_ACCOUNT_* 删账号后 0 行；残留 localStorage 2 个 UI 键；README 未写清理法。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶（G1/G2/G3/G4 均未触发）。security warn 系 P2-info×5 + info×4、无 P0/P1；installable pass（两 profile exit 0、8s/4s、engines 兼容无需豁免、dump-config +3 行、web :3095 与 headless 均可用）；domestic warn（CN 出口 /models 200·0.85s 不触发 G4，但对话 / 额度 / 用量依赖海外订阅 + 官方 Console，无国内镜像端点、无本地降级）；uninstallable warn（remove exit 0·1.4s/1.9s、profile 文件逐字节回落，但凭据记录须先 UI 删账号、cache 与 localStorage 有残留、README 未写清理法）。最终 gateResult=warn、cap=null。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "T 四子项按审计终稿：scan 4.0 / permission 4.0 / supplyChain 4.0 / domestic 3.5。版本链闭合：npm 0.7.12 的 dist.integrity、shasum、unpackedSize 1,088,107、fileCount 22 与本地 tarball 逐位一致；SLSA provenance 的 gitCommit 22d2f7158249 = 仓库 HEAD、ref refs/tags/v0.7.12；OIDC 可信发布；无 P0/P1，P2-info 5 条（baseURL 可 http 带 Key、目录可下发 base_url、autoEnableNewModels 默认 true、密钥可切明文、contributor 模型 training:true 未呈现）；外联唯一主机 opencode.ai；凭据只存 ref。扣分：lib/ 不入库（7 个构建产物靠 provenance 背书）、@opencode/ai 锁 dev 快照、domestic 依赖海外订阅 + 官方 Console。对照 0004（T 3.6）：供应链可核到 SLSA provenance 与 OIDC，强于 0004；对照 0017–0027 基线（supplyChain 4.0 为高分锚点），维持 4.0 不虚高。",
+      "userReason": "哈希、仓库、发布、构建来源都能对上，静态扫描没发现后门也没看到把数据发到别处；要留神的是自定义网关可填明文 http 地址、密钥输入可切明文、模型目录里免费贡献者模型的训练标记没在界面上提示。",
+      "items": {
+        "scan": {
+          "score": 4.0,
+          "reason": "无 P0/P1。lib/ 三文件 262,765 / 649,819 / 1,548 B + chunk 1,238 B 全量扫描：eval( 0、new Function 0、node:child_process 0、node:vm 0、动态 import( 0、require 95 处全为字面量；无混淆、无二进制；无遥测（sentry/posthog/mixpanel/amplitude/gtag 0 命中）；无 innerHTML / document.write；localStorage 仅 2 个 UI 键；外联主机只有 opencode.ai（inference/go/v1、/usage、/console/api/v2/usage/export，且 export 仅 origin===https://opencode.ai 时启用）。扣分（P2-info 5 条）：自定义 baseURL 允许 http 携带 Bearer Key、目录可下发逐模型 base_url、autoEnableNewModels 默认 true、密钥输入可切明文、目录里 2 个 *-contributor* 免费模型标 training:true/zdr:false 而插件界面未呈现。另 4 条 info：DSH_GO_TIMING 可选日志、npm 包内缺 README 引用的 2 张图、npm audit 未跑。",
+          "userReason": "静态扫描干净，没找到后门、混淆或把数据发往第三方的地方，联网只去 opencode.ai 自家地址；小毛病是自定义网关可填明文 http、密钥输入能切成明文显示、免费贡献者模型的训练标记没在界面上提示。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "危险原语扫描（lib/ 全量）",
+              "quote": "eval( 0 / new Function 0 / node:child_process 0 / node:vm 0 / 动态 import( 0；require( 95 全为字面量；包内 22 文件 1,088,107 B，无二进制、无混淆（lib/build-info.json 显示 rolldown/esbuild 构建）"
+            },
+            {
+              "type": "code",
+              "label": "外联主机与端点",
+              "quote": "pe=\"https://opencode.ai/inference/go/v1\"；this.url=\"\".concat(this.baseURL,\"/models\")；fetchUsage → \"/usage\" + Authorization: Bearer；export → \"/console/api/v2/usage/export?range=\"（仅 origin===https://opencode.ai）"
+            },
+            {
+              "type": "run",
+              "label": "配置文件不含明文密钥",
+              "quote": "web profile cordis.patch.yml：grep sk- = 0 行；opencode-go 行只含 apiKeyEnv: DSH_OPENCODE_GO_ACCOUNT_AF51DE67…；密钥在 ~/.dsh/.credentials.yaml（0600）同名记录里"
+            }
+          ]
+        },
+        "permission": {
+          "score": 4.0,
+          "reason": "权限与功能匹配：host 侧 inject 只有 llm，动态注入 settings/credentials，另读 attachments 作多图优化、读 sessions 作本地用量估算；不碰文件系统通写、无子进程、无网络监听、无浏览器数据。RPC 写操作（账号增删改/切换）走 requireOwner，9 处 Ce 守卫中 7 处 allowInProcess 仅限只读（catalog/probe/usage/analytics/sessionUsage）。凭据不外泄：配置只写引用名（apiKeyEnv，role credential-ref，默认 OPENCODE_API_KEY），密钥托管在宿主 credentials（0600）；错误文本脱敏（替换 apiKey/baseURL/proxyURL 并剥 HTML 标签）。扣分：默认值偏开（enabled=true、showComposerQuota=true、autoEnableNewModels=true），可关；密钥输入可切明文（README 第 39 行已披露原生面板会明文显示正在输入的 key）。",
+          "userReason": "插件要的权限都对得上用途，密钥交给 DSH 自己保管、配置文件里只有引用名；默认会常驻显示额度条、自动把上游新模型加进选择器，想收着用要自己去设置里关。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "host 注入面",
+              "quote": "inject=[\"llm\"]；t.inject([\"settings\",\"credentials\"],…)；t.get(\"attachments\")/t.get(\"sessions\")/t.get(\"sessionPersistence\")；无 webServer、无 child_process、无 listen"
+            },
+            {
+              "type": "code",
+              "label": "写操作仅宿主 owner",
+              "quote": "execute(n){return this.requireOwner(),this.options.manager.execute(n)}；requireOwner(){Ce(this.ctx,\"OpenCode Go account access requires the host owner\")}"
+            },
+            {
+              "type": "code",
+              "label": "默认开关",
+              "quote": "enabled default(true)；showComposerQuota default(true)；sidebarEntry default(false)；autoEnableNewModels default(true)"
+            },
+            {
+              "type": "doc",
+              "label": "README 明文披露",
+              "quote": "手机原生面板会明文显示正在输入的 API Key，…（README 第 39 行）"
+            }
+          ]
+        },
+        "supplyChain": {
+          "score": 4.0,
+          "reason": "版本链闭合：本地 tarball 314,333 B 的 sha256 3224cc3a…f311b6 == GitHub Release v0.7.12 asset digest == npm dist.integrity 解出的 hex；sha1 10a15657… == shasum；22 文件 / 1,088,107 B == unpackedSize/fileCount；SLSA v1 provenance：workflow .github/workflows/publish.yml @ refs/tags/v0.7.12 → gitCommit 22d2f7158249e147d505c9642ef5947df1ef4785 == 仓库 HEAD；_npmUser GitHub Actions + trustedPublisher.oidcConfigId（OIDC 可信发布）；仓库 HEAD 根目录 dsh-opencode-go-0.7.12.tgz 与 npm 版本 blob sha1 一致，0.7.9 历史版本亦核；15/22 包内文件与 HEAD 树 blob sha 全等；3 个 runtime 依赖 exact pin（@opencode/ai 0.0.0-dev-1608、@silvia-odwyer/photon-node 0.3.4、undici 8.14.1）；无 postinstall/preinstall/install（只有 prepare，从 registry 装 tarball 不跑）；LICENSE 1,141 B 纯 MIT 三行版权。扣分：lib/ 被 .gitignore，7 个构建产物无法与仓库源码逐字节核对（依赖 provenance + CI prepublishOnly: typecheck && test:ci）；@opencode/ai 锁 dev 快照（dev tag 已到 0.0.0-dev-1617、latest 2.6.7）；仓库 2026-09-15 建立、3.5 个月 58 版、0.7.10/11/12 一天三发、无 CHANGELOG；npm 包缺 README 引用的 2 张图；npm audit 未跑（40 个传递依赖未扫 CVE）。",
+          "userReason": "npm、GitHub、Release、tag、构建来源五处都对得上号，是 GitHub 官方 CI 的可信发布，MIT 许可，依赖都锁了精确版本；缺点是项目很新、编译产物不进仓库、SDK 依赖锁在开发快照上。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "tarball 四重校验",
+              "quote": "sha256 3224cc3a…f311b6 == GitHub Release v0.7.12 asset digest；sha512 d8cb352766d4340c… == npm integrity；sha1 10a15657… == shasum；22 文件 1,088,107 B == unpackedSize/fileCount"
+            },
+            {
+              "type": "report",
+              "label": "SLSA provenance",
+              "quote": "predicateType https://slsa.dev/provenance/v1；workflow .github/workflows/publish.yml @ refs/tags/v0.7.12；gitCommit 22d2f7158249e147d505c9642ef5947df1ef4785；_npmUser GitHub Actions + trustedPublisher.oidcConfigId"
+            },
+            {
+              "type": "code",
+              "label": "lib 未入库（扣分）",
+              "quote": ".gitignore 含 /lib/；npm 22 文件仅 15 个能在 HEAD 树逐字节对上，7 个 lib/* 为构建产物"
+            },
+            {
+              "type": "code",
+              "label": "依赖与脚本",
+              "quote": "dependencies: {\"@opencode/ai\":\"0.0.0-dev-1608\",\"@silvia-odwyer/photon-node\":\"0.3.4\",\"undici\":\"8.14.1\"}；scripts 无 postinstall/preinstall/install，仅 prepare 与 prepublishOnly"
+            }
+          ]
+        },
+        "domestic": {
+          "score": 3.5,
+          "reason": "CN 移动出口（ipinfo country=CN，AS9808）无代理实测 GET https://opencode.ai/inference/go/v1/models → 200 / 0.85s / 58,958 B（Cloudflare 104.18.11.66），不触发 G4；未鉴权的 /usage 与 /console/api/v2/usage/export 均 401。核心功能（对话、额度、用量）全部依赖 opencode.ai + OpenCode Go 订阅（海外付费）+ 官方 Console，无国内镜像端点、无本地降级（export 仅 origin===https://opencode.ai 时启用，否则报 unsupported-gateway）；proxyURL 支持 http/https/socks5 可绕行，但 README 正文未写代理怎么配。中文侧完整：README.md 中文优先（9,211 B）+ README.en.md（9,531 B）、docs 中文 3 篇、client locale zh/en 两套。",
+          "userReason": "从国内移动网能直接连上官方模型目录（0.85 秒），但这插件的对话、额度、用量全在海外官方服务上，还必须买它的订阅，没有国内镜像也没有本地兜底；中文文档和界面是齐的。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "CN 出口可达性（无鉴权）",
+              "quote": "ipinfo country=CN (AS9808 China Mobile)；GET https://opencode.ai/inference/go/v1/models → 200 0.85s 58,958 B ip=104.18.11.66；/usage → 401；/console/api/v2/usage/export?range=7d → 401"
+            },
+            {
+              "type": "code",
+              "label": "用量源仅官方 origin",
+              "quote": "if(new URL(n.baseURL).origin===Sa)return n；throw this.failure(\"unsupported-gateway\",\"Official usage history is only available with the official OpenCode gateway\")"
+            },
+            {
+              "type": "doc",
+              "label": "中文文档与双语 locale",
+              "quote": "README.md（中文，9,211 B）优先 + README.en.md（9,531 B）；client locale zh/en 两套；docs 中文 3 篇（context-budget.zh、model-budgets-and-proxy.zh、state-sync）"
+            }
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "install 4.0（两 profile exit 0、8s/4s、engines.dsh 兼容无需 allow-version、dump-config 各 +3 行；扣 11 peer + 1 deprecated 警告）；stability 4.0（同题三次 1,013/1,016/1,013ms 与文案错误码一致，无挂死 / 无崩溃 / 无 EXIT 124；仅覆盖坏 key 失败路径，成功路径因无订阅不可测）；errorHandling 3.5（D1–D4：三套 401 文案、表单英文原生气泡、ECONNREFUSED 不点因、测试连接语义易误读；正向：缓存降级告警完整、删除确认弹窗说明清楚）；reversibility 3.5（remove exit 0 1.4s/1.9s、profile 文件回落装前字节、cordis.patch.yml 按备份 959B 回写、cache 与 cordis.yml 清除、credentials 0 行；但凭据须先在 UI 删账号、localStorage 2 键残留、README 未写清理法）。对照 0028（R 3.6，其 install 3.5 因 Python venv 前置）：本插件安装无额外运行时前置、engines 明确兼容，install 高 0.5 有据；对照 0004（R 3.1，安装需 Bun、卸载残留 14.6MB）：四项均不弱于 0004，故 R 3.8 高于 0004。",
+      "userReason": "照文档两步就装上了，两套配置都兼容当前 DSH 版本；坏凭据一秒内报错、三遍表现一模一样，卸载也干净——前提是先在界面里把账号删掉，否则那串密钥还留在宿主凭据文件里。",
+      "items": {
+        "install": {
+          "score": 4.0,
+          "reason": "两 profile 按 README 命令 npx -y @deepseek-ai/dsh@0.3.0-rc.4 plugin --profile {headless,web} add dsh-opencode-go@0.7.12 安装：headless exit 0 / 墙钟 8s（pnpm Done in 6.5s，+70 包，55 下载 / 16 复用）、web exit 0 / 4s（pnpm Done in 156ms，100% 复用）；engines.dsh >=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0 与实测 0.3.0-rc.4 兼容、engines.node ^24.22.3 || >=26.13.1 与 Node 24.22.3 相符，未触发 --allow-version；--dump-config 各 +3 行（id: opencode-go / name: dsh-opencode-go，无 config 段 = 全默认）；安装不写 profile 的 cordis.patch.yml；web 3095 起、headless 4s 冒烟输出 OK。扣分：两 profile 各 11 条 peer dependencies have issues（@deepseek-ai/cordis、dsh-attachment、dsh-brand + 8，源于 profile 既有 autoInstallPeers:false）+ node-domexception@1.0.0 deprecated（传递依赖）；node_modules 44K→106M×2。",
+          "userReason": "照文档两条命令就装上了（headless 8 秒、web 4 秒），当前 DSH 版本在它声明区间内、不需要额外豁免，配置也自动带上；会看到 11 条 peer 缺失和 1 条弃用警告，实测不影响运行。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "两 profile 安装",
+              "quote": "headless exit 0 / 8s / pnpm Done in 6.5s / +70 包 / 55 下载 16 复用；web exit 0 / 4s / pnpm Done in 156ms / 100% reused；node_modules 44K→106M（headless 顶层 10→45，web 9→44）"
+            },
+            {
+              "type": "run",
+              "label": "版本门禁无需豁免",
+              "quote": "engines.dsh \">=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0\"；实测 DSH 0.3.0-rc.4 / Node v24.22.3 均满足；--dump-config 435→438 行（headless）与 1444→1447 行（web）"
+            },
+            {
+              "type": "run",
+              "label": "安装警告原文",
+              "quote": "1 package is deprecated: node-domexception@1.0.0；11 peer dependencies have issues: @deepseek-ai/cordis, @deepseek-ai/dsh-attachment, @deepseek-ai/dsh-brand and 8 more"
+            }
+          ]
+        },
+        "stability": {
+          "score": 4.0,
+          "reason": "重复阶梯：同题（选 DSH OpenCode Go 的 DeepSeek V4.1 Flash 1214 0.28× 发同一中文 prompt）跑 3 次——T-01 1,013ms、T-02（新建会话）1,016ms、T-03（page.reload）1,013ms，差异 ≤3ms；三次错误卡正文与错误码逐字一致（OpenCode Go credential was rejected and is cooling down / INVALID_CREDENTIAL）、/api/session/prompt 各 1 次（无重试风暴）、终态按钮一致、子菜单 38 项一致、console/page error 0；另 5 轮（T-04/T-05/T-06/T-07/T-08）全部有界返回，最慢 2,639ms，无挂死、无 EXIT 124、无崩溃（logs/web-3095.log 6 行，fatal/uncaught 0；3095 收尾随会话正常退出）。局限：成功路径的 3 次重复不可得（评测机无 OpenCode Go 订阅 → 401 在模型响应前终止，tokenDelta 0），本项只覆盖坏 key 失败路径的一致性与响应速度。",
+          "userReason": "同一个任务连跑三遍，一秒左右都能给出同样的报错、不卡死也不乱重试；不过这三次全是在坏凭据的失败路径上，真 key 成功跑起来的那条路这次没条件测。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "三跑一致",
+              "quote": "T-01 1013ms / T-02 1016ms / T-03 1013ms；错误卡正文与错误码三次逐字一致；submenuItemCount:38 三次一致；consoleErrors/pageErrors 均为 0"
+            },
+            {
+              "type": "run",
+              "label": "无挂死无崩溃",
+              "quote": "logs/web-3095.log 6 行，fatal/uncaught/Unhandled 0；最慢单次 2,639ms（重加账号），删除 2,527ms、headless 3,756ms；无 EXIT 124；3095 收尾随会话正常退出（ss -ltnp 无 3095）"
+            },
+            {
+              "type": "report",
+              "label": "口径说明（成功路径不可测）",
+              "quote": "评测机没有真实 OpenCode Go 订阅 key。所有「发 prompt」的用例都只走到 401 失败路径；成功对话、真实额度数值、用量历史属 B 组不可测（环境限制，非插件缺陷）"
+            }
+          ]
+        },
+        "errorHandling": {
+          "score": 3.5,
+          "reason": "见过 7 类失败面：坏 key 对话 1s 返回错误卡（错误码 INVALID_CREDENTIAL）、额度 401（OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized）、代理不可达（Go 网关 失败：network error (ECONNREFUSED)）、目录刷新失败告警（含 llm-opencode-go: could not refresh … refresh the model list to retry + 保留 34 条缓存）、空/半空表单拦截（英文原生 Please fill out this field.）、含空格 key 拒绝（账号修改未生效，输入已保留，请重试。）、headless rc=1 单行 401；正向：降级告警可读、账号删除确认弹窗写明「本页保存的 Key 会同步清除，外部引用不受影响」。扣分（D1–D4）：同一 401 出现三套文案（首次 Invalid credential [HTTP 401; response body: nonempty] → 之后 cooling down 无状态码/模型名/冷却时长 → 额度查询另一套）；表单校验为英文原生气泡、含空格 key 不给原因；测试连接成功不注明未校验 key；ECONNREFUSED 不点明是代理导致。",
+          "userReason": "出错时反应快、有错误码，断网和代理不可达也能降级并保留模型目录；扣分在同一个 401 有前后两种说法、冷却那句看不出要等多久，表单和代理报错又只说重试不说为什么。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "同一 401 三种文案（D1）",
+              "quote": "首次：dsh-opencode-go/deepseek-v4.1-flash: Invalid credential [HTTP 401; response body: nonempty]；之后三次：OpenCode Go credential was rejected and is cooling down；额度：OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized"
+            },
+            {
+              "type": "run",
+              "label": "降级与告警",
+              "quote": "刷新失败 944ms 后：部分模型数据刷新失败，正在继续使用可用的缓存配置；会话选择器也使用这份数据。llm-opencode-go: could not refresh https://opencode.ai/inference/go/v1/models: network error (ECONNREFUSED); refresh the model list to retry；缓存保留 34 条"
+            },
+            {
+              "type": "run",
+              "label": "表单与网络提示（D2/D4）",
+              "quote": "空/半空提交：Please fill out this field.（浏览器原生气泡）；含空白 key：账号修改未生效，输入已保留，请重试。；假代理：Go 网关 失败：network error (ECONNREFUSED)"
+            }
+          ]
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "真卸过：plugin --profile {web,headless} remove dsh-opencode-go 均 exit 0（web wall 1,434ms / headless 1,868ms，-70 包）；两 profile package.json 回落 185B / 191B、pnpm-lock 115B、pnpm-workspace 108B / 134B 与装前一致；web cordis.patch.yml 按备份回写 959B（与 backup-web-cordis.patch.yml 逐字节一致，宿主不会自动还原，需手工 cp）；两 profile 新增的 cordis.yml 与 ~/.dsh/cache/dsh-opencode-go/ 已清；credentials 中 DSH_OPENCODE_GO_ACCOUNT_* 0 行、eval-badkey 0 行（前提是先在 UI 删除账号——remove 分支才 unset 该记录）。扣分：凭据记录不随卸载清除、须先 UI 删账号（插件无 uninstall 清理，README 未写清理法）；localStorage 留 2 个 UI 键（dsh-opencode-go:sidebar-quota-placement:v1、dsh-opencode-go:quota-period:v2）；~/.dsh/.credentials.yaml 44,070B（装前 38,121B，增量落在 records 段）；~/.dsh/sessions 新增 8 个会话目录属宿主持久化。",
+          "userReason": "卸载命令一秒多就完成，两套配置的依赖、锁文件和配置文件都回到装前状态，缓存目录也清掉了；但要是没先在界面里把账号删掉，那串密钥会一直留在 DSH 的凭据文件里，浏览器里还会留两个界面开关状态。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "卸载两 profile",
+              "quote": "web: Done in 103ms, exit=0, wall_ms=1434, Packages: -70；headless: Done in 134ms, exit=0, wall_ms=1868, Packages: -70"
+            },
+            {
+              "type": "run",
+              "label": "还原后磁盘状态",
+              "quote": "web cordis.patch.yml 959B/0600（与 backup-web-cordis.patch.yml 一致）；package.json 185B/191B；pnpm-lock 115B；pnpm-workspace 108B/134B；cordis.yml 与 ~/.dsh/cache/dsh-opencode-go/ 已不存在"
+            },
+            {
+              "type": "run",
+              "label": "凭据与残留",
+              "quote": "grep -c DSH_OPENCODE_GO_ACCOUNT ~/.dsh/.credentials.yaml = 0；grep -c eval-badkey ~/.dsh/profiles/web/cordis.patch.yml = 0；localStorage 仍留 dsh-opencode-go:sidebar-quota-placement:v1、dsh-opencode-go:quota-period:v2"
+            }
+          ]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "boundary 3.5：无订阅条件下已实测的能力边界清楚（坏 key 1s 失败、代理不可达降级保留 34 模型、headless rc=1 单行、免费模型同 401），但 20 账号上限、替换 Key、图片附件只读到代码或入口、未实测；trigger 4.0：入口显式（模型选择器 DSH OpenCode Go 组 / 设置面板 / headless 配置），源码无会话级门控，负样本默认模型不误触（T-07 pass，headless 3,490ms / 6,394 tokens 输出 OK，无 opencode.ai 请求）；scenarioMatch 3.5：已测场景（选择器、四页签、断网降级、账号管理、headless、负样本）与 README / 示例一致，核心场景「用 OpenCode Go 模型完成真实对话」不可测；ioClarity 3.0：D1–D8（三套 401 文案、英文原生校验、无重试按钮、测试连接语义、占位无解释、保存无进度）。对照 0004（A 3.9）：触发与边界不弱于 0004，但输入输出可读性更差，A 维度 3.5 低于 0004。",
+      "userReason": "要自己先选 OpenCode Go 的模型才会用上它，平时用默认模型完全不受影响；限制是核心的「真对话」这次没跑起来，因为机器上没有订阅 key，剩下能验的边界和提示看得出做得细，但报错文案与按钮还需要打磨。",
+      "items": {
+        "boundary": {
+          "score": 3.5,
+          "reason": "能力边界清楚且有实测：坏 key 1s 失败可恢复（错误卡留会话里、输入栏可继续）、代理不可达时测试连接 36ms 回 ECONNREFUSED / 目录刷新 944ms 失败但保留 34 条缓存、清空代理 859ms 恢复、免费 Contributor 模型（iceman-contributor-free）与付费模型同样 1,016ms 401、headless rc=1 单行 401 不挂死；源码写明 accounts 数组上限 20（超长抛错）、六类账号 command。扣分：20 账号上限、替换 Key、「立即重试 / 刷新额度」按钮点击、图片附件（image-worker.js）路径只读到代码或入口、未实测；README 未写凭据与缓存落盘路径。",
+          "userReason": "能干什么、不能干什么写得比较清楚，坏凭据、断网、假代理、免费模型、headless 这几种边界都实测过；账号数量上限、换 Key、图片附件这些边界这次只看了代码没动手。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "断网/代理边界",
+              "quote": "假代理 http://127.0.0.1:9：测试连接 API 36ms，{ok:false, error:\"network error (ECONNREFUSED)\"}；目录刷新 944ms 失败但保留 C_counts: 模型目录 34 / 已开 34 / 已关 0；清空代理后 859ms 恢复"
+            },
+            {
+              "type": "code",
+              "label": "账号上限与 command",
+              "quote": "accounts 数组上限 20（超长抛错）；executeCommand: add / replace-key / remove / rename / select-single-account / set-account-mode"
+            },
+            {
+              "type": "report",
+              "label": "未测清单",
+              "quote": "未测：20 账号上限、替换 Key 流程、「立即重试」/「刷新额度」点击计时、图片附件与多模态输入、跨 profile 外部引用场景"
+            }
+          ]
+        },
+        "trigger": {
+          "score": 4.0,
+          "reason": "入口显式且无会话门控：模型选择器一级菜单 3 项、子菜单 3 组共 38 个 button（DSH OpenCode Go 组 34 个，带倍率与免费标记）、设置对话框左列 OpenCode Go 面板（四页签）、headless 走 examples/headless.patch.yml 的 provider / 默认模型写法；源码（lib/index.js、lib/client.js）无 isEnabled(session) / enabled(sid) / preset 类会话级门控，模型分组由凭据 configured 与宿主 /api/models/catalog 决定。负样本已测：默认模型（非 OpenCode Go）在插件启用下 headless 输出 OK（3,490ms / 6,394 tokens、turn/end completed、tool/call 0、无 opencode.ai 对话请求）；web 两次尝试分别因宿主 deepseek-official QUOTA 与 tokenplus AUTH 失败，属环境不属插件。",
+          "userReason": "要自己先在模型选择器里选 OpenCode Go 那一组模型，或者改默认配置，它才会介入；平时用默认模型它完全不抢道，负样本跑普通任务没被误触。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "选择器与负样本",
+              "quote": "模型选择器子菜单 3 组 38 个 button：DeepSeek API 2 / tokenplus 2 / DSH OpenCode Go 34；T-07 headless 默认模型 rc=0 / 3,490ms / totalTokens 6,394 / turn/end completed / tool/call=0"
+            },
+            {
+              "type": "code",
+              "label": "无会话级门控",
+              "quote": "lib/index.js、lib/client.js 无 isEnabled(session)/enabled(sid)/preset 判断；34 条来自 DSH /api/models/catalog 的 dsh-opencode-go 分组"
+            }
+          ]
+        },
+        "ioClarity": {
+          "score": 3.0,
+          "reason": "输入输出可读性有 8 处实测缺陷（D1–D8）：同一 401 三套文案、首次与冷却后不一致且冷却文案丢状态码 / 模型名 / 冷却时长（D1）；表单校验为英文原生态（D2）；测试连接成功只显示「Go 网关 353 ms · 34 个模型」不注明未校验 key（D3）；ECONNREFUSED 不点明代理（D4）；选中后即出现「暂不可用」红点且无 tooltip 解释来源（D5）；终态无重试按钮、需重新输入文字才能再发（D6）；坏 key 下侧栏额度只有占位「5 小时 — / 每周 — / 每月 —」+ 暂不可用徽标、插件页概览四卡「—」+「无法读取工作区用量历史。」（D7）；保存按钮 1,845ms 无可见进度（D8）。正向：错误码 INVALID_CREDENTIAL 稳定可检索、删除确认弹窗两句话说明影响、目录刷新失败告警带恢复指引、模型目录展示名称 / 倍率 / 免费标记 / 上下文 / 价格。",
+          "userReason": "用起来最别扭的是提示：同一个 401 前后两种说法、冷却那句只说要等却不说等多久，表单拦下来时冒出英文原生气泡，点了测试连接还以为账号通了其实只是地址能连上，报错后也没有再试一次的按钮。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "D1/D3/D6 文案与按钮",
+              "quote": "错误卡正文 OpenCode Go credential was rejected and is cooling down；终态按钮：处理失败(disabled)、发送消息(disabled)；测试连接 UI：Go 网关 353 ms · 34 个模型（探针不发送 API Key）"
+            },
+            {
+              "type": "run",
+              "label": "D5/D7 占位与红点",
+              "quote": "选中后即出现「暂不可用」chip + 0.28× + DeepSeek V4.1 Flash 1214；坏 key 侧栏额度：5 小时 —、每周 —、每月 —，底栏 用量看板 暂不可用；概览四卡「—」+ 无法读取工作区用量历史。"
+            }
+          ]
+        },
+        "scenarioMatch": {
+          "score": 3.5,
+          "reason": "已测场景与 README / 示例一致：模型选择器选组 → 发 prompt → 错误卡（1s）、设置四页签、高级页（网关 / 协议 / 代理 / 超时 / 重试 / 测试连接）、外观（侧边栏入口 / 额度显示 / 输入框用量 / 边框 / 倍率）、断网降级、账号增删改、headless 配置，全部命中文档描述。核心场景「用 OpenCode Go 的模型完成真实对话（流式 / 工具调用 / 额度与用量看板）」在无订阅条件下不可测（B1–B9），本项按实际覆盖给 3.5，不把环境不可测倒扣为插件缺陷。对照 0004（同为模型接入类，A 3.9）：本项在触发与边界上不弱于 0004，但输入输出可读性（三套 401 文案、英文原生校验、无重试按钮、测试连接语义）更差，故 A 维度 3.5 低于 0004 的 3.9。",
+          "userReason": "能验证的场景（选模型、设置页、断网、账号管理、headless）跟文档写的一致；但真正要用它的那件事——拿 OpenCode Go 的模型聊天、看额度和用量——因为机器上没有订阅 key，这次没跑出来。",
+          "evidence": [
+            {
+              "type": "report",
+              "label": "B 组不可测清单",
+              "quote": "必须真实 OpenCode Go 订阅 key：B1 真实对话（stream / tool calls / reasoning / 多图）、B2 额度条 5h/周/月、B3 用量与花费历史、B4 账号池冷却换号、B5 去重计费、B9 429/402 分类"
+            },
+            {
+              "type": "run",
+              "label": "已测场景与文档一致",
+              "quote": "四页签 常规/模型/外观/高级；测试连接 353ms·34 模型；断网降级保留 34；账号重命名 / 删除 2,527ms / 重加 2,639ms；headless 3,756ms rc=1 单行 401"
+            }
+          ]
+        }
+      }
+    },
+    "convention": {
+      "reason": "structure 4.0（仓库 src 127 / tests 60 / scripts 15 / docs 5 / assets 7，package.json 的 dsh.bundle.patch / dsh.client.inject / exports / engines 字段齐全，CI 与测试目录完整；扣：lib/ 不入库、npm 包缺 README 引用的 2 张图）；docs 3.5（中文优先 README.md 9,211B + README.en.md 9,531B + docs 四篇 + examples/headless.patch.yml，zh/en 双语 locale；扣：未写卸载清理法、未写凭据与缓存落盘路径、代理配置未进正文）；progressive 4.0（常规 / 模型 / 外观 / 高级四页签分级，默认值可用，高级的网关 / 协议 / 代理 / 超时 / 重试与测试连接不挡常规路径，examples 可照抄）；versioning 3.5（engines.dsh 区间显式、0.7.12 与 npm / Release / tag / HEAD 一致；扣：无 CHANGELOG、3.5 个月 58 版一天三发）。对照 0028（C 3.4：docs 3.5 / structure 3.5 / progressive 3.5 / versioning 3.0）：本插件文档与结构均更完整（有 SLSA provenance、docs 专题、示例），C 维度 3.8 高于 0028。",
+      "userReason": "中文文档和设置面板都写得细，四个页签把常用项和高级项分开了，照 examples 抄一份 headless 配置能直接用；缺的是卸载前要怎么清干净的说明，还有版本更得很快却没有变更日志。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "仓库结构分层清楚：HEAD 树 260 blob，src/ 127、tests/ 60、scripts/ 15、.github/ 5、docs/ 5、assets/ 7，根目录带与 npm 一致的 0.7.12 tgz；package.json 元数据完整（type: module、main ./lib/index.js、exports {., ./client, ./package.json}、dsh.bundle.patch ./cordis.patch.yml、dsh.client platform web 与 5 个 inject、engines.dsh/node、dependencies 3 个 exact pin、peerDependencies 27 其中 16 optional、prepublishOnly 跑 typecheck + test:ci）；cordis.patch.yml 只做 insert（- id: opencode-go / name: dsh-opencode-go），与 --dump-config 新增 3 行一致；npm 包 22 文件 1,088,107 B，dist 字段完备。扣分：/lib/ 被 .gitignore，7 个构建产物不入库（与仓库源码无法逐字节核对）；npm 包内 README 引用的 2 张图（assets/readme/install-via-dsh.gif、dsh-desktop-overview.png）未打进包。",
+          "userReason": "仓库该有的都有：源码、60 个测试文件、脚本、CI、文档、图标，npm 包的入口、构建注入和版本区间都写全了；不足是编译后的代码不进仓库，README 里引用的两张图也没随包发。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "manifest 字段",
+              "quote": "main ./lib/index.js；exports {., ./client, ./package.json}；dsh.bundle.patch ./cordis.patch.yml；dsh.client {platform:web, inject:[dsh-client-locale, dsh-client-ui-settings, dsh-api-remotes, dsh-client-ui-model-selection, dsh-client-ui-theme]}；engines {dsh, node}"
+            },
+            {
+              "type": "run",
+              "label": "仓库分层",
+              "quote": "HEAD 树 260 blob：src 127、tests 60、scripts 15、.github 5、docs 5、assets 7；根目录 dsh-opencode-go-0.7.12.tgz（314,333 B）"
+            },
+            {
+              "type": "code",
+              "label": "包内缺图（扣分）",
+              "quote": "npm 22 文件清单不含 assets/readme/install-via-dsh.gif 与 dsh-desktop-overview.png；.gitignore 含 /lib/"
+            }
+          ]
+        },
+        "docs": {
+          "score": 3.5,
+          "reason": "文档量大且可照抄：README.md（中文，9,211 B）+ README.en.md（9,531 B）+ docs 四篇（context-budget.zh.md 含 400001 复盘与锚点估算、state-sync.md 账号模式 / 池 / 目录 / 额度状态机、model-budgets-and-proxy.zh.md 需求评估 + 边界收敛等）+ examples/headless.patch.yml（provider id 与模型 id 写法与实测一致）+ client 内置 zh/en 双语 locale；README 写明「手机原生面板会明文显示正在输入的 API Key」与「套餐用完后…若在 OpenCode Console 开启了『使用余额』…（第 94 行）」。扣分：未写卸载清理法（先在 UI 删账号会清凭据、cache 两文件、localStorage 两键）、未写凭据与缓存落盘路径（.credentials.yaml / ~/.dsh/cache/dsh-opencode-go/）、proxyURL 未在正文写配置示例、包内缺 2 张图、目录 contributor 模型 training:true 未在文档提示。",
+          "userReason": "中英文 README 加三四篇专题文档，把状态机、上下文预算、模型预算和代理边界都摊开讲了，示例能照着写；少的是卸载前怎么清干净、密钥和缓存落在哪、代理怎么填这几段，还有训练标记没提。",
+          "evidence": [
+            {
+              "type": "doc",
+              "label": "文档清单",
+              "quote": "README.md 9,211 B + README.en.md 9,531 B + docs/context-budget.zh.md、state-sync.md、model-budgets-and-proxy.zh.md + examples/headless.patch.yml；client locale.register(pn,{zh,en})"
+            },
+            {
+              "type": "doc",
+              "label": "已披露项",
+              "quote": "手机原生面板会明文显示正在输入的 API Key（README 第 39 行）；套餐用完后…若在 OpenCode Console 开启了「使用余额」且余额充足，付费模型会按量扣费。否则网关可能拒绝请求。（README 第 94 行）"
+            },
+            {
+              "type": "report",
+              "label": "文档缺口",
+              "quote": "README 未见凭据落盘路径 ~/.dsh/.credentials.yaml 与 ~/.dsh/cache/dsh-opencode-go/；未见卸载清理步骤；proxyURL 未在正文给出配置示例；目录 training:true 未在文档提示"
+            }
+          ]
+        },
+        "progressive": {
+          "score": 4.0,
+          "reason": "渐进式披露到位：设置面板四页签（常规 / 模型 / 外观 / 高级），常规只有账号与刷新额度、模型页是目录与开关、外观页 5 个开关 + 额度显示三段、高级页才出现网关地址 / 协议 / 代理 / 超时 / 重试与测试连接；日常默认值（enabled、showComposerQuota、autoEnableNewModels）装完即生效，高级项不挡路；examples/headless.patch.yml 与 README 章节可直接照抄（实测被宿主接受并路由到 opencode.ai）；账号表单只有名称 + API Key 两个输入框，删除有确认弹窗并解释影响。对照 0028（progressive 3.5，文档漏一步会静默 0 工具）：本插件 id 目标 patch 只做 insert、config 全默认，无同类配置陷阱，故给 4.0。",
+          "userReason": "装上不用改任何设置就能用：常用开关在常规和外观，网关、代理、超时、重试这些埋在高级页里，不会挡着日常操作；照 examples 抄一份 headless 配置也一次就成。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "四页签层级",
+              "quote": "设置 → OpenCode Go：页签 常规 / 模型 / 外观 / 高级；高级页含 测试连接 按钮、网关/协议/代理/超时/重试；外观页开关：侧边栏入口、在输入框下方显示用量、显示边框、在侧边栏显示额度、在模型选择器显示额度消耗倍率"
+            },
+            {
+              "type": "run",
+              "label": "示例可照抄",
+              "quote": "t05 按 examples/headless.patch.yml 写 provider: dsh-opencode-go / model: deepseek-v4.1-flash + accounts[{id:primary, name:Primary, apiKeyEnv:OPENCODE_API_KEY}]，宿主接受并真实路由到 opencode.ai（3,756ms 单行 401）"
+            }
+          ]
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "版本与发布一致、区间声明清晰：engines.dsh \">=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0\" 覆盖 0.3/0.4 两条线（27 个 @deepseek-ai/* peer 同区间），engines.node \"^24.22.3 || >=26.13.1\"；npm 0.7.12 的 SLSA provenance（ref refs/tags/v0.7.12 → commit 22d2f7158249 = HEAD）与 Release v0.7.12 三方对齐，仓库根 tgz 与 npm 字节一致，历史 0.7.9 亦核；版本节奏可见语义（0.7.10 修复 / CI、0.7.11 feat single-account/smart routing、0.7.12 fix balance fallback）。扣分：无 CHANGELOG（变更只在 GitHub Releases）；3.5 个月 58 个版本、0.7.10/0.7.11/0.7.12 同日三发，升级节奏对使用者不友好；@opencode/ai 锁在 0.0.0-dev-1608（dev 快照，后续安全修复需手动升）。",
+          "userReason": "版本号、tag、发布的安装包、npm 上的文件都对得上，对 DSH 和 Node 的版本区间也写得明白；差的是没有变更日志、三个多月发了近六十个版本，升级前后发生了什么得自己去翻发布页。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "版本区间",
+              "quote": "engines: {dsh: \">=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0\", node: \"^24.22.3 || >=26.13.1\"}"
+            },
+            {
+              "type": "run",
+              "label": "版本-发布一致 / 节奏",
+              "quote": "58 个版本（created 2026-09-15，0.7.12 发布 2026-12-26T15:31:05.678Z；0.7.10 10:37:43Z、0.7.11 14:51:32Z）；无 CHANGELOG 文件，变更靠 GitHub Releases 记录"
+            }
+          ]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "completion 3.5（可测面全部完成：web 坏 key 1,013ms 错误卡 + 1 轮 1 步、headless rc=1 单行 401、测试连接 / 降级 / 恢复、账号增删改、负样本 6,394 tokens 正常完成；但主场景「真实对话」因无订阅不可测，按核心条未完成记 3.5 上限）；gain 3.5（无 key 下已确认的增益：34 个模型目录含倍率、四页签、断网降级保留缓存、账号池与凭据分离、headless 可用；真实调用收益未验）；cost 3.5（默认模型无额外开销：T-07 3,490ms / 6,394 tokens 正常完成、失败轮 tokenDelta 0；但安装 106M×2、+70 传递依赖，且无订阅时价值无法兑现）；delight 3.5（失败快而干净、降级稳、账号删除确认弹窗与凭据轮换做得到位、坏 key 侧栏占位不崩；扣 D1 文案三态、D2 英文原生校验、D6 无重试按钮）。对照 0004（E 3.4，同为模型接入类，卸载残留 14.6MB）：本插件在配置面、账号管理与降级上更完整，E 维度 3.5 略高于 0004，但因核心收益未验不给 3.8 以上。",
+      "userReason": "装上之后默认模型照常用，选到它的模型时坏凭据一秒就报错、不卡不崩，断网也能靠缓存把 34 个模型列出来；但真正要用它省着跑模型，得先有 OpenCode Go 订阅，这台机器没有订阅，所以它的核心收益没验到。",
+      "items": {
+        "completion": {
+          "score": 3.5,
+          "reason": "可测任务全部完成：web 选 OpenCode Go 模型发真实 prompt 1,013ms 给错误卡（1 轮 1 步、无挂死、可继续新会话）、T-04 高级页测试连接 353ms / 34 模型 + 假代理 36ms ECONNREFUSED + 目录刷新 944ms 保留 34 条缓存 + 清空恢复 859ms + 外观三开关与回退、T-05 headless rc=1 单行 401 且 dump-config 与备份逐字节一致、T-06 表单校验 / 重命名 / 删除 2,527ms / 重加 2,639ms 且 ref 轮换、T-07 默认模型 6,394 tokens 输出 OK、T-08 免费模型同 1,016ms 401。按规则：主场景「用 OpenCode Go 模型对话并看额度 / 用量」因评测机无订阅不可测（B1–B9，环境限制），核心条未完成 → completion 按 3.5 上限记。",
+          "userReason": "能验的都验完了：选模型到报错 1 秒闭环，断网降级、账号增删改、headless 都能跑通；但最核心的「用它真跑一次对话」没验到，所以这分没法给高。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "可测面结果",
+              "quote": "T-01/T-02/T-03 1,013/1,016/1,013ms 错误卡（1 轮 1 步）；T-04 测试连接 398ms(API)/353ms(UI)、代理失败 36ms、刷新失败 944ms 保留 34；T-05 rc=1 3,756ms 单行；T-06 删除 2,527ms、重加 2,639ms；T-07 rc=0 3,490ms 6,394 tokens 输出 OK"
+            },
+            {
+              "type": "report",
+              "label": "核心场景不可测",
+              "quote": "无 OpenCode Go 订阅 key → 真实对话 / 流式 / 工具调用、5h/周/月额度数值、用量看板、冷却换号、429/402、始终重试、替换 Key、图片附件均不可测（环境限制，非插件缺陷）"
+            }
+          ]
+        },
+        "gain": {
+          "score": 3.5,
+          "reason": "无 key 下可确认的增益：装上即得 34 个带倍率（0.28×…89.0×）与免费标记的模型目录并进模型选择器；四页签设置（网关 / 代理 / 超时 / 重试 / 模型可见性 / 默认思考强度 / 上下文窗口）；断网仍保留目录并在恢复后重新拉取；账号与凭据分离（配置只留 ref，密钥在宿主 credentials 0600）、删除账号会轮换 ref；headless 可用（examples 写法被接受）；额度与用量集中在侧栏与插件管理页。对照 0004（同为模型接入类，E 3.4）：本插件在配置面、账号管理与降级上明显更完整，但「真实调用收益」（是否省钱、是否提到更强模型）同样未验，故 gain 3.5 只比 0004 略高。",
+          "userReason": "没订阅时也看得出好处：三十多个模型直接进 DSH 选择器、倍率和免费标记都能看，设置里连代理和重试都能调，断网还能看目录，账号还能单独删；但这些设置真换成一次顺畅对话能省多少，这次没条件验证。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "目录与倍率",
+              "quote": "DSH OpenCode Go 组 34 个模型，带 0.28×…89.0× 倍率与两个「免费」；模型目录 34 / 已开 34 / 已关 0；目录缓存 ~/.dsh/cache/dsh-opencode-go/go.models.json 59,062 B（42 条过滤为 34 个对话模型）"
+            },
+            {
+              "type": "run",
+              "label": "账号与降级",
+              "quote": "删除账号 2,527ms 后 ref 由 AF51DE67… 轮换为 C874E484…；断网刷新失败 944ms 仍保留 34 条并给恢复指引"
+            }
+          ]
+        },
+        "cost": {
+          "score": 3.5,
+          "reason": "运行零额外开销：负样本默认模型 headless 3,490ms / 6,394 totalTokens（input 504 / output 2 / cacheRead 5,888）正常完成，插件启用未劫持、未加层；失败轮 tokenDelta 0（401 在模型响应前，无 assistant/message）；插件无守护进程、无端口、无常驻内存（只随 web 3095 一个进程）。扣分：安装体量两 profile 各 106M（node_modules 44K→106M，+70 包，pnpm store 1.8G→1.9G，包本体 1.2M），传递依赖含 @aws-sdk/*、google-auth-library 等 40 包；证据目录 5.9M；且无订阅时核心价值无法兑现，投入产出比不可判。",
+          "userReason": "平时用默认模型时它不占额外 token、也不多跑一次请求，坏凭据失败时一次模型都没调、花 0 token；代价是两套配置各多出约 106MB 依赖和七十个包，而真正的收益得上订阅后才看得到。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "默认模型无额外开销",
+              "quote": "T-07 headless：rc=0，elapsedMs=3,490，usage={inputTokens:504, outputTokens:2, totalTokens:6394, cacheReadTokens:5888}，source=tokenplus/deepseek/deepseek-v4.1-flash-1214，tool/call=0"
+            },
+            {
+              "type": "run",
+              "label": "失败轮 0 token / 安装体量",
+              "quote": "T-01/T-02/T-03/T-05/T-08 会话仅 assistant/attempt 无 assistant/message，usage=null → tokenDelta 0；node_modules 44K→106M×2（+70 包）"
+            }
+          ]
+        },
+        "delight": {
+          "score": 3.5,
+          "reason": "正向点：坏凭据 1 秒失败且连跑三遍一致、无重试风暴、错误卡留在会话可继续；断网降级保留 34 条目录并给带恢复指引的告警（llm-opencode-go: could not refresh … refresh the model list to retry）；账号删除的确认弹窗写明「本页保存的 Key 会同步清除，外部引用不受影响」并真的把凭据行删掉、重加后自动轮换 ref；坏 key 下侧栏额度用「—」与「暂不可用」徽标占位不崩；模型选择器 34 个模型全可见（含倍率与免费标记）。扣分：D1 三套文案、D2 英文原生校验、D6 无重试按钮、D5 常驻「暂不可用」红点无解释、保存 1.8s 无进度。",
+          "userReason": "用起来有几处做得贴心：坏凭据马上停、不瞎重试，断网还能看目录，删账号会明说会清掉本页的 Key 并真的清掉，坏 key 时额度栏也不崩；可惜提示文案不统一、报错后想再试一次得重新打字，超出预期的那部分打了折。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "删除确认与凭据轮换",
+              "quote": "删除「eval-badkey」？本页保存的 Key 会同步清除，外部引用不受影响。删除后，所有会话将暂停发送新请求，直到你重新选择账号。确认删除 2,527ms 后 UI：尚未添加账号；重加 2,639ms 后 ref 变为 …C874E484…"
+            },
+            {
+              "type": "run",
+              "label": "降级与占位",
+              "quote": "刷新失败告警：部分模型数据刷新失败，正在继续使用可用的缓存配置；会话选择器也使用这份数据。llm-opencode-go: could not refresh …；侧栏额度：5 小时 —、每周 —、每月 —，用量看板 暂不可用"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "summary": "测评对象 pin 在 npm dsh-opencode-go@0.7.12（MIT，commit 22d2f7158249e147d505c9642ef5947df1ef4785 = 仓库 HEAD = SLSA provenance gitCommit，tag v0.7.12；22 文件 / 1,088,107 B，3 个 exact pin 依赖，无 postinstall，无 P0/P1，P2-info 5 条，security warn、cap null）。环境：WSL2 Ubuntu 26.04 · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4（web :3095 + headless）· Playwright 1.66.1 + chrome-headless-shell 1259 · 模型通道 TokenPlus deepseek/deepseek-v4.1-flash-1214。安装：两 profile exit 0（headless 8s / web 4s，pnpm 6.5s / 156ms，+70 包，node_modules 44K→106M），engines.dsh 区间内无需 allow-version，--dump-config 各 +3 行。评测机没有 OpenCode Go 订阅 key：B 组（真实对话 / 流式 / 工具调用、5h/周/月额度数值、用量看板、账号池冷却换号、429/402、「始终」重试、替换 Key、图片附件）全部不可测，属环境限制不是插件缺陷。可验证面全跑过：web 选 DSH OpenCode Go 组（3 组 38 项中 34 个模型）的 DeepSeek V4.1 Flash 1214 0.28× 发真实 prompt，三次 1,013 / 1,016 / 1,013 ms 均在 1 轮 1 步给出错误卡（正文与错误码一致，无挂死无重试风暴，tokenDelta 0）；headless 配假 key 跑 prompt 3,756ms、rc=1、stderr 单行 `dsh: INVALID_CREDENTIAL: dsh-opencode-go/deepseek-v4.1-flash: Invalid credential [HTTP 401; response body: nonempty]`，还原后 dump-config 438 行与备份逐字节一致；高级页测试连接（探针只 GET 公开 /models，不发 API Key）353ms / 34 模型；假代理 127.0.0.1:9 下 36ms 回 ECONNREFUSED、刷新目录 944ms 失败但保留 34 条缓存并给恢复指引、清空代理 859ms 恢复；外观页侧边栏入口 + 额度「常驻」+「在侧边栏显示额度」开启后侧栏显示 `5 小时 — / 每周 — / 每月 —` + `暂不可用`；账号管理：删除确认弹窗 2,527ms（ref 由 AF51DE67… 轮换为 C874E484…）→ 重加 2,639ms；负样本默认模型 headless 3,490ms / 6,394 tokens 输出 OK，无 opencode.ai 对话请求；免费 Contributor 模型 iceman-contributor-free 坏 key 同样 1,016ms 401。卸载：plugin remove 两 profile exit 0（1.4s / 1.9s，-70 包），profile 文件回落装前字节、web cordis.patch.yml 按备份回写 959B、cache 与 cordis.yml 清除、credentials 中 DSH_OPENCODE_GO_ACCOUNT_* 删账号后 0 行。扣分集中在三处：① 同一 401 三套文案（首次带 HTTP 401，之后一律 cooling down 且无状态码/模型名/冷却时长，终态无重试按钮）；② 表单与网络提示不可理解（英文原生气泡、含空格 key 不给原因、ECONNREFUSED 不点明代理、测试连接成功不注明未校验 key）；③ 卸载残留面（凭据须先 UI 删账号才清、cache 两文件、2 个 localStorage 键、README 未写清理法）。局限：stability 仅覆盖坏 key 失败路径（3 次一致）；模型目录 42 条过滤为 34 个对话模型；20 账号上限、替换 Key、立即重试按钮计时未实测。",
+  "userSummary": "装上就能在模型选择器里看到 OpenCode Go 那 34 个模型，设置面板有常规 / 模型 / 外观 / 高级四个页签，凭据不对时 1 秒就报错不卡死，卸载也干净；但它是给已经买了 OpenCode Go 订阅的人用的——没有订阅时对话、额度、用量这些真正核心的功能一个都验不了，这台评测机就没订阅，只验到失败面和管理面。剩下三处毛病：同一个 401 前后两种说法（冷却那句不说要等多久、也没有再试按钮），表单和代理报错不讲原因，删插件前得先在界面里把账号删掉否则密钥还留在宿主凭据里。",
+  "pros": [
+    "供应链可核到字节与构建：npm dist.integrity / shasum / unpackedSize 1,088,107 / fileCount 22 ↔ tarball ↔ GitHub Release v0.7.12 asset digest ↔ SLSA provenance（publish.yml @ refs/tags/v0.7.12 → gitCommit 22d2f7158249 = 仓库 HEAD）↔ 仓库根 tgz blob sha1 全等；OIDC 可信发布；15/22 包内文件在 HEAD 树逐字节对上；0.7.9 历史版本亦核。",
+    "静态面干净：eval( / new Function / node:child_process / node:vm / 动态 import 全 0，require 95 处全为字面量，无混淆无二进制；无遥测、无 innerHTML、无自更新、无安装脚本（仅 prepare）；外联主机只有 opencode.ai。",
+    "凭据与权限收敛：host 侧 inject 只有 llm + 动态 settings/credentials；密钥存 ~/.dsh/.credentials.yaml（0600），配置只写引用名（cordis.patch.yml grep sk- 0 行）；RPC 写操作 requireOwner；错误文本脱敏（替换 apiKey/baseURL/proxyURL 并剥 HTML 标签）。",
+    "失败快而干净、降级完整：坏 key 1.0s 出错误卡、1 轮 1 步、无挂死无重试风暴（三跑一致）；假代理下测试连接 36ms 返回、目录刷新 944ms 失败仍保留 34 条缓存并给 llm-opencode-go: could not refresh … refresh the model list to retry 告警；清空代理 859ms 恢复。",
+    "账号管理闭环：重命名即时生效；删除有确认弹窗（写明「本页保存的 Key 会同步清除，外部引用不受影响」）2,527ms 完成、凭据行随之移除；重加 2,639ms 且 ref 自动轮换（AF51DE67… → C874E484…）；凭据状态对外只暴露 configured/unconfigured。",
+    "无 key 也能看全目录与配置面：模型选择器 3 组 38 项中 DSH OpenCode Go 组 34 个模型（含 0.28×…89.0× 倍率与两个免费标记）；设置页四页签（常规 / 模型 / 外观 / 高级）；高级页含网关地址 / 协议 / 代理 / 超时 / 重试与测试连接。",
+    "headless 一等支持：examples/headless.patch.yml 写法（provider dsh-opencode-go + model deepseek-v4.1-flash + accounts[{id,name,apiKeyEnv}]）被宿主接受并真实路由到 opencode.ai（3,756ms 单行 401），恢复后 dump-config 与备份逐字节一致；web 端持久化默认模型（agent-default-model）切换后 reload 仍生效。"
+  ],
+  "cons": [
+    "核心价值建立在付费订阅上：插件 MIT 免费分发，但对话、额度、用量全部依赖 OpenCode Go 订阅（海外付费）与官方 Console；套餐用完后若未在 Console 开启「使用余额」，网关会拒绝请求（README 第 94 行）；模型目录带高峰倍率（如 deepseek-v4.1-flash 工作日 01–04 / 06–10 UTC ×2）；无自有或本地模型；评测机无订阅 → 真实对话 / 额度 / 用量未验。",
+    "国内网络：对话、额度（/usage）、用量（/console/api/v2/usage/export）全部走 opencode.ai；CN 移动出口实测 /models 200 / 0.85s 可达，但 /usage 与 export 无鉴权均 401；无国内镜像端点、无本地降级（export 仅 origin===https://opencode.ai 时启用）；设置里可填 proxyURL（http/https/socks5），README 正文未给配置示例。",
+    "隐私默认：enabled=true（有 configured 凭据即进模型选择器）、showComposerQuota=true（输入框额度条常驻）、autoEnableNewModels=true（上游新模型自动进选择器）；所有对话内容发往 opencode.ai；目录里 2 个 *-contributor* 免费模型标 training:true/zdr:false，插件界面未呈现该标记；密钥输入框可切明文（默认掩码；README 第 39 行已披露原生面板会明文显示正在输入的 key）；用量历史只在打开时拉官方 CSV（含 user_id/user_name 列，插件只取 day/provider/model/数字）；无遥测，DSH_GO_TIMING 默认关。",
+    "卸载残留：~/.dsh/.credentials.yaml 的 DSH_OPENCODE_GO_ACCOUNT_<32hex> 凭据记录不随卸载清除，必须先「设置 → OpenCode Go → 常规 → 账号管理」删除账号；~/.dsh/cache/dsh-opencode-go/{go.models.json（实测 59,062B）、go.sessions.json（≤1MB）} 与 2 个 localStorage UI 键（dsh-opencode-go:sidebar-quota-placement:v1、dsh-opencode-go:quota-period:v2）残留；profile 配置行由宿主随卸载移除；README 未写清理法。",
+    "DSH 版本区间：engines.dsh \">=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0\"，跨 0.3 / 0.4 两条线且含 alpha，27 个 @deepseek-ai/* peer 同区间；engines.node \"^24.22.3 || >=26.13.1\"（跳过 Node 25 与 26.0–26.13）；实测 DSH 0.3.0-rc.4 / Node 24.22.3 兼容、无需 --allow-version。",
+    "安装体量：node_modules 44K→106M（web / headless 各一份，+70 包，pnpm store 1.8G→1.9G），包本体 1.2M；两 profile 各 11 条 peer dependencies have issues（@deepseek-ai/cordis、dsh-attachment、dsh-brand + 8，源于 profile 既有 autoInstallPeers:false，实测不影响运行）与 node-domexception@1.0.0 deprecated（传递依赖）；pnpm-workspace.yaml 被追加 minimumReleaseAgeExclude。",
+    "同一 401 三套文案（D1）：首次 dsh-opencode-go/deepseek-v4.1-flash: Invalid credential [HTTP 401; response body: nonempty] → 之后三次 OpenCode Go credential was rejected and is cooling down（无 401、无模型名、无冷却时长）→ 额度查询 OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized；终态只有 处理失败(disabled) 与 发送消息(disabled)，无重试按钮，要重新输入文字才能再发。",
+    "表单与网络提示不可理解（D2 / D3 / D4）：空 / 半空提交是浏览器原生英文 Please fill out this field.；含空格 key 只回「账号修改未生效，输入已保留，请重试。」不给原因；假代理测试连接只回 Go 网关 失败：network error (ECONNREFUSED)，未点明是代理；「测试连接」成功显示 Go 网关 353 ms · 34 个模型，不注明探针不发 API Key（probe 只 GET /models）。",
+    "界面占位与提示缺口（D5 / D7 / D8）：选中 OpenCode Go 模型未发请求即出现「暂不可用」红点且无 tooltip 解释；坏 key 下侧栏额度只显示 5 小时 — / 每周 — / 每月 — 与 暂不可用 徽标，插件页概览四卡「—」+「无法读取工作区用量历史。」；保存按钮 1,845ms 无可见进度。",
+    "供应链侧瑕疵：仓库 2026-09-15 建立、3.5 个月 58 个版本（0.7.10 / 0.7.11 / 0.7.12 同日三发）、无 CHANGELOG；lib/ 被 .gitignore → 7 个构建产物无法与仓库源码逐字节核对（靠 SLSA provenance + CI）；@opencode/ai 锁 0.0.0-dev-1608（dev 快照，dev tag 已到 1617、latest 2.6.7）；npm 包内缺 README 引用的 2 张图（assets/readme/install-via-dsh.gif、dsh-desktop-overview.png）；npm audit 未跑（40 个传递依赖未扫 CVE）。",
+    "未测面：无订阅下 20 账号上限、替换 Key 流程、「立即重试 / 刷新额度」按钮点击计时、图片附件（image-worker.js）与多模态输入、跨 profile 外部引用场景只读到代码或入口、未实测；web 默认通道两轮分别撞上宿主 QUOTA（deepseek-official）与 AUTH（tokenplus），属环境与插件无关。"
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主任务（web UI，第 1 次）：模型选择器选中 DSH OpenCode Go 组 → DeepSeek V4.1 Flash 1214 0.28×，发中文 prompt「用一句话说明你正在使用哪个模型（provider 与模型名），并回答 1+1=?。不要调用任何工具。」→ 1,013ms 错误卡（1 轮 1 步，无挂死，可继续新会话）",
+      "result": "partial",
+      "wallMs": 1013,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0029/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "主任务（第 2 次，新建会话）：同题同模型再发一次，验证可重复性",
+      "result": "partial",
+      "wallMs": 1016,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0029/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "主任务（第 3 次，page.reload 后）：同题同模型再发一次，验证 reload 后默认模型持久化与报错一致性",
+      "result": "partial",
+      "wallMs": 1013,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0029/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "另一输入：高级页 测试连接（基线 353ms / 34 模型）→ 假代理 127.0.0.1:9 保存 1,845ms + 测试连接 36ms ECONNREFUSED → 刷新模型目录 944ms 失败保留 34 条缓存 → 清空代理恢复 859ms；外观页 侧边栏入口 ON + 额度显示 常驻 + T-04c 补测「在侧边栏显示额度」→ 占位 — 与 暂不可用 → 全部回退（整轮约 1 分钟，wallMs 取 60,000，含 T-04b 探针抓包与 T-04c 补测）",
+      "result": "pass",
+      "wallMs": 60000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0029/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "另一输入：headless profile 按 examples/headless.patch.yml 配 opencode-go（假 key + 默认模型）跑一条 prompt → rc=1 / 3,756ms / 单行 INVALID_CREDENTIAL 401；恢复后 dump-config 与备份 diff=0",
+      "result": "partial",
+      "wallMs": 3756,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0029/T-05"
+    },
+    {
+      "id": "T-06",
+      "task": "失败面：账号表单校验（空 / 半空 / 含空格 key）→ 重命名 → 删除（确认弹窗 2,527ms）→ 重加 2,639ms 且 ref 轮换（表单校验与重命名未单独计时，wallMs 为 2,527+2,639 合计）",
+      "result": "pass",
+      "wallMs": 5166,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0029/T-06"
+    },
+    {
+      "id": "T-07",
+      "task": "负样本：默认模型（非 OpenCode Go）在插件启用下跑普通任务「只回复两个字：OK。」→ headless rc=0 / 3,490ms / 6,394 tokens 输出 OK，无 opencode.ai 对话请求；web 两轮因宿主 QUOTA / AUTH 失败（环境，不作插件归因）",
+      "result": "pass",
+      "wallMs": 3490,
+      "tokenDelta": 6394,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0029/T-07"
+    },
+    {
+      "id": "T-08",
+      "task": "补测：模型选择器里 Contributor 免费模型（iceman-contributor-free，输入栏显示 免费）坏 key 路径 → 1,016ms 401 INVALID_CREDENTIAL",
+      "result": "pass",
+      "wallMs": 1016,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0029/T-08"
+    }
+  ],
+  "facts": {
+    "maxCost": "实测：npm 包 1.2M（1,088,107 B / 22 文件），安装两 profile 各 106M（+70 包，pnpm store 1.8G→1.9G，墙钟 8s / 4s）；插件本体无守护进程、无端口、无常驻内存，随 web 3095 一个进程；默认模型零额外开销（T-07 3,490ms / 6,394 totalTokens 正常完成），失败轮 tokenDelta 0（401 在模型响应前）；证据目录 5.9M；额外成本在用户侧：需 OpenCode Go 订阅（海外付费）+ 官方 Console，无订阅时核心价值不可兑现。",
+    "six": {
+      "price": "插件 MIT 免费分发，但功能完全建立在 OpenCode Go 订阅（第三方付费、海外）上：README 第 94 行「套餐用完后…若在 OpenCode Console 开启了『使用余额』且余额充足，付费模型会按量扣费。否则网关可能拒绝请求。」；模型目录带 multipliers（如 deepseek-v4.1-flash 工作日 01–04 / 06–10 UTC ×2）；无自有模型或本地模型；无订阅时插件只能看目录、改设置、做失败面演练。",
+      "network": "对话、额度（/usage）、用量（/console/api/v2/usage/export）全部走 opencode.ai；CN 移动出口（AS9808）实测 GET /models 200 / 0.85s / 58,958 B（不触发 G4）；/usage 与 usage/export 无鉴权均 401；无国内镜像端点、无本地降级（export 仅 origin===https://opencode.ai 时启用）；设置里 proxyURL 支持 http/https/socks5，README 正文未写代理怎么配。",
+      "privacy": "默认 enabled=true（有 configured 凭据即进模型选择器）、showComposerQuota=true（输入栏额度条常驻）、autoEnableNewModels=true（上游新模型自动进选择器）；对话内容全量发往 opencode.ai；用量历史只在打开时拉官方 CSV（含 user_id/user_name 列，插件只取 day/provider/model/数字）；密钥默认掩码可切明文（README 第 39 行披露原生面板会明文显示正在输入的 key）；目录里 2 个 *-contributor* 免费模型标 training:true/zdr:false，插件未展示该标记；无遥测；DSH_GO_TIMING 默认关。",
+      "residue": "实测：plugin remove 两 profile exit 0（web 1,434ms / headless 1,868ms，-70 包）；两 profile package.json 回落 185B / 191B、pnpm-lock 115B、pnpm-workspace 108B / 134B；web cordis.patch.yml 按备份回写 959B 逐字节一致（宿主不自动还原，需手工 cp）；两 profile cordis.yml 与 ~/.dsh/cache/dsh-opencode-go/ 已清；credentials 中 DSH_OPENCODE_GO_ACCOUNT_* 删账号后 0 行、eval-badkey 0 行。残留：localStorage 2 个 UI 键（dsh-opencode-go:sidebar-quota-placement:v1、dsh-opencode-go:quota-period:v2）；凭据记录须先在 UI 删账号再卸插件才清除，README 未写清理法；~/.dsh/.credentials.yaml 44,070B（装前 38,121B，增量落在 records 段）；~/.dsh/sessions 新增 8 个会话目录属宿主持久化。",
+      "versionRange": "engines.dsh \">=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0\"（跨 0.3 / 0.4 两条线含 alpha，27 个 @deepseek-ai/* peer 同区间）；engines.node \"^24.22.3 || >=26.13.1\"；实测 DSH 0.3.0-rc.4 / Node 24.22.3 在区间内，两 profile 安装 exit 0 未触发 --allow-version；npm 58 个版本（0.7.12 为 latest，2026-12-26 一天三发 0.7.10 / 0.7.11 / 0.7.12），无 CHANGELOG（变更靠 GitHub Releases）；SLSA provenance workflow publish.yml @ refs/tags/v0.7.12 → gitCommit 22d2f7158249 = HEAD；@opencode/ai 锁 0.0.0-dev-1608（dev 快照）。",
+      "failures": [
+        "同一 401 三套文案（D1）：首次 `dsh-opencode-go/deepseek-v4.1-flash: Invalid credential [HTTP 401; response body: nonempty]`（T-05 headless / T-08 免费模型 / 首次试发）→ 之后（T-01 / T-02 / T-03 三次）`OpenCode Go credential was rejected and is cooling down`（无 401、无模型名、无冷却时长，终态无重试按钮）→ 额度查询 `OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized`（readAccount 200 + ok:false，code opencode-go/usage-unavailable，retryable:false）。",
+        "校验与网络失败提示不可理解（D2 / D3 / D4）：空 / 半空提交只出浏览器原生英文 `Please fill out this field.`；含空格 key 仅回 `账号修改未生效，输入已保留，请重试。`（不说明原因）；假代理下测试连接只回 `Go 网关 失败：network error (ECONNREFUSED)`（不点明是代理导致）；「测试连接」成功只显示 `Go 网关 353 ms · 34 个模型`，不注明探针不发 API Key（probe 只 GET 公开 /models，假 key 下同样 ok:true）。",
+        "卸载残留与凭据（§8 / §19）：`DSH_OPENCODE_GO_ACCOUNT_<32hex>` 凭据记录不随 plugin remove 清除，必须先「设置 → OpenCode Go → 常规 → 账号管理」删除账号（remove 分支才 unset），README 未写清理法；`~/.dsh/cache/dsh-opencode-go/`（go.models.json 实测 59,062B、go.sessions.json）与 2 个 localStorage UI 键（dsh-opencode-go:sidebar-quota-placement:v1、dsh-opencode-go:quota-period:v2）残留；profile 配置行由宿主随卸载移除。"
+      ]
+    }
+  }
+}

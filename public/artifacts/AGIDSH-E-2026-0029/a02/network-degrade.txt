@@ -1,0 +1,72 @@
+AGIDSH-E-2026-0029 · dsh-opencode-go 0.7.12 · T-04（含 T-04b / T-04c 补测）· 高级页断网降级与外观侧栏原文
+=================================================================================================
+
+证据来源：t04/result.json（主流程）、t04/result-t04b.json（探针抓包）、t04/result-t04c.json（侧栏额度补测）；
+         截图见 ./screenshots/。评测机无真实订阅 key，账号 eval-badkey 为明显伪造占位串。
+入口：账号菜单 → 设置 → 左列 OpenCode Go → 页签 常规 / 模型 / 外观 / 高级（[role=dialog] 作用域）
+
+一、A 基线测试连接（高级页）
+  按钮「测试连接」；按钮上方说明：探测草稿中的网关与代理连通性（不发送 API Key）。
+  探针只 GET 公开 https://opencode.ai/inference/go/v1/models
+  UI 结果原文：Go 网关 353 ms · 34 个模型                          （截图 r-t04-01-probe-baseline.png）
+  API 往返 398 ms（t04b A_baseline.apiMs），响应：
+  {"ok":true,"value":{"ok":true,"url":"https://opencode.ai/inference/go/v1/models","status":200,"latencyMs":366,"modelCount":34}}
+  口径：只证明网关与目录可达；探针不发送 API Key，不等于 key 有效。
+
+二、B 假代理 http://127.0.0.1:9（保存 → 再测）
+  「保存」1,845 ms（含目录刷新等副作用；出现 已自定义 标记）       （截图 r-t04-02-proxy-filled.png）
+  测试连接 API 36 ms，响应：
+  {"ok":true,"value":{"ok":false,"url":"https://opencode.ai/inference/go/v1/models","latencyMs":1,"error":"network error (ECONNREFUSED)"}}
+  UI 结果原文：Go 网关 失败：network error (ECONNREFUSED)          （截图 r-t04-03-probe-proxy-unreachable.png）
+  无挂起、无重试循环。
+
+三、C 代理不可达下刷新模型目录
+  「刷新」944 ms 后 UI：刷新失败（时间 03:01），顶部告警原文：
+  部分模型数据刷新失败，正在继续使用可用的缓存配置；会话选择器也使用这份数据。
+  llm-opencode-go: could not refresh https://opencode.ai/inference/go/v1/models: network error (ECONNREFUSED); refresh the model list to retry
+  缓存保留：模型目录 34 · 已开 34 · 已关 0，列表照常展示 34 条（含 DeepSeek V4.1 Flash 1214 0.28×）
+                                                                   （截图 r-t04-04-models-refresh-proxy-unreachable.png）
+
+四、D 清空代理并保存 → 再测（恢复）
+  API 859 ms，响应：
+  {"ok":true,"value":{"ok":true,"url":"https://opencode.ai/inference/go/v1/models","status":200,"latencyMs":823,"modelCount":34}}
+  UI 最终成功帧原文：Go 网关 823 ms · 34 个模型                     （截图 r-t04b-05-probe-restored.png）
+  注：主流程 r-t04-05-probe-restored.png 拍到的是「正在测试…」中间帧，最终成功帧取 t04b 补拍的那一张。
+
+五、E/F 外观：侧边栏入口与回退（t04 phases 开关快照）
+  开关（aria / checked 前后）：
+    在输入框下方显示用量 true→true · 显示边框 true→true · 侧边栏入口 false→true ·
+    在侧边栏显示额度 false→false · 在模型选择器显示额度消耗倍率 true→true
+    额度显示三段 自动(默认)/常驻/关闭 → 选中 常驻
+  首页 nav：插件 / OpenCode Go / 自动化任务 / 更多（未开时 插件 / 自动化任务 / 更多）
+                                                                   （截图 r-t04-07-appearance-on.png、r-t04-08-home-sidebar-quota-on.png）
+  回退：开关全部回默认（侧边栏入口 false、在侧边栏显示额度 false、额度显示 自动），
+        nav 恢复 插件 / 自动化任务 / 更多
+
+六、T-04c 补测：打开「在侧边栏显示额度」（入口 ON + 常驻保持）
+  三开关 on：侧边栏入口 true · 在侧边栏显示额度 true · 额度显示 常驻
+  首页侧栏底部额度组件：OpenCo… / eval-badkey / 页签 额度 · 趋势 / 三行 5 小时 — · 每周 — · 每月 — /
+    底栏 用量看板 暂不可用（黄色徽标）                              （截图 r-t04c-03-sidebar-quota-page-badkey.png）
+  点入口进插件管理页：页签 概览 / 用量 / 账号 / 模型 / 外观 / 高级 / 关于
+    概览四卡：今日请求 — · 今日 Token — · 缓存命中率 — · 今日用量金额 —；正文 无法读取工作区用量历史。
+    账号卡：eval-badkey · 单账号 · 已配置 · 暂不可用 · 刷新额度
+    服务状态：启用 OpenCode Go 开；模型与界面：目录模型 34/34 已开启 · 当前主题 DSH Native（默认）· 额度显示 常驻
+  回退：三开关回默认后 nav 恢复 插件 / 自动化任务 / 更多
+
+七、异常与网络
+  t04 / t04b / t04c 全部 consoleErrors=[] pageErrors=[]；
+  net.hosts 仅 127.0.0.1:3095（t04 143 请求 = 142×200 + 1×303；t04c 132 请求 = 131×200 + 1×303）；
+  nonLocalRequests=[]（浏览器侧 0 外联；探针由宿主发往 opencode.ai）
+  T-04 整轮 wallMs 60,000（含 T-04b 抓包与 T-04c 补测）；tokenDelta 0
+
+八、插件自身落盘产物：模型目录缓存（随本条一并归档 go.models.json）
+  路径：~/.dsh/cache/dsh-opencode-go/go.models.json（运行态副本存 supply/run-go.models.json）
+  大小 59,062 B；结构 {version:1, sourceURL:"https://opencode.ai/inference/go/v1/models",
+  body:{object, data:[42 条模型]}, savedAtMs:1798310811607}（savedAtMs 对应 2026-12-26 18:46:51 UTC）。
+  42 条模型记录经插件过滤后在界面呈现 34 条；含 deepseek-v4.1-flash（canonical
+  deepseek/deepseek-v4.1-flash-1214，显示名 DeepSeek V4.1 Flash 1214）与 iceman-contributor-free 等。
+  凭据面复扫：密钥前缀、查询串凭据参数、会话 cookie、鉴权头、密码等 9 类关键字均 0 命中；
+  唯一主机名 opencode.ai。该文件即 T-04 C 步「刷新失败仍保留缓存」所依赖的落盘数据。
+
+归档口径：本条只归档筛选后的 8 帧（见各节括号标注），其余原始帧留在证据目录
+  ~/agidsh-eval-runs/AGIDSH-E-2026-0029/screenshots/。

@@ -1,0 +1,1 @@
+dsh: INVALID_CREDENTIAL: dsh-opencode-go/deepseek-v4.1-flash: Invalid credential [HTTP 401; response body: nonempty]

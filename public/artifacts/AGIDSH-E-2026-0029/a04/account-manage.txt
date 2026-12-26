@@ -1,0 +1,79 @@
+# T-06 · 账号管理：表单校验 / 重命名 / 删除 / 重加（文本证据）
+
+评测码：AGIDSH-E-2026-0029
+被测：dsh-opencode-go@0.7.12（npm，MIT，commit 22d2f7158249）· DSH 0.3.0-rc.4
+入口：设置 → OpenCode Go → 常规 → 账号管理
+口径：账号 key 为明显伪造串，运行日志与界面均以掩码显示（界面只见账号名 eval-badkey 与打码行）；本文件不落任何密钥值
+证据源：~/agidsh-eval-runs/AGIDSH-E-2026-0029/t06/（result.json、result-t06b.json、result-t06c.json、result-t06d.json、state-after-t06.txt）与截图 r-t06-*
+任务耗时口径：T-06 wallMs 5,166 = 删除 2,527 ms + 重加 2,639 ms（表单校验与重命名未单独计时）
+
+前态：账号 eval-badkey 已配置；~/.dsh/.credentials.yaml 中该账号的凭据 ref 为 DSH_OPENCODE_GO_ACCOUNT_AF51DE67…；readPool configuredCount=1。
+
+---
+
+## 1. A 表单校验（添加账号对话框：账号名称文本输入 + API Key 密码型输入框 + 确认/取消）
+
+| 步骤 | 输入 | 界面表现（截图） | 结果 |
+|---|---|---|---|
+| A1 空提交 | 名称空 + Key 空 → 确认 | 浏览器原生气泡 `Please fill out this field.`，表单不提交，changed=false（r-t06-02-form-empty-both.png） | 有拦截，但提示为浏览器英文原生，非插件自有文案 |
+| A2 只填名称 | 名称 eval-badkey、Key 空 → 确认 | 同一原生气泡落在 API Key 输入框（r-t06-03-form-name-only.png） | 同上 |
+| A3 Key 含空白 | 名称 + 含空格的伪造 key → 确认 | 红字 `账号修改未生效，输入已保留，请重试。`，对话框保留已输入内容（r-t06-04-form-space-key.png） | 后端拒绝并有提示，但未说明原因（未指出是格式/空白问题） |
+
+## 2. B 重命名（往返）
+
+- 展开详情（eval-badkey 的详情 → 状态 已配置 / 操作 重命名、替换 Key、删除账号；r-t06-05-account-detail.png）。
+- 重命名输入 eval-renamed（r-t06-06-rename-typed.png）→ 保存后界面变为 eval-renamed（r-t06-07-after-rename.png；B_rename.after 文本确认）。
+- 再改回 eval-badkey 成功（B_rename_back.ok = true）。
+- 结论：重命名可用、即时生效（未记精确毫秒）。
+
+## 3. C 删除账号
+
+- 确认弹窗文案（t06/result-t06b.json 的 deletePrompt，r-t06-13-delete-confirm.png，逐字）：
+
+```
+删除「eval-badkey」？本页保存的 Key 会同步清除，外部引用不受影响。
+删除后，所有会话将暂停发送新请求，直到你重新选择账号。
+[确认删除] [取消]
+```
+
+- 点 确认删除 后 **2,527 ms** 完成（deleteMs；r-t06-14-after-delete.png）：
+  - 界面变为 `尚未添加账号` + `添加账号` 按钮 + `添加账号后即可使用 OpenCode Go。`（r-t06-17-no-account-state.png / r-t06-14-after-delete.png）
+  - eval-badkey 不再出现；坏 key 的 `OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized` 错误条消失
+- 落盘核对（口径说明）：删除瞬间未再跑一次 state-probe，因此没有「删除后 lines=0」的直接快照。前态快照（t00-recon/void-t06-attempt1-name-input-locator/state-030730.txt）记 DSH_OPENCODE_GO_ACCOUNT lines: 1、ref 含 AF51DE67…；重加后快照 t06/state-after-t06.txt 记 lines: 1、ref 仅 C874E484…。旧 ref 已不存在、readPool.accounts 仅 1 项（新 ref）→ 间接说明删除时旧凭据行确被移除（否则会残留 2 行）。期间无其他凭据行增删，未贴任何密钥值。
+
+## 4. D 删除后重加
+
+- 用 添加账号 打开表单（注意：「尚未添加账号」状态下有两个同名按钮，前者是账号管理包装、后者才是添加账号入口；脚本按 accessible name 精确命中）→ 填 eval-badkey + 伪造 key → 确认 → **2,639 ms** 后界面（r-t06-20-readd-after.png）：
+  - 账号行：eval-badkey / 当前使用 / `OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized` / `立即重试`
+  - 未生效:false；consoleErrors:[]（r-t06-18-readd-form.png、r-t06-19-readd-filled.png、r-t06-20-readd-after.png）
+- 账号 id 与凭据 ref 已更换：旧 ref DSH_OPENCODE_GO_ACCOUNT_AF51DE67… → 新 ref DSH_OPENCODE_GO_ACCOUNT_C874E4841C969F6F8E4E70416A3DBFC2（~/.dsh/.credentials.yaml 03:12:45 快照 43,777 B，grep -c DSH_OPENCODE_GO_ACCOUNT = 1）；web profile 的 cordis.patch.yml 中 singleAccountId 随之变为 c874e484…。
+- readPool 现状（RPC 响应原文，脱敏保留结构）：
+
+```json
+{"accounts":[{"ref":"…C874…","state":"configured"}],"configuredCount":1,"ready":true,"loads":[{"inFlight":0,"sessions":0}],"coolingRefs":[]}
+```
+
+- 结论：删除 → 空态 → 重加 → 重新配置 全程闭环，403/额外报错 0 条。
+
+## 5. 作废与重跑轮次（如实记录）
+
+- r-t06-01 首轮：点「重命名」时命中开销字段入口，误点，该轮作废（证据移 t00-recon/void-t06-attempt1-name-input-locator/）。
+- r-t06c：空态下「添加账号」有两个同名按钮，index0 命中包装按钮，未打开表单，该轮作废（result-t06c.json），改用精确 accessible name 后 r-t06d 命中（result-t06d.json，readd.ms 2639）。
+- 以上两轮只作为作废记录，不计入 T-06 耗时。
+
+## 6. 结果判定（pass）
+
+- 通过：表单拦截（空/半空/非法格式）、重命名往返、删除确认弹窗、删除 2,527 ms、空态引导文案、重加 2,639 ms、凭据 ref 轮换、readPool 恢复 ready。
+- 缺陷观察：
+  - 空提交与半空提交的提示是浏览器原生英文 `Please fill out this field.`，未本地化；
+  - 含空白 key 的拒绝文案 `账号修改未生效，输入已保留，请重试。` 未给出原因；
+  - 界面出现 `立即重试` 按钮，本轮未单独点击计时（列在未测项）。
+
+## 7. 截图清单（本条归档）
+
+- poster：r-t06-13-delete-confirm.png（删除确认弹窗，1440×900 浅色）
+- r-t06-02-form-empty-both.png（空提交原生气泡）
+- r-t06-04-form-space-key.png（含空白 key 红字提示）
+- r-t06-07-after-rename.png（重命名生效）
+- r-t06-14-after-delete.png（删除后空态）
+- r-t06-20-readd-after.png（重加成功 + 401 提示行）

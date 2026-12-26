@@ -4638,6 +4638,275 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"~/.medit 是上游 medit 的数据目录，卸载插件不会删它：本次只有 8.0 K（llm.json 里是占位 key dsh-local），但填过 ElevenLabs / Replicate key 或生成过音频、装过 Demucs 权重后体量会到百 MB–GB；卸载核查要把 ~/.medit 与自己建的 273 MB Python venv 分开列。",
 		],
 	},
+	"AGIDSH-E-2026-0029": {
+		title: "dsh-opencode-go：把 OpenCode Go 的 34 个模型接进 DSH，坏 key 1.0 s 出错误卡、断网保留 34 条缓存；无订阅 key 只测到失败面与管理面",
+		summary:
+			"被测 dsh-opencode-go 0.7.12（MIT，commit 22d2f7158249，npm 直指 tarball 314,333 B / 22 文件）是 DSH 的模型 provider 插件：设置面板四页签（常规 / 模型 / 外观 / 高级）+ 模型选择器里的 DSH OpenCode Go 分组（34 个模型，带 0.28×–89.0× 倍率与 2 个免费标记）+ 侧边栏额度卡，无工具、无会话门控。供应链可核对到文件级：tarball sha256 与 npm integrity、Release digest 三者一致，SLSA v1 provenance 钉在 22d2f7158249 == HEAD，OIDC trustedPublisher 发布，3 个依赖 exact pin、仅 prepare 无 postinstall，静态扫描 eval / new Function / child_process / vm / 动态 import 0 次、无遥测、只外联 opencode.ai，P2-info 5 条、无 P0 无 P1。安装 headless 8 s / web 4 s（node_modules 44K→106M×2，11 个 peer 警告），卸载后 package.json / pnpm-lock / cordis.patch.yml / dump-config 逐字节还原，仅 .credentials.yaml 的 records 段 +149 行不可逆。实机（评测机无 OpenCode Go 订阅，全部走失败面）：坏 key 对话三轮 1,013 / 1,016 / 1,013 ms 出错误卡（本轮运行失败 / INVALID_CREDENTIAL，处理失败与发送消息双禁用，tokenDelta 0）；高级页测试连接基线 353 ms / 34 模型，假代理 36 ms ECONNREFUSED，刷新 944 ms 失败仍保留 34 条缓存并给出告警，恢复 859 ms；外观侧栏额度 5 小时 — / 每周 — / 每月 — + 暂不可用 徽标，概览四卡全为 —；headless rc=1 / 3,756 ms 单行 401 且还原 diff 0；账号管理（原生气泡校验 → 重命名 → 删除 2,527 ms → 重加 2,639 ms → 凭据 ref 轮换 …AF51DE67… → …C874E484…）全通，wallMs 5,166；负样本默认模型 3,490 ms / OK / 6,394 token；免费模型同 401（1,016 ms）。缺陷集中在可理解性：同一 401 三种措辞、表单校验用浏览器原生英文、测试连接成功不代表 key 有效、终态无重试按钮（D1–D8，均 P2/P3）。B 组 7 条需真实订阅，如实列为未测。",
+		startedAt: "2026-12-27 02:31",
+		endedAt: "2026-12-27 03:27",
+		duration: "约 56 分钟（02:31 安装备份与供应链取证 → 02:35–02:50 两 profile 安装 → 02:55–03:20 运行时 → 03:24–03:27 最终还原复核；报告与归档整理续至 03:41）",
+		reviewers: "AGIDSH 编辑部",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4（web profile :3095 + headless）· 模型通道 tokenplus / deepseek-official（宿主侧；本机无 OpenCode Go 订阅）",
+			"dsh-opencode-go 0.7.12（MIT，commit 22d2f7158249，npm tarball 314,333 B / 22 文件）",
+			"chrome-headless-shell 1440×900 + CDP 巡检（截图全部 1440×900 浅色）",
+		],
+		verdict: {
+			label: "3.7 · ★★★☆☆",
+			note: "T 3.9 / R 3.8 / A 3.5 / C 3.8 / E 3.5 · gateResult=warn（security warn、domestic warn、uninstallable warn）· 无封顶",
+			tone: "warn",
+		},
+		steps: [
+			{
+				time: "02:34–02:47",
+				phase: "供应链与静态审查",
+				title: "tarball sha256 与 npm integrity、Release digest 三者一致；SLSA provenance 钉在 22d2f7158249；无 P0 无 P1",
+				status: "ok",
+				detail:
+					"解包 dsh-opencode-go@0.7.12：22 文件 / 314,333 B（展开 1,088,107 B），sha256 3224cc3a…f311b6 与 npm dist.integrity、GitHub Release digest 三者一致，sha1 10a15657… 与 shasum 一致；SLSA v1 provenance 显示 publish.yml @ refs/tags/v0.7.12 → gitCommit 22d2f7158249e147d505c9642ef5947df1ef4785 == HEAD（Merge PR #224），_npmUser 为 GitHub Actions、OIDC trustedPublisher；3 个依赖 exact pin（@opencode/ai 0.0.0-dev-1608、@silvia-odwyer/photon-node 0.3.4、undici 8.14.1），27 peers（16 optional）；engines.dsh「>=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0」、node「^24.22.3 || >=26.13.1」；生命周期只有 prepare、无 postinstall；lib/ 被 .gitignore（7/22 构建产物无法逐字节核），其余 15/22 的 blob sha 与仓库 HEAD 全等；LICENSE 1,141 B 三行 MIT；仓库 503★ / 33 fork / 5 issue、58 个版本、3.5 个月、一天三发、无 CHANGELOG。静态扫描：eval( / new Function / child_process / vm / 动态 import 0 命中，require 95 处全为字面量，无遥测，外联只有 opencode.ai，localStorage 仅 2 键。国内可达性：CN 移动出口 AS9808 实测 /models 200 / 0.85 s / 58,958 B，/usage 与 /console/api/v2/usage/export 返回 401；目录 42 条 → 34 条对话模型（8 条被过滤）。P2-info 5 条（baseURL 可写 http 并携带 Key、目录可下发逐模型 base_url、autoEnableNewModels 默认 true、密钥输入可切明文、contributor 免费模型 training:true / zdr:false 未在界面呈现）+ info 4 条。",
+				metrics: [
+					{ label: "版本", value: "0.7.12（commit 22d2f7158249）" },
+					{ label: "包体", value: "314,333 B · 22 文件（展开 1,088,107 B）" },
+					{ label: "依赖 / peers", value: "3 exact pin / 27（16 optional）" },
+					{ label: "SLSA", value: "v1 provenance · OIDC trustedPublisher · HEAD 一致" },
+					{ label: "P 级", value: "P0 0 · P1 0 · P2-info 5 · info 4" },
+					{ label: "出站", value: "仅 opencode.ai；无遥测；/models CN 0.85 s" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/{supply/,phase1-supply-audit.md}",
+			},
+			{
+				time: "02:31–02:50",
+				phase: "npm 安装与设置面板巡检",
+				title: "headless 8 s / web 4 s 装成；node_modules 44K→106M×2；11 个 peer 警告；四页签与坏 key 保存 1,051 ms",
+				status: "ok",
+				detail:
+					"headless plugin add dsh-opencode-go@0.7.12 → exit 0 / 8 s（pnpm Done in 6.5 s，+70 包：55 下载 / 16 复用）；web → exit 0 / 4 s（pnpm 156 ms，100% 复用），node_modules 44K→106M（两份），包本体 1.2M；警告 node-domexception@1.0.0 deprecated + 11 peer dependencies have issues（autoInstallPeers:false）；pnpm-workspace.yaml 追加 minimumReleaseAgeExclude 一行，pnpm-lock.yaml 115 B→27,113 B（759 行），新增 cordis.yml 223 B；--dump-config +3 行（headless 435→438 / web 1,444→1,447，无 config 段）。设置面板四页签 常规 / 模型 / 外观 / 高级（任务书提到的「用量」不在设置页签，而在插件管理页）。测试连接 876 ms 显示 Go 网关 353 ms · 34 个模型；保存假 key 1,051 ms 后账号 eval-badkey 已保存，并显示 OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized + 立即重试；界面文字 由宿主凭据服务安全保存，页面不回显明文。",
+				metrics: [
+					{ label: "安装 headless", value: "8 s · exit 0 · +70 包" },
+					{ label: "安装 web", value: "4 s · exit 0 · 100% 复用" },
+					{ label: "node_modules", value: "44K→106M × 2" },
+					{ label: "警告", value: "deprecated 1 + peer 11" },
+					{ label: "面板", value: "四页签 · 34 模型 · 测试连接 876 ms" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/{install/,logs/step8-badkey.out,logs/dom-05-opencode-tabs.json}",
+			},
+			{
+				time: "02:55–02:58",
+				phase: "工作台登录与探针",
+				title: "web :3095 无一次性凭据 401 → 303 + Set-Cookie；headless 冒烟 4 s 回 OK",
+				status: "ok",
+				detail:
+					"工作台 127.0.0.1:3095（pid 5714，02:54:50 启动）无凭据 → 401；带启动时打印的一次性登录凭据 → 303 + Set-Cookie（HttpOnly; SameSite=Strict; Max-Age=2592000; Path=/；会话凭据只落在 0600 文件，未归档）。修好 env 后 headless 冒烟 exit 0 / 4 s，stdout 为 OK。chrome-headless-shell 1440×900 接管后续 UI 巡检；t00-recon 阶段有 2 轮定位作废（选择器二级菜单未命中、composer 实为 contenteditable 而非 textarea），均留在 t00-recon/void-t01-* 未计入耗时。",
+				metrics: [
+					{ label: "探活序列", value: "401 → 303 → 200" },
+					{ label: "headless 冒烟", value: "exit 0 · 4 s · OK" },
+					{ label: "作废定位轮", value: "2（未计入耗时）" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/{logs/,t00-recon/void-t01-attempt1-selector-miss,t00-recon/void-t01-attempt2-textarea-missing}",
+			},
+			{
+				time: "02:59",
+				phase: "主任务 T-01（坏 key 对话）",
+				title: "T-01：选 DeepSeek V4.1 Flash 1214（0.28×）发对话 → 1,013 ms 出错误卡 本轮运行失败 / INVALID_CREDENTIAL",
+				status: "warn",
+				detail:
+					"模型选择器一级菜单为 模型 / 推理等级 / 智能体团队协作；二级菜单 38 项（DeepSeek API 2 + tokenplus 2 + DSH OpenCode Go 34，含 0.28× … 89.0× 倍率与 2 个「免费」）。选 index 4 后模型按钮 aria 变 选择模型，当前 DeepSeek V4.1 Flash 1214，推理等级 Default；输入栏 chip 为 暂不可用 · 0.28× · DeepSeek V4.1 Flash 1214 · Default（空输入时发送按钮 disabled）。发「用一句话说明你正在使用哪个模型（provider 与模型名），并回答 1+1=?。不要调用任何工具。」后 1,013 ms 出错误卡：会话标签 处理失败、标题 本轮运行失败、正文 OpenCode Go credential was rejected and is cooling down、错误码 INVALID_CREDENTIAL，底部 1 轮 1 步 · 本会话 0；终态按钮 处理失败 / 发送消息 双禁用，无重试入口。POST /api/session/prompt 1 次（200 accepted:true，bodyLen 120）；浏览器侧请求只到 127.0.0.1:3095（58 次 = 57×200 + 1×303），requestfailed 0、无外联；console / page error 0；tokenDelta 0（会话只有 assistant/attempt、没有 assistant/message，失败发生在模型响应前）。缺陷 D1：同一 401 三种措辞（首次失败 / 免费模型 / headless 为 …: Invalid credential [HTTP 401; response body: nonempty]；冷却后为 credential was rejected and is cooling down，无 401、无模型名、无冷却时长；额度 RPC 为 OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized）。",
+				metrics: [
+					{ label: "耗时", value: "1,013 ms · 1 轮 1 步 · tokenDelta 0" },
+					{ label: "错误卡", value: "本轮运行失败 · OpenCode Go credential was rejected and is cooling down · INVALID_CREDENTIAL" },
+					{ label: "模型 chip", value: "暂不可用 · 0.28× · DeepSeek V4.1 Flash 1214 · Default" },
+					{ label: "终态按钮", value: "处理失败 / 发送消息 双禁用 · 无重试" },
+					{ label: "网络", value: "127.0.0.1:3095 58 次 · 无外联 · consoleErrors 0" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/t01/{result.json,final-ui.json,net.json}",
+				href: "/eval/AGIDSH-E-2026-0029/artifact/#a-t01-badkey-chat",
+				hrefLabel: "看失败面原文与 6 张验收截图",
+			},
+			{
+				time: "02:59–03:00",
+				phase: "稳定性重跑 T-02 / T-03",
+				title: "新会话 1,016 ms / 页面重载 1,013 ms：错误卡、错误码、终态按钮与子菜单 38 项三跑完全一致",
+				status: "ok",
+				detail:
+					"T-02（R2）：点 新建会话 → 重新经选择器选中同一项 → 发同 prompt，wallMs 1,016；T-03（R3）：page.reload() 后模型按钮仍为 DeepSeek V4.1 Flash 1214，再发 wallMs 1,013，重载额外拉 /api/llm/listProviders 与 /api/llm/listConfigurableProviders。三轮 turn/end 为同一 JSON，错误卡正文、错误码、终态按钮与子菜单 38 项逐项一致，毫秒差 ≤ 3 ms；无挂死、无自动重试（/api/session/prompt 各 1 次）、无 console / page error。稳定性结论只覆盖这条 401 失败路径，成功面未验（见未测项）。",
+				metrics: [
+					{ label: "T-02（R2）", value: "1,016 ms · 新会话" },
+					{ label: "T-03（R3）", value: "1,013 ms · 页面重载" },
+					{ label: "一致性", value: "3/3 错误卡、错误码、终态按钮、子菜单 38 项一致" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/{t01-r2,t01-r3}/{result.json,final-ui.json}",
+			},
+			{
+				time: "03:01–03:02",
+				phase: "断网降级与恢复 T-04",
+				title: "基线探针 353 ms / 34 模型；假代理 36 ms ECONNREFUSED；刷新 944 ms 失败仍保留 34 条；恢复 859 ms",
+				status: "ok",
+				detail:
+					"高级页按钮上方说明「探测草稿中的网关与代理连通性（不发送 API Key）」，探针只 GET 公开 https://opencode.ai/inference/go/v1/models。A 基线：UI Go 网关 353 ms · 34 个模型，t04b 抓包 API 398 ms（latencyMs 366、modelCount 34、status 200）。B 代理改成 http://127.0.0.1:9 并保存（1,845 ms，出现 已自定义 标记）后再测：API 36 ms 回 ok:false / network error (ECONNREFUSED)，UI 原文 Go 网关 失败：network error (ECONNREFUSED)，无挂起、无重试循环。C 代理不可达下点「刷新」944 ms：UI 刷新失败，顶部告警原文「部分模型数据刷新失败，正在继续使用可用的缓存配置；会话选择器也使用这份数据。」+ llm-opencode-go: could not refresh https://opencode.ai/inference/go/v1/models: network error (ECONNREFUSED); refresh the model list to retry；缓存计数 模型目录 34 / 已开 34 / 已关 0，列表照常展示 34 条（含 DeepSeek V4.1 Flash 1214 0.28×）。D 清空代理并保存后再测：API 859 ms（latencyMs 823 / modelCount 34），最终成功帧 Go 网关 823 ms · 34 个模型（主流程 r-t04-05-probe-restored.png 实拍为「正在测试…」中间帧，成功帧改取 t04b 补拍的 r-t04b-05-probe-restored.png）。t04b 另做一次假代理复测与一次恢复复测，数值一致；t04 阶段 143 请求全部到 127.0.0.1:3095（142×200 + 1×303），nonLocalRequests 0。",
+				metrics: [
+					{ label: "基线", value: "UI 353 ms / 34 模型 · API 398 ms" },
+					{ label: "假代理", value: "36 ms · network error (ECONNREFUSED)" },
+					{ label: "刷新降级", value: "944 ms · 刷新失败 · 缓存 34 / 34 / 0" },
+					{ label: "恢复", value: "859 ms · latencyMs 823 · Go 网关 823 ms · 34 个模型" },
+					{ label: "整轮", value: "wallMs 60,000（含 t04b / t04c）· consoleErrors 0" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/t04/{result.json,result-t04b.json}",
+				href: "/eval/AGIDSH-E-2026-0029/artifact/#a-t04-network-degrade",
+				hrefLabel: "看降级原文与 8 张验收截图",
+			},
+			{
+				time: "03:03–03:18",
+				phase: "外观与侧栏额度 T-04c",
+				title: "侧边栏入口 ON 后 nav 多出 OpenCode Go；额度常驻 → 5 小时 — / 每周 — / 每月 — + 暂不可用，概览四卡全为 —",
+				status: "warn",
+				detail:
+					"外观页开关快照（aria / checked 前后）：在输入框下方显示用量 true→true · 显示边框 true→true · 侧边栏入口 false→true · 在侧边栏显示额度 false→false · 在模型选择器显示额度消耗倍率 true→true；额度显示三段 自动(默认)/常驻/关闭 → 选 常驻。开关即时生效：首页 nav 由 插件 / 自动化任务 / 更多 变为 插件 / OpenCode Go / 自动化任务 / 更多。T-04c 补测打开「在侧边栏显示额度」（入口 ON + 常驻保持）：侧栏底部额度组件 OpenCo… / eval-badkey / 页签 额度 · 趋势 / 三行 5 小时 — · 每周 — · 每月 — / 底栏 用量看板 暂不可用（黄色徽标）；点入口进插件管理页，页签 概览 / 用量 / 账号 / 模型 / 外观 / 高级 / 关于，概览四卡 今日请求 — / 今日 Token — / 缓存命中率 — / 今日用量金额 —，正文 无法读取工作区用量历史。；账号卡 eval-badkey · 单账号 · 已配置 · 暂不可用 · 刷新额度；服务状态 启用 OpenCode Go 开；模型与界面 目录模型 34/34 已开启 · 当前主题 DSH Native（默认）· 额度显示 常驻。回退后三开关回默认、nav 恢复。评测机无订阅 key → 额度与用量位全为占位符 —，属环境限制（D7 只记信息量少，不记缺陷）。",
+				metrics: [
+					{ label: "开关", value: "侧边栏入口 false→true · 在侧边栏显示额度 false→true · 额度显示 常驻" },
+					{ label: "首页 nav", value: "插件 / OpenCode Go / 自动化任务 / 更多" },
+					{ label: "侧栏额度", value: "5 小时 — / 每周 — / 每月 — + 暂不可用" },
+					{ label: "概览", value: "四卡全为 — · 无法读取工作区用量历史。" },
+					{ label: "回退", value: "三开关回默认 · nav 恢复" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/t04/{result.json,result-t04c.json}",
+			},
+			{
+				time: "03:05",
+				phase: "另一输入 T-05（headless）",
+				title: "headless 配 dsh-opencode-go 默认模型：rc=1 / 3,756 ms / stderr 117 B 单行 INVALID_CREDENTIAL；还原 diff 0",
+				status: "warn",
+				detail:
+					"备份 headless cordis.patch.yml（1,066 B，sha256 8bbf2a67…）；把默认模型 tokenplus/deepseek/deepseek-v4.1-flash-1214 改为 dsh-opencode-go/deepseek-v4.1-flash，并追加 provider 段 id opencode-go / name dsh-opencode-go / accounts [{id primary, name Primary, apiKeyEnv OPENCODE_API_KEY}]；环境变量只导出 OPENCODE_API_KEY（伪造串，不落盘）+ 宿主两把（长度记录 tokenplus=51 / deepseek=35 / opencode=48）。执行后的实测：rc=1、elapsedMs 3,756、stdout 1 B、stderr 117 B 单行 dsh: INVALID_CREDENTIAL: dsh-opencode-go/deepseek-v4.1-flash: Invalid credential [HTTP 401; response body: nonempty]；未挂死（远小于 timeout 240）、无重试循环；会话记录 turn/end.kind=error 且 code INVALID_CREDENTIAL / status 401，assistant/message 0 条 → tokenDelta 0（session 11,207 B / 19 行）。host 侧无「不支持该 provider」类错误，报错直接来自上游 401，说明 headless 接受该配置并真实路由到 opencode.ai。还原：sha-after == sha-before；dumpconfig-restored.yml（14,127 B / 438 行、stderr 0 B）与安装后的 dumpconfig-after-headless.yml diff rc=0。",
+				metrics: [
+					{ label: "headless", value: "rc=1 · 3,756 ms · stdout 1 B · stderr 117 B" },
+					{ label: "stderr", value: "dsh: INVALID_CREDENTIAL: dsh-opencode-go/deepseek-v4.1-flash: Invalid credential [HTTP 401; response body: nonempty]" },
+					{ label: "会话", value: "turn/end.kind=error · INVALID_CREDENTIAL 401 · assistant/message 0" },
+					{ label: "还原", value: "sha256 前后一致 · --dump-config diff 0（438 行）" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/t05/{backup-headless-cordis.patch.yml,result.txt,rc.txt,out.txt,err.txt,env.txt,sha-before.txt,sha-after.txt,dumpconfig-restored.yml}",
+				href: "/eval/AGIDSH-E-2026-0029/artifact/#a-t05-headless-401",
+				hrefLabel: "看 headless 原文与参考截图",
+			},
+			{
+				time: "03:05",
+				phase: "负样本 T-07（默认模型不误触）",
+				title: "web 两轮环境失败（宿主 QUOTA / AUTH）后改用 headless：默认模型 tokenplus rc=0 / 3,490 ms / OK / 6,394 token",
+				status: "warn",
+				detail:
+					"web 两轮（环境受限，如实记）：第一版匹配 DeepSeek-V4.1-Flash 1214 实为 deepseek-official → 报 QUOTA 当前请求的额度已用尽；第二版改匹配 deepseek/deepseek-v4.1-flash（tokenplus）→ 报 AUTH API 密钥无效；两轮均未出现 opencode.ai 请求、未选中 OpenCode Go 模型、无额度条，证据移存 t00-recon/t07-try1-deepseek-official-quota 与 t07-try2-web-tokenplus-auth。headless 正式轮：默认 provider tokenplus / model deepseek/deepseek-v4.1-flash-1214（非 OpenCode Go），rc=0、3,490 ms、stdout 3 B = OK、stderr 0 B；session（11,705 B / 20 行）：assistant/message 1 条，source.provider=tokenplus / model=deepseek/deepseek-v4.1-flash-1214，usage inputTokens 504 / outputTokens 2 / totalTokens 6,394 / cacheReadTokens 5,888，turn/end.kind=completed，tool/call 0。判定：插件启用下默认模型完全走宿主原有 tokenplus，未被劫持、无 opencode.ai 对话请求、无额外调用。web 与 headless 在默认通道上的差异只记为环境状态差异，不作插件归因。",
+				metrics: [
+					{ label: "web 尝试", value: "2 轮环境失败（QUOTA / AUTH，宿主侧）" },
+					{ label: "headless", value: "rc=0 · 3,490 ms · OK · stderr 0 B" },
+					{ label: "token", value: "total 6,394（input 504 / output 2 / cacheRead 5,888）" },
+					{ label: "误触", value: "tool/call 0 · 未走 opencode.ai" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/t07/{result.json,out.txt,err.txt,env.txt}",
+			},
+			{
+				time: "03:09–03:12",
+				phase: "账号表单校验与重命名 T-06",
+				title: "空提交与只填名称停在浏览器原生气泡 Please fill out this field.；Key 含空白红字未给原因；重命名往返成功",
+				status: "warn",
+				detail:
+					"A1 空提交（名称空 + Key 空 → 确认）：浏览器原生气泡 Please fill out this field.，表单不提交、changed=false。A2 只填名称：同一原生气泡落在 API Key 输入框。A3 Key 含空白：红字 账号修改未生效，输入已保留，请重试.，对话框保留已输入内容 → 后端有拦截，但未说明原因（未指出是格式 / 空白问题）。B 重命名：展开 eval-badkey 详情（状态 已配置，操作 重命名 / 替换 Key / 删除账号）→ 改 eval-renamed 保存后即时生效 → 再改回 eval-badkey 成功（B_rename_back.ok:true）。r-t06-01 首轮点「重命名」误命中开销字段入口，该轮作废并留档 t00-recon/void-t06-attempt1-name-input-locator，不计入耗时。",
+				metrics: [
+					{ label: "A1 空提交", value: "原生气泡 Please fill out this field. · changed=false" },
+					{ label: "A2 只填名称", value: "原生气泡落在 API Key 框" },
+					{ label: "A3 Key 含空白", value: "账号修改未生效，输入已保留，请重试。· 未给原因" },
+					{ label: "B 重命名", value: "eval-badkey ↔ eval-renamed 往返成功" },
+					{ label: "作废轮", value: "1（r-t06-01，未计入耗时）" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/t06/result.json",
+			},
+			{
+				time: "03:11–03:12",
+				phase: "账号删除与重加 T-06",
+				title: "删除 2,527 ms → 尚未添加账号 + 添加账号后即可使用 OpenCode Go.；重加 2,639 ms；凭据 ref 由 …AF51DE67… 轮换为 …C874E484…",
+				status: "ok",
+				detail:
+					"C 删除：确认弹窗全文「删除「eval-badkey」？本页保存的 Key 会同步清除，外部引用不受影响。 / 删除后，所有会话将暂停发送新请求，直到你重新选择账号。 / [确认删除] [取消]」→ 点 确认删除 后 2,527 ms 完成：界面变为 尚未添加账号 + 添加账号 按钮 + 添加账号后即可使用 OpenCode Go；eval-badkey 不再出现，坏 key 的错误条消失。口径：删除瞬间未再跑 state-probe，没有「删除后凭据行 0」的直接快照；以重加后旧 ref 消失、readPool.accounts 仅 1 项作间接佐证（否则会残留 2 行）。D 重加：空态下「添加账号」有两个同名按钮，r-t06c 点中 index0 未打开表单（该轮作废留档）→ 按 accessible name 精确命中后再填 eval-badkey + 伪造 key → 2,639 ms 后回显 eval-badkey / 当前使用 / OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized / 立即重试，未生效:false、consoleErrors:[]。凭据 ref 轮换：…AF51DE67… → DSH_OPENCODE_GO_ACCOUNT_C874E4841C969F6F8E4E70416A3DBFC2（.credentials.yaml 仅 1 行挂该前缀，web cordis.patch.yml 的 singleAccountId 同步变为 c874e484…）；readPool 回 configuredCount 1 / ready true / coolingRefs []。T-06 wallMs 5,166 = 删除 2,527 + 重加 2,639（表单校验与重命名未单独计时）。",
+				metrics: [
+					{ label: "删除", value: "2,527 ms · 尚未添加账号 + 空态引导文案" },
+					{ label: "重加", value: "2,639 ms · 401 提示 + 立即重试" },
+					{ label: "整轮", value: "wallMs 5,166（= 2,527 + 2,639）" },
+					{ label: "ref 轮换", value: "…AF51DE67… → DSH_OPENCODE_GO_ACCOUNT_C874E4841C969F6F8E4E70416A3DBFC2" },
+					{ label: "readPool", value: "configuredCount 1 · ready true · coolingRefs []" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/t06/{result.json,result-t06b.json,result-t06c.json,result-t06d.json,state-after-t06.txt}",
+				href: "/eval/AGIDSH-E-2026-0029/artifact/#a-t06-account-manage",
+				hrefLabel: "看账号管理原文与 6 张验收截图",
+			},
+			{
+				time: "03:13",
+				phase: "免费模型对照 T-08",
+				title: "选 Iceman Contributor Free 免费 → 1,016 ms 同路径 401；chip 显示 免费，随后选回 DeepSeek-V4.1-Flash",
+				status: "ok",
+				detail:
+					"子菜单 index 21 选 Iceman Contributor Free 免费（aria 变 选择模型，当前 Iceman Contributor Free）→ 发同 prompt，1,016 ms 后错误卡：本轮运行失败 + 正文 dsh-opencode-go/iceman-contributor-free: Invalid credential [HTTP 401; response body: nonempty] + INVALID_CREDENTIAL；输入栏 chip 显示 免费（而非 0.28×），msg 区 1 轮 1 步，consoleErrors 0。结论：免费模型仍需 key 认证，坏 key 下与付费模型同路径被拦，耗时与 T-01 同量级。后点 新建会话 选回 DeepSeek-V4.1-Flash 1214（aria 推理等级 High），web cordis.patch.yml 中 agent-default-model 块随之被宿主移除。",
+				metrics: [
+					{ label: "耗时", value: "1,016 ms" },
+					{ label: "错误卡", value: "dsh-opencode-go/iceman-contributor-free: Invalid credential [HTTP 401; response body: nonempty] · INVALID_CREDENTIAL" },
+					{ label: "chip", value: "免费（非 0.28×）· 1 轮 1 步" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/t08/{result.json,result-t08.json}",
+			},
+			{
+				time: "03:14–03:20",
+				phase: "发现汇总与环境状态",
+				title: "D1–D8 全部落在可理解性与体验层（无 P0/P1）；宿主 0 崩溃、0 外联；3095 随会话结束正常退出",
+				status: "warn",
+				detail:
+					"P2 级：D1 同一 401 三种措辞、首次与冷却后不同，冷却那条不给等待时长；D2 空/半空提交用浏览器原生英文 Please fill out this field.，含空白 key 的拒绝不说明原因；D3 测试连接不发送 API Key，坏 key 下仍回 Go 网关 353 ms · 34 个模型，结果行本身没有「仅网关可达、未校验 key」的措辞；D4 代理失败的 Go 网关 失败：network error (ECONNREFUSED) 不点因，而目录刷新失败告警完整（含 refresh the model list to retry），两者可理解性不一致。P3 级：D5 选中即显示红点 暂不可用、无 tooltip；D6 终态只有 处理失败 / 发送消息 双禁用、无重试按钮；D7 坏 key 下侧栏额度与概览只显示 — 与 无法读取工作区用量历史。；D8 保存按钮 1,845 ms 无可见进度（仅耗时观察）。宿主侧：全程 consoleErrors 0 / pageErrors 0、fatal / uncaught 0；3095 在 02:54–03:20 全程在跑（pid 5714）无重连；03:20 只读核对 3095 已不在监听（ss 无 3095、GET / → 000、ps 无 dsh/npx）→ 随会话结束正常退出，非崩溃。人工介入 0：所有误点与失败都是脚本内自动修正后重跑。",
+				metrics: [
+					{ label: "P2", value: "D1 文案三态 · D2 原生校验 · D3 探针语义 · D4 代理提示不点因" },
+					{ label: "P3", value: "D5 暂不可用常驻 · D6 无重试按钮 · D7 额度占位 · D8 保存无进度" },
+					{ label: "宿主", value: "fatal 0 · 3095 正常退出（非崩溃）" },
+					{ label: "人工介入", value: "0" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/{phase2-runtime.md,logs/,t00-recon/session-usage.txt}",
+			},
+			{
+				time: "03:24–03:27",
+				phase: "最终还原与凭据面核查",
+				title: "两 profile plugin remove（1 s / 1 s，−70 包）后 package.json / pnpm-lock / cordis.patch.yml / dump-config 逐字节还原；.credentials.yaml records +149 行不可逆",
+				status: "warn",
+				detail:
+					"两 profile plugin remove 均 exit 0 / 1 s（1,868 ms、1,434 ms），Packages: -70；pnpm 留 6 个空作用域目录（rmdir 清）；pnpm-workspace.yaml 未自动还原 → 回写备份；pnpm-lock.yaml 自动回 115 B 并逐字节一致；package.json 191 B / 185 B、cordis.patch.yml headless 1,066 B / web 959 B（回写前 1,278 B）、--dump-config headless 435 行 / web 1,444 行均与装前 diff 0，opencode-go 在配置里出现 0 次；node_modules 回 44 K / 40 K；cordis.yml 已删（之后任何 dsh --profile 调用会再生成）。不可逆面：.credentials.yaml 删 1 行 DSH_OPENCODE_GO_ACCOUNT_* → 1,101 行 / 44,070 B / 0600（装前 952 行 / 38,121 B，+149 行 / +5,949 B 落在 records 段，未逐条还原、不可逆）；cache 目录已清；3 份 0600 凭据文件（install/web-access.txt 600 B、logs/_cookies.txt 508 B、logs/web-3095.log 570 B）已删；全目录复扫 337 文件，真实凭据 0 命中（r/ 下 5 个脚本仍有明显伪造的占位串）。收尾 headless 冒烟 4 s 回 OK；新产生的 9 个 session 保留未动。终评 install 4.0 / reversibility 3.5 的依据即此：非凭据面逐字节可逆、凭据面与 records 不可逆。",
+				metrics: [
+					{ label: "卸载", value: "两 profile exit 0 · 1 s / 1 s · −70 包" },
+					{ label: "逐字节还原", value: "package.json / pnpm-lock / cordis.patch.yml / dump-config diff 0" },
+					{ label: "不可逆面", value: ".credentials.yaml records +149 行 / +5,949 B" },
+					{ label: "凭据文件", value: "3 份 0600 已删 · 337 文件复扫 0 命中" },
+					{ label: "冒烟", value: "headless 4 s 回 OK" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/{phase1-install.md,install/,logs/restore-headless-smoke.out,logs/restore-dumpconfig-headless.yml,logs/restore-dumpconfig-web.yml}",
+			},
+			{
+				time: "03:27–03:41",
+				phase: "归档、文案与收口",
+				title: "归档 29 文件 2,489,451 B（5 件文本/缓存产物 + 22 张截图 + 2 件原始件）；B 组 7 条未测如实列出；seed 与报告收口",
+				status: "info",
+				detail:
+					"归档布局 public/artifacts/AGIDSH-E-2026-0029/：a01/badkey-chat.txt 6,544 B、a02/network-degrade.txt 6,113 B、a02/go.models.json 59,062 B（插件落盘目录缓存）、a03/headless-401.txt 5,569 B、a03/t05-result.txt 199 B、a03/t05-err.txt 117 B、a04/account-manage.txt 6,191 B；screenshots/ 22 张 1440×900 共 2,405,656 B（合计 29 文件 2,489,451 B，约 2.4 MB）。逐张复核无密钥 / token / Cookie，归档目录 grep 凭据关键字 0 命中；三份 0600 凭据文件未归档。未测 7 条（B 组，需真实 OpenCode Go 订阅）：① 真实对话成功路径（流式默认 WebSocket、回退 HTTP SSE）与工具调用、多轮上下文；② 真实额度数值与用量看板、趋势页；③ 429 / 402 额度不足、套餐切换、冷却时长与恢复时刻、多账号智能路由、始终重试模式；④ 图片附件准备（image-worker.js）与多模态输入；⑤ 立即重试 与 刷新额度 按钮点击后的坏 key 计时（按钮与文案已记录，readAccount 401 已录）；⑥ 替换 Key 流程（只见入口）；⑦ 跨 profile 的 file 外部引用场景。环境限制统一口径：无 OpenCode Go 订阅 → 成功面不可测，不写成插件缺陷；web 默认模型两轮 QUOTA / AUTH 属宿主环境。",
+				metrics: [
+					{ label: "归档", value: "29 文件 · 2,489,451 B（5 件文本/缓存 + 22 张截图 + 2 件原件）" },
+					{ label: "截图", value: "22 张 · 1,440×900 · 2,405,656 B" },
+					{ label: "凭据复扫", value: "归档目录 0 命中" },
+					{ label: "未测", value: "7 条（B 组，需真实订阅）" },
+					{ label: "终评", value: "3.7 · ★★★☆☆ · gateResult warn · 无封顶" },
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0029/{phase1-supply-audit.md,phase1-install.md,phase2-runtime.md,phase2-artifacts.txt}",
+			},
+		],
+		takeaways: [
+			"测试连接只 GET 公开目录、不发送 API Key：坏 key 下它照样回 Go 网关 353 ms · 34 个模型，这只证明网关与目录可达，不等于 key 有效；真正的校验要到发对话或读额度 RPC（readAccount 回 401）才发生，结果行旁边最好写清这一层语义。",
+			"同一 401 在界面上有三种措辞（Invalid credential [HTTP 401; response body: nonempty] / OpenCode Go credential was rejected and is cooling down / OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized），冷却那条还不给等待时长、终态又没有重试按钮；错误文案的统一与下一步动作要一起设计。",
+			"断网降级是本轮最完整的一环：假代理 http://127.0.0.1:9 下测试连接 36 ms 返回、刷新 944 ms 失败但保留 34 条缓存并附告警与恢复指引，清空代理后 859 ms 恢复；目录缓存 go.models.json（42 条记录 → 34 条对话模型，59,062 B）是这份兜底的实际载体。",
+			"账号删除会轮换凭据 ref（…AF51DE67… → …C874E484…），而 ~/.dsh/.credentials.yaml 的 records 段只增不减：卸载前先删账号、清掉 DSH_OPENCODE_GO_ACCOUNT_* 那行，否则 records 增量不可逆（本轮 +149 行 / +5,949 B）。",
+			"无订阅 key 时 B 组 7 条（成功流式、真实额度、429/402、图片附件、立即重试点击计时、替换 Key、跨 profile 引用）一律记为未测而非缺陷；已测失败面与管理面都有原文与截图留档，结论只写在证据里才算数。",
+		],
+	},
 	// ==== 补录结束 ====
 
 };

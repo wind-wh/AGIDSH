@@ -1,0 +1,70 @@
+AGIDSH-E-2026-0029 · dsh-opencode-go 0.7.12 · T-01 / T-02 / T-03 · 坏 key 对话失败面原文
+======================================================================================
+
+证据来源：~/agidsh-eval-runs/AGIDSH-E-2026-0029/t01/{result.json,net.json,final-ui.json}、
+          t01-r2/result.json、t01-r3/result.json、t08/result.json；截图见 ./screenshots/。
+归档口径：本条只归档筛选后的 6 帧（见各节括号标注），其余原始帧留在证据目录 ~/agidsh-eval-runs/AGIDSH-E-2026-0029/screenshots/。
+评测口径：评测机没有真实 OpenCode Go 订阅 key；账号 eval-badkey 为明显伪造的占位串（本文件不记明文）。
+         T-01/T-02/T-03 只覆盖坏 key 的预期失败路径；真 key 下的成功对话 / 流式 / 工具调用不可测（环境限制）。
+环境：DSH 0.3.0-rc.4 · web profile 127.0.0.1:3095 · provider id dsh-opencode-go ·
+      账号 ref DSH_OPENCODE_GO_ACCOUNT_AF51DE67077D9037ED54FA2B699EB3A9
+prompt（三轮同一句）：用一句话说明你正在使用哪个模型（provider 与模型名），并回答 1+1=?。不要调用任何工具。
+
+--------------------------------------------------------------------------------------
+一、选模型路径（T-01，t01/result.json steps）
+  1) 点 [aria-label^="选择模型"] → 一级菜单 [role=menuitem]「模型」      （截图 r-t01-02-picker-menu.png）
+  2) 子菜单 [role="menu"] button 共 38 个：DeepSeek API 2 + tokenplus 2 + DSH OpenCode Go 34
+     （submenuItemCount = 38；含倍率 0.28× … 89.0× 与 2 个「免费」）      （截图 r-t01-03-picker-submenu.png）
+  3) 点子项 index 4「DeepSeek V4.1 Flash 1214 0.28×」
+     → 模型按钮 aria：选择模型，当前 DeepSeek V4.1 Flash 1214，推理等级 Default
+  4) 选中后 composer 出现：「暂不可用」chip · 0.28× · DeepSeek V4.1 Flash 1214 · Default
+     空输入时发送按钮 disabled（sendDisabled = true）                     （截图 r-t01-04-after-pick-unavailable.png）
+  5) 在 [contenteditable="true"][aria-label^="描述你想要构建"] 键入 prompt → 发送按钮 enabled → Enter
+                                                                         （截图 r-t01-05-prompt-typed.png）
+
+--------------------------------------------------------------------------------------
+二、三轮失败面（T-01 首轮 / T-02 新会话 R2 / T-03 page.reload() R3）
+  轮次  wallMs  错误卡正文                                              错误码              /api/session/prompt 次数  终态按钮
+  T-01  1013    OpenCode Go credential was rejected and is cooling down  INVALID_CREDENTIAL  1                         处理失败(disabled) / 发送消息(disabled)
+  T-02  1016    逐字同 T-01                                              INVALID_CREDENTIAL  1                         同 T-01
+  T-03  1013    逐字同 T-01                                              INVALID_CREDENTIAL  1                         同 T-01
+
+  错误卡原文（t01/result.json errorEls / final-ui.json 逐字）：
+    · 会话顶部标签（TTCZqG_visuallyHidden / l_V-RG_label）：处理失败
+    · Sixlwa_turnErrorTitle：本轮运行失败
+    · 正文：OpenCode Go credential was rejected and is cooling down
+    · Sixlwa_turnErrorCode：INVALID_CREDENTIAL
+    · 底部计数：1 轮 1 步 · 本会话 0                                  （截图 r-t01-07-error-state.png）
+
+  T-02（R2，新会话）：steps[0] = clicked 新建会话 → 重新经选择器选中同一项 → 发同 prompt；wallMs 1,016。
+  T-03（R3，页面重载）：steps[0] = page reloaded → 重载后模型按钮仍为 DeepSeek V4.1 Flash 1214 → 再发；wallMs 1,013；
+         额外 /api/llm/listProviders、/api/llm/listConfigurableProviders（重载后正常拉取）。
+  三跑一致性：毫秒 1,013 / 1,016 / 1,013（差 ≤ 3 ms）；错误卡正文、错误码、终态按钮、子菜单 38 项完全一致；
+         turn/end 三条为同一 JSON。无挂死、无自动重试（/api/session/prompt 各 1 次）、无 console / page error。
+
+--------------------------------------------------------------------------------------
+三、同根因的另两处措辞（对照用，均为原文）
+  1) 首次失败 / 免费模型（T-08，1,016 ms，t08/result.json）：
+     本轮运行失败dsh-opencode-go/iceman-contributor-free: Invalid credential [HTTP 401; response body: nonempty]
+     INVALID_CREDENTIAL                                                 （截图 r-t08-02-free-model-outcome.png）
+     同一措辞亦见于 headless 单行报错（见 a03/headless-401.txt）与 T-01 之前的 probe4 试发。
+  2) 额度 RPC（/api/opencodeGoUsage/readAccount，HTTP 200 信封，bodyLen 321）：
+     {"ok":false,"error":{"code":"opencode-go/usage-unavailable",
+      "message":"OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized",
+      "details":{"retryable":false,"retainPrevious":false,"source":"9ea6e911-…"}}}
+     界面上表现为账号卡红字：OpenCode Go usage unavailable (HTTP 401) Upstream: Unauthorized · 立即重试
+
+--------------------------------------------------------------------------------------
+四、其它实测字段（t01/result.json）
+  POST /api/session/prompt → 200 {"type":"server-response","result":{"ok":true,"value":{"accepted":true}}}（bodyLen 120）
+  /api/credentials/describe → DSH_OPENCODE_GO_ACCOUNT_AF51DE67077D9037ED54FA2B699EB3A9: {"configured":true,"source":"file"}（不返回值）
+  net.json：hosts 仅 127.0.0.1:3095（58 请求 = 57×200 + 1×303）；requestfailed 0；无外联
+  tokenDelta = 0：会话只有 assistant/attempt、没有 assistant/message（usage=null，失败发生在模型响应前；
+  数据源 t00-recon/session-usage.txt，解压 ~/.dsh/sessions 的 session.v4.jsonl.zstd 读取）
+
+--------------------------------------------------------------------------------------
+五、作废轮次（不计 T 编号，原样留档）
+  t00-recon/void-t01-attempt1-selector-miss/     首轮选择器二级菜单定位未命中
+  t00-recon/void-t01-attempt2-textarea-missing/  composer 实为 contenteditable 而非 textarea，输入定位失败
+  t00-recon/t07-try1-deepseek-official-quota/    web 负样本第 1 次：默认模型返回 QUOTA 当前请求的额度已用尽（宿主额度，非插件）
+  t00-recon/t07-try2-web-tokenplus-auth/         web 负样本第 2 次：默认模型返回 AUTH API 密钥无效（宿主鉴权，非插件）
