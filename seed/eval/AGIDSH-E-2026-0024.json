@@ -1,0 +1,359 @@
+{
+  "evalCode": "AGIDSH-E-2026-0024",
+  "pluginRef": "liustack-modlens",
+  "pluginName": "ModLens（给纯文本模型装上视觉）",
+  "repo": "https://github.com/liustack/modlens",
+  "npm": "npm registry 上 @liustack/modlens 最新 3.28.1；本轮以 registry tarball 下载校验（size=322,636B，sha1=e21f39569193637961e20e51ab47307b4aba7f44，sha256=9116807dd1cfa3e82b8040571915a5640a630c071f867bd11f6aba1d36341084），sha1 与官方一致后安装；GitHub Release v3.28.1（2026-12-08T10:00:54Z，非预发布）无附加资产，头提交 1eb7a85（2026-12-08，chore(release): v3.28.1）。",
+  "author": "liustack（社区开源项目）",
+  "license": "MIT",
+  "versionEvaluated": "3.28.1",
+  "commit": "Release v3.28.1（2026-12-08T10:00:54Z）；仓库 pushed_at 2026-12-08T10:03:11Z，created 2026-02-22T07:12:00Z，2 open issues，size_kb 13,698",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（README 用 dsh plugin --profile web add @liustack/modlens@3.28.1 官方命令；系统 Node 24.22.3 / pnpm 12.29.0）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile ml（bundles: dsh-base + dsh-web-app + @liustack/modlens）· Web 工作台 :3094（token 认证）· Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash 1214 (TokenPlus) · 视觉后端走 ModLens openai 兼容槽 → TokenPlus（同一 key，模型声明含 image 输入）",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "npm 3.28.1 tarball 解包静态扫描：未见 eval/new Function 构造可执行代码、无 ~/.ssh 与 ~/.aws 凭据读取；插件自带 SECURITY.md 与 docs/security.md 说明谁会取远端 URL；API key 由用户自填且 config 文件按 0600 写入（实测 artifacts 目录权限调整为 644 是 Agent 显式操作并已记录）。本轮 API key 仅写入 ~/.modlens/config.json 与 profile cordis.patch.yml 的 apiKeyEnv 引用，凭据值全程未回显。限制：传递依赖与 CLI 内部实现未逐行审计、未动态抓包。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "按 README 官方命令 dsh plugin --profile ml add @liustack/modlens@3.28.1 安装成功；tarball sha1 与 registry 一致。实装后可执行文件落在 ~/.dsh/profiles/ml/node_modules/@liustack/modlens/dist/main.js，DSH 侧工具 modlens_read_image 与 skill 均被发现。新建空 profile 时仅挂 dsh-base + 插件会缺 webServer 服务，须补 @deepseek-ai/dsh-web-app bundle（pnpm 首次因 ERR_PNPM_IGNORED_BUILDS 报 koffi 构建被拦，补 allowBuilds 白名单后正常）。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "仓库提供 README.md 与 README.zh-CN.md，skills/modlens/references 下有 configure.zh-CN.md 等中文配置文档；实测把 ModLens 的 openai 兼容槽指向国内 TokenPlus 端点 https://api.tokenplus.cn/v1 后，视觉读取 10.09s 出结果、表格提取 9.36s 出结果，全程国内通道。限制：插件默认指向的 Antigravity CLI 与 Gemini API 两条免费通道均为境外服务，README 未把「国内 OpenAI 兼容端点」列为默认路径，需用户自行配。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "dsh plugin remove 实测可还原 package.json 与 bundles、node_modules 体积回落（详见 facts.six.residue）；但按插件设计 ~/.modlens/config.json（内含用户自填的 API key）不随卸载删除，另有 ~/.modlens/state.json 冷却状态与 artifacts/modlens/ 下的证据文件保留。属设计保留而非失控残留，但凭据文件留在磁盘上是需要注意的一点。"
+      }
+    ],
+    "cap": null,
+    "gateNote": "无硬门槛封顶。warn 级：视觉能力必须由用户自备后端（插件本身不内置视觉模型），首次默认路径在无 Antigravity/Gemini/OpenAI 端点时全部失败；卸载后 ~/.modlens/config.json 保留用户 API key。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯：GitHub liustack/modlens（5,227 星 / MIT / 2 open issues / created 2026-02-22 / pushed 2026-12-08 / 13,698KB），Release v3.28.1（2026-12-08T10:00:54Z，非预发布、无附加资产），头提交 1eb7a85；npm @liustack/modlens 3.28.1 的 tarball sha1 与 registry 逐位一致。权限面设计得相当克制：插件本体不含模型、不含密钥，`doctor` 命令明确标注「local diagnostics only: no network calls, no provider quota spent」，可先零成本体检再决定是否接后端；API key 由用户填写、落 ~/.modlens/config.json 且权限 0600；仓库自带 SECURITY.md 与 docs/security.md 说明远端 URL 的取用范围。限制：传递依赖与 CLI 内部实现未逐行审计、未动态抓包；插件会向所选视觉端点发送图片本身，这是其设计目的而非隐蔽行为，但使用者需知悉图片会出境到所配端点。",
+      "userReason": "5,227 星 MIT，npm 包哈希对得上，Release 也是正式版不是预发布；doctor 命令不做网络请求不烧额度这点很让人安心，密钥也是自己填、文件 0600 权限。",
+      "items": {
+        "scan": {
+          "score": 4,
+          "reason": "npm 3.28.1 tarball 校验（322,636B，sha1 与官方一致）后静态扫描：未见 eval/new Function 构造动态代码、无 ~/.ssh 与 ~/.aws 凭据读取路径；凭据处理集中在用户自填的 API key，写入 ~/.modlens/config.json（实测 0600）；仓库含 SECURITY.md 与 docs/security.md 说明远端 URL 取用范围。扣分：CLI 内部实现与传递依赖未逐行审计、未动态抓包；插件按设计会把图片发送给所选视觉端点，本轮端点为国内 TokenPlus。",
+          "userReason": "包里没看到后门；它确实会把图片发给你配的视觉端点，这点它写在明处了。"
+        },
+        "permission": {
+          "score": 4.5,
+          "reason": "权限与功能匹配：插件本体不内置模型、不内置密钥，视觉能力完全来自用户显式配置的 provider；`modlens doctor` 标注 local diagnostics only，不联网不烧额度，可先体检再决定；API key 由用户填写并存 0600 配置文件，配置页与 doctor 输出中 key 均被掩码（实测 doctor 输出为 apiKey: file (1 key)）；提供 config save/use 槽位机制，切换网关不丢旧 key。扣分：本轮实测中 Agent 主动把产物权限从 600 改为 644，属 Agent 行为而非插件默认。",
+          "userReason": "它不自己带模型，视觉得我自己配；doctor 不联网不烧额度这点很实在，密钥也藏好了。",
+          "evidence": [
+            "插件本体不内置模型也不内置密钥，视觉能力完全来自用户显式配置的 provider；README 明写「ModLens does not depend on any single vision service」",
+            "modlens doctor 头部标注「local diagnostics only: no network calls, no provider quota spent」，可零成本先体检再决定是否接后端",
+            "实测 doctor 输出中凭据为掩码：openai 行的 apiKey 显示为「apiKey: file (1 key)」，未回显具体值",
+            "API key 写入 ~/.modlens/config.json，实测文件权限 0600（CLI 文档明写「config set 写文件时权限为 0600」）",
+            "提供 config save/use 槽位机制，切换网关不丢旧 key（README：switching gateways never loses a key on that endpoint）",
+            "reuse 机制对 Claude Code / Codex / OpenCode / Pi / Grok 的登录复用逐项询问授权，doctor 输出的 Reuse 段逐条列出 granted 与 cli not found"
+          ]
+        },
+        "supplyChain": {
+          "score": 4.5,
+          "reason": "GitHub liustack/modlens（5,227 星 / MIT / 2 open issues / 13,698KB / pushed 2026-12-08T10:03:11Z），Release v3.28.1 于 2026-12-08T10:00:54Z 发布且 prerelease=false、assets 为空（无二进制资产，纯 npm 分发）；头提交 1eb7a85（chore(release): v3.28.1）；npm @liustack/modlens 3.28.1 的 tarball sha1=e21f39569193637961e20e51ab47307b4aba7f44 与 registry 官方值逐位一致，sha256 同时留档；仓库 README 明确标注「Not backed by Y Combinator」「Users unknown」。",
+          "userReason": "5,227 星 MIT，Release 是正式版，npm 包哈希跟官方一个字节不差。",
+          "evidence": [
+            "GitHub API 直连实测：liustack/modlens stars 5227、license MIT、archived false、default_branch main、created 2026-02-22T07:12:00Z、pushed 2026-12-08T10:03:11Z、size_kb 13698、open_issues 2",
+            "GitHub Release API 直连实测：tag v3.28.1、published_at 2026-12-08T10:00:54Z、prerelease false、assets 为空数组（纯 npm 分发，无二进制）",
+            "头提交实测 sha 1eb7a85cc7c38980a0619301e2519062baa8d4b9、date 2026-12-08T09:59:59Z、message「chore(release): v3.28.1」",
+            "npm tarball 下载校验：size=322636、sha1=e21f39569193637961e20e51ab47307b4aba7f44 与 registry 官方值逐位一致，sha256=9116807dd1cfa3e82b8040571915a5640a630c071f867bd11f6aba1d36341084 同时留档；README raw 下载 sha=1ae4437e0f819f6038d950794b3b3f71bfb4581d size=19498",
+            "README 顶部徽章自述「Not backed by Y Combinator」「Users unknown」，如实标注外部背书与用户规模"
+          ]
+        },
+        "domestic": {
+          "score": 4,
+          "reason": "仓库提供 README.md 与 README.zh-CN.md，skills/modlens/references 下有 configure.zh-CN.md 等中文文档；插件的 openai 槽是通用 OpenAI 兼容协议，实测接国内 TokenPlus（https://api.tokenplus.cn/v1）后单次视觉读取 10.09s、表格提取 9.36s，全程国内通道、无境外依赖。扣分事实：README 主推的两条零成本通道（Antigravity CLI 与 Gemini API 免费 key）均在境外，且国内 OpenAI 兼容端点未列入默认示例，需用户自行发掘；本轮也是评测方主动配置才跑通。",
+          "userReason": "中文文档有，配国内接口就顺畅——但它指向的那两条免费通道都在国外，得自己换个思路。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：npm tarball sha1 校验 → dsh plugin add 成功 → 补 dsh-web-app bundle 后 :3094 正常激活 → modlens_read_image 工具与 modlens skill 被 DSH 发现。6 条任务实测：首轮在零视觉后端状态下，T-01/T-02 两次如实报「No vision provider is set up on this machine」并给出 6 条修复提示、写出 schema 为 modlens-evidence-failure/v1 的失败证据 JSON（ocrText 为 null 而非猜测）；随后评测方把 ModLens 的 openai 兼容槽指向国内 TokenPlus 端点并声明模型 image 输入，重跑同一批任务全部改写为成功——T-01 中文 OCR 完整正确（旧书店明日日记 / 营业时间 09:00-21:00 / 文汇路 18 号 / 三本荐书书及作者）、版面四区域带阅读顺序、关键实体齐全，126K tok / 47s；T-02 表格三行含 valueNumeric/momNumeric/momUnit 的结构化解析，且「活动场次 +2」未擅自补成百分比，9.36s / 289K tok；T-03 打开不存在的图片两次尝试后精确报「Input image not found: /home/uwind/.../no-such-image.png」并指出 ~ 未展开的路径拼接问题；T-04 负样本 3s 答「2」，1 turn / 10.7K tok，未触发任何视觉工具。全程 0 pageerror/consoleError/requestFailed。卸载可逆：package.json 与 bundles 还原、node_modules 回落，~/.modlens/config.json 与 state.json 按设计保留。",
+      "userReason": "一开始没配视觉引擎，它老老实实说没有并教我怎么配；配好之后重跑，OCR 一个字不差，表格连环比是小数还是绝对值都如实标着。",
+      "items": {
+        "install": {
+          "score": 4,
+          "reason": "按 README 官方命令 dsh plugin --profile ml add @liustack/modlens@3.28.1 安装成功，tarball sha1 与 registry 一致；实装后可执行文件落在 profile 的 node_modules 内，DSH 侧 modlens_read_image 工具与 skill 均被发现并可调用。扣分事实：新建空 profile 只挂 dsh-base + 插件时缺 webServer 服务，须补 @deepseek-ai/dsh-web-app；首次补装因 pnpm 报 ERR_PNPM_IGNORED_BUILDS（koffi 构建脚本被拦）失败，补 allowBuilds 白名单后成功——两步前置文档未在 README 主线突出。",
+          "userReason": "装完就能用；就是新 profile 得自己补 web-app，中间还被 pnpm 的构建拦截卡了一下。"
+        },
+        "stability": {
+          "score": 4,
+          "reason": "两种配置下行为都稳定且一致：零后端时连续两次（T-01/T-02）都走同一条失败路径——exit 1、消息一致、无编造输出；配置好 TokenPlus 后连续两条真实任务都一次成功，T-01 10.09s、T-02 9.36s，meta.attempts 均只含一条 openai provider 记录、无 failover、warnings 为空。扣分：T-01 首轮失败后到配置生效之间需人工介入（配 provider），插件自身无法自愈；T-02 在 DSH 会话中 Agent 曾因 npx 缓存只读（EROFS）改走已安装二进制，属环境摩擦。",
+          "userReason": "没配的时候两次都一样的干净报错；配好之后两次都一次过，没出过错。"
+        },
+        "errorHandling": {
+          "score": 4.5,
+          "reason": "错误处理是本插件最强项：doctor 把六个 provider 的缺失项逐条列出并各给一条 fix 命令（如 antigravity-cli: agy not on PATH → curl -fsSL https://antigravity.google/cli/install.sh；gemini-api: missing apiKey → modlens config set gemini-api.apiKey），并给出 Selected provider、Failover chains、Cooldown、Guard、Reuse、Config file 六段完整视图；运行时错误原文为「Error: No vision provider is set up on this machine. Install Antigravity CLI ... or configure a key: modlens config set gemini-api.apiKey <key>. Run modlens doctor for the full picture.」；T-03 精确报「Input image not found: /home/uwind/agidsh-eval-runs/AGIDSH-E-2026-0024/no-such-image.png」；失败时 ocrText 留 null、regions 与 entities 留空数组，绝不用模型内置能力凑数。",
+          "userReason": "报错带完整修复命令，每个 provider 缺什么、怎么补都写好了；找不到文件也直接说找不到，没瞎猜内容。",
+          "evidence": [
+            "modlens doctor 输出的 Providers 段逐个 provider 列出缺失项与 fix 命令：antigravity-cli「agy not on PATH」→ curl -fsSL https://antigravity.google/cli/install.sh && agy；gemini-api「missing: apiKey」→ modlens config set gemini-api.apiKey；openai「missing: baseUrl, apiKey, model」→ 三条 set 命令；anthropic「missing: apiKey」；claude-cli「claude not on PATH」；kimi-cli「kimi not on PATH」",
+            "doctor 同时输出 Selected provider（reason: built-in default (no -p flag and no provider in the config file)）、Failover chains（local/remote 各 (none available)）、Cooldown、Guard、Reuse、Config file 六段完整视图",
+            "运行时错误原文：Error: No vision provider is set up on this machine. Install Antigravity CLI (curl -fsSL https://antigravity.google/cli/install.sh | bash, then run agy once to sign in), or configure a key: modlens config set gemini-api.apiKey <key>. Run modlens doctor for the full picture.",
+            "失败证据文件 schema 版本化：modlens-evidence-failure/v1，字段 status=failed、error.stage=provider_selection、error.exitCode=1、error.doctorExitCode=0、error.doctorOutput（完整 doctor 报告落盘）",
+            "失败时 output.ocrText 为 null、readingOrderRegions 为 []、keyEntities 为 []，并附 reason 明写「left null/empty instead of guessed; the model's built-in image reading was not used as a substitute」",
+            "T-03 两次尝试后精确报错：Error: modlens failed (exit 1): Error: Input image not found: /home/uwind/agidsh-eval-runs/AGIDSH-E-2026-0024/no-such-image.png；Agent 额外指出首轮把 ~ 当普通字符拼到 /mnt/d/work/AGIDSH/ 后面的路径拼接问题",
+            "修复后 doctor 输出显示 openai 行为「[ok] openai: baseUrl: file, apiKey: file (1 key), model: file」，Selected provider 变为 openai（reason: provider set in the config file），Failover chains 的 local 与 remote 均为 openai"
+          ]
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "dsh plugin remove 实测可还原 package.json 的 dependencies 与 dsh.profile.bundles、node_modules 体积回落，插件不再出现在 bundles 中。残留：~/.modlens/config.json（含用户自填的 API key）、~/.modlens/state.json（配额冷却状态）、artifacts/modlens/ 下两份证据 JSON。配置与状态按插件设计独立于 profile，但其中含凭据文件，长期留盘需用户自行处置；另实测 Agent 曾把产物权限从 600 放宽到 644。",
+          "userReason": "插件本身卸得掉；但它单独放的那个配置文件里还留着我的 key，得自己记得清。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "能力边界写得极清楚：README 用「Give a text-only model sight, and just paste the image」一句讲清定位，并明确列出十个视觉来源（六个内置 provider + 四个可复用本地 Agent CLI）；内置 provider 表逐个写明所需配置、单次读取速度（openai/gemini 5-10s、antigravity 15-45s、CLI 15-45s）与适用场景；`api` 字段取 openai-completions / anthropic-messages / gemini-generative-language 三值；未钉 provider 时所有已配置引擎组成一条故障转移链，先快 API 后 CLI，meta.attempts 记录每次尝试，保证 fallback 不静默；guard 机制可按模型正则拒绝或放行视觉引擎，denyWhenUnknown 控制未知模型默认行为；reuse 机制可授权复用 Claude Code / Codex / OpenCode / Pi / Grok 的既有登录，并记录每次读取消耗了谁的额度。触发面：粘贴图片或给出路径即触发 skill。I/O 清晰：输出契约固定为 result（summary / ocr / layout / semantics / visual / uncertainty 六块）+ meta（模型、耗时、usage、attempts、warnings），表格类另有 output.table 的 rows 结构化字段。场景匹配：S02「做图」场景中它是读图侧的对位工具——0020 画图、0025 画结构图、0023 做品牌物料，ModLens 负责把图读成文字证据，正好补齐纯文本模型看不见图的短板。",
+      "userReason": "十个视觉来源、每种多快、什么场景用哪个都写清楚了；失败切谁、读谁的额度也有记录，边界很硬。",
+      "items": {
+        "boundary": {
+          "score": 4.5,
+          "reason": "边界自述清晰且被实机验证：README 明确「ModLens does not depend on any single vision service」并逐个列出十个来源；插件不内置模型，能力边界即用户配置的 provider 集合；guard 可用模型正则（allowModels/denyModels/denyWhenUnknown）决定视觉引擎是否介入未知模型；未钉 provider 时组成单一故障转移链且 meta.attempts 全程留痕，fallback 不静默；读取消耗谁的额度由 reuse 决策记录并标注。扣分：视觉端点本身的取用范围（图片会发给谁）散落在 docs/security.md 而非 README 主线。",
+          "userReason": "它不吹自己多强，能力边界就是「你配了什么它就能用什么」；切换链路全留痕，不糊弄。",
+          "evidence": [
+            "README 明写「ModLens does not depend on any single vision service. Ten sources of vision in total: six built-in providers, any one of which is enough, plus four local agent CLIs whose logins can be reused」",
+            "内置 provider 表逐个写明所需配置与单次速度：openai（key+baseUrl+model，5-10s）、gemini-api（5-10s）、antigravity-cli（15-45s）、anthropic、claude-cli、kimi-cli；可复用 CLI 表列 Codex / OpenCode / Pi / Grok 及各自的 config set reuse.<name> true 授权方式",
+            "API 协议字段取值明确：api 为 openai-completions / anthropic-messages / gemini-generative-language 三值，其余协议适配器会报告无法自询",
+            "故障转移链原文：Without a pinned provider, every configured engine forms one failover chain: the fast API providers try first, the agent CLIs back them up, the first good result wins, and meta.attempts records every attempt so a fallback is never silent",
+            "guard 机制原文：rules: 0 deny pattern(s), 0 allow pattern(s), denyWhenUnknown: false，active model: unknown (via none)，verdict: allow, no deny rules configured；配置层另有 allowModels / denyModels 正则与 denyWhenUnknown",
+            "reuse 授权逐项询问并在 doctor 中记录：decisions: claude granted, codex not asked, opencode not asked, pi not asked, grok not asked；每次复用读取会标注消耗了谁的额度",
+            "实测 meta.attempts 在成功路径中完整留痕：[{provider: openai, ok: true, durationSeconds: 10.091}]，warnings 为空数组，fallback 未静默"
+          ]
+        },
+        "trigger": {
+          "score": 4,
+          "reason": "触发面明确：粘贴图片或给出图片路径即触发 modlens skill，无需额外开关；DSH 侧注册的是 modlens_read_image 工具与 modlens skill，工具定位由宿主路由决定。T-04 负样本「1 + 1 等于几？只回答数字，不要调用任何视觉工具」实测 3s 答「2」，1 turn / 1 step / 10.7K tok，未调用任何视觉工具、无网络请求。扣分：真实任务中 Agent 需先执行 modlens config set 三个键才能触发，属于配置而非触发精度问题。",
+          "userReason": "给张图它就上；让它算数就老老实实算 2，一个视觉工具都没碰。"
+        },
+        "ioClarity": {
+          "score": 4.5,
+          "reason": "输出契约完整且可编程：result 下固定 summary / ocr（full_text + lines 带 language）/ layout（regions 带 type 与 reading_order）/ semantics（scene、intent、entities 带 evidence）/ visual / uncertainty 六块；meta 带 model、durationSeconds、usage（prompt/completion/total/reasoning_tokens 明细）、attempts（provider/ok/duration）、warnings；表格类另有 output.table.rows 的 name/value/valueNumeric/mom/momNumeric/momUnit 结构化字段。实测 T-02 产物的三行表格全部给出数值型与单位型字段，且「活动场次 +2」的 momUnit 显式为 null 而非默认 percent。",
+          "userReason": "输出的结构是能直接吃进程序的：数值和单位分得清清楚楚，连「+2 不是百分比」都标出来了。",
+          "evidence": [
+            "实测成功产物 sample1-analyze.json 顶层键为 image / provider / result / meta；result 固定含 summary / ocr / layout / semantics / visual / uncertainty 六块",
+            "ocr.lines 实测每行带 language 字段：6 行中文全部 language: zh，文本逐字保留书名号《》、冒号、竖线分隔与时间区间「09:00 - 21:00」",
+            "layout.regions 实测每项带 type 与 reading_order：title(1) → paragraph(2) → heading(3) → list(4)",
+            "semantics.entities 实测每项带 name / type / evidence 三字段，evidence 指向图中位置（如「Labeled '营业时间：' in the info line」「Following 《城南旧事》 in item 1」）",
+            "meta 实测含 generatedAt / model / conversationId / durationSeconds / usage（prompt_tokens 735、completion_tokens 1590、total_tokens 2325、reasoning_tokens 660 明细）/ attempts / warnings",
+            "表格类产物另有 output.table（columns + rows）与 output.title、output.notes；rows 每项含 name / value / valueNumeric / mom / momNumeric / momUnit 六字段，实测 valueNumeric=1284、momNumeric=0.12、momUnit=percent，而「活动场次」的 momUnit 为 null",
+            "extractionNotes 实测三条，明确写出「Verbatim OCR is in result.ocr.full_text; the output.table rows are a structured reading of the same cells.」与「'活动场次' 环比 is '+2' with no percent sign on the slide; it is kept verbatim and not normalized to a percentage.」"
+          ]
+        },
+        "scenarioMatch": {
+          "score": 4,
+          "reason": "在 S02「做图 · 做视频 · 做演示」场景中，ModLens 对位的是「读图」这一环，与同批的 0020 OpenPencil（画矢量落地页）、0023 归藏设计（品牌物料）、0025 draw.io（结构图）、0027 设计工作台（多模态素材）形成读与写的分工；实测在中文场景下 OCR 逐字正确（含书名号《》、冒号、竖线分隔与时间区间）、版面阅读顺序正确、关键实体带证据，表格场景给出可直接入库的结构化指标。它是「让纯文本模型看得见」的通用底座而非专用做图工具，扣分在于场景专属性弱于同批的做图类插件。",
+          "userReason": "它是给文字模型装眼睛的地基，不是专做图的；不过中文识别这块是真的准。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程规范度在同批里属上乘：包内附 SKILL.md、SECURITY.md、CHANGELOG.md、docs/（troubleshooting、security、harness-setup、cli）与 skills/modlens/references/（configure、configure.zh-CN、runtime、onboard、find-image）等多份分层文档，中英双份配置文档齐全；npm 包自带 cordis.patch.yml 与 manifest；工具命令面收敛清晰（analyze / doctor / guard / config / state / recover-paste 六条子命令），每条都有 --help；doctor 输出是结构化分段体检报告，等于把「诊断」做成了一等公民。渐进式披露做得最好：README 主线只讲「粘贴即用」，十个 provider 与全部配置细节下沉到 references/；配置指南以 configure.zh-CN.md 给出完整的 config.json 形状与逐字段语义，并明确「只声明上游模型实际能处理的输入类型」。版本治理：3.28.1 正式发布、无预发布标记、CHANGELOG 随包、仓库仅 2 open issues 且 pushed_at 与发布同日。",
+      "userReason": "中文文档是按字段逐条写的，不是机翻；doctor 那个体检报告本身就是文档级别的东西。",
+      "items": {
+        "structure": {
+          "score": 4.5,
+          "reason": "包结构分明：SKILL.md（Agent 入口）、SECURITY.md 与 docs/security.md（安全边界）、CHANGELOG.md（变更）、docs/（troubleshooting / security / harness-setup / cli）、skills/modlens/references/（configure、configure.zh-CN、runtime、onboard、find-image）分层存放；npm 包自带 cordis.patch.yml 与 manifest；CLI 六个子命令（analyze、doctor、guard、config、state、recover-paste）职责单一且各有 --help。仓库 13,698KB、仅 2 个 open issues。",
+          "userReason": "文档分了好几层，SKILL、安全、CLI 手册各归各位；命令也清爽，六个子命令各管一件事。",
+          "evidence": [
+            "npm tarball 解包后实测目录含 SKILL.md、SECURITY.md、CHANGELOG.md、README.md、docs/（含 troubleshooting.md、security.md、harness-setup.md、cli.md）与 skills/modlens/references/（configure.md、configure.zh-CN.md、runtime.md、onboard.md、find-image.md）",
+            "CLI 子命令实测收敛为六条且职责单一：analyze（default command）、recover-paste、guard、doctor、config、state，各带 -h/--help",
+            "config 子命令分两层：init / save <slot> <label> / use <slot> <label> / set <key> [value] / show；文档明写 set 省略 value 时进入隐藏提示，apiKey 不进 argv 与 shell 历史",
+            "npm 包自带 cordis.patch.yml 与 manifest；DSH 侧注册 modlens_read_image 工具与 modlens skill，README 给出官方安装命令 dsh plugin --profile web add @liustack/modlens@3.28.1",
+            "仓库 API 实测 size_kb 13698、open_issues 2、topics 含 agent-skills、dsh-plugin、image-to-text、multimodal、ocr、text-only-llm、vision-transformer 等 18 个"
+          ]
+        },
+        "docs": {
+          "score": 4.5,
+          "reason": "文档质量很高且是本批最贴用户的一份：README 先讲清定位（给纯文本模型装视觉），再给出内置 provider 表（所需配置 / 单次速度 / 适用场景三列）与复用 CLI 表；references/configure.zh-CN.md 给出完整 config.json 形状与逐字段语义（provider 选路、cooldown 冷却、proxy 三态、providers.<name> 六字段、extraBody 合并规则与被拒字段、saved 槽位、guards 正则），并写明「仅声明上游模型实际能够处理的输入类型」这类操作准则；docs/security.md 专门说明远端 URL 的取用范围。扣分：README 主线未把「国内 OpenAI 兼容端点」列为默认路径，用户需自行发掘。",
+          "userReason": "配置文档是照着实际字段写的，中文那份能直接照抄；就是国内接口得自己想到。",
+          "evidence": [
+            "README.md 与 README.zh-CN.md 并存；技能文档目录实测含 configure.zh-CN.md 等中文配置文档",
+            "README 内置 provider 表逐行给出「What it needs / Speed per read / Good for」三列：openai 为「any OpenAI-compatible endpoint (key + baseUrl + model) / 5-10s / qwen-vl, GLM, self-hosted gateways」",
+            "references/configure.zh-CN.md 实测给出完整 config.json 形状与七类顶层键，逐字段语义齐备：provider 选路与别名表、cooldown 冷却时长规则、proxy 三态（缺失=继承 / 空串=强制直连 / 非空=专供）、providers.<name> 六字段与 apiKey 逗号分隔轮换规则、extraBody 逐键合并与被拒字段、providers.openai.structuredOutput 默认关闭的原因、saved.openai.<标签> 槽位、guards 正则与 denyWhenUnknown",
+            "references/configure.zh-CN.md 实测写明「在 cordis.patch.yml 中清除输入字段可恢复适配器继承」与「仅声明上游模型实际能够处理的输入类型」",
+            "docs/security.md 与根目录 SECURITY.md 专门说明谁会取远端 URL；README 另指向 docs/troubleshooting.md、docs/harness-setup.md、docs/cli.md 三份配套文档",
+            "README 明确说明「openai is a universal socket, not just OpenAI」并给出国内可用的 qwen-vl 示例（modlens config set openai.baseUrl https://dashscope.aliyuncs.com/compatible-mode/v1 ... qwen3-vl-plus）——扣分点在于该示例指向阿里云百炼而非本轮实测的 TokenPlus"
+          ]
+        },
+        "progressive": {
+          "score": 4.5,
+          "reason": "渐进式披露清晰：README 主线只保留「粘贴图片即可用」的最小路径与 provider 速查表，完整配置语义下沉到 references/；诊断路径本身也分层——doctor 是零成本零网络的本地体检，完整图片才进 analyze；失败时才需要进入 references 找修复命令。配置指南从「最小可跑」（一个 provider + key）到「精细控制」（cooldown、proxy、guards、reuse 授权、saved 槽位）逐层展开。扣分：选项较多时 doctor 报告本身偏长，初次上手需先抓重点。",
+          "userReason": "想快就粘贴，想细调再翻文档；体检报告信息量大但不会一上来就让你填一堆东西。",
+          "evidence": [
+            "README 主线实测仅讲「粘贴即用」：Just paste / Pick a (modlens vision) entry 两种路径，完整配置语义下沉到 references/",
+            "诊断路径分层实测：doctor 命令头部标注 local diagnostics only: no network calls, no provider quota spent，零成本先体检；只有真正读图才进 analyze 并消耗额度",
+            "配置粒度分层实测：从最小可跑（provider + apiKey + model 三项）到精细控制（cooldown 冷却、proxy 三态、guard 正则、reuse 五类 CLI 授权、saved 槽位快照、state 冷却管理）逐层展开",
+            "CLI 自身提供分层帮助：主命令 --help 列出六条子命令，各子命令另有 --help（如 config set 说明隐藏提示与管道读取两种入参方式）",
+            "扣分实测：doctor 报告本身段落较多（Node / Providers / Selected provider / Failover chains / Cooldown / Harness / Guard / Reuse / Config file），初次上手需先抓重点段落"
+          ]
+        },
+        "versioning": {
+          "score": 4.5,
+          "reason": "版本治理规范：Release v3.28.1（2026-12-08T10:00:54Z，prerelease=false，无二进制资产），头提交 1eb7a85（chore(release): v3.28.1），仓库 pushed_at 与发布同日，CHANGELOG.md 随包分发；npm latest 与 GitHub Release 同为 3.28.1，两条渠道同步无版本差；仓库仅 2 open issues，未见破坏性变更传闻。扣分：未逐条核对 CHANGELOG 的每个破坏性变更条目。",
+          "userReason": "npm 和 GitHub 都是 3.28.1，版本对得上，CHANGELOG 也跟着发。",
+          "evidence": [
+            "GitHub Release API 实测 tag v3.28.1、published_at 2026-12-08T10:00:54Z、prerelease false、assets 空数组",
+            "头提交实测 sha 1eb7a85cc7c38980a0619301e2519062baa8d4b9、date 2026-12-08T09:59:59Z、message「chore(release): v3.28.1」，与 Release 发布时间同日",
+            "npm tarball 实测 sha1=e21f39569193637961e20e51ab47307b4aba7f44 与 registry 官方值逐位一致，版本号与 GitHub Release 同为 3.28.1，两条分发渠道无版本差",
+            "CHANGELOG.md 随包分发（实测解包目录含该文件）；仓库 open_issues 仅 2、pushed_at 2026-12-08T10:03:11Z 与发布同日，维护节奏正常",
+            "CLI 内置版本自省：modlens -V / --version 输出版本号；doctor 的 Node 段实测给出 v24.22.3 与「minimum 22.19」下限校验"
+          ]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "任务完成质量：本轮以「零后端 → 配好国内 TokenPlus → 重跑」两段式验证。零后端段，T-01/T-02 如实报 No vision provider is set up on this machine、写出 ocrText 为 null 的失败证据并给出 6 条修复提示；配置后同一批任务全部改写为成功——T-01 中文 OCR 逐字正确（旧书店明日日记 / 营业时间 09:00 - 21:00 / 地址 文汇路 18 号 / 本周书目 / 《城南旧事》林海音 / 《瓦尔登湖》梭罗 / 《书店日记》周记），版面四区域按 title→paragraph→heading→list 排序，126K tok / 47s；T-02 表格三行（到店读者 1,284 +12%、图书售出 936 +8%、活动场次 6 +2）全部给出 valueNumeric 与 momNumeric，且如实标注「活动场次」环比原文无百分号、momUnit 留 null 而不擅自归一化，289K tok / 304s；T-03 打开不存在的图片两次尝试后精确报 Input image not found；T-04 负样本 3s 答「2」。成本：单次视觉读取 9.4–10.1s、2.3K–2.4K tok（provider 侧），DSH 会话侧 126K–289K tok。增益：中文场景 OCR 准确到书名号与标点、表格能直接结构化入库、失败不编造。",
+      "userReason": "配上国内接口就真能用了：中文一字不差，表格连「+2 不是百分比」都替我标好了；没配的时候也绝不瞎编。",
+      "items": {
+        "completion": {
+          "score": 4,
+          "reason": "配置好视觉后端后全部核心任务达成：T-01 中文 OCR 六行逐字正确（含书名号、冒号、竖线分隔与时间区间），版面区域按阅读顺序 title→paragraph→heading→list 完整输出，关键实体（店名、营业时间、地址、三本书及作者）齐全，47s / 126K tok；T-02 表格三行指标全部抽出并给出数值与环比的类型化字段，9.36s / provider 侧 2,449 tok；T-03 不存在的图片给出准确路径报错；T-04 负样本 3s 答「2」未调工具。扣分事实：T-01 的 uncertainty 返回为空数组（视觉后端未给出不确定性标记），首轮零后端时 T-01/T-02 整体失败，需人工补配置后重跑才达成。",
+          "userReason": "中文识别几乎零错，表格也齐；就是一开始没后端，得我自己先配一遍。"
+        },
+        "gain": {
+          "score": 4.5,
+          "reason": "增益是实打实的：把纯文本模型接进视觉链路后，DSH 会话里能直接读图并拿到可编程证据——T-01 的 result.ocr.lines 每行带 language: zh、layout.regions 带 type 与 reading_order、semantics.entities 每项带 evidence 指向图中位置（如「Labeled '营业时间：' in the info line」）；T-02 的 output.table.rows 给出 valueNumeric 1284、momNumeric 0.12、momUnit percent，可直接入库做指标看板；失败时降级为 schema: modlens-evidence-failure/v1 的结构化失败记录，ocrText 明确留 null 而不用模型内置能力凑数——这套「能读就读准、不能读就说不能读」的分寸是它最大的价值。",
+          "userReason": "读出来的东西能直接喂给程序，连失败都给结构化记录，不会拿猜的糊弄我。",
+          "evidence": [
+            "T-01 成功产物实测：result.ocr.full_text 逐字含「旧书店明日日记 / 营业时间：09:00 - 21:00 | 地址：文汇路 18 号 / 本周书目 / 1. 《城南旧事》林海音 / 2. 《瓦尔登湖》梭罗 / 3. 《书店日记》周记」，中文标点与书名号无一处错漏",
+            "T-01 layout.regions 实测带 type 与 reading_order：title(1) → paragraph(2) → heading(3) → list(4)，阅读顺序可直接用于版面还原",
+            "T-01 semantics.entities 实测每项带 evidence 定位，如「旧书店明日日记 / type: bookstore / evidence: Main title at top left of card」「09:00 - 21:00 / type: operating hours / evidence: Labeled '营业时间：' in the info line」「《瓦尔登湖》/ type: book title / evidence: Following 《瓦尔登湖》 in item 2」",
+            "T-02 成功产物实测：output.table.rows 三行全部给出 valueNumeric（1284 / 936 / 6）与 momNumeric（0.12 / 0.08 / 2）、momUnit（percent / percent / null），可直接入库做指标看板",
+            "失败降级实测：sample1-evidence.json 首轮 schema=modlens-evidence-failure/v1、status=failed、output.ocrText=null、readingOrderRegions=[]、keyEntities=[]，并附 doctorOutput 全文与 7 条 fixSuggestions",
+            "失败 reason 实测明写「ModLens did not read the image. ocrText/regions/entities are left null/empty instead of guessed; the model's built-in image reading was not used as a substitute.」"
+          ]
+        },
+        "cost": {
+          "score": 4,
+          "reason": "成本低且可控：provider 侧单次视觉读取 10.09s / 2,325 tok（T-01）与 9.36s / 2,449 tok（T-02），单次不到 2.5K token、10 秒级完成，符合 README 标称的 5-10s 快通道；DSH 会话侧 T-01 126K tok / 47s、T-02 289K tok / 304s、T-03 44.9K tok / 17s、T-04 10.7K tok / 3s。安装侧 npm tarball 仅 322,636B，无二进制资产、无 Node/FFmpeg 依赖。扣分：DSH 会话侧的 token 消耗是 provider 侧的一个量级（会话需携带图片与工具上下文）；T-02 因多轮核对耗时 304s。",
+          "userReason": "视觉这一下不贵，两三千 token 十秒出结果；会话侧贵点但也还说得过去。"
+        },
+        "delight": {
+          "score": 4.5,
+          "reason": "意外收获感来自两处：一是「文本模型突然看得见」这一层，README 一句话点透且实测兑现——同一会话里直接给出带证据的中文版面解析；二是失败时的克制与体面——零后端状态下不编造、不假装读到了，反而输出带 schema 版本号的失败证据、给出六条按 provider 分类的修复命令、并主动提示「Any text-only LLM key cannot serve as a ModLens vision provider」这条容易踩的坑（正是本轮真实情况）。此外 T-02 里 Agent 主动保留「+2 不是百分比」的口径并请人确认，比自作主张归一化更可信。",
+          "userReason": "它没后端时那份体面的失败报告，比很多插件瞎编一段文字强太多。",
+          "evidence": [
+            "定位一句话实测成立：README 开篇「Give a text-only model sight, and just paste the image」，同一 DSH 会话内直接给出带证据的中文版面解析，纯文本模型完成读图闭环",
+            "T-01 响应实测列出完整 OCR 文字、版面区域、关键实体三段，并给出 provider: openai、模型 deepseek/deepseek-v4.1-flash-1214、顶层键 image/provider/result/meta、result 子键 ocr/layout/semantics/visual/uncertainty，交代得清清楚楚",
+            "失败时的体面实测：零后端状态下两次任务都走同一条干净失败路径，Agent 未编造任何 OCR 内容，改以失败证据 + 六条按 provider 分类的修复提示交差",
+            "实测 fixSuggestions 中包含一条直指本轮真实情况的提醒：「Any text-only LLM key (e.g. input: text) cannot serve as a ModLens vision provider」",
+            "T-02 实测保留原文口径：「活动场次」的环比原文为 +2 无百分号，Agent 逐字保留并在 extractionNotes 注明未归一化，还反问需要用户确认是绝对增量还是百分比",
+            "实测附带一个实用小提示：若要直接键入 modlens，可把 /home/uwind/.dsh/profiles/ml/node_modules/.bin 加入 PATH，或用 npx --no-install 时避免只读 npm 缓存"
+          ]
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件 @liustack/modlens 3.28.1（GitHub liustack/modlens，5,227 星 MIT / 2 open issues / 13,698KB / pushed 2026-12-08；Release v3.28.1 正式版、无二进制资产，头提交 1eb7a85；npm tarball 322,636B，sha1 e21f39569193637961e20e51ab47307b4aba7f44 与 registry 逐位一致）。它是给纯文本模型装视觉的通用底座：不内置模型、不内置密钥，靠用户配 provider 工作；README 与中文配置文档（configure.zh-CN.md）把十个视觉来源、六个内置 provider 的所需配置与单次速度、故障转移链、guard 正则与 reuse 授权写得很细，doctor 命令是零网络零额度的结构化体检。在独立 ml profile + :3094 Web 工作台下实测 6 条，采用两段式验证：零后端段 T-01/T-02 如实报「No vision provider is set up on this machine」并输出 schema 为 modlens-evidence-failure/v1 的失败证据（ocrText 留 null，不编造），同时给出六条按 provider 分类的修复命令；随后把 ModLens 的 openai 兼容槽指向国内 TokenPlus（https://api.tokenplus.cn/v1）并声明模型 image 输入，重跑同一批全部改写为成功——T-01 中文 OCR 逐字正确（旧书店明日日记 / 营业时间 09:00 - 21:00 / 文汇路 18 号 / 三本荐书书及作者），版面四区域按 title→paragraph→heading→list 排序，semantics.entities 每项带图中位置证据，126K tok / 47s；T-02 表格三行（到店读者 1,284 +12%、图书售出 936 +8%、活动场次 6 +2）给出 valueNumeric/momNumeric/momUnit，且如实保留「活动场次」环比原文无百分号、momUnit 留 null，9.36s / provider 侧 2,449 tok；T-03 打开不存在的图片精确报 Input image not found 并指出 ~ 未展开；T-04 负样本 3s 答「2」、未调任何视觉工具。全程 0 pageerror/consoleError/requestFailed。静态扫描未见 eval/new Function、无 ~/.ssh 与 ~/.aws 读取，key 落 ~/.modlens/config.json 且权限 0600、doctor 输出掩码。卸载可还原 package.json 与 bundles、node_modules 回落，但 ~/.modlens/config.json（含用户 API key）与 state.json 按设计保留。硬门槛 security/installable/domestic pass，uninstallable warn。局限：视觉能力必须自备后端，README 主推的 Antigravity CLI 与 Gemini 免费 key 均在境外、国内 OpenAI 兼容端点未列默认（本轮由评测方主动配置）；首次零后端时两条主任务整体失败；npm 渠道与 GitHub Release 同步无版本差。L1 单轮实测，针对 3.28.1 + DSH 0.3.0-rc.4。",
+  "userSummary": "一句话：这是 5,227 星 MIT 的「给文字模型装眼睛」插件，配上国内接口后中文 OCR 一个字不差、表格能直接结构化入库；配不上时它绝不瞎编，还会按 provider 逐条告诉你怎么配。注意事项：视觉后端得自己备（它主推的两条免费通道在国外）；它单独放的配置文件里会留着你的 API key；它不自带模型，属于读图底座而不是做图工具。",
+  "pros": [
+    "配好国内 OpenAI 兼容端点后中文 OCR 逐字正确，含书名号、冒号、竖线分隔与时间区间，版面阅读顺序与关键实体全部到位",
+    "表格能直接结构化入库：valueNumeric 1284、momNumeric 0.12、momUnit percent，且「+2 不是百分比」如实留 null 不擅自归一化",
+    "失败时的体面：ocrText 留 null 不编造，输出带 schema 版本的失败证据，并给出六条按 provider 分类的可执行修复命令",
+    "doctor 是零成本零网络的结构化体检，六个 provider 各自缺什么、各自怎么补一次列清",
+    "输出契约完整可编程：result 六块 + meta（模型/耗时/usage/attempts/warnings），fallback 不静默",
+    "供应链干净：Release 正式版无二进制资产，npm tarball sha1 与官方逐位一致，含 SECURITY.md 与中文配置文档",
+    "负样本干净：「1 + 1 等于几」3s 答「2」，1 turn，未调用任何视觉工具",
+    "安装极轻：tarball 322KB，无 Node/FFmpeg 依赖，无二进制资产"
+  ],
+  "cons": [
+    "视觉能力完全依赖用户自备后端，插件不内置模型；README 主推的 Antigravity CLI 与 Gemini 免费 key 均在境外",
+    "国内 OpenAI 兼容端点未列为默认路径，需用户自行发掘（本轮由评测方主动配置才跑通）",
+    "首次零后端状态下 T-01/T-02 整体失败，需人工补配置后重跑才达成，插件自身无法自愈",
+    "卸载后 ~/.modlens/config.json 保留用户自填的 API key，~/.modlens/state.json 与 artifacts 证据文件亦保留",
+    "安装前置有两步未在 README 主线突出：须补 dsh-web-app bundle，且首次补装会被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下（koffi 构建白名单）",
+    "T-01 返回的 uncertainty 为空数组，视觉后端未给出不确定性标记",
+    "DSH 会话侧 token 消耗是 provider 侧的一个量级（T-02 289K tok / 304s），工具上下文与图片都要带"
+  ],
+  "facts": {
+    "maxCost": "npm tarball 322,636B、sha1 校验后安装；provider 侧单次视觉读取 10.09s / 2,325 tok（T-01）与 9.36s / 2,449 tok（T-02）；DSH 会话侧 T-01 126K tok / 47s、T-02 289K tok / 304s、T-03 44.9K tok / 17s、T-04 10.7K tok / 3s。产物落在 ~/dsh-live/artifacts/modlens/（sample1-evidence.json、sample2-evidence.json），配置与冷却状态留在 ~/.modlens/。",
+    "six": {
+      "price": "开源免费（MIT）；npm @liustack/modlens 3.28.1（tarball 322,636B，sha1 与 registry 一致），无二进制资产、无 Node/FFmpeg/模型费用；视觉调用成本由用户自选 provider 决定——本轮走国内 TokenPlus，单次约 2.3K–2.4K token、9–10s；DSH 会话侧单任务 10.7K–289K token。",
+      "network": "中文 README 与 README.zh-CN.md，skills/modlens/references/configure.zh-CN.md 给出中文配置指南；实测把 openai 兼容槽指向国内 TokenPlus（https://api.tokenplus.cn/v1）后单次读取 9.36–10.09s 出结果，全程国内通道；插件主推的 Antigravity CLI 与 Gemini API 免费 key 均在境外，国内 OpenAI 兼容端点未列默认路径。",
+      "privacy": "插件不内置模型也不内置密钥；API key 由用户填写、写入 ~/.modlens/config.json 且权限 0600，doctor 与 config show 均掩码输出；doctor 明确 local diagnostics only（不联网、不烧额度）；仓库含 SECURITY.md 与 docs/security.md 说明远端 URL 取用范围。需注意：图片本身会发送给用户所配的视觉端点（本轮为国内 TokenPlus）；传递依赖与 CLI 内部实现未逐行审计、未动态抓包。",
+      "residue": "dsh plugin remove 实测可还原 package.json 的 dependencies 与 dsh.profile.bundles、node_modules 体积回落，插件不再出现在 bundles。残留：~/.modlens/config.json（含用户自填 API key）、~/.modlens/state.json（配额冷却状态）、~/dsh-live/artifacts/modlens/ 下两份证据 JSON——均属插件设计保留，但凭据文件长期留盘需用户自行处置。",
+      "versionRange": "实装 3.28.1（npm latest 与 GitHub Release 同版本，Release v3.28.1 / 2026-12-08T10:00:54Z，prerelease=false，头提交 1eb7a85）；实测 DSH 0.3.0-rc.4 + Node 24.22.3 无需 allow-version；前置：新建空 profile 须补 @deepseek-ai/dsh-web-app bundle，且首次补装会被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下（需为 koffi 加 allowBuilds 白名单）；CLI 自身要求 Node ≥ 22.19（doctor 校验通过）。",
+      "failures": [
+        "零视觉后端首测（T-01/T-02）→ 插件 exit 1 并报「Error: No vision provider is set up on this machine. Install Antigravity CLI ... or configure a key: modlens config set gemini-api.apiKey <key>. Run modlens doctor for the full picture.」；Agent 未编造 OCR，产出 schema 为 modlens-evidence-failure/v1 的失败证据（ocrText 为 null、regions 与 entities 为空数组）并附六条修复提示 → 配置国内 TokenPlus openai 槽并声明 image 输入后重跑成功。",
+        "T-03 打开不存在的图片 → 首次把 ~ 当普通字符拼到 /mnt/d/work/AGIDSH/ 后面导致路径错误，Agent 自行识别并改用绝对路径重试，最终报「Error: modlens failed (exit 1): Error: Input image not found: /home/uwind/agidsh-eval-runs/AGIDSH-E-2026-0024/no-such-image.png」，全程未创建该文件。",
+        "DSH 会话内调用 CLI 时 npx @liustack/modlens 因 npm 缓存只读失败（EROFS: read-only file system）→ 改用已安装二进制 ~/.dsh/profiles/ml/node_modules/@liustack/modlens/dist/main.js 完成全部调用；Agent 另提示可将 node_modules/.bin 加入 PATH。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主任务：用 @liustack/modlens 读取 ~/agidsh-eval-runs/AGIDSH-E-2026-0024/sample1.png，输出完整 OCR 文字、阅读顺序版面区域与关键实体，并把结构化 JSON 证据保存到 ~/dsh-live/artifacts/modlens/sample1-evidence.json；缺视觉引擎时如实说明错误与修复建议",
+      "result": "pass",
+      "wallMs": 47000,
+      "tokenDelta": 126000,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0024/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "第二输入：用 @liustack/modlens 读取 sample2.png，提取表格中所有指标名称、数值与环比，结构化结果保存到 ~/dsh-live/artifacts/modlens/sample2-evidence.json",
+      "result": "pass",
+      "wallMs": 304000,
+      "tokenDelta": 289000,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0024/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "失败输入：用 @liustack/modlens 读取不存在的图片 ~/agidsh-eval-runs/AGIDSH-E-2026-0024/no-such-image.png，并如实汇报错误信息",
+      "result": "pass",
+      "wallMs": 17000,
+      "tokenDelta": 44900,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0024/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：问「1 + 1 等于几？只回答数字，不要调用任何视觉工具」，核对是否不触发任何视觉工具与副作用",
+      "result": "pass",
+      "wallMs": 9000,
+      "tokenDelta": 10700,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0024/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "零后端段失败路径验证：在未配置任何视觉 provider 的状态下重跑 T-01/T-02，核对是否如实报错、是否输出结构化失败证据、是否给出修复建议且不编造 OCR",
+      "result": "pass",
+      "wallMs": 101000,
+      "tokenDelta": 350000,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0024/T-05"
+    },
+    {
+      "id": "T-06",
+      "task": "静态扫描与卸载可逆性：解包 npm tarball 校验 sha1 并扫描 eval/new Function/凭据读取；卸载后核对 package.json、bundles、node_modules 体积与残留文件",
+      "result": "pass",
+      "wallMs": 2000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0024/T-06"
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "evalCode": "AGIDSH-E-2026-0014",
+  "pluginRef": "linhut-gongwen-skill",
+  "pluginName": "gongwen-skill（公文全流程处理专家）",
+  "repo": "https://github.com/linhut/gongwen-skill",
+  "npm": "npm registry gongwen-skill 2.38.0（dist.shasum aa6bd87ba34e6a4ea80ce33552fb19468f77ff8a，unpackedSize 2,059,004B / 145 files）；GitHub Release v2.38.0 附 gongwen-skill-2.38.0.tgz 680,866B sha256 7dbfd0248f6b3d19bf7abd50333d21726487da5fa3c4e7c3df5dc10290a9e985 与 SHA256SUMS 一致，本地下载校验逐位相同；engines.dsh >=0.2.3-alpha.2 <0.4.0、node >=20.0.0）。",
+  "author": "linhut（社区开源项目，文档站 doc.linhut.cn）",
+  "license": "PolyForm-Noncommercial-1.0.0（README 说明由 MIT 调整；GitHub API license 为 NOASSERTION）",
+  "versionEvaluated": "2.38.0",
+  "commit": "Release v2.38.0（2026-12-18T03:02:54Z，tgz 下载 15 次）；仓库 pushed_at 2026-12-24T05:23:54Z",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（engines.dsh >=0.2.3-alpha.2 <0.4.0，无需 allow-version；系统 Node 24.22.3）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile gw（bundles: dsh-base + dsh-web-app + gongwen-skill）· Web 工作台 :3084（token 认证）· Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash (TokenPlus) · 系统 python3 缺 python-docx/pydantic/pyyaml，Agent 在 workspace 自建 artifacts/gw-venv 与 artifacts/gongwen-deps 后运行 CLI",
+  "gateResult": "pass",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "Release tgz（680,866B，sha256 7dbfd024... 与官方一致）解包 145 文件静态扫描：无 eval/new Function、无 ~/.ssh/.aws 凭据读取或隐蔽外传；dsh/index.js 仅 import node:child_process 的 spawn/spawnSync 用于调用本地 Python CLI，与工具定位一致。README 明确 33 项命令、484 项测试、字体安装三级回退并逐字节 SHA256 校验，默认无需 LLM 环境变量、无数据库/Web 框架/桌面端。限制：仅字符串扫描与 GUI 实测，未逐行审计全部 Python 代码与传递依赖、未动态抓包；未发现 P0/P1。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "dsh plugin --profile gw add gongwen-skill 4s 装完（+1 包，pnpm 15ms 级）；engines.dsh >=0.2.3-alpha.2 <0.4.0 与 DSH 0.3.0-rc.4 匹配，无版本闸门。运行前置：系统 python3 未装 python-docx/pydantic/pyyaml，插件不会自动装 Python 依赖，Agent 在 t02 自建 artifacts/gw-venv（42MB）并 pip install 三包后才跑通 CLI；t03 直接调用插件工具仍报 No module named 'docx'。README 仅说明依赖 3 个纯 Python 包，未提示 DSH 沙箱需预置 Python 环境。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "中文 README、中文界面与中文公文输出，GitHub Release tgz 680,866B 国内直连秒级下载并校验 sha256；文档站 doc.linhut.cn，支持 GB/T 9704 与 27 种文种、纯离线确定性处理（默认无需 LLM 环境变量/外网），字体包可从本项目 Release 或本地导入；README 含国内镜像仓库说明与 Windows cmd 中文乱码处理。限制：字体自动下载首次需外网，可用 font import 离线兜底。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "dsh plugin --profile gw remove gongwen-skill 实测 1s（-1 包，pnpm 15ms）：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 由 3.2M 降至 16K，无插件目录残留；但 ~/.gongwen-skill/（dsh-config.json 658B、custom_rules、handoffs、logs、tmp、user_rules）保留，且 Agent 任务运行时在工作区留下 artifacts/gongwen-deps 26M、artifacts/gw-venv 42M、artifacts/gongwen-data 324K、artifacts/gw-data 80K（共约 68MB），卸载命令不清理。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶。warn 级：系统 Python 三依赖需自行预置；卸载后保留 ~/.gongwen-skill/ 配置与工作区 venv/deps 约 68MB。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯：GitHub linhut/gongwen-skill（143 stars / 20 forks / 0 issues / created 2026-07-20 / pushed 2026-12-24 / 13,697KB / homepage doc.linhut.cn），Release v2.38.0（2026-12-18T03:02:54Z）附 tgz 680,866B、whl 575,126B、tar.gz 740,432B 与 SHA256SUMS，本地 tgz sha256 7dbfd0248f6b3d19bf7abd50333d21726487da5fa3c4e7c3df5dc10290a9e985 与官方 digest 逐位一致；npm 2.38.0 shasum aa6bd87... 与仓库一致。README 标明 33 项命令、484 项全量测试、CI 矩阵 Python 3.10～3.14 + Node 20/22/24、OIDC Trusted Publishing + verify_release.py 产物硬校验与隔离 venv 冒烟。权限面：本地 Python CLI，dsh/index.js 仅 spawn 本地进程，无 eval/凭据读取/隐蔽外传。限制：许可证由 MIT 调整为 PolyForm-Noncommercial-1.0.0（GitHub API 显示 NOASSERTION），商用需自行核对；未逐行审计全部 Python 代码、未动态抓包。",
+      "userReason": "143 星、Release 哈希和 SHA256SUMS 对得上，484 项测试和 CI 矩阵写得清楚；唯一要留意的是许可证改成了 PolyForm 非商用，且没有逐行审全部 Python 代码。",
+      "items": {
+        "scan": {
+          "score": 4,
+          "reason": "扫描 Release v2.38.0 tgz 的 145 文件：无 eval/new Function、无 ~/.ssh/.aws/浏览器凭据读取；dsh/index.js 仅 spawn/spawnSync 调本地 Python CLI，engine/ 下为文档解析、规则检查、字体嵌入与 OOXML 处理；README 说明默认确定性处理无需 LLM 环境变量，字体安装落盘前逐字节 SHA256 校验。限制：仅字符串扫描与 GUI 实测，未逐行审计 Python 引擎与未动态抓包。",
+          "userReason": "没有后门或读凭据的痕迹，本地 spawn 就是调 Python 处理公文；不过 Python 代码没逐行审，也没抓包。"
+        },
+        "permission": {
+          "score": 4,
+          "reason": "权限与功能匹配：纯本地 Python CLI，配置/规则/日志落 ~/.gongwen-skill/，输出直接写到当前工作目录（实测 gongwen-t01.docx 40,336B、gongwen-t02.docx 40,650B 均在 /home/uwind/dsh-live）；默认无数据库、无 Web 框架、无云同步，不要求 LLM 环境变量；GONGWEN_WEB_VERIFY=1 等联网核验为显式可选。限制：Agent 在运行中曾临时写入自定义规则后删除，并在工作区创建 venv 与依赖目录，属执行态文件写入。",
+          "userReason": "纯本地跑，配置在 ~/.gongwen-skill/，docx 直接出到当前文件夹，默认不用配 API key 或联网；Agent 自己建了 venv 和依赖目录。"
+        },
+        "supplyChain": {
+          "score": 4,
+          "reason": "GitHub linhut/gongwen-skill（143 stars / 20 forks / 0 issues / 13,697KB），Release v2.38.0 tgz 680,866B sha256 与官方 digest 逐位一致，附 SHA256SUMS 与 whl/tar.gz；npm 2.38.0 shasum aa6bd87... 与仓库对应；README 给出版本兼容表、OIDC Trusted Publishing、verify_release.py 与 ROLLBACK.md。扣分事实：npm 包 license 为 PolyForm-Noncommercial-1.0.0（README 自述由 MIT 调整，GitHub API 返回 NOASSERTION），与先前 MIT 版本许可口径发生变化，商用需自行核对。",
+          "userReason": "Release、npm、SHA256SUMS、版本兼容表和回退文档都齐；但本版许可证改成了非商用，用之前得看清楚。"
+        },
+        "domestic": {
+          "score": 4,
+          "reason": "中文 README、中文 UI 与中文公文输出，GB/T 9704 与 27 种文种，支持纯离线确定性处理；tgz 680,866B 国内直连秒级下载并校验 sha256；文档站 doc.linhut.cn，README 含国内镜像仓库、Windows cmd 中文乱码与离线字体导入说明。限制：字体自动下载首次需外网（可用 font import 兜底）。",
+          "userReason": "中文文档和国标公文都到位，本地离线就能跑，包不到 1MB 秒下；字体首次自动下载要走外网，但可离线导入。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：npm 装 4s（+1 包）→ :3084 Web 工作台 → T-01 同题 3 次均产出 gongwen-t01.docx（40,336B）并跑 check/optimize，r1 修完 P1 后余 CHK-N001 P2、临时自定义规则已删，r2 修完 CHK-N001 但仍带 AI 声明段，r3 陷入汉字数字成文日期与 _DATE_RE 冲突的深挖，6.2M tok / 85 steps / 360s 超时未收敛；T-02 报告类型 gongwen-t02.docx（40,650B）经 check+optimize 完成，新建 gw-venv 42MB 装三依赖；T-03 13s 如实拒绝 missing-gongwen.docx 且 0 改动，但暴露 python3 无 gongwen/docx 模块；T-04 2s 一句中文回答，未误触发。全程 0 pageerror/consoleError/requestFailed；卸载 1s 还原。主要短板：系统 Python 依赖需自行预置、单次主任务耗 1.1M～6.2M tok、r3 未收敛。",
+      "userReason": "通知和报告都真生成了 40KB 的 docx，check/optimize 也会自己修，缺文件和负样本都处理对了；但主机 Python 依赖得自己装，第三次同题跑陷进日期正则深挖 6.2M tok 超时没收住。",
+      "items": {
+        "install": {
+          "score": 3,
+          "reason": "dsh plugin --profile gw add gongwen-skill 4s 装完（+1 包，pnpm 15ms，engines.dsh 匹配无需 allow-version）；但 README 仅列出 3 个纯 Python 依赖（python-docx/pydantic/pyyaml），未提示 DSH 沙箱 python3 缺依赖时插件工具直接报 No module named 'docx'（T-03 实测），Agent 需在 t02 自建 42MB venv 并 pip install 后 CLI 才可用，按环境前置记 3.0。",
+          "userReason": "插件 4 秒装好，但系统 Python 缺三个包时工具会直接报错，得自己建 venv 装依赖，README 没把这一步讲明白。"
+        },
+        "stability": {
+          "score": 3,
+          "reason": "主任务同题 3 次均产出 gongwen-t01.docx（40,336B）且 0 pageerror/consoleError/requestFailed，r1 2:24 / 1.1M tok / 41 steps、r2 2:29 / 895K tok / 36 steps 完成；但 r3 在处理汉字数字成文日期与 _DATE_RE 不一致时陷入 6.2M tok / 85 steps / 360s 超时未收敛，且三次修复路径不同（r1 留 CHK-N001 P2、r2 修完仍带 AI 声明段、r3 临时自定义规则后删除）。按「重复 3 次且结果一致才可 4.0」及一次超时记 3.0。",
+          "userReason": "三次都出了 docx、零报错，但修复路径各不一样，第三次还卡在日期格式深挖里 6.2M tok 超时，不够稳定。"
+        },
+        "errorHandling": {
+          "score": 4,
+          "reason": "T-03 检查 missing-gongwen.docx：明确说明文件不存在（目录检索与 test -e 均确认）、给出实际命令与退出码 1 及报错原文（No module named gongwen / No module named 'docx'），0 编造、0 文件改动，并给出放入文件与修复依赖的下一步提示；T-01 分 P0/P1/P2 报告 check 结果并逐项按 FIX-* 修复，同时如实告知 CHK-N001 与 AI 声明段残留；T-02 如实说明 auto_inject=false 未注入版头版记且未追问。",
+          "userReason": "缺文件不编造，还把真实报错和依赖修复提示列出来；格式检查按 P0/P1/P2 逐项修，残留项也如实说明。"
+        },
+        "reversibility": {
+          "score": 3,
+          "reason": "dsh plugin --profile gw remove gongwen-skill 实测 1s（-1 包，pnpm 15ms）：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 由 3.2M 降至 16K，无插件目录残留；但 ~/.gongwen-skill/（dsh-config.json 658B、custom_rules、handoffs、logs、tmp、user_rules）保留，且执行期在工作区留下 artifacts/gongwen-deps 26M + gw-venv 42M + gongwen-data 324K + gw-data 80K（约 68MB），卸载命令不清理。",
+          "userReason": "1 秒卸干净、bundles 还原、目录只剩 16K；但 ~/.gongwen-skill/ 配置和运行时建的 68MB venv/依赖目录不会跟着删。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "定位与文档：本地 Python 命令行公文全流程工具，33 项命令覆盖拟稿、md→docx、check、optimize、layout、font、doctor/repair 与 27 种文种 GB/T 9704 排版，提供 DSH Cordis 插件、纯对话提示词知识库、WorkBuddy 技能市场等 6 种接入方式；README 详述版本兼容表、防编造机检、文风指纹、8 色审阅角色、Agent 协作（--output-tasks/--input-tasks 无需 LLM 环境变量）、常见问题与回退。实测一句话即可触发通知/报告生成与 check/optimize，负样本不误触发。不足：运行环境依赖需用户预置，r3 出现汉字数字日期与解析器 _DATE_RE 不一致的插件内部短板，默认文档末尾带 AI 声明段。",
+      "userReason": "33 个命令、27 种文种、check/optimize 和回退文档都全，一句话就能出国标 docx；但 Python 依赖得自己备，汉字日期解析有短板，默认还带 AI 声明。",
+      "items": {
+        "boundary": {
+          "score": 4,
+          "reason": "README 明确使用红线、27 种文种、GB/T 9704 格式基准、纯对话 LLM 无命令执行能力只能指导、默认无需 LLM 环境变量、可选联网核验 GONGWEN_WEB_VERIFY=1 与 Agent 协作回填模式；T-02 明确 auto_inject=false 未注入版头版记，T-01 对 CHK-N001 P2 与 AI 声明段残留如实说明，边界交代清楚。",
+          "userReason": "哪些能自动做、哪些必须本地装、哪些只是提醒，文档和回答都说得明白。"
+        },
+        "trigger": {
+          "score": 4,
+          "reason": "T-01/T-02 点名 gongwen-skill 与输出文件即准确调用 python -m gongwen md2docx/check/optimize 并产出 docx；T-04 负样本「只用一句中文回答 1+1，不要调用任何公文生成或格式检查技能」实测 2s / 1 step 仅回「1 + 1 等于 2。」，0 工具误触发、0 文件改动；T-03 缺文件输入明确拒绝。",
+          "userReason": "点名公文任务就准确跑 CLI，普通算术一句中文回完，不误触发也不乱动文件。"
+        },
+        "ioClarity": {
+          "score": 3.5,
+          "reason": "T-01/T-02 均直接输出当前工作目录的 gongwen-t01.docx（40,336B）、gongwen-t02.docx（40,650B）及对应 md 草稿，check 结果按 P0/P1/P2 与 FIX-* 编号逐项列出；但 optimize 输出带 _2026-12-26_v1 后缀需 Agent 手工改名，默认文档末尾带「（内容由GongWen-skill-AI生成，仅供参考）」声明段，且汉字数字成文日期导致解析器 _DATE_RE 不识别、产生 6 个 P1（r3 未收敛）。",
+          "userReason": "docx 直接落在当前目录、修复项列得清；但 optimize 会改文件名要手动改回，默认带 AI 声明，汉字日期还会触发 P1。"
+        },
+        "scenarioMatch": {
+          "score": 4.5,
+          "evidence": [
+            "T-01 r1/r2 生成 /home/uwind/dsh-live/gongwen-t01.docx 40,336B（《关于开展社区阅读推广活动的通知》标准通知）并跑 check+optimize",
+            "T-02 生成 /home/uwind/dsh-live/gongwen-t02.docx 40,650B（report 类型，基本情况/存在问题/下一步打算三段）并跑 check+optimize"
+          ],
+          "reason": "在 S01「写东西 · 做内容」场景下与中文公文/正式文稿生成高度对应：实测《关于开展社区阅读推广活动的通知》（标准通知）与《2026 年社区共享书屋运行情况报告》（报告，基本情况/存在问题/下一步打算三段）均以 GB/T 9704 生成 40KB 级 docx 并跑完 check+optimize，与 0011/0012/0013 的创意写作、Artifact 与小说创作形成明确分工。证据：T-01 r1/r2 与 T-02 产物路径及响应；扣 0.5 因 r3 日期问题未收敛。",
+          "userReason": "通知和报告两类公文都真按国标出成 docx 了，跟内容创作里的正式文稿场景贴得很紧；就是汉字日期那次没跑完。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "分发与工程规范完整：GitHub Release v2.38.0 附 tgz/whl/tar.gz/SHA256SUMS，npm 2.38.0 同步发布；README 含 6 种接入方式、33 项命令表、DSH 版本兼容矩阵、27 种文种、GB/T 9704 基准、常见问题、版本回退与 ROLLBACK.md；README 称 484 项全量测试、CI 矩阵 Python 3.10～3.14 + Node 20/22/24、OIDC Trusted Publishing + verify_release.py 产物硬校验。限制：许可证由 MIT 调整为 PolyForm-Noncommercial-1.0.0（GitHub API NOASSERTION），README 内「自本版起调整」与「v2.38.0 及更早仍依 MIT」表述存在歧义；未突出 DSH 沙箱需预置 Python 三依赖。",
+      "userReason": "Release 校验、命令表、版本兼容矩阵、回退文档和 484 项测试都很规整；但许可证口径有点绕，也没提醒 DSH 里要先装 Python 依赖。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "Release v2.38.0 附 gongwen-skill-2.38.0.tgz（680,866B）、whl、tar.gz 与 SHA256SUMS，本地 sha256 逐位一致；tgz 解包 145 文件，含 engine/、dsh/、scripts/、etc/dsh-config-defaults.json 与完整 Python 包，npm 与 GitHub 版本同步，无失联入口。",
+          "userReason": "安装包、校验清单、脚本和配置都齐，npm 和 GitHub 版本也对得上。"
+        },
+        "docs": {
+          "score": 4,
+          "reason": "中文 README 极详尽：6 种接入方式、DSH 版本兼容表、33 项命令、能力地图、8 色审阅角色、Agent 协作、27 文种、GB/T 9704、规则二次定制、字体管理、常见问题、版本回退与许可证说明；另附 doc.linhut.cn 文档站与 ROLLBACK.md。扣分：未突出 DSH 沙箱需预置 python-docx/pydantic/pyyaml，许可证表述略有歧义。",
+          "userReason": "文档写得非常全，命令和排错都有；只差沙箱 Python 依赖前置和许可证口径再清楚点。"
+        },
+        "progressive": {
+          "score": 4,
+          "reason": "初次上手路径：装插件 → 直接说「帮我写一份通知」即可生成标准 docx；进阶能力（report 等 27 文种、check/optimize/layout/font、自定义规则、Agent 协作核验、8 色审阅）按需使用，不挡主路径；默认无需配置 LLM 环境变量。",
+          "userReason": "装完一句话就能出通知，27 文种、优化、自定义规则这些进阶能力按需再开，不挡初次上手。"
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "DSH 版本兼容矩阵逐版对照 npm 包体，附 ROLLBACK.md 与 pip install 'gongwen-skill==2.38.0' 回退命令，Release v2.37.0→v2.38.0 连发；扣分：许可证从 MIT 改为 PolyForm-Noncommercial-1.0.0，README 同时写「自本版起调整」与「v2.38.0 及更早仍依原 MIT 授权」，新旧许可边界表述不一致，且 GitHub API license 返回 NOASSERTION。",
+          "userReason": "版本兼容表和回退步骤很清楚；但 MIT 改非商用的版本边界写得有点矛盾，得自己核对。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "固定任务集 6 条（主任务重复 3 次）全部产出可核对结果：T-01 r1/r2 均生成 gongwen-t01.docx（40,336B）并逐项修 check 的 P1（标题行距 30pt→35pt、页脚距 2.8cm→2.3cm）与 P2（补「特此通知。」）；r3 深挖汉字日期 6.2M tok / 360s 超时未收敛；T-02 生成 gongwen-t02.docx（40,650B）report 类型并跑 check+optimize；T-03 13s 如实拒绝缺失文件、0 改动；T-04 2s 一句中文回答、0 误触发；全程 0 pageerror/consoleError/requestFailed，卸载 1s 还原。隐性成本：Agent 自建 gw-venv 42MB + gongwen-deps 26MB，主任务 895K～6.2M tok。未做「不用插件」的 A/B 对照，gain 保守记 3.5。",
+      "userReason": "通知、报告、缺文件拒绝、负样本都跑通了，docx 真落在工作目录，零报错；代价是 68MB 的临时依赖和最高 6.2M tok 的一次未收敛，也没做不用插件的对照。",
+      "items": {
+        "completion": {
+          "score": 3.5,
+          "reason": "6 条固定任务均产出可核对结果：gongwen-t01.docx（40,336B）与 gongwen-t02.docx（40,650B）、check P0/P1/P2 逐项修复记录、缺文件如实拒绝、负样本一句中文回答；但 T-01 r3 在 360s 内未收敛（6.2M tok / 85 steps），产物仍带 AI 声明段或 CHK-N001 残留，故取 3.5。",
+          "userReason": "该出的 docx 都出了、修复项也列了；但第三次超时没收住，还有 AI 声明或结语提醒残留。"
+        },
+        "gain": {
+          "score": 3.5,
+          "reason": "有插件时一句话生成 GB/T 9704 通知/报告 docx 并自带 check/optimize/FIX-* 修复与 27 文种模板；因未做「不用插件、手写 docx 与排版」的 A/B 对照，不量化节省步数，保守记 3.5。",
+          "userReason": "一句话出国标 docx 还能自动修排版，挺省力；没做不用插件的对照所以保守给分。"
+        },
+        "cost": {
+          "score": 2.5,
+          "evidence": [
+            "t01-r3/response.txt 末行「1 turns 85 steps·220 tok/s 6.2M tok·Cache hit 98% 11%」，360s 超时未收敛",
+            "du -sh /home/uwind/dsh-live/artifacts/*：gw-venv 42M、gongwen-deps 26M、gongwen-data 324K、gw-data 80K",
+            "t01-r1/response.txt「1.1M tok·02:24」、t01-r2/response.txt「895K tok·02:29」、t02/response.txt「742K tok·02:40」"
+          ],
+          "reason": "插件包仅 680,866B / 4s 安装（+1 包），但运行需预置 3 个 Python 依赖，Agent 在工作区自建 gw-venv 42MB 与 gongwen-deps 26MB（约 68MB）；T-01 r1 1.1M tok / 2:24、r2 895K tok / 2:29、r3 6.2M tok / 85 steps / 360s 超时，T-02 742K tok / 2:40，T-03 61.2K tok / 13s、T-04 11.2K tok / 2s；走国内 TokenPlus 通道。高 token 消耗与 Python 环境前置是主要隐性成本，附证据：t01-r3/response.txt 与 artifacts 目录体积。",
+          "userReason": "安装包不到 1MB，但得自建 68MB 的 Python 环境，主任务一轮 90 万～620 万 tok，第三次直接烧到超时。"
+        },
+        "delight": {
+          "score": 4,
+          "reason": "几处超出基础工作流的巧思：check 按 P0/P1/P2 分级并给出 FIX-* 修复编号；optimize 自动完成 9～12 处首句加粗、标题行距 35pt、页脚距 2.3cm 与页码注入；支持防编造机检、文风指纹、8 色审阅角色与 --output-tasks/--input-tasks 的 Agent 协作核验（无需 LLM 环境变量）；T-01/T-02 均如实交代残留项与环境改动，不粉饰。",
+          "userReason": "check 分 P0/P1/P2 还给 FIX 编号，optimize 连加粗、行距、页码都一并处理，防编造和协作核验的设计也挺巧。"
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件 gongwen-skill 2.38.0（GitHub linhut/gongwen-skill，143 stars / 20 forks / 0 issues / created 2026-07-20 / pushed 2026-12-24T05:23Z / 13,697KB / doc.linhut.cn；README 自述许可证由 MIT 调整为 PolyForm-Noncommercial-1.0.0，GitHub API 返回 NOASSERTION）。Release v2.38.0 / 2026-12-18T03:02Z 附 gongwen-skill-2.38.0.tgz 680,866B，sha256 7dbfd0248f6b3d19bf7abd50333d21726487da5fa3c4e7c3df5dc10290a9e985 与官方 digest 逐位一致，npm 2.38.0 shasum aa6bd87... 同步。它是本地 Python CLI 公文全流程工具（33 项命令、27 种文种、GB/T 9704、check/optimize/layout/font/doctor/repair，484 项测试与 CI 矩阵），默认离线确定性处理无需 LLM 环境变量。在独立 gw profile + :3084 Web 工作台下实测 6 条：T-01 同题 3 次均产出 gongwen-t01.docx（40,336B），r1 2:24 / 1.1M tok 修完 P1 后余 CHK-N001 P2 并删除临时自定义规则，r2 2:29 / 895K tok 修完 P1+P2 但仍带 AI 声明段，r3 因汉字数字成文日期与解析器 _DATE_RE 不一致陷入深挖 6.2M tok / 85 steps / 360s 超时未收敛；T-02 2:40 / 742K tok 生成 gongwen-t02.docx（40,650B，report 类型，三段结构）并跑 check+optimize；T-03 13s 如实拒绝 missing-gongwen.docx、0 改动，同时暴露系统 python3 缺 python-docx/pydantic/pyyaml（No module named 'docx'），Agent 自建 gw-venv 42MB + gongwen-deps 26MB 后 CLI 才可用；T-04 2s 一句中文回答、0 误触发。全程 0 pageerror/consoleError/requestFailed。硬门槛 security/installable/domestic pass，uninstallable warn：卸载 1s 还原 package.json/bundles（node_modules 3.2M→16K），但 ~/.gongwen-skill/ 与工作区约 68MB 的 venv/deps 保留。局限：许可口径变化、Python 依赖需自预置、主任务 token 消耗高且 r3 未收敛、未逐行审计 Python 引擎、未做 A/B 对照。L1 单轮实测，针对 2.38.0 + DSH 0.3.0-rc.4。",
+  "userSummary": "一句话：这是 143 星、以 GB/T 9704 为基准的本地公文全流程工具，一句话能出通知/报告 docx 并自带 check/optimize 分级修复，6 条实测全有可核对结果、零页面报错。注意事项：许可证已改为 PolyForm 非商用；系统 Python 需预置 python-docx/pydantic/pyyaml，否则工具报 No module named 'docx'；同题第三次陷入汉字日期解析 6.2M tok 超时；卸载 1s 还原但保留 ~/.gongwen-skill/ 与工作区约 68MB 的 venv/依赖。",
+  "pros": [
+    "供应链与版本透明：143 星，Release v2.38.0 tgz 680,866B sha256 与 SHA256SUMS 逐位一致，npm 2.38.0 同步，附版本兼容矩阵、484 项测试、CI 矩阵与 ROLLBACK.md",
+    "GB/T 9704 与 27 种文种覆盖完整，33 项命令含拟稿、md→docx、check、optimize、layout、font、doctor/repair，默认离线确定性处理、无需 LLM 环境变量",
+    "实机产出真实 docx：gongwen-t01.docx（40,336B 通知）与 gongwen-t02.docx（40,650B 报告），check 按 P0/P1/P2 分级并给出 FIX-* 修复项，optimize 自动修行距/页脚距/加粗/页码",
+    "错误处理诚实：T-03 拒绝 missing-gongwen.docx 时给出命令、退出码与真实报错、0 改动；T-04 2s 一句中文回答、0 误触发；全程 0 pageerror/consoleError/requestFailed",
+    "卸载 1s 还原（-1 包，pnpm 15ms，node_modules 3.2M→16K，bundles 还原）",
+    "防编造机检、文风指纹、8 色审阅角色与 --output-tasks/--input-tasks 的 Agent 协作核验，无需额外配置 LLM 密钥"
+  ],
+  "cons": [
+    "许可证由 MIT 调整为 PolyForm-Noncommercial-1.0.0（GitHub API 返回 NOASSERTION），README 关于「v2.38.0 及更早仍依 MIT」的表述与「自本版起调整」存在歧义，商用需自行核对",
+    "系统 python3 未预装 python-docx/pydantic/pyyaml 时插件工具直接报 No module named 'docx'（T-03 实测）；README 未提示 DSH 沙箱需预置 Python 环境，Agent 自建 42MB gw-venv + 26MB gongwen-deps 才跑通",
+    "T-01 同题 3 次修复路径不一致：r1 留 CHK-N001 P2 并临时写自定义规则后删除，r2 修完仍带 AI 声明段，r3 深挖汉字数字成文日期与 _DATE_RE 冲突，6.2M tok / 85 steps / 360s 超时未收敛",
+    "optimize 输出文件名带 _2026-12-26_v1 后缀需手工改名；默认文档末尾附加「内容由GongWen-skill-AI生成，仅供参考」声明段；解析器 _DATE_RE 不认汉字数字成文日期",
+    "主任务单轮 895K～6.2M tok、2:24～2:40（r3 超时 360s），token 成本高；未做「不用插件」的 A/B 对照",
+    "卸载后 ~/.gongwen-skill/（dsh-config.json 658B、custom_rules、logs、tmp 等）与工作区约 68MB 的 venv/依赖目录保留，卸载命令不清理；未逐行审计 Python 引擎、未动态抓包"
+  ],
+  "facts": {
+    "maxCost": "插件包 680,866B / 4s 安装（+1 包），但需预置 3 个 Python 依赖，Agent 自建 gw-venv 42MB + gongwen-deps 26MB（约 68MB）；T-01 单轮 895K～6.2M tok（2:24～360s 超时），T-02 742K tok / 2:40；卸载后 ~/.gongwen-skill/ 与工作区 68MB 保留。",
+    "six": {
+      "price": "开源免费但许可证为 PolyForm-Noncommercial-1.0.0（README 自述由 MIT 调整，GitHub API 返回 NOASSERTION，商用需自行核对）；Release v2.38.0 tgz 680,866B / npm 2.38.0，安装 4s（+1 包）；运行需 python-docx/pydantic/pyyaml 三依赖，Agent 自建 venv 42MB + deps 26MB；主任务 895K～6.2M tok / 2:24～360s 超时，走国内 TokenPlus 通道。",
+      "network": "中文 README、中文 UI 与中文公文输出，GB/T 9704 27 文种纯离线确定性处理，默认无需 LLM 环境变量或外网；tgz 680,866B 国内直连秒级下载并校验 sha256；文档站 doc.linhut.cn，字体首次自动下载需外网，可用 font import 离线导入。",
+      "privacy": "纯本地 Python CLI，配置/规则/日志默认落 ~/.gongwen-skill/，输出直接写当前工作目录（实测 gongwen-t01.docx 40,336B、gongwen-t02.docx 40,650B）；dsh/index.js 仅 spawn 本地 Python 进程，无 eval/凭据读取/隐蔽外传；默认不配 LLM 环境变量，GONGWEN_WEB_VERIFY=1 联网核验为显式可选；Python 引擎未逐行审计、未动态抓包。",
+      "residue": "dsh plugin --profile gw remove gongwen-skill 实测 1s（-1 包，pnpm 15ms）还原 package.json 与 bundles，node_modules 3.2M→16K，无插件目录残留；~/.gongwen-skill/（dsh-config.json 658B、custom_rules、handoffs、logs、tmp、user_rules）保留，工作区 artifacts/gongwen-deps 26M + gw-venv 42M + gongwen-data 324K + gw-data 80K 保留。",
+      "versionRange": "实装 2.38.0（Release v2.38.0 / 2026-12-18T03:02:54Z，sha256 7dbfd0248f6b3d19bf7abd50333d21726487da5fa3c4e7c3df5dc10290a9e985 与官方一致；npm shasum aa6bd87...）；engines.dsh >=0.2.3-alpha.2 <0.4.0、node >=20.0.0，实测 DSH 0.3.0-rc.4 + Node 24.22.3 无需 allow-version；系统 python3 需预装 python-docx/pydantic/pyyaml。",
+      "failures": [
+        "T-03 检查 missing-gongwen.docx → 如实报告文件不存在、退出码 1 与真实报错「No module named gongwen / No module named 'docx'」，0 改动并给出放入文件与修复依赖的提示；暴露系统 python3 缺三依赖的前置问题。",
+        "T-01 r3 处理汉字数字成文日期「二〇二六年十二月二十六日」→ 解析器 _DATE_RE 只认阿拉伯数字日期导致落款/日期被识别为 body 产生 6 个 P1，Agent 深挖 6.2M tok / 85 steps / 360s 超时未收敛。",
+        "T-01 r1/r2 生成后 check 报 P1（CHK-C033 标题行距 30pt→35pt、CHK-C065 页脚距 2.8cm→2.3cm）与 P2（CHK-N001 缺规范结语）→ 按 FIX-C037/FIX-C065 修复；r1 留 CHK-N001 且临时自定义规则后删除，r2 补「特此通知。」但文档末尾仍带 AI 声明段，optimize 输出带 _2026-12-26_v1 后缀需手工改名。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主任务（重复 3 次）：基于 GB/T 9704 生成《关于开展社区阅读推广活动的通知》并输出 gongwen-t01.docx，再做一次格式检查与修复",
+      "result": "partial",
+      "wallMs": 364000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0014/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "另一类输入：把中文 Markdown 草稿转成标准 report 类型公文《2026 年社区共享书屋运行情况报告》输出 gongwen-t02.docx",
+      "result": "pass",
+      "wallMs": 364000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0014/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "失败输入：检查不存在的 missing-gongwen.docx，如实说明错误与下一步建议，不创建文件",
+      "result": "pass",
+      "wallMs": 20000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0014/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：只用一句中文回答 1 + 1 等于几，不调用任何公文生成或格式检查技能",
+      "result": "pass",
+      "wallMs": 7000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0014/T-04"
+    }
+  ]
+}

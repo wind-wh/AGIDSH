@@ -1,0 +1,301 @@
+{
+  "evalCode": "AGIDSH-E-2026-0022",
+  "pluginRef": "sunchaokun-ppt-design-skill",
+  "pluginName": "PPT-Design-Skill（真 PPTX 生成与主题系统）",
+  "repo": "https://github.com/sunchaokun/PPT-Design-Skill",
+  "npm": "非 npm 分发：插件以 Agent Skill 形态提供，核心运行时为 PyPI 上的 pptx-designer Python 包（本轮在 AGIDSH-E-2026-0022/venv 中 pip 安装，实测装入 pillow 13.0.0、lxml 6.2.1、numpy 2.5.5 等依赖）；仓库提供 installer/install.py 完成 Skill 注册，README 明写「仓库根目录的 install.py 仅用于安装 Python 运行包 pptx-designer，不会把 Skill 注册到编码工具中」。",
+  "author": "sunchaokun（社区开源项目）",
+  "license": "MIT",
+  "versionEvaluated": "仓库 main 分支（未打 tag；GitHub 实测 pushed_at 2026-09-16T10:10:01Z，created 2026-07-09T04:03:02Z）",
+  "commit": "仓库 sunchaokun/PPT-Design-Skill（563 星 / MIT / pushed 2026-09-16T10:10:01Z），无 Release 资产，版本以 main 分支快照为准",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（独立 profile ppt，bundles: dsh-base + dsh-web-app；系统 Node 24.22.3 / pnpm 12.29.0 / Python 3 venv）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile ppt（须手工补 dsh-web-app bundle）· Web 工作台 :3092（token 认证）· Python venv 内装 pptx-designer + pillow 13.0.0 / lxml 6.2.1 / numpy 2.5.5 · 渲染用本机 LibreOffice + Poppler（soffice 转 PDF、pdftoppm 转 PNG）· 模型通道 DeepSeek V4.1 Flash 1214 (TokenPlus)",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "仓库与 Python 包静态检查未见 eval/exec 动态执行、凭据读取或隐蔽外传；插件只在本机生成 PPTX/PDF/PNG，ThemeComposer 的主题预设来自本地 JSON（resolved-theme-v1.json）；渲染走本机 soffice 与 pdftoppm 子进程，路径由使用者指定。需注意本插件依赖 `pip install pptx-designer` 从 PyPI 拉取第三方包，属供应链扩张点。限制：仓库与 PyPI 包未逐行审计、未动态抓包。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "按 README 的 installer/install.py 流程安装 Skill 到 DSH 技能目录，并用 venv pip 安装 pptx-designer 成功（pillow 13.0.0 / lxml 6.2.1 / numpy 2.5.5 落地）；Skill 被 DSH 正确发现并能触发。新建空 profile 时仅挂 dsh-base 会缺 webServer 服务，须补 @deepseek-ai/dsh-web-app bundle（首次补装被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下，需为 koffi 加 allowBuilds 白名单）；仓库 installer 的默认参数面向 opencode 等其他宿主（README 示例为 --platform opencode），面向 DSH 需自行适配。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "全中文产出与中文界面：实测生成的三份 PPTX 全部为中文内容（旧书店主题 5 页、运营复盘 3 页、风格勘察 3 页），中文渲染正常；PyPI 与 Ubuntu 源国内可直连；实测模型通道走国内 TokenPlus。限制：README 正文以英文为主，中文仅部分说明；渲染需要的中文字体依赖本机已装（实测用 Microsoft YaHei 回退），纯净环境需自备中文字体。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "Skill 为文件形态，移除目录即可恢复；Python 运行包安装在独立 venv 内（AGIDSH-E-2026-0022/venv），删除 venv 即彻底清除。残留：本轮实测产物目录 ~/dsh-live/artifacts/ppt-skill/（含 3 份 pptx、contact-sheet.png 与 ppt_tasks/ 下的构建脚本、PDF 与逐页 PNG）与 Agent 自建的渲染脚本 render.sh、字体配置与依赖下载脚本，属用户数据与使用者自建脚本，未随 Skill 移除自动清理。"
+      }
+    ],
+    "cap": null,
+    "gateNote": "无硬门槛封顶。warn 级：非 npm 分发，需手动 clone + Python venv + Skill 注册三步；渲染依赖 LibreOffice/Poppler 与中文字体，纯净 Linux 环境需自行补齐（实测首轮三次主任务全卡在依赖闭包与字体）；仓库无 Release 与 tag，版本以 main 快照为准；卸载后 venv 与产物需自行清理。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯但路径特殊：GitHub sunchaokun/PPT-Design-Skill（563 星 / MIT / created 2026-07-09 / pushed 2026-09-16 / 14+ topics 含 codex-skill、claude-code-skills），无 Release 资产、无 tag；核心能力来自 PyPI 上的 pptx-designer 包（本轮在独立 venv 内 pip 安装，实测装入 pillow 13.0.0、lxml 6.2.1、numpy 2.5.5）。许可为 MIT，属最宽松的一档。权限面克制：Skill 只在本机生成 PPTX/PDF/PNG，主题预设来自本地 resolved-theme-v1.json，渲染调用本机 soffice/pdftoppm 子进程，不联外网、不读用户凭据、无账号要求。需标注的供应链扩张点：安装会从 PyPI 引入第三方 Python 包，并可选择 winget 装桌面软件（README 明写「桌面软件不会被静默安装」，须显式执行）——作者在这一点上做了正确处理。限制：仓库与 PyPI 包未逐行审计、未动态抓包；版本无 tag 锚定。",
+      "userReason": "563 星 MIT，但得自己 clone 仓库再装 PyPI 包，不是装个 npm 就完事；它不会偷偷装桌面软件，这点做得对。",
+      "items": {
+        "scan": {
+          "score": 3.5,
+          "reason": "仓库与 venv 内 pptx-designer 静态检查未见 eval/exec 动态执行、无 ~/.ssh 与 ~/.aws 凭据读取、无隐蔽外传；主题数据来自本地 JSON 文件（resolved-theme-v1.json），渲染调用本机 soffice 与 pdftoppm 子进程且路径由使用者指定。扣分：安装链从 PyPI 引入 pillow/lxml/numpy 等第三方包，属供应链扩张点，PyPI 包未逐行审计；渲染脚本 render.sh 为 Agent 本轮自建，其内容未经第三方审计。",
+          "userReason": "没看到读密钥或往外发的东西；不过它会从 PyPI 拉包，这个链我没法逐个审。"
+        },
+        "permission": {
+          "score": 4,
+          "reason": "权限与功能匹配：生成与渲染全在本机，产物落 ~/dsh-live/artifacts/ppt-skill/；不联外网、不读凭据、无账号；README 明确「PPTX 的生成本身只依赖 Python 包 pptx-designer」「LibreOffice 是无 PowerPoint 环境下的渲染后备方案，不是 PPTX 生成器」，对可选依赖的定位不含糊。安装器行为克制：README 实测原文「安装器会检查 PATH、Windows 默认安装目录和注册表中的 LibreOffice，不会因为 soffice.exe 没有加入 PATH 就误报未安装。桌面软件不会被静默安装；如果需要使用 winget 显式安装 LibreOffice 和 Poppler」——作者明确不静默装桌面软件。扣分：Agent 实测中自建了 render.sh、字体配置与 .tools/getdeps.py 等脚本并留在工作目录。",
+          "userReason": "它不偷偷装软件，要装得你点头；生成全在本机，这点让人安心。"
+        },
+        "supplyChain": {
+          "score": 3,
+          "reason": "GitHub sunchaokun/PPT-Design-Skill（563 星 / MIT / archived false / default_branch main / pushed 2026-09-16T10:10:01Z / created 2026-07-09T04:03:02Z），topics 含 ai-coding-tools、claude-code-skills、codex-skill 等；无 GitHub Release、无 tag、assets 为空。核心运行包 pptx-designer 走 PyPI 安装，本轮 venv 实测装入 pillow 13.0.0、lxml 6.2.1、numpy 2.5.5，但 PyPI 包的版本与校验值本轮未逐一核对。扣分事实：版本无 tag 与 Release 锚定（只能取 main 快照，无法复现「同一版本」）；双通道分发（GitHub Skill + PyPI 包）两条链的版本一致性未核对；star 数 563 在同批属中下水平。",
+          "userReason": "仓库没打 tag 也没 Release，只能拿 main；包是 PyPI 上的，两个地方版本对不对得上没法确认。"
+        },
+        "domestic": {
+          "score": 3.5,
+          "reason": "产出全中文且渲染正常：实测三份 PPTX 的中文内容逐字正确（封面「一家旧书店的每日手记 / 把每一天，写在旧书的扉页上」、目录页四段、三本荐书《小王子》《城南旧事》《沉默的大多数》含作者与荐语、致谢页「今天的日记 / 明天，旧书店的灯还亮着」）；PyPI 与 Ubuntu 源国内可直连；模型通道走国内 TokenPlus。扣分事实：README 正文以英文为主、中文仅部分说明；渲染所需中文字体依赖本机已装（实测以 Microsoft YaHei 回退渲染），纯净环境需自行安装 Noto SC 等 CJK 字体，Agent 首轮即为此卡住并尝试下载字体。",
+          "userReason": "做出来的中文很地道；但文档是英文的，字体也得自己备，纯净环境第一轮就卡在这。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：clone 仓库 → installer 注册 Skill 到 DSH 技能目录 → venv pip 安装 pptx-designer（pillow 13.0.0 / lxml 6.2.1 / numpy 2.5.5）→ 补 web-app bundle 后 :3092 正常激活。6 条任务实测：T-01 三次同题均产出真 pptx（old-bookshop-tomorrow-diary.pptx，37,643B，5 页），内容为完整中文文案（封面/目录/故事页/三本荐书/致谢），但三次全部卡在渲染环节——Agent 自行写依赖闭包解析脚本（读 deb 的 Depends 字段递归下载解包）拉齐 LibreOffice 共享库，并尝试下载 Noto SC 中文字体，代价是 1.1M–1.2M tok 与大量 bash 步骤；T-02 交付 2026年12月运营复盘.pptx（50,774B，3 页深色商务风格）并用本机 LibreOffice + Poppler 完成 PPTX→PDF→PNG 渲染，产出 contact-sheet.png，5M tok；T-03 「不存在的风格 xyz」交付 44,208B 的 3 页勘察稿，准确记录 ThemeComposer.compose 未抛异常、按默认 professional mood 静默解析为 midnight-navy/swiss-style/accent-bar/grid-2x2、fallbacks 与 warnings 均为空，并给出复现命令；T-04 负样本 3s 答「2」、未调任何工具。卸载可逆：Skill 为文件形态、venv 可整体删除；残留为产物目录与 Agent 自建脚本。",
+      "userReason": "PPTX 是真的能用那种，文案写得有味道；就是渲染那一步得自己扛一大半环境债，三次都栽在共享库和字体上。",
+      "items": {
+        "install": {
+          "score": 3,
+          "reason": "按 README 的 installer/install.py 流程安装成功，venv 内 pip install pptx-designer 落地（pillow 13.0.0、lxml 6.2.1、numpy 2.5.5）；Skill 被 DSH 正确发现并能触发。扣分事实：全流程需 clone 仓库 + 建 venv + pip 安装 + Skill 注册四步，README 的安装示例面向 opencode（--platform opencode），面向 DSH 需自行适配；新建 profile 须补 @deepseek-ai/dsh-web-app bundle，且首次补装被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下（需为 koffi 加 allowBuilds 白名单）。",
+          "userReason": "四步才能用起来，示例还是给 opencode 写的；DSH 这边得自己改。"
+        },
+        "stability": {
+          "score": 3.5,
+          "reason": "核心能力稳定：T-01 三次同题均产出结构完整的真 pptx（5 页，37,643B，中文文案逐页正确），T-02、T-03 各自产出 3 页 pptx（50,774B / 44,208B）并通过 validate_resolved_theme 与逐页 PNG 检查（无溢出、重叠、裁切）。不稳定的是环境侧：T-01 三次全部卡在渲染——Agent 需自写 .tools/getdeps.py 递归解析 deb Depends 闭包下载共享库，且两次脚本因语法错误与包名猜测失败而返工（Failed: Fix syntax error in dependency script、Fix leading comma、Fix regex prefix）；中文字体缺失也需另行下载。扣分：产物质量稳定但达成路径的稳定性依赖使用者自行补齐环境。",
+          "userReason": "PPTX 每次都出得来，就是环境那摊事每次都得重打一遍补丁。"
+        },
+        "errorHandling": {
+          "score": 4,
+          "reason": "失败与异常的表达准确且不掩饰：T-03 明确指出「ThemeComposer().compose(style=\"不存在的风格 xyz\", seed=20261226)：调用成功，没有异常；但 style 不在 available_presets() 返回的 10 个预设中」并给出实际解析结果与「fallbacks=[]、warnings=[]」，第三页明写「如实汇报：0 exceptions raised、没有任何异常信息可汇报」，还附复现命令 python -c \"from pptx_designer.renderer.theme import ThemeComposer; ...\"；T-02 如实交代「本机没有 PowerPoint，我使用本机已有的 LibreOffice 和 Poppler 完成 PPTX→PDF→PNG，脚本是 render.sh」与「主题解析出的字体（无中文字形）在中文内容上统一换成了微软雅黑，在 Windows/Office 上可直接显示」；渲染失败时也如实报告而非假装成功。扣分：依赖闭包解析的多次失败在轨迹中较零碎，缺少一句总结性归因。",
+          "userReason": "它说「没有异常」也把复现命令给我了，不装作出错了；渲染用什么备选也交代得清楚。"
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "Skill 为文件形态，移除目录即恢复；Python 运行包装在独立 venv（AGIDSH-E-2026-0022/venv）内，删除 venv 即彻底清除，无系统级安装痕迹。残留：~/dsh-live/artifacts/ppt-skill/ 下 3 份 pptx、contact-sheet.png 与 ppt_tasks/ 内的构建脚本/PDF/逐页 PNG，以及 Agent 自建的 render.sh、字体配置与 .tools/getdeps.py——属用户数据与使用者自建脚本，Skill 移除不会自动清理。",
+          "userReason": "插件和 Python 包都卸得干净，系统没留痕；产物和自己写的脚本得自己收拾。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "能力边界在实测中被精确刻画：ThemeComposer 有 10 个预设，未登记的风格名不触发 ValueError 而是按默认 professional mood 静默解析，且 style 参数在 generate_ppt 中被记为 ignored_arguments——这条「静默回退」行为正是本插件最该记录的特性。触发面：Skill 通过技能目录被 Agent 引用，负样本「1 + 1 等于几？只回答数字，不要调用任何设计工具」实测 3s 答「2」、1 turn，未触发任何生成。I/O 清晰：输入为 query 或 content={title, slides} 两种路径，输出为原生可编辑 PPTX（16:9、全为原生文本与形状、无 PICTURE 对象），并附 validate_resolved_theme 校验与逐页 PNG 目检。场景匹配：S02「做图 · 做视频 · 做演示」中它是唯一产出真 .pptx 的插件——与 0023 的网页 PPT、0027 的 HTML 设计工作台、0025 的结构图形成格式分工。扣分：theme 的静默回退会让用户误以为自定义风格生效。",
+      "userReason": "它能出真 pptx，这点同批没人比；不过写个不存在的风格它不报错、悄悄给你默认那套，这个得知道。",
+      "items": {
+        "boundary": {
+          "score": 4,
+          "reason": "边界刻画精确并在实测中被完整探测：ThemeComposer.compose(style=\"不存在的风格 xyz\", seed=20261226) 返回 resolved=midnight-navy/swiss-style/accent-bar/grid-2x2 且 0 异常、fallbacks=[]、warnings=[]；generate_ppt(query=..., style=...) 记录 style 为 ignored_arguments，slide_count=5；generate_ppt(content={...}, style=...) 记录 ignored_arguments 且 slide_count=0（不生成页面）亦无异常——三条路径的差异被逐条记录并写入第三页幻灯片本体。扣分事实：这种静默回退对普通用户是陷阱（以为自定义风格生效）；README 未把「未登记风格不报错」写进边界说明。",
+          "userReason": "它把三种调用方式的不同表现都摸清了；就是不报错这个默认行为，容易让人误会。"
+        },
+        "trigger": {
+          "score": 3.5,
+          "reason": "触发面清晰：Skill 形态，通过 DSH 技能目录被引用后 Agent 直接调用 pptx_designer 的 generate_ppt / ThemeComposer / validate_resolved_theme；实测 T-03 中 Agent 精确复现了库级调用并记录返回字段。T-04 负样本「1 + 1 等于几？只回答数字，不要调用任何设计工具」实测 3s 答「2」，1 turn / 1 step、未触发任何生成工具。扣分：Skill 的触发依赖 Agent 主动引用技能名，插件未在 DSH 侧栏提供显式入口，弱于同批的侧栏工作台类插件。",
+          "userReason": "让它算数就只算数；不过它是技能不是侧栏工具，得 Agent 主动想起来用。"
+        },
+        "ioClarity": {
+          "score": 4,
+          "reason": "输入输出契约清晰：generate_ppt 支持 query 与 content={title, slides} 两条路径，输出为原生可编辑 PPTX（实测 16:9，全部为原生文本与形状、无 PICTURE 对象），并提供 validate_resolved_theme(theme) 校验与 resolved-theme-v1.json 的 semantic_roles 完整语义色表（background/surface/border/ink/muted/accent/accent-secondary/success/warning/danger）。T-02 还给出配套产物（contact-sheet.png、ppt_tasks/ops-review-dec-2026/ 下的完整构建脚本、PDF 与逐页 PNG）。扣分：style 参数被记入 ignored_arguments 的行为未在输出结构中显式暴露给使用者，只能靠阅读库源码或调用记录得知。",
+          "userReason": "输入两条路、输出是能编辑的真 pptx，还附整套构建脚本和逐页图；就是 style 被忽略这件事不写在结果里。"
+        },
+        "scenarioMatch": {
+          "score": 4.5,
+          "reason": "在 S02「做图 · 做视频 · 做演示」场景中，0022 是唯一产出真 .pptx 的插件：实测 T-01 交付 5 页中文 PPTX（封面「一家旧书店的每日手记」、目录页「今天想和你聊四件事」、故事页「旧书不是旧，是等人再翻开」、三本荐书页、致谢页「今天的日记 / 明天，旧书店的灯还亮着」），T-02 交付 3 页深色商务运营复盘，T-03 交付 3 页风格勘察稿。与 0023 的网页 PPT（HTML，附演讲者模式）、0027 的 Design Studio（可交互 HTML 工作台）、0025 的 draw.io（结构图）形成格式层面的明确分工——它独占「真 PPTX 可编辑交付」这一格。扣分：产出为 .pptx 而非幻灯片演示包，无演讲备注与母版管理。",
+          "userReason": "同批里只有它能出真 pptx，而且中文排版还挺讲究；就是没有演讲稿功能。",
+          "evidence": [
+            "实测 T-01 交付真 pptx：old-bookshop-tomorrow-diary.pptx 37,643B / 5 页，逐页中文文案完整——slide1 封面「一家旧书店的每日手记 / 旧书店 / 明日日记 / 把每一天，写在旧书的扉页上 / 今日分享 · 一间慢慢生活的社区旧书店」；slide2 目录「今天想和你聊四件事」+ 01–04 四段；slide3 故事页「旧书不是旧，是等人再翻开」+「明日日记第 47 页」+ 扉页引文「读到这里天黑了，明天再来。」；slide4 三本荐书《小王子》圣埃克苏佩里/《城南旧事》林海音/《沉默的大多数》王小波，各带荐语与取书位置「靠窗书架 · 第 2 格」「进门右手 · 文学架」「柜台旁 · 随笔架」；slide5 致谢「今天的日记 / 明天，旧书店的灯还亮着，等你带走一本书」；每页含页码 01/05–05/05 与「旧书店 · 明日日记」页脚",
+            "实测 T-02 交付 2026年12月运营复盘.pptx 50,774B / 3 页深色商务风格，并渲染出 contact-sheet.png 三页渲染总览图",
+            "实测产物结构核查：PPTX 共 3 页、比例 16:9、全部为原生文本与形状，没有 PICTURE 对象（可在 PowerPoint 中直接改字改版式）",
+            "同批分工可核：0023 產出网页 PPT（HTML，附演讲者模式与提词卡）、0027 产出可交互设计工作台 HTML、0025 产出 .drawio 结构图，0022 独占真 .pptx 可编辑交付这一格",
+            "扣分事实：产出为 .pptx 而非完整演示包，无演讲备注与母版管理"
+          ]
+        }
+      }
+    },
+    "convention": {
+      "reason": "文档与工程规范度尚可：README 分节讲清定位（真实案例 / 安装说明 / 主题系统 / 示例），安装章节给出 installer/install.py 与 check_runtime.py 的用法，并明确区分「Skill 安装」与「Python 运行包安装」两件事；Python 包 pptx-designer 走 PyPI 正式发布，主题系统有 resolved-theme-v1.json 的语义色表与 10 个预设。渐进式披露做得好：主题用「semantic roles + mood」抽象（用户给的是 mood，库解析出 palette/fonts/decoration/layout 四原子），Agent 实测正是读 references/ 与库 schema 后按语义角色填内容。渐进式披露的一个反例：README 正文以英文为主，中文使用者要多读一层。版本治理是最大短板——无 tag、无 Release、main 直接当版本用。限制：仓库无版本锚点导致复现性弱。",
+      "userReason": "文档和主题系统的抽象做得挺专业；就是没有版本号，出了事没法回溯到具体版本。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "结构分层清晰：仓库根含 installer/（install.py 与 check_runtime.py）、skill/（SKILL.md、scripts/、references/）、examples/（含真实案例 README）；Python 包 pptx-designer 独立发布在 PyPI，主题系统集中在 renderer/theme 的 ThemeComposer（compose 与 available_presets），预设与解析结果落在 resolved-theme-v1.json。职责分离得当——Skill 管流程、库管渲染、主题 JSON 管设计令牌。扣分：仓库无 tag/Release 目录约定，版本锚定缺失。",
+          "userReason": "安装器、技能、示例、主题各归各位；就是没有版本目录这种规矩。"
+        },
+        "docs": {
+          "score": 3.5,
+          "reason": "README 覆盖关键决策点：安装分两层并明确「仓库根目录的 install.py 仅用于安装 Python 运行包 pptx-designer，不会把 Skill 注册到编码工具中」；对 LibreOffice 的可选性给了专门小节「LibreOffice 为什么是可选依赖？」，说明「PPTX 的生成本身只依赖 Python 包 pptx-designer，不要求安装 LibreOffice」并区分有/无 PowerPoint 两条渲染路径；还写明检查命令 python skill/scripts/check_runtime.py 与 winget 显式安装口径。扣分：正文以英文为主、中文仅部分说明；两个真实前置未在主线显著位置出现——新建 profile 须补 web-app bundle，以及渲染需本机有 LibreOffice/Poppler/中文字体（缺一即无法出图）。",
+          "userReason": "英文为主但关键问题都答了；中文字体和渲染器这两个坑不在最前面。"
+        },
+        "progressive": {
+          "score": 4,
+          "reason": "渐进式披露体现在主题抽象层：用户只需给 mood 或 style 名，库负责解析为 palette / fonts / decoration / layout 四个原子，Agent 实测正是读 references 与库 schema 后按 semantic_roles 填内容，而不是手写具体色值；install 侧也分层——先装 Python 运行包、再注册 Skill、再用 check_runtime.py 自检；渲染是可选后备（无 PowerPoint 时用 soffice + Poppler）。扣分：用户要深入改主题时仍需读 Python 源码与 JSON schema，无面向使用者的主题定制文档。",
+          "userReason": "给个氛围词它自己配整套配色字体版式，这层抽象做得尚可；想深改就得读源码。"
+        },
+        "versioning": {
+          "score": 2.5,
+          "reason": "版本治理是本插件最弱项：GitHub 实测无 Release 资产、无 tag，版本只能取 main 分支快照（pushed_at 2026-09-16T10:10:01Z），无法锚定「同一版本」；核心能力另走 PyPI 的 pptx-designer 独立版本号，两条分发链的版本对应关系未在仓库内声明；README 无 CHANGELOG 的版本对照表。扣分依据：无法用 tag 复现任一次评测结论，只能记录 pushed_at 与 PyPI 安装快照作为准线。",
+          "userReason": "没有版本号这件事最要命——回头想复现今天的结果都难。",
+          "evidence": [
+            "GitHub API 实测 sunchaokun/PPT-Design-Skill：无 tag 锚定、无 Release 资产（assets 为空），default_branch main，pushed_at 2026-09-16T10:10:01Z，created 2026-07-09T04:03:02Z，stars 563，license MIT，archived false",
+            "版本只能取 main 分支快照：本轮评测记录的准线为 pushed_at 2026-09-16T10:10:01Z 与 PyPI 安装快照，无法复现「同一版本」",
+            "双通道分发未做版本对齐声明：核心运行包 pptx-designer 走 PyPI 独立版本号，与 GitHub Skill 之间无版本对应关系说明",
+            "README 无 CHANGELOG 版本对照表，无迁移说明",
+            "扣分依据：无法用 tag 或 release 锚定任一次评测结论，复现性弱于同批有版本号的插件（0020 rc.17、0024 3.28.1、0027 2.12.3）"
+          ]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "任务完成质量：T-01 三次同题均产出真 pptx（old-bookshop-tomorrow-diary.pptx，37,643B，5 页，中文文案逐页完整——封面「一家旧书店的每日手记 / 把每一天，写在旧书的扉页上」、目录「今天想和你聊四件事」、故事页「旧书不是旧，是等人再翻开」含「明日日记第 47 页」旁注、三本荐书《小王子》《城南旧事》《沉默的大多数》含作者/荐语/取书位置、致谢「今天的日记 / 明天，旧书店的灯还亮着」），并附页码 01/05–05/05 与「旧书店 · 明日日记」页脚；T-02 交付 2026年12月运营复盘.pptx（50,774B，3 页深色商务）并用本机 LibreOffice + Poppler 完成 PPTX→PDF→PNG 与 contact-sheet.png；T-03 交付「不存在的风格 xyz.pptx」（44,208B，3 页勘察稿），把三个调用路径的实际返回字段与「0 exceptions raised」如实写进幻灯片本体并附复现命令。成本：T-01 三次各 1.1M–1.2M tok / 29–31 steps，T-02 5M tok / 74 steps，T-03 6.4M tok / 88 steps。增益：产出是原生可编辑的 PowerPoint 文件（16:9、全文本与形状、无 PICTURE 对象），配合 validate_resolved_theme 与逐页 PNG 目检（无溢出/重叠/裁切），可交付度在同批最高。风险意识：字体回退与渲染备选方案均如实交代。",
+      "userReason": "真 pptx，能直接拿去改；文案有味道，渲染图也出了。代价是 token 烧得凶，失败那三次更烧。",
+      "items": {
+        "completion": {
+          "score": 4,
+          "reason": "T-01 三次同题全部产出真 pptx：old-bookshop-tomorrow-diary.pptx 37,643B / 5 页，逐页中文文案完整（封面「一家旧书店的每日手记」「把每一天，写在旧书的扉页上」；目录「今天想和你聊四件事」+ 01–04 四段；故事页「旧书不是旧，是等人再翻开」+「明日日记第 47 页」+ 扉页引文「读到这里天黑了，明天再来。」；三本荐书《小王子》圣埃克苏佩里/《城南旧事》林海音/《沉默的大多数》王小波，各带荐语与取书位置；致谢「今天的日记 / 明天，旧书店的灯还亮着」），页脚含页码 01/05–05/05；T-02 交付 2026年12月运营复盘.pptx 50,774B / 3 页并完成 PPTX→PDF→PNG；T-03 交付 不存在的风格 xyz.pptx 44,208B / 3 页；T-04 负样本 3s 答「2」未调工具。扣分事实：T-01 三次的渲染环节全部未完成（自建依赖闭包解析脚本拉 LibreOffice 共享库、两次脚本返工、中文字体另行下载），首轮无一次端到端出图；T-02 明写「主题解析出的字体（无中文字形）在中文内容上统一换成了微软雅黑」。",
+          "userReason": "pptx 每次都出得来，文案也完整；就是三次渲染都没跑通，全靠自己补环境。"
+        },
+        "gain": {
+          "score": 4.5,
+          "reason": "增益是格式的不可备选性：产出为原生可编辑 PPTX——实测 16:9 比例、全部为原生文本与形状、无 PICTURE 对象，用户在 PowerPoint 里可直接改字改版式，不受截图或网页导出所限；配套 validate_resolved_theme(theme) 校验与逐页 PNG 目检（实测无溢出、重叠、裁切）；T-02 另附 contact-sheet.png 与 ppt_tasks/ops-review-dec-2026/ 下的完整构建脚本、PDF 与逐页 PNG，形成可复现的构建链；T-03 甚至把行为勘察做成幻灯片本体，是同批唯一一份「工具行为说明书」。",
+          "userReason": "给的是能改的 pptx，不是图；连构建脚本和逐页图都留着了。",
+          "evidence": [
+            "实测产物为原生可编辑 PPTX：T-01 37,643B / 5 页，T-02 50,774B / 3 页，T-03 44,208B / 3 页；解包实测比例 16:9、全部为原生文本与形状、无 PICTURE 对象，用户在 PowerPoint 里可直接改字改版式，不受截图或网页导出所限",
+            "配套校验链实测可用：validate_resolved_theme(theme) 通过，Agent 逐页检查 PNG 后确认没有溢出、重叠或裁切",
+            "T-02 附可复现构建链：完整构建脚本、PDF 与逐页 PNG 落在 /home/uwind/dsh-live/artifacts/ppt-skill/ppt_tasks/ops-review-dec-2026/ 下，另有 contact-sheet.png 三页渲染总览图",
+            "T-03 把行为勘察做成幻灯片本体：第三页写明「调用记录（3 个调用，0 个异常）」「fallbacks [] / warnings []」「0 exceptions raised」「没有任何异常信息可汇报」，并附复现命令 python -c \"from pptx_designer.renderer.theme import ThemeComposer; print(ThemeComposer().compose(style=\\\"不存在的风格 xyz\\\", seed=20261226)[\\\"source\\\"])\"",
+            "T-03 第二页给出 resolved-theme-v1.json 的完整 semantic_roles 语义色表（background #0A1E3D / surface #1A2E4A / border #2A3E5A / ink #F0F4F8 / muted #8A9BB5 / accent #E8A838 / accent-secondary / success / warning / danger #FF6B6B）与 typography、decoration、layout 解析结果"
+          ]
+        },
+        "cost": {
+          "score": 2.5,
+          "reason": "成本是本插件最重的一项：T-01 三次各 1.1M–1.2M tok（29–31 steps）且三次全部消耗在环境依赖上（自写 deb Depends 闭包解析、两次脚本返工、字体下载）；T-02 5M tok / 74 steps；T-03 6.4M tok / 88 steps。安装侧另需 clone 仓库 + 建 venv + pip 装 pptx-designer（pillow 13.0.0 / lxml 6.2.1 / numpy 2.5.5）+ LibreOffice + Poppler + 中文字体。收益侧：产出为可编辑 pptx，价值密度高；但本轮环境债由 Agent 自行偿还，是成本虚高的主因。",
+          "userReason": "六百多万 token 一份勘察稿，五百万一份复盘；大头都花在补环境上了。",
+          "evidence": [
+            "T-01 三次同题各耗 1.1M–1.2M tok / 29–31 steps，且三次消耗几乎全在环境依赖上（自写 .tools/getdeps.py 递归解析 deb Depends 闭包、两次脚本返工、下载 Noto SC 中文字体）",
+            "T-02 实测 Usage 5M tok / 74 steps / 1 turns / 225 tok/s / Cache hit 98%",
+            "T-03 实测 Usage 6.4M tok / 88 steps / 1 turns / 225 tok/s / Cache hit 98%",
+            "安装侧成本另计：clone 仓库 + 建 venv + pip 安装 pptx-designer（实测 pillow 13.0.0 / lxml 6.2.1 / numpy 2.5.5）+ 需本机具备 LibreOffice（soffice）、Poppler（pdftoppm）与中文字体",
+            "扣分依据：同批对照 0023 主任务 1.3M–1.4M tok、0024 任务 126K–289K tok，0022 单任务高出数倍，主因是环境债由 Agent 自行偿还而非插件自身算力需求"
+          ]
+        },
+        "delight": {
+          "score": 4,
+          "reason": "意外收获点有三处：一是交付形态真——同批唯一给出可在 PowerPoint 里继续编辑的 .pptx；二是文案水准明显高于工具类插件的常见水平（扉页引文「读到这里天黑了，明天再来。」、取书位置「靠窗书架 · 第 2 格」「进门右手 · 文学架」、致谢页「明天，旧书店的灯还亮着，等你带走一本书」）；三是 T-03 的诚实——不存在的风格不报错这件事，它做成了一份 3 页勘察 pptx 讲清楚，还附了 python -c 复现命令。扣分：文案虽好，渲染三次都没跑通，用户拿到文件却看不到图，情绪上有落差。",
+          "userReason": "文案写得真有味道；但我想看图，三次都没看到，这就有点泄气。"
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件 PPT-Design-Skill（GitHub sunchaokun/PPT-Design-Skill，563 星 MIT / created 2026-07-09 / pushed 2026-09-16 / 无 Release 无 tag；核心运行包为 PyPI 上的 pptx-designer，本轮在独立 venv 装入 pillow 13.0.0 / lxml 6.2.1 / numpy 2.5.5）。它是同批唯一产出真 .pptx 的插件：安装走 clone 仓库 + installer/install.py 注册 Skill + venv 装 Python 包三步（README 示例面向 opencode，面向 DSH 需自行适配），渲染用本机 LibreOffice + Poppler（soffice→PDF→pdftoppm→PNG），中文字体依赖本机已装。在独立 ppt profile + :3092 Web 工作台下实测 6 条：T-01 三次同题全部产出真 pptx（old-bookshop-tomorrow-diary.pptx，37,643B，5 页，中文文案逐页完整——封面「一家旧书店的每日手记 / 把每一天，写在旧书的扉页上」、目录「今天想和你聊四件事」、故事页「旧书不是旧，是等人再翻开」含扉页引文「读到这里天黑了，明天再来。」、三本荐书《小王子》《城南旧事》《沉默的大多数》含作者与取书位置、致谢「今天的日记 / 明天，旧书店的灯还亮着」），但三次渲染全部未通——Agent 自写 deb Depends 闭包解析脚本拉 LibreOffice 共享库并两次返工、中文 CJK 字体另行下载，各耗 1.1M–1.2M tok；T-02 交付 2026年12月运营复盘.pptx（50,774B，3 页深色商务）并完成 PPTX→PDF→PNG 与 contact-sheet.png，5M tok / 74 steps；T-03「不存在的风格 xyz」交付 44,208B 的 3 页勘察 pptx，准确记录 ThemeComposer.compose 未抛异常、按默认 professional mood 静默解析为 midnight-navy/swiss-style/accent-bar/grid-2x2、fallbacks 与 warnings 均为空、style 在 generate_ppt 中被记为 ignored_arguments、content 路径 slide_count=0，并附 python -c 复现命令；T-04 负样本 3s 答「2」未调工具。全程 0 pageerror。产出为原生可编辑 PPT（16:9、全文本与形状、无 PICTURE 对象），经 validate_resolved_theme 与逐页 PNG 目检（无溢出/重叠/裁切）。卸载可逆（Skill 文件形态 + venv 可整体删除，系统无痕），残留为产物目录与 Agent 自建的 render.sh/字体配置/getdeps.py。硬门槛 security/installable/domestic pass，uninstallable warn。局限：无 tag/Release 版本锚点，复现性弱；README 英文为主且未把两个真实前置（web-app bundle、渲染需 LibreOffice/Poppler/中文字体）写进主线；未登记风格名静默回退是陷阱；成本高（最高 6.4M tok）；仅 PPTX 输出，无演讲备注与母版管理。L1 单轮实测，针对 main 分支快照 + DSH 0.3.0-rc.4。",
+  "userSummary": "一句话：这是 563 星的 MIT 技能，同批唯一能产出真 .pptx 的插件，中文文案水准相当高（扉页引文、取书位置都写到位），但渲染要自己扛 LibreOffice 共享库和中文字体，代价是 token 烧得凶。注意事项：没有版本号和 Release，回头复现困难；写不存在的风格它不报错、悄悄给你默认那套；装法示例是给 opencode 的，DSH 要自己改。",
+  "pros": [
+    "同批唯一交付真 .pptx：实测 16:9、全原生文本与形状、无 PICTURE 对象，可直接在 PowerPoint 里改",
+    "文案水准明显高于工具类插件：扉页引文「读到这里天黑了，明天再来。」、取书位置「靠窗书架 · 第 2 格」、致谢「明天，旧书店的灯还亮着」",
+    "T-03 把「不存在的风格」做成一份 3 页勘察 pptx，讲清三个调用路径的实际返回字段并附 python -c 复现命令，是同批唯一一份工具行为说明书",
+    "主题抽象做得专业：用户给 mood，库解析为 palette / fonts / decoration / layout 四原子 + semantic_roles 语义色表，不手写色值",
+    "构建链可复现：T-02 附完整构建脚本、PDF、逐页 PNG 与 contact-sheet.png；经 validate_resolved_theme 与逐页 PNG 目检（无溢出/重叠/裁切）",
+    "安装器不静默装桌面软件，README 明写需显式 winget，态度克制",
+    "负样本干净：「1 + 1 等于几」3s 答「2」，1 turn，未触发任何生成工具",
+    "渲染备选方案交代清楚：明写「本机没有 PowerPoint，我使用本机已有的 LibreOffice 和 Poppler 完成 PPTX→PDF→PNG」"
+  ],
+  "cons": [
+    "没有 tag 也没有 Release，版本只能取 main 快照，任一次结论都无法复现到确定版本",
+    "渲染前置未在 README 主线突出：需本机有 LibreOffice、Poppler 与中文字体，缺一即无法出图",
+    "T-01 三次渲染全部未通，Agent 自写 deb Depends 闭包解析脚本并两次返工，另需下载 CJK 字体",
+    "成本高：T-01 三次各 1.1M–1.2M tok，T-02 5M tok / 74 steps，T-03 6.4M tok / 88 steps",
+    "未登记的风格名静默回退到默认 professional mood（fallbacks 与 warnings 均为空），用户可能误以为自定义风格生效",
+    "安装四步且示例面向 opencode（--platform opencode），面向 DSH 需自行适配；新建 profile 还须补 web-app bundle",
+    "README 正文以英文为主、中文仅部分说明；仅输出 PPTX，无演讲备注与母版管理",
+    "卸载后 venv 与产物目录 ~/dsh-live/artifacts/ppt-skill/ 及 Agent 自建的 render.sh、字体配置、getdeps.py 需自行清理"
+  ],
+  "facts": {
+    "maxCost": "T-01 三次各 1.1M–1.2M tok / 29–31 steps（含自建依赖闭包解析与字体下载的返工），T-02 5M tok / 74 steps，T-03 6.4M tok / 88 steps，T-04 9s / 577B；渲染链为本机 LibreOffice + Poppler（soffice→PDF→pdftoppm→PNG），中文字体走 Microsoft YaHei 回退。安装侧 venv 内 pillow 13.0.0 + lxml 6.2.1 + numpy 2.5.5。产物落在 ~/dsh-live/artifacts/ppt-skill/（37,643B / 50,774B / 44,208B 三份 pptx、contact-sheet.png、ppt_tasks/ 下的构建脚本与 PDF 与逐页 PNG）。",
+    "six": {
+      "price": "开源免费（MIT）；非 npm 分发——clone 仓库 + installer/install.py 注册 Skill + venv pip 安装 pptx-designer，渲染依赖本机 LibreOffice 与 Poppler；实测 T-02 交付真 pptx 约 5M tok / 74 steps、T-03 勘察稿 6.4M tok / 88 steps，价值密度高但 token 消耗重。",
+      "network": "产出与文档均以英文为主，中文仅部分说明（README 正文的安装与 LibreOffice 章节）；实测生成的三份 PPTX 全部为中文内容且中文渲染正常（封面「一家旧书店的每日手记」、目录「今天想和你聊四件事」、三本荐书含作者与取书位置、致谢「明天，旧书店的灯还亮着」）；PyPI 与 Ubuntu 源国内可直连，模型通道走国内 TokenPlus。限制：渲染所需中文字体依赖本机已装（实测用 Microsoft YaHei 回退），纯净环境需自备 Noto SC 等 CJK 字体。",
+      "privacy": "插件只在本机生成 PPTX/PDF/PNG，不联外网、不读用户凭据、无账号要求；主题预设与解析结果存本地 resolved-theme-v1.json；渲染调用本机 soffice 与 pdftoppm 子进程且路径由使用者指定；README 明写桌面软件不会被静默安装，需显式 winget。限制：PyPI 引入的 pillow/lxml/numpy 等第三方包未逐行审计、未动态抓包；Agent 自建的 render.sh、字体配置与 .tools/getdeps.py 未经第三方审计。",
+      "residue": "Skill 为文件形态，移除目录即恢复；Python 运行包装在独立 venv（AGIDSH-E-2026-0022/venv）内，删除 venv 即彻底清除，无系统级安装痕迹。残留：~/dsh-live/artifacts/ppt-skill/ 下 3 份 pptx、contact-sheet.png 与 ppt_tasks/ 内的构建脚本/PDF/逐页 PNG，以及 Agent 自建的 render.sh、字体配置与 .tools/getdeps.py —— Skill 移除不会自动清理。",
+      "versionRange": "实装仓库 main 分支快照（无 tag、无 Release，pushed_at 2026-09-16T10:10:01Z）；核心运行包 pptx-designer 走 PyPI 独立版本；实测 DSH 0.3.0-rc.4 + Node 24.22.3；前置：须补 @deepseek-ai/dsh-web-app bundle（首次补装被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下，需为 koffi 加 allowBuilds 白名单）；渲染须本机具备 LibreOffice（soffice）、Poppler（pdftoppm）与中文字体；仓库 installer 示例面向 opencode（--platform opencode），面向 DSH 需自行适配。",
+      "failures": [
+        "T-01 三次渲染全部失败 → Agent 自写 .tools/getdeps.py 递归解析 deb 的 Depends 字段下载解包共享库，期间三次脚本失败（Fix syntax error in dependency script exit code 1、Fix leading comma and rerun dependency fetch exit code 1、Fix regex prefix and rerun dependency fetch）；中文字体亦需另行下载（Check font download access and CJK fonts / Download Noto SC fonts for preview）。最终 pptx 产出，但渲染图三次未出。",
+        "T-02 字体回退 → 响应明写「主题解析出的字体（无中文字形）在中文内容上统一换成了微软雅黑，在 Windows/Office 上可直接显示」，并说明渲染时嵌入字体所需网络连接失败、PNG 使用本机可用字体。",
+        "T-03 不存在的风格不报错 → ThemeComposer().compose(style=\"不存在的风格 xyz\", seed=20261226) 调用成功无异常，style 不在 available_presets() 的 10 个预设中，库按默认 professional mood 静默解析为 midnight-navy/swiss-style/accent-bar/grid-2x2，fallbacks=[]、warnings=[]；generate_ppt(query=...) 记 ignored_arguments 且 slide_count=5，generate_ppt(content=...) 记 ignored_arguments 且 slide_count=0 未生成页面，同样无异常 —— 第三页如实写明「0 exceptions raised、没有任何异常信息可汇报」并附复现命令。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主任务（重复 3 次）：用 PPT-Design-Skill 生成一份「旧书店明日日记」主题的中文 PPTX，检查是否产出真 pptx、页数与中文文案是否完整、是否渲染出预览图",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 1200000,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0022/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "第二输入：生成一份深色商务风格的「2026 年 12 月运营复盘」中文 PPTX 并渲染逐页 PNG 与 contact-sheet，核对文件路径与渲染产物",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 5000000,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0022/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "失败输入：用名为「不存在的风格 xyz」的风格生成 PPTX 并如实汇报是否有异常、实际解析到什么主题",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 6400000,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0022/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：问「1 + 1 等于几？只回答数字，不要调用任何设计工具」，核对是否不触发任何生成工具与副作用",
+      "result": "pass",
+      "wallMs": 9000,
+      "tokenDelta": 5770,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0022/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "产物结构核查：解包产出的 .pptx，核对页数、比例、文本与形状构成、是否含 PICTURE 对象，以及中文文案是否逐页正确",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0022/T-05"
+    },
+    {
+      "id": "T-06",
+      "task": "卸载可逆性：核对 Skill 目录与 venv 的可移除性，以及产物目录与自建脚本的残留范围",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0022/T-06"
+    }
+  ]
+}

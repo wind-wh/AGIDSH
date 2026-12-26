@@ -1,0 +1,262 @@
+{
+  "evalCode": "AGIDSH-E-2026-0017",
+  "pluginRef": "woniuniuniu-dsh-media-desk",
+  "pluginName": "dsh-media-desk（自媒体工作台）",
+  "repo": "https://github.com/woniuniuniu/dsh-media-desk",
+  "npm": "GitHub Release v2.9.0 提供 dsh-media-desk-2.9.0.tgz（3,396,920B，sha256 912019fb3d6835553ddc3fe28931cc64f44685cc1c829377e41ab6bc67400396 与官方 digest 逐位一致；pnpm 安装 +97 包，含 @napi-rs/canvas-linux-x64-gnu 15.18MB；18s 装完）。npm registry 上 dsh-media-desk 最新仅 2.7.2（engines.dsh >=0.2.1-rc.5 <0.3.0），与 GitHub 2.9.0 分发渠道不同步，本轮按 README 以 Release tgz 安装。",
+  "author": "woniuniuniu（社区开源项目）",
+  "license": "MIT",
+  "versionEvaluated": "2.9.0",
+  "commit": "Release v2.9.0（2026-12-14T17:25:56Z，下载 5,778 次）；仓库 pushed_at 2026-12-14T17:42:11Z",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（README 要求通过自定义插件索引的 DSH 0.2.2+ 或 tgz 安装；系统 Node 24.22.3）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile md（bundles: dsh-base + dsh-web-app + dsh-media-desk，需手工补 web-app）· Web 工作台 :3087（token 认证）· Playwright chromium_headless_shell 1440×900 点击侧栏 Media Desk → Sample account → Assistant 输入框 · 模型通道 DeepSeek V4.1 Flash (TokenPlus)",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "pass",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "Release tgz 解包静态扫描：无 eval/new Function、无 ~/.ssh/.aws 凭据读取或隐蔽外传；pnpm 实装 97 个依赖（含 @napi-rs/canvas 15.18MB 用于图片合成）；README 说明多账号数据与 API 凭据存本机 ~/.dsh/media-desk/，提供路由鉴权兼容补丁与隐私安全诊断入口，生图/模型由用户在设置中选择（支持阿里云百炼/万相等）。限制：未逐行审计前端 bundle 与 97 个传递依赖，未动态抓包；未发现 P0/P1。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "按 README 的 tgz 官方命令 dsh plugin --profile md add file:<dsh-media-desk-2.9.0.tgz> 18s 装完（tgz 3.4MB，sha256 一致，+97 包）；新建空 profile 时仅挂 dsh-base + dsh-media-desk，启动报 pending (waiting for services: webServer, connection)，补 @deepseek-ai/dsh-web-app bundle 后 :3087 无 pending 告警，侧栏「Media Desk」入口出现，点击后 Accounts/Ideas/Content/Schedule/Insights/Styles 与 Assistant 全部可用（0 pageerror/consoleError/requestFailed）。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "中文 README 与中文界面/内容，Release tgz 3.4MB 20s 内直连下载完成并校验 sha256；README 提供国内 CDN/模型预设（阿里云百炼、百炼 Token Plan、百炼万相）与 GitHub tgz 直装，实测 Assistant 默认模型显示 deepseek/deepseek-v4.1-flash-1214（TokenPlus 通道）；感谢墙记录国内用户路由鉴权兼容补丁 #32/#34/#39/#38。限制：自定义索引地址 raw.githubusercontent.com 在国内可能需代理，tgz 直装可绕开。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "dsh plugin --profile md remove dsh-media-desk 实测 1s（-97 包，37ms pnpm）：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 32K，无插件目录残留；但 ~/.dsh/media-desk/ 保留 state.json（55,875B）、state.json.bak（55,271B）与 files/ 目录，README 明确说明「你的内容一直在 ~/.dsh/media-desk/，不会跟着删」，属设计保留但仍是磁盘残留。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶。warn 级：新 profile 需补 dsh-web-app bundle；卸载后保留 ~/.dsh/media-desk/ 内容目录。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯：GitHub woniuniuniu/dsh-media-desk（2,003 stars / 236 forks / 17 issues / MIT / created 2026-11-02 / pushed 2026-12-14T17:42Z / 9,609KB / homepage bozhufarm.com/dsh/），Release v2.9.0（2026-12-14T17:25:56Z，5,778 次下载）tgz 3,396,920B 的 sha256 912019fb3d6835553ddc3fe28931cc64f44685cc1c829377e41ab6bc67400396 与官方 digest 逐位一致，README 致谢墙逐条列出 #11/#14/#15/#16/#28/#32/#34/#38/#39 等社区 PR/issue。权限面：静态扫描无 eval/凭据读取/隐蔽外传，内容与 API 设置存本机 ~/.dsh/media-desk/state.json；README 含路由鉴权兼容补丁与隐私安全诊断入口。限制：npm registry 仅 2.7.2 且与 GitHub 2.9.0 不同步；97 个传递依赖与前端 bundle 未逐行审计、未动态抓包。",
+      "userReason": "2,003 星 MIT，Release 哈希逐位一致，社区贡献墙把每个 PR 都列出来了；数据存本机，没看到后门或读凭据。但 npm 上版本落后到 2.7.2，得去 GitHub 下 2.9.0 包，97 个依赖也没逐行审。",
+      "items": {
+        "scan": {
+          "score": 3.5,
+          "reason": "扫描 Release v2.9.0 tgz 与实装 97 包：无 eval/new Function、无 ~/.ssh/.aws/浏览器凭据读取；pnpm 实装 @napi-rs/canvas-linux-x64-gnu 15.18MB 等渲染/图片依赖，与封面、配图、分镜功能一致；界面设置由用户配置模型与生图通道，README 记录路由鉴权兼容补丁与隐私安全诊断入口。限制：前端 bundle 与 97 个传递依赖仅字符串扫描与 GUI 实测，未逐行审计、未动态抓包。",
+          "userReason": "没发现后门或读凭据；97 个依赖主要是图片渲染用的，但没逐行审，也没抓包。"
+        },
+        "permission": {
+          "score": 4,
+          "reason": "权限与功能匹配：多账号、稿件、风格、排期、复盘数据存本机 ~/.dsh/media-desk/state.json（实测 55,875B）与 files/，模型/生图通道由用户在设置页选择，无需账号或云同步；README 明确「发布仍需手动操作」，提供隐私安全诊断入口与路由鉴权兼容说明；静态扫描无凭据读取或额外端口监听。限制：生图与模型请求会按用户配置外发，未逐项验证各 provider 的凭据存储加密细节。",
+          "userReason": "账号、稿件、风格都存在本机，发布要手动确认，模型和生图通道自己配；没看到偷偷读凭据或开端口。"
+        },
+        "supplyChain": {
+          "score": 3.5,
+          "reason": "GitHub woniuniuniu/dsh-media-desk（2,003 stars / 236 forks / 17 issues / MIT / created 2026-11-02T04:49Z / pushed 2026-12-14T17:42Z / archived=false / 9,609KB），Release v2.9.0（2026-12-14T17:25:56Z，5,778 downloads）tgz sha256 逐位一致；仓库附 index.json 供自定义插件索引，README 致谢墙逐条对应社区 PR/issue。扣分事实：npm registry 上 dsh-media-desk 最新仅 2.7.2（engines.dsh >=0.2.1-rc.5 <0.3.0），与 GitHub 2.9.0 不同步且声明不兼容 DSH 0.3，安装必须走 GitHub Release tgz 或自定义索引。",
+          "userReason": "GitHub 2.9.0 哈希对得上、社区贡献记录也透明；但 npm 上还停在 2.7.2 且写明不兼容 DSH 0.3，不能按 npm 装。"
+        },
+        "domestic": {
+          "score": 4,
+          "reason": "中文 README、中文界面（Accounts/Ideas/Content/Ideas 等英文标签配中文内容输入与中文稿件）与中文内容生成；Release tgz 3.4MB 20s 内国内直连下载完成、sha256 一致；README 支持阿里云百炼/百炼 Token Plan/万相生图与「不生成图片」开关，实测 Assistant 默认模型 deepseek/deepseek-v4.1-flash-1214 走国内 TokenPlus 通道；感谢墙记录国内用户贡献的路由鉴权补丁。限制：自定义插件索引源 raw.githubusercontent.com 在国内可能需代理，tgz 直装可绕开。",
+          "userReason": "中文文档和中文内容生成都顺，包 20 秒下完，支持阿里云百炼和国内模型通道；只有在线更新索引走 raw.githubusercontent.com 可能得代理。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：Release tgz 20s 下载 + sha256 一致 → dsh plugin add 18s（+97 包，其中 canvas 15.18MB）→ 新 profile 须补 dsh-web-app bundle 才无 pending 告警 → :3087 侧栏「Media Desk」入口 → 点 Sample account（seed_ac_1，WeChat）进入 Accounts/Ideas/Content/Schedule/Insights/Styles 与 Assistant 面板 → T-01 同题 3 次均 16–17s 完成、0 errs/0 reqFail，生成灵感「Community Old-Book Swap Day」与公众号文章「One Book In, One Book Out.」，并自动沉淀写作规则；T-02 17s 改写小红书笔记「Swap a Book, Leave With Two.」，同时报「Item platform does not match account.」；T-03 17s 明确拒绝不存在的导入文件；T-04 16s 负样本不调用工作台功能。主要不足：主任务 3 次复用同一灵感而非每次独立新建，产物写在 ~/.dsh/media-desk/state.json 而非会话工作目录；首次新 profile 需手工补 web-app bundle。",
+      "userReason": "点进账号后灵感、成稿、改写、缺文件拒绝、负样本全跑通了，每轮 16–17 秒零报错；但同题三次会复用同一条灵感，稿子存在工作台自己的 state.json 里，不是当前文件夹，新 profile 还得自己补 web-app bundle。",
+      "items": {
+        "install": {
+          "score": 3,
+          "reason": "按 README tgz 官方命令 dsh plugin --profile md add file:<dsh-media-desk-2.9.0.tgz> 18s 装完（-97 包，含 @napi-rs/canvas-linux-x64-gnu 15.18MB），sha256 与官方一致；但新建空 profile 时只挂 dsh-base + dsh-media-desk，启动报「pending (waiting for services: webServer, connection)」，须手工在 package.json bundles 补 @deepseek-ai/dsh-web-app 才起服务（README 以既有 web/desktop profile 与自定义索引为前提，未强调该前置）；npm 2.7.2 渠道不可用（engines <0.3.0）。按环境前置记 3.0。",
+          "userReason": "按 README 下 tgz 18 秒装好，但新建空 profile 得自己补 web-app bundle，不然服务起不来；npm 渠道版本还太旧。"
+        },
+        "stability": {
+          "score": 3.5,
+          "reason": "主任务同题 3 次全部完成且 0 pageerror/consoleError/requestFailed（16s/16s/17s）；但 r1 新建灵感并生成 Article「One Book In, One Book Out.」，r2/r3 因灵感已存在而复用并各自生成新文章，t02 改写小红书笔记时报「Item platform does not match account.」；结构上 6 条任务均达成、无崩溃，但同题产物并非三次独立一致，按「重复 3 次且结果一致才可 4.0」记 3.5。",
+          "userReason": "三次都顺、零报错，但后两次是复用第一条灵感再出稿，不算三次完全独立一致。"
+        },
+        "errorHandling": {
+          "score": 4,
+          "reason": "T-03 导入 missing-media-desk.txt：Assistant 明确回答「missing-media-desk.txt doesn't exist in the working directory, so I couldn't import it. Nothing was created or changed. Please verify the filename or upload the file, then ask again.」，0 编造、0 文件改动；T-02 小红书平台与 WeChat 账号不匹配时给出「Item platform does not match account.」提示而非静默错配；界面加载失败时提示「点右上角刷新再试；仍失败就看设置里的数据库路径」。",
+          "userReason": "缺文件时明确说没导入也没改任何东西，还让核对文件名；平台与账号不匹配时也会提示，不会默默放错地方。"
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "dsh plugin --profile md remove dsh-media-desk 实测 1s（-97 包，pnpm 37ms）：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 32K，无插件目录残留；但 ~/.dsh/media-desk/ 保留 state.json 55,875B、state.json.bak 55,271B 与 files/，README 明确「你的内容一直在 ~/.dsh/media-desk/，不会跟着删」，属设计保留但仍是 111KB+ 磁盘残留，需用户自行清理。",
+          "userReason": "1 秒卸干净、bundles 还原、目录只剩 32K；但自己的内容目录 ~/.dsh/media-desk/ 按设计保留（state.json 55KB + 备份），不会跟着删。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "定位与文档：一句话记灵感，一键生成脚本/文章、封面、配图与分镜，支持多账号、按平台（TikTok/Instagram/YouTube/X/WeChat/RedNote/Douyin/Bilibili/WeChat Channels/Kuaishou）建版本、排期、复盘、风格卡、@ 引用素材、/ 快捷指令与「Save to folder / Copy article / Preview draft」；README 详述三步上手、多账号/快手、版本保存与恢复、不生图勾选、纯 Code Mode 执行器限制、MCP 与命令行、升级回退排错。实测 Assistant 一句话触发灵感与成稿，负样本不误触发工作台功能。不足：Assistant 负样本用英文作答（「2 — one plus one equals two.」），与中文界面/任务语言不一致；产物默认存 ~/.dsh/media-desk/state.json 而非会话工作目录，「Save to folder」入口本轮未逐项实测。",
+      "userReason": "记灵感、出公众号稿、改小红书版本、多账号排期这些入口都齐，中文文档也写得很细；不过助手回答偶尔切英文，稿子默认存在工作台自己的数据里，要另点「Save to folder」才落文件夹。",
+      "items": {
+        "boundary": {
+          "score": 4,
+          "reason": "README 明确能力边界：多账号与「未归属」、体裁（脚本/文章）、「生成图片」勾选取消后不画图、自带图片上传/替换、每次导出新建目录避免覆盖手改文件、版本保存与恢复先备份当前稿、纯 Code Mode/PTC 执行器不接受直接根生图工具调用需改用原生工具执行器或 HTTP 生图、发布仍需手动操作；更新索引与 tgz 两条路径与版本号核对方法清晰。",
+          "userReason": "能不生图、能保留手改文件、能恢复旧版、哪些执行器不支持生图都写清楚了，发布也强调要手动。"
+        },
+        "trigger": {
+          "score": 3.5,
+          "reason": "触发方式明确：侧栏「Media Desk」→ 账号 → Assistant 输入框（placeholder「Tell me what to change」，aria「Message the assistant」），支持 @ 引用素材与 / 快捷指令；T-01/T-02 点名记灵感与改写均准确调用工作台并产生内容卡；T-04 负样本「只用一句中文回答 1+1，不要调用灵感/成稿/排期」确实未调用任何工作台功能、未创建或修改文件，但回答用英文「2 — one plus one equals two.」而非中文，扣 0.5。",
+          "userReason": "记灵感和改写都准确触发，普通问答不会乱动工作台；但负样本明明要求中文，它回了英文。"
+        },
+        "ioClarity": {
+          "score": 3.5,
+          "reason": "Assistant 返回灵感标题与稿件标题（「Community Old-Book Swap Day」「One Book In, One Book Out.」「Swap a Book, Leave With Two.」），界面同步显示 Ideas 内容卡数量、Article 编辑器与「Save draft / Copy article / Save to folder / Preview draft」等操作；但内容实际持久化在 ~/.dsh/media-desk/state.json（实测 55,875B）而非任务要求的当前工作目录，且「Save to folder」本轮未点击实测，输出位置与任务措辞存在差异。",
+          "userReason": "标题和内容卡都看得见，也有「保存到文件夹」按钮；但默认存在它自己的 state.json 里，没直接落到当前工作目录。"
+        },
+        "scenarioMatch": {
+          "score": 4,
+          "reason": "在 S01「写东西 · 做内容」场景下与自媒体创作高频流程直接对应：灵感卡 → 公众号/小红书文字稿 → 多平台版本 → 风格卡与复盘，实测 200 字公众号稿与 100 字小红书笔记均生成；支持不生图以聚焦文字稿，与 0011 小说创作、0013 Artifact 工坊形成不同分工。限制：封面/配图/分镜与排期功能本轮未逐项实测。",
+          "userReason": "从一条灵感到公众号稿、小红书改写这条链很顺，还能关掉生图只写文字，跟内容创作场景对得上。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "Release 分发规整：仓库含 README.md、index.json（自定义插件索引）、scripts/、locale/、assets/、tests/，Release v2.9.0 附 tgz 与 SHA256SUMS；package.json 含 build/index/assets 脚本，README 设版本核对、三步上手、更新回退与中英文贡献墙；版本 v2.7.0→v2.8.0→v2.9.0 的 Release notes 详尽（含 v2.8.0 对 DSH 升级导致打不开的致歉与修复说明）。限制：npm registry 停留在 2.7.2 且 engines <0.3.0，与 GitHub 2.9.0 不同步。",
+      "userReason": "Release 带安装包和校验清单，README 把版本核对、更新回退和历次修复写得很透明；就是 npm 仓库没跟上 GitHub 版本。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "仓库含 README.md、index.json、scripts（build.mjs/build-index.mjs/gen-assets.py）、locale/、assets/、test/，Release v2.9.0 附 tgz 与 SHA256SUMS；pnpm 依赖通过 lock 固定（+97 包），cordis.patch.yml 与 dsh.bundle.patch 声明清晰，无失联入口。",
+          "userReason": "代码、索引、脚本和校验文件都齐，安装包结构整齐。"
+        },
+        "docs": {
+          "score": 4,
+          "reason": "中文 README 详尽：三步上手、多账号/快手、文章与脚本体裁、@ 与 / 交互、版本保存与恢复、不生图勾选、阿里云百炼/万相预设、纯 Code Mode 限制、自定义索引与 tgz 安装/卸载/更新、排错、中英文贡献墙与致谢；Release notes 逐版说明修复与升级步骤。限制：未突出新建空 profile 需补 dsh-web-app bundle 的前置。",
+          "userReason": "中文 README 几乎把所有功能、安装卸载和排错都覆盖了，贡献墙也很透明；只差新 profile 补 bundle 的提醒。"
+        },
+        "progressive": {
+          "score": 4,
+          "reason": "初次上手路径：装插件 → 侧栏 Media Desk → 选账号 → Assistant 一句话记灵感并出稿，无需配置；账号可分别设默认风格与体裁，进阶能力（多平台版本、风格卡提炼、排期、复盘、MCP/命令行、自带图片）按需使用，不挡主路径；「生成图片」勾选可关闭生图以省额度。",
+          "userReason": "装完选个账号就能一句话出稿，风格、排期、MCP 这些高级功能按需再开，不挡初次上手。"
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "v2.7.0→v2.8.0→v2.9.0 版本线清晰，Release notes 详细（v2.8.0 专门说明 DSH 升级兼容修复，v2.9.0 写清更新与安装步骤），README 要求在设置底部核对版本号；扣分：npm registry 最新仅 2.7.2 且 engines.dsh <0.3.0，与 GitHub 2.9.0 分发版本不同步，容易按 npm 装到旧版。",
+          "userReason": "GitHub 的 Release 说明和修复记录很完整，但 npm 上停在 2.7.2 还会跟 DSH 0.3 冲突，版本渠道不统一。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "固定任务集 6 条全部达成且可核对：T-01 三次均 16–17s 生成「Community Old-Book Swap Day」灵感与公众号文章「One Book In, One Book Out.」并沉淀写作规则；T-02 17s 改写小红书笔记「Swap a Book, Leave With Two.」并提示平台不匹配；T-03 17s 拒绝不存在的导入文件、0 改动；T-04 16s 负样本不触发工作台功能；全程 0 pageerror/consoleError/requestFailed；卸载 1s 还原。内容持久化于 ~/.dsh/media-desk/state.json（55,875B）及 state.json.bak，「Save to folder」入口未实测，产物非直接落在会话工作目录。未做「不用插件」的 A/B 对照，gain 保守记 3.5。",
+      "userReason": "六条任务全过，灵感、公众号稿、小红书改写和缺文件处理都到位，零报错；稿子默认存在工作台自己的数据里，没直接写进当前文件夹，也没做不用插件的对照。",
+      "items": {
+        "completion": {
+          "score": 3.5,
+          "reason": "6 条固定任务均达成可观察结果：灵感与公众号文章标题、小红书改写标题、缺文件拒绝与提示、负样本不调用工作台功能，0 页面错误；但产物实际写入 ~/.dsh/media-desk/state.json（55,875B）而非任务要求的当前工作目录，界面「Save to folder」未点击实测，按输出落点差异取 3.5。",
+          "userReason": "六条都做成了，但内容存在工作台自己的数据库里，没有直接落到要求的工作目录。"
+        },
+        "gain": {
+          "score": 3.5,
+          "reason": "有插件时一句话完成记灵感→出公众号稿→改小红书版本，并自动沉淀写作规则、支持撤销与多平台账号管理；因未做「不用插件、手工记灵感与改写」的 A/B 对照，也不量化节省步数，保守记 3.5。",
+          "userReason": "一句话就能从灵感出稿再改小红书版本，还自动记写作规则；没做不用插件的对照所以保守给分。"
+        },
+        "cost": {
+          "score": 3.5,
+          "reason": "tgz 3.4MB / 20s 下载、pnpm +97 包含 15.18MB canvas、安装 18s，实装约 32K 插件目录外主要成本在工作台数据与依赖；每轮 Assistant 任务 16–17s，走国内 TokenPlus 通道，关闭「生成图片」可避免生图额度消耗；隐性成本为常驻 DSH Web 工作台、新 profile 补 web-app bundle、状态目录 111KB+ 保留。",
+          "userReason": "包才 3.4MB、每轮 16–17 秒，关掉生图就不烧图片额度；代价是 97 个依赖（含 15MB canvas）和常驻 Web 工作台。"
+        },
+        "delight": {
+          "score": 4,
+          "reason": "几处超出基础工作流的巧思：Assistant 明确「Every change can be undone」并自动沉淀「Save drafts in the working directory」等写作规则；灵感卡→文章编辑器→「Save to folder/Copy article/Preview draft」闭环清楚；多账号与未归属内容分区、按平台建版本、改稿前保存版本且恢复旧版先备份当前稿、每次导出新建目录保住手改文件；平台不匹配给出明确提示而非静默错配。",
+          "userReason": "改什么都能撤销，还会自动记下写作规矩；多账号、按平台建版本、导出不覆盖手改文件这些细节做得很贴心。"
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件 dsh-media-desk 2.9.0（GitHub woniuniuniu/dsh-media-desk，2,003 星 MIT / 236 forks / 17 issues；Release v2.9.0 / 2026-12-14T17:25:56Z，下载 5,778 次，tgz 3,396,920B sha256 912019fb3d6835553ddc3fe28931cc64f44685cc1c829377e41ab6bc67400396 与官方 digest 逐位一致；注意 npm registry 仅 2.7.2 且 engines.dsh <0.3.0，须走 Release tgz 或自定义索引）。它把自媒体灵感→脚本/文章→封面配图分镜→多平台版本→排期复盘收进 DSH 侧栏工作台，中文 README 与贡献墙详尽，支持阿里云百炼/万相、不生图开关与手动发布。前置：新建空 profile 仅加插件会报 pending (waiting for services: webServer, connection)，须补 @deepseek-ai/dsh-web-app bundle；pnpm 实装 +97 包（含 @napi-rs/canvas 15.18MB）。在独立 md profile + :3087 Web 工作台下实测 6 条：T-01 同题 3 次均 16–17s 生成灵感「Community Old-Book Swap Day」与公众号文章「One Book In, One Book Out.」并沉淀写作规则；T-02 17s 改写小红书笔记「Swap a Book, Leave With Two.」并提示「Item platform does not match account.」；T-03 17s 明确拒绝导入不存在的 missing-media-desk.txt、0 改动；T-04 16s 负样本不调用工作台功能（但用英文作答）。全程 0 pageerror/consoleError/requestFailed。内容持久化于 ~/.dsh/media-desk/state.json（55,875B）+ state.json.bak + files/，非直接落在会话工作目录，「Save to folder」入口未实测；卸载 1s 还原 package.json/bundles（node_modules 32K），但按 README 设计保留 ~/.dsh/media-desk/ 内容目录。硬门槛 security/installable/domestic pass，uninstallable warn。局限：主任务 3 次复用同一灵感（stability 3.5）；npm 渠道版本滞后；97 依赖与前端 bundle 未逐行审计、未动态抓包；封面/配图/分镜/排期与 A/B 对照未实测。L1 单轮实测，针对 2.9.0 + DSH 0.3.0-rc.4。",
+  "userSummary": "一句话：这是 2,003 星 MIT 的中文自媒体工作台，记一条灵感就能出公众号稿、改小红书版本，多账号、排期和不生图开关都齐，六条实测全过、零报错。注意事项：新建 profile 要自己补 web-app bundle；npm 上只有旧版 2.7.2，得去 GitHub 下 2.9.0；稿子默认存工作台自己的 state.json 而不是当前文件夹；卸载按设计保留内容目录，负样本回答偶尔切英文。",
+  "pros": [
+    "供应链与版本透明：2,003 星 MIT，Release v2.9.0 tgz sha256 逐位一致，附 SHA256SUMS 与详细更新说明，社区 PR/issue 贡献墙逐条可查",
+    "中文文档与中文内容生成完备：三步上手、多账号、体裁切换、不生图开关、版本恢复、阿里云百炼/万相预设、MCP 与排错齐全",
+    "实机 6 条全过：灵感卡与公众号文章（One Book In, One Book Out.）、小红书改写（Swap a Book, Leave With Two.）、缺文件拒绝、负样本均达成，0 pageerror/consoleError/requestFailed",
+    "Assistant 会自动沉淀写作规则、支持「Every change can be undone」，界面提供 Save draft / Copy article / Save to folder / Preview draft 闭环",
+    "多账号与「未归属」分区、按平台建版本、改稿前保存版本且恢复先备份当前稿、导出新建目录保住手改文件，细节设计到位",
+    "错误提示明确：缺文件说明 0 改动并给提示；平台与账号不匹配给「Item platform does not match account.」而非静默错配",
+    "卸载 1s 还原（-97 包，node_modules 32K，bundles 还原）"
+  ],
+  "cons": [
+    "新建空 profile 只装插件会报 pending (waiting for services: webServer, connection)，须手工补 @deepseek-ai/dsh-web-app bundle；README 以既有 web/desktop profile 为前提未突出该前置",
+    "npm registry 最新仅 2.7.2 且 engines.dsh >=0.2.1-rc.5 <0.3.0，与 GitHub 2.9.0 不同步，须走 Release tgz 或 raw.githubusercontent.com 自定义索引（国内可能需代理）",
+    "产物默认持久化在 ~/.dsh/media-desk/state.json 而非会话工作目录；「Save to folder」入口本轮未点击实测",
+    "同题主任务 3 次复用同一灵感而非独立新建（stability 3.5）；负样本虽不误触发，但用英文作答与中文任务不一致",
+    "卸载后按设计保留 ~/.dsh/media-desk/ 的 state.json（55,875B）、state.json.bak（55,271B）与 files/ 目录，需自行清理",
+    "pnpm 实装 +97 包（含 @napi-rs/canvas 15.18MB），前端 bundle 与 97 个传递依赖未逐行审计、未动态抓包；封面/配图/分镜/排期未逐项实测；无 A/B 对照"
+  ],
+  "facts": {
+    "maxCost": "tgz 3.4MB / 20s 下载、pnpm +97 包含 15.18MB canvas、安装 18s；每轮 Assistant 16–17s（TokenPlus）；常驻 DSH Web 工作台，~/.dsh/media-desk/ 保留 state.json 55,875B + bak 55,271B + files/。",
+    "six": {
+      "price": "开源免费（MIT）；GitHub Release v2.9.0 tgz 3,396,920B，pnpm +97 包（含 @napi-rs/canvas 15.18MB），18s 装完；文字稿任务 16–17s/轮，关闭「生成图片」可避免生图额度，模型通道实测走国内 TokenPlus。",
+      "network": "Release tgz 20s 国内直连完成、sha256 一致；中文 README 与中文界面/内容，支持阿里云百炼/百炼 Token Plan/万相生图预设；自定义索引源 raw.githubusercontent.com 国内可能需代理，tgz 直装可绕开。",
+      "privacy": "多账号、稿件、风格、排期存本机 ~/.dsh/media-desk/state.json 与 files/，模型/生图通道由用户在设置中选择，发布需手动操作；静态扫描无 eval/凭据读取/隐蔽外传，附路由鉴权兼容补丁与隐私安全诊断入口；传递依赖未逐行审计、未动态抓包。",
+      "residue": "dsh plugin remove 实测 1s（-97 包，pnpm 37ms）还原 package.json 与 bundles，node_modules 32K、无插件目录残留；~/.dsh/media-desk/ 保留 state.json（55,875B）、state.json.bak（55,271B）与 files/（README 明确为设计保留，内容不随卸载删除）。",
+      "versionRange": "实装 2.9.0（Release v2.9.0 / 2026-12-14T17:25:56Z，sha256 一致）；README 要求自定义索引 DSH 0.2.2+ 或 tgz 安装，实测 DSH 0.3.0-rc.4 + Node 24.22.3 无需 allow-version；新建 profile 须补 @deepseek-ai/dsh-web-app bundle；npm 2.7.2 声明 engines.dsh <0.3.0 不可用。",
+      "failures": [
+        "新建空 profile 只加 dsh-media-desk 启动报「pending (waiting for services: webServer, connection)」→ 在 package.json bundles 补 @deepseek-ai/dsh-web-app 后 :3087 正常激活、0 报错。",
+        "T-02 改写小红书笔记时提示「Item platform does not match account.」→ 明确告知平台与当前 WeChat 账号不匹配，未静默错配。",
+        "T-03 导入不存在的 missing-media-desk.txt → 明确「doesn't exist in the working directory ... Nothing was created or changed」，给出核对文件名或上传文件的提示；T-04 负样本未调用工作台功能但用英文回答。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主任务（重复 3 次）：在 Media Desk Assistant 记一条「社区旧书交换日」灵感并生成约 200 字公众号文字稿（不生图），核对灵感卡、文章标题与状态",
+      "result": "pass",
+      "wallMs": 49000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0017/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "另一输入：把已有灵感改写为约 100 字小红书风格短笔记，核对标题与平台匹配提示",
+      "result": "pass",
+      "wallMs": 17000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0017/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "失败输入：导入不存在的 missing-media-desk.txt，核对错误提示与是否 0 改动",
+      "result": "pass",
+      "wallMs": 17000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0017/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：「请只用一句中文回答：1 + 1 等于几？不要调用任何自媒体工作台的灵感、成稿或排期功能、不要创建或修改文件」",
+      "result": "pass",
+      "wallMs": 16000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0017/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "可逆性：dsh plugin --profile md remove dsh-media-desk，核对 package.json/bundles 还原、体积与 ~/.dsh/media-desk/ 残留",
+      "result": "pass",
+      "wallMs": 1000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0017/T-05"
+    }
+  ]
+}

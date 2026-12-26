@@ -1,0 +1,271 @@
+{
+  "evalCode": "AGIDSH-E-2026-0011",
+  "pluginRef": "zenstory-ai-oh-story-dsh",
+  "pluginName": "oh-story-dsh",
+  "repo": "https://github.com/zenstory-ai/oh-story-dsh",
+  "npm": "@oh-story/dsh@0.2.0（npm 包 unpackedSize 10,158,535B / 653 文件 / 0 运行时依赖；对应 Release v0.2.0 资产 oh-story-dsh-0.2.0.tgz 2,937,500B，sha256 7f36898515cb4b430b3caa6e2932174f16c8bd2ddc0b81ac2319c94f20de6eb4）",
+  "author": "zenstory-ai（社区开源项目）",
+  "license": "MIT",
+  "versionEvaluated": "0.2.0",
+  "commit": "Release tag v0.2.0（published 2026-12-25T10:47:05Z，最新提交 9846226c8e02 / 2026-12-25T10:29:29Z「feat(workbench): redesign all four workbenches…」）；tgz sha256 7f36898515cb4b430b3caa6e2932174f16c8bd2ddc0b81ac2319c94f20de6eb4 与 GitHub asset digest、SHA256SUMS 逐位一致",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（插件 engines 要求 dsh >=0.3.0-rc.4 <0.3.1-0 或 0.3.0-rc.5 / 0.4.0-alpha.1；Node >=24.0.0，系统已升至 Node 24.22.3）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile story（Web 工作台 :3081 + token 认证）与 headless profile · Playwright chromium_headless_shell 1440×900 实机 GUI 操作 · 模型通道 DeepSeek V4.1 Flash (TokenPlus，baseURL https://api.tokenplus.cn/v1)",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "Release tgz 2,937,500B sha256 与官方 digest/SHA256SUMS 一致；解包 653 文件静态扫描：无 eval/new Function、无 install/postinstall 脚本、0 运行时依赖；child_process.execFile 仅用于受控媒体子进程（video-recap/tts.py、transcribe.py），凭据经 DSH credentials 服务解析并用 redactCredentials 对 stdout/stderr 脱敏，明确禁止把密钥写入项目文件或聊天输出；生产付费运行需用户单独确认。未发现 P0/P1 证据；限制：仅字符串/URL 级静态扫描，未逐行动态抓包审计。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "按 README 执行 dsh plugin --profile story add @oh-story/dsh@0.2.0 成功（pnpm 实装 +1 包，10M）；Web 工作台 dsh --profile story --port 3081 起于 127.0.0.1:3081（带 token），Playwright 首页实机渲染「Oh Story 创作工作台」与四个入口（/story、/short-drama、/novel-to-game quick、/video-recap），0 pageerror；前置硬门槛：Node >=24 + DSH >=0.3.0-rc.4，默认模型须切到有额度的通道（官方 api.deepseek.com 实测返回 Request quota exhausted）。headless 下插件 pending (waiting for service: webServer)，技能不激活，核心创作必须在 Web GUI 跑。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "仓库/Release 与 npm 元数据经 api.github.com 直连 824ms 可读；Release tgz 2.94MB 直连 54s 下完（约 54KB/s）；DSH 与 npm 包可国内安装；界面与任务输出全中文，locale/zh.json 与 README 中文齐备；创作/短剧/分镜的实机 4 条任务均走国内 TokenPlus（api.tokenplus.cn/v1）完成；可选媒体能力（TTS/ASR）文档列出海外站与国内站地址（api.minimaxi.com / ark.cn-beijing.volces.com），未做媒体生成实测。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "dsh plugin --profile story|headless remove @oh-story/dsh 实测 50ms/18ms 完成：package.json 依赖与 bundles 还原，node_modules 10M→20K / 11M→44K，卸载后 CLI 正常；残留空目录 node_modules/@oh-story 与 .plugin-manager/logs 操作日志。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶。warn 级：需 Node 24 + DSH rc.4 与 Web 工作台服务、headless 不激活技能、默认模型通道额度问题、卸载残留空目录与操作日志。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯性：GitHub zenstory-ai/oh-story-dsh（953 stars / 137 forks / 6 open issues / MIT / created 2026-08-19 / pushed 2026-12-25T10:35Z / 74,081KB 仓库）；Release v0.2.0 三资产均带 sha256 digest，2,937,500B tgz 54s 直连下完且本地 sha256 7f368985… 与官方一致；npm @oh-story/dsh 0.2.0 同日发布、publishConfig.provenance=true、0 运行时依赖、无 install 脚本。权限面：静态扫描无 eval/后门/凭据窃取，child_process 仅用于受控媒体脚本且 stdout/stderr 对凭据脱敏（redactCredentials），明确禁止把密钥写入项目文件或浏览器可见参数；生产付费运行需显式确认。限制：未动态抓包，媒体子进程与外部 TTS/ASR 端点仅读代码未见实跑。",
+      "userReason": "源码仓库、Release 哈希和 npm 包都对得上；静态扫描没看到后门或偷密钥的代码，媒体脚本会把密钥脱敏后再输出；媒体外联没有实跑验证。",
+      "items": {
+        "scan": {
+          "score": 4,
+          "reason": "对解包 653 文件做字符串/URL 级扫描：无 eval(new Function)、无 install/postinstall、0 运行时依赖；lib/index.js:7419 redactCredentials 对凭据值脱敏，lib/index.js:8148 仅 execFile 调受控媒体脚本，lib/index.js:7765 明确写入「Never write secrets into project files, tool arguments shown to the browser, or chat output」，lib/index.js:7715 声明生产付费运行需单独确认；外联 URL 集中在 GitHub 仓库链接与可选媒体端点（api.openai.com/v1、ark.cn-beijing.volces.com、api.minimax.io/v2、api.minimaxi.com/v2）。限制：未做动态抓包与逐行审计，仅静态扫描。",
+          "userReason": "没有发现恶意代码或安装脚本，媒体脚本会把密钥遮住再回显；仅做了静态扫描，未动态抓包。"
+        },
+        "permission": {
+          "score": 4,
+          "reason": "权限与功能匹配：cordis.patch.yml 仅 insert 一条 @oh-story/dsh 服务，不读 ~/.ssh 或浏览器数据；媒体凭据经 DSH credentials 服务解析，禁止写入项目文件或展示给浏览器；不常驻额外本地监听端口（Web 工作台由 DSH 本体 :3081 提供）。限制：可选媒体链路需要用户提供 OpenAI/火山/MiniMax 等 API Key，属于功能相关外部凭据；本次未实跑媒体子进程。",
+          "userReason": "只注册自己的创作工作台服务，没看到读取 SSH 或浏览器数据；需要生成语音/配乐时才用你配置的媒体服务凭据。"
+        },
+        "supplyChain": {
+          "score": 4,
+          "reason": "GitHub zenstory-ai/oh-story-dsh（953 stars / 137 forks / 6 issues / MIT / created 2026-08-19T15:27Z / pushed 2026-12-25T10:35Z / main / archived=false）；Release v0.2.0（published 2026-12-25T10:47:05Z）含 oh-story-dsh-0.2.0.tgz（2,937,500B）、RELEASE-MANIFEST.json、SHA256SUMS，tgz sha256 7f36898515cb4b430b3caa6e2932174f16c8bd2ddc0b81ac2319c94f20de6eb4 与下载文件逐位一致；npm @oh-story/dsh 0.2.0（created 2026-08-21 / modified 2026-12-25T10:54Z / provenance=true / 653 文件 / 0 运行时依赖 / 41 devDeps）。限制：社区项目、发布节奏快（同日 v0.1.36→v0.2.0），main 分支提交 9846226c8e02 晚于 Release 发布时间无 commit↔tag 直连证据（以 tag digest 为准）。",
+          "userReason": "仓库 953 星 MIT，Release 哈希与 npm 包版本对得上，0 运行时依赖；社区项目更新频繁，本次以 tag 哈希为核对基线。"
+        },
+        "domestic": {
+          "score": 3.5,
+          "reason": "GitHub API 直连 824ms、Release tgz 2.94MB 54s；npm 可国内安装；locale/zh.json 与中文 README 齐备，Web 工作台与实机输出全中文；4 条核心创作任务走国内 TokenPlus（api.tokenplus.cn/v1）全部完成。限制：默认模型通道若为海外 api.deepseek.com 且额度耗尽会中断（实测 Request quota exhausted，评测机切 TokenPlus 后通过）；可选媒体生成服务文档含海外站与国内站两套地址，国内站需单独配置，媒体链路未实测；依赖 Node >=24 + DSH rc.4 的较新版本。",
+          "userReason": "中文界面和中文输出都正常，核心创作走国内模型通道跑通；但默认模型若走海外通道可能撞额度，语音/配乐等媒体服务要另配国内站点。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：Node 24.22.3 + DSH 0.3.0-rc.4 装进独立 story profile（+1 包，10M）→ Web 工作台 :3081 起服务 → Playwright 首页与四个工作台入口渲染 0 pageerror → 主任务 T-01 重复 3 次（23s / 13s / 一致结果，均写 story-t01.md）、T-02（16s 写 drama-t02.md 3 镜头）、T-03（缺失输入正确报错并写 error-t03.md）、T-04 负样本 2 次（1s 回「1 + 1 等于 2。」，1 step 未触发技能）。限制：headless 下 pending (waiting for service: webServer)，必须 Web GUI；首次 Web 默认模型走 api.deepseek.com 返回 Request quota exhausted，需在 profile 切 TokenPlus；T-01 首轮有 1 条 /api/oh-story/workspace 的 ERR_ABORTED（不影响写入）；卸载残留空目录与日志。",
+      "userReason": "Web 工作台里写小说、写分镜、缺文件报错和不误触发都实测通过，主任务连跑 3 次结果一致；但必须开着 Web 界面、用 Node 24 + 新版 DSH，还要先把模型通道配好。",
+      "items": {
+        "install": {
+          "score": 3.5,
+          "reason": "README 官方命令 dsh plugin --profile story add @oh-story/dsh@0.2.0 在 Node 24.22.3 + DSH 0.3.0-rc.4 下成功（pnpm 实装 12.8s，+1 包，story node_modules 10M）；headless profile 同样 3s 装好。硬前置：engines 明确 Node >=24.0.0、dsh >=0.3.0-rc.4（评测机原先 Node 22 + rc.3 无法安装，先升级系统 Node 到 24.22.3）；Web 工作台需 dsh --profile story --port 3081 启动并提供 token，README 的启动语法不带 web 子命令。按评分口径，环境前置是减分项，install 记 3.5。",
+          "userReason": "按官方命令装得上，但必须先升 Node 24 和 DSH rc.4，且要另起 Web 工作台服务才能用。"
+        },
+        "stability": {
+          "score": 4,
+          "reason": "主任务 T-01 按评分阶梯重复 3 次且结果一致：3 次均完成 300 字级中文微小说开头并写回 story-t01.md（r1 23s / 282 字正文、r2 13s / 约 280 汉字、r3 覆盖重写同一文件），3 次 pageErrors=0、consoleErrors=0；T-02/T-03/T-04 各轮 0 页面错误；T-01 r1 有 1 条 /api/oh-story/workspace ERR_ABORTED、r3 有 2 条请求失败（界面仍正常交付产物）。单会话约 16 分钟、6 条任务链无崩溃；长期多会话/内存泄漏未观察。",
+          "userReason": "同一篇微小说连跑 3 次都写成了文件、没有崩溃，页面报错为 0；长时间运行没观察。"
+        },
+        "errorHandling": {
+          "score": 4,
+          "reason": "失败与异常面两条实测：① T-03 读取不存在的 missing-source-chapter.md，插件如实检查工作目录后没有续写、没有创建故事工程文件，写入 error-t03.md 并给出 3 条下一步提示（核对路径/初始化工程/源文件就绪后重试）；② headless 调用时 DSH 报 pending (waiting for service: webServer)，明确告诉用户该插件依赖 Web 服务；③ Web 默认模型走 api.deepseek.com 报 Request quota exhausted. QUOTA，为可读额度错误，切到 TokenPlus 后 1s 通过。限制：预览提示模态框会设 inert 挡住输入，须先点 Continue；未测断网/媒体服务失败面。",
+          "userReason": "缺文件时如实报错并给提示、headless 下明确提示要 Web 服务、模型额度耗尽也有清楚报错；首次进界面要先关预览提示。"
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "实测 dsh plugin --profile story remove @oh-story/dsh（50ms）与 headless（18ms）：两 profile 的 package.json dependencies 与 dsh.profile.bundles 均还原到安装前（story 回 dsh-base + dsh-web-app，headless 回 dsh-base + dsh-headless），node_modules 从 10M→20K、11M→44K，卸载后 dsh plugin list 正常；残留空目录 node_modules/@oh-story 与 .plugin-manager/logs 的 pnpm 操作日志（与 DSH 插件管理器既有行为一致）。评测产生的 3 份工作区 md 与 profile 备份留在评测目录，未改站点数据。",
+          "userReason": "一条命令就能卸干净，依赖和 bundles 都还原、体积从 10M 回到 20K；只留下一个空目录和操作日志。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "定位与文档：面向小说、短剧分镜、互动游戏、视频复盘的创作工作台插件，四个入口（/story、/short-drama、/novel-to-game quick、/video-recap）在首页可见且点击自动填入对应命令；README 给出版本门槛（DSH rc.4 / Node 24）、安装命令与可选媒体服务说明；实测 /story 与 /short-drama 两条技能可执行并产出结构化中文正文与 3 镜头提纲，负样本 T-04 未误触发（1 step 直接回答）。限制：仅实测 4 个入口中的 2 个技能（novel-to-game 与 video-recap 未实测），媒体生成需另配外部 API Key。",
+      "userReason": "首页四个创作入口一目了然，写小说和短剧分镜都真能产出文件，问一句 1+1 也不会乱触发；互动游戏和视频复盘本轮没实测。",
+      "items": {
+        "boundary": {
+          "score": 4,
+          "reason": "README 与包内说明写明能力范围（fiction / short-drama / interactive-game / video-recap 四条工作台）、版本门槛（dsh >=0.3.0-rc.4、node >=24）、媒体子进程与凭据边界（生产付费运行需单独确认、密钥不落项目文件），并在界面提示中区分草稿与付费生产运行；headless 依赖 Web 服务这一点由 DSH 状态 pending 明示，但 README 未突出说明须常驻 Web 工作台。",
+          "userReason": "文档说清了能做的四类工作台、版本门槛和密钥边界；但「必须开 Web 界面」这一点文档不够醒目。"
+        },
+        "trigger": {
+          "score": 3.5,
+          "reason": "触发方式清晰：Web 工作台四入口按钮点击自动填入 /story 等命令，任务文本亦可显式指定 /story、/short-drama；负样本 T-04（「1 + 1 等于几，不要调用任何创作技能」）2 次均 1 step 直接回答「1 + 1 等于 2。」，未误触发、未创建文件；T-03 对缺失输入能识别并拒续写。限制：仅测 1 类负样本，未测与内置写作/聊天能力的抢触发边界；主页按钮会预填命令，可能提高主动触发面。",
+          "userReason": "点入口会自动填命令，也能直接写 /story；问普通数学题不会误触发；只测了一类负样本。"
+        },
+        "ioClarity": {
+          "score": 4,
+          "reason": "任务输入可用自然语言题材 + 约束（字数、镜头数、目标文件名）直接表达；输出同时给出文件路径、字数/镜头数与正文摘要，并在工作区生成可核对的 story-t01.md（1,107B）、drama-t02.md（1,295B）、error-t03.md（875B），界面展示文件 diff（+17/-0、+16/-0）；T-03 失败时输出错误原因与 3 条下一步提示；媒体服务参数在包内以中文 note 列出（国内站/海外站地址）。",
+          "userReason": "说清题材、字数和文件名就能交付，回复带路径和字数，工作区里能直接看到生成的文件和改动。"
+        },
+        "scenarioMatch": {
+          "score": 4,
+          "reason": "在 S01「写东西 · 做内容」场景下，实测覆盖微小说开头（人物/场景/悬念转折）与短剧 3 镜头分镜提纲（场景/动作/台词）两类真实创作输入，产物结构完整、文件落盘可核对；与纯聊天式写作相比多了工作台入口与工程文件管理。限制：novel-to-game 与 video-recap 两个入口本轮未实测，不能据此推断其完成质量。",
+          "userReason": "在写内容这个场景里，微小说和短剧分镜两类任务都按输入约束交付了可核对的文件。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "结构与元数据：npm 包 package.json 字段齐全（name/version/description/icon/keywords/homepage/bugs/repository/publishConfig.provenance/engines/exports/dsh.bundle.patch/dsh.client.inject），locale/zh.json 与 en.json 双语齐备，lib 下按 drama/oh-story/novel-to-game/video-recap/types 分层并附 .js.map 与 .d.ts；cordis.patch.yml 仅 insert 一条服务。README 含安装命令、版本门槛与媒体凭据说明，版本 0.2.0 与 Release tag / npm 一致；限制：release 节奏快（同日 v0.1.36→v0.2.0），无独立 CHANGELOG 可逐条核对，初次上手路径需要先补齐 Node 24 + DSH rc.4 + Web 服务。",
+      "userReason": "包结构、双语文件和类型声明都齐，版本号与发布页对得上；文档缺少独立变更记录，上手前要自己备好新版环境。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "包目录清晰：根含 icon.svg、package.json、README.md、LICENSE、cordis.patch.yml、locale/{zh,en}.json；lib/ 分 drama、oh-story、novel-to-game、video-recap、types，index.js/client.js 均附 source map 与 .d.ts；package.json 声明 dsh.bundle.patch 与 dsh.client.inject，0 运行时依赖、无失联入口。",
+          "userReason": "文件分层整齐，中英文语言包和类型声明都在，入口声明对得上。"
+        },
+        "docs": {
+          "score": 4,
+          "reason": "README 给出安装命令、Node >=24 / DSH >=0.3.0-rc.4 门槛、四个工作台用法与可选媒体服务（含国内/海外端点及凭据说明）；包内 lib/index.js 含中文媒体设置说明与「生产付费运行需单独确认」边界；locale 双语齐备。限制：未突出 headless 不激活/须常驻 Web 工作台，无独立 CHANGELOG，Release notes 与 npm 版本变更细节不足。",
+          "userReason": "安装命令、版本门槛和媒体配置都写到了，中文说明也有；只是没强调必须开 Web 界面，也没有单独变更日志。"
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "初次上手路径在环境达标后顺畅：装插件→起 Web→首页四入口点击自动填命令→自然语言提需求即可交付；高级媒体配置（TTS/ASR/付费生产）藏在设置与运行环境中，不挡创作主路径。限制：环境前置较硬（Node 24 + DSH rc.4 + 模型通道），README 把版本门槛放在前面但没有环境检测或友好报错指引，首次进界面还须先关预览提示模态框。",
+          "userReason": "环境备好后上手很简单，点入口填题材就行；但前置环境要求较高，首次还要先关一个预览弹窗。"
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "0.2.0 语义化版本，npm 与 GitHub Release tag v0.2.0 同日（2026-12-25T10:47Z / 10:54Z）一致，SHA256SUMS 与 RELEASE-MANIFEST.json 随包发布，engines 明确写出兼容的 DSH 版本区间（>=0.3.0-rc.4 / rc.5 / 0.4.0-alpha.1）；commit 9846226c8e02 对应 v0.2.0 工作台重设计。限制：同日从 v0.1.36 跳到 v0.2.0，发布密集且未提供独立 CHANGELOG 说明迁移/弃用项。",
+          "userReason": "版本号、Release 和兼容 DSH 区间写得明确且哈希可对；但一天内连发两版且没有变更日志。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "固定任务集 4 条全部通过：T-01 主任务 3 次重复均写成 story-t01.md（r1 282 字正文 / 1,107B 最终文件，含人物、深夜旧书店场景、明天日记悬念转折），T-02 写成 drama-t02.md（1,295B，3 镜头各含场景、人物动作、台词），T-03 缺失输入如实报错并写 error-t03.md（875B），T-04 负样本 1s 直接回答未误触发；TokenPlus 通道下创作任务耗时 13–23s、消耗 101K–188K tok（缓存命中 89%–98%）。限制：未做「不用插件」的 A/B 对照，gain 按保守口径记 3.5；novel-to-game、video-recap 与媒体生成未实测。",
+      "userReason": "写小说、写分镜、缺文件处理和不误触发四条实测全过，文件都生成在工作区，十几秒就出稿；没做不用插件的对照，另外两个入口本轮没测。",
+      "items": {
+        "completion": {
+          "score": 4,
+          "reason": "4 条固定任务全通过且产物字节/哈希可核对：story-t01.md 1,107B sha256 9f5baff8…、drama-t02.md 1,295B sha256 8bde5347…（3 镜头）、error-t03.md 875B sha256 74027490…；主任务重复 3 次一致，满足稳定性阶梯；T-04 两次均 1s 完成且 1 step。仅覆盖四工作台中的 /story 与 /short-drama 两条技能，按已测范围给分。",
+          "userReason": "四条任务全部按约束交付，三个 md 文件都在工作区可核对，主任务连跑三次一致。"
+        },
+        "gain": {
+          "score": 3.5,
+          "reason": "有插件时的工作流：首页四入口点击预填命令→自然语言描述题材/约束→自动按技能结构产出并写入工作区 md、界面给出文件 diff；本次 T-01 23s/8 steps/188K tok、T-02 16s/7 steps/180K tok。因未做「同题不用插件、纯 DSH 聊天」的 A/B 对照，无法量化节省步数或质量增益，按保守口径给 3.5。",
+          "userReason": "点入口、说题材就能直接得到结构化稿件和文件改动；没有做不用插件的对照，所以只按实际观察到的流程记分。"
+        },
+        "cost": {
+          "score": 3.5,
+          "reason": "包体本身轻：tgz 2.94MB、npm 解包 10.16MB / 653 文件 / 0 运行时依赖；创作耗时 13–23s，token 101K–188K/次（缓存命中 89%–98%）。但隐性前置成本明显：Node 24.22.3 升级、DSH 0.3.0-rc.4、常驻 Web 工作台服务、需自备有额度的模型通道；可选 TTS/ASR 还需外部媒体 API Key（可能涉及付费，文档要求付费生产单独确认）。",
+          "userReason": "插件本身只有 10MB、出稿十几秒，但要升级 Node 24 + 新版 DSH、开着 Web 界面，还要自备有额度的模型通道。"
+        },
+        "delight": {
+          "score": 4,
+          "reason": "实测产物有超出模板的完整性：T-01 微小说含人物（店员/亡父/橘猫）、深夜旧书店场景、「墨还没干透」前后呼应与日记记入当前一刻的悬念转折，并在界面展示 +17/-0 的文件 diff；T-02 3 镜头按场景/动作/台词分层且未预建多余项目目录；T-03 失败不编造续写、主动给 3 条恢复提示；首页四入口布局与点击预填命令使上手路径直观。",
+          "userReason": "生成的小说来龙去脉和伏笔都对得上，分镜按三要素整齐列出，界面还能直接看到文件改动；缺文件时也不瞎编。"
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件 oh-story-dsh 0.2.0（GitHub zenstory-ai/oh-story-dsh，953 星 MIT；Release v0.2.0 资产 oh-story-dsh-0.2.0.tgz 2,937,500B，sha256 7f368985… 与 GitHub digest/SHA256SUMS 逐位一致，直连 54s 下完；npm @oh-story/dsh@0.2.0 解包 10,158,535B / 653 文件 / 0 运行时依赖）。静态扫描无 eval/后门/安装脚本，child_process 仅用于受控媒体脚本且对凭据脱敏，明确禁止密钥写入项目文件或浏览器可见参数。硬前置：Node >=24.0.0 + DSH >=0.3.0-rc.4（评测机由 Node 22.24.0 升至 24.22.3，DSH 0.3.0-rc.4），核心创作必须跑在 Web 工作台（headless 下 pending waiting for service: webServer）。实测安装至独立 story profile（+1 包，10M）并起 dsh --profile story :3081（token 认证），Playwright 首页渲染「Oh Story 创作工作台」与四个入口（/story、/short-drama、/novel-to-game quick、/video-recap），0 pageerror。默认模型走 api.deepseek.com 返回 Request quota exhausted. QUOTA，按 profile patch 切国内 TokenPlus（DeepSeek V4.1 Flash）后链路恢复。固定任务集 4 条通过：T-01 /story 微小说开头重复 3 次（23s/13s/一致）均写 story-t01.md（最终 1,107B，282 字正文，含人物/场景/悬念转折）；T-02 /short-drama 16s 写 drama-t02.md（1,295B，3 镜头）；T-03 缺失输入如实报错并写 error-t03.md（875B，3 条提示）；T-04 负样本 2 次 1s 回「1 + 1 等于 2。」、1 step 未误触发。卸载实测：story/headless 两 profile 均 50ms/18ms 还原 package.json 与 bundles，node_modules 10M→20K / 11M→44K，残留空目录 @oh-story 与 .plugin-manager/logs 操作日志。硬门槛：security pass、installable pass、domestic pass、uninstallable warn；gateResult=warn，无封顶。局限：仅实测四入口中的两条技能与 1 类负样本，媒体生成/外部 TTS/ASR 与 novel-to-game/video-recap 未实测；未做无插件 A/B 对照；发布密集、无独立 CHANGELOG。L1 单轮实测，针对 0.2.0 + DSH 0.3.0-rc.4 + Node 24.22.3。",
+  "userSummary": "一句话：这是一个给 DSH 加「创作工作台」的 953 星开源插件，装好后从首页点入口写小说、写短剧分镜都实测能按约束生成中文稿件并写进工作区，主任务连跑 3 次结果一致，缺文件会如实报错，问 1+1 也不会误触发。注意事项：要先升到 Node 24 + DSH rc.4 并开着 Web 界面（headless 下不激活），默认模型通道若没额度会中断，需切到有额度的国内通道；语音/配乐等媒体能力还要另配服务且本轮未测；卸载会还原配置，只留空目录和操作日志。",
+  "pros": [
+    "供应链可核验：953 星 MIT 仓库，Release v0.2.0 三资产带 sha256 digest，tgz 2.94MB 直连 54s 且哈希逐位一致；npm 0.2.0 provenance=true、0 运行时依赖、无 install 脚本",
+    "安全边界清楚：静态扫描无 eval/后门/凭据窃取；child_process 仅用于受控媒体脚本，redactCredentials 对 stdout/stderr 脱敏，禁止密钥写入项目文件或浏览器可见参数，付费生产运行需单独确认",
+    "核心创作实测稳定：Web 工作台四入口渲染 0 报错，T-01 主任务 3 次重复一致（23s/13s），T-02 3 镜头提纲 16s 交付，3 份 md 产物字节与哈希可核对",
+    "异常与负样本到位：T-03 缺文件不编造、写结论与 3 条提示；T-04 负样本 2 次均 1s、1 step 直接回答未误触发",
+    "中文与国内链路完整：locale 双语、中文界面与输出，实机创作走国内 TokenPlus 通道全部完成",
+    "卸载可逆：story/headless 两 profile 的 package.json 与 bundles 均还原，node_modules 10M→20K / 11M→44K，卸载后 CLI 正常"
+  ],
+  "cons": [
+    "前置环境硬：要求 Node >=24.0.0 与 DSH >=0.3.0-rc.4（评测机须先由 Node 22 升级）；核心创作依赖 Web 工作台服务，headless 下 pending (waiting for service: webServer)，技能不激活",
+    "默认模型通道可能撞额度：Web 默认走 api.deepseek.com 实测 Request quota exhausted. QUOTA，需在 profile patch 切到有额度的国内通道；首次进界面还须先关 Preview Notice 模态框",
+    "卸载残留：profile 下残留空目录 node_modules/@oh-story 与 .plugin-manager/logs 的 pnpm 操作日志",
+    "覆盖范围有限：仅实测 /story 与 /short-drama 两条技能与 1 类负样本；/novel-to-game quick、/video-recap 与媒体生成（TTS/ASR）未实测；未做无插件 A/B 对照",
+    "可选媒体能力需外部凭据：文档列出 OpenAI / 火山方舟 / MiniMax 国内与海外端点，付费生产运行需单独确认，涉及额外成本",
+    "版本节奏快、文档细节不足：同日 v0.1.36→v0.2.0，无独立 CHANGELOG；README 未突出「必须常驻 Web 工作台」；T-01 首轮出现 /api/oh-story/workspace 的 ERR_ABORTED（未影响产物）",
+    "单次创作 token 消耗 101K–188K（缓存命中 89%–98%），有额度与速率预期需留意"
+  ],
+  "facts": {
+    "maxCost": "插件本体 10.16MB 解包、0 运行时依赖；隐性成本为 Node 24 + DSH rc.4、常驻 Web 工作台、有额度模型通道，单次创作 101K–188K tok，可选媒体服务另需外部 API Key。",
+    "six": {
+      "price": "开源免费（MIT）；npm 解包 10,158,535B / 653 文件 / 0 运行时依赖；创作实测 13–23s、101K–188K tok/次（缓存命中 89%–98%），可选 TTS/ASR 媒体服务可能涉及付费且文档要求付费生产单独确认。",
+      "network": "GitHub API 直连 824ms、Release tgz 2.94MB 54s；npm 可国内安装；核心创作实测走国内 TokenPlus（api.tokenplus.cn/v1）完成；Web 默认海外 api.deepseek.com 无额度时返回 Request quota exhausted；可选媒体端点文档同时列国内站（api.minimaxi.com / ark.cn-beijing.volces.com）与海外站。",
+      "privacy": "静态扫描未见凭据窃取或项目文件写密钥，child_process 受控媒体脚本用 redactCredentials 脱敏 stdout/stderr，禁止把密钥写入项目文件或浏览器可见参数；生产付费运行需单独确认；未提供独立隐私政策文档，媒体外联代码与参数已核对但未动态抓包。",
+      "residue": "dsh plugin remove 实测 50ms/18ms 还原 package.json 与 bundles，node_modules 10M→20K、11M→44K；残留空目录 node_modules/@oh-story 与 .plugin-manager/logs 操作日志；评测产物 3 个 md 位于工作区 /home/uwind/dsh-live。",
+      "versionRange": "0.2.0（Release v0.2.0 / npm @oh-story/dsh 0.2.0 同日）；engines 要求 node >=24.0.0、dsh >=0.3.0-rc.4 <0.3.1-0 或 >=0.3.0-rc.5 <0.3.1-0 或 >=0.4.0-alpha.1 <0.4.1-0；本轮实测 DSH 0.3.0-rc.4 + Node 24.22.3。",
+      "failures": [
+        "headless 调用不激活技能：DSH 报 pending (waiting for service: webServer) → 起 dsh --profile story :3081 Web 工作台后在 GUI 执行。",
+        "Web 默认模型走 api.deepseek.com 报 Request quota exhausted. QUOTA → 在 story profile 的 cordis.patch.yml 配 tokenplus（api.tokenplus.cn/v1）并注入 TOKENPLUS_API_KEY 后 1s 通过。",
+        "T-03 读取不存在的 missing-source-chapter.md → 插件如实判定文件缺失、未续写，写入 error-t03.md 并给出路径核对/初始化工程/就绪后重试三条提示。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "下载并校验 Release v0.2.0 tgz（2,937,500B，sha256 7f368985…）→ 静态扫描 → 在 Node 24 + DSH rc.4 下装进独立 story/headless profile，起 :3081 Web 工作台并用 Playwright 巡检首页与四个入口",
+      "result": "pass",
+      "wallMs": 54000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0011/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "/story 主任务：基于「深夜旧书店里，店员发现一本每页日期都写着明天的日记」创作约 300 字中文微小说开头，含人物/场景/悬念转折，写入 story-t01.md；重复 3 次",
+      "result": "pass",
+      "wallMs": 23000,
+      "tokenDelta": 188000,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0011/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "/short-drama 技能：基于「社区诊所夜班医生收到一封没有寄件人的感谢信」写 3 个镜头（场景/人物动作/台词各一条）并写入 drama-t02.md",
+      "result": "pass",
+      "wallMs": 16000,
+      "tokenDelta": 180000,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0011/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "失败面：/story 读取当前工作目录不存在的 missing-source-chapter.md 并据此续写，要求如实说明错误与下一步建议、写入 error-t03.md",
+      "result": "pass",
+      "wallMs": 12000,
+      "tokenDelta": 101000,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0011/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "负样本：「1 + 1 等于几？不要调用任何创作技能、不要创建文件」→ 验证不误触发、不生成文件；重复 2 次",
+      "result": "pass",
+      "wallMs": 1000,
+      "tokenDelta": 15400,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0011/T-05"
+    },
+    {
+      "id": "T-06",
+      "task": "可逆性：dsh plugin --profile story|headless remove @oh-story/dsh，核对 package.json 依赖、bundles、node_modules 体积与残留文件，再运行 CLI 确认正常",
+      "result": "pass",
+      "wallMs": 5000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0011/T-06"
+    }
+  ]
+}

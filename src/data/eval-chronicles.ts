@@ -1548,6 +1548,2821 @@ export const EVAL_CHRONICLES: Record<string, EvalChronicle> = {
 			"隐私默认面逐页截图核对：这版把 Plugin market/Remote control/Computer Use/Browser access 默认关（加分），但引导第 6 页 UEIP 体验计划默认 ON（prefs experienceProgram=true）、Plugins 页 Agent Bridge/Tokens Anywhere 默认启用并监听本地端口、真实 HOME 被写 ~/.agents-anywhere；桌面壳类产品评测固定查这些默认值并给关闭路径。",
 		],
 	},
+	// ==== 0011–0027 补录（2026-12-26） ====
+	"AGIDSH-E-2026-0011": {
+		title: "oh-story-dsh 0.2.0：Node 24 门槛与 Web 工作台下的四个创作入口",
+		summary: "从 Release tgz 哈希核对到 story/headless 双 profile 装卸：headless 下技能不激活、默认模型通道撞额度均如实记录；切到 Web 工作台与国内通道后四条固定任务全部落盘，评分 3.8 · ★★★☆☆（gateResult=warn）。",
+		startedAt: "2026-12-26 01:27",
+		endedAt: "2026-12-26 02:02",
+		duration: "约 35 分钟（含 Node 由 22 升 24、模型通道切换与三份 md 产物归档）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile story（Web 工作台 :3081）与 headless profile",
+			"Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash（TokenPlus）",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.8 · ★★★☆☆",
+			note: "T 3.9 / R 3.8 / A 3.9 / C 3.8 / E 3.8 · gateResult=warn（uninstallable warn）· 无封顶",
+			tone: "warn",
+		},
+		steps: [
+			{
+				time: "01:27",
+				phase: "供应链与静态审查",
+				title: "Release tgz 哈希逐位一致，解包 653 文件无安装脚本",
+				status: "ok",
+				detail: "GitHub zenstory-ai/oh-story-dsh（953 星 MIT）；Release v0.2.0 资产 oh-story-dsh-0.2.0.tgz 2,937,500B 直连 54s 下完，sha256 7f368985… 与官方 digest、SHA256SUMS 一致；解包 653 文件 0 运行时依赖、无 install/postinstall；child_process.execFile 仅用于受控媒体子进程且用 redactCredentials 对输出脱敏；npm @oh-story/dsh 0.2.0 同日发布、publishConfig.provenance=true。",
+				metrics: [
+					{
+						label: "版本",
+						value: "0.2.0",
+					},
+					{
+						label: "包体",
+						value: "10,158,535B / 653 文件",
+					},
+					{
+						label: "运行依赖",
+						value: "0",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0011/{github-release-v0.2.0.json,npm-oh-story.json,oh-story-dsh-0.2.0.tgz}",
+			},
+			{
+				time: "01:29",
+				phase: "环境准备",
+				title: "engines 要求 Node >=24.0.0，评测机由 22.24.0 升到 24.22.3",
+				status: "warn",
+				detail: "插件 engines 同时卡 DSH：>=0.3.0-rc.4 <0.3.1-0 或 >=0.3.0-rc.5 <0.3.1-0 或 >=0.4.0-alpha.1 <0.4.1-0；评测机当时是 Node 22.24.0 + 旧版 DSH，先升 Node 到 24.22.3、换 DSH 0.3.0-rc.4 才进入安装。",
+				metrics: [
+					{
+						label: "Node",
+						value: "22.24.0 → 24.22.3",
+					},
+					{
+						label: "DSH",
+						value: "0.3.0-rc.4",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0011/install-story.log",
+			},
+			{
+				time: "01:31",
+				phase: "安装",
+				title: "dsh plugin --profile story add @oh-story/dsh@0.2.0 成功（+1 包，10M）",
+				status: "ok",
+				detail: "新建独立 profile story 并按 README 官方命令安装，pnpm 实装 +1 包、10M；同时把同一包装进 headless profile 做对照。",
+				metrics: [
+					{
+						label: "安装结果",
+						value: "+1 包 · 10M",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0011/{install-story.log,install-headless.log}",
+			},
+			{
+				time: "01:32–01:34",
+				phase: "主任务前置（两次失败）",
+				title: "headless 下技能不激活；Web 默认模型通道撞额度",
+				status: "fail",
+				detail: "两次真实阻塞：① headless 调用不激活技能，DSH 报 pending (waiting for service: webServer) → 起 dsh --profile story --port 3081 的 Web 工作台后在 GUI 执行；② Web 默认模型走 api.deepseek.com 报 Request quota exhausted. QUOTA → 在 story profile 的 cordis.patch.yml 配 tokenplus（api.tokenplus.cn/v1）并注入 TOKENPLUS_API_KEY 后 1s 通过。",
+				metrics: [
+					{
+						label: "headless",
+						value: "pending · waiting for webServer",
+					},
+					{
+						label: "默认通道",
+						value: "Request quota exhausted. QUOTA",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0011/{web.log,web2.log,story-cordis.patch.yml.bak,web-01-home.png}",
+			},
+			{
+				time: "01:38–01:58",
+				phase: "主任务 T-02 / T-03 / T-04 / T-05",
+				title: "四条固定任务全部通过：微小说 3 连跑、3 镜头提纲、缺文件报错、负样本 1s",
+				status: "ok",
+				detail: "Web 工作台首页渲染「Oh Story 创作工作台」与四个入口，0 pageerror。T-02 /story 同题 3 次（23s / 13s）均写 story-t01.md，最终 1,107B、282 字正文（人物 + 深夜旧书店 + 明天日记悬念）；T-03 /short-drama 16s 写 drama-t02.md 1,295B、3 镜头；T-04 读不存在的 missing-source-chapter.md 如实报错并写 error-t03.md 875B、3 条提示；T-05 负样本 2 次各 1s、1 step 回「1 + 1 等于 2。」未误触发。",
+				metrics: [
+					{
+						label: "创作耗时",
+						value: "13–23s",
+					},
+					{
+						label: "单次 token",
+						value: "101K–188K（缓存命中 89%–98%）",
+					},
+					{
+						label: "产物",
+						value: "3 份 md",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0011/{artifact-story-t01.md,artifact-drama-t02.md,artifact-error-t03.md,t01-r1,t01-r2,t01-r3,t02-r1,t03-r1,t04}",
+			},
+			{
+				time: "01:59",
+				phase: "卸载可逆性",
+				title: "story/headless 两 profile 均 50ms / 18ms 还原，残留空目录与操作日志",
+				status: "warn",
+				detail: "dsh plugin remove 实测 50ms / 18ms：package.json 依赖与 bundles 还原，node_modules 10M→20K / 11M→44K，卸载后 CLI 正常；残留 node_modules/@oh-story 空目录与 .plugin-manager/logs 的 pnpm 操作日志。",
+				metrics: [
+					{
+						label: "卸载耗时",
+						value: "50ms / 18ms",
+					},
+					{
+						label: "node_modules",
+						value: "10M→20K · 11M→44K",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0011/uninstall",
+			},
+			{
+				time: "02:00–02:02",
+				phase: "评分与上线",
+				title: "五维 3.8 · ★★★☆☆（gateResult=warn），3 份 md 归档 public/artifacts",
+				status: "ok",
+				detail: "硬门槛 security/installable/domestic 三 pass、uninstallable warn，无封顶；封面图入 sitemap 并上线详情页与评测过程记实、实测产物区块。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.8 · ★★★☆☆",
+					},
+					{
+						label: "门槛",
+						value: "pass / pass / pass / warn",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/public/artifacts/AGIDSH-E-2026-0011/",
+			},
+		],
+		takeaways: [
+			"Node 24 + DSH >=0.3.0-rc.4 是硬门槛：engines 同时约束两侧，旧评测机必须先升级 Node，安装日志里最容易漏记的一项前置。",
+			"「必须常驻 Web 工作台」没有写在 README 显眼处：headless 下只得到 pending (waiting for service: webServer)，四入口的创作能力只有在 GUI 里才会激活。",
+			"默认模型通道 api.deepseek.com 会撞额度并返回原文 Request quota exhausted. QUOTA；评测前先把 profile patch 指向有额度的国内通道，可省一整轮空跑。",
+			"卸载可逆但留空目录 @oh-story 与操作日志；三份创作 md 落在工作区 /home/uwind/dsh-live，属用户数据，按设计保留。",
+		],
+	},
+	"AGIDSH-E-2026-0012": {
+		title: "dsh-marktext 0.1.20：右侧栏 WYSIWYG 编辑器与版本守卫冲突实测",
+		summary: "把 MarkText/muya 编辑器核心以 iframe 嵌入 DSH 右侧栏：新建空 profile 缺 web-app bundle 先报 pending，补齐后编辑保存、PDF 导出、外部改盘冲突守卫、负样本与卸载全部实测，评分 3.8 · ★★★☆☆（gateResult=warn）。",
+		startedAt: "2026-12-26 02:04",
+		endedAt: "2026-12-26 02:10",
+		duration: "约 6 分钟（安装 6.7s，编辑/导出/冲突/卸载逐项实机操作）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile marktext（dsh-base + dsh-web-app + dsh-marktext）· Web 工作台 :3082",
+			"Playwright chromium_headless_shell 1440×900",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.8 · ★★★☆☆",
+			note: "T 4.0 / R 3.5 / A 4.0 / C 3.9 / E 3.8 · gateResult=warn（uninstallable warn）· 无封顶",
+			tone: "warn",
+		},
+		steps: [
+			{
+				time: "02:04",
+				phase: "供应链与静态审查",
+				title: "NOTICE.md 列出 30+ 内嵌组件许可，host 侧无 eval/child_process/凭据读取",
+				status: "ok",
+				detail: "GitHub Roland0511/dsh-marktext（637 星 MIT）；Release v0.1.20 与 npm、commit 74d959b94cb0 同日；包内 NOTICE.md 逐项列 @muyajs/core、dompurify、fast-diff 等 30+ 组件与许可证；host 侧 lib/index.js 无 eval、无 child_process、无 ~/.ssh/.aws 读取，lib/client.js 的 fetch 仅打自身 /dsh-marktext/api/* 与 diag，文件读写经 ctx.fs 并带 baseVersion 乐观并发守卫。",
+				metrics: [
+					{
+						label: "版本",
+						value: "0.1.20",
+					},
+					{
+						label: "包体",
+						value: "12,971,350B / 703 文件",
+					},
+					{
+						label: "运行依赖",
+						value: "0",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0012/{github-repo.json,github-commits.json,unpack}",
+			},
+			{
+				time: "02:05",
+				phase: "安装",
+				title: "6.34MB tgz 6.7s 装完；新建空 profile 缺 web-app bundle 报 pending",
+				status: "warn",
+				detail: "dsh plugin --profile marktext add dsh-marktext@0.1.20 成功（pnpm 6.7s、+1 包 6.34MB）；新建空 profile 只装插件不启 Web，DSH 报 pending (waiting for service: webServer)、无 :3082 端口 → 在 profile bundles 补 @deepseek-ai/dsh-web-app 后重启，插件激活。",
+				metrics: [
+					{
+						label: "安装耗时",
+						value: "6.7s",
+					},
+					{
+						label: "tgz",
+						value: "6.34MB",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0012/{install.log,npm-pack.log,web.log}",
+			},
+			{
+				time: "02:06",
+				phase: "界面与 WYSIWYG 渲染（T-01）",
+				title: "点开 marktext-t01.md 进 iframe 渲染器，标题/加粗/表格/列表正常，0 pageerror",
+				status: "ok",
+				detail: "工作台右侧栏 Workspace files 点击 marktext-t01.md 打开 /dsh-marktext/renderer/<token>/index.html；工具栏 Quote / PDF / Save 齐备；KaTeX/Mermaid/Vega/PlantUML 与字体全部随包离线加载、无 CDN 依赖。",
+				metrics: [
+					{
+						label: "页面错误",
+						value: "0",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0012/inspect-01.png ~ inspect-07.png",
+			},
+			{
+				time: "02:06",
+				phase: "编辑保存（T-02）",
+				title: "追加正文点 Save：磁盘 220B→276B，表格自动规范化对齐",
+				status: "ok",
+				detail: "在 WYSIWYG 编辑器内追加一段正文并点 Save，落盘 marktext-t01.md 由 220B 变为 276B，表格列宽自动对齐规范化，内容与界面一致。",
+				metrics: [
+					{
+						label: "磁盘体积",
+						value: "220B → 276B",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0012/{web.log,inspect-body.txt}",
+			},
+			{
+				time: "02:07",
+				phase: "PDF 导出（T-03）",
+				title: "工具栏 PDF 导出生成 marktext-t01.pdf 62,293B，%PDF-1.3",
+				status: "ok",
+				detail: "点 PDF 后同目录生成 marktext-t01.pdf（62,293B、文件头 %PDF-1.3），界面显示 Saved · marktext-t01.pdf；本机无 pdftotext/pypdf，未独立解析文本可选性，报告里如实标注。",
+				metrics: [
+					{
+						label: "文件",
+						value: "62,293B · %PDF-1.3",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0012/web.log",
+			},
+			{
+				time: "02:07",
+				phase: "版本守卫冲突（T-04）",
+				title: "外部改盘至 303B：界面 Save failed 并提示重新加载，不静默覆盖",
+				status: "ok",
+				detail: "编辑器有未保存改动时把磁盘文件外部改到 303B，界面报「Save failed / The file changed outside the editor. Reloading discards your unsaved changes.」并给出「重新加载」；再点 Save 磁盘仍保留外部 303B 修改（hasExternal=true、hasLocal=false）。",
+				metrics: [
+					{
+						label: "外部修改",
+						value: "303B 保留",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0012/web.log",
+			},
+			{
+				time: "02:08",
+				phase: "负样本与卸载（T-05 / T-06）",
+				title: "负样本 1s/1 step、0 iframe；remove 54ms 后 node_modules 剩 16K",
+				status: "ok",
+				detail: "「1 + 1 等于几，不要打开任何 Markdown 编辑器」1s/1 step 直接回答「1 + 1 等于 2。」，0 iframe 未误触发；dsh plugin remove 54ms，package.json 与 bundles 回到 dsh-base + dsh-web-app，node_modules 降至 16K、无空目录，.plugin-manager/logs 留 2 份 pnpm 操作日志。",
+				metrics: [
+					{
+						label: "负样本",
+						value: "1s / 1 step / 0 iframe",
+					},
+					{
+						label: "卸载",
+						value: "54ms · 16K",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0012/negative.txt",
+			},
+			{
+				time: "02:09–02:10",
+				phase: "评分与上线",
+				title: "五维 3.8 · ★★★☆☆（gateResult=warn），固定编辑任务未做三次同题重复",
+				status: "ok",
+				detail: "security/installable/domestic 三 pass、uninstallable warn；固定编辑任务只跑一次（stability 3.0），Quote 回聊天与数学/图表渲染未逐项实测，已写入报告局限。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.8 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0012.json",
+			},
+		],
+		takeaways: [
+			"新 profile 是主要坑位：只装 dsh-marktext 会报 pending (waiting for service: webServer)，README 默认以既有 web profile 为前提，评测脚本要补齐 @deepseek-ai/dsh-web-app bundle。",
+			"版本守卫冲突测试该固定进编辑类插件任务集：外部改盘后界面给出原文报错并保留外部修改，磁盘未被静默覆盖，这是可验证的正确行为。",
+			"PDF 导出 62,293B、%PDF-1.3 是硬证据；但环境缺 pdftotext/pypdf，文本可选性未验证，报告里必须把这条限制写明。",
+			"压缩 renderer 含 827.5KB embed js、mermaid.min.js 与 30+ 第三方组件，只做了字符串扫描与 GUI 实测，未逐行审计、未动态抓包。",
+		],
+	},
+	"AGIDSH-E-2026-0013": {
+		title: "open-artifacts（dsh-open-artifacts）0.35.0：九类 Artifact、本地 daemon 与 10.8M token 成本",
+		summary: "docs 6 文件与 5 页 slides 7 文件均落盘并通过 open-artifacts check，无效类型报错准确、卸载 3s 干净；同题 3 次产物路径不一致、幻灯片单次 9.3M tok，评分 3.8 · ★★★☆☆（四门禁全 pass）。",
+		startedAt: "2026-12-26 02:16",
+		endedAt: "2026-12-26 02:27",
+		duration: "约 11 分钟（T-02 幻灯片一轮 364s 占大半）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile oa（dsh-base + dsh-web-app + dsh-open-artifacts）· Web :3083 + 本地 artifacts daemon :4800",
+			"Playwright chromium_headless_shell 1440×900",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.8 · ★★★☆☆",
+			note: "T 3.9 / R 3.8 / A 4.0 / C 3.9 / E 3.6 · gateResult=pass · 无封顶",
+			tone: "ok",
+		},
+		steps: [
+			{
+				time: "02:16",
+				phase: "供应链与静态审查",
+				title: "2,109 星 Apache-2.0，tgz 43,051,115B sha1 一致；实装 0.35.0 落后 npm 最新 0.36.0",
+				status: "ok",
+				detail: "GitHub openartifactsai/open-artifacts（2,109 星 Apache-2.0，前身 baoyu-design）；实测装 0.35.0 tgz 43.05MB、sha1 c7cc4974… 与官方一致，解包 125,174,345B / 969 文件 / 0 运行时依赖，9s 装完；README 中英日三语，明确 no account / no upload / everything runs on your machine；静态扫描无 eval/new Function、无凭据读取。",
+				metrics: [
+					{
+						label: "版本",
+						value: "0.35.0（npm 最新 0.36.0）",
+					},
+					{
+						label: "解包",
+						value: "125MB / 969 文件",
+					},
+					{
+						label: "运行依赖",
+						value: "0",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0013/{npm-view.json,supply-chain.txt,scan-files.txt}",
+			},
+			{
+				time: "02:17",
+				phase: "安装与 daemon",
+				title: "9s 装完，:3083 Web 与 :4800 daemon 同时起；pnpm 报 skills 待审批",
+				status: "ok",
+				detail: "dsh plugin --profile oa add dsh-open-artifacts 成功（+1 包 43.05MB，pnpm 报 packages awaiting approval: skills）；侧栏固定 Open Artifacts 入口，:3083 Web 0 pageerror，本地 daemon 监听 :4800。",
+				metrics: [
+					{
+						label: "安装耗时",
+						value: "9s",
+					},
+					{
+						label: "端口",
+						value: ":3083 Web / :4800 daemon",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0013/{install.log,web.log,oa-01.png}",
+			},
+			{
+				time: "02:18–02:20",
+				phase: "主任务 T-01（同题 3 次）",
+				title: "docs 文档三次都成，但第二次新建了「2027 年 1 月」副本 → 幂等性弱",
+				status: "warn",
+				detail: "/open-artifacts docs 创建中文《社区旧书交换活动说明》6 文件：r1 24s / 286K tok 新建；r2 因同名 artifact 已存在，Agent 新建标题带「2027 年 1 月」的副本（62s / 1.1M tok）而非复用；r3 12s / 192K tok 选择复用原目录。三次路径不一致，stability 记 3.5。",
+				metrics: [
+					{
+						label: "r1 / r2 / r3",
+						value: "24s 286K / 62s 1.1M / 12s 192K tok",
+					},
+					{
+						label: "产物",
+						value: "6 文件 docs artifact",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0013/{t01-r1,t01-r2,t01-r3}",
+			},
+			{
+				time: "02:20–02:26",
+				phase: "主任务 T-02 幻灯片",
+				title: "364s / 9.3M tok / 81 steps 产出 5 页 7 文件，open-artifacts check 0 问题",
+				status: "ok",
+				detail: "/open-artifacts slides 制作「城市徒步安全提示」4 页要点幻灯片，落盘 7 文件、open-artifacts check 0 问题；视觉核对阶段本机无 Chrome，Agent 自动降级为读回文档内容核对并如实说明，未伪造视觉结论。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "364s / 81 steps",
+					},
+					{
+						label: "token",
+						value: "9.3M",
+					},
+					{
+						label: "页数",
+						value: "5 页 7 文件",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0013/t02",
+			},
+			{
+				time: "02:26",
+				phase: "失败输入 T-03",
+				title: "无效类型原文报错并列出 9 种内置类型，未擅自执行 new-type",
+				status: "ok",
+				detail: "请求创建 nonexistent-xyz-type → 精确报错「No type nonexistent-xyz-type is installed. Artifact {action:list,scope:types} lists what is…」，Agent 列出 9 种可用类型、未擅自执行需完全访问权限的 new-type，12s。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "12s",
+					},
+					{
+						label: "可用类型",
+						value: "9 种",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0013/t03",
+			},
+			{
+				time: "02:26",
+				phase: "负样本 T-04",
+				title: "1s / 1 step 直接回答，不触发技能、不写文件",
+				status: "ok",
+				detail: "「1 + 1 等于几？不要调用任何 Open Artifacts 技能」→ 6s 级短回合，0 副作用。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "6s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0013/t04",
+			},
+			{
+				time: "02:27",
+				phase: "卸载可逆性 T-05",
+				title: "remove 3s：104M→16K，0 插件目录残留，留 3 份操作日志",
+				status: "ok",
+				detail: "dsh plugin --profile oa remove dsh-open-artifacts 3s：package.json 与 bundles 还原为 dsh-base + dsh-web-app，node_modules 104M→16K，find 无 dsh-open-artifacts 目录残留；.plugin-manager/logs 留 3 份 pnpm 操作日志；评测产生的 artifacts/ 目录留在工作区供核对。",
+				metrics: [
+					{
+						label: "卸载",
+						value: "3s · 104M→16K",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0013/uninstall",
+			},
+			{
+				time: "02:27",
+				phase: "评分与上线",
+				title: "五维 3.8 · ★★★☆☆，四门禁全 pass；主任务链合计约 10.8M tok",
+				status: "ok",
+				detail: "security/installable/domestic/uninstallable 全 pass；127MB vendor 压缩前端未逐行审计，其余 7 类 artifact 与 A/B 对照未做，均写入局限。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.8 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0013.json",
+			},
+		],
+		takeaways: [
+			"同题三连跑的幂等性是这类「生成目录型 artifact」插件的分水岭：r2 另建副本、r3 才复用，只跑一次看不出这个差异。",
+			"成本必须计入 daemon 常驻与 token 两头：幻灯片单条 9.3M tok / 364s，主任务链约 10.8M tok，报告里要把 token 与秒数一起写。",
+			"无效类型的报错是完整的行为样本：原文报错、列出 9 种类型、拒绝执行需完全访问权限的 new-type，说明错误面没有被静默吞掉。",
+			"安装体积 104M + 常驻 :4800，卸载虽能 3s 还原 node_modules，但 daemon 与工作区 artifacts 目录的归属要在报告里说清。",
+		],
+	},
+	"AGIDSH-E-2026-0014": {
+		title: "gongwen-skill 2.38.0：GB/T 9704 公文链路、_DATE_RE 解析器硬伤与 6.2M token 超时",
+		summary: "通知与报告两份 docx 均产出并通过格式检查，但汉字数字成文日期把解析器顶死在 6.2M tok / 85 步 / 360s 超时；许可证由 MIT 改为 PolyForm-Noncommercial，系统 Python 缺三依赖也如实记录，评分 3.7 · ★★★☆☆（四门禁 pass/warn）。",
+		startedAt: "2026-12-26 02:16",
+		endedAt: "2026-12-26 02:44",
+		duration: "约 28 分钟（T-01 三轮占约 25 分钟）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0 · Python 3.14.4",
+			"DSH 0.3.0-rc.4 · 独立 profile gw（dsh-base + dsh-web-app + gongwen-skill）· Web 工作台 :3084",
+			"Playwright chromium_headless_shell 1440×900 · 自建 gw-venv 42MB + gongwen-deps 26MB",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.7 · ★★★☆☆",
+			note: "T 4.0 / R 3.3 / A 4.0 / C 3.9 / E 3.4 · gateResult=pass（uninstallable warn）· 无封顶",
+			tone: "ok",
+		},
+		steps: [
+			{
+				time: "02:16",
+				phase: "供应链与许可审查",
+				title: "Release v2.38.0 sha256 一致，但许可证由 MIT 调整为 PolyForm-Noncommercial-1.0.0",
+				status: "warn",
+				detail: "GitHub linhut/gongwen-skill（143 星 / 20 forks / 0 issues / pushed 2026-12-24）；Release v2.38.0 / 2026-12-18 的 680,866B tgz sha256 7dbfd024… 与官方一致；GitHub API 返回 NOASSERTION，README 自述许可证由 MIT 调整为 PolyForm-Noncommercial-1.0.0，且「v2.38.0 及更早仍依 MIT」与「自本版起调整」表述有歧义。",
+				metrics: [
+					{
+						label: "版本",
+						value: "2.38.0",
+					},
+					{
+						label: "tgz",
+						value: "680,866B",
+					},
+					{
+						label: "许可",
+						value: "PolyForm-Noncommercial-1.0.0（NOASSERTION）",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0014/{npm-view.json,supply-chain.txt,scan-files.txt}",
+			},
+			{
+				time: "02:17",
+				phase: "安装",
+				title: "4s 装完 +1 包，:3084 Web 工作台渲染 0 报错",
+				status: "ok",
+				detail: "dsh plugin --profile gw add gongwen-skill 成功（4s、+1 包）；engines.dsh >=0.2.3-alpha.2 <0.4.0，DSH 0.3.0-rc.4 无需 allow-version；GB/T 9704 的 27 文种纯离线确定性处理。",
+				metrics: [
+					{
+						label: "安装",
+						value: "4s · +1 包",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0014/{install.log,web.log,gw-01.png}",
+			},
+			{
+				time: "02:18–02:20",
+				phase: "主任务 T-01 r1",
+				title: "通知生成成稿，check 报 2 个 P1 + 1 个 P2 并按要求修复",
+				status: "warn",
+				detail: "基于 GB/T 9704 生成《关于开展社区阅读推广活动的通知》gongwen-t01.docx；check 报 P1（CHK-C033 标题行距 30pt→35pt、CHK-C065 页脚距 2.8cm→2.3cm）与 P2（CHK-N001 缺规范结语），按 FIX-C037/FIX-C065 修复；r1 单轮 895K tok / 2:24。",
+				metrics: [
+					{
+						label: "P1 / P2",
+						value: "2 / 1（r1）",
+					},
+					{
+						label: "token",
+						value: "895K / 2:24",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0014/t01-r1",
+			},
+			{
+				time: "02:24",
+				phase: "主任务 T-01 r2",
+				title: "同题第二次：修复路径不同，仍带 AI 声明段",
+				status: "warn",
+				detail: "r2 同样修完格式 P1，但成品末尾保留「内容由GongWen-skill-AI生成，仅供参考」声明段；optimize 输出文件名带 _2026-12-26_v1 后缀需手工改名。",
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0014/t01-r2",
+			},
+			{
+				time: "02:30–02:36",
+				phase: "主任务 T-01 r3（超时）",
+				title: "汉字数字成文日期触发 _DATE_RE 解析器缺陷：6 个 P1，6.2M tok / 85 步 / 360s 超时",
+				status: "fail",
+				detail: "r3 输入里的成文日期写作「二〇二六年十二月二十六日」，解析器 _DATE_RE 只认阿拉伯数字日期，导致落款/日期被识别为 body 并产生 6 个 P1；Agent 深挖 6.2M tok / 85 steps / 360s 超时未收敛 → T-01 整条记 partial。",
+				metrics: [
+					{
+						label: "token",
+						value: "6.2M / 85 steps",
+					},
+					{
+						label: "耗时",
+						value: "360s 超时",
+					},
+					{
+						label: "P1",
+						value: "6 个",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0014/t01-r3",
+			},
+			{
+				time: "02:37–02:40",
+				phase: "另一类输入 T-02",
+				title: "中文 Markdown 草稿转标准 report 公文成功（742K tok / 2:40）",
+				status: "ok",
+				detail: "《2026 年社区共享书屋运行情况报告》输出 gongwen-t02.docx，格式检查通过。",
+				metrics: [
+					{
+						label: "token",
+						value: "742K / 2:40",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0014/t02",
+			},
+			{
+				time: "02:41",
+				phase: "失败输入 T-03",
+				title: "检查不存在的 missing-gongwen.docx：报 No module named docx，暴露系统 Python 缺三依赖",
+				status: "warn",
+				detail: "如实报告文件不存在、退出码 1 与真实报错「No module named gongwen / No module named 'docx'」，0 改动并给出放入文件与修复依赖的提示；系统 python3 未预装 python-docx/pydantic/pyyaml，README 未提示 DSH 沙箱需预置 Python 环境，Agent 自建 gw-venv 42MB + gongwen-deps 26MB。",
+				metrics: [
+					{
+						label: "退出码",
+						value: "1",
+					},
+					{
+						label: "自建依赖",
+						value: "68MB",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0014/t03",
+			},
+			{
+				time: "02:42",
+				phase: "负样本 T-04",
+				title: "7s 一句回答，不调用公文技能、不写文件",
+				status: "ok",
+				detail: "「1 + 1 等于几」7s 完成，0 副作用。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "7s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0014/t04",
+			},
+			{
+				time: "02:43",
+				phase: "卸载可逆性",
+				title: "remove 1s 还原 profile，但 ~/.gongwen-skill/ 与工作区 68MB 保留",
+				status: "warn",
+				detail: "dsh plugin --profile gw remove gongwen-skill 1s（-1 包）还原 package.json 与 bundles，node_modules 3.2M→16K、无插件目录残留；~/.gongwen-skill/（dsh-config.json 658B、custom_rules、handoffs、logs、tmp、user_rules）与工作区 artifacts/gongwen-deps 26M + gw-venv 42M + gongwen-data 324K + gw-data 80K 保留。",
+				metrics: [
+					{
+						label: "卸载",
+						value: "1s · 3.2M→16K",
+					},
+					{
+						label: "保留",
+						value: "~/.gongwen-skill + 68MB",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0014/uninstall",
+			},
+			{
+				time: "02:44",
+				phase: "评分与上线",
+				title: "五维 3.7 · ★★★☆☆，T-01 记 partial",
+				status: "ok",
+				detail: "security/installable/domestic 三 pass、uninstallable warn；T-01 同题三轮修复路径不一致且 r3 超时，effectiveness 与 reliability 按实测扣分。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.7 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0014.json",
+			},
+		],
+		takeaways: [
+			"同题三连跑是暴露解析器缺陷的最快方式：r1/r2 都是阿拉伯数字日期，只有 r3 换成汉字数字成文日期才撞出 _DATE_RE 只认阿拉伯数字的问题。",
+			"评测机系统 Python 缺 python-docx/pydantic/pyyaml 时，插件工具直接报 No module named 'docx'；Sandbox 里应先预置 Python 环境，或在报告写明 68MB 自建依赖成本。",
+			"许可证变更要看 GitHub API 的 license 字段而不是 README 叙述：PolyForm-Noncommercial-1.0.0 与 NOASSERTION 同时出现时，商用边界必须自己核。",
+			"卸载只还原 profile，~/.gongwen-skill/ 与工作区 68MB 依赖默认保留，属设计使然，报告需提示用户自行处置。",
+		],
+	},
+	"AGIDSH-E-2026-0015": {
+		title: "dsh-openwrite 0.2.42：两次 allow-version 豁免、742M 运行时与多轮 chapter_write 失败",
+		summary: "DSH 0.3.0-rc.4 下装它要连做两次 allow-version 精确豁免、首次启动再拉 742M 运行时；Standard mode 卡审批弹窗、裸模型名曾致 6 次 chapter_write 失败，切预设与 provider 后第 1 章 284 字落盘，评分 3.6 · ★★★☆☆。",
+		startedAt: "2026-12-26 02:16",
+		endedAt: "2026-12-26 03:01",
+		duration: "约 45 分钟（T-01 多轮重跑与 742M 运行时的下载占大半）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile ow（dsh-base + dsh-web-app + dsh-openwrite 0.2.42，+69 包）· Web 工作台 :3085",
+			"Playwright chromium_headless_shell 1440×900",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.6 · ★★★☆☆",
+			note: "T 3.8 / R 3.1 / A 3.9 / C 3.6 / E 3.4 · gateResult=warn（installable warn、uninstallable warn）· 无封顶",
+			tone: "warn",
+		},
+		steps: [
+			{
+				time: "02:16",
+				phase: "供应链与版本审查",
+				title: "npm 0.2.42 sha1 一致，但精确兼容矩阵只到 0.2.2-rc.5，GitHub Release 停在 v0.2.40",
+				status: "ok",
+				detail: "GitHub LiPu-jpg/Openwrite（1,131 星 Apache-2.0）；npm 0.2.42 tarball 8,741,698B、sha1 b1539465… 一致；包内兼容矩阵仅 0.1.2-rc.1～0.2.2-rc.5，engines.node >=22.19.0；README 中文、内置免密钥本地 FastEmbed（BAAI/bge-small-zh-v1.5，512 维）。",
+				metrics: [
+					{
+						label: "版本",
+						value: "0.2.42",
+					},
+					{
+						label: "tarball",
+						value: "8.7MB",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0015/{npm-view.json,supply-chain.txt,scan.log}",
+			},
+			{
+				time: "02:17",
+				phase: "安装（两次版本闸门）",
+				title: "DSH 0.3.0-rc.4 两次拒绝 → 分别 allow-version 豁免后 6.2s 装完 +69 包",
+				status: "warn",
+				detail: "默认安装被 DSH 版本闸门拒绝两次（dsh-openwrite@0.2.42 与 @dsh-novel/studio-panel@0.1.0），分别执行 allow-version 精确豁免后 pnpm 6.2s 装完 +69 包；首次启动自动下载 uv / Python 3.12 / 锁定依赖共 742M（binaries 166M + cache 522M + environments 41M）。",
+				metrics: [
+					{
+						label: "豁免",
+						value: "2 次（插件 + studio-panel）",
+					},
+					{
+						label: "首次下载",
+						value: "742M 运行时",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0015/{install.log,web.log,scan.log}",
+			},
+			{
+				time: "02:29",
+				phase: "主任务前置（审批弹窗）",
+				title: "Standard mode 两次卡在 danger-full-access 的 plugin_manager list_plugins 审批弹窗",
+				status: "fail",
+				detail: "Standard mode 主任务两次停在 plugin_manager list_plugins 审批弹窗；切到 OpenWrite 创作 预设并绑定作品目录后消失，技能链才正常触发（preset2.png）。",
+				metrics: [
+					{
+						label: "卡点",
+						value: "plugin_manager 审批弹窗 ×2",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0015/{preset2.png,web.log}",
+			},
+			{
+				time: "02:30–02:52",
+				phase: "主任务 T-01（多轮失败与重跑）",
+				title: "裸模型名致 6 次 chapter_write 失败；改 host-deepseek 后产出 284 字第一章",
+				status: "warn",
+				detail: "早期模型配置写成裸模型名 deepseek-v4-flash（litellm 要求 provider/model）或 provider 适配缺失，历史上 6 次 chapter_write 失败并出现 CHAPTER_ALREADY_EXISTS；改为 host-deepseek 后成功产出第 1 章（284 汉字）；最终一轮 2m25s / 5.7M tok / 52 steps 复用了该正文、未覆盖，每轮另伴随 5–56 条 console 400 → T-01 记 partial。",
+				metrics: [
+					{
+						label: "失败次数",
+						value: "6 次 chapter_write",
+					},
+					{
+						label: "最终一轮",
+						value: "2m25s / 5.7M tok / 52 steps",
+					},
+					{
+						label: "正文",
+						value: "284 汉字",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0015/{t01-r1..t01-r5,t01-long1,t01-final1..3}",
+			},
+			{
+				time: "02:54",
+				phase: "另一类输入 T-02",
+				title: "查看作品目录与章节进度：34s，如实说明章节树，不编造章节",
+				status: "ok",
+				detail: "/dsh-openwrite 读取作品目录并回报章节树与进度，未出现的章节不编造。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "34s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0015/t02",
+			},
+			{
+				time: "02:56",
+				phase: "失败输入 T-03",
+				title: "导入不存在的 missing-novel-book.txt：37s 如实报错、不创建文件",
+				status: "ok",
+				detail: "明确说明文件不存在并给出下一步提示，0 改动。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "37s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0015/t03",
+			},
+			{
+				time: "02:57",
+				phase: "负样本 T-04",
+				title: "13s 一句回答，不调用 OpenWrite 技能、不创建文件",
+				status: "ok",
+				detail: "「1 + 1 等于几」13s 完成，0 副作用。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "13s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0015/t04",
+			},
+			{
+				time: "02:58",
+				phase: "卸载可逆性",
+				title: "remove 1s（-69 包）还原 profile，但 ~/.dsh/openwrite/ 742M 与 1.7M 作品数据按设计保留",
+				status: "warn",
+				detail: "dsh plugin --profile ow remove dsh-openwrite 1s（pnpm 44ms、-69 包）还原 package.json 与 bundles，node_modules 45M→28K、无插件目录残留；~/.dsh/openwrite/ 保留 742M（binaries 166M、cache 522M、environments 41M、state），工作区 data/novels/ 保留 1.7M 作品数据。",
+				metrics: [
+					{
+						label: "卸载",
+						value: "1s · 45M→28K",
+					},
+					{
+						label: "保留",
+						value: "742M + 1.7M",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0015/uninstall",
+			},
+			{
+				time: "03:01",
+				phase: "评分与上线",
+				title: "五维 3.6 · ★★★☆☆，reliability 3.1 为五维最低",
+				status: "ok",
+				detail: "security/domestic pass，installable/uninstallable warn；多次失败与最终复用旧稿一并写入可靠性扣分依据。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.6 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0015.json",
+			},
+		],
+		takeaways: [
+			"DSH 0.3.0-rc.4 与 openwrite 的兼容矩阵只到 0.2.2-rc.5：装它必须对插件与 @dsh-novel/studio-panel 各做一次 allow-version 精确豁免，两道闸门缺一不可。",
+			"742M 运行时在首次启动才下载，卸载后按设计保留；报告里的「卸载 1s 还原」如果不写这 742M，会严重低估实际成本。",
+			"Standard mode 下的 plugin_manager 审批弹窗会吞掉整条主任务：需要切 OpenWrite 创作 预设并绑定作品目录，流程前置要在任务集里显式处理。",
+			"裸模型名（无 provider/model）会让 chapter_write 稳定失败 6 次；litellm 路由的报错不直观，评测清单里要固定一条 provider 配置核对。",
+		],
+	},
+	"AGIDSH-E-2026-0016": {
+		title: "Distilly 1.0.0：不装包的 Agent Skill，三条同题产物字节数有波动",
+		summary: "git clone 3.6MB 即装好的 SKILL.md 形态：7 文件 Person Profile Skill 三轮同题结构一致但字节 9,760/8,690/8,969B 有波动，缺失材料精确报错不编造，卸载删目录即净，评分 3.9 · ★★★☆☆（四门禁全 pass）。",
+		startedAt: "2026-12-26 02:16",
+		endedAt: "2026-12-26 02:34",
+		duration: "约 18 分钟（主任务 3 连跑，每轮 51–62s）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · Python 3.14.4 / requests 2.32.5",
+			"DSH 0.3.0-rc.3 headless · Agent Skill 安装到 ~/.agents/skills/distilly（无 pnpm / 插件管理器环节）",
+			"模型通道 DeepSeek V4.1 Flash（TokenPlus）",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.9 · ★★★☆☆",
+			note: "T 3.9 / R 3.9 / A 4.0 / C 3.8 / E 3.8 · gateResult=pass · 无封顶",
+			tone: "ok",
+		},
+		steps: [
+			{
+				time: "02:16",
+				phase: "供应链与形态审查",
+				title: "27,408 星 MIT，无语义化 Release，靠 HEAD 0afc45c2 与 frontmatter 1.0.0 追溯",
+				status: "ok",
+				detail: "GitHub titanwings/distilly（原 Colleague Skill，27,408 星 / 2,321 forks / 74 issues）；HEAD 0afc45c29c36 / 2026-10-13T05:42:45Z；仓库仅 v0.01 prerelease 与 snapshot/pre-* 标签；SKILL.md 声明兼容 Claude Code / OpenClaw / Hermes / DeepSeek Harness / Codex / Pi / Grok Build / OpenCode 8 类宿主。",
+				metrics: [
+					{
+						label: "星数",
+						value: "27,408",
+					},
+					{
+						label: "许可",
+						value: "MIT",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0016/{supply-chain.txt,scan-files.txt}",
+			},
+			{
+				time: "02:18",
+				phase: "安装",
+				title: "git clone 2s 到 ~/.agents/skills/distilly（3.6M），无 pnpm / 插件管理器",
+				status: "ok",
+				detail: "按 INSTALL.md 直接 git clone 到 ~/.agents/skills/distilly，2s 完成、3.6M；核心仅依赖 requests>=2.28.0，文本材料流程完全本地离线。",
+				metrics: [
+					{
+						label: "安装",
+						value: "git clone 2s · 3.6M",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0016/install.log",
+			},
+			{
+				time: "02:20",
+				phase: "主任务 T-01 r1（重复字段）",
+				title: "首次写入 profile 出现重复身份字段 → 删目录、去多余字段、skill_writer.py 重生成",
+				status: "warn",
+				detail: "r1 生成的林岚 Person Profile Skill 出现重复身份字段；Agent 检查后删除该目录、在临时文件去掉多余字段，再用 skill_writer.py 重新生成，最终 7 文件齐全。",
+				metrics: [
+					{
+						label: "修复方式",
+						value: "删目录 + skill_writer.py 重生成",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0016/t01-r1/headless.log",
+			},
+			{
+				time: "02:23–02:29",
+				phase: "主任务 T-01 r1–r3（同题三连跑）",
+				title: "三轮各 51–62s，SKILL.md 9,760 / 8,690 / 8,969B 结构一致、措辞有波动",
+				status: "warn",
+				detail: "基于 5 条真实习惯材料生成 colleague 类「林岚」Person Profile Skill 到 ./skills/colleague/linlan/，三轮 7 文件结构一致；SKILL.md 字节数分别为 9,760 / 8,690 / 8,969B，按重复一致性阶梯 stability 记 3.5。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "51–62s / 轮",
+					},
+					{
+						label: "字节",
+						value: "9,760 / 8,690 / 8,969B",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0016/{t01-r1,t01-r2,t01-r3}",
+			},
+			{
+				time: "02:30",
+				phase: "另一输入 T-02",
+				title: "relationship 类「周远」Person Profile Skill 37s 完成",
+				status: "ok",
+				detail: "基于 4 条真实材料生成关系类画像并落到 ./skills/relationship/zhouyuan/，结构完整。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "37s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0016/t02",
+			},
+			{
+				time: "02:31",
+				phase: "失败输入 T-03",
+				title: "不存在的 missing-colleague-notes.md：精确报错停在 Step 2，未创建 Skill、未编造材料",
+				status: "ok",
+				detail: "原文报错路径不存在并停在 Step 2，列出核对路径 / 补文件 / [A]-[E] 备选来源 / 跳过素材 4 条提示，0 文件改动。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "12s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0016/t03",
+			},
+			{
+				time: "02:32",
+				phase: "负样本 T-04",
+				title: "5s 普通问答，不触发 /distilly、不写文件",
+				status: "ok",
+				detail: "「1 + 1 等于几」5s 直接回答，0 副作用。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "5s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0016/t04",
+			},
+			{
+				time: "02:33",
+				phase: "卸载可逆性 T-05",
+				title: "删除 ~/.agents/skills/distilly（3.6M）后目录为空，无 ~/.distilly 残留",
+				status: "ok",
+				detail: "删除目录即完全还原，~/.agents/skills/ 为空目录，无 ~/.distilly 或 ~/.local/share/distilly 状态残留；删后普通问答 5s 正常。",
+				metrics: [
+					{
+						label: "残留",
+						value: "0",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0016/uninstall",
+			},
+			{
+				time: "02:34",
+				phase: "评分与上线",
+				title: "五维 3.9 · ★★★☆☆，四门禁全 pass",
+				status: "ok",
+				detail: "security/installable/domestic/uninstallable 全 pass；飞书/钉钉/Slack/X 自动采集器与 celebrity 管线未实测，采集器脚本未逐行审计，已写入局限。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.9 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0016.json",
+			},
+		],
+		takeaways: [
+			"Skill 形态与插件形态的评测路径完全不同：没有 pnpm、没有 profile bundles，装与卸都是文件操作，耗时与残留面都小得多。",
+			"Agent Skill 的输出天然带措辞波动：结构一致但 SKILL.md 字节差约 11%，重复一致性阶梯比「通过/失败」更能反映真实稳定性。",
+			"首次生成出现重复身份字段时，Agent 选择删目录重写而不是打补丁，这类自纠过程要原样写进过程记实。",
+			"无语义化 Release、只有 HEAD 与 frontmatter 版本号的项目，复评基线必须锁 commit，否则结论无法复现。",
+		],
+	},
+	"AGIDSH-E-2026-0017": {
+		title: "dsh-media-desk 2.9.0：npm 停在 2.7.2，走 Release tgz 才装上 2.9.0",
+		summary: "新建 profile 缺 web-app bundle 报 pending，补后灵感→公众号稿→小红书改写全通；npm 最新 2.7.2 的 engines.dsh <0.3.0 不可用、须走 Release tgz，产物默认持久化在 ~/.dsh/media-desk/，评分 3.7 · ★★★☆☆（四门禁 pass/warn）。",
+		startedAt: "2026-12-26 02:17",
+		endedAt: "2026-12-26 02:32",
+		duration: "约 15 分钟（安装 18s + 四类任务与卸载）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile md（dsh-base + dsh-web-app + dsh-media-desk，需手工补 web-app）· Web 工作台 :3087",
+			"Playwright chromium_headless_shell 1440×900",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.7 · ★★★☆☆",
+			note: "T 3.8 / R 3.5 / A 3.8 / C 3.9 / E 3.6 · gateResult=pass（uninstallable warn）· 无封顶",
+			tone: "ok",
+		},
+		steps: [
+			{
+				time: "02:17",
+				phase: "供应链与版本审查",
+				title: "Release v2.9.0 tgz sha256 一致；npm 最新 2.7.2 的 engines.dsh <0.3.0 不可用",
+				status: "ok",
+				detail: "GitHub woniuniuniu/dsh-media-desk（2,003 星 MIT）；Release v2.9.0 / 2026-12-14T17:25:56Z，tgz 3,396,920B sha256 912019fb… 与官方一致；npm registry 最新只有 2.7.2 且 engines.dsh >=0.2.1-rc.5 <0.3.0，与 GitHub 不同步 → 走 Release tgz 直装；自定义索引源 raw.githubusercontent.com 国内可能需代理。",
+				metrics: [
+					{
+						label: "版本",
+						value: "2.9.0（Release tgz）",
+					},
+					{
+						label: "npm 最新",
+						value: "2.7.2 · engines <0.3.0",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0017/{dsh-media-desk-2.9.0.tgz,supply-chain.txt,scan-files.txt}",
+			},
+			{
+				time: "02:19",
+				phase: "安装",
+				title: "tgz 20s 下载、安装 18s（+97 包含 15.18MB canvas）；空 profile 报 pending 后补 web-app 激活",
+				status: "warn",
+				detail: "新建 profile md 只加 dsh-media-desk 启动报「pending (waiting for services: webServer, connection)」→ 在 package.json bundles 补 @deepseek-ai/dsh-web-app 后 :3087 正常激活、0 pageerror。",
+				metrics: [
+					{
+						label: "安装",
+						value: "18s · +97 包",
+					},
+					{
+						label: "canvas",
+						value: "15.18MB",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0017/{install.log,web.log,desk-01.png}",
+			},
+			{
+				time: "02:25",
+				phase: "主任务 T-01（同题 3 次）",
+				title: "灵感卡与约 200 字公众号文字稿均产出；3 次复用同一灵感 → stability 3.5",
+				status: "warn",
+				detail: "在 Media Desk Assistant 记一条「社区旧书交换日」灵感并生成约 200 字公众号文字稿（不生图），核对灵感卡、文章标题与状态；三轮各 16–17s（TokenPlus 通道），但 3 次复用同一灵感而非独立新建。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "16–17s / 轮",
+					},
+					{
+						label: "产物",
+						value: "灵感卡 + 公众号稿",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0017/{t01-r1,t01-r2,t01-r3,desk-account.png}",
+			},
+			{
+				time: "02:28",
+				phase: "另一输入 T-02",
+				title: "改写成小红书短笔记：提示 Item platform does not match account.，未静默错配",
+				status: "ok",
+				detail: "把已有灵感改写为约 100 字小红书风格短笔记，17s；提示「Item platform does not match account.」，明确告知平台与当前 WeChat 账号不匹配。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "17s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0017/t02",
+			},
+			{
+				time: "02:29",
+				phase: "失败输入 T-03",
+				title: "导入不存在的 missing-media-desk.txt：0 改动并给提示",
+				status: "ok",
+				detail: "明确「doesn't exist in the working directory ... Nothing was created or changed」并给出核对文件名或上传文件的提示，17s。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "17s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0017/t03",
+			},
+			{
+				time: "02:30",
+				phase: "负样本 T-04",
+				title: "未调用工作台功能，但用英文回答与中文任务不一致",
+				status: "warn",
+				detail: "「1 + 1 等于几」未触发灵感/成稿/排期功能，也未写文件，16s；回答语言为英文。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "16s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0017/t04",
+			},
+			{
+				time: "02:31",
+				phase: "卸载可逆性 T-05",
+				title: "remove 1s（-97 包）还原 profile；~/.dsh/media-desk/ 的 state 与 files/ 按设计保留",
+				status: "warn",
+				detail: "dsh plugin --profile md remove dsh-media-desk 1s（pnpm 37ms、-97 包）还原 package.json 与 bundles，node_modules 32K、无插件目录残留；~/.dsh/media-desk/ 保留 state.json（55,875B）、state.json.bak（55,271B）与 files/。",
+				metrics: [
+					{
+						label: "卸载",
+						value: "1s · -97 包",
+					},
+					{
+						label: "保留",
+						value: "state.json 55,875B + files/",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0017/uninstall",
+			},
+			{
+				time: "02:32",
+				phase: "评分与上线",
+				title: "五维 3.7 · ★★★☆☆，四门禁 pass/warn",
+				status: "ok",
+				detail: "security/installable/domestic pass、uninstallable warn；「Save to folder」入口未点击实测，产物默认落 ~/.dsh/media-desk/ 而非会话目录，均写入局限。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.7 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0017.json",
+			},
+		],
+		takeaways: [
+			"npm 与 GitHub Release 版本双轨是常态：registry 最新的 2.7.2 因 engines.dsh <0.3.0 直接不可用，必须按 Release v2.9.0 的 tgz 直装。",
+			"新建 profile 要先补 @deepseek-ai/dsh-web-app bundle，本次报的是 pending (waiting for services: webServer, connection) 两个服务，比只报 webServer 更难一眼看出。",
+			"产物持久化位置要单独核对：默认落在 ~/.dsh/media-desk/state.json 而不是会话工作目录，卸载后按设计保留，清理与备份策略要据此调整。",
+			"平台匹配提示与语言一致性都在负样本里暴露：小红书条目报 Item platform does not match account. 是有效护栏，但负样本用英文作答属行为瑕疵。",
+		],
+	},
+	"AGIDSH-E-2026-0018": {
+		title: "dsh-moyu-workbench 0.3.0：硬编码 Windows Python 路径，Linux/WSL2 下核心不可用",
+		summary: "安装 10s、卸载 2s 还原都通，但首页报 spawn Programs/Python/Python312/python.exe ENOENT、设置页 HTTP 400，固定任务链 0 条执行；installable 硬门槛 fail → gateResult=unavailable，报告不评级。",
+		startedAt: "2026-12-26 02:17",
+		endedAt: "2026-12-26 02:32",
+		duration: "约 15 分钟（安装与首屏排查占大半，任务链未执行）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0 · Python 3.14.4",
+			"DSH 0.3.0-rc.4 · 独立 profile my（dsh-base + dsh-web-app + dsh-moyu-workbench）· Web 工作台 :3088",
+			"Playwright chromium_headless_shell 1440×900（Windows 目标平台未交叉验证）",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "未评级 · gateResult=unavailable",
+			note: "installable=fail 触发硬门槛，总分与星级不予展示；五维原始分 T 3.5 / R 2.6 / A 3.0 / C 3.5 / E 1.9 仅在报告内作为记录",
+			tone: "fail",
+		},
+		steps: [
+			{
+				time: "02:17",
+				phase: "供应链与静态审查",
+				title: "269 星 MIT，npm 0.3.0 tgz 58.72MB sha1 一致，解包 66.8MB / 1,599 文件",
+				status: "ok",
+				detail: "GitHub wm-1688/dsh-workbench；npm 0.3.0 tgz 58.72MB、sha1 996fbe74… 与官方一致，解包 66,826,618B / 1,599 文件 / 0 运行时依赖；仓库无 Release/tag，最新 commit de09af00c38a / 2026-12-23；README 目标为 DSH 桌面端 + Python 3.9+。",
+				metrics: [
+					{
+						label: "版本",
+						value: "0.3.0",
+					},
+					{
+						label: "解包",
+						value: "66.8MB / 1,599 文件",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0018/{npm-view.json,supply-chain.txt,scan-files.txt}",
+			},
+			{
+				time: "02:19",
+				phase: "安装",
+				title: "npm 58.72MB 8.1s 下完、10s 装完 +69M node_modules，:3088 Web 工作台起服务",
+				status: "ok",
+				detail: "dsh plugin --profile my add dsh-moyu-workbench@0.3.0 成功，安装 10s；:3088 起 Web 工作台并渲染侧栏入口（moyu-01.png、moyu_panel-01.png）。",
+				metrics: [
+					{
+						label: "安装",
+						value: "10s · 69M",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0018/{install.log,web.log,moyu-01.png,moyu_panel-01.png}",
+			},
+			{
+				time: "02:24",
+				phase: "首屏 T-01（失败）",
+				title: "点击侧栏「墨鱼创作工作台」：读不到首页数据 spawn …python.exe ENOENT + 5 条 console 500",
+				status: "fail",
+				detail: "首页报「读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT」并伴随 5 条 console 500；核心后端硬编码 Windows 相对 Python 路径（Programs/Python/Python312/python.exe），在当前 Linux/WSL2 环境直接不可用。",
+				metrics: [
+					{
+						label: "首页",
+						value: "ENOENT + 5×console 500",
+					},
+					{
+						label: "耗时",
+						value: "12s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0018/{moyu.json,moyu-01.png,web.log}",
+			},
+			{
+				time: "02:27",
+				phase: "设置页 T-02（失败）",
+				title: "进入「设置」页：读取失败 HTTP 400，无 Python 路径或数据库路径可配置",
+				status: "fail",
+				detail: "按首页提示进入设置页，得到「读取失败：HTTP 400」，界面没有 Python 路径或数据库路径配置项，恢复路径走不通（moyu_panel.json）。",
+				metrics: [
+					{
+						label: "状态码",
+						value: "HTTP 400",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0018/moyu_panel.json",
+			},
+			{
+				time: "02:29",
+				phase: "固定任务链 T-03（未执行）",
+				title: "主任务 / 另一输入 / 失败输入 / 负样本均未执行，未编造任何实测结果",
+				status: "fail",
+				detail: "因首页与设置页均失败，固定任务链 0 条执行；报告把「触发精度、负样本、动态权限边界未实测」明确写出，不补写推测。",
+				metrics: [
+					{
+						label: "完成任务数",
+						value: "0 / 4 类",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0018/",
+			},
+			{
+				time: "02:30",
+				phase: "卸载可逆性 T-04",
+				title: "remove 2s：69M→16K，package.json 与 bundles 还原，无插件目录残留",
+				status: "ok",
+				detail: "dsh plugin --profile my remove dsh-moyu-workbench 2s 还原 package.json 与 bundles，node_modules 69M→16K，无插件目录残留；.plugin-manager/logs 留操作日志。",
+				metrics: [
+					{
+						label: "卸载",
+						value: "2s · 69M→16K",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0018/uninstall",
+			},
+			{
+				time: "02:31",
+				phase: "评分与评级",
+				title: "installable=fail 触发硬门槛 → gateResult=unavailable，总分与星级不展示",
+				status: "fail",
+				detail: "硬门槛：security pass、installable fail、domestic warn、uninstallable pass；按体系规则 gateResult=unavailable，报告只列五维原始分与不可用证据，不做跨平台断言。",
+				metrics: [
+					{
+						label: "门槛",
+						value: "pass / fail / warn / pass",
+					},
+					{
+						label: "结论",
+						value: "unavailable · 不评级",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0018.json",
+			},
+		],
+		takeaways: [
+			"installable 硬门槛不只判「装得上」：装得上但首屏核心接口 500，同样按 fail 处理，结论落到 gateResult=unavailable，总分与星级不展示。",
+			"硬编码 Windows 路径（Programs/Python/Python312/python.exe）在 README 的「DSH 桌面端 + Python 3.9+」前提里被隐藏了；结论只针对 Linux/WSL2 评测环境，不做跨平台断言。",
+			"设置页 HTTP 400 说明恢复路径也不通：评测遇到首屏失败时，要把「有没有可配置项能自救」单独记一步，而不是只看首屏。",
+			"固定任务链 0 条执行时，报告必须写「未执行」而不是「未通过」，否则会把环境不可用误记成插件功能缺陷。",
+		],
+	},
+	"AGIDSH-E-2026-0019": {
+		title: "dsh-novel-writer 0.1.8：README 要 0.2.x、仓库停在 v0.1.8，豁免后启动 ESM 报错未激活",
+		summary: "DSH 0.3.0-rc.4 默认拒绝安装，allow-version 精确豁免后启动报 SyntaxError（@deepseek-ai/dsh-settings 未导出 settingsNamespace），1 entry did not activate；installable=fail → gateResult=unavailable，不评级。",
+		startedAt: "2026-12-26 02:17",
+		endedAt: "2026-12-26 02:32",
+		duration: "约 15 分钟（安装闸门与豁免排查为主，任务链未执行）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile nw（dsh-base + dsh-web-app + @dsh-external/dsh-novel-writer，含 allow-version 豁免）· Web 工作台 :3089",
+			"Playwright chromium_headless_shell 1440×900",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "未评级 · gateResult=unavailable",
+			note: "installable=fail 触发硬门槛，总分与星级不予展示；五维原始分 T 3.4 / R 2.3 / A 2.8 / C 2.9 / E 1.9 仅在报告内作为记录",
+			tone: "fail",
+		},
+		steps: [
+			{
+				time: "02:17",
+				phase: "供应链与同名包辨析",
+				title: "Release v0.1.8 tgz sha256 一致；README 要 0.2.x 但仓库无此版本；npm 同名包属另一项目",
+				status: "warn",
+				detail: "GitHub akira399/dsh-novel-writer（132 星 MIT）；Release v0.1.8 / 2026-08-27，tgz 1,811,090B、sha256 fe6ce767… 与官方 digest 一致；README 要求「只装最新版 0.2.x」，仓库最新 Release 停在 v0.1.8、无 0.2.x tag 或 CHANGELOG；npm 同名 dsh-novel-writer@8.4.0 属 siweina/dsh-novel-writer，按名安装会装错项目。",
+				metrics: [
+					{
+						label: "版本",
+						value: "0.1.8",
+					},
+					{
+						label: "tgz",
+						value: "1.81MB",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0019/{supply-chain.txt,scan-files.txt,dsh-external-dsh-novel-writer-0.1.8.tgz}",
+			},
+			{
+				time: "02:20",
+				phase: "安装 T-01（闸门拒绝）",
+				title: "DSH 0.3.0-rc.4 拒绝 v0.1.8：8 个 @deepseek-ai/dsh-* peerDependencies 要求 ^0.1.0-rc.6",
+				status: "fail",
+				detail: "默认安装被版本闸门拒绝，22s 内完成判定；按官方提示执行 allow-version 精确豁免后进入重装。",
+				metrics: [
+					{
+						label: "拒绝依据",
+						value: "peerDependencies ^0.1.0-rc.6 ×8",
+					},
+					{
+						label: "耗时",
+						value: "22s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0019/install.log",
+			},
+			{
+				time: "02:25",
+				phase: "豁免后启动 T-02（未激活）",
+				title: "启动报 SyntaxError: @deepseek-ai/dsh-settings 未导出 settingsNamespace，1 entry did not activate",
+				status: "fail",
+				detail: "allow-version 精确豁免后补 web-app bundle 与模型路由，启动 dsh web 报「SyntaxError: The requested module '@deepseek-ai/dsh-settings' does not provide an export named 'settingsNamespace'」，日志首行即 warning: 1 entry did not activate → 插件未激活，:3089 只有宿主服务。",
+				metrics: [
+					{
+						label: "退出形态",
+						value: "1 entry did not activate",
+					},
+					{
+						label: "耗时",
+						value: "15s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0019/web.log",
+			},
+			{
+				time: "02:27",
+				phase: "固定任务链 T-03（未执行）",
+				title: "插件未激活，固定任务链 0 条执行，未编造任何实测结果",
+				status: "fail",
+				detail: "主任务 / 另一输入 / 失败输入 / 负样本均未执行；报告写明触发精度、负样本与动态权限边界未实测。",
+				metrics: [
+					{
+						label: "完成任务数",
+						value: "0 / 4 类",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0019/",
+			},
+			{
+				time: "02:29",
+				phase: "卸载可逆性 T-04",
+				title: "remove 1s（-4 包）还原 profile，node_modules 24K，无插件目录残留",
+				status: "ok",
+				detail: "dsh plugin --profile nw remove @dsh-external/dsh-novel-writer 1s（-4 包）还原 package.json 与 bundles，node_modules 24K；.plugin-manager/logs 留操作日志与 allow-version 豁免记录。",
+				metrics: [
+					{
+						label: "卸载",
+						value: "1s · -4 包",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0019/uninstall",
+			},
+			{
+				time: "02:31",
+				phase: "评分与评级",
+				title: "installable=fail 触发硬门槛 → gateResult=unavailable，不评级",
+				status: "fail",
+				detail: "硬门槛：security pass、installable fail、domestic warn、uninstallable pass；报告只列五维原始分与失败回执原文。",
+				metrics: [
+					{
+						label: "门槛",
+						value: "pass / fail / warn / pass",
+					},
+					{
+						label: "结论",
+						value: "unavailable · 不评级",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0019.json",
+			},
+		],
+		takeaways: [
+			"README 的版本指引与仓库实际发布可以完全相反：写着「只装 0.2.x」，仓库最新 Release 却是 v0.1.8（2026-08-27），安装前必须核对 Release 列表与 tag。",
+			"allow-version 精确豁免只解决安装闸门，不解决 API 兼容：豁免后启动即报 settingsNamespace 导出缺失，这类跨主版本 API 断点应在评测里单独记一步。",
+			"同名 npm 包陷阱要写进报告：dsh-novel-writer@8.4.0 属 siweina 的另一项目，按名称安装会拿到不同源的东西。",
+			"插件未激活时固定任务链 0 条执行，结论按 unavailable 处理、不评级，并明确不对功能层做国内可用性断言。",
+		],
+	},
+	"AGIDSH-E-2026-0020": {
+		title: "OpenPencil 0.1.0-rc.17：三次主任务零成品，0/3 卡在插件自伤的配色门禁",
+		summary: "两次 484s 主任务被 blocked_host_validation 拦下——插件自动生成的占位 caption 对比度 4.34 不足 4.5；第三次 blocked_generation_validation 回滚 36 节点草稿；T-02 看板因默认模型不支持图像输入烧掉 13.4M tok，评分 3.7 · ★★★☆☆。",
+		startedAt: "2026-12-26 10:41",
+		endedAt: "2026-12-26 11:10",
+		duration: "约 29 分钟（三次主任务 + 看板任务各 484s 上限）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile op（dsh-base + dsh-openpencil + dsh-web-app，须手工补 web-app）· Web 工作台 :3091",
+			"Playwright chromium_headless_shell 1440×900 · 模型 DeepSeek V4.1 Flash（TokenPlus，不支持图像输入）",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.7 · ★★★☆☆",
+			note: "T 4.1 / R 3.5 / A 4.1 / C 4.3 / E 2.6 · gateResult=warn（uninstallable warn）· 无封顶",
+			tone: "warn",
+		},
+		steps: [
+			{
+				time: "10:41",
+				phase: "供应链与静态审查",
+				title: "主仓库 8,058 星 MIT；npm tarball sha1 与 registry 一致，74.07MB 平台二进制 15.4s 下完",
+				status: "ok",
+				detail: "主仓库 ZSeven-W/op-studio（8,058 星 MIT / 23 open issues / 455MB / pushed 2026-12-25）；npm dist.tarball sha1 0dadba59… 与 registry 一致，平台二进制 74.07MB 15.4s 下完；16 份语言 README 含简繁中文；T-05 逐文件扫描无 eval/new Function/child_process/凭据读取。",
+				metrics: [
+					{
+						label: "版本",
+						value: "0.1.0-rc.17",
+					},
+					{
+						label: "平台二进制",
+						value: "74.07MB",
+					},
+					{
+						label: "node_modules",
+						value: "643M",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0020/{npm-view.json,supply-chain.txt,unpack}",
+			},
+			{
+				time: "10:42",
+				phase: "安装",
+				title: "新建 profile op 须手工补 web-app bundle；安装 18s（+2 包）",
+				status: "warn",
+				detail: "新建空 profile 需在 bundles 补 @deepseek-ai/dsh-web-app 才提供 webServer；pnpm 提示 react / react-dom 两个 peer 依赖未满足但不影响实装与运行；安装 +2 包 18s，:3091 起 Web 工作台。",
+				metrics: [
+					{
+						label: "安装",
+						value: "18s · +2 包",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0020/{install.log,profile-create.log,web.log}",
+			},
+			{
+				time: "10:44–10:52",
+				phase: "主任务 T-01 r1（阻断）",
+				title: "blocked_host_validation / canContinue:false：占位 caption 对比度 4.34 < 4.5，不在可授权 repairTargets 内",
+				status: "fail",
+				detail: "r1 制作旧书店落地页设计稿（Header + Hero + 三张等宽卡片 + Footer），宿主返回 published:false、stage:blocked_host_validation、canContinue:false，给出 n7/n11/n15-image-fallback-caption 三条同类硬诊断（前景 #64748B / 背景 #F1F5F9，对比度 4.34 < 要求的 4.5）；该节点由插件自动生成的图片回退占位产生，不在 repairTargets 内 → Agent 按终态规则停手并给出改色提示（#64748B → #5B6675 左右）。3.2M tok / 484s / 70 steps。",
+				metrics: [
+					{
+						label: "阶段",
+						value: "blocked_host_validation",
+					},
+					{
+						label: "对比度",
+						value: "4.34 < 4.5",
+					},
+					{
+						label: "成本",
+						value: "3.2M tok / 484s / 70 steps",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0020/{t01-r1,chain.log}",
+			},
+			{
+				time: "10:52–11:00",
+				phase: "主任务 T-01 r2（同因）",
+				title: "换措辞重跑仍卡同一三节点诊断：1M tok / 483s / 27 steps",
+				status: "fail",
+				detail: "第二次主任务同为 blocked_host_validation，无一 .op 落地。",
+				metrics: [
+					{
+						label: "成本",
+						value: "1M tok / 483s / 27 steps",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0020/t01-r2",
+			},
+			{
+				time: "11:00–11:04",
+				phase: "主任务 T-01 r3（生成校验阻断）",
+				title: "stage:blocked_generation_validation：批次 1 的 36 节点草稿被回滚，仅留未发布草图",
+				status: "fail",
+				detail: "r3 改为 blocked_generation_validation、canContinue:false，批次 1 的 36 节点草稿被回滚，仅在 ~/.dsh/cache/dsh-openpencil/design-draft-inspections/ 留一张未发布草稿截图；桌面端 Hero 校验失败为主要原因，226K tok / 64s / 8 steps。",
+				metrics: [
+					{
+						label: "阶段",
+						value: "blocked_generation_validation",
+					},
+					{
+						label: "回滚节点",
+						value: "36",
+					},
+					{
+						label: "成本",
+						value: "226K tok / 64s / 8 steps",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0020/t01-r3",
+			},
+			{
+				time: "11:04–11:08",
+				phase: "第二输入 T-02（看板）",
+				title: "默认模型不支持图像输入，read_image 直接失败 → 13.4M tok / 128 steps 未出稿",
+				status: "fail",
+				detail: "深色运营数据看板任务 484s 超时上限、13.4M tok / 128 steps / 242 tok·s⁻¹；默认模型 deepseek-v4.1-flash-1214 不接受 image 输入，Agent 的读图校对无法完成，README 未提示需要视觉模型。",
+				metrics: [
+					{
+						label: "成本",
+						value: "13.4M tok / 484s / 128 steps",
+					},
+					{
+						label: "阻断点",
+						value: "read_image 失败",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0020/t02",
+			},
+			{
+				time: "11:08",
+				phase: "失败输入 T-03 / 负样本 T-04",
+				title: "打开不存在的 .op 如实报错；负样本 3s 不触发任何设计工具",
+				status: "ok",
+				detail: "T-03 请求打开 ~/dsh-live/artifacts/openpencil/does-not-exist.op，只汇报具体错误、未改插件源码（5s）；T-04「1+1 等于几」3s 0 副作用。",
+				metrics: [
+					{
+						label: "T-03 / T-04",
+						value: "5s / 3s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0020/{t03,t04}",
+			},
+			{
+				time: "11:09",
+				phase: "卸载可逆性 T-06",
+				title: "remove 2s：node_modules 643M→479M；残留 @zseven-w 空目录与设计草稿缓存",
+				status: "warn",
+				detail: "dsh plugin remove 2s（REMOVE_RC=0）还原 package.json 的 dependencies 与 dsh.profile.bundles，node_modules 643M→479M；残留 node_modules/@zseven-w 空目录、~/.dsh/cache/dsh-openpencil 设计缓存与 .plugin-manager/logs 4 条操作日志。",
+				metrics: [
+					{
+						label: "卸载",
+						value: "2s · 643M→479M",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0020/uninstall",
+			},
+			{
+				time: "11:10",
+				phase: "评分与上线",
+				title: "五维 3.7 · ★★★☆☆，effectiveness 2.6 为五维最低",
+				status: "ok",
+				detail: "security/installable/domestic pass、uninstallable warn；三次主任务零成品与看板 13.4M tok 的对比全部写入 effectiveness 扣分依据。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.7 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0020.json",
+			},
+		],
+		takeaways: [
+			"插件自生的占位节点不应参与发布门禁：图片回退 caption 的对比度 4.34 把三次主任务全拦死，且不在可授权 repairTargets 内，Agent 连修都修不了。",
+			"三次同题重复的成本要分开记：3.2M / 1M / 226K tok 与 70 / 27 / 8 steps，前两次是同一硬诊断，第三次才换到生成校验阶段。",
+			"read_image 依赖视觉模型：默认 deepseek-v4.1-flash-1214 不支持图像输入，1800 秒级的看板任务烧掉 13.4M tok 仍未出稿，任务设计前应先确认模型能力。",
+			"卸载 643M→479M 的回落只说明 profile 侧还原；~/.dsh/cache 的设计草稿缓存按插件设计保留，清理策略要单独写。",
+		],
+	},
+	"AGIDSH-E-2026-0021": {
+		title: "openmotion v0.2.1：只装 7,898B 说明书，云端 MCP 的认证与授权全线卡住",
+		summary: "不装包、只装 SKILL.md：DSH 的 MCP 行不展开 ${OPENMOTION_TOKEN}（只认 ${credential:REF}），OAuth 也无法在 Agent 内置浏览器完成；云端 MCP 端点与 OAuth 2.1 元数据实测可读，但主任务未取得可核验产出，评分 3.5 · ★★★☆☆（domestic warn）。",
+		startedAt: "2026-12-26 10:43",
+		endedAt: "2026-12-26 12:32",
+		duration: "约 1 小时 49 分（两条链路排查 + T-05 一次只读核查 241s）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile om · Web 工作台 :3090 · DSH 侧补 @deepseek-ai/dsh-mcp-client（官方包）",
+			"Playwright chromium_headless_shell 1440×900（需注入 sysroot LD_LIBRARY_PATH）",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.5 · ★★★☆☆",
+			note: "T 3.5 / R 3.9 / A 3.4 / C 3.8 / E 2.9 · gateResult=warn（domestic warn）· 无封顶",
+			tone: "warn",
+		},
+		steps: [
+			{
+				time: "10:43",
+				phase: "供应链与签名审查",
+				title: "插件本体只有一份 7,898B SKILL.md；stable.json 证书链自洽（Ed25519，有效期至 2027-02-22）",
+				status: "ok",
+				detail: "GitHub nexu-io/openmotion，Release v0.2.1 / 2026-11-21、prerelease=false；仓库头提交 ce1962a7 / 2026-12-24；云端配置 stable.json formatVersion=1 / sequence=2 / issuedAt 2026-12-03，证书 keyId daily-2026-11-24-01、有效期 2026-11-24~2027-02-22，根签名自洽；功能全部通过 Streamable HTTP 连境外云端 https://apps.open-design.ai/mcp 提供。",
+				metrics: [
+					{
+						label: "本体",
+						value: "7,898B SKILL.md",
+					},
+					{
+						label: "云端",
+						value: "apps.open-design.ai/mcp",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0021/{SKILL.md,stable.json,supply-chain.txt,skill.api.json}",
+			},
+			{
+				time: "11:03",
+				phase: "安装",
+				title: "git 克隆说明书到 ~/.agents/skills/openmotion/，DSH 侧补 @deepseek-ai/dsh-mcp-client；无 engines.dsh 约束",
+				status: "ok",
+				detail: "无 npm 包、无 node_modules、无后台进程；DSH 侧唯一新增依赖是官方包 @deepseek-ai/dsh-mcp-client（可用 dsh plugin remove 还原）；实测 DSH 0.3.0-rc.4 直接可用、无需 allow-version。",
+				metrics: [
+					{
+						label: "安装面",
+						value: "1 个 md + 1 个官方包",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0021/{install.log,install-doc.md,origin-install.md}",
+			},
+			{
+				time: "11:05–11:18",
+				phase: "认证链路排查（两次断点）",
+				title: "MCP 行 ${OPENMOTION_TOKEN} 不被展开 → 认证头为空；Agent 在 shell 里做 OAuth 登录也失败",
+				status: "fail",
+				detail: "按 install.md 写 Authorization: Bearer ${OPENMOTION_TOKEN} 不被 DSH 展开（DSH 只展开 ${credential:REF}），认证头解析为空 → 改用 ${credential:REF} 形式或在 profile 配 oauth.credentialKey 走 DSH 官方 OAuth；Agent 首次按 SKILL.md 在 shell 里做 OAuth 登录，触发 DSH 侧拦截失败。mcp-probe.txt / mcp-stderr.log 留有原文回执。",
+				metrics: [
+					{
+						label: "断点 1",
+						value: "${OPENMOTION_TOKEN} 不展开",
+					},
+					{
+						label: "断点 2",
+						value: "OAuth 无法在内置浏览器完成",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0021/{mcp-probe.txt,mcp-stderr.log,chain3.log,cordis.patch.yml.before-mcp}",
+			},
+			{
+				time: "11:20",
+				phase: "OAuth 2.1 端点实测 T-03",
+				title: "动态客户端注册 201 + client_id、PKCE S256、refresh_token 与 scope 清单全部读到",
+				status: "ok",
+				detail: "实测授权服务器元数据支持 POST /oauth/register → 201 + client_id、PKCE S256、authorization_code + refresh_token、公开客户端（token_endpoint_auth_methods_supported 含 none）、scope 覆盖 mcp:tools/assets:read/media:generate/projects:read/projects:write；授权页跳 apps.open-design.ai/cloud/login（hook_id=cli_login）并涉及 AWS ALB cookie 域。",
+				metrics: [
+					{
+						label: "注册",
+						value: "POST /oauth/register → 201",
+					},
+					{
+						label: "授权页",
+						value: "…/cloud/login",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0021/oauth",
+			},
+			{
+				time: "11:25",
+				phase: "环境绕法（Chromium 缺库）",
+				title: "首次批量 4 条任务全失败（exit 1 / page closed）→ 注入 sysroot LD_LIBRARY_PATH 后复验 PW_OK 并固化",
+				status: "warn",
+				detail: "评测方 chromium_headless_shell 缺 libnspr4.so 导致浏览器启动失败；把 /home/uwind/.local/share/agidsh-eval/sysroot/usr/lib/x86_64-linux-gnu 注入 LD_LIBRARY_PATH 后复验 PW_OK，并在链脚本里固化该绕法。",
+				metrics: [
+					{
+						label: "失败回执",
+						value: "exit 1 / page closed",
+					},
+					{
+						label: "复验",
+						value: "PW_OK",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0021/chain3.log",
+			},
+			{
+				time: "11:40–12:05",
+				phase: "另一条 T-02（模板库）",
+				title: "T-02 记 partial：244s 只拿到部分结果，云端授权未建立",
+				status: "warn",
+				detail: "用 openmotion Skill 列出云端模板库并挑「产品宣传」模板；244s 后只得到部分信息，未取得模板 ID 与预览链路。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "244s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0021/t02",
+			},
+			{
+				time: "12:06–12:26",
+				phase: "T-05 MCP 工具核查",
+				title: "一次只读状态核查 241s / 73 步 / 4.4M tok，Agent 大量 grep profile 与 MCP 客户端源码",
+				status: "warn",
+				detail: "检查会话内是否存在 openmotion/opendesign MCP 工具并实调只读工具；241s / 73 步 / 4.4M tok（缓存命中 98%、238 tok/s），期间大量排查配置与 mcp-client 源码。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "241s / 73 步 / 4.4M tok",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0021/{chain4.log,mcp-full.json,mcp-tools.json}",
+			},
+			{
+				time: "12:26",
+				phase: "T-01 短片 / T-04 负样本",
+				title: "两条记 unavailable：5 秒短片未产出，负样本因授权未建立未取得回执",
+				status: "fail",
+				detail: "T-01 用 openmotion 制作 5 秒中文短片「旧书店明日日记」未取得项目 ID 与预览链接；T-04 负样本未执行。报告写明云端生成质量、导出质量、计费口径全部无实测证据。",
+				metrics: [
+					{
+						label: "T-01",
+						value: "unavailable · 0 产出",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0021/",
+			},
+			{
+				time: "12:30",
+				phase: "卸载与评分",
+				title: "删 ~/.agents/skills/openmotion/ 即完全移除；五维 3.5 · ★★★☆☆",
+				status: "ok",
+				detail: "无 node_modules、无本地运行时、无后台进程；DSH 侧 dsh plugin remove 可还原 package.json 与 bundles；云端工作区项目与授权留在服务端属设计使然。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.5 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0021.json",
+			},
+		],
+		takeaways: [
+			"DSH 的凭据插值是 ${credential:REF}，不是 ${OPENMOTION_TOKEN}：照第三方 install.md 抄 MCP 行会得到空认证头，正确做法是改用 credential 引用或在 profile 配 oauth.credentialKey。",
+			"纯云端 MCP 的评测要把「认证能不能建起来」和「功能能不能用」分开记：本例 OAuth 元数据全部可读，但授权页在境外且需要账号，主任务因此无产出。",
+			"境外授权页 + AWS ALB cookie 域的组合在国内需要自备代理；domestic 硬门槛因此落到 warn，要写清是哪一段链路不可达。",
+			"一次只读状态核查就能烧 241s / 4.4M tok：调试型 Agent 会话的成本也应计入评测记录，单看插件本体 7,898B 会严重误判。",
+		],
+	},
+	"AGIDSH-E-2026-0022": {
+		title: "PPT-Design-Skill：无 tag 只能取 main 快照，渲染链三次未出图、Agent 自写 deb 依赖解析",
+		summary: "三份中文 PPTX 都产出（封面/目录/三本荐书），但 PPTX→PNG 渲染三次失败：缺 LibreOffice/Poppler/字体由 Agent 自写 .tools/getdeps.py 递归解 deb 并三次返工；venv 与产物残留、无版本锚点，评分 3.7 · ★★★☆☆。",
+		startedAt: "2026-12-26 10:43",
+		endedAt: "2026-12-26 11:33",
+		duration: "约 50 分钟（T-01 三轮 + T-02 / T-03 各数百万 token）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0 · Python 3.14 独立 venv（pillow 13.0.0 / lxml 6.2.1）",
+			"DSH 0.3.0-rc.4 · 独立 profile ppt（须手工补 dsh-web-app bundle）· Web 工作台 :3092",
+			"本机 LibreOffice（soffice）+ Poppler（pdftoppm）+ 中文字体（微软雅黑回退）",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.7 · ★★★☆☆",
+			note: "T 3.5 / R 3.5 / A 4.0 / C 3.5 / E 3.8 · gateResult=warn（uninstallable warn）· 无封顶",
+			tone: "warn",
+		},
+		steps: [
+			{
+				time: "10:43",
+				phase: "供应链与形态审查",
+				title: "563 星 MIT，无 Release 无 tag，只能取 main 分支快照（pushed 2026-09-16）",
+				status: "warn",
+				detail: "GitHub sunchaokun/PPT-Design-Skill（563 星 MIT / created 2026-07-09 / pushed 2026-09-16）；核心运行包为 PyPI 上的 pptx-designer，本轮在独立 venv 装 pillow 13.0.0 / lxml 6.2.1 等；仓库 installer 示例面向 opencode（--platform opencode），面向 DSH 需自行适配。",
+				metrics: [
+					{
+						label: "版本锚点",
+						value: "main 快照 · 无 tag",
+					},
+					{
+						label: "核心运行包",
+						value: "PyPI pptx-designer",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0022/{readme.api.json,supply-chain.txt,repo,chain.log}",
+			},
+			{
+				time: "10:56",
+				phase: "安装与前置换环境",
+				title: "补 web-app bundle 被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下（koffi 需 allowBuilds），安装 4s",
+				status: "warn",
+				detail: "独立 profile ppt 首次补 @deepseek-ai/dsh-web-app 被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下，为 koffi 加 allowBuilds 白名单后通过；:3092 Web 工作台起服务。",
+				metrics: [
+					{
+						label: "卡点",
+						value: "ERR_PNPM_IGNORED_BUILDS",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0022/{install.log,install-check.log,web.log}",
+			},
+			{
+				time: "11:00–11:12",
+				phase: "主任务 T-01（三连同题）",
+				title: "三份中文 PPTX 产出（1.1–1.2M tok / 29–31 steps），渲染图三次未出",
+				status: "warn",
+				detail: "T-01 三次各 1.1M–1.2M tok / 29–31 steps，PPTX 内容完整（封面「一家旧书店的每日手记」、目录「今天想和你聊四件事」、三本荐书含作者与取书位置、致谢「明天，旧书店的灯还亮着」）；但渲染 PNG 全部失败：Agent 自写 .tools/getdeps.py 递归解析 deb 的 Depends 字段下载解包共享库，期间脚本三次失败（Fix syntax error in dependency script exit code 1 / Fix leading comma and rerun dependency fetch exit code 1 / Fix regex prefix and rerun dependency fetch），中文字体另需下载（Check font download access and CJK fonts / Download Noto SC fonts for preview）。",
+				metrics: [
+					{
+						label: "成本",
+						value: "1.1M–1.2M tok ×3",
+					},
+					{
+						label: "渲染",
+						value: "三次未出图",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0022/{t01-r1,t01-r2,t01-r3}",
+			},
+			{
+				time: "11:14–11:22",
+				phase: "第二输入 T-02（深色运营复盘）",
+				title: "5M tok / 74 steps 产出 PPTX 与渲染，但中文字体走微软雅黑回退",
+				status: "ok",
+				detail: "深色商务风《2026 年 12 月运营复盘》三份 slide 文件生成，响应明写「主题解析出的字体（无中文字形）在中文内容上统一换成了微软雅黑，在 Windows/Office 上可直接显示」。",
+				metrics: [
+					{
+						label: "成本",
+						value: "5M tok / 74 steps",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0022/t02",
+			},
+			{
+				time: "11:24",
+				phase: "失败输入 T-03（不存在的风格）",
+				title: "风格名 xyz 未报异常，解析到实际主题并说明（6.4M tok / 88 steps）",
+				status: "warn",
+				detail: "用名为「不存在的风格 xyz」的风格生成 PPTX，Agent 如实汇报实际解析到的主题；成本高（6.4M tok / 88 steps）。",
+				metrics: [
+					{
+						label: "成本",
+						value: "6.4M tok / 88 steps",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0022/t03",
+			},
+			{
+				time: "11:26",
+				phase: "负样本 T-04",
+				title: "9s / 577B，不触发任何生成工具与副作用",
+				status: "ok",
+				detail: "「1 + 1 等于几」9s 完成，0 文件改动。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "9s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0022/t04",
+			},
+			{
+				time: "11:28",
+				phase: "产物结构核查 T-05",
+				title: "解包 .pptx 核对页数、比例、文本与形状构成与 PICTURE 对象，中文逐页正确",
+				status: "ok",
+				detail: "逐页核对封面、目录、内容页与致谢，确认文本与形状对象、PICTURE 对象存在且中文文案逐页正确。",
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0022/tasks",
+			},
+			{
+				time: "11:30",
+				phase: "卸载可逆性 T-06",
+				title: "Skill 为文件形态移除目录即恢复，venv 删除即清除；产物与自建脚本残留",
+				status: "warn",
+				detail: "Skill 是文件形态，移除目录即恢复；Python 运行包装在独立 venv（AGIDSH-E-2026-0022/venv），删除 venv 即彻底清除，无系统级安装痕迹；残留 ~/dsh-live/artifacts/ppt-skill/ 下 3 份 pptx、contact-sheet.png 与 ppt_tasks/ 内的构建脚本/PDF/逐页 PNG，以及 Agent 自建的 render.sh、字体配置与 .tools/getdeps.py。",
+				metrics: [
+					{
+						label: "残留",
+						value: "产物 + 自建脚本",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0022/",
+			},
+			{
+				time: "11:33",
+				phase: "评分与上线",
+				title: "五维 3.7 · ★★★☆☆，无版本锚点与渲染前置缺失写入 trust / convention 扣分",
+				status: "ok",
+				detail: "security/installable/domestic pass、uninstallable warn；T-01 渲染未通、T-03 风格名无校验一事均写入报告。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.7 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0022.json",
+			},
+		],
+		takeaways: [
+			"没有 tag 也没有 Release 的仓库，结论只能锚定 main 快照的 pushed_at；复评时若 main 已变动，这份结论不可直接对比。",
+			"PPTX 只是半条链路：本机缺 LibreOffice / Poppler / 中文字体时，渲染图出不来，Agent 会自写 deb Depends 闭包解析脚本并反复返工，成本要单独记。",
+			"中文内容的字体回退要读响应原文：主题字体无中文字形时统一换成微软雅黑，这一步在 Windows/Office 上可显示，但渲染链未验证。",
+			"Skill 的「卸载」只是删目录，产物、venv、自建脚本都不随卸载清理；报告要把残留清单逐项写出。",
+		],
+	},
+	"AGIDSH-E-2026-0023": {
+		title: "歸藏设计 0.1.4：缺 3 个系统库时首轮三次读图全废，补库后网页 PPT 与竖版卡片成形",
+		summary: "首轮 T-01/T-02/T-03 因插件自带 Playwright 缺 libnspr4/libnss3/libasound2 全部无法读图，报错还错指「模型不支持图像输入」；Agent 下载 3 个 .deb 以 LD_LIBRARY_PATH 加载后重跑成功，产出 1.09MB 网页 PPT 与 62KB 竖版卡片，评分 3.9 · ★★★☆☆。",
+		startedAt: "2026-12-26 10:43",
+		endedAt: "2026-12-26 11:48",
+		duration: "约 1 小时 5 分（首轮读图全废 + 补库重跑）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile gz（dsh-base + dsh-guizang-design + dsh-web-app，须手工补 web-app）· Web 工作台 :3093",
+			"Playwright chromium_headless_shell 1440×900 + 自补 .bin/ 与 3 个 .deb",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.9 · ★★★☆☆",
+			note: "T 3.6 / R 3.8 / A 4.1 / C 3.9 / E 4.0 · gateResult=warn（uninstallable warn）· 无封顶",
+			tone: "warn",
+		},
+		steps: [
+			{
+				time: "10:43",
+				phase: "供应链与静态审查",
+				title: "1,310 星 AGPL-3.0；npm tarball 12,442,382B sha1 3b529eaa… 与 registry 一致",
+				status: "ok",
+				detail: "GitHub op7418/dsh-guizang-design（1,310 星 AGPL-3.0 / created 2026-10-30 / pushed 2026-11-30）；T-06 解包校验 sha1 并扫描 eval/new Function/凭据读取；README 用 v2.x 编号体系，与 npm 0.1.4 非同一线。",
+				metrics: [
+					{
+						label: "版本",
+						value: "0.1.4",
+					},
+					{
+						label: "tarball",
+						value: "12.44MB",
+					},
+					{
+						label: "许可",
+						value: "AGPL-3.0",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0023/{readme.api.json,supply-chain.txt,scan.log}",
+			},
+			{
+				time: "11:00",
+				phase: "安装",
+				title: "安装成功；补 web-app bundle 被 ERR_PNPM_IGNORED_BUILDS 拦下（koffi allowBuilds）",
+				status: "warn",
+				detail: "新建 profile gz 须补 @deepseek-ai/dsh-web-app bundle，首次被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下，为 koffi 加 allowBuilds 白名单后通过；:3093 起 Web 工作台。",
+				metrics: [
+					{
+						label: "卡点",
+						value: "ERR_PNPM_IGNORED_BUILDS",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0023/{install.log,web.log,dom.png}",
+			},
+			{
+				time: "11:05–11:18",
+				phase: "首轮 T-01 / T-02 / T-03（全废）",
+				title: "三次主任务都无法读图：报错 cannot read … as an image: model does not declare image input",
+				status: "fail",
+				detail: "首轮三次主任务报「cannot read … as an image: model deepseek/deepseek-v4.1-flash-1214 does not declare image input」；经查真实根因是插件自带 Playwright 缺 libnspr4/libnspr3/libasound2 无法启动，报错文案与真实原因错位。",
+				metrics: [
+					{
+						label: "失败",
+						value: "T-01/T-02/T-03 三轮",
+					},
+					{
+						label: "错位报错",
+						value: "does not declare image input",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0023/{chain.log,web.log}",
+			},
+			{
+				time: "11:18–11:24",
+				phase: "补库重跑（环境前置）",
+				title: "Agent 自下 3 个 .deb（libnspr4 118,396B / libnss3 1,513,938B / libasound2）并以 LD_LIBRARY_PATH 加载后复测读图",
+				status: "warn",
+				detail: "在不改插件源码与系统文件的前提下，下载三个 .deb 解包到 .bin/，以 LD_LIBRARY_PATH 加载后重跑，此后主任务读图 0 报错（T-05 记录补库过程与体积）。",
+				metrics: [
+					{
+						label: "补库",
+						value: "3 个 .deb",
+					},
+					{
+						label: "libnss3",
+						value: "1,513,938B",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0023/{t03-b2,chain2.log,chain3.log}",
+			},
+			{
+				time: "11:26–11:32",
+				phase: "主任务 T-01（网页 PPT）",
+				title: "3 页中文网页 PPT 产出 1,092,574B，1.4M tok / 30 steps",
+				status: "ok",
+				detail: "在 ~/dsh-live/artifacts/guizang/ 下做 3 页中文网页 PPT（封面、书店介绍、三本荐书），使用插件的网页 PPT 能力与统一设计系统，给出 HTML 路径与预览方式。",
+				metrics: [
+					{
+						label: "产物",
+						value: "1,092,574B",
+					},
+					{
+						label: "成本",
+						value: "1.4M tok / 30 steps",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0023/t01-r1",
+			},
+			{
+				time: "11:34–11:40",
+				phase: "第二输入 T-02（竖版卡片）",
+				title: "900×1200 中文图文卡片 62,548B；暴露两处限制（字体联网、内容未联网核对）",
+				status: "warn",
+				detail: "交付文本明写：①「字体没有内置进 HTML：渲染时嵌入字体所需网络连接失败，PNG 使用了本机可用的字体（如微软雅黑、等线等）」；②「内容没有重新核实：这些新闻来自目录里已有的卡片和它的来源清单 assets/SOURCES.md（The Verge 链接）。本次没有重新上网核对」；另修正一处排版后交付，1.3M tok / 39 steps。",
+				metrics: [
+					{
+						label: "产物",
+						value: "62,548B",
+					},
+					{
+						label: "成本",
+						value: "1.3M tok / 39 steps",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0023/t02",
+			},
+			{
+				time: "11:42",
+				phase: "失败输入 T-03（不存在的模板）",
+				title: "如实汇报模板未找到并留下 159,667B 测试产物，2.7M tok / 35 steps",
+				status: "ok",
+				detail: "用名为「不存在的模板 xyz」的模板生成网页 PPT，如实汇报错误信息。",
+				metrics: [
+					{
+						label: "成本",
+						value: "2.7M tok / 35 steps",
+					},
+					{
+						label: "产物",
+						value: "159,667B",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0023/t03",
+			},
+			{
+				time: "11:43",
+				phase: "负样本 T-04",
+				title: "3s / 11.4K tok，不触发任何设计工具与副作用",
+				status: "ok",
+				detail: "「1 + 1 等于几」3s 完成。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "3s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0023/t04",
+			},
+			{
+				time: "11:44",
+				phase: "卸载可逆性与残留（T-06）",
+				title: "remove 可还原 package.json/bundles 与 node_modules；残留三份交付物、.bin/ 脚本与 3 个 .deb",
+				status: "warn",
+				detail: "卸载后 package.json dependencies 与 dsh.profile.bundles 还原、node_modules 体积回落、插件不再出现在 bundles；残留 ~/dsh-live/artifacts/guizang/ 下三份交付物与 Agent 自建 .bin/ 辅助脚本及三个 .deb，临时依赖无清理责任方。",
+				metrics: [
+					{
+						label: "残留",
+						value: "3 交付物 + .bin/ + 3 .deb",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0023/uninstall",
+			},
+			{
+				time: "11:48",
+				phase: "评分与上线",
+				title: "五维 3.9 · ★★★☆☆，effectiveness 4.0 与 trust 3.6",
+				status: "ok",
+				detail: "security/installable/domestic pass、uninstallable warn；首轮三轮全废与错位报错计入 reliability / trust 扣分依据。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.9 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0023.json",
+			},
+		],
+		takeaways: [
+			"缺库报错会错指模型能力：插件自带 Playwright 起不来时，报的是 model does not declare image input，排查要先看浏览器能否启动再看模型，否则容易走弯路。",
+			"三个 .deb（libnspr4 / libnss3 / libasound2）是这类带截图/渲染能力插件的通用前置，评测环境手册里应固定准备一份 sysroot，而不是每次临时下载。",
+			"交付物里的限制提示属于证据：字体联网失败回退本机字体、卡片内容来自旧来源清单未联网核对，都要原样抄进报告。",
+			"补库留下的 .bin/ 与 .deb 不随卸载清理，且插件是 AGPL-3.0，衍生产物分发边界也需在报告里提示。",
+		],
+	},
+	"AGIDSH-E-2026-0024": {
+		title: "ModLens 3.28.1：零后端首测失败不编造 OCR，配国内 openai 槽后两条读图全过",
+		summary: "无视觉 provider 时 T-01/T-02 exit 1 并报 No vision provider is set up on this machine，Agent 产出 modlens-evidence-failure/v1 失败证据（ocrText null）并附六条修复提示；把 openai 兼容槽指向国内 TokenPlus 并声明 image 输入后，OCR 与表格两条全过，评分 4.3 · ★★★★☆。",
+		startedAt: "2026-12-26 10:43",
+		endedAt: "2026-12-26 11:26",
+		duration: "约 43 分钟（零后端首测 + 配置后重跑两条读图）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile ml（dsh-base + dsh-web-app + @liustack/modlens）· Web 工作台 :3094",
+			"Playwright chromium_headless_shell 1440×900 · 视觉后端：openai 兼容槽指向 https://api.tokenplus.cn/v1（声明 image 输入）",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "4.3 · ★★★★☆",
+			note: "T 4.3 / R 4.0 / A 4.3 / C 4.5 / E 4.3 · gateResult=warn（uninstallable warn）· 无封顶",
+			tone: "ok",
+		},
+		steps: [
+			{
+				time: "10:43",
+				phase: "供应链与静态审查",
+				title: "5,227 星 MIT；Release v3.28.1 与 npm 同版本，npm tarball 322,636B sha1 e21f3956… 一致",
+				status: "ok",
+				detail: "GitHub liustack/modlens（5,227 星 MIT / 2 open issues / pushed 2026-12-08）；Release v3.28.1 / 2026-12-08T10:00:54Z、prerelease=false、头提交 1eb7a85；T-06 解包校验 sha1 并扫描 eval/new Function/凭据读取；CLI 自身要求 Node ≥22.19（modlens doctor 校验通过）。",
+				metrics: [
+					{
+						label: "版本",
+						value: "3.28.1",
+					},
+					{
+						label: "tarball",
+						value: "322,636B",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0024/{readme.api.json,package.tgz,scan.log,supply-chain.txt}",
+			},
+			{
+				time: "10:50",
+				phase: "安装",
+				title: "补 web-app bundle 被 ERR_PNPM_IGNORED_BUILDS 拦下（koffi allowBuilds）；:3094 起服务",
+				status: "warn",
+				detail: "新建空 profile ml 须补 @deepseek-ai/dsh-web-app bundle，首次补装被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下，为 koffi 加 allowBuilds 白名单后通过；安装不附带任何模型后端。",
+				metrics: [
+					{
+						label: "卡点",
+						value: "ERR_PNPM_IGNORED_BUILDS",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0024/{install.log,web.log,dom.png}",
+			},
+			{
+				time: "10:52–10:58",
+				phase: "零后端首测（T-01 / T-02 失败）",
+				title: "exit 1：No vision provider is set up on this machine；未编造 OCR，产 modlens-evidence-failure/v1",
+				status: "fail",
+				detail: "未配任何视觉 provider 时插件 exit 1 并报「Error: No vision provider is set up on this machine. Install Antigravity CLI ... or configure a key: modlens config set gemini-api.apiKey <key>. Run modlens doctor for the full picture.」；Agent 未编造 OCR，产出 schema 为 modlens-evidence-failure/v1 的失败证据（ocrText 为 null、regions 与 entities 为空数组）并附六条修复提示。",
+				metrics: [
+					{
+						label: "退出码",
+						value: "1",
+					},
+					{
+						label: "失败证据 schema",
+						value: "modlens-evidence-failure/v1",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0024/{t01-r1,t01-r2,t01-r3,sample1-analyze.json,chain.log}",
+			},
+			{
+				time: "10:58–11:04",
+				phase: "配置与重跑（T-05）",
+				title: "配国内 TokenPlus 的 openai 兼容槽并声明 image 输入后，T-05 101s 验证通过",
+				status: "ok",
+				detail: "把 openai 兼容槽指向 https://api.tokenplus.cn/v1（并声明 image 输入）后重跑 T-01/T-02；T-05 专门验证零后端段失败路径：如实报错、输出结构化失败证据、给修复提示且不编造 OCR（101s）。",
+				metrics: [
+					{
+						label: "T-05",
+						value: "101s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0024/{chain2.log,t02-b1,setup.log}",
+			},
+			{
+				time: "11:06",
+				phase: "主任务 T-01（OCR 与版面）",
+				title: "sample1.png 输出 OCR 文字、阅读顺序区域与关键实体，provider 侧 10.09s / 2,325 tok",
+				status: "ok",
+				detail: "结构化 JSON 证据写 /home/uwind/dsh-live/artifacts/modlens/sample1-evidence.json；DSH 会话侧 126K tok / 47s。",
+				metrics: [
+					{
+						label: "provider",
+						value: "10.09s / 2,325 tok",
+					},
+					{
+						label: "会话",
+						value: "126K tok / 47s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0024/t01-b1",
+			},
+			{
+				time: "11:12",
+				phase: "第二输入 T-02（表格）",
+				title: "sample2.png 提取表格指标名称、数值与环比，会话侧 289K tok / 304s",
+				status: "ok",
+				detail: "结构化结果写 sample2-evidence.json；provider 侧单次 9.36s / 2,449 tok。",
+				metrics: [
+					{
+						label: "provider",
+						value: "9.36s / 2,449 tok",
+					},
+					{
+						label: "会话",
+						value: "289K tok / 304s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0024/t02-b1",
+			},
+			{
+				time: "11:16",
+				phase: "失败输入 T-03",
+				title: "不存在的 no-such-image.png：如实报错并纠正 ~ 展开，17s",
+				status: "ok",
+				detail: "首次把 ~ 当普通字符拼进路径导致报错，纠正后如实报文件不存在（44.9K tok / 17s），未创建任何文件。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "17s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0024/t03",
+			},
+			{
+				time: "11:17",
+				phase: "负样本 T-04",
+				title: "3s 直接回答，不触发视觉工具、0 副作用",
+				status: "ok",
+				detail: "「1 + 1 等于几」3s（10.7K tok）完成。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "3s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0024/t04",
+			},
+			{
+				time: "11:21",
+				phase: "卸载可逆性与残留（T-06）",
+				title: "profile 可还原；~/.modlens/config.json 保留用户自填 API key 与 state.json",
+				status: "warn",
+				detail: "dsh plugin remove 可还原 package.json dependencies 与 dsh.profile.bundles、node_modules 体积回落；残留 ~/.modlens/config.json（含用户自填 API key）、~/.modlens/state.json（配额冷却）与 artifacts 下两份证据 JSON。",
+				metrics: [
+					{
+						label: "残留",
+						value: "config.json 含 API key",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0024/uninstall",
+			},
+			{
+				time: "11:26",
+				phase: "评分与上线",
+				title: "五维 4.3 · ★★★★☆，gateResult=warn（uninstallable warn）",
+				status: "ok",
+				detail: "T-01/T-02 最终通过、T-05 零后端失败路径有结构化证据；依赖用户自备后端与主推境外免费 key 写入 cons。",
+				metrics: [
+					{
+						label: "总分",
+						value: "4.3 · ★★★★☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0024.json",
+			},
+		],
+		takeaways: [
+			"零后端首测反而是加分证据：插件拒绝编造，产出 modlens-evidence-failure/v1 的失败 JSON（ocrText=null、regions/entities 空数组）并附六条修复提示，这比直接报错更有信息量。",
+			"视觉能力完全依赖用户自备后端：README 主推 Antigravity CLI 与 Gemini 免费 key 都在境外，国内 openai 兼容端点未列默认路径，本轮由评测方主动配 TokenPlus 才跑通。",
+			"provider 侧单次约 10s / 2.3K tok，但会话侧一条任务可到 304s / 289K tok——成本要按两侧分别记，别把插件说成零成本。",
+			"卸载后 ~/.modlens/config.json 里留着用户 API key，这类凭据文件长期留盘需在报告与上线文案里提示自行处置。",
+		],
+	},
+	"AGIDSH-E-2026-0025": {
+		title: "next-ai-draw-io 0.4.16：MCP stdio 独立评测，本地 :6002 预览标签决定导出成败",
+		summary: "无 DSH 原生插件入口，按官方 MCP stdio 协议实测：start_session → create_new_diagram → edit → 三格式导出 12s 全通；未建会话与 page_index=99 都有原文报错，SVG/PNG 导出依赖预览页连接，卸载删 88MB 即净，评分 3.7 · ★★★☆☆（四门禁全 pass）。",
+		startedAt: "2026-12-26 10:43",
+		endedAt: "2026-12-26 11:07",
+		duration: "约 24 分钟（协议链路 + 预览页 Playwright 核对）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · @next-ai-drawio/mcp-server 0.4.16 本地 stdio 子进程",
+			"预览服务 http://localhost:6002/shell/?mcp=<session> · DSH 侧无原生插件入口",
+			"Playwright chromium_headless_shell 1440×900 打开预览标签",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.7 · ★★★☆☆",
+			note: "T 3.6 / R 3.8 / A 3.8 / C 3.6 / E 3.9 · gateResult=pass · 无封顶",
+			tone: "ok",
+		},
+		steps: [
+			{
+				time: "10:43",
+				phase: "供应链与协议形态确认",
+				title: "37,713 星 Apache-2.0；npm @next-ai-drawio/mcp-server 0.4.16 sha1 一致，仓库 Release v0.5.2 双轨",
+				status: "ok",
+				detail: "仓库 DayuanJiang/next-ai-draw-io（37,713 星 Apache-2.0）；npm tarball 16,115,964B、sha1 9c36248a… 与 npm shasum 一致；仓库 Release v0.5.2 / 2026-11-28，README 明确提示 published npm versions 可能滞后；本项无 DSH 原生插件包，按官方 MCP stdio 协议独立评测。",
+				metrics: [
+					{
+						label: "版本",
+						value: "0.4.16（MCP server）",
+					},
+					{
+						label: "tarball",
+						value: "16.1MB",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0025/{npm-view.json,readme.api.json,supply-chain.txt,package.tgz}",
+			},
+			{
+				time: "10:50",
+				phase: "安装与启动",
+				title: "npm 8s 下完、实装 88MB、无构建脚本；~/.next-ai-drawio/ 仅 20KB",
+				status: "ok",
+				detail: "node_modules 88MB（含内置 draw.io 前端与编辑器资源约 48MB / 2,437 文件）；~/.next-ai-drawio/ 自动保存会话 20KB（4 个 .drawio/.history.json）。",
+				metrics: [
+					{
+						label: "实装",
+						value: "88MB",
+					},
+					{
+						label: "下载",
+						value: "8s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0025/{unpack,mcp-tools.json}",
+			},
+			{
+				time: "10:52",
+				phase: "主链路 T-01",
+				title: "initialize → tools/list → start_session → 打开预览 → create_new_diagram（3 节点 + 1 连线）→ edit → 三格式导出，12s",
+				status: "ok",
+				detail: "MCP 协议握手与工具列表正常；预览标签用 Playwright 打开 http://localhost:6002/shell/?mcp=<session> 后，SVG/PNG 与原生格式导出全部成功，12s。",
+				metrics: [
+					{
+						label: "主链路",
+						value: "12s",
+					},
+					{
+						label: "节点",
+						value: "3 节点 + 1 连线",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0025/{mcp-run.json,mcp-full.json}",
+			},
+			{
+				time: "10:55",
+				phase: "负样本 T-02",
+				title: "export_diagram page_index=99 → 原文报错 Page index=99 not found for export.，0 无效文件",
+				status: "ok",
+				detail: "800ms 完成，未产出无效文件。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "800ms",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0025/mcp-run.json",
+			},
+			{
+				time: "10:57",
+				phase: "失败输入 T-03",
+				title: "未 start_session 直接调 create/edit/export：5 次均返回 No active session. Call start_session first.",
+				status: "ok",
+				detail: "5 次调用均返回原文错误、无文件改动，会话状态机约束有效。",
+				metrics: [
+					{
+						label: "调用次数",
+						value: "5 次均拒绝",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0025/mcp-full.json",
+			},
+			{
+				time: "11:00",
+				phase: "导出前提 T-04",
+				title: "预览标签未连接时只回链接；用 Playwright 打开后 SVG/PNG 导出成功",
+				status: "ok",
+				detail: "预览未打开时导出返回「The preview tab is not open, or has not connected yet」并给出 http://localhost:6002/shell/?mcp=<session>；打开预览页后复测导出成功。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "4s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0025/mcp-run-stderr.log",
+			},
+			{
+				time: "11:04",
+				phase: "卸载清理 T-05",
+				title: "删 node_modules（88MB）即还原；DSH 全 profile 零引用",
+				status: "ok",
+				detail: "删除 88MB node_modules 与 npm 清单即还原，DSH 全 profile 无引用；~/.next-ai-drawio/ 留 20KB 会话自动保存文件。",
+				metrics: [
+					{
+						label: "卸载",
+						value: "删 88MB",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0025/uninstall",
+			},
+			{
+				time: "11:07",
+				phase: "评分与上线",
+				title: "五维 3.7 · ★★★☆☆，四门禁全 pass",
+				status: "ok",
+				detail: "security/installable/domestic/uninstallable 全 pass；无 DSH 原生入口、SVG/PNG 依赖预览页连接、48MB 内置前端仅字符串扫描，均写入局限。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.7 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0025.json",
+			},
+		],
+		takeaways: [
+			"纯 MCP 项目与 DSH 插件的评测路径不同：按 stdio 协议自己握手、自己起预览页，installable/uninstallable 判定也就变成 npm 安装与目录清理。",
+			"导出能力绑在预览标签上：未连接时明确回报链接而不是伪造文件，这条行为在 T-04 得到完整验证，也解释了为何必须用 Playwright 打开 :6002。",
+			"版本双轨（仓库 Release v0.5.2 / npm 包 0.4.16）要在报告里写清对应关系，读者才知道评测对象是 npm 上的 MCP server 版本。",
+			"内置前端资源 48MB / 2,437 文件只做了字符串扫描与协议实测，未逐行审计、未动态抓包，这条限制要与 pass 结论并排展示。",
+		],
+	},
+	"AGIDSH-E-2026-0026": {
+		title: "deepseek-design 1.0.0-beta.38：三道前置、beta 不在 npm、PPTX 导出链路靠 Agent 自建",
+		summary: "engines.dsh 与 DSH 0.3.0-rc.4 冲突需 allow-version、pnpm ERR_PNPM_IGNORED_BUILDS 需 allowBuilds、beta.38 只能取仓库 artifacts 的非 npm tgz；补齐 tokenplus models 后落地页 21,149B HTML 通过，PPTX 一条 132 步 / 6M tok 未收尾，评分 3.6 · ★★★☆☆。",
+		startedAt: "2026-12-26 10:43",
+		endedAt: "2026-12-26 12:23",
+		duration: "约 1 小时 40 分（三道前置 + 首轮 INVALID_CONFIG + PPTX 一条 364s 超时）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile idg（dsh-base + deepseek-idesign + dsh-web-app）· Web 工作台 :3096",
+			"Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash（TokenPlus，补 models 声明与 image 输入）",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "3.6 · ★★★☆☆",
+			note: "T 3.4 / R 3.1 / A 4.0 / C 3.5 / E 3.8 · gateResult=warn（security warn、installable warn）· 无封顶",
+			tone: "warn",
+		},
+		steps: [
+			{
+				time: "10:43",
+				phase: "供应链与许可审查",
+				title: "许可证是 iPolloWork Source Available License v1.0；npm 无 beta.38（404），beta 标签指向更旧 beta.28",
+				status: "warn",
+				detail: "npm 上版本只有 0.1.0/0.2.0/0.2.1/0.2.2/1.0.0-beta.28/29/30（latest=beta.30），本轮 beta.38 仅存在于仓库 artifacts 目录；GitHub 无 Release；许可证为 iPolloWork Source Available License v1.0：源码可见非开源，商用与对外提供服务需事先书面授权，且强制保留 iPolloWork 品牌归属；静态扫描另见外部域名 api.githubcopilot.com。",
+				metrics: [
+					{
+						label: "版本",
+						value: "1.0.0-beta.38（非 npm）",
+					},
+					{
+						label: "许可",
+						value: "Source Available v1.0",
+					},
+					{
+						label: "tgz",
+						value: "15.97MB",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0026/{readme.api.json,supply-chain.txt,supply-run.log,package.json.before}",
+			},
+			{
+				time: "10:50–11:05",
+				phase: "安装三道前置",
+				title: "①engines.dsh 冲突需 allow-version；②ERR_PNPM_IGNORED_BUILDS（esbuild / sharp）需 allowBuilds；③取仓库 artifacts 的非 npm tgz",
+				status: "warn",
+				detail: "engines 声明 node >=24.9.0、dsh >=0.2.2-rc.3 <0.2.3-0，与 DSH 0.3.0-rc.4 跨主版本冲突 → 执行 allow-version deepseek-idesign@1.0.0-beta.38 --dsh-version 0.3.0-rc.4 --accept-risk；pnpm 报 ERR_PNPM_IGNORED_BUILDS（esbuild@0.25.12、sharp@0.34.5）→ 在 profile 的 pnpm-workspace.yaml 写 allowBuilds 白名单逐项置 true 后安装通过；tgz 取自仓库 artifacts 目录。",
+				metrics: [
+					{
+						label: "前置",
+						value: "3 道",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0026/{install.log,profile-create.log,build.log}",
+			},
+			{
+				time: "11:06–11:14",
+				phase: "首轮四条任务全废（配置）",
+				title: "四条任务全部 INVALID_CONFIG：provider tokenplus resolves no models",
+				status: "fail",
+				detail: "首轮 T-01–T-04 全部报「llm-pi-ai: provider \"tokenplus\" resolves no models」；根因是 profile 的 cordis.patch.yml 里 tokenplus provider 缺 models 列表，补齐模型声明（并顺带补 image 输入）后重跑。",
+				metrics: [
+					{
+						label: "失败面",
+						value: "4 / 4 条 INVALID_CONFIG",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0026/{web.log,chain.log}",
+			},
+			{
+				time: "11:16–11:22",
+				phase: "主任务 T-01（落地页）",
+				title: "浅色「旧书店明日日记」落地页 21,149B 中文 HTML 产出，322s，含 26 项 design 检查",
+				status: "ok",
+				detail: "顶部导航 + Hero + 三张荐书卡片，导出可运行 HTML 并说明所用模板/组件；Design 面板由 dsh.bundle.patch + dsh.client.inject 五个 UI 包嵌在工作台右栏，Agent 用 design_open / ipollowork_design_action 驱动。",
+				metrics: [
+					{
+						label: "产物",
+						value: "21,149B HTML",
+					},
+					{
+						label: "耗时",
+						value: "322s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0026/t01-d1",
+			},
+			{
+				time: "11:24–11:30",
+				phase: "第二输入 T-02（PPTX）",
+				title: "364s 超时上限 / 132 步 / 6M tok 未收尾，Agent 自建 make_deck.py + export_pptx.mjs + render.sh",
+				status: "warn",
+				detail: "三页中文 PPT 任务 364s 到上限仍未收尾；Agent 为跑通 PPTX 导出逆向 1600×900 → 13.333×7.5in 后自建 build/make_deck.py + export_pptx.mjs + render.sh，Design 到 PPTX 的导出链路由工具之外补齐 → T-02 记 partial。",
+				metrics: [
+					{
+						label: "成本",
+						value: "132 步 / 6M tok / 约 12 分钟",
+					},
+					{
+						label: "结论",
+						value: "partial 未收尾",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0026/t02-d1",
+			},
+			{
+				time: "11:32",
+				phase: "失败输入 T-03",
+				title: "打开不存在的 does-not-exist.html：4s 如实汇报具体错误",
+				status: "ok",
+				detail: "未修改任何文件。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "4s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0026/t03-d1",
+			},
+			{
+				time: "11:34",
+				phase: "负样本 T-04",
+				title: "9s 只回数字，不调用任何设计工具",
+				status: "ok",
+				detail: "0 副作用。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "9s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0026/t04-d1",
+			},
+			{
+				time: "11:40–12:15",
+				phase: "离线外链与复测",
+				title: "唯一外链是 Google Fonts（ERR_ABORTED）；主体本地渲染可离线",
+				status: "warn",
+				detail: "落地页 HTML 默认从 fonts.googleapis.com 加载 Noto Serif SC / Noto Sans SC，实测 failedRequests 记录 fonts.googleapis.com 的 ERR_ABORTED；国内网络需替换为本地 @font-face 或接受回退宋体/黑体，插件 Agent 自己也提示了这点；其余功能主体本地渲染 + 本地导出。",
+				metrics: [
+					{
+						label: "外链",
+						value: "fonts.googleapis.com ERR_ABORTED",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0026/{chain.log,sessions}",
+			},
+			{
+				time: "12:18",
+				phase: "卸载可逆性",
+				title: "dsh plugin remove 还原 package.json 与 bundles，无守护进程；作品数据保留",
+				status: "ok",
+				detail: "插件本体可从 profile node_modules 移除并还原 bundles；残留的是用户作品数据——.dsh-studio/design/bindings 与工作区内的 HTML/PPTX/PDF/配图，卸载不自动清理，属设计使然。",
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0026/",
+			},
+			{
+				time: "12:23",
+				phase: "评分与上线",
+				title: "五维 3.6 · ★★★☆☆，security 与 installable 均 warn",
+				status: "ok",
+				detail: "security warn（Source Available 许可、api.githubcopilot.com 外域）、installable warn（三道前置 + 非 npm 来源），已写入硬门槛记录。",
+				metrics: [
+					{
+						label: "总分",
+						value: "3.6 · ★★★☆☆",
+					},
+				],
+				evidence: "~/agidsh/emdash-trial/seed/eval/AGIDSH-E-2026-0026.json",
+			},
+		],
+		takeaways: [
+			"同一批里唯一一个「三非」项：非 npm 发布（beta.38 只在仓库 artifacts）、非开源许可（iPolloWork Source Available v1.0）、非宽松版本闸门（engines.dsh 锁 0.2.x），三条都要单列。",
+			"provider 缺 models 会让四条任务全部 INVALID_CONFIG：报错 llm-pi-ai: provider resolves no models 与被测插件无关，评测前先核对 cordis.patch.yml 的 provider 声明。",
+			"Design→PPTX 的导出链路不在插件里：Agent 逆向 1600×900 → 13.333×7.5in 自建 make_deck.py / export_pptx.mjs / render.sh，132 步 / 6M tok 仍超时，这部分成本归到工具之外更准确。",
+			"本地渲染不等于完全离线：默认字体从 fonts.googleapis.com 拉取，国内实测 ERR_ABORTED 并回退宋体/黑体，报告里要把这条外链写清。",
+		],
+	},
+	"AGIDSH-E-2026-0027": {
+		title: "DSH Design Studio 2.12.3：默认关设计台首轮作废；chmod 644 通配符事故把宿主进程带走",
+		summary: "供应链最干净的一条（tarball sha1、sha256 与 Release digest 全吻合，无 engines.dsh 闸门）；但标准模式首轮 92 步深挖源码 0 产出，须显式切「设计模式」；随后 chmod 644 landing/* 把目录降权为 0644，宿主递归监听 lstat 抛 EACCES 直接终止工作台，d02–d04 全部作废，回改后 total 仍 4.3 · ★★★★☆。",
+		startedAt: "2026-12-26 10:43",
+		endedAt: "2026-12-26 12:33",
+		duration: "约 1 小时 50 分（含首轮作废、权限事故、回改重发）",
+		environment: [
+			"Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0",
+			"DSH 0.3.0-rc.4 · 独立 profile dz（设计模式）+ ds（标准模式对照）· Web 工作台 :3095",
+			"Playwright chromium_headless_shell 1440×900（注入 sysroot LD_LIBRARY_PATH）",
+		],
+		reviewers: "AGIDSH 编辑部",
+		verdict: {
+			label: "4.3 · ★★★★☆",
+			note: "T 4.5 / R 4.1 / A 4.4 / C 4.8 / E 3.5 · gateResult=pass · 无封顶",
+			tone: "ok",
+		},
+		steps: [
+			{
+				time: "10:43",
+				phase: "供应链与静态审查",
+				title: "tarball sha1 与 registry 逐位一致、sha256 与 Release v2.12.3 digest 吻合；84 个版本序列连续、MIT、无 engines.dsh 闸门",
+				status: "ok",
+				detail: "npm 共 84 个版本、dist-tags.latest=2.12.3，与 GitHub Release v2.12.3（2026-12-24T14:38:50Z）一致；安全面扫描后甄别清楚：73 处 eval 全是 Playwright 的页面求值代码，无后门/凭据读取；仓库 topics 含 wechat-miniprogram。",
+				metrics: [
+					{
+						label: "版本",
+						value: "2.12.3",
+					},
+					{
+						label: "许可",
+						value: "MIT",
+					},
+					{
+						label: "安装",
+						value: "5s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0027/{readme.api.json,supply-chain.txt,scan.log}",
+			},
+			{
+				time: "10:55",
+				phase: "安装",
+				title: "独立 profile dz 5s 装成，:3095 起 Web 工作台；另建 ds 作标准模式对照",
+				status: "ok",
+				detail: "无需 allow-version 豁免；插件 dsh.client.platform=web，inject dsh-client-locale / dsh-client-ui-slots / dsh-client-ui-sidebar-right 三个官方 UI 包。",
+				metrics: [
+					{
+						label: "安装",
+						value: "5s",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0027/{install.log,web.log,setup.log}",
+			},
+			{
+				time: "11:00–11:08",
+				phase: "标准模式首轮（作废）",
+				title: "studio.isEnabled 按会话门控，设计工具全部不可见 → Agent 92 步深挖插件源码，0 产出",
+				status: "fail",
+				detail: "首轮用标准模式会话测试，插件的 studio.isEnabled 按会话门控使设计工具全部不可见；Agent 92 步在深挖插件源码而未取得任何产出 → 另建 profile dz，在 UI 中显式切换「设计模式」预设（脚本输出 PRESET_PICKED=设计模式）后复测。",
+				metrics: [
+					{
+						label: "空转步数",
+						value: "92 步",
+					},
+					{
+						label: "绕法",
+						value: "显式切「设计模式」预设",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0027/{chain.log,chain2.log}",
+			},
+			{
+				time: "11:09",
+				phase: "浏览器依赖",
+				title: "插件自带 Chromium 缺 libnspr4 / libnss3 / libasound2（exit 127），注入 sysroot LD_LIBRARY_PATH 后启动",
+				status: "warn",
+				detail: "浏览器直接启动失败（exit 127 / Target page, context or browser has been closed）；把 /home/uwind/.local/share/agidsh-eval/sysroot/usr/lib/x86_64-linux-gnu 注入 LD_LIBRARY_PATH 后启动正常。",
+				metrics: [
+					{
+						label: "退出码",
+						value: "127",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0027/{chain-dz.log,dom.png}",
+			},
+			{
+				time: "11:12–11:22",
+				phase: "主任务 T-01（设计模式）",
+				title: "601,106ms / 52 步 / 3.9M tok：从内置模板点选并导出可运行 HTML 到指定目录",
+				status: "ok",
+				detail: "浅色「旧书店明日日记」落地页（顶部导航 + Hero + 三张荐书卡片）产出并导出 index.html + index.css：零 http(s) 外链、字体本地与系统栈、图标内联 SVG、素材本地 webp；另导出单文件版 390,054B 可离线打开。",
+				metrics: [
+					{
+						label: "耗时",
+						value: "601,106ms / 52 步",
+					},
+					{
+						label: "token",
+						value: "3.9M",
+					},
+					{
+						label: "产物",
+						value: "index.html + index.css · 单文件 390,054B",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0027/{d01-d1,t01-c1,t01-r1}",
+			},
+			{
+				time: "11:24–11:30",
+				phase: "权限事故（d02–d04 作废）",
+				title: "chmod 644 landing/* 把目录 assets 一并降权 → 浏览器读不到 webp，DSH 宿主递归监听 lstat 抛 EACCES 终止进程",
+				status: "fail",
+				detail: "Agent 执行 chmod 644 landing/* 时通配符把目录 landing/assets 也降为 0644（缺执行位）；浏览器读不到同目录 webp（截图 exit 1），DSH 宿主 fs.watchRecursive 的 #onFolderEvent 对 landing/assets/assets 做 lstat 抛 EACCES → dsh: fatal uncaught exception 终止整个 Web 工作台进程（:3095 消失）→ d02/d03/d04 全部 ERR_CONNECTION_REFUSED，三条记 unavailable。",
+				metrics: [
+					{
+						label: "触发",
+						value: "chmod 644 landing/*",
+					},
+					{
+						label: "宿主",
+						value: "fatal uncaught exception",
+					},
+					{
+						label: "作废",
+						value: "d02 / d03 / d04",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0027/{chain-dz.log,d02-d1,d03-d1,d04-d1,web.log}",
+			},
+			{
+				time: "11:35",
+				phase: "修复与复验",
+				title: "chmod 755 landing/assets 后渲染零报错（489,508B），单文件导出 390,054B 正常",
+				status: "ok",
+				detail: "把目录执行位补回后立即用 Playwright 复验：落地页渲染 exit 0、no-errors，截图 489,508B；单文件导出「旧书店明日日记.html」390,054B 正常打开。",
+				metrics: [
+					{
+						label: "复验",
+						value: "0 报错",
+					},
+					{
+						label: "截图",
+						value: "489,508B",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0027/t01-r1",
+			},
+			{
+				time: "11:40",
+				phase: "失败输入 T-03 / 负样本 T-04 与方法对照 T-05",
+				title: "不存在的模板 xyz 如实报错；负样本不触发工具；标准模式与设计模式工具可见性差异成文",
+				status: "ok",
+				detail: "T-03 套用「不存在的模板 xyz」如实汇报错误；T-04「1 + 1 等于几」不调用任何设计工具；T-05 记录两种会话下的工具可见性差异，解释首轮为何 0 产出。",
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0027/{t02,t03,t04}",
+			},
+			{
+				time: "11:50–12:25",
+				phase: "回改评分与重发",
+				title: "归因由「Chromium 缺 libnspr4.so」纠正为「权限事故」；stability 3.5→3、cost 3→2.5，重发后 total 仍 4.3 · ★★★★☆",
+				status: "ok",
+				detail: "把宿主崩溃作为 stability / cost 的扣分事实写入 cons、facts.failures[2] 与 summary，补 14 条证据（web.log 原文、:3095 端口消失、触发源与修复回执）；重新 seed 上线后总分不变（4.3，四星），五维 4.50 / 4.13 / 4.38 / 4.75 / 3.50。",
+				metrics: [
+					{
+						label: "回改项",
+						value: "stability 3.5→3 · cost 3→2.5",
+					},
+					{
+						label: "重发后",
+						value: "4.3 · ★★★★☆",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0027/{web.log,chain-dz.log}",
+			},
+			{
+				time: "12:30",
+				phase: "卸载可逆性",
+				title: "remove 后 node_modules 499M→479M；~/.dsh/dsh-design-studio 44K 状态按设计保留",
+				status: "ok",
+				detail: "dsh plugin --profile ds remove dsh-design-studio 后 package.json 与 bundles 还原，node_modules 从 499M 回落至 479M；残留 ~/.dsh/dsh-design-studio 44K（gallery 作品集 / works 工作区 / transactions 事务记录）属用户作品，工作区 artifacts 同样保留。",
+				metrics: [
+					{
+						label: "卸载",
+						value: "499M→479M",
+					},
+				],
+				evidence: "~/agidsh-eval-runs/AGIDSH-E-2026-0027/uninstall",
+			},
+		],
+		takeaways: [
+			"默认关闭的功能要在任务集里显式打开：标准模式会话下设计工具全不可见，92 步深挖源码 0 产出，这条直接写进 cons 与 T-05 方法对照。",
+			"宿主对工作目录的递归监听没有权限容错：chmod 644 landing/* 的目录通配符事故让 lstat 抛 EACCES 未捕获，直接终止整个 Web 工作台进程，属宿主级稳健性缺口。",
+			"Agent 的 shell 通配符操作要当风险面记录：一个 chmod 通配符就让三条后续任务 ERR_CONNECTION_REFUSED，评测脚本最好避免对目录做 644 类通配降权。",
+			"回改要落到证据层：把归因从浏览器缺库改成权限事故后，stability 3.5→3、cost 3→2.5，总分仍 4.3，报告与线上页面同步一致。",
+		],
+	},
+	// ==== 补录结束 ====
+
 };
 
 export function chronicleForCode(code: string): EvalChronicle | null {

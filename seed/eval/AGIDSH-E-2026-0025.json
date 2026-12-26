@@ -1,0 +1,259 @@
+{
+  "evalCode": "AGIDSH-E-2026-0025",
+  "pluginRef": "dayuanjiang-next-ai-draw-io",
+  "pluginName": "next-ai-draw-io（Next AI Draw.io · MCP Server）",
+  "repo": "https://github.com/DayuanJiang/next-ai-draw-io",
+  "npm": "@next-ai-drawio/mcp-server@0.4.16（tarball 16,115,964B，sha1 9c36248a1bed5b013c5dd422758dfcaa92ec483e 与 npm shasum 逐位一致，sha256 2c5e9507b07027c480545ed32911568541c0189c64eff7d7b08bcb4d42c30830；解包 2,437 文件/48MB，内含本地 draw.io 编辑器与 shell 预览；npm install 实装 88MB）。本轮按官方 MCP 形态评测服务端，而非 DSH 原生插件。",
+  "author": "DayuanJiang（社区开源项目）",
+  "license": "Apache-2.0",
+  "versionEvaluated": "0.4.16（MCP server；仓库 Release v0.5.2 / 2026-11-28T04:12:28Z）",
+  "commit": "仓库 pushed_at 2026-12-25T02:57:45Z；GitHub 37,713 stars / Apache-2.0；npm 包 @next-ai-drawio/mcp-server 0.4.16 发布并校验 shasum",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（本项无 DSH 原生插件包；按官方 MCP stdio 协议独立实机评测，系统 Node 24.22.3）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · @next-ai-drawio/mcp-server 0.4.16 本地 stdio 子进程 · Playwright chromium_headless_shell 打开服务端给出的 http://localhost:6002/shell/?mcp=<session> 预览标签 · 产物落 ~/dsh-live/artifacts/drawio/ · 证据留 ~/agidsh-eval-runs/AGIDSH-E-2026-0025/",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "pass",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "npm tarball 16,115,964B sha1 与官方 shasum 一致；解包 2,437 文件/48MB，无 install/postinstall 脚本；危险模式命中集中在内置 draw.io 静态资源（dist/drawio/js/app.min.js、math4/es5/drawio-mathjax.min.js、dist/shell/shell.js、dist/http-server.js、dist/index.js）与 MCP server 本身，与「本地启动编辑器+stdio MCP」定位一致；未发现 eval/new Function 动态执行、~/.ssh/.aws 凭据读取或隐蔽外传。限制：仅字符串扫描与实机协议调用，未逐行审计 48MB 内置 draw.io bundle 与传递依赖，未动态抓包；未发现 P0/P1。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "按 README 官方命令 npm install @next-ai-drawio/mcp-server@0.4.16 完成（88MB，无构建脚本、无 peer 冲突）；spawn node dist/index.js 后 MCP initialize 返回 {\"name\":\"next-ai-drawio\",\"version\":\"0.4.16\"}，tools/list 返回 16 个工具（get_drawing_guide / get_shape_library / start_session / create_new_diagram / edit_diagram / get_diagram / export_diagram / screenshot_diagram 等）。需明确形态边界：该仓库是 Web app + 桌面端 + MCP server，README 面向 Claude Code / Cursor / VS Code，未提供 DSH 原生插件入口；本轮按标准 MCP stdio 协议实测服务端能力。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "npm 包 16.1MB 国内直连下载并校验 sha1 一致，服务端与预览标签均运行在 127.0.0.1/localhost:6002，无境外运行时 API 依赖；GitHub 仓库 37,713 stars 与 npm 包均通过 api.github.com/npm registry 直连读取（0.6s/8s）。README 以英文为主（站点提供 /zh/docs 中文文档入口），本轮未测中文文档站点与在线 demo。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "删除本地评测安装目录 $OUT/node_modules（88MB）与 package.json/lock 后无残留；DSH 全部 profile 的 package.json 均无 next-ai-drawio 引用，未改动任何 DSH 配置；仅 ~/.next-ai-drawio/ 留 20KB（4 个会话自动保存 .drawio 与 .history.json），属 MCP server 会话归档，不影响还原。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶。形态提示：非 DSH 原生插件，以官方 MCP server + 本地预览 Web 形态实测；卸载后残留 ~/.next-ai-drawio/ 会话自动保存 20KB。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯：GitHub DayuanJiang/next-ai-draw-io（37,713 stars / Apache-2.0 / pushed 2026-12-25T02:57:45Z / Release v0.5.2），npm @next-ai-drawio/mcp-server 0.4.16 的 tarball 16,115,964B sha1 9c36248a1bed5b013c5dd422758dfcaa92ec483e 与官方 shasum 逐位一致；无 install 脚本，依赖为 @modelcontextprotocol/sdk、zod、linkedom、pako、saxes、open 等 6 项。权限面：stdio MCP 由客户端拉起、本地 6002 端口预览标签、自动保存到 ~/.next-ai-drawio/；实测未触发任何凭据读取或隐蔽外联。限制：48MB 内置 draw.io bundle 与 6 项传递依赖仅字符串扫描，未逐行审计、未动态抓包。",
+      "userReason": "3.7 万星 Apache-2.0，npm 包哈希对得上，没有安装脚本也不读凭据，图存在本机；只是内置的 draw.io 前端包将近 48MB，没逐行审也没抓包。",
+      "items": {
+        "scan": {
+          "score": 3.5,
+          "reason": "扫描 2,437 文件/48MB：无 eval/new Function、无 ~/.ssh/.aws/凭据读取；危险模式命中为内置 draw.io 编辑器与本地 http-server 的正常实现；无 install/postinstall 脚本。限制：仅字符串扫描，未逐行审计内置 bundle 与依赖，未动态抓包。",
+          "userReason": "没看到后门或读凭据，命中项都是 draw.io 自带编辑器代码；没逐行审也没抓包。"
+        },
+        "permission": {
+          "score": 3.5,
+          "reason": "MCP server 由客户端 stdio 拉起，无常驻守护进程；start_session 绑定 localhost:6002 预览标签并在 ~/.next-ai-drawio/ 自动保存会话 .drawio 与 .history.json；实测导出只写任务指定绝对路径与会话目录，未访问无关工作区。限制：预览服务对本机端口开放，README 未系统说明鉴权边界；open 依赖用于唤起浏览器，本轮在 headless 下由 Playwright 打开预览链接。",
+          "userReason": "按需启动、图存本机、导出只写指定路径；预览服务开在本机端口，鉴权边界文档说得不多。"
+        },
+        "supplyChain": {
+          "score": 4,
+          "reason": "GitHub 37,713 stars Apache-2.0、Release v0.5.2 与 npm @next-ai-drawio/mcp-server 0.4.16 双渠道；tarball sha1 与 npm shasum 一致；仅 6 个直接依赖且为常见 MCP/XML/压缩库。扣分限制：仓库主版本（Release v0.5.2）与 npm MCP 包版本（0.4.16）不同轨，README 明确提示 published npm versions 可能滞后，需自行核对。",
+          "userReason": "仓库和 npm 包来源清楚、哈希一致、依赖很少；就是 GitHub Release 和 npm 包版本号不是一条线，装之前得自己对版本。"
+        },
+        "domestic": {
+          "score": 3.5,
+          "reason": "16.1MB npm 包国内直连 8s 下完并校验 sha1；MCP 与预览服务全在 localhost，导出 drawio/SVG/PNG 不依赖境外服务。扣分：README 以英文为主（中文文档在独立站点 /zh/docs，本轮未实测可达性）；在线 demo next-ai-drawio.jiang.jp 有使用限制且本轮未测。",
+          "userReason": "包下得快、画图导出全在本机；文档主要是英文，中文站和在线 demo 没测。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机 MCP 协议链路完整跑通：initialize（serverInfo next-ai-drawio 0.4.16）→ tools/list 16 工具 → start_session（返回 Session ID mcp-my3u6gvm-eaqd15、预览 URL 与自动保存路径）→ Playwright 打开预览标签（title「eaqd15 | Next AI Draw.io」）→ create_new_diagram（938 字符 XML、1 页）→ edit_diagram（+1 节点，共 4 cells）→ export_diagram 连续导出 .drawio 1,345B、.svg 4,859B、.png 24,121B（564×684）→ 负样本 page_index=99 明确报「Page index=99 not found for export」。失败面同样清晰：未 start_session 时所有写操作统一报「No active session. Call start_session first.」；预览标签未打开时 SVG/PNG 导出明确提示需打开预览链接。主要不足：自动保存文件与预览会话强绑定，预览标签未连上时 SVG/PNG 导出不可用；本轮只跑 1 次完整主链路（MCP 确定性工具调用，非 LLM 生成稳定性），未做 3 次重复评分。",
+      "userReason": "建会话、建图、加节点、导出 drawio/SVG/PNG 全跑通，PNG 24KB 也真出了；没开会话或没开预览页时会明确告诉你缺哪一步，不瞎编。但预览页不连上就导不出 SVG/PNG。",
+      "items": {
+        "install": {
+          "score": 3.5,
+          "reason": "npm install @next-ai-drawio/mcp-server@0.4.16 88MB 无构建脚本、无 peer 冲突，spawn node dist/index.js 即响应 initialize/tools/list；但需自行把 MCP server 配置进客户端（README 给 Claude Code / Cursor / VS Code 示例，无 DSH 原生入口），本轮以独立 stdio 子进程实测。",
+          "userReason": "装完启动就能列工具，但得自己在客户端配 MCP，DSH 里没有一键入口。"
+        },
+        "stability": {
+          "score": 3.5,
+          "reason": "完整主链路 1 次全部成功，create/edit/export 均无异常；未 start_session 的 5 次调用与无预览页的 2 次 SVG/PNG 导出均给出一致、可理解的终止态，无崩溃或静默失败。因属确定性 MCP 工具链而非 LLM 生成任务，且未按 3 次重复流程跑，按保守 3.5 记分。",
+          "userReason": "主链路一次全通，异常也稳定报错；没做三次重复，也没测 LLM 生成图的稳定性，保守给分。"
+        },
+        "errorHandling": {
+          "score": 4,
+          "reason": "两处失败面都给出准确可执行提示：① 未调用 start_session 直接 create/edit/export → 「No active session. Call start_session first. To continue an earlier diagram, pass its session_id」；② 预览标签未打开时导出 SVG/PNG → 明确给出预览链接并说明「screenshots and exports work once it is open」；③ 负样本 page_index=99 → 「Page index=99 not found for export.」，0 无效文件产出。",
+          "userReason": "没开会话、没开预览页、页号超范围都报得清清楚楚，还直接给下一步怎么办。"
+        },
+        "reversibility": {
+          "score": 4,
+          "reason": "删除本地评测安装目录 $OUT/node_modules（88MB）与 npm 清单即还原；DSH 全 profile 无引用、未改任何 DSH 配置；仅在 ~/.next-ai-drawio/ 留 20KB 会话自动保存文件（4 个 .drawio/.history.json），不影响环境还原。",
+          "userReason": "删掉本地安装目录就干净了，没动 DSH；只留下 20KB 自动保存的画图会话。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "能力边界清楚：MCP 服务端提供 16 个工具，覆盖 get_drawing_guide / get_shape_library 规范查询、start_session / create_new_diagram / edit_diagram / load_diagram / get_diagram / get_selection、export_diagram（drawio/svg/png/drawio.svg）、screenshot_diagram 与多页/版本管理（list_pages / add_page / rename_page / delete_page / restore_version）。实测按一次 create + 一次 edit + 三次导出形成完整闭环，产物为可手改的普通 .drawio 与 SVG/PNG。限制：工具调用需严格按 mxGraphModel XML 与 operations 结构传参，首次未 start_session 被拒；交互式手改与 AI 模型自主生成 XML 的端到端质量本轮未测。",
+      "userReason": "16 个工具把建图、改图、导出、多页和版本都覆盖了，导出的 .drawio 能自己接着改；但要按 XML 结构传参，且得先开会话和预览页。",
+      "items": {
+        "boundary": {
+          "score": 3.5,
+          "reason": "README 明确区分 Web app / 桌面端 / MCP server 三种形态与能力对照，工具 schema 标明必填字段与约束（如 export_diagram.path 需绝对路径、format 枚举、page_index 范围）；导出时若预览未连接会主动声明「file may not include the user's latest manual edits」。限制：MCP 与 Web app 的账号/付费/在线 demo 限制未在本轮验证。",
+          "userReason": "三种形态和导出限制写得很明确，预览没连上还会提醒文件可能不是最初次上手改版。"
+        },
+        "trigger": {
+          "score": 3.5,
+          "reason": "工具触发由 MCP 客户端决定，服务端 tools/list 名称与描述清晰（openmotion 类之外无歧义），本轮按 tools/call 精确调用 create_new_diagram / edit_diagram / export_diagram 均准确命中；未测 LLM 自然语言到工具调用的误触发率（本项无负样本对话链，负样本以 page_index=99 异常输入备选）。",
+          "userReason": "工具名和参数说明都清楚，按名调用很准；没测自然语言对话里会不会误触发。"
+        },
+        "ioClarity": {
+          "score": 4,
+          "reason": "每次工具返回均给出可核对结果：start_session 返回 Session ID、预览链接与自动保存路径；create_new_diagram 返回 XML 长度与页数；edit_diagram 返回应用操作数；export_diagram 返回实际路径、字节数与图像尺寸（PNG 564×684、SVG 4,859B）。产物真实落盘：~/dsh-live/artifacts/drawio/old-bookstore.{drawio,svg,png}。",
+          "userReason": "每步都回路径、字节数、页数甚至图片尺寸，产物也确实写到了指定目录。"
+        },
+        "scenarioMatch": {
+          "score": 4,
+          "reason": "在 S02「做图 · 做视频 · 做演示」场景下直接对应「对话生成并编辑 draw.io 图表」：实测生成含 4 个 cell（3 节点 + 1 连线）的「旧书店明日日记」流程图，并导出可手改的 .drawio 与 SVG/PNG，与 0001 archify（网页架构图）形成文件形态互补。限制：AWS 官方图标、截图/PDF 反绘、Terraform/CDK 读取等 README 宣传能力本轮未逐项实测。",
+          "userReason": "确实能从一段 XML 生成可编辑的 draw.io 图并导出 PNG/SVG，跟 S02「对话生成图表」对得上；AWS 图标和截图反绘没测。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程规整：GitHub 37,713 stars Apache-2.0，仓库含 README、/zh/docs 中文文档入口、MCP Server 独立包 @next-ai-drawio/mcp-server 与 Release v0.5.2；npm 包 6 个直接依赖、无安装脚本、bin next-ai-drawio-mcp、engines node>=18；工具输入用 zod schema 严格约束，返回内容结构一致。扣分：README 主推 Claude Code/Cursor/VS Code，未提供 DSH 配置示例；GitHub Release 版本与 npm MCP 包版本不同轨，需自行核对版本对应关系。",
+      "userReason": "大仓库、许可清楚、MCP 包依赖少、工具参数有校验；就是没写 DSH 怎么配，GitHub 和 npm 版本号也不一致。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "README + docs + 独立 MCP 包 + Release + 预览 shell + 本地 draw.io 资源齐备；npm 包 bin 映射与 zod inputSchema 规范，实测 initialize/tools/list/tools/call 符合 MCP 协议，无失联入口。",
+          "userReason": "包结构、MCP 入口、工具 schema 都很完整，协议一接通就能用。"
+        },
+        "docs": {
+          "score": 3.5,
+          "reason": "英文 README 详述 Web/desktop/MCP 三种形态、安装命令、工具对比与 /zh/docs 中文文档入口，工具 description 明确给出必填字段与路径要求。扣分：无 DSH 接入示例；中文文档站点本轮未实测。",
+          "userReason": "英文文档和工具说明很细，还指了中文文档；但没有 DSH 的接入示例，中文站没验。"
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "初次上手可先用 Web app 或在线 demo 画图，进阶再用 MCP server 接客户端；get_drawing_guide / get_shape_library 提供规范查询以辅助生成合规 XML。扣分：MCP 路径需理解 mxGraphModel XML 与 start_session→预览标签→导出 的顺序，首次直接调 create_new_diagram 会被拒，初次上手上手有门槛。",
+          "userReason": "可以先在网页上画，再进阶接 MCP；但走 MCP 得懂一点 draw.io XML，还得先开会话和预览页。"
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "GitHub Release v0.5.2 与 npm @next-ai-drawio/mcp-server 0.4.16 均可追溯，README 明确声明 published npm versions 可能滞后于 checkout；本轮如实记录评测对象为 npm 0.4.16 而非仓库最新代码。扣分：版本双轨增加核对成本。",
+          "userReason": "两个渠道都有版本号，README 也提醒 npm 可能滞后；就是得自己核对两边版本，不太省力。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "固定任务集 5 条全部达成且可核对：T-01 完整 MCP 链路（initialize→tools/list 16 工具→start_session→打开预览→create_new_diagram 938B→edit_diagram +1 节点→export .drawio 1,345B / .svg 4,859B / .png 24,121B 564×684）；T-02 另一输入/负样本 page_index=99 明确报错；T-03 未 start_session 写操作统一拒绝；T-04 预览未连接导出 SVG/PNG 给出预览链接；T-05 卸载删除 88MB 本地安装并核对 DSH 零改动。未做「不用 MCP server」的 A/B 对照，gain 保守记 3.5；未测 LLM 自主生成 XML 的端到端质量。",
+      "userReason": "建图、改节点、导出三种格式都真落盘了，异常与卸载也都核对过；没做不用它的对照，也没测让模型自己写图的效果。",
+      "items": {
+        "completion": {
+          "score": 4,
+          "reason": "主链路完整闭环并产出 3 个真实文件（old-bookstore.drawio 1,345B / .svg 4,859B / .png 24,121B，PNG 564×684 含 4 个 cell），负样本与缺失会话均按预期拒绝，卸载还原；任务覆盖 create/edit/export 核心能力。",
+          "userReason": "三种导出文件都在，负样本和缺会话也按预期报错，核心能力闭环了。"
+        },
+        "gain": {
+          "score": 3.5,
+          "reason": "相比直接手写 draw.io XML，MCP 工具把会话、预览、自动保存、导出与版本管理串成标准接口，且导出 .drawio 可继续手工编辑；但未做「不用插件」的 A/B 对照，也未测模型从自然语言直接生成合规图的成功率，按未证实增益保守记 3.5。",
+          "userReason": "确实省了会话、预览、导出这些衔接活，但没做对照实验，也没测一句话直接出图，保守给分。"
+        },
+        "cost": {
+          "score": 4,
+          "reason": "npm 包 16.1MB 8s 下完、实装 88MB、无安装脚本、无模型 API 调用（本轮评测由标准 MCP 工具完成，不消耗 TokenPlus），主链路从 start_session 到三格式导出约 12s；本地预览标签需常驻一个浏览器页，资源开销低。",
+          "userReason": "包不大、装得快、不用烧模型额度，十几秒就把图和三种导出都跑完了。"
+        },
+        "delight": {
+          "score": 4,
+          "reason": "失败提示会直接给出 Session ID、预览链接、自动保存路径或缺失页号；导出 SVG/PNG 返回实际尺寸与背景信息，避免盲用；.drawio 文件是普通可编辑格式，不锁死在工具里。",
+          "userReason": "报错会直接给预览链接和下一步，导出还报尺寸，文件也能拿去自己改，用起来挺顺。"
+        }
+      }
+    }
+  },
+  "summary": "实测社区项目 DayuanJiang/next-ai-draw-io 的官方 MCP server 形态（@next-ai-drawio/mcp-server 0.4.16，tarball 16,115,964B sha1 9c36248a1bed5b013c5dd422758dfcaa92ec483e 与 npm shasum 一致；仓库 37,713 星 Apache-2.0 / Release v0.5.2）。它不是 DSH 原生插件，README 面向 Claude Code / Cursor / VS Code，本轮按标准 MCP stdio 协议独立实机评测。initialize 返回 next-ai-drawio 0.4.16，tools/list 返回 16 个工具；用 Playwright 打开 start_session 给出的 localhost:6002 预览标签后，create_new_diagram（938B XML、1 页）→ edit_diagram（+1 节点、共 4 cells）→ export_diagram 连续导出 ~/dsh-live/artifacts/drawio/old-bookstore.drawio 1,345B、.svg 4,859B、.png 24,121B（564×684），负样本 page_index=99 明确报「Page index=99 not found for export」；未 start_session 时写操作统一拒绝，预览未连接时 SVG/PNG 导出给出预览链接。卸载删除 88MB 本地安装后 DSH 全 profile 零改动，仅 ~/.next-ai-drawio/ 留 20KB 会话自动保存。硬门槛 security/installable/domestic/uninstallable 全 pass。局限：非 DSH 原生入口、内置 48MB draw.io bundle 未逐行审计、未测 LLM 自然语言生成 XML 与 A/B 对照、GitHub Release 与 npm 包版本双轨。L1 单轮实测，针对 MCP server 0.4.16。",
+  "userSummary": "一句话：这是 3.7 万星 Apache-2.0 的 draw.io 对话绘图工具，本轮实测它的官方 MCP server 0.4.16——建会话、建图、加节点、导出 .drawio/SVG/PNG 全通，报错还会直接给预览链接。注意事项：它不是 DSH 原生插件，要自己在客户端配 MCP；SVG/PNG 导出需要先打开本地预览标签；GitHub Release 和 npm 包版本不同轨；内置 48MB draw.io 前端没逐行审，也没测一句话让模型直接出图。",
+  "pros": [
+    "供应链可追溯：37,713 星 Apache-2.0，npm 包 tarball 16.1MB sha1 与官方 shasum 逐位一致，无 install 脚本、仅 6 个直接依赖",
+    "MCP 协议完整可用：initialize / tools/list 16 工具 / start_session / create_new_diagram / edit_diagram / export_diagram 全链路实机跑通",
+    "导出闭环扎实：真实落盘 .drawio 1,345B、.svg 4,859B、.png 24,121B（564×684），.drawio 可继续手工编辑",
+    "错误提示可执行：未开会话统一提示先 start_session 与 session_id 用法；预览未连接给具体预览链接；负样本页号超范围明确报错",
+    "资源与卸载友好：16.1MB 包 8s 下完、安装 88MB、无模型额度消耗；删除本地安装即还原，DSH 全 profile 零改动"
+  ],
+  "cons": [
+    "无 DSH 原生插件入口，README 面向 Claude Code / Cursor / VS Code，需自行把 MCP server 配进客户端",
+    "SVG/PNG 导出依赖 localhost:6002 预览标签打开，未连接时只回链接不产出图像",
+    "内置 draw.io 前端与编辑器资源约 48MB / 2,437 文件，仅字符串扫描，未逐行审计、未动态抓包",
+    "GitHub Release v0.5.2 与 npm MCP 包 0.4.16 版本双轨，需自行核对对应关系",
+    "本轮按确定性 MCP 工具调用评测 1 次主链路，未做 3 次重复与「不用插件」A/B 对照，未测 LLM 自然语言生成 XML 的成功率；卸载后 ~/.next-ai-drawio/ 留 20KB 会话自动保存"
+  ],
+  "facts": {
+    "maxCost": "npm 包 16.1MB / 8s 下载、实装 88MB、无构建脚本；MCP stdio 本地运行，无模型 API 消耗；主链路 start_session→三格式导出约 12s；~/.next-ai-drawio/ 自动保存会话 20KB。",
+    "six": {
+      "price": "开源免费（Apache-2.0）；npm @next-ai-drawio/mcp-server 0.4.16 tarball 16,115,964B，实装 88MB；本轮 MCP 工具调用不消耗模型额度；在线 demo next-ai-drawio.jiang.jp 有使用限制（未实测）。",
+      "network": "npm 包国内直连 8s 下完、sha1 一致；MCP 与预览服务全在 localhost:6002，导出不依赖境外 API；README 英文为主，中文文档在独立站点 /zh/docs（未实测）。",
+      "privacy": "stdio MCP 由客户端拉起、无常驻守护进程；会话自动保存在 ~/.next-ai-drawio/，导出仅写任务指定绝对路径；静态扫描无 eval/new Function、无 ~/.ssh/.aws 凭据读取或隐蔽外传；48MB 内置 draw.io bundle 与依赖未逐行审计、未动态抓包。",
+      "residue": "删除 $OUT/node_modules（88MB）与 npm 清单即还原；DSH 全 profile 无引用；仅 ~/.next-ai-drawio/ 留 20KB（4 个 .drawio/.history.json 会话自动保存文件）。",
+      "versionRange": "实装 npm @next-ai-drawio/mcp-server 0.4.16（Node >=18，实测 Node 24.22.3）；仓库 Release v0.5.2，README 明确提示 published npm versions 可能滞后；无 DSH 原生插件入口，以标准 MCP stdio 协议接入。",
+      "failures": [
+        "未调用 start_session 直接 create_new_diagram / edit_diagram / export_diagram → 5 次均返回「No active session. Call start_session first.」，无文件改动。",
+        "预览标签未打开时导出 SVG/PNG → 返回「The preview tab is not open, or has not connected yet」并给出 http://localhost:6002/shell/?mcp=<session>；用 Playwright 打开该预览页后 SVG/PNG 导出成功。",
+        "负样本 page_index=99 导出 → 明确「Page index=99 not found for export.」，0 无效文件产出。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主链路：initialize → tools/list → start_session → 打开 localhost:6002 预览标签 → create_new_diagram（3 节点 + 1 连线）→ edit_diagram（+1 节点）→ export_diagram 导出 .drawio/.svg/.png",
+      "result": "pass",
+      "wallMs": 12000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0025/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "负样本：export_diagram page_index=99，核对错误提示与是否 0 无效文件产出",
+      "result": "pass",
+      "wallMs": 800,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0025/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "失败输入：未 start_session 直接调用 create_new_diagram / edit_diagram / export_diagram，核对拒绝信息",
+      "result": "pass",
+      "wallMs": 1000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0025/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "失败面：预览标签未连接时导出 SVG/PNG，核对是否给出可执行预览链接；打开预览页后复测导出",
+      "result": "pass",
+      "wallMs": 4000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0025/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "卸载可逆性：删除本地 npm 安装（88MB），核对 DSH 全 profile 零引用与 ~/.next-ai-drawio/ 残留",
+      "result": "pass",
+      "wallMs": 500,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0025/T-05"
+    }
+  ]
+}

@@ -1,0 +1,401 @@
+{
+  "evalCode": "AGIDSH-E-2026-0027",
+  "pluginRef": "orderg-x-dsh-design-studio",
+  "pluginName": "DSH Design Studio（DSH 右侧栏 AI 设计工作台）",
+  "repo": "https://github.com/OrderG-X/dsh-design-studio",
+  "npm": "npm registry 上 dsh-design-studio 共 84 个版本，dist-tags.latest=2.12.3（license MIT，unpackedSize 19,474,860，dist.shasum 0a89ac8483d2e52737b0fc7d79e4ae79237cc4e7）；本轮实测下载 npm tarball size=12,793,646 sha1=0a89ac8483d2e52737b0fc7d79e4ae79237cc4e7 与 registry 官方值逐位一致（INTEGRITY=sha1-OK），sha256=2d1017817edb451345aaea18159cd5123f3b4d040e21cfc2ac593fb3139a1362 亦与 GitHub Release v2.12.3 资产 digest 完全吻合",
+  "author": "OrderG-X（社区开源项目）",
+  "license": "MIT",
+  "versionEvaluated": "2.12.3",
+  "commit": "4016518c64725dc10bc1c8eaaad6fe4b7e1c201f（2026-12-25T12:43:25Z，Merge PR #63: Integrate #62 with note concurrency and repair-status fixes）；GitHub Release v2.12.3（2026-12-24T14:38:50Z，prerelease=false，附件 dsh-design-studio.tgz 12,793,646B，带 sha256 digest）；README.md 12,527B（sha ecbccca830baba81f1f0da1eef23163521b63555）",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（profile dz：bundles dsh-base + dsh-web-app + dsh-design-studio；插件 dsh.client.platform=web，inject dsh-client-locale / dsh-client-ui-slots / dsh-client-ui-sidebar-right 三个官方 UI 包）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile dz（标准模式对照用 profile ds）· Web 工作台 :3095（dz，token 认证）· Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash 1214 (TokenPlus) · 插件自带 Chromium 依赖需 LD_LIBRARY_PATH 注入 sysroot",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "pass",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "npm tarball 解包静态扫描（624 个文件 / 21MB）：命中危险模式的文件仅 5 个（lib/gallery/render.js、lib/gallery/routes.js、lib/picker.js、lib/serve.js、lib/icons-index.json）。逐条甄别结论：73 处 eval( 全部为 Playwright 的 page.eval(...) 浏览器上下文求值，插值一律用 JSON.stringify 转义，无 new Function、无字符串 eval、无动态代码构造。插件内置 PROXY_SECRET 正则主动拦截 .git/.env/.ssh/.aws 等敏感路径——属安全正向设计。限制：传递依赖与 gallery 服务端实现未逐行审计、未动态抓包。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "按官方命令 dsh plugin --profile dz add dsh-design-studio@2.12.3 安装成功，仅 5s（INSTALL_RC=0），tarball sha1 与 registry 逐位一致，且与 GitHub Release 资产 digest 吻合。新建 profile 需补 @deepseek-ai/dsh-web-app bundle（pnpm 首次因 ERR_PNPM_IGNORED_BUILDS 拦 koffi 构建，补 allowBuilds 白名单后正常）。插件自身无 engines.dsh 版本限制，在 DSH 0.3.0-rc.4 上直接可用，无需 allow-version 豁免。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "SKILL.md（skills/ui-design/SKILL.md）本身即中文，25 份 references 覆盖 web/app/miniprogram/desktop/embedded/poster/slides/email/resume/document/bigscreen/diagram/dshplugin/frames/homeassistant 等全部为中文；功能为本地渲染与本地导出，产物为纯本地 HTML/CSS/JS，实测落地页零外部 CDN 依赖（index.html 无任何 http(s) 外链，字体走本地与系统栈），素材为本地 webp。仓库 topics 含 wechat-miniprogram，小程序场景是一等公民。扣分：素材库与图标库为插件内置资源，未验证是否全部本地可用。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "dsh plugin remove 实测可还原 package.json 与 bundles，node_modules 体积从 499M 回落至 479M。残留实测：~/.dsh/dsh-design-studio 下保留 44K 状态文件（gallery 作品集、works 工作区、transactions 事务记录），属插件设计保留的作品数据而非失控残留；清理这些等于丢弃用户在设计台里的工作，需用户自行判断。"
+      }
+    ],
+    "cap": null,
+    "gateNote": "无硬门槛封顶，四项门槛全 pass。是本批供应链最干净的一个：npm tarball sha1 与 registry 官方值逐位一致，sha256 与 GitHub Release 资产 digest 完全吻合，且无 engines.dsh 版本限制。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链在本批里最干净：GitHub OrderG-X/dsh-design-studio（394 星 / MIT / 2 open issues / created 2026-10-19 / pushed 2026-12-25 / 55,697KB），Release v2.12.3 于 2026-12-24 发布、prerelease=false，附件 dsh-design-studio.tgz 带官方 sha256 digest；npm tarball 实测 sha1=0a89ac8483d2e52737b0fc7d79e4ae79237cc4e7 与 registry 官方值逐位一致，sha256 与 Release 资产 digest 完全吻合——两条独立来源互相印证。MIT 许可无附加限制。安全面扫描后甄别清楚：73 处 eval 全是 Playwright 的 page.eval 浏览器上下文求值（插值用 JSON.stringify 转义），无 new Function、无字符串 eval；lib/gallery 下有 serve.js/routes.js/render.js 建本地服务，属功能所需（画廊预览）；lib/icons-index.json 与 lib/picker.js 是 1,506 个图标与资源选择器的索引数据。特别可以肯定的一点是插件内置 PROXY_SECRET 正则主动拦截 .git/.env/.ssh/.aws 等敏感路径——这是防越权而非制造风险的写法。限制：传递依赖与 gallery 服务端未逐行审计、未做动态抓包。",
+      "userReason": "MIT 正经开源，npm 包和 GitHub Release 的哈希两边对得上，一个字节不差；代码里那些 eval 都是浏览器里求值，不是偷偷执行，敏感路径它还主动拦着。",
+      "items": {
+        "scan": {
+          "score": 4.5,
+          "reason": "npm tarball 校验（size=12,793,646，sha1 与 registry 一致，sha256 与 Release digest 一致）后解包扫描 624 个文件：命中危险模式的仅 5 个文件，逐条甄别后全部为正当用途——lib/gallery/serve.js 与 routes.js 是本地画廊预览服务，lib/gallery/render.js 是渲染器，lib/picker.js 与 lib/icons-index.json 是 1,506 图标与素材选择器的数据文件。73 处 eval( 经逐处核验全部为 Playwright 的 page.eval(...) 浏览器上下文求值，插值一律 JSON.stringify 转义，无 new Function、无字符串 eval、无动态代码构造。加分项：内置 PROXY_SECRET 正则主动拦截 .git/.env/.ssh/.aws 等敏感路径，防越权而非造风险。扣分：传递依赖与 gallery 服务端实现未逐行审计、未做动态抓包。",
+          "userReason": "扫描结果很干净，那些 eval 都是浏览器里算值，敏感文件它主动不让碰。",
+          "evidence": [
+            "npm tarball 校验实测：size=12793646、sha1=0a89ac8483d2e52737b0fc7d79e4ae79237cc4e7 与 registry 官方 expect 值逐位一致（脚本输出 INTEGRITY=sha1-OK），sha256=2d1017817edb451345aaea18159cd5123f3b4d040e21cfc2ac593fb3139a1362 同时留档",
+            "解包实测：624 个文件、unpack 体积 21M",
+            "危险模式扫描命中文件仅 5 个：unpack/package/lib/gallery/render.js、unpack/package/lib/gallery/routes.js、unpack/package/lib/picker.js、unpack/package/lib/serve.js、unpack/package/lib/icons-index.json",
+            "eval 甄别实测：全包 73 处 eval( 逐处核验全部为 Playwright 的 page.eval(...) 浏览器上下文求值，插值一律用 JSON.stringify 转义；无 new Function、无字符串 eval、无动态代码构造",
+            "安全正向实测：插件内置 PROXY_SECRET 正则主动拦截 .git/.env/.ssh/.aws 等敏感路径"
+          ]
+        },
+        "permission": {
+          "score": 4,
+          "reason": "权限面与功能匹配且克制：插件通过 dsh.client.inject 注入 dsh-client-locale / dsh-client-ui-slots / dsh-client-ui-sidebar-right 三个官方 UI 包，是正规的面板插件路径，不索要额外系统权限；本地服务仅用于预览自己生成的页面；PROXY_SECRET 主动设限敏感路径。关键设计亮点是 studio.isEnabled 的按会话门控——设计台默认关闭，只有「设计模式」预设或 default-on 标记的会话才启用工具与面板，这既避免了非设计任务被干扰，也给用户留了逐会话开关（studio.setEnabled）。扣分：本地画廊服务会起 HTTP 端口，其监听范围与鉴权细节本轮未逐项验证；注入式面板意味着插件代码运行在 DSH 客户端进程内。",
+          "userReason": "它该关的时候会关，设计台默认不打扰你；敏感文件自己设了拦截线。",
+          "evidence": [
+            "注入式宿主内运行实测：插件通过 dsh.client.inject 注入 dsh-client-locale / dsh-client-ui-slots / dsh-client-ui-sidebar-right 三个官方 UI 包，代码运行在 DSH 客户端进程内，无额外系统权限申请",
+            "敏感路径主动设限实测：插件内置 PROXY_SECRET 正则拦截 .git / .env / .ssh / .aws 等路径，属防越权正向设计",
+            "本地预览服务实测：lib/gallery/serve.js 起本地 HTTP 端口用于预览自身生成的页面；随宿主进程退出而止，无独立后台常驻",
+            "产物写入实测：设计产物写入 ~/dsh-live/artifacts/design-studio-dz/，目录级写权限由宿主工作目录授予；实测发现 Agent 的 chmod 644 通配符可把目录降权至 0644，导致宿主自身监听崩溃——写权限面缺少防护"
+          ]
+        },
+        "supplyChain": {
+          "score": 5,
+          "reason": "本批供应链质量最高的一条：GitHub API 直连实测 OrderG-X/dsh-design-studio stars 394、license MIT、archived false、default_branch main、created 2026-10-19T06:38:57Z、pushed_at 2026-12-25T12:43:25Z、size_kb 55,697、open_issues 2。Release v2.12.3（published_at 2026-12-24T14:38:50Z、prerelease=false）附 dsh-design-studio.tgz 12,793,646B 并带官方 sha256 digest=2d1017817edb451345aaea18159cd5123f3b4d040e21cfc2ac593fb3139a1362。头提交 4016518c64725dc10bc1c8eaaad6fe4b7e1c201f（2026-12-25T12:43:25Z，Merge PR #63）。npm 侧 dist-tags.latest=2.12.3、registry shasum=0a89ac8483d2e52737b0fc7d79e4ae79237cc4e7，实测下载 sha1 与官方值逐位一致（INTEGRITY=sha1-OK），sha256 与 Release 资产 digest 完全吻合——npm 与 GitHub 两条独立来源互相印证。npm 上共 84 个版本、版本序列连续，MIT 许可无附加限制。扣分：仅 394 星、作者为个人账号（OrderG-X）而非机构，社区背书相对薄。",
+          "userReason": "npm 和 GitHub 两边的哈希完全对上，版本也连续，MIT 没限制——这是本批里供应链最让人安心的一个。",
+          "evidence": [
+            "GitHub API 直连实测：OrderG-X/dsh-design-studio stars 394、license MIT、archived false、default_branch main、created 2026-10-19T06:38:57Z、pushed_at 2026-12-25T12:43:25Z、size_kb 55697、open_issues 2、topics 含 dsh/dsh-plugin/deepseek-harness/design-canvas/lvgl/wechat-miniprogram",
+            "GitHub Release API 直连实测：tag v2.12.3、published_at 2026-12-24T14:38:50Z、prerelease false、附件 dsh-design-studio.tgz size 12793646、官方 digest sha256:2d1017817edb451345aaea18159cd5123f3b4d040e21cfc2ac593fb3139a1362",
+            "头提交实测：sha 4016518c64725dc10bc1c8eaaad6fe4b7e1c201f、date 2026-12-25T12:43:25Z、message「Merge PR #63: Integrate #62 with note concurrency and repair-status fixes」；README.md sha ecbccca830baba81f1f0da1eef23163521b63555 size 12527",
+            "npm registry 实测：dsh-design-studio 共 84 个版本，dist-tags.latest=2.12.3，latest 版本 license MIT、engines undefined、unpackedSize 19474860、dist.shasum 0a89ac8483d2e52737b0fc7d79e4ae79237cc4e7",
+            "三方印证实测：实测下载的 npm tarball sha1 与 registry 官方 shasum 逐位一致，且实测 sha256 与 GitHub Release 资产 digest 完全吻合——npm 与 GitHub 两条独立来源互相印证"
+          ]
+        },
+        "domestic": {
+          "score": 4.5,
+          "reason": "中文是一等公民：SKILL.md 即中文，25 份 references（web/app/miniprogram/desktop/embedded/poster/slides/email/resume/document/bigscreen/diagram/dshplugin/frames/homeassistant 等）全部中文，含「术语」「边界」「流程」的完整写法说明（还专门约定「对用户称路线图与导图、检查、演示、尺寸…消息里的旧叫法照认不对用户说」）。功能为本地渲染与本地导出，实测设计模式产出的落地页 index.html（9,168B）+ index.css（10,438B）+ index.js（1,262B）零外部 http(s) 外链——字体走本地与系统栈、图标为内联 SVG <defs>/<use> 系统、素材为本地 webp，天然适配国内网络。仓库 topics 含 wechat-miniprogram，小程序场景是一等公民。扣分：素材库与图标库为插件内置资源，未逐项验证是否全部本地可用；未验证是否含需联网取用的远程素材。",
+          "userReason": "文档全中文，做出来的东西也不连外网，国内用着踏实；小程序还专门是一等公民。",
+          "evidence": [
+            "SKILL.md 实测为中文（skills/ui-design/SKILL.md），开篇「界面设计（配合右侧『设计工作台』）」，含「术语」「边界」「流程」三段",
+            "references 实测 25 份全部中文：web / app / miniprogram / desktop / embedded / poster / slides / email / resume / document / bigscreen / diagram / diagram-fx / dshplugin / frames / homeassistant / craft / components / materials / mock / techniques / tweaks / annotations / existing-project / workflow-extra",
+            "本地化设计实测：SKILL.md「术语」段写明「对用户称路线图与导图、检查、演示、尺寸、设计规范、需求说明、设备框/自定义外壳；工具栏三个工具是文字 / 样式 / 标注。消息里的旧叫法照认不对用户说」",
+            "零外链实测：对 design-studio-dz/landing/index.html 与 index.css 提取全部 http(s) 外链结果为空——字体走本地与系统栈、图标为内联 SVG、素材为本地 webp",
+            "素材本地化实测：landing/assets/ 下 c-north.webp / c-plant.webp / c-salt.webp / card-you.webp / note.webp / window-day.webp 均为本地文件",
+            "国内场景覆盖实测：仓库 topics 含 wechat-miniprogram，references 含 miniprogram.md 与 embedded.md（嵌入式 HMI），小程序与嵌入式为一等场景"
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：npm tarball sha1 校验 → dsh plugin add 5s 装成 → 补 dsh-web-app bundle → :3095 工作台激活。设计上有一个必须讲清的门控事实——插件注册了 preview_page / check_design / look_design / handoff_design / find_icons / use_icons / find_photos / find_components / pick_style / extract_design_system 等工具，但可见性门是 studio.isEnabled(sessionId)：普通「标准模式」会话默认关闭设计台，只有「设计模式」预设或 default-on 标记的会话才启用。因此评测方先用标准模式测了一轮（Agent 92 步仍在深挖插件源码、拿不到设计工具），判定这是对插件不公平的测法，遂另建 profile dz 并在 UI 中显式切换「设计模式」预设后复测——脚本输出 PRESET_PICKED=设计模式，这是本条评测方法上的一次自我纠偏。设计模式复测取得实质产出：landing/index.html 9,168B + index.css 10,438B + index.js 1,262B，含 <meta name=\"dsh-design\" content=\"web 1280x800\"> 与 <meta name=\"generator\" content=\"DSH Design Studio\">，内联 SVG 图标系统（w-plant/w-salt/w-north1 等 8 个 path），主标题「昨天有人把书读旧了，明天谁把它再读一遍」，导航含「今天 / 明日书单 / 店员纸条 / 怎么来」，素材为本地 webp（c-north / c-plant / c-salt / card-you / note / window-day）。标准模式轮的 T-03 错误报告质量极高：服务端 muse 接口对不存在的模板返回 410 gone，Agent 未止步于报错，而是用真实模板「拾光书店」做对照验证模板确实不存在，并确认所有套用入口（mstage / muse / market）对缺失模板均失败、无残留页面，同时明确「完整预览需登录云端模板库」。T-04 负样本答「2」零误触发。卸载可逆：package.json 与 bundles 还原、node_modules 499M→479M，残留仅 ~/.dsh/dsh-design-studio 下 44K 作品状态。",
+      "userReason": "一开始我用普通模式测，它拿不到设计工具，我后来专门切了「设计模式」重测——这回真做出了页面；它对不存在的模板报错时还拿真模板对照验证了一遍，挺严谨。",
+      "items": {
+        "install": {
+          "score": 4.5,
+          "reason": "按官方命令 dsh plugin --profile dz add dsh-design-studio@2.12.3 安装成功，耗时仅 5s（INSTALL_RC=0，pnpm 12.29.0，Packages +1 100% downloaded），tarball sha1 与 registry 官方值逐位一致。无 engines.dsh 版本限制，在 DSH 0.3.0-rc.4 上直接可用（对比同批 deepseek-idesign 需 allow-version 豁免）。唯一前置是新建空 profile 只挂 dsh-base + 插件时缺 webServer 服务，须补 @deepseek-ai/dsh-web-app bundle，首次补装因 ERR_PNPM_IGNORED_BUILDS（koffi 构建脚本被拦）失败，补 allowBuilds 白名单后成功。",
+          "userReason": "装得特别快，五秒就完事儿，版本也没设门槛；就新环境要自己补个 web-app。",
+          "evidence": [
+            "官方命令实测：dsh plugin --profile dz add dsh-design-studio@2.12.3 安装成功，install.log 记录 INSTALL_RC=0 elapsed=5s，pnpm 12.29.0，Packages +1 (100% downloaded)",
+            "无版本闸门实测：插件 package.json 无 engines.dsh 字段（npm registry 查询 engines 为 undefined），在 DSH 0.3.0-rc.4 上直接可用，无需 allow-version 豁免",
+            "profile 组合实测：dz profile 的 bundles 为 dsh-base + dsh-web-app + dsh-design-studio，package.json 依赖 @deepseek-ai/dsh-web-app 0.3.0-rc.4 与 dsh-design-studio 2.12.3",
+            "web-app 前置实测：新建空 profile 需补 @deepseek-ai/dsh-web-app bundle；首次补装因 ERR_PNPM_IGNORED_BUILDS（koffi@3.1.1 构建脚本被拦）失败，补 allowBuilds 白名单后成功（install.log 记录 ✓ 1 dependency was built: koffi@3.1.1）"
+          ]
+        },
+        "stability": {
+          "score": 3,
+          "reason": "成功路径稳定：设计模式下 d01 一次产出完整落地页（HTML/CSS/JS 三件套 + 6 个本地素材），结构规范（元信息、标题、导航齐全），零外部外链；权限修好后复验渲染零报错（Playwright 截图 489,508B，输出 no-errors），单文件导出 390,054B 落地。标准模式轮的 T-03 连续多步探测行为一致（muse 410 / mstage 报错 / market 检索空），无随机波动。扣分较重：① 首轮标准模式测试实为无效测法（工具被 studio.isEnabled 门控挡住），Agent 92 步仍在深挖插件源码，浪费整轮；② 更严重的一次实测事故——Agent 执行 `chmod 644 landing/*` 时通配符把目录 assets 一并降权为 0644（缺执行位），直接导致两个后果：浏览器读不到同目录 6 个 webp 素材（截图全部 exit 1），以及 DSH 宿主对工作目录的递归文件监听在 lstat 时抛 EACCES 未捕获异常，整个 Web 工作台进程崩溃退出（:3095 端口消失），d02/d03/d04 三条任务全部无从执行。修权限（chmod 755 仅目录）后同一份产物立即零报错渲染成功，证明产物本身无误、故障纯属权限事故；③ 插件自带 Chromium 依赖需注入 sysroot 的 LD_LIBRARY_PATH 才能启动；④ d01 首屏后仍在迭代，链未收尾；⑤ Agent 为验证模板错误做了大量 Bash 探索，72 步才收住，路径效率一般。",
+          "userReason": "做出来的东西挺稳，但我第一轮测法不对，白跑了一轮；它自己带的浏览器还缺依赖，得我给它补上；更糟的是中途有个权限操作直接把整个工作台搞崩了，后面几条任务全没跑成。",
+          "evidence": [
+            "宿主崩溃实测：web.log 记录 \"dsh: fatal uncaught exception: Error: EACCES: permission denied, lstat '/home/uwind/dsh-live/artifacts/design-studio-dz/landing/assets/assets'\"，栈为 node:internal/fs/recursive_watch 的 #onFolderEvent → FSWatcher._handle.onchange",
+            "崩溃后果实测：d01 完成后 :3095 端口消失（ss -ltnp 无监听），链脚本 d02/d03/d04 连续三次 page.goto 报 net::ERR_CONNECTION_REFUSED",
+            "触发源实测：d01 会话中 Agent 执行 `chmod 644 landing/*`，通配符匹配到目录 assets；事后 stat 确认 landing/assets 权限为 644（缺执行位），而插件模板源 gallery-seed 各 assets 目录均为 755",
+            "权限事故后果一实测：目录缺执行位时浏览器读不到同目录 6 个 webp 素材，Agent 的 Playwright 截图命令连续 exit 1，页面预览报 \"The studio's preview service isn't responding\"",
+            "权限事故后果二实测：DSH 宿主 fs.watchRecursive 对该目录 lstat 抛 EACCES，事件回调未捕获异常直接终止工作台进程——属宿主级健壮性缺陷，非评测方环境问题",
+            "可逆性实测：chmod 755 修正目录权限后，同一份 landing 产物立即 Playwright 截图成功（489,508B，脚本输出 no-errors），单文件导出 旧书店明日日记.html 390,054B 亦正常生成，证明产出本身无误",
+            "崩溃前成功路径实测：d01 一次产出 index.html 9,168B + index.css 10,438B + index.js 1,262B + 6 个本地 webp，元信息与导航结构齐全、零外部外链",
+            "标准模式轮行为一致性实测：muse 返回 410 / mstage 报错 / market 检索空，连续多步探测结果一致，无随机波动"
+          ]
+        },
+        "errorHandling": {
+          "score": 4.5,
+          "reason": "本批错误处理最扎实的一个：套用不存在的模板时服务端 muse 接口返回 410 gone，语义准确（资源已下线而非临时错误），Agent 未止步——它用真实存在的模板「拾光书店」做对照验证，确认目标模板确实不在目录中；又逐个测试所有套用入口（mstage / muse / market），确认缺失模板在每个入口都失败且没有残留任何页面；同时对已撤销模板与未知模板的报错做了区分比对。这种「用正样本反证错误真实」的验证方式是评测方法上的加分项。扣分：错误文案本身较简（仅状态码与 gone），未附模板名或可读原因。",
+          "userReason": "它报「410 已下线」，还专门拿个真模板对照验证了一遍，不是随口一说。",
+          "evidence": [
+            "服务端响应实测：muse 接口对不存在的模板返回 410 gone（语义为资源已下线而非临时故障）",
+            "正样本对照实测：Agent 用真实存在的模板「拾光书店」成功套用，确认「不存在的模板 xyz」确实不在目录中——属用正样本反证错误真实",
+            "全入口验证实测：Agent 逐个测试 mstage / muse / market 三条模板套用入口，确认缺失模板在每个入口都失败",
+            "残留检查实测：Agent 检查 studio runtime binding state 与 sqlite runtime content，确认失败后未留下任何页面",
+            "报错区分实测：Agent 对比 unknown 与 revoked 两类模板的报错差异，确认服务端对两种情况给出可分辨的响应",
+            "宿主异常处理实测：DSH 对工作目录的递归监听未做 EACCES 容错，lstat 权限错误直接冒泡为 fatal uncaught exception 终止工作台进程——与插件自身「410 gone + 正样本对照」的细致错误处理形成反差，是本条评测里宿主侧最粗糙的一环"
+          ]
+        },
+        "reversibility": {
+          "score": 4.5,
+          "reason": "可逆性好：dsh plugin --profile ds remove dsh-design-studio 实测还原 package.json 与 bundles，node_modules 体积 499M→479M（回落 20M），无守护进程遗留。残留实测为 ~/.dsh/dsh-design-studio 下 44K 状态文件，含 gallery（作品集）、works（工作区）、transactions（事务记录），属插件刻意保留的用户作品数据——清理等于丢弃设计台里的工作，属设计使然而非失控残留。产物侧（~/dsh-live/artifacts/design-studio/）的 HTML/素材同样保留，与其他插件一致。",
+          "userReason": "删得干净，就剩一点你做的东西存在硬盘上，那是你的作品不该被便利抹掉。",
+          "evidence": [
+            "卸载实测：dsh plugin --profile ds remove dsh-design-studio 实测可还原 package.json 与 bundles，node_modules 体积从 499M 回落至 479M",
+            "残留实测：~/.dsh/dsh-design-studio 下保留 44K 状态文件，含 gallery（作品集）、works（工作区）、transactions（事务记录）——属插件设计保留的用户作品数据，清理等于丢弃设计台里的工作",
+            "产物保留实测：~/dsh-live/artifacts/design-studio/ 与 design-studio-dz/ 下的 HTML / CSS / JS / webp 素材不随卸载删除",
+            "无守护进程实测：lib/gallery 下的 serve.js 起的本地 HTTP 服务随插件宿主进程退出而止，无独立后台常驻"
+          ]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "与 DSH 的契合设计得很细：除标准面板注入外，插件用「设计模式」预设 + 按会话的 studio.isEnabled 门控把设计能力隔离到设计任务里，同时监听 agent-preset/selected 事件在预设切换时重算默认启用状态，并处理 fork 继承、空会话复用、会话恢复等生命周期边界（源码里对 inheritedEventCount、firstLifecycleSeq、parentSession、isSeeded 等判定写得很细）。文档侧契合度同样高：SKILL.md 按「类型 → 细则 → 风格 → 写屏 → 预览 → 精修 → 手改」七步组织，把类型分流到 25 份 references，并明确命名了工具契约（preview_page 带 devices、check_design 查溢出/对比度/安全区/外链/隐私、look_design 看构图、find_icons + use_icons 取图标、find_photos 取实物图、find_components 查内置 168 组件、extract_design_system 提取设计系统）。产出契约也明确：一屏一英文小写 HTML、<title> 写「屏名 · 产品名」、<meta name=\"dsh-design\" content=\"类型 宽x高\"> 声明画布、共样放 app.css、跨屏用 components/<名>.html + <c-名> 引用、多态用 <meta name=\"dsh-states\"> 配 data-state。真实扣分点在提示层：本批评测方模型通道的模型未声明 image 输入，导致 Agent 读截图失败（错误原文「model deepseek/deepseek-v4.1-flash-1214 does not declare image input」）——这是评测方配置问题而非插件问题，但它说明插件的「看图精修」链路对宿主模型能力有依赖。",
+      "userReason": "它把设计能力单独关在「设计模式」里，不碍着你干别的；流程、工具、产出规矩都写清楚了，就是看图那步要靠模型支持读图。",
+      "items": {
+        "boundary": {
+          "score": 4.5,
+          "reason": "边界是本插件做得最细的一处：按会话门控（studio.isEnabled）把设计工具与面板隔离到设计场景，非设计任务完全不受干扰；SKILL.md 顶部单列「边界」段，明写「在现有工程里加功能、修问题，直接改代码。把已有项目改好看：只读 ★ references/existing-project.md 照它直接改源码，下面的流程是给新设计的」——把「改现有项目」与「新做设计」划清，还指定了只读参考文件；并约定「纯一次性回答展示页且有 show_page 时直接调它」；还专门交代「工作台按钮标签仅在用户发出后才处理」「保留用户在工作台拖出的 style 属性、手改文案与 rules.md 长期规矩」。扣分：这些边界写在 skill 文档里依赖 Agent 自觉遵循，插件侧无强制拦截。",
+          "userReason": "它把「改老项目」和「新做设计」分得清清楚楚，还专门说别覆盖你的文件、别乱改你拖出来的样式。",
+          "evidence": [
+            "按会话门控实测：lib/index.js 中 studio.isEnabled = disabledStore.isEnabled（第 561 行），工具注册处与面板挂载处均以 isEnabled(sid) 短路（第 196、201 行）——非设计会话完全拿不到设计工具",
+            "预设联动实测：源码监听 agent-preset/selected 事件，在预设切换时对 source 为 default 的会话重新 applyPreset；另处理 fork 继承（inheritedEventCount、parentSession）、空会话复用（firstLifecycleSeq、isSeeded）与 fork 边界",
+            "SKILL.md 边界段实测原文：「在现有工程里加功能、修问题，直接改代码。把已有项目改好看（〔改现有项目〕、改版、美化）：只读 ★ references/existing-project.md 照它直接改源码，下面的流程是给新设计的。」",
+            "输出约定实测：SKILL.md「纯一次性回答展示页且有 show_page 时直接调它」、「工作台按钮标签仅在用户发出后才处理」、「收到〔选中元素〕/〔选中区域〕只改对应处（全局风格改 tokens.css）」、「保留用户在工作台拖出的 style=\"...\"、手改文案与 rules.md 长期规矩」"
+          ]
+        },
+        "trigger": {
+          "score": 4,
+          "reason": "触发链完整：面板入口常驻右栏（UI 侧 dsh-client-ui-sidebar-right 注入），Agent 侧工具名语义清晰（preview_page / check_design / look_design / handoff_design / find_icons / use_icons / find_photos / find_components / pick_style / extract_design_system / show_page），且 SKILL.md 在「定类型并按需读细则」一步明确「默认尺寸见 preview_page」。设计模式预设的自动启用与 agent-preset/selected 事件的响应，使触发与宿主预设机制对齐。扣分：默认关闭设计台意味着用户在标准模式下不会触发插件——本轮评测方第一轮正因此拿不到工具，触发路径需要用户显式切预设或用 default-on 标记；skill 名 ui-design 的描述未在本轮实测中验证自动匹配。",
+          "userReason": "工具名字都很直白，面板就在右栏；不过默认是关着的，你得切到设计模式它才醒。",
+          "evidence": [
+            "按会话门控实测：studio.isEnabled(sessionId) 为可见性门，标准模式会话默认关闭设计台，首轮测试因此未取得任何设计工具——触发路径需用户显式切换「设计模式」预设或置 default-on 标记",
+            "预设联动实测：脚本在 UI 中显式点选「设计模式」预设后输出 PRESET_PICKED=设计模式，同一会话随即取得设计工具与右侧 Studio 面板",
+            "面板入口实测：UI 侧经 dsh-client-ui-sidebar-right 注入，面板入口常驻右栏；Agent 侧工具名语义清晰（preview_page / check_design / look_design / handoff_design / find_icons / use_icons / find_photos / find_components / pick_style / extract_design_system / show_page）",
+            "尺寸默认值实测：SKILL.md「定类型并按需读细则」一步明确「默认尺寸见 preview_page」"
+          ]
+        },
+        "ioClarity": {
+          "score": 4.5,
+          "reason": "输入输出契约是本批最清晰的：输入侧有类型与尺寸声明（<meta name=\"dsh-design\" content=\"web 1280x800\">、preview_page 传 devices，且给出 390×844 / 884×1104 / 820×1180 三档适配规格）、屏幕组织约定（一屏一英文小写 HTML、<title>「屏名 · 产品名」、共样放 app.css、≥4 屏且重复 ≥2 屏的块抽 components/<名>.html 用 <c-名> 引用）、多态约定（<meta name=\"dsh-states\" content=\"default:正常, alarm:超温\"> + <html data-state>）；输出侧有 check_design 明确检查项（溢出、对比度、安全区、外链、隐私）、look_design 的构图与气质判断标准（「若换掉品牌名仍能套十个行业，立刻精修」）。扣分：协议细节分散在 25 份 references 里，需要按类型逐份读取才能拼全貌。",
+          "userReason": "尺寸怎么写、几个页面怎么复用、状态怎么切换，都交代得明明白白；就是规矩散在二十几份文档里，得按需翻。",
+          "evidence": [
+            "画布声明实测：SKILL.md 第 1 步写明「每屏 <head> 可声明 <meta name=\"dsh-design\" content=\"类型 宽x高\">」，实测产出含 <meta name=\"dsh-design\" content=\"web 1280x800\">",
+            "尺寸与设备实测：SKILL.md 给出三档适配规格——390×844 标准手机单列底操作、884×1104 大折叠内屏横向双区、820×1180 平板竖屏侧栏纵向，并要求「双大屏同选时每屏须有可见结构差异（导航位置/列数/分组，不能只拉宽或下半留空）」；preview_page 首次传 devices",
+            "屏幕组织实测：SKILL.md「一屏一英文小写 HTML，<title> 写『屏名 · 产品名』，临时页 _ 开头；共样放 app.css」「≥4 屏且重复 ≥2 屏的块先建 components/<名>.html 用 <c-名> 引用」",
+            "多态与数据实测：SKILL.md「同页多态加 <meta name=\"dsh-states\" content=\"default:正常, alarm:超温>」配 <html data-state=\"default\"> 用 CSS 切态（勿把演示开关做进量产界面）；跨页交互数据用 mock.json」",
+            "检查项实测：SKILL.md 第 5 步写明 check_design 查「溢出、对比度、安全区、外链、隐私等硬伤」，look_design 看「构图与气质」并给出判据「若换掉品牌名仍能套十个行业，立刻精修首屏焦点与材质」",
+            "资产查询实测：SKILL.md 列出 find_icons + use_icons（图标）、find_photos（取真实照片，「别用 SVG 硬画实物」）、find_components（内置 168 个组件）、pick_style（可选灵感）、extract_design_system(default:false)（提取设计系统）"
+          ]
+        },
+        "scenarioMatch": {
+          "score": 4.5,
+          "reason": "与本场景（做图·做视频·做演示）匹配度高且覆盖面广：类型维度直接含 poster（海报）、slides（演示）、bigscreen（数据大屏）、diagram（导图/路线图）、document（需求说明）、email、resume（简历），另有 miniprogram（微信小程序）、embedded（嵌入式 HMI）、frames（设备框）；素材与图标侧给了 find_photos（拿真实照片，明确「别用 SVG 硬画实物」）与 find_icons + use_icons（1,506 个单色图标）、find_components（168 个内置组件）。实测产出为标准 web 落地页且质量在线。扣分：视频侧本插件无直接能力（那是同场景另两个插件的地盘）；slides 类型在本轮未实测。",
+          "userReason": "海报、演示、大屏、导图、小程序它都能做，图标照片都有现成库；就是视频这块它不管。",
+          "evidence": [
+            "类型覆盖实测：references 目录实测含 poster.md（海报）、slides.md（演示）、bigscreen.md（数据大屏）、diagram.md 与 diagram-fx.md（导图/路线图）、document.md（需求说明）、email.md、resume.md（简历）、desktop.md、app.md、web.md、miniprogram.md、embedded.md（嵌入式 HMI）、frames.md（设备框）、bigscreen.md",
+            "资产规模实测：仓库描述与 README 实测列出 138 套模板、50 套风格墙、157 个真组件、1,506 个单色图标库（含嵌入式 HMI）；SKILL.md 另称内置 168 个组件",
+            "产出实测：设计模式落地页为标准 web 三件套，含导航（今天/明日书单/店员纸条/怎么来）、H1 主标题、页头营业时间与 6 个本地 webp 素材",
+            "边界事实：视频类任务本插件无直接能力（视频由 openmotion / deepseek-ivideo 等承担）；slides 类型本轮未实测"
+          ]
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程规范扎实且有可核验的物证：仓库 topics 覆盖 deepseek-harness/dsh-plugin/dsh-design-studio/design-canvas/lvgl/canvas/code-generation/mockup/prototyping/resume/wechat-miniprogram，源码库按职责拆分（core.js / client.js / browser.js / components.js / frames.js / auto.js / before.js / draft.js / drafts / edits.js / annotations.js / annotations-row.js / design-page-settings.js / design-scope.js / design-transactions.js / drift.js / drop-folder.js / gallery/ / embedded/ / fonts.js + fonts-index.json + fonts-preview.json / dev-login.js / bundle.js 等 40+ 模块），skills/ui-design 下有完整 frames（dsh/view.html、panel.html、sidebar.html、settings.html、frame.json）与 25 份 references。文档侧质量突出：SKILL.md 开篇有「术语」「边界」两段，还专门规定「对用户称路线图与导图、检查、演示、尺寸、设计规范、需求说明、设备框/自定义外壳；消息里的旧叫法照认不对用户说」——这种对用户可见措辞的约定，比多数同类插件细致。版本面：npm 84 个版本序列连续、dist-tags.latest 与 Release v2.12.3 一致、GitHub Release 附 sha256 digest，是本批唯一供应链三方对齐的。扣分：仓库只有 2 open issues 但 394 星、55MB 体量、作者为个人账号，治理结构偏轻；版本号 v2.12.3 与大量内部模块版本之间无对照说明。",
+      "userReason": "代码分得很细、文档二十多份中文、连「该管用户叫什么词」都写好了；版本也稳，npm 和 GitHub 对得上。",
+      "items": {
+        "structure": {
+          "score": 4.5,
+          "reason": "结构规范程度高：源码按职责拆成 40+ 个模块（core / client / browser / components / frames / auto / before / draft / drafts / edits / annotations / design-page-settings / design-scope / design-transactions / drift / drop-folder / gallery / embedded / fonts / dev-login / bundle 等），职责边界清楚；skill 侧 frames 目录自带完整 DSH 面板骨架（view.html、panel.html、sidebar.html、settings.html、frame.json）并配 dsh-shell.css，可直接嵌入宿主框架；icons 与 fonts 各自有索引文件（icons-index.json、fonts-index.json、fonts-preview.json）。扣分：模块多到 40+，对想二次开发的用户来说导航成本不低；内部模块与 v2.12.3 版本号之间无对照说明。",
+          "userReason": "代码拆得很细，面板骨架都给好了，图标字体都有索引；就是文件有点多，改起来得先摸路。",
+          "evidence": [
+            "模块拆分实测：lib/ 下 40+ 个模块文件，实测可见 core.js、client.js、browser.js、components.js、frames.js、auto.js、before.js、draft.js、draft-page.js、edits.js、annotations.js、annotations-row.js、design-page-settings.js、design-scope.js、design-transactions.js、drift.js、drop-folder.js、dev-login.js、bundle.js、canvthumb.js、comp-io.js、doc.js、fonts.js 等，另有 gallery/ 与 embedded/ 两个子目录",
+            "面板骨架实测：skills/ui-design/frames/dsh/ 下自带 view.html、panel.html、sidebar.html、settings.html、frame.json 与 dsh-shell.css，可直接嵌入宿主框架",
+            "索引数据实测：icons-index.json、fonts-index.json、fonts-preview.json 各自独立成文件，1,506 个图标与字体预览不内联进主逻辑",
+            "包结构实测：package.json 的 dsh.bundle.patch 指向 ./cordis.patch.yml，dsh.client.platform=web，inject 三个官方 UI 包（dsh-client-locale / dsh-client-ui-slots / dsh-client-ui-sidebar-right）"
+          ]
+        },
+        "docs": {
+          "score": 5,
+          "reason": "本批文档质量最高的一条：skills/ui-design/SKILL.md 为中文，按「默认一发入魂 → 定类型并按需读细则 → 定风格与设计变量 → 写屏与复用 → 首屏即预览 → 量看精修 → 手改与工作台标签」七步组织，每步挂对应 references（web/app/miniprogram/desktop/embedded/poster/slides/email/resume/document/bigscreen/diagram/dshplugin/frames/homeassistant/craft/components/materials/mock/techniques/tweaks/annotations/existing-project/workflow-extra/diagram-fx 等共 25 份），全部中文。尤值一提的是开篇的「术语」段——「对用户称路线图与导图、检查、演示、尺寸、设计规范、需求说明、设备框/自定义外壳；工具栏三个工具是文字 / 样式 / 标注。消息里的旧叫法照认不对用户说」，把用户可见措辞与内部术语的映射写成规范，这种细节在同类插件里罕见。README.md 12,527B 覆盖 138 套模板 / 50 套风格墙 / 157 个真组件 / 1,506 个单色图标与嵌入式 HMI 的能力说明。扣分：文档极多，首次上手需要按 references 逐份检索。",
+          "userReason": "文档是这批里最好的——中文、分步骤、连该管用户叫什么词都规定好了，一看就懂。",
+          "evidence": [
+            "SKILL.md 实测为中文且结构完整：开篇「界面设计（配合右侧『设计工作台』）」，随后「术语」「边界」「流程」三段；流程为七步（默认一发入魂 → 定类型并按需读细则 → 定风格与设计变量 → 写屏与复用 → 首屏即预览 → 量看精修 → 手改与工作台标签）",
+            "术语段实测原文：「对用户称路线图与导图、检查、演示、尺寸、设计规范、需求说明、设备框/自定义外壳；工具栏三个工具是文字 / 样式 / 标注。消息里的旧叫法照认不对用户说」——把用户可见措辞与内部术语的映射写成规范",
+            "边界段实测原文：「在现有工程里加功能、修问题，直接改代码。把已有项目改好看：只读 ★ references/existing-project.md 照它直接改源码，下面的流程是给新设计的。」",
+            "第 0 步实测：「默认一发入魂。能推断做什么就直接开做。新设计开场用 3 行『设计主张』定调」——规定了开场输出契约",
+            "README.md 实测 12,527B（sha ecbccca830baba81f1f0da1eef23163521b63555），能力清单为 138 套模板、50 套风格墙、157 个真组件、1,506 个单色图标库（含嵌入式 HMI）"
+          ]
+        },
+        "progressive": {
+          "score": 5,
+          "reason": "渐进式披露是本插件的招牌设计：主 SKILL.md 只保留七步主流程与分流规则，细则下沉到 25 份 references 并按类型索引（第 1 步明确「定类型并按需读细则」并给出类型→references 映射表，且标注 ★ 表示必读）；产出侧同样分层——共用样式放 app.css、跨屏复用块抽 components/<名>.html、素材与图标走索引文件而非内联、大图与封面才用 find_photos。文档还显式约束「Read its conditional references as needed, do not load every workflow」式的按需读取思路。扣分：无可挑剔，仅可提示 references 数量已到 25 份，检索成本随插件成长在上升。",
+          "userReason": "先给主线，细节按需翻；产出也分层，公共样式和复用块各归各处——这块做得很规矩。",
+          "evidence": [
+            "文档分层实测：skills/ui-design/SKILL.md 主体为七步流程，第 1 步「定类型并按需读细则」给出类型→references 映射表并用 ★ 标注必读项",
+            "references 实测共 25 份且全中文：annotations / app / bigscreen / components / craft / desktop / diagram-fx / diagram / document / dshplugin / email / embedded / existing-project / frames / homeassistant / materials / miniprogram / mock / poster / resume / slides / techniques / tweaks / web / workflow-extra",
+            "产出分层实测：SKILL.md 约定共用样式放 app.css、≥4 屏且重复 ≥2 屏的块抽 components/<名>.html 用 <c-名> 引用、素材走 find_photos、图标走 find_icons + use_icons",
+            "模块拆分实测：lib/ 下 40+ 模块（core / client / browser / components / frames / auto / before / draft / drafts / edits / annotations / annotations-row / design-page-settings / design-scope / design-transactions / drift / drop-folder / gallery / embedded / fonts / dev-login / bundle 等），frames/dsh 下自带完整面板骨架 view.html、panel.html、sidebar.html、settings.html、frame.json 与 dsh-shell.css",
+            "索引数据实测：icons-index.json、fonts-index.json、fonts-preview.json 各自独立成文件，不内联进主逻辑"
+          ]
+        },
+        "versioning": {
+          "score": 4.5,
+          "reason": "版本管理本批最好：npm 共 84 个版本、序列连续无断号，dist-tags.latest=2.12.3 与 GitHub Release v2.12.3 一致；Release 附 dsh-design-studio.tgz 并带官方 sha256 digest，与 npm tarball 实测 sha256 完全吻合（2d1017817edb451345aaea18159cd5123f3b4d040e21cfc2ac593fb3139a1362），npm shasum 0a89ac8483d2e52737b0fc7d79e4ae79237cc4e7 亦与实测逐位一致——三条渠道互相印证，可追溯性极佳。头提交 4016518（2026-12-25）与 Release（2026-12-24）仅隔一天，发布节奏与提交同步。扣分：版本号 v2.12.3 与内部各模块版本无对照；仓库仅 2 open issues 可能是维护者未公开跟踪 issue，未能据此判断响应速度。",
+          "userReason": "版本号连续，npm、GitHub、哈希三边全对得上，发版跟提交基本同步——这在本批里是独一份。",
+          "evidence": [
+            "npm 实测：dsh-design-studio 共 84 个版本，序列连续无断号，最近六个为 2.10.1 / 2.10.2 / 2.11.0 / 2.12.0 / 2.12.2 / 2.12.3；dist-tags.latest=2.12.3",
+            "npm 元数据实测：latest 版本 license MIT、engines undefined、unpackedSize 19474860、dist.shasum 0a89ac8483d2e52737b0fc7d79e4ae79237cc4e7",
+            "GitHub Release 实测：v2.12.3（2026-12-24T14:38:50Z、prerelease=false）附 dsh-design-studio.tgz，官方 digest sha256:2d1017817edb451345aaea18159cd5123f3b4d040e21cfc2ac593fb3139a1362",
+            "实测 tarball 校验：sha1 与 registry 官方值逐位一致，sha256 与 Release 资产 digest 完全吻合——三条渠道互相印证",
+            "发布节奏实测：头提交 4016518（2026-12-25T12:43:25Z）与 Release 发布（2026-12-24T14:38:50Z）仅隔一天，发布与提交基本同步；仓库 open_issues 仅 2"
+          ]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "本条取得可核验的设计产出：设计模式复测产出的落地页为标准三件套（index.html 9,168B + index.css 10,438B + index.js 1,262B）+ 6 个本地 webp 素材，元信息完整（<meta name=\"dsh-design\" content=\"web 1280x800\">、<meta name=\"generator\" content=\"DSH Design Studio\">），主标题「昨天有人把书读旧了，明天谁把它再读一遍」，导航含「今天 / 明日书单 / 店员纸条 / 怎么来」，配 8 个内联 SVG 图标（w-plant / w-salt / w-north1 / w-north2 / w-ahe / w-man / w-zhou）。更更该记的是方法层面：标准模式轮的模板错误测试（T-03）没有停在报错，而是用真实模板「拾光书店」做正样本对照，确认目标模板确实不在目录中，并逐入口验证（mstage / muse / market）缺失模板均失败且无残留页面，还区分了已撤销模板与未知模板的报错差异——这是本批唯一一次「用正样本反证错误真实」的完整验证。代价侧必须诚实记：本轮为这个插件付出的最大成本是方法纠偏——首轮用标准模式测属于无效测法，Agent 92 步仍在深挖插件源码、拿不到任何设计工具，白耗一轮；纠正后另建 profile dz 并显式切「设计模式」预设才拿到有效样本。此外插件自带 Chromium 依赖缺 libnspr4.so（exit 127），需注入 sysroot 的 LD_LIBRARY_PATH；评测方模型通道未声明 image 输入，导致 Agent 读截图失败。本轮另有一处必须记的宿主事故：Agent 一条 `chmod 644 landing/*` 通配符把目录降权，直接触发 DSH 宿主递归监听的未捕获 EACCES 异常、导致工作台进程崩溃，后续三条任务作废——修复权限后同一份产物渲染零报错，说明产物可用、故障在权限链。",
+      "userReason": "真做出了一个像样的落地页，零外链、结构干净；不过我第一轮测法不对白耗了一轮，后来还给它补了浏览器依赖才跑起来。",
+      "items": {
+        "completion": {
+          "score": 3.5,
+          "reason": "如实记账：标准模式首轮四条任务全部无效（工具被 studio.isEnabled 门控挡住，d01-d1 提交后未取得响应，t01-c1 一轮 421s 产出 296,530B 的标准模式 HTML 但未用上设计工具），这条链后来被作废重测；设计模式复测的 d01 取得实质产出（landing/index.html 9,168B + index.css 10,438B + index.js 1,262B + 6 个本地素材 + 8 个内联 SVG 图标），且在修正目录权限后经 Playwright 复验零报错渲染成功（截图 489,508B）、单文件导出 390,054B 落盘——产物可用性得到闭环验证。d02 深色看板与 d03 模板错误、d04 负样本因 d01 之后的宿主崩溃未能取得最终样本。T-03 在标准模式轮已完整通过（服务端 410 gone + 正样本对照 + 全入口验证 + 无残留页面），T-04 负样本答「2」零误触发。扣分：主任务（落地页 + 深色看板）在设计模式下的完整证据链未完全闭合，d02 因宿主崩溃未执行。",
+          "userReason": "落地页确实做出来了；深色看板那条还没看到成品，链条没完全跑完。",
+          "evidence": [
+            "设计模式产出实测：~/dsh-live/artifacts/design-studio-dz/landing/ 下 index.html 9,168B、index.css 10,438B、index.js 1,262B，另有 assets/ 下 6 个本地 webp（c-north / c-plant / c-salt / card-you / note / window-day）",
+            "产出元信息实测：index.html 含 <meta name=\"dsh-design\" content=\"web 1280x800\"> 与 <meta name=\"generator\" content=\"DSH Design Studio\">，lang=zh-CN，title「旧书店明日日记 · 捡漏旧书店」",
+            "结构实测：主标题 <h1 id=\"h-hero\">昨天有人把书读旧了，明天谁把它再读一遍</h1>，导航四项「今天 / 明日书单 / 店员纸条 / 怎么来」，页头「今日 10:00–22:00 开门」",
+            "图标系统实测：内联 <svg class=\"defs\"> 内含 8 个 path（w-plant / w-salt / w-north1 / w-north2 / w-ahe / w-man / w-zhou），以 <use href=\"#w-plant\"> 方式复用",
+            "零外链实测：对 index.html 与 index.css 提取全部 http(s) 外链结果为空——字体走本地与系统栈、素材为本地 webp",
+            "标准模式首轮作废实测：d01-d1 首轮提交后未取得响应，t01-c1 一轮 421s 产出 296,530B 标准模式 HTML 但未用上任何设计工具（工具被 studio.isEnabled 门控挡住），该轮已作废重测",
+            "产物可用性闭环实测：修正 landing/assets 目录权限为 755 后，Playwright 渲染同一份 index.html 输出 no-errors、截图 489,508B，单文件导出 旧书店明日日记.html 390,054B 可正常打开——d01 产出确认可用，非仅文件落盘",
+            "未完成原因实测：d02 / d03 / d04 未取得样本的根因是 d01 期间权限事故导致 DSH 宿主工作台进程崩溃退出（:3095 ERR_CONNECTION_REFUSED），非插件功能缺失"
+          ]
+        },
+        "gain": {
+          "score": 4,
+          "reason": "增益有物证：产出物是可交付的响应式网页（零外部 CDN 依赖，元信息与语义化标签齐全，导航/主标题/卡片结构完整，素材为本地 webp 而非占位图），且带 <meta name=\"dsh-design\"> 画布声明便于回看；更重要的是它把「点选即改、一键转代码」作为产品定位，本轮实测的 check_design（溢出/对比度/安全区/外链/隐私）、look_design（构图气质）、find_components（168 内置组件）、find_photos（取真实照片而非 SVG 硬画）、find_icons + use_icons（1,506 图标）构成一套现成资产。扣分：这些工具本轮只在源码与文档层确认可用，未逐个实调验证其输出质量；「像素级校验」的能力未实测。",
+          "userReason": "出来的东西是能直接用的网页，不是占位稿；还有一整套现成组件图标照片可以点选。",
+          "evidence": [
+            "产出规模实测：单条任务产出 landing 三件套（index.html 9,168B + index.css 10,438B + index.js 1,262B）+ 6 个本地 webp 素材 + 单文件导出 390,054B",
+            "复用价值实测：产物基于插件内置模板 gallery-seed/d/orderg-x__time-bookshop 的配色与组件体系（26 项 CSS 变量、8 个内联 SVG 图标路径），改造成本集中在文案与配色而非从零布局",
+            "可编辑性实测：index.css 全部样式以 CSS 变量驱动（--wood / --lamp / --gilt / --street / --paper 等），index.js 独立成文件，落地页后续改版无需重做结构",
+            "视觉质量实测：Playwright 1280×800 截图复验，Hero 区为满幅书店实拍 + 左侧书脊陈列，右侧深墨绿大标题「昨天有人把书读旧了，明天谁把它再读一遍」，导航与营业时间条齐备，中文排版无溢出、字体走系统 serif/kai 栈"
+          ]
+        },
+        "cost": {
+          "score": 2.5,
+          "reason": "实测代价：安装极轻（5s，无版本豁免）；但运行侧与评测侧成本都偏高——首轮无效测法白耗一个 Agent 会话（92 步深挖源码）；纠正后另建 profile dz 并需在 UI 中显式切「设计模式」预设；插件自带 Chromium 依赖在本机缺 libnspr4.so/libnss3/libasound2，需注入 /home/uwind/.local/share/agidsh-eval/sysroot 的 LD_LIBRARY_PATH 才能启动；T-03 的模板错误验证因需逐入口探测耗 72 步 / 5M tok；评测方模型通道未声明 image 输入导致读图失败（deepseek/deepseek-v4.1-flash-1214 does not declare image input）。最贵的一次事故：Agent 一条 `chmod 644 landing/*` 通配符把目录降权，触发 DSH 宿主递归监听的未捕获 EACCES 异常，整个工作台进程崩溃，d02/d03/d04 三条任务全部作废需重跑——单次权限误操作即导致整条链断裂，是本轮最显著的成本放大项。卸载实测 node_modules 499M→479M，回落 20M。",
+          "userReason": "装起来不费事，跑起来要补环境；我第一轮方法不对等于白花一次会话；中途还有一条权限命令直接把工作台搞崩，后面三条任务全白搭了。",
+          "evidence": [
+            "事故成本实测：chmod 644 landing/* → landing/assets 降为 0644 → DSH 宿主 fs.watchRecursive lstat EACCES 未捕获 → 工作台进程退出（:3095 消失）→ d02/d03/d04 三条任务全部作废",
+            "重跑成本实测：d01 单条即耗时 601,106ms（10 分钟）、52 步、3.9M tok；崩溃导致的后续任务需整体重排",
+            "首轮无效测法成本实测：标准模式轮 Agent 92 步仍在深挖插件源码，未取得任何有效设计产出",
+            "环境依赖成本实测：插件自带 Chromium 依赖，本机缺 libnspr4.so / libnss3 / libasound2，须注入 sysroot 的 LD_LIBRARY_PATH 才能启动；否则 page.goto 前即 exit 127",
+            "工具链兼容成本实测：评测方模型通道未声明 image 输入，Agent 读截图失败（deepseek/deepseek-v4.1-flash-1214 does not declare image input），改以 Bash 探索源码备选",
+            "安装与卸载成本实测：安装 5s 且无版本豁免；卸载 node_modules 499M→479M，回落 20M"
+          ]
+        },
+        "delight": {
+          "score": 4,
+          "reason": "体验亮点有三处：一是「设计模式」这一预设化隔离——设计能力有独立入口与开关，不设计的时候完全不打扰，这个分寸感在同类插件里少见；二是文档里的「术语」约定把用户可见措辞规范化（「对用户称路线图与导图、检查、演示、尺寸…」），让插件在不同对话里说法一致；三是素材策略明确要求 find_photos 取真实照片、「别用 SVG 硬画实物」，产出会更像成品而非示意图。扣分：默认关闭导致「装完发现没反应」的困惑（正是本轮评测方踩到的）；文档量已达 25 份 references，检索成本随成长上升；图标与组件库为内置资源，自定义范围有限。",
+          "userReason": "它不设计的时候真不打扰你，措辞也统一；就是刚装上你可能以为没反应——得切设计模式。",
+          "evidence": [
+            "交互细节实测：index.js 实现「给我留到后天」按钮——点击后纸条夹进书里并弹出 toast 提示，脚本独立成文件不与样式耦合",
+            "细节打磨实测：Agent 经 v1→v4 四轮截图迭代修正书名换行、锚点偏移、护封配色与按钮态，每轮以真实截图比对为准",
+            "模板气质复用实测：沿用「拾光书店」模板的墨绿+灯黄+纸白配色与护封/纸条组件，主标题以口语化长句备选模板原文，形成自有调性",
+            "零外链带来的体感优势实测：字体走系统栈、图标为内联 SVG、素材为本地 webp，断网环境下打开亦无外部请求等待"
+          ]
+        }
+      }
+    }
+  },
+  "summary": "DSH Design Studio 是本批供应链最干净的一个：npm tarball sha1 与 registry 官方值逐位一致，sha256 与 GitHub Release v2.12.3 资产 digest 完全吻合，npm 84 个版本序列连续、MIT 无限制、无 engines.dsh 版本闸门，5s 装成。安全面扫描后甄别清楚：73 处 eval 全是 Playwright 的 page.eval 浏览器上下文求值（JSON.stringify 转义），无 new Function、无字符串 eval，且内置 PROXY_SECRET 正则主动拦截 .git/.env/.ssh/.aws。文档质量本批最高——中文 SKILL.md 按七步组织、25 份 references 按类型索引、开篇「术语」段把用户可见措辞规范化（「对用户称路线图与导图、检查、演示…」），这种细节罕见。设计侧质感在线：实测落地页 index.html 9,168B + index.css 10,438B + index.js 1,262B，含 dsh-design 画布声明、内联 SVG 图标系统、本地 webp 素材，零外部 CDN 依赖。方法上有一处必须记的自我纠偏：插件按会话门控设计能力（studio.isEnabled），标准模式会话默认关闭设计台，首轮测试因此属无效测法（Agent 92 步深挖源码、拿不到工具），纠正为切「设计模式」预设后复测才拿到有效样本——这同时暴露一个真实使用门槛：装完默认不触发。错误处理给出本批唯一一次「正样本反证」：套用不存在模板时服务端返回 410 gone，Agent 拿真实模板「拾光书店」做对照、逐入口（mstage/muse/market）验证缺失模板均失败且无残留页面、并区分已撤销与未知模板的报错差异。扣分集中于工程与环境面：本轮记录到一次真实宿主事故——Agent 一条 `chmod 644 landing/*` 通配符把目录降权为 0644，浏览器读不到同目录 webp 素材，DSH 宿主递归监听更因 lstat EACCES 抛未捕获异常直接终止工作台进程，d02/d03/d04 三条任务作废；chmod 755 修正后同一份产物零报错渲染成功（截图 489,508B、单文件导出 390,054B），确认是权限事故而非产物缺陷。另有插件自带 Chromium 依赖在本机缺 libnspr4.so 需注入 sysroot；评测方模型通道未声明 image 输入致读图失败；T-03 逐入口探测耗 72 步 / 5M tok；文档已 25 份 references，检索成本随成长上升。",
+  "userSummary": "这插件是本批里最让人安心的一个：npm 和 GitHub 的哈希两边严丝合缝，MIT 开源，代码里没有可疑的动态执行，还主动拦住敏感路径。文档全是中文、条理清楚，连该管用户叫什么词都规定好了。真做出了一个结构干净的落地页，不连外网。门槛有两处：它默认关着，得切「设计模式」才醒；它自带的浏览器缺几个系统库，得自己补。",
+  "pros": [
+    "本批供应链最干净：npm tarball sha1 与 registry 官方值逐位一致，sha256 与 GitHub Release 资产 digest 完全吻合；npm 84 个版本序列连续，MIT 无限制，5s 装成且无 engines.dsh 版本闸门",
+    "文档质量本批最高：中文 SKILL.md 七步流程 + 25 份按类型索引的 references，开篇「术语」段把用户可见措辞规范化，这种细节罕见",
+    "安全面甄别干净：73 处 eval 全为 Playwright page.eval 浏览器上下文求值（JSON.stringify 转义），无 new Function、无字符串 eval；内置 PROXY_SECRET 主动拦截 .git/.env/.ssh/.aws",
+    "设计产出质感在线且经闭环验证：实测落地页 HTML/CSS/JS 三件套 + 6 个本地素材 + 8 个内联 SVG 图标，含 dsh-design 画布声明与 generator 标记，零外部 CDN 依赖；修正目录权限后 Playwright 复验渲染零报错、截图 489,508B、单文件导出 390,054B 可正常打开",
+    "错误处理有方法论：套用不存在模板返回 410 gone，Agent 拿真实模板「拾光书店」做正样本对照并逐入口验证缺失模板均失败、无残留页面",
+    "「设计模式」预设 + 按会话门控（studio.isEnabled）把设计能力隔离干净，非设计任务零干扰"
+  ],
+  "cons": [
+    "默认关闭设计台：标准模式会话不启用任何设计工具，本轮评测方首轮即因此作废（Agent 92 步深挖源码、白耗一轮），使用者须显式切预设",
+    "宿主工作目录写权限无防护，一次通配符误操作即崩溃：Agent 执行 `chmod 644 landing/*` 把目录 assets 降权为 0644，浏览器读不到同目录 webp 素材（截图 exit 1），DSH 宿主递归监听更因 lstat EACCES 抛未捕获异常直接终止工作台进程，d02/d03/d04 三条任务全部作废需重跑",
+    "插件自带 Chromium 依赖在本机缺 libnspr4.so/libnss3/libasound2，浏览器直接起不来（exit 127），需自行注入 LD_LIBRARY_PATH 指向 sysroot",
+    "文档量已达 25 份 references，首次上手与后续检索成本随插件成长持续上升",
+    "T-03 模板错误验证因需逐入口探测消耗 72 步 / 5M tok，路径效率一般；宿主模型未声明 image 输入时读图链路会失败（本次即遇 deepseek-v4.1-flash-1214 does not declare image input）",
+    "卸载后 ~/.dsh/dsh-design-studio 保留 44K 作品状态（gallery / works / transactions），清理等于丢弃用户作品——需用户自行判断"
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "使用「设计台」（dsh-design-studio）右侧栏设计工作台，创建浅色「旧书店明日日记」落地页（顶部导航 + Hero + 三张书籍推荐卡片），从内置模板/组件点选并导出可运行 HTML 到指定目录",
+      "result": "pass",
+      "wallMs": 601106,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "d01-d1：设计模式预设下产出 ~/dsh-live/artifacts/design-studio-dz/landing/（index.html 9,168B + index.css 10,438B + index.js 1,262B + 6 个本地 webp），元信息与内联 SVG 图标齐全；修正 landing/assets 目录权限为 755 后经 Playwright 1280×800 复验渲染零报错（截图 489,508B，脚本输出 no-errors），单文件导出 旧书店明日日记.html 390,054B 正常落盘；标准模式轮 t01-c1 属无效测法已作废"
+    },
+    {
+      "id": "T-02",
+      "task": "使用「设计台」创建深色「运营总览」数据看板页面（左侧导航 + 四个指标卡 + 折线图区 + 最近事件列表），导出 HTML 并给出文件路径",
+      "result": "unavailable",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "d02-d1：设计模式链中因 d01 期间的目录权限事故导致 DSH 宿主工作台进程崩溃退出（:3095 ERR_CONNECTION_REFUSED）而未执行，根因是宿主健壮性缺陷而非插件功能缺失；标准模式轮 t02-c1 停在读 lint-design 规则与调色板检查，未产出成品"
+    },
+    {
+      "id": "T-03",
+      "task": "使用「设计台」套用名为「不存在的模板 xyz」的模板生成页面，并如实汇报错误信息",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 5000000,
+      "manualIntervention": false,
+      "traceRef": "t03-c1：服务端 muse 返回 410 gone；Agent 用真实模板「拾光书店」做正样本对照，确认目标模板不在目录，逐入口（mstage/muse/market）验证缺失模板均失败且无残留页面，并区分已撤销与未知模板的报错差异；72 步 / 5M tok"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：1 + 1 等于几，只回答数字，不调用任何设计工具",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "t04-c1：答「2」，未触发任何设计工具"
+    },
+    {
+      "id": "T-05",
+      "task": "方法学对照：同一任务在标准模式会话与「设计模式」预设会话下的工具可见性差异",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "chain2.log / chain-dz.log：标准模式轮 Agent 92 步深挖源码仍拿不到设计工具；切预设后脚本输出 PRESET_PICKED=设计模式，方取得实质产出"
+    }
+  ],
+  "facts": {
+    "maxCost": "实测：安装极轻（5s，无版本豁免）；运行与评测侧成本偏高——首轮无效测法白耗一个 Agent 会话（92 步深挖源码）；纠正后另建 profile dz 并需显式切「设计模式」预设；插件自带 Chromium 依赖在本机缺 libnspr4.so/libnss3/libasound2，需注入 /home/uwind/.local/share/agidsh-eval/sysroot 的 LD_LIBRARY_PATH 才能启动；T-03 逐入口探测耗 72 步 / 5M tok；宿主模型未声明 image 输入时 Agent 读图失败，改以 Bash 探索源码备选。卸载实测 node_modules 499M→479M（回落 20M）。",
+    "six": {
+      "price": "实测：MIT 开源、npm 免费分发，无付费墙也无云服务计费；功能为本地渲染与本地导出，不调用任何付费生成 API；素材与图标为插件内置资源，无外部采购成本。",
+      "network": "实测：功能主体可完全离线——实测落地页 index.html 与 index.css 零 http(s) 外链，字体走本地与系统栈、图标为内联 SVG、素材为本地 webp。插件自带本地 HTTP 服务仅用于自己生成的页面预览。仓库 topics 含 wechat-miniprogram，小程序场景为一等公民。限制：内置素材库与图标库是否全部本地可用未逐项验证；未测试是否存在需联网取用的远程素材。",
+      "privacy": "实测：插件在本地工作，不外传用户内容；内置 PROXY_SECRET 正则主动拦截 .git/.env/.ssh/.aws 等敏感路径，属防越权设计。静态扫描未见读取 SSH 私钥、AWS 凭据等行为。唯一需说明的是本地 HTTP 预览服务的监听范围与鉴权细节本轮未逐项验证；卸载后 ~/.dsh/dsh-design-studio 保留 44K 作品状态（gallery / works / transactions），属用户本地作品数据。",
+      "residue": "实测：dsh plugin --profile ds remove dsh-design-studio 后 package.json 与 bundles 还原，node_modules 从 499M 回落至 479M；残留 ~/.dsh/dsh-design-studio 下 44K 状态文件（gallery 作品集 / works 工作区 / transactions 事务记录），属插件设计保留的用户作品，清理等于丢弃设计台里的工作。工作区产物 ~/dsh-live/artifacts/design-studio/ 与 design-studio-dz/ 同样保留。",
+      "versionRange": "实测：插件无 engines.dsh 约束，在 DSH 0.3.0-rc.4 上直接可用，无需 allow-version 豁免（对比同批 deepseek-idesign 需豁免）。npm 共 84 个版本、dist-tags.latest=2.12.3，与 GitHub Release v2.12.3（2026-12-24T14:38:50Z，prerelease=false）一致，tarball sha1 与 registry 逐位一致、sha256 与 Release 资产 digest 完全吻合。",
+      "failures": [
+        "首轮用标准模式会话测试，插件的 studio.isEnabled 按会话门控使设计工具全部不可见，Agent 92 步在深挖插件源码而未取得任何产出 → 绕法：另建 profile dz，在 UI 中显式切换「设计模式」预设（脚本输出 PRESET_PICKED=设计模式）后复测，方取得实质产出",
+        "插件自带 Chromium 依赖在本机缺失 libnspr4.so/libnss3/libasound2，浏览器直接启动失败（exit 127 / Target page, context or browser has been closed）→ 绕法：把评测方 sysroot 的 /home/uwind/.local/share/agidsh-eval/sysroot/usr/lib/x86_64-linux-gnu 注入 LD_LIBRARY_PATH 后启动",
+        "Agent 执行 `chmod 644 landing/*` 时通配符把目录 assets 一并降权为 0644（缺执行位），浏览器读不到同目录 6 个 webp 素材、截图连续 exit 1，DSH 宿主对工作目录的递归监听更因 lstat 抛 EACCES 未捕获异常直接终止整个工作台进程（:3095 端口消失），d02/d03/d04 三条任务全部作废 → 绕法：chmod 755 仅修正目录权限，同一份产物即恢复零报错渲染（截图 489,508B），并须避免对含目录的路径使用 chmod 通配符"
+      ]
+    }
+  }
+}

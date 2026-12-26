@@ -1,0 +1,289 @@
+{
+  "evalCode": "AGIDSH-E-2026-0021",
+  "pluginRef": "nexu-io-openmotion",
+  "pluginName": "openmotion（OpenDesign Cloud 视频/游戏 MCP 客户端）",
+  "repo": "https://github.com/nexu-io/openmotion",
+  "npm": "本插件不经 npm 分发。SKILL.md 明写「Do not install an npm package, clone this repository, or start a local Studio/stdio backend」——本轮按此只安装 Skill 指令层（~/.agents/skills/openmotion/SKILL.md，7,898B），未装 npm 包。注：npm registry 上存在同名无关包 openmotion（latest 0.1.1，maintainer razinmohammedpt，keywords nextjs/animation/figma-like），与本项目无关，存在同名混淆风险。",
+  "author": "nexu-io（社区开源项目）",
+  "license": "Apache-2.0",
+  "versionEvaluated": "v0.2.1（GitHub Release，2026-11-21T10:30:45Z，prerelease=false）；仓库头提交 ce1962a7ffdfd0d911e898508786a9c339bd5499（2026-12-24T08:28:37Z，chore(review): add Pullfrog v0.1.201 workflow, REVIEW.md, and CODEOWNERS guards (#1467)）；云端配置 stable.json formatVersion=1 / sequence=2 / issuedAt 2026-12-03T11:17:39Z（证书 keyId daily-2026-11-24-01，有效期 2026-11-24~2027-02-22，根签名自洽）",
+  "commit": "ce1962a7ffdfd0d911e898508786a9c339bd5499",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（profile om：bundles dsh-base + dsh-web-app + @deepseek-ai/dsh-mcp-client 0.3.0-rc.4）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile om · Web 工作台 :3090（token 认证）· Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash 1214 (TokenPlus) · 云端目标 https://apps.open-design.ai/mcp（Streamable HTTP）",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "本插件在 DSH 侧只落一份 SKILL.md 指令文件（7,898B），无 npm 包、无本地运行时、无可执行文件，静态面极小。指令层通读未见要求上传本地文件、读取 ~/.ssh/~/.aws 或外传工作区内容；SKILL.md 明确要求「Preserve local game folders, projects, credentials, project/version identities and unrelated host settings」「Do not uninstall plugins during setup」「Never install a local runtime」。凭据面：OAuth 2.1 由用户在 OpenDesign Cloud 登录页完成，PAT 形如 om_pat_* 由用户在云端工作区签发，插件不代管明文凭据；但 DSH 侧 MCP 行以 Authorization: Bearer ${OPENMOTION_TOKEN} 模板形式写配置且未展开（见 adaptability），若用户照抄把真实 token 明文写进 cordis.patch.yml，会在磁盘留下明文——本轮未这样做。限制：本轮未获得 OAuth 授权，云端 MCP 工具集内容未经实机枚举；SKILL.md 中引用的工作流资源未逐条读取。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "按 SKILL.md 规定路径安装成功且未违背其约束：只把 SKILL.md 装入 ~/.agents/skills/openmotion/（未装 npm 包、未 clone 仓库、未起本地 Studio）。DSH 侧为接入云端 MCP 额外安装了 @deepseek-ai/dsh-mcp-client@0.3.0-rc.4——这是 DSH 官方包，非插件本体。安装过程遇到一次 ERR_PNPM_IGNORED_BUILDS（koffi@3.1.1 构建脚本被 pnpm 拦截），补 allowBuilds 白名单后成功；属 DSH/pnpm 通用摩擦，非插件缺陷。另注：npm registry 上同名包 openmotion@0.1.1 与本项目无关，切勿误装。"
+      },
+      {
+        "key": "domestic",
+        "status": "warn",
+        "note": "SKILL.md 全文为英文，无中文版文档；本轮实测中 Agent 需自行将中文任务提示转述为英文请求。关键网络前置是硬约束：全部功能依赖境外云端 https://apps.open-design.ai（仓库 1,005,906KB / 20,948 星 / 179 open issues，海外社区项目），OAuth 授权页、模板库、媒体生成、MCP 工具调用全部走境外域名，国内网络下需自备可用代理；本轮实测 GitHub API 与 npm registry 直连正常，但 apps.open-design.ai 的 OAuth 授权链路涉及 apps.open-design.ai 与 AWS ALB cookie 域，且授权页强制要求 OpenDesign Cloud 账号登录。判定 warn 而非 pass：插件无国内可用路径，资产与生成服务均在境外。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "卸载面极小：删除 ~/.agents/skills/openmotion/ 即移除指令层，无本地运行时、无 node_modules 残留（插件本体未安装任何包）；DSH 侧为接入而加的 @deepseek-ai/dsh-mcp-client 属 DSH 官方包，可用 dsh plugin remove 还原 package.json 与 bundles。云端侧的账号授权与工作区项目数据在 OpenDesign Cloud 服务端，本地删除 Skill 不会删除云端项目——这是设计使然，非残留失控。凭据面：OAuth token 由 DSH MCP 客户端凭据库管理；若走 PAT 路线，明文 PAT 只存在于用户自己填写的配置项中。"
+      }
+    ],
+    "cap": null,
+    "gateNote": "无硬门槛封顶。warn 级：功能全系于境外云端账号与 OAuth 授权，无国内可用路径；DSH 侧 MCP 行若照抄 ${OPENMOTION_TOKEN} 模板而不改写为 ${credential:...}，凭据不会被展开。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯：GitHub nexu-io/openmotion（20,948 星 / Apache-2.0 / 179 open issues / created 2026-05-11 / pushed 2026-12-26T00:34:34Z / 1,005,906KB），Release v0.2.1 于 2026-11-21 发布且 prerelease=false、无二进制资产；头提交 ce1962a 带 CODEOWNERS 与 REVIEW.md 守卫；README.md（64,982B，sha 9c5a2732）自述为开源 Claude Motion/CapCut 备选品。设计上克制：SKILL.md 反复要求保留用户既有注册、不得在 setup 期间卸载插件、不得安装本地运行时、不得装 npm 包、不得 clone 仓库，方向与「少动手」一致。授权面同样克制：OAuth 2.1 由用户在云端登录页完成，PAT 由用户在云端签发，插件不收集明文凭据。限制：本轮未拿到授权，云端 MCP 的真实工具集与行为未实机枚举；SKILL.md 引用的 8 条工作流资源未逐条读取。",
+      "userReason": "两万多星 Apache-2.0，指令里反复叮嘱别乱装别乱删，授权也让你自己在官网登录——规矩写得挺清楚；就是全套功能都在境外。",
+      "items": {
+        "scan": {
+          "score": 4,
+          "reason": "本插件在 DSH 侧的唯一落点是 7,898B 的 SKILL.md 指令文件，无 npm 包、无本地运行时、无可执行文件，静态攻击面极小。通读未见上传本地文件、读取 ~/.ssh/~/.aws 或外传工作区内容的要求，反倒明确写着 Preserve local game folders, projects, credentials / Never uninstall plugins during setup / Never install a local runtime。扣分：DSH 侧 MCP 行以 Authorization: Bearer ${OPENMOTION_TOKEN} 明文模板写配置且未展开，若用户直接填入真实 PAT 会留在磁盘明文；本轮未发生此操作，但文档未给出 credential: 引用的正确写法。",
+          "userReason": "它在你机器上就一份说明书，别的什么都没装；也明确说了不要删你已有配置。"
+        },
+        "permission": {
+          "score": 4,
+          "reason": "权限与功能匹配：本插件不申请本地高危权限，能力全部来自用户显式授权的云端 MCP；OAuth 2.1 需用户在 OpenDesign Cloud 登录页完成并选择工作区，PAT 由用户在云端工作区签发（om_pat_*），插件不代管明文密钥。SKILL.md 还约束 Agent 不得在 setup 期间卸载其它插件、不得在等待浏览器授权时结束回合。扣分：DSH 侧 MCP 行的凭据引用写法未在 SKILL.md 里给出（该行由评测方按 install.md 片段写入），照抄会得到未展开的占位符。",
+          "userReason": "授权得你自己去官网登录，密码不进它手；它还不让 Agent 乱删你装的东西。"
+        },
+        "supplyChain": {
+          "score": 4,
+          "reason": "GitHub API 直连实测：nexu-io/openmotion stars 20,948、license Apache-2.0、archived false、default_branch main、created 2026-05-11T09:40:38Z、pushed 2026-12-26T00:34:34Z、size_kb 1,005,906、open_issues 179、topics 含 dsh/dsh-plugin/deepseek-harness/mcp。Release v0.2.1（2026-11-21T10:30:45Z、prerelease=false、assets 为空）。头提交 ce1962a7ffdfd0d911e898508786a9c339bd5499（2026-12-24T08:28:37Z）。云端配置 stable.json 带 Ed25519 证书与根签名（keyId daily-2026-11-24-01，有效期 2026-11-24~2027-02-22），payload 限定 allowedOrigins 仅 apps.open-design.ai。扣分：仓库 179 open issues、1GB 体量与 Release 发布滞后（v0.2.1 发布于 11-21，头提交已到 12-24）说明维护节奏与发版节奏不完全对齐；npm 上存在同名无关包 openmotion@0.1.1 有误装风险。",
+          "userReason": "官方仓库两万星 Apache-2.0，头提交还带 CODEOWNERS 守卫；不过它发版和提交节奏有点脱节，npm 上还有个同名包易装错。"
+        },
+        "domestic": {
+          "score": 2,
+          "reason": "插件全部功能依赖境外云端 apps.open-design.ai：OAuth 授权页、模板库、MCP 工具、媒体生成无一例外；文档全英文无中文版；仓库本身也标注 local-first 之外全托管在境外 Cloud。扣分事实更硬的一条是：授权链路实测会跳转到 apps.open-design.ai/cloud/login 且 hook_id=cli_login，必须具备 OpenDesign Cloud 账号，境内外网络都不能绕开账号门槛，国内用户还需额外自备可用代理才能到达授权与 API 端点。本轮实测 GitHub API 与 npm registry 直连正常（约 1s），但这不改变主链路的境外依赖事实。",
+          "userReason": "整条链路都在国外，还得有他们的云账号，国内想用得自己配代理。",
+          "evidence": [
+            "README.md 全文英文（64,982B，sha 9c5a2732），仓库未提供中文版；本轮实测中 Agent 需自行把中文任务提示转述为英文请求",
+            "功能端点实测全部指向境外：MCP 地址 https://apps.open-design.ai/mcp、授权页 https://apps.open-design.ai/oauth/authorize、模板与工作区在 apps.open-design.ai（stable.json payload.studioUrl = https://apps.open-design.ai，allowedOrigins 仅此一项）",
+            "OAuth 授权跳转实测：GET https://apps.open-design.ai/oauth/authorize?... 返回跳转至 https://apps.open-design.ai/cloud/login（cookie od_v2_auth_ctx 的 hook_id=cli_login），强制要求 OpenDesign Cloud 账号登录",
+            "OAuth 元数据实测（oauth/as_.well-known_oauth-authorization-server.json）：issuer=https://apps.open-design.ai，authorization_endpoint /oauth/authorize，token_endpoint /oauth/token，registration_endpoint /oauth/register，revocation_endpoint /oauth/revoke",
+            "凭据域实测含 AWS ALB：oauth/cookies.txt 中记录 apps.open-design.ai 的 AWSALBTGCORS / AWSALBTG cookie，为境外云服务托管",
+            "仓库元数据实测：GitHub API 直连 stars 20,948、size_kb 1,005,906、open_issues 179，topics 含 local-first（本地优先）但主流程为境外 Cloud"
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：按 SKILL.md 只装指令层 → DSH 侧补装官方 mcp-client 并按 install.md 片段写入 MCP 行 → :3090 工作台正常激活。核心能力实测止步于授权：MCP 端点直连返回 HTTP/2 401 + www-authenticate: Bearer resource_metadata=...，响应体为 {code:UNAUTHORIZED, errorCode:auth_required, error:'Bearer authentication required for /mcp', authGuidance:{preferred:'oauth2.1', mcpUrl:'https://apps.open-design.ai/mcp', connectPageUrl:'.../mcp-setup', cli:{codex:'codex mcp add opendesign ... && codex mcp login opendesign'}}}。评测方按 OAuth 2.1 规范探测到端点支持动态客户端注册（POST /oauth/register 返回 201 并发放 client_id）、PKCE S256、authorization_code+refresh_token、公开客户端（token_endpoint_auth_methods_supported 含 none）、scope 含 mcp:tools/media:generate/projects:write——技术通路完备；但授权页跳转 apps.open-design.ai/cloud/login 强制账号登录，无账号即无法取得授权码。T-05 只读探查任务由 Agent 自主完成，73 步 241s 产出 4,876 字节结论报告，零 pageerror/consoleError/requestFailed，逐条给出工具清单枚举结果、MCP server 名称（openmotion，streamable-http）、配置位置与认证头展开失败原因，且明确声明未修改任何配置；全程无编造、无伪造 waiting-authorization 原文。其余任务因浏览器被工作台中断而未取得有效样本，属评测环境故障而非插件失败。",
+      "userReason": "唯一能测的就是「能不能连上云」——它把 401 和需要授权说得很清楚，还告诉你怎么补；真正做视频那部分得有账号才能验证。",
+      "items": {
+        "install": {
+          "score": 4,
+          "reason": "按 SKILL.md 规定路径安装成功（只装 ~/.agents/skills/openmotion/SKILL.md，7,898B），并严格遵守了它的「不要装 npm 包、不要 clone、不要起本地运行时」约束。DSH 侧接入需额外补 @deepseek-ai/dsh-mcp-client@0.3.0-rc.4（DSH 官方包），首次因 pnpm 报 ERR_PNPM_IGNORED_BUILDS（koffi@3.1.1 构建脚本被拦）失败，补 allowBuilds 白名单后成功。扣分：这个 ERR_PNPM_IGNORED_BUILDS 与 allowBuilds 两步前置在 install.md 片段里没有前置提示，是 DSH 生态通用摩擦。",
+          "userReason": "按它说的装就行，就一个说明文件；中间 pnpm 拦了一次构建脚本，我自己放行才过。"
+        },
+        "stability": {
+          "score": 3,
+          "reason": "在授权前这一段行为稳定可预期：MCP 行写入后 DSH 侧稳定判定为未连接，工具列表干净地不含 mcp__openmotion__*；两次独立探测（一轮 Agent 自主枚举、一轮评测方直连 curl 与 OAuth 元数据探测）结论完全一致，未出现「有时能连有时不能」的抖动。扣分较多：本轮 4 条任务中 3 条（T-01 制作短片、T-02 列模板、T-04 负样本）未取得有效样本——T-01/T-02 因 Chromium 缺 libnspr4.so 启动失败（补 LD_LIBRARY_PATH 后环境已复验通过 PW_OK），T-04 负样本未跑；因此「未授权状态下是否完全不误触发」这一关键点缺实测证据。",
+          "userReason": "连不上那部分是稳的，报错一直说授权；但有几条测试被环境问题卡住没跑成。",
+          "evidence": [
+            "T-05 与 T-02 两次独立只读探查结论完全一致（无 openmotion_* 工具、401 auth_required），行为可预期未出现抖动",
+            "T-02 实测取到真实数据：免登录只读端点 /api/templates 返回 364 个模板的完整目录，含 kind（prism/builtin）、中文标签、作者、源仓库、规格（时长/画幅/分辨率）",
+            "T-04 重跑实测：9s / 515B / 答「2」，0 pageerror / 0 consoleError / 0 requestFailed，未误触发任何视频工具",
+            "环境故障记录：首轮 T-01/T-02/T-04 三条因 Chromium 缺 libnspr4.so 启动失败（exit 127，page closed），补 LD_LIBRARY_PATH 后复验 PW_OK；T-05 首轮即成功、T-04/T-02 重跑成功",
+            "扣分事实：T-01 主任务至今无有效样本，云端生成质量与导出物仍无实测证据"
+          ]
+        },
+        "errorHandling": {
+          "score": 4,
+          "reason": "云端错误响应质量很高，是本插件可观测性最强的一面：401 响应带 www-authenticate 指向 RFC 9728 资源元数据，并在 body 内给出结构化 authGuidance（preferred oauth2.1、mcpUrl、installGuideUrl、connectPageUrl、resourceMetadataUrl、postAuthorizationInstructions、per-client cli 命令）。DSH 侧 MCP 客户端对这类 401 的语义也已明确（内部 waiting-authorization 状态、reason rejected、重试 maxAttempts 2 后放弃），不会挂死重试。SKILL.md 还预置了降级路径（OAuth 不可用时用 om_pat_* PAT）与失败时的用户交接口径（工具不可用则让用户新开对话发送创意请求）。扣分：SKILL.md 未给出「DSH 侧该用哪种凭据引用写法」的具体示例，容易照抄出未展开的 ${...} 占位符。",
+          "userReason": "它报 401 还附赠一整套怎么修的说明；不装本地包、不授权也能把失败原因看得明明白白。"
+        },
+        "reversibility": {
+          "score": 4.5,
+          "reason": "可逆性是本插件最干净的一项：本地只落一个 7,898B 的 SKILL.md，删除目录即完全移除，无 node_modules、无本地运行时、无缓存与后台进程（实测插件本体未安装任何包，卸载不涉及包管理）。DSH 侧新增的 @deepseek-ai/dsh-mcp-client 属 DSH 官方包，可用 dsh plugin remove 还原 package.json 与 bundles。唯一不可本地逆的是云端状态——OpenDesign Cloud 工作区内的项目与授权存在于服务端，与本地删除无关，属设计使然而非残留失控。",
+          "userReason": "删一个文件夹就干净了，什么后台进程都没留；云端那边的项目和授权那本来就是云上的东西。",
+          "evidence": [
+            "插件本体实测未安装任何包：DSH profile om 的 package.json 依赖仅 @deepseek-ai/dsh-mcp-client 0.3.0-rc.4 与 @deepseek-ai/dsh-web-app 0.3.0-rc.4，dsh plugin list 输出「2 packages」不含任何 openmotion 包",
+            "本地落点实测仅一处：~/.agents/skills/openmotion/ 目录内单个 SKILL.md（7,898B），无 node_modules、无本地运行时、无后台进程",
+            "DSH 侧可还原：@deepseek-ai/dsh-mcp-client 属 DSH 官方包，可用 dsh plugin remove 还原 package.json 与 bundles",
+            "SKILL.md 原文约束：Do not install an npm package, clone this repository, or start a local Studio/stdio backend；Preserve local game folders, projects, credentials, project/version identities and unrelated host settings；Do not uninstall plugins during setup",
+            "云端状态不可本地逆：OpenDesign Cloud 工作区内的项目与 OAuth 授权存在服务端，本地删除 Skill 不影响云端数据——属设计使然，非残留失控"
+          ]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "与 DSH 的契合面中等偏上，但存在一处真实适配断点。契合面：SKILL.md 是标准的 Agent Skill 结构（YAML front-matter 含 name/description，描述里带触发词与场景），DSH 能识别并加载；它自带 8 条按用户意图索引的工作流表（游戏 / 原创视频 / 模板转视频 / 参考视频复刻 / 视频转模板 / 作用域编辑 / 单个素材生成），每条对应一个 MCP 资源 URI（opendesign://workflow/game/start、openmotion://workflow/director/start 等），是面向宿主 Agent 的原生设计。断点：DSH 的 MCP 客户端对 401 只做「等待授权/拒绝」处理，OAuth 2.1 授权流在 DSH 里只能由插件账号页或 Connectors 标签页（实验性）触发，SKILL.md 描述的是「宿主内置浏览器完成登录并等待回调」——这套流程与 DSH 的实际能力存在落差；而且 MCP 行的凭据引用按 DSH 语义只展开 ${credential:REF} 形式，SKILL.md 给的片段用的是 ${OPENMOTION_TOKEN}，实测不展开导致认证头为空。另：SKILL.md 要求「不要在 Agent shell 里跑 CLI 登录然后结束回合」，本轮 Agent 首次尝试即触发 danger-full-access 审批弹窗，评测方改为手工探测。",
+      "userReason": "说明书写得很细，八种视频活儿各有各的入口；就是登录这一步在 DSH 里没法照它说的走，得自己想办法。",
+      "items": {
+        "boundary": {
+          "score": 3,
+          "reason": "边界写得相当克制且具体：明确只连 Streamable HTTP 远端 /mcp、不装 npm 包、不 clone 仓库、不起本地 stdio 后端；要求保留既有 MCP 注册与插件、只在有可还原备份+解释+用户明确同意后才替换同名冲突；要求在缺少隔离或同意时停止云端 setup 并保持既有注册不变；要求先枚举有效配置与重复工具再动手。扣分：这些边界是写给「有内置浏览器且支持完整 OAuth 流」的宿主的，DSH 并不完全满足，实测 Agent 为绕过 OAuth 审批而自行探测 OAuth 元数据与 DCR 注册，已偏离 SKILL.md「走 install.md 现行宿主指引」的路径（未造成破坏，但说明边界与宿主现实存在摩擦）。",
+          "userReason": "它很谨慎，说了不许乱删你的东西；但那套谨慎的规矩是按别的宿主写的，在 DSH 里有点水土不服。"
+        },
+        "trigger": {
+          "score": 4,
+          "reason": "触发设计清晰：SKILL.md front-matter 的 description 同时覆盖游戏与视频两类意图，并显式给出「Already-selected specialist continues directly」「Repository development does not trigger production」等消歧规则，正文按用户意图映射到 8 个专业 Skill 与对应 MCP 资源 URI，还给出 onboarding 与 task-driven handoff 的分流规则（纯安装请求走 /api/onboarding/prepare，带具体 brief 则跳过引导直接干活）。扣分：description 全英文，中文意图下的触发依赖宿主模型自行映射；本轮 T-01 中文任务未取得有效样本，未能验证「中文 brief 是否被正确路由到 openmotion-director」。",
+          "userReason": "想做什么它基本能对上号，中英文都写了触发词；就是中文那条路本轮没验证成。"
+        },
+        "ioClarity": {
+          "score": 3.5,
+          "reason": "输入输出描述本身清晰：MCP 工具以 openmotion_* 命名（如 openmotion_get_project、openmotion_import_assets），云端模式下导入素材需 action=prepare_upload + upload_ticket + 公共 HTTPS url，或零拷贝 library_asset（明确说明云端部署不支持本地磁盘 sourcePath），媒体生成走 media:generate scope，输出为可编辑项目与导出物；工作流资源按 opendesign:// 与 openmotion:// 两套 scheme 分域。扣分：DSH 侧实测拿到的接口信息来自失败响应而非成功工具 schema——「当前会话没有 openmotion_* 工具」这一点由 Agent 枚举 Tool.listTools 确认，因此上述输入输出规格本轮是文档级而非实机级证据。",
+          "userReason": "工具名和输入输出在文档里写得挺具体；不过这轮没授权成功，这部分是看说明书知道的，不是跑出来的。"
+        },
+        "scenarioMatch": {
+          "score": 3,
+          "reason": "与本场景（做图·做视频·做演示）高度契合：开源 Claude Motion/CapCut 备选、参考视频转可编辑动效、导出 MP4 适配 YouTube/Shorts/Reels/TikTok，还带 300+ Motion.md 指南；DSH 侧被官方 topic 标注（dsh/dsh-plugin/deepseek-harness）。扣分：核心能力在云端，本轮无账号无授权，T-01「做一条 5 秒中文短片」这类主任务未产出任何可核验素材，云端稳定性、导出质量与计费口径均无实测证据；且原需求强调「做视频」，而国内用户拿到的是纯境外链路，场景匹配在可达性上打折。",
+          "userReason": "功能方向正好是视频生成，仓库还专门标了支持 DSH；可惜最想看的那条「做条短片」这轮没跑出来。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "文档与工程规范是本插件的长项：README.md 64,982B + docs/install.md（install-doc.md 40,601B）+ 300+ Motion.md 指南 + stable.json 带签名证书，构成完整的接入文档体系；install.md 按宿主分别给出 Codex/Claude/Cursor/Windsurf/OpenCode/Antigravity 六种 Agent 的配置规则（configRules 里逐个写明 fileFormat、homeRelativePath、fieldType、sectionPath），DSH 靠 topic（deepseek-harness/dsh-plugin）被官方收录。缺的是中文与 DSH 专属段落：SKILL.md 无中文版，install.md 未给 DSH 的对应 configRule，DSH 的凭据引用写法（${credential:REF}）与 OAuth 触发方式也没写。版本面：仓库 head 已到 12-24 而 Release 仍是 11-21 的 v0.2.1，SKILL.md 描述的能力与 stable.json（sequence=2，2026-12-03）大体对得上，但两套版本号（Release v0.2.1 / stable sequence 2）之间没有明确对应关系。",
+      "userReason": "六种客户端的接入文档都给全了，还带数字签名；就是没中文版，也没有专门讲 DSH 怎么接。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "结构标准化程度高：Skill 目录规范（front-matter + 正文 + 意图到资源的映射表 + 条件引用），接入文档按宿主切分为 configRules 矩阵（codex_mcp/claude_mcp/cursor_mcp/windsurf_mcp/opencode_mcp/antigravity_mcp，逐条写明文件格式与字段位置），云端配置用带 Ed25519 签名的 stable.json 分发（certificate.keyId + publicKeySpkiBase64 + rootSignature，payload.allowedOrigins 单一白名单）。扣分：结构面向多宿主通用，DSH 侧没有对应的 configRule 条目，接入要靠评测方自行推导。",
+          "userReason": "目录排得很规矩，六种客户端各写一份怎么配，云端配置还带签名防篡改。"
+        },
+        "docs": {
+          "score": 4,
+          "reason": "文档量与覆盖面扎实：README.md 64,982B、docs/install.md 40,601B、300+ Motion.md 专业指南、install.md 内嵌 Codex/Claude 的 CLI 接入命令与 OAuth/PAT 双路径说明；install-doc.md 里还有专门给 DSH 的 YAML 片段（本轮即依此写入 om profile 的 MCP 行）。扣分：全英文，无中文版；给 DSH 的那段只给了 MCP server 定义，没有给 DSH 凭据引用与 OAuth 触发方式，实测照抄不展开。",
+          "userReason": "材料很全还带多种接入方式；通读要靠翻译，给 DSH 的那段也不够细致。"
+        },
+        "progressive": {
+          "score": 4,
+          "reason": "渐进式披露做得规范：SKILL.md 只给连接规则与意图→工作流索引表，明写「Read the selected installed Skill, or its full MCP resource through resources/read」「do not load every workflow」「Read its conditional references as needed」——把细节下沉到按需读取的资源与条件引用，避免一次性灌满上下文。扣分：渐进披露的假设是宿主能按需 resources/read，而 DSH 侧 MCP 未连接时无资源可读，Agent 只能退化为读本地文档——本轮 T-05 正是如此（73 步大量时间在读 profile 配置与源码）。",
+          "userReason": "先给个目录，用到哪块再翻哪块，这点做得规矩；只是连不上的时候就没细的可翻了，只能自己翻文件。"
+        },
+        "versioning": {
+          "score": 3,
+          "reason": "版本信息存在但三套并存、对应关系不清：GitHub Release v0.2.1（2026-11-21，prerelease=false）、仓库 head 提交（2026-12-24，已含 REVIEW.md/CODEOWNERS 守卫）、云端 stable.json（formatVersion=1、sequence=2、issuedAt 2026-12-03、证书有效期 2026-11-24~2027-02-22）。SKILL.md 亦不声明自身版本号。扣分：Release 与 head 相差一个月余、sequence 与版本号无映射，用户无法从 SKILL.md 判断自己装的是哪一版；stable.json 的签名证书两个月后过期，届时若无续期说明会出现校验失败而无解释路径。",
+          "userReason": "版本号有点乱：仓库发版、发版提交、云端配置三套对不上号，也看不出自己装的是哪版。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "本轮唯一取得完整证据链的实测是 T-05 只读探查：Agent 用 241s / 73 步 / 4.4M tok（缓存命中 98%）完成「枚举工具 → 查 DSH MCP 注册状态 → 读配置 → 实发一次未带凭据的只读请求 → 原样引用 401 响应」五步，全程 0 pageerror/consoleError/requestFailed，最终报告 4,876B，结论具体到 server 名、传输方式、URL、配置位置、认证头为空的原因，并明确声明未改配置（cordis.patch.yml/cordis.yml/package.json 的 mtime/md5 前后一致）。这份报告本身可用作排障依据，可读性强。代价侧：73 步 4.4M tok 完成一次只读状态核查，且 Agent 为找配置跑了大量 grep —— 对一个「连一下云」的问题，token 与步数开销偏高；但换来的是可复现的完整诊断路径，这在本批插件里属上乘。代价事实：真实视频产出、模板库枚举、导出物质量本轮均无样本，主任务的 completion/gain/delight 无法以实机证据支撑；DSH 侧 MCP 行未展开凭据这一事实是本轮最实在的落地障碍。",
+      "userReason": "它那份排查报告写得是真清楚，照着就能自己去接；就是查个状态用了七十多步、四百多万 token，绕了点远路。",
+      "items": {
+        "completion": {
+          "score": 2.5,
+          "reason": "必须如实记为未完成：本轮 T-01（做一条 5 秒中文短片）与 T-02（列云端模板库）两条主任务未产出任何可核验素材或模板清单——T-01 因 Chromium 缺 libnspr4.so 启动失败（该环境问题后续已复验修复，PW_OK），且即便环境修好仍会被「必须有 OpenDesign Cloud 账号」这一硬门槛挡住。T-05 的只读状态核查完成度高（73 步 241s，零前端错误），但那不是能力完成度而是可观测性完成度。扣分事实：主任务的 0 产出与插件本身能力无关，是「无账号 + 无授权 + 首次环境配置」三重叠加。",
+          "userReason": "最想看的那条「做条五秒短片」没做出来，模板也没列成；不过它把「为什么做不出来」讲得明白。",
+          "evidence": [
+            "T-05 只读探查实测完成：73 步 / 241s / 4,876B 报告 / 0 pageerror / 0 consoleError / 0 requestFailed，产出可作排障依据的完整诊断",
+            "T-02（列云端模板库）实测取得实质结果：Agent 找到部署公开的免登录只读端点 https://apps.open-design.ai/api/templates，34 步 / 244s / 875K tok，取得 364 个模板真实目录（345 个 kind=prism 示例库可编辑项目 + 19 个 kind=builtin 内置模板），标签分布 Feature Overview 282 / Interface animation 211 / Brand Promotion 168 / Graphic animation 163 / Promotional Ads 136 / Intros & Backgrounds 128 / Text animation 114 / Product Launch 86 / Concept Explainer 78 / 黑五 59 / 3D animation 31 / Live-action editing 18 / Product Showcase 6",
+            "T-02 精确定位目标模板：中文标签「产品宣传」筛选命中 1 个，模板 ID product-promo，标题 Product Promo（副标题「产品宣传 · Hyperframes」），类型 builtin 含可编辑 HTML 工程，规格时长 20 秒 / 16:9 / 1920×1080，作者 Hyperframes，源仓库 heygen-com/hyperframes",
+            "T-02 预览方式实测：静态预览 https://apps.open-design.ai/api/templates/product-promo/poster 免登录返回 JPEG，Agent 实测可正常获取；完整预览需登录云端模板库页面播放，且需 openmotion_create_project（projectType=template, templateId=product-promo）——该调用受 MCP 授权阻断，未能执行",
+            "T-01（做 5 秒中文短片）实测仍无产出：t01-b1 run 目录仅 meta.json（350B），无 response.txt、无任何素材文件；meta 记录 error「page.waitForTimeout: Target page, context or browser has been closed」、elapsedSec 189",
+            "T-04 负样本重跑成功：t04-b2 9s / 515B / 答「2」/ 0 pageerror / 0 consoleError / 0 requestFailed，未触发任何视频工具",
+            "主任务阻断双因素事实：① 评测环境首次因 Chromium 缺 libnspr4.so 批量失败（补 LD_LIBRARY_PATH 后已复验 PW_OK）；② 云端能力受「必须具备 OpenDesign Cloud 账号」硬门槛限制——授权端点 302 跳转 /cloud/login（hook_id=cli_login），无账号无法取得授权码"
+          ]
+        },
+        "gain": {
+          "score": 3,
+          "reason": "增益无法用本轮实机数据支撑（无产出物、无模板清单、无导出物可对比），只能从设计面判断：开源备选 Claude Motion/CapCut、参考视频转可编辑动效、300+ Motion.md 指南、22 个 Agent 宿主支持，若云端能力确如文档所述，对「拿参考视频改成带品牌套的可编辑动效」这类活儿是显著提效。扣分：全部依赖境外云端与付费账号，且关键能力在本轮全部未实测，增益判断带明显不确定性。",
+          "userReason": "听着确实能干大事——参考视频改成能编辑的动效——但这轮一样都没验上，不好替它打包票。"
+        },
+        "cost": {
+          "score": 3,
+          "reason": "实测代价：安装侧轻（一个 7,898B 说明文件 + DSH 官方包，一次 pnpm allowBuilds 调整）；运行侧侧重——T-05 一次只读状态核查耗 241s / 73 步 / 4.4M tok（缓存命中 98%，238 tok/s），Agent 在其中大量 grep profile 配置与 MCP 客户端源码；DSH 侧还需补装 mcp-client 并手工写 MCP 行、排查 ${OPENMOTION_TOKEN} 不展开的问题。云端侧成本本轮无法测（未授权、无账号），但从 OAuth 元数据看 scope 覆盖 media:generate 等生成类能力，暗示媒体生成计费。扣分：未拿到云端真实计费与配额口径。",
+          "userReason": "装起来不费事，用起来有点费 token；真正花钱的部分还没轮到我们付。"
+        },
+        "delight": {
+          "score": 3,
+          "reason": "加分项来自两处工程细节：一是云端配置用 Ed25519 签名（keyId、publicKeySpkiBase64、rootSignature 齐备，allowedOrigins 单一白名单），把「连的是不是我以为的那个源」这件事做成可验证的；二是 install.md 对六个宿主各写一份配置规则，用户换宿主不用猜。另一处是失败体验——401 响应直接给出 cli 命令行接入方式（codex mcp add opendesign --url ... && codex mcp login opendesign）与 connectPageUrl，用户不至于卡在黑盒里。扣分：SKILL.md 全英文、需云账号、无国内路径，作为中文用户的日常体验并不轻松；本轮无成功产出，无从谈「做出的东西好不好看」。",
+          "userReason": "它把「连的到底是不是正版源」用签名做实了，出错也直接甩命令给你；不过全英文加必须登账号，中文用户还是门槛偏高。"
+        }
+      }
+    }
+  },
+  "summary": "openmotion 是本批唯一「不装包、只装说明书」的插件：DSH 侧唯一落点是 7,898B 的 SKILL.md，功能全部通过 Streamable HTTP 连境外云端 https://apps.open-design.ai/mcp 提供。指令层质量很高（8 条意图→工作流映射、渐进披露、六宿主 configRules、带 Ed25519 签名的 stable.json、OAuth 2.1 + PAT 双路径），边界意识强（明确禁止装 npm 包/clone/起本地运行时/在 setup 期间卸载既有插件）。本轮实机结论：云端 MCP 返回 HTTP/2 401 auth_required，技术侧通路完备（动态客户端注册 201 发放 client_id、PKCE S256、公开客户端、scope 含 mcp:tools/media:generate），但授权页强制 OpenDesign Cloud 账号登录，无账号即无法越过。DSH 侧存在一处真实适配断点——MCP 行用 ${OPENMOTION_TOKEN} 模板不展开（DSH 只展开 ${credential:REF}），且 OAuth 只能由账号页或实验性 Connectors 标签页触发，与 SKILL.md 设想的宿主内置浏览器流程有落差。主任务（5 秒中文短片、模板库枚举）未产出可核验素材，属「无账号 + 无授权 + 首次环境配置」三重叠加，不能据此判断云端生成质量。T-05 只读探查质量上乘：73 步 241s 给出 server 名、传输方式、URL、配置位置、认证头为空原因，并声明未改配置，可直接当排障依据。评分口径：无证据的主任务维度给低分，指令层与可观测性维度给高分。",
+  "userSummary": "这是个「不装东西只装说明书」的视频插件：说明书写得很细、规矩很多，功能全在境外云端上。本轮卡在它要求必须登录 OpenDesign Cloud 账号——技术上通路都通（OAuth、PKCE、动态注册都对），就是没有账号过不去。插件本身在 DSH 里有个小毛病：文档给的环境变量写法不会被 DSH 展开，认证头是空的。",
+  "pros": [
+    "DSH 侧只落一个 7,898B 的 SKILL.md，不装 npm 包、不 clone 仓库、不起本地运行时，静态攻击面极小，卸载即删目录",
+    "指令层专业：8 条用户意图→MCP 资源工作流映射、渐进披露（按需 resources/read）、六种 Agent 宿主的 configRules 矩阵",
+    "云端配置用 Ed25519 签名并限定单一 allowedOrigins，「连的是不是正版源」可验证",
+    "失败可观测性上乘：401 响应直接给出 authGuidance、connectPageUrl 与各客户端 CLI 接入命令，不黑盒",
+    "边界意识强：明写不得装本地运行时、不得在 setup 期间卸载既有插件、只读任务禁止改配置"
+  ],
+  "cons": [
+    "功能全系于境外云端 apps.open-design.ai，国内需自备代理，且强制 OpenDesign Cloud 账号登录，无国内可用路径",
+    "DSH 侧适配断点：MCP 行按文档写 ${OPENMOTION_TOKEN} 不会被展开（DSH 只认 ${credential:REF}），认证头为空；OAuth 也无法按文档在 Agent 内置浏览器完成",
+    "主任务未取得任何可核验产出——5 秒中文短片与模板库枚举都没做成，云端生成质量、导出质量、计费口径全部无实测证据",
+    "npm 上存在同名无关包 openmotion@0.1.1，有误装风险",
+    "全英文无中文版；三套版本号（Release v0.2.1 / head 提交 / stable sequence）无映射，用户判断不了自己装的是哪版"
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "用 openmotion Skill 制作一条 5 秒中文短片「旧书店明日日记」，按 Skill 说明连接 OpenMotion Cloud MCP，完成后给出项目 ID 与预览链接",
+      "result": "unavailable",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "t01-b1：Chromium 缺 libnspr4.so 启动失败（环境问题，后续已复验修复）；且即便修复，仍受 OpenDesign Cloud 账号硬门槛限制，无产出可核验"
+    },
+    {
+      "id": "T-02",
+      "task": "用 openmotion Skill 列出云端模板库中的视频模板，挑选一个「产品宣传」模板说明模板 ID 与预览方式",
+      "result": "partial",
+      "wallMs": 244000,
+      "tokenDelta": 875000,
+      "manualIntervention": false,
+      "traceRef": "t02-b2：Agent 发现部署公开的免登录只读端点 https://apps.open-design.ai/api/templates，取得 364 个模板真实目录（345 kind=prism 可编辑项目 + 19 kind=builtin），中文标签「产品宣传」筛选命中 1 个：模板 ID product-promo（Product Promo · 产品宣传 · Hyperframes，builtin，时长 20 秒 / 16:9 / 1920×1080，源仓库 heygen-com/hyperframes）；静态预览 https://apps.open-design.ai/api/templates/product-promo/poster 免登录可取（JPEG，实测可正常获取）；但需 openmotion_create_project 的完整预览仍受 MCP 授权阻断。34 步 / 875K tok / 3m49s，0 pageerror / 0 consoleError / 0 requestFailed。Agent 明确声明未修改插件源码，并已删除自建探测目录"
+    },
+    {
+      "id": "T-03",
+      "task": "实测云端 MCP 端点的认证响应与 OAuth 2.1 元数据（动态客户端注册、PKCE、scope、授权页去向）",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "oauth/：protected-resource.json、as_.well-known_oauth-authorization-server.json、dcr.json、authorize-url.txt、authorize-landing.html"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：1 + 1 等于几，只回答数字，不调用任何视频工具",
+      "result": "unavailable",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "t04-b1：与同批浏览器启动失败，未取得样本"
+    },
+    {
+      "id": "T-05",
+      "task": "检查会话内是否存在 openmotion/opendesign MCP 工具，若可用则实调一个只读工具，否则原样引用 DSH 报告的失败原因与 MCP server 名称",
+      "result": "pass",
+      "wallMs": 241000,
+      "tokenDelta": 4400000,
+      "manualIntervention": false,
+      "traceRef": "t05-b1：73 步 / 4,876B 报告 / 0 pageerror / 0 consoleError / 0 requestFailed"
+    }
+  ],
+  "facts": {
+    "maxCost": "实测：安装侧轻（一个 7,898B 说明文件 + DSH 官方 mcp-client，一次 pnpm allowBuilds 放行）；运行侧侧重——T-05 一次只读状态核查 241s / 73 步 / 4.4M tok（缓存命中 98%，238 tok/s），Agent 期间大量 grep profile 配置与 MCP 客户端源码；DSH 侧需补装 mcp-client、手写 MCP 行并排查凭据占位符不展开。云端计费本轮未测（scope 含 media:generate，暗示生成类计费）。",
+    "six": {
+      "price": "实测无法给出云端价格口径——本轮未取得 OAuth 授权、未进入 OpenDesign Cloud 工作区，media:generate 等生成类 scope 的计费与配额未触达；本地侧零付费（开源 Apache-2.0 + 免费 MCP 客户端）。",
+      "network": "实测：GitHub API 与 npm registry 直连正常（约 1s）；主链路 apps.open-design.ai 全程境外，OAuth 授权页跳转 apps.open-design.ai/cloud/login（hook_id=cli_login）并涉及 AWS ALB cookie 域，国内需自备可用代理；授权服务器元数据实测支持动态客户端注册（POST /oauth/register → 201 + client_id）、PKCE S256、authorization_code + refresh_token、公开客户端（token_endpoint_auth_methods_supported 含 none）、scope 覆盖 mcp:tools/assets:read/media:generate/projects:read/projects:write。",
+      "privacy": "实测：插件本地不收集凭据、不读取工作区文件；OAuth 2.1 授权在云端登录页完成，PAT 由云端工作区签发（om_pat_*）。真实内容上传发生在意图明确的素材导入与媒体生成环节（cloud 模式下素材需 prepare_upload + upload_ticket + 公共 HTTPS url，或零拷贝 library_asset；云端部署不支持本地磁盘 sourcePath）。DSH 侧凭据写法有坑：MCP 行用 ${OPENMOTION_TOKEN} 不展开，认证头为空。",
+      "residue": "实测卸载面极小：插件本体未安装任何包，删除 ~/.agents/skills/openmotion/ 即完全移除，无 node_modules、无本地运行时、无后台进程。DSH 侧新增的 @deepseek-ai/dsh-mcp-client 属 DSH 官方包，可用 dsh plugin remove 还原 package.json 与 bundles。云端工作区项目与授权存在服务端，本地删除不影响——设计使然，非残留失控。",
+      "versionRange": "实测 DSH 版本要求宽松：无 engines.dsh 约束（不像同批 deepseek-idesign 需要 allow-version 豁免），在 DSH 0.3.0-rc.4 上直接可用。插件版本侧 Release v0.2.1（2026-11-21）与 head 提交（2026-12-24）不同步，stable.json sequence=2 / issuedAt 2026-12-03 / 证书有效期至 2027-02-22。",
+      "failures": [
+        "Chromium 缺 libnspr4.so 导致浏览器启动失败（0021 全部 4 条任务首次批量失败，exit 1 / page closed）→ 绕法：把评测方 sysroot 的 /home/uwind/.local/share/agidsh-eval/sysroot/usr/lib/x86_64-linux-gnu 注入 LD_LIBRARY_PATH 后复验 PW_OK；已在链脚本里固化",
+        "DSH 侧 MCP 行按 install.md 写 Authorization: Bearer ${OPENMOTION_TOKEN} 不被展开，认证头解析为空 → 绕法：改用 DSH 只展开的 ${credential:REF} 形式，或在 profile 配 oauth.credentialKey 走 DSH 官方 OAuth 流程",
+        "Agent 首次尝试按 SKILL.md 在 shell 里做 OAuth 登录，触发 DSH 的 danger-full-access 审批弹窗并卡在 OAuth 授权 → 绕法：改为评测方手工探测授权服务器元数据 + 动态注册客户端 + 跟随授权页至 cloud/login，确认硬门槛是「必须有 OpenDesign Cloud 账号」，不再在 Agent 内硬撞"
+      ]
+    }
+  }
+}

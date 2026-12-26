@@ -369,6 +369,8 @@ const fmtNum = (n: any) => (typeof n === "number" ? n.toLocaleString("en-US") : 
 		</>
 	)}
 
+	{isBlocked && !en && <EvalArtifactsBlock code={r.evalCode} />}
+
 	{/* ===== 7 条披露（不可省） ===== */}
 	<footer class="ev-disclaimer">
 		{en ? (

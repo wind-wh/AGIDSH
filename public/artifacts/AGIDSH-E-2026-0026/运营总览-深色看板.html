@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="dsh-design" content="web 1440x900">
+<meta name="generator" content="DSH Design Studio">
+<title>运营总览 · 星图增长中台</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:400 var(--text-sm)/1.6 var(--font-sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px;border-radius:6px}
+.icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- 外壳：左侧导航 + 主区 ---------- */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:20px;padding:20px 12px 16px;background:var(--color-surface);border-right:1px solid var(--color-line-subtle)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 2px}
+.brand-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--color-primary-ink);background:linear-gradient(140deg,#8DB0FF 0%,#6E97FF 45%,#4A6FE8 100%);box-shadow:var(--highlight),0 8px 18px -8px rgb(110 151 255 / .7)}
+.brand-mark .icon{width:19px;height:19px;stroke-width:2}
+.brand-txt{display:grid;line-height:1.25}
+.brand-txt b{font-size:var(--text-md);font-weight:600;letter-spacing:.01em}
+.brand-txt small{font-size:var(--text-xs);letter-spacing:.08em;color:var(--color-faint)}
+
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-cap{margin:8px 10px 2px;font-size:var(--text-xs);letter-spacing:.1em;color:var(--color-faint)}
+.nav a{position:relative;display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:9px;color:var(--color-muted);font-size:var(--text-sm);transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+.nav a:hover{background:var(--color-surface-2);color:var(--color-text)}
+.nav a:active{transform:scale(.98)}
+.nav a[aria-current="page"]{background:var(--color-primary-soft);color:var(--color-text);font-weight:500}
+.nav a[aria-current="page"] .icon{color:var(--color-primary)}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--color-primary)}
+.nav .badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-size:var(--text-xs);font-weight:600;background:color-mix(in oklch,var(--color-danger) 18%,transparent);color:var(--color-danger-ink);font-variant-numeric:tabular-nums}
+
+.side-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 6px 2px;border-top:1px solid var(--color-line-subtle)}
+.avatar{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:var(--text-sm);font-weight:600;color:var(--color-primary-ink);background:linear-gradient(135deg,#8DB0FF,#3DD9AE)}
+.who{display:grid;line-height:1.35;min-width:0}
+.who b{font-size:var(--text-sm);font-weight:500}
+.who small{font-size:var(--text-xs);color:var(--color-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 主区（视口更高时，卡片区贴顶、剩余高度留在底部） ---------- */
+.main{min-width:0;padding:28px 32px 36px;display:flex;flex-direction:column;gap:24px}
+.metrics,.mid{margin-bottom:auto}
+.main{min-height:100vh}
+
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.top-title{display:grid;gap:4px}
+.top-title h1{font-size:var(--text-xl);line-height:1.25;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.top-title p{font-size:var(--text-sm);color:var(--color-muted)}
+.top-title .live{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--color-success);box-shadow:0 0 0 3px color-mix(in oklch,var(--color-success) 22%,transparent);vertical-align:1px}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;flex:none;padding:3px;gap:2px;border-radius:10px;background:var(--color-surface);border:1px solid var(--color-line-subtle)}
+.seg button{min-height:32px;padding:0 12px;white-space:nowrap;border-radius:7px;font-size:var(--text-sm);color:var(--color-muted);transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+.seg button:hover{color:var(--color-text)}
+.seg button:active{transform:scale(.97)}
+.seg button[aria-pressed="true"]{background:var(--color-surface-3);color:var(--color-text);font-weight:500;box-shadow:var(--highlight)}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;white-space:nowrap;border-radius:10px;font-size:var(--text-sm);font-weight:500;transition:filter var(--dur) var(--ease),transform var(--dur-fast) var(--ease)}
+.btn-primary{background:var(--color-primary);color:var(--color-primary-ink);box-shadow:var(--highlight),0 8px 18px -10px rgb(110 151 255 / .8)}
+.btn-primary:hover{filter:brightness(1.07)}
+.btn-primary:active{transform:scale(.97)}
+
+/* ---------- 四个指标卡 ---------- */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:16px}
+.metric{position:relative;display:flex;flex-direction:column;gap:2px;padding:16px 20px 12px;border-radius:var(--radius-lg);background:var(--color-surface);border:1px solid var(--color-line-subtle);box-shadow:var(--highlight),var(--shadow-sm);overflow:hidden}
+.metric.is-key{background:var(--color-surface)}
+.metric.is-key::before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,var(--color-primary),transparent)}
+.metric-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.metric-lab{font-size:var(--text-sm);color:var(--color-muted)}
+.metric-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--color-surface-2);color:var(--color-muted)}
+.is-key .metric-ic{background:var(--color-primary-soft);color:var(--color-primary)}
+.metric-ic .icon{width:16px;height:16px}
+.metric-val{margin-top:8px;display:flex;align-items:baseline;gap:4px;font-size:var(--text-2xl);line-height:1.2;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.metric-val .cur,.metric-val .unit{font-size:var(--text-md);font-weight:500;letter-spacing:0;color:var(--color-muted)}
+.metric-val .frac{font-size:var(--text-lg);color:var(--color-muted)}
+.metric-delta{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--text-xs);color:var(--color-muted);font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:600}
+.chip .icon{width:12px;height:12px;stroke-width:2.2}
+.chip-up{background:var(--color-accent-soft);color:var(--color-accent)}
+.chip-down{background:color-mix(in oklch,var(--color-success) 16%,transparent);color:var(--color-success-ink)}
+.chip-bad{background:color-mix(in oklch,var(--color-danger) 16%,transparent);color:var(--color-danger-ink)}
+.metric-spark{display:block;width:100%;height:36px;margin-top:10px}
+.metric-target{margin-top:12px;padding-top:10px;border-top:1px solid var(--color-line-subtle);font-size:var(--text-xs);color:var(--color-muted);font-variant-numeric:tabular-nums}
+.metric-target b{font-weight:600;color:var(--color-text)}
+
+/* ---------- 主内容：折线图 + 最近事件 ---------- */
+.mid{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:16px;align-items:start}
+.panel{min-width:0;display:flex;flex-direction:column;padding:20px 22px 18px;border-radius:var(--radius-lg);background:var(--color-surface);border:1px solid var(--color-line-subtle);box-shadow:var(--highlight),var(--shadow-sm)}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.panel-head h2{font-size:var(--text-lg);line-height:1.4;font-weight:600;letter-spacing:-.01em}
+.panel-head p{margin-top:2px;font-size:var(--text-xs);color:var(--color-muted)}
+.legend{display:flex;align-items:center;gap:14px;padding-top:4px;font-size:var(--text-xs);color:var(--color-muted);white-space:nowrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.lg-a{background:var(--chart-a)}
+.lg-b{background:var(--chart-b)}
+
+.chart-wrap{position:relative;margin-top:14px}
+.chart{display:block;width:100%;height:auto}
+.chart text{font-family:var(--font-sans);font-variant-numeric:tabular-nums}
+.chart .grid{stroke:var(--chart-grid);stroke-width:1}
+.chart .axis{fill:var(--chart-axis);font-size:12px}
+.chart .axis.cap{fill:var(--color-muted);font-size:var(--text-xs);letter-spacing:.04em}
+.chart .line-a{fill:none;stroke:var(--chart-a);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .line-b{fill:none;stroke:var(--chart-b);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .now{stroke:var(--color-faint);stroke-dasharray:3 4;stroke-width:1}
+.chart .dot-a{fill:var(--chart-a);stroke:var(--color-surface);stroke-width:2.5}
+.chart .dot-b{fill:var(--chart-b);stroke:var(--color-surface);stroke-width:2}
+.chart .dot-halo{fill:var(--chart-a);opacity:.25}
+.chart .guide{stroke:var(--color-line);stroke-width:1}
+
+.tip{position:absolute;left:0;top:0;z-index:2;min-width:168px;padding:10px 12px;border-radius:12px;background:var(--color-surface-3);border:1px solid var(--color-line);box-shadow:var(--shadow-lg);font-size:var(--text-xs);line-height:1.5;color:var(--color-muted);opacity:0;pointer-events:none;transform:translate(-50%,-100%);transition:opacity var(--dur-fast) linear;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tip.is-on{opacity:1}
+.tip b{display:block;margin-bottom:4px;font-size:var(--text-sm);font-weight:600;color:var(--color-text)}
+.tip .tr{display:flex;align-items:center;gap:6px}
+.tip .tr i{width:8px;height:8px;border-radius:50%;flex:none}
+.tip .tr strong{margin-left:auto;padding-left:14px;font-weight:600;color:var(--color-text)}
+
+.foot-note{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:var(--text-xs);color:var(--color-muted)}
+.foot-note .icon{width:15px;height:15px;color:var(--color-warning)}
+.foot-note b{font-weight:500;color:var(--color-text)}
+
+/* ---------- 最近事件 ---------- */
+.events{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column}
+.event{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;align-items:start;padding:11px 4px;border-top:1px solid var(--color-line-subtle)}
+.event:first-child{border-top:0;padding-top:6px}
+.ev-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center}
+.ev-ic .icon{width:15px;height:15px;stroke-width:1.9}
+.ev-bad{background:color-mix(in oklch,var(--color-danger) 16%,transparent);color:var(--color-danger-ink)}
+.ev-warn{background:color-mix(in oklch,var(--color-warning) 16%,transparent);color:var(--color-warning-ink)}
+.ev-ok{background:color-mix(in oklch,var(--color-success) 16%,transparent);color:var(--color-success-ink)}
+.ev-info{background:color-mix(in oklch,var(--color-primary) 16%,transparent);color:var(--color-primary)}
+.ev-t{font-size:var(--text-sm);line-height:1.45;font-weight:500;color:var(--color-text)}
+.ev-s{margin-top:1px;font-size:var(--text-xs);line-height:1.55;color:var(--color-muted)}
+.ev-h{font-size:var(--text-xs);line-height:28px;color:var(--color-faint);font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
+.events-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--color-line-subtle)}
+.link-more{display:inline-flex;align-items:center;gap:4px;min-height:24px;font-size:var(--text-sm);font-weight:500;color:var(--color-primary);transition:gap var(--dur) var(--ease)}
+.link-more:hover{gap:8px}
+.link-more .icon{width:15px;height:15px}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1180px){
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mid{grid-template-columns:minmax(0,1fr) 320px}
+}
+@media (min-width:561px) and (max-width:1320px){
+  .metric-val{font-size:var(--text-xl)}
+}
+@media (max-width:960px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;padding:14px 16px 10px;gap:10px;border-right:0;border-bottom:1px solid var(--color-line-subtle)}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:4px}
+  .nav-cap{display:none}
+  .nav a{min-height:36px;padding:0 10px}
+  .nav a[aria-current="page"]::before{display:none}
+  .nav a[aria-current="page"]{box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--color-primary) 36%,transparent)}
+  .side-foot{margin-top:2px;padding:8px 0 0}
+  .main{padding:20px 16px 28px;gap:18px}
+  .mid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .metrics{gap:12px}
+  .foot-note{display:block;line-height:1.6}
+  .foot-note .icon{float:left;margin:3px 6px 0 0}
+  .metric{padding:14px 14px 12px}
+  .metric-val{font-size:var(--text-xl)}
+  .top-title h1{font-size:var(--text-lg)}
+  .top-actions{width:100%}
+  .top-actions .seg{flex:1 1 auto;justify-content:space-between}
+  .top-actions .btn{flex:none}
+  .panel{padding:16px 14px 14px}
+  .events-panel{padding-bottom:6px}
+  .legend{width:100%;justify-content:flex-start}
+}
+@media (max-width:400px){
+  .metrics{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="侧栏">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 17 10 11l4 3 6-8"/><path d="M15 6h5v5"/></svg></span>
+      <span class="brand-txt"><b>星图增长中台</b><small>STARMAP · OPS</small></span>
+    </div>
+
+    <nav class="nav" aria-label="主导航">
+      <span class="nav-cap">概览</span>
+      <a href="index.html" aria-current="page"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>运营总览</a>
+      <a href="#chart"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m6 7V8"/></svg>渠道分析</a>
+      <a href="#events"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4l8.5 15h-17L12 4z"/><path d="M12 10v4.5"/><path d="M12 17h.01"/></svg>异常与事件<span class="badge">2</span></a>
+      <span class="nav-cap">经营</span>
+      <a href="#metrics"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>订单与履约</a>
+      <a href="#metrics"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>用户与会员</a>
+      <a href="#chart"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>报表与导出</a>
+    </nav>
+
+    <div class="side-foot">
+      <span class="avatar" aria-hidden="true">陈</span>
+      <span class="who"><b>陈可</b><small>运营负责人 · 华东大区</small></span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="top-title">
+        <h1>运营总览</h1>
+        <p><span class="live" aria-hidden="true"></span>2026 年 12 月 26 日 · 周六 · 数据截至 11:04（UTC+8）</p>
+      </div>
+      <div class="top-actions">
+        <div class="seg" role="group" aria-label="时间范围">
+          <button type="button" aria-pressed="true">今日</button>
+          <button type="button" aria-pressed="false">近 7 天</button>
+          <button type="button" aria-pressed="false">近 30 天</button>
+        </div>
+        <button type="button" class="btn btn-primary"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>导出报表</button>
+      </div>
+    </header>
+
+    <section class="metrics" id="metrics" aria-label="核心指标">
+      <article class="metric is-key">
+        <div class="metric-head">
+          <span class="metric-lab">成交金额 GMV</span>
+          <span class="metric-ic" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M6 7l6 -3 6 3v10l-6 3-6 -3z"/><path d="M6 7l6 3 6 -3"/><path d="M12 10v10"/></svg></span>
+        </div>
+        <div class="metric-val"><span class="cur">¥</span>1,284,600</div>
+        <div class="metric-delta"><span class="chip chip-up"><svg class="icon" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>12.4%</span>较昨日同期</div>
+        <svg class="metric-spark" viewBox="0 0 260 40" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="spA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--chart-a-soft)"/><stop offset="1" stop-color="var(--chart-a-zero)"/></linearGradient></defs>
+          <path d="M0 29 L18.6 27 L37.1 30 L55.7 24 L74.3 26 L92.9 21 L111.4 23 L130 17 L148.6 19 L167.1 15 L185.7 17 L204.3 11 L222.9 13 L241.4 7 L260 9 L260 40 L0 40 Z" fill="url(#spA)"/>
+          <path d="M0 29 L18.6 27 L37.1 30 L55.7 24 L74.3 26 L92.9 21 L111.4 23 L130 17 L148.6 19 L167.1 15 L185.7 17 L204.3 11 L222.9 13 L241.4 7 L260 9" fill="none" stroke="var(--chart-a)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          <circle cx="260" cy="9" r="5" fill="var(--chart-a)" opacity=".28"/>
+          <circle cx="260" cy="9" r="3" fill="var(--chart-a)"/>
+        </svg>
+        <div class="metric-target">日目标 <b>160 万元</b> · 已完成 80.3%</div>
+      </article>
+
+      <article class="metric">
+        <div class="metric-head">
+          <span class="metric-lab">支付订单</span>
+          <span class="metric-ic" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+        </div>
+        <div class="metric-val">18,420<span class="unit">单</span></div>
+        <div class="metric-delta"><span class="chip chip-up"><svg class="icon" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>8.1%</span>较昨日同期</div>
+        <svg class="metric-spark" viewBox="0 0 260 40" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 27 L18.6 29 L37.1 24 L55.7 26 L74.3 21 L92.9 23 L111.4 18 L130 20 L148.6 16 L167.1 18 L185.7 13 L204.3 15 L222.9 11 L241.4 12 L260 8" fill="none" stroke="var(--chart-b)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          <circle cx="260" cy="8" r="3" fill="var(--chart-b)"/>
+        </svg>
+        <div class="metric-target">客单价 <b>¥69.7</b> · 取消率 1.8%</div>
+      </article>
+
+      <article class="metric">
+        <div class="metric-head">
+          <span class="metric-lab">支付转化率</span>
+          <span class="metric-ic" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3.5 2"/></svg></span>
+        </div>
+        <div class="metric-val">3.86<span class="unit">%</span></div>
+        <div class="metric-delta"><span class="chip chip-up"><svg class="icon" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>0.32 pt</span>较昨日同期</div>
+        <svg class="metric-spark" viewBox="0 0 260 40" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 25 L18.6 23 L37.1 26 L55.7 22 L74.3 24 L92.9 19 L111.4 21 L130 18 L148.6 20 L167.1 16 L185.7 19 L204.3 14 L222.9 16 L241.4 12 L260 13" fill="none" stroke="var(--color-warning)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          <circle cx="260" cy="13" r="3" fill="var(--color-warning)"/>
+        </svg>
+        <div class="metric-target">访客 <b>477,200</b> · 浏览下单 2.9%</div>
+      </article>
+
+      <article class="metric">
+        <div class="metric-head">
+          <span class="metric-lab">退款率</span>
+          <span class="metric-ic" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg></span>
+        </div>
+        <div class="metric-val">1.24<span class="unit">%</span></div>
+        <div class="metric-delta"><span class="chip chip-down"><svg class="icon" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>0.08 pt</span>较昨日同期</div>
+        <svg class="metric-spark" viewBox="0 0 260 40" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 11 L18.6 13 L37.1 10 L55.7 12 L74.3 9 L92.9 12 L111.4 10 L130 14 L148.6 12 L167.1 16 L185.7 14 L204.3 18 L222.9 16 L241.4 20 L260 19" fill="none" stroke="var(--color-danger)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          <circle cx="260" cy="19" r="3" fill="var(--color-danger)"/>
+        </svg>
+        <div class="metric-target">退款 <b>¥15.9 万</b> · 目标 ≤ 1.5%</div>
+      </article>
+    </section>
+
+    <section class="mid">
+      <article class="panel" id="chart" aria-labelledby="chart-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="chart-title">成交趋势</h2>
+            <p id="chart-sub">今日 00:00 – 11:00，按小时聚合</p>
+          </div>
+          <div class="legend" aria-label="图例">
+            <span><i class="lg-a"></i>成交金额（元）</span>
+            <span><i class="lg-b"></i>支付订单（单）</span>
+          </div>
+        </div>
+
+        <div class="chart-wrap" id="chart-wrap">
+          <svg class="chart" viewBox="0 0 800 300" role="img" aria-label="今日按小时成交金额与支付订单折线图。11 时成交金额 12.8 万元，支付订单 1,740 单，均为今日截至当前的最高点。">
+            <defs>
+              <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="var(--chart-a-soft)"/>
+                <stop offset="1" stop-color="var(--chart-a-zero)"/>
+              </linearGradient>
+            </defs>
+            <g aria-hidden="true">
+              <text class="axis cap" x="56" y="18">元</text>
+              <text class="axis cap" x="788" y="18" text-anchor="end">单</text>
+              <line class="grid" x1="56" y1="42.0" x2="788" y2="42.0"/>
+              <line class="grid" x1="56" y1="97" x2="788" y2="97"/>
+              <line class="grid" x1="56" y1="152" x2="788" y2="152"/>
+              <line class="grid" x1="56" y1="207" x2="788" y2="207"/>
+              <line class="grid" x1="56" y1="262.0" x2="788" y2="262.0"/>
+              <text class="axis" x="46" y="46" text-anchor="end">15 万</text>
+              <text class="axis" x="46" y="101" text-anchor="end">11 万</text>
+              <text class="axis" x="46" y="156" text-anchor="end">7.5 万</text>
+              <text class="axis" x="46" y="211" text-anchor="end">3.8 万</text>
+              <text class="axis" x="46" y="266" text-anchor="end">0</text>
+              <text class="axis" x="788" y="46" text-anchor="end">2,000</text>
+              <text class="axis" x="788" y="101" text-anchor="end">1,500</text>
+              <text class="axis" x="788" y="156" text-anchor="end">1,000</text>
+              <text class="axis" x="788" y="211" text-anchor="end">500</text>
+              <text class="axis" x="788" y="266" text-anchor="end">0</text>
+              <text class="axis" x="56" y="290">00:00</text>
+              <text class="axis" x="178.5" y="290" text-anchor="middle">02:00</text>
+              <text class="axis" x="301.1" y="290" text-anchor="middle">04:00</text>
+              <text class="axis" x="423.6" y="290" text-anchor="middle">06:00</text>
+              <text class="axis" x="546.1" y="290" text-anchor="middle">08:00</text>
+              <text class="axis" x="668.7" y="290" text-anchor="middle">10:00</text>
+              <text class="axis" x="788" y="290" text-anchor="end">11:00</text>
+              <line class="now" x1="746.0" y1="42.0" x2="746.0" y2="262.0"/>
+            </g>
+            <path d="M56.0,226.5 L117.2,230.0 L178.5,226.5 L239.8,224.6 L301.1,222.7 L362.4,220.1 L423.6,210.1 L484.9,188.2 L546.1,173.4 L607.4,141.6 L668.7,102.1 L729.9,79.0 L746.0,74.3 L746.0,262.0 L56.0,262.0 Z" fill="url(#gA)" aria-hidden="true"/>
+            <path class="line-a" d="M56.0,226.5 L117.2,230.0 L178.5,226.5 L239.8,224.6 L301.1,222.7 L362.4,220.1 L423.6,210.1 L484.9,188.2 L546.1,173.4 L607.4,141.6 L668.7,102.1 L729.9,79.0 L746.0,74.3"/>
+            <path class="line-b" d="M56.0,208.1 L117.2,211.4 L178.5,209.2 L239.8,202.6 L301.1,202.1 L362.4,197.1 L423.6,187.2 L484.9,169.6 L546.1,158.6 L607.4,135.5 L668.7,103.6 L729.9,76.1 L746.0,70.6"/>
+            <g class="guide" id="guide" aria-hidden="true" style="display:none">
+              <line id="guide-line" x1="0" y1="42.0" x2="0" y2="262.0"/>
+              <circle id="guide-a-halo" cx="0" cy="0" r="9"/>
+              <circle id="guide-a" cx="0" cy="0" r="4.5"/>
+              <circle id="guide-b" cx="0" cy="0" r="4"/>
+            </g>
+            <g aria-hidden="true">
+              <circle class="dot-halo" cx="746.0" cy="74.3" r="8"/>
+              <circle class="dot-a" cx="746.0" cy="74.3" r="4.5"/>
+              <circle class="dot-b" cx="746.0" cy="70.6" r="4"/>
+            </g>
+          </svg>
+          <div class="tip" id="tip" role="status" aria-live="polite"></div>
+        </div>
+
+        <p class="foot-note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16.5h.01"/></svg><span>10:00 – 11:00 两小时成交 <b>23.7 万元</b>，占今日累计的 18.5%，为全天最高时段。</span></p>
+      </article>
+
+      <article class="panel events-panel" id="events" aria-labelledby="events-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="events-title">最近事件</h2>
+            <p>过去 60 分钟 · 2 条需关注</p>
+          </div>
+        </div>
+        <ol class="events">
+          <li class="event">
+            <span class="ev-ic ev-bad" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4l8.5 15h-17L12 4z"/><path d="M12 10v4.5"/><path d="M12 17h.01"/></svg></span>
+            <div><p class="ev-t">华东仓 2 号库拣货超时</p><p class="ev-s">平均拣货 14 分钟，超出 12 分钟阈值 17%，已派单给急件通道</p></div>
+            <span class="ev-h">11:02</span>
+          </li>
+          <li class="event">
+            <span class="ev-ic ev-warn" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16l-1.5 12.5h-13z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></span>
+            <div><p class="ev-t">「双旦礼遇季」3 个 SKU 库存预警</p><p class="ev-s">可售库存低于 7 天销量：羊绒围巾深灰 L 码仅剩 86 件</p></div>
+            <span class="ev-h">10:58</span>
+          </li>
+          <li class="event">
+            <span class="ev-ic ev-ok" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <div><p class="ev-t">微信支付通道恢复</p><p class="ev-s">网关恢复正常，支付失败率回落至 0.3%</p></div>
+            <span class="ev-h">10:41</span>
+          </li>
+          <li class="event">
+            <span class="ev-ic ev-info" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19V9m6 10V5m6 14v-8"/><circle cx="19" cy="8" r="2.2"/></svg></span>
+            <div><p class="ev-t">投放计划完成调价</p><p class="ev-s">「冬季羽绒服」计划 ROI 目标下调至 2.8</p></div>
+            <span class="ev-h">10:35</span>
+          </li>
+          <li class="event">
+            <span class="ev-ic ev-info" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l4-4 4 4"/><path d="M12 11v5"/></svg></span>
+            <div><p class="ev-t">自动补货任务已执行</p><p class="ev-s">生成 12 笔补货单，覆盖华南 3 个仓库</p></div>
+            <span class="ev-h">10:12</span>
+          </li>
+        </ol>
+        <div class="events-foot"><a class="link-more" href="#events">查看全部事件<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a></div>
+      </article>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  var wrap = document.getElementById('chart-wrap')
+  var tip = document.getElementById('tip')
+  var guide = document.getElementById('guide')
+  var svg = wrap && wrap.querySelector('svg')
+  if (!wrap || !tip || !guide || !svg) return
+  var guideLine = document.getElementById('guide-line')
+  var guideHalo = document.getElementById('guide-a-halo')
+  var guideA = document.getElementById('guide-a')
+  var guideB = document.getElementById('guide-b')
+  var NS = 'http://www.w3.org/2000/svg'
+
+  // 与 svg 路径同一套数：左上角原点、绘制区 x 56–746、y 42–262（见 index.html 里的折线路径）
+  var X = [56, 117.2, 178.5, 239.8, 301.1, 362.4, 423.6, 484.9, 546.1, 607.4, 668.7, 729.9, 746]
+  var YA = [226.5, 230, 226.5, 224.6, 222.7, 220.1, 210.1, 188.2, 173.4, 141.6, 102.1, 79, 74.3]
+  var YB = [208.1, 211.4, 209.2, 202.6, 202.1, 197.1, 187.2, 169.6, 158.6, 135.5, 103.6, 76.1, 70.6]
+  var GMV = [24200, 21800, 24200, 25500, 26800, 28600, 35400, 50300, 60400, 82100, 109000, 124800, 128000]
+  var ORD = [490, 460, 480, 540, 545, 590, 680, 840, 940, 1150, 1440, 1690, 1740]
+  // 13 个点对应 12 个小时；11 时的点停在「当前 11:04」的位置（746）
+  var HOURS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11]
+  function pad(n) { return n < 10 ? '0' + n : '' + n }
+  function thousands(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') }
+  function at(v) { return v } // 读数原样，不四舍五入，避免「今日累计」和图形对不上
+
+  function show(i) {
+    guide.style.display = ''
+    guideLine.setAttribute('x1', X[i]); guideLine.setAttribute('x2', X[i])
+    guideHalo.setAttribute('cx', X[i]); guideHalo.setAttribute('cy', YA[i])
+    guideA.setAttribute('cx', X[i]); guideA.setAttribute('cy', YA[i])
+    guideB.setAttribute('cx', X[i]); guideB.setAttribute('cy', YB[i])
+    var h = HOURS[i]
+    tip.innerHTML =
+      '<b>' + pad(h) + ':00' + (i === 12 ? '（截至 11:04）' : '') + '</b>' +
+      '<span class="tr"><i style="background:var(--chart-a)"></i>成交金额<strong>¥' + thousands(GMV[i]) + '</strong></span>' +
+      '<span class="tr"><i style="background:var(--chart-b)"></i>支付订单<strong>' + thousands(ORD[i]) + ' 单</strong></span>'
+    var box = svg.getBoundingClientRect()
+    var wr = wrap.getBoundingClientRect()
+    var k = box.width / 800
+    var left = box.left - wr.left + X[i] * k
+    var top = box.top - wr.top + Math.min(YA[i], YB[i]) * k - 12
+    tip.style.left = Math.max(96, Math.min(left, wr.width - 96)) + 'px'
+    tip.style.top = Math.max(tip.offsetHeight, top) + 'px'
+    tip.classList.add('is-on')
+  }
+  function hide() {
+    guide.style.display = 'none'
+    tip.classList.remove('is-on')
+  }
+
+  // 透明热区盖住整个绘制区：鼠标在哪个小时附近，竖线和读数值就跟到哪个点
+  // 首点 (56) 和末点 (746) 各自独占靠边的一小段，中间 6 个点按中点平分
+  var mids = X.map(function (x, i) { return i === 0 || i === 12 ? x : (X[i - 1] + X[i]) / 2 })
+  var overlay = document.createElementNS(NS, 'rect')
+  overlay.setAttribute('x', '44'); overlay.setAttribute('y', '34'); overlay.setAttribute('width', '750'); overlay.setAttribute('height', '234')
+  overlay.setAttribute('fill', 'transparent'); overlay.style.cursor = 'crosshair'
+  svg.appendChild(overlay)
+
+  function indexAt(clientX) {
+    var box = svg.getBoundingClientRect()
+    var vx = (clientX - box.left) / box.width * 800
+    var best = 0, bestD = Infinity
+    for (var i = 0; i < X.length; i++) {
+      var d = i === 0 ? Math.abs(vx - 56) : i === 12 ? Math.abs(vx - 746) : Math.abs(vx - X[i])
+      // 11:00 / 11:04 两点挨得很近：右半边给「截至 11:04」，左半边给整点
+      if (i === 11 && vx > (X[11] + X[12]) / 2) continue
+      if (d < bestD) { bestD = d; best = i }
+    }
+    return best
+  }
+  overlay.addEventListener('mousemove', function (e) { show(indexAt(e.clientX)) })
+  overlay.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') show(indexAt(e.clientX)) })
+  overlay.addEventListener('mouseleave', hide)
+  svg.addEventListener('mouseleave', hide)
+  // 触屏点别处或轻点图外收起读数
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return
+    if (!(e.target && e.target.closest && e.target.closest('.chart-wrap'))) hide()
+  })
+
+  // 键盘：Tab 落在图上，左右键逐小时查看，Esc 收起
+  svg.setAttribute('tabindex', '0')
+  var focusIdx = 12
+  svg.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { focusIdx = Math.max(0, focusIdx - 1); show(focusIdx); e.preventDefault() }
+    else if (e.key === 'ArrowRight') { focusIdx = Math.min(12, focusIdx + 1); show(focusIdx); e.preventDefault() }
+    else if (e.key === 'Escape') { hide() }
+  })
+  svg.addEventListener('focus', function () { show(focusIdx) })
+  svg.addEventListener('blur', hide)
+
+  // 时间范围只切选中态；本原型只画了「今日」的小时数据，另外两档不换数据，避免张冠李戴
+  var seg = document.querySelectorAll('.seg button')
+  seg.forEach(function (b) {
+    b.addEventListener('click', function () {
+      seg.forEach(function (x) { x.setAttribute('aria-pressed', 'false') })
+      b.setAttribute('aria-pressed', 'true')
+    })
+  })
+})()
+</script>
+</body>
+</html>

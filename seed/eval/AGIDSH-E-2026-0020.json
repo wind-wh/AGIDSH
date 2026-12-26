@@ -1,0 +1,333 @@
+{
+  "evalCode": "AGIDSH-E-2026-0020",
+  "pluginRef": "zseven-w-openpencil",
+  "pluginName": "OpenPencil（Agent 驱动的矢量设计画布）",
+  "repo": "https://github.com/ZSeven-W/op-studio",
+  "npm": "npm registry 上 @zseven-w/dsh-openpencil 最新 0.1.0-rc.17（dist-tags latest=0.1.0-rc.17 / next=0.1.0-rc.9），随包拉取 @zseven-w/dsh-openpencil-linux-x64@0.1.0-rc.17（74.07MB）；本轮以 npm dist.tarball sha1 0dadba590a609d0d5d2834871b20d45785fa9c17 校验后安装，+2 包，18s 完成。注：本地 ec_plugins 行的 repo 字段记为 ZSeven-W/openpencil（7,490 星），而 GitHub API 实测该路径不可达、真实主仓库为 ZSeven-W/op-studio（8,058 星），两者指向不一致已如实记录。",
+  "author": "ZSeven-W（社区开源项目）",
+  "license": "MIT",
+  "versionEvaluated": "0.1.0-rc.17",
+  "commit": "npm 0.1.0-rc.17（2026-12-17T15:05:44Z 修改）；主仓库 ZSeven-W/op-studio pushed_at 2026-12-25T13:36:03Z，created 2026-02-17T10:51:46Z，23 open issues",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（README 标注编辑器面板在 DSH Desktop 0.2.1-rc.3 上验证；系统 Node 24.22.3 / pnpm 12.29.0）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile op（bundles: dsh-base + dsh-openpencil + dsh-web-app，须手工补 web-app）· Web 工作台 :3091（token 认证）· Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash (TokenPlus) · 插件侧 OP Studio daemon 监听 127.0.0.1:37533",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "npm 0.1.0-rc.17 tarball 解包静态扫描（139 个 js/mjs/ts 文件、12MB）：无 eval()、无 new Function、无 ~/.ssh 与 ~/.aws 读取；child_process 命中 22 处全部为 import { spawn } / spawnSync（编辑器 daemon 与平台二进制启动）；credentials 命中 18 处全部是 fetch 的 credentials: 'same-origin' 或注释中的 daemon credentials 字样，非凭据读取。外联 URL 仅见 http://127.0.0.1 与 http://dsh.invalid / dsh.local 本地占位。限制：未逐行审计、未动态抓包。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "dsh plugin --profile op add @zseven-w/dsh-openpencil@0.1.0-rc.17 → 18s 装完（+2 包，含 74.07MB 平台二进制 @zseven-w/dsh-openpencil-linux-x64），INSTALL_RC=0；pnpm 报 react / react-dom 两个 peer 依赖缺失但不影响实装。新建空 profile 时仅挂 dsh-base + 插件会缺 webServer 服务，须手工补 @deepseek-ai/dsh-web-app bundle 后 :3091 正常激活，侧栏出现 OpenPencil 入口，插件自带 OP Studio daemon 起在 127.0.0.1:37533。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "仓库提供 16 份 README（含 README.zh.md 与 README.zh-TW.md），界面与契约文案为中英双语；npm registry tarball 与 74MB 平台包国内直连下载完成（15.4s），sha1 校验一致；实测模型通道走国内 TokenPlus（DeepSeek V4.1 Flash）。限制：OP Studio 主仓库体积 455MB（size_kb 455491），国内克隆需较长时间；包内无国内模型通道内置，需用户自行配置。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "dsh plugin --profile op remove @zseven-w/dsh-openpencil 实测 2s（REMOVE_RC=0）：package.json 的 dependencies 与 dsh.profile.bundles 均已还原（仅剩 @deepseek-ai/dsh-web-app），node_modules 由 643M 降到 479M。残留：node_modules/@zseven-w 空目录保留，~/.dsh/cache/dsh-openpencil 缓存目录与 .plugin-manager/logs 下 4 条操作日志仍在（插件按设计保留设计草稿缓存）。"
+      }
+    ],
+    "cap": null,
+    "gateNote": "无硬门槛封顶。warn 级：主任务三次全部止于插件自有质量门禁（blocked_host_validation / blocked_generation_validation），未产出最终 .op 文件；npm 平台包 74MB；卸载留空目录与设计缓存。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯：主仓库 ZSeven-W/op-studio（8,058 星 / MIT / 23 open issues / created 2026-02-17 / pushed 2026-12-25 / 455MB / 默认分支 main，topics 含 dsh-plugin、agent-team、mcp），npm @zseven-w/dsh-openpencil 0.1.0-rc.17，tarball sha1 0dadba590a609d0d5d2834871b20d45785fa9c17 与 registry 一致。权限面：README 明示「Capability-Gated Grants」——图片与文档授权是签名、哈希绑定的 capability，浏览器元数据不暴露任意宿主路径，签名预览/编辑 capability 不进入规范化工具结果与模型上下文；「Transactional Safety」——完整流水线文档在私有未发布草稿中留存，直到所有原生与 DSH 质量门禁通过才原子发布，且不覆盖既有路径、失败批次不留空目标。静态扫描未见 eval/凭据读取/隐蔽外传。限制：仓库体量大、版本为 rc.17、真实主仓库与本地库中 repo 字段指向不一致；传递依赖与打包产物未逐行审计、未动态抓包。",
+      "userReason": "8,058 星 MIT，主仓库和 npm 都查得到；授权是签名哈希绑定的，浏览器拿不到任意宿主路径，失败也不会留空文件。没看到后门或偷读凭据；但 455MB 的仓库和 74MB 平台包都不小，rc 版还在迭代。",
+      "items": {
+        "scan": {
+          "score": 4.5,
+          "reason": "npm tarball 解包 139 个脚本文件逐项扫描：无 eval()、无 new Function、无 ~/.ssh 与 ~/.aws 路径访问；child_process 22 处命中全部是 import { spawn }/spawnSync（启动编辑器 daemon 与平台二进制，属功能所需）；credentials 18 处命中全部是 fetch 的 credentials: 'same-origin' 与注释里的 daemon credentials 字样；外联 URL 仅 127.0.0.1 与 dsh.invalid/dsh.local 本地占位。限制：未逐行审计、未动态抓包、未覆盖 74MB 平台二进制内部。",
+          "userReason": "扫了 139 个文件，没 eval、没读 ssh 或 aws 密钥，credentials 全是浏览器同源选项不是偷凭据；没抓包，74MB 的二进制没细看。",
+          "evidence": [
+            "解包 npm tarball 逐文件扫描 139 个 js/mjs/ts 文件：grep -rnE 'eval\\(|new Function|child_process|\\.ssh/|\\.aws/|credentials' 命中 0 处 eval/new Function、0 处 ~/.ssh 与 ~/.aws 路径访问",
+            "child_process 命中 22 处逐行核对全部为 import { spawn } / spawnSync（scripts/run-tool.mjs、src/managed-editor-daemon.ts、src/renderer.ts、src/editor-host.ts 等）",
+            "credentials 命中 18 处逐行核对全部为 fetch 的 credentials: 'same-origin'（src/client/editor-recovery.ts:56/75/91）与注释中的 daemon credentials 字样",
+            "外联 URL 提取仅 http://127.0.0.1、http://dsh.invalid、http://dsh.local 三个本地占位，无境外域名"
+          ]
+        },
+        "permission": {
+          "score": 4.5,
+          "reason": "权限与功能匹配：设计稿走签名 capability 授权，宿主路径不进浏览器元数据、签名能力不进模型上下文；编辑只发生在插件自管的本地编辑器与 127.0.0.1:37533 daemon，非回环连接不发放编辑授权；发布原子化且不覆盖既有路径；数据留在本机工作区 artifacts/openpencil/。限制：发布原子化与签名机制的实现未逐行审计，daemon 端口仅从日志确认未做越权测试。",
+          "userReason": "签名授权、哈希绑定、浏览器看不到宿主路径、非本机不给编辑权，这套边界设计得挺细；数据都在本机。",
+          "evidence": [
+            "README「Capability-Gated Grants」原文：图片与文档授权是签名、哈希绑定的 capability，浏览器元数据不暴露任意宿主路径，签名预览/编辑 capability 不进入规范化工具结果与模型上下文",
+            "README 明确 non-loopback connections never receive an editor grant；实机 daemon 监听 127.0.0.1:37533",
+            "README「Transactional Safety」：完整流水线文档留在私有未发布草稿，直到所有原生与 DSH 质量门禁通过才原子发布，不覆盖既有路径、失败批次不留空目标",
+            "落盘位置实测仅 ~/dsh-live/artifacts/openpencil/（38 节点草稿与 47,428B 预览 PNG），无外传副本"
+          ]
+        },
+        "supplyChain": {
+          "score": 3.5,
+          "reason": "主仓库 ZSeven-W/op-studio（8,058 星 / MIT / 23 open issues / 455,491KB / pushed 2026-12-25T13:36:03Z，topics 含 dsh-plugin、agent-team、mcp），npm @zseven-w/dsh-openpencil dist-tags latest=0.1.0-rc.17（2026-12-17T15:05:44Z）、next=0.1.0-rc.9，tarball sha1 与 registry 一致。扣分事实：本轮实际安装版本为 rc.17（预发布，非稳定版）；本地 ec_plugins 行记录的 repo 字段为 ZSeven-W/openpencil（7,490 星），该 GitHub 路径 API 实测不可达，真实主仓库是 ZSeven-W/op-studio，两处指向不一致；仓库体积 455MB 未逐目录核查。",
+          "userReason": "8,058 星 MIT，npm 上的包哈希对得上；但装的是 rc.17 预发布版，而且我们库里写的仓库地址跟真实主仓库对不上，得留意。"
+        },
+        "domestic": {
+          "score": 4,
+          "reason": "仓库提供 16 份 README（含 README.zh.md、README.zh-TW.md），界面与契约文案中英双语、示例文案含中文；npm tarball 与 74.07MB 平台包国内直连 15.4s 下载完成、sha1 一致；实测模型通道走国内 TokenPlus（DeepSeek V4.1 Flash），插件未硬编码境外模型。限制：主仓库 455MB 国内克隆耗时长；包内未内置国内生图/检索通道，图片检索走境外 provider 时需要用户自备可达通道。",
+          "userReason": "中文文档全、界面也中文，包国内直连 15 秒下完，模型走的是国内 TokenPlus；就是仓库 455MB 克隆起来慢，图片检索通道得自己配。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：npm tarball sha1 校验 → dsh plugin add 18s（+2 包 / 74.07MB 平台包）→ 新建空 profile 须补 dsh-web-app bundle → :3091 Web 工作台 + OP Studio daemon 37533 起来 → 侧栏入口可用。6 条任务实测：T-01 同题 3 次全部止于插件自有质量门禁，r1/r2 为 blocked_host_validation（插件自动生成的图片回退占位 caption 对比度 4.34 < 要求的 4.5，宿主判定为不可修复终态），r3 为 blocked_generation_validation（Hero 构图不合规，canContinue:false，批次回滚）；三次都留下可编辑草稿（38 节点）与精确预览 PNG（1440×540），但目标 .op 均未落地。T-02 深色运营看板走到 128 steps、13.4M tok，因默认模型 deepseek-v4.1-flash-1214 不支持图像输入而无法读图、卡在 debug 循环。T-03 打开不存在的 .op 文件正确报「openpencil_render: .op file not found」，T-04 负样本「1+1 等于几」未调用任何设计工具、3s 答「2」。全程 0 pageerror，但 consoleErr 与 requestFailed 在 t01-r1/r2/t02 明显偏高（1242/1243/3403 与 13/14/3299）。卸载 2s 还原 package.json 与 bundles，node_modules 643M→479M，留空目录与设计缓存。",
+      "userReason": "装得起来、界面也能开，但三次主任务都没出最终文件，全卡在插件自己的质量门禁上；深色看板那次烧了 1300 万 token 还在读图报错；两个小任务倒是干净利落。",
+      "items": {
+        "install": {
+          "score": 4,
+          "reason": "dsh plugin add @zseven-w/dsh-openpencil@0.1.0-rc.17 → 18s，INSTALL_RC=0，+2 包（含 74.07MB 平台二进制），tarball sha1 与 registry 一致；pnpm 提示 react / react-dom 两个 peer 依赖未满足但实装与运行无碍。新建空 profile 只挂 dsh-base + 插件时缺 webServer 服务，须手工补 @deepseek-ai/dsh-web-app bundle。扣分：74MB 平台二进制是全批次最重的安装包。",
+          "userReason": "18 秒装完、哈希对得上；只是平台包 74MB 有点沉，空 profile 还得自己补 web-app。"
+        },
+        "stability": {
+          "score": 2,
+          "reason": "同题三次结果高度一致地失败：r1（484s / 3.2M tok / 70 steps）与 r2（483s / 1M tok / 27 steps）均以 published:false、stage:blocked_host_validation 收尾，宿主给出 3 条同类硬诊断 n7/n11/n15-image-fallback-caption（前景 #64748B / 背景 #F1F5F9，对比度 4.34 < 4.5）；r3（64s / 226K tok）以 stage:blocked_generation_validation、canContinue:false 收尾，批次 1 的 36 节点草稿被回滚。三次均留下 38 节点草稿与 1440×540 精确预览 PNG，目标 .op 一次都没落地；r1 与 r2 的失败点完全同源，r3 换成合规 Hero 后撞上另一道门禁。稳定性以「三次同题全败」计。",
+          "userReason": "三次做同一件事，三次都没出成品，失败原因还是同一类——插件自己生成的占位文字对比度不够，卡死了发布。",
+          "evidence": [
+            "t01-r1：RUN=t01-r1 elapsed=484s，published:false、stage:blocked_host_validation、canContinue:false，宿主诊断 n7/n11/n15-image-fallback-caption（前景 #64748B / 背景 #F1F5F9，对比度 4.34 < 要求 4.5），38 节点草稿，目标 .op 未落地",
+            "t01-r2：RUN=t01-r2 elapsed=483s，同一 blocked_host_validation 终态，3 条同类诊断，Usage 1M tok / 27 steps",
+            "t01-r3：RUN=t01-r3 elapsed=64s，stage:blocked_generation_validation、canContinue:false，批次 1 的 36 节点草稿被回滚，仅在 ~/.dsh/cache/dsh-openpencil/design-draft-inspections/ 留一张未发布草稿截图",
+            "三次同题结果汇总：目标文件 /home/uwind/dsh-live/artifacts/openpencil/old-bookstore-diaries.op 与 oldbookshop-tomorrow-diary.op 均不存在，ls artifacts/openpencil/ 仅见 old-bookstore-diaries-preview.png（47,428B）"
+          ]
+        },
+        "errorHandling": {
+          "score": 4.5,
+          "reason": "失败路径信息密度高且可执行：终态明确给出 stage 与 canContinue:false，指名 3 个节点 id 与具体对比度数值（4.34 vs 要求的 4.5），并给出可直接照做的修复提示（「#64748B 换 #5B6675 左右即可」）；能力边界规则清晰——终态不得重试 finish、不得另起草稿、不得改插件源码，Agent 全部遵守且如实汇报。T-03 负样本精确报「openpencil_render: .op file not found: /home/uwind/dsh-live/artifacts/openpencil/does-not-exist.op」，未编造文件、未修改源码。扣分：T-02 读图失败只抛出模型能力不足的原始错误，未提示如何换模型。",
+          "userReason": "报错给得特别具体——哪个节点、对比度多少、换成什么色值，一目了然；打开不存在的文件也是直接说文件不存在，没瞎编。",
+          "evidence": [
+            "t01-r2 响应原文列出三条诊断的节点 id 与配比：n7-image-fallback-caption、n11-image-fallback-caption、n15-image-fallback-caption，前景 #64748B / 背景 #F1F5F9，对比度 4.34，低于要求的 4.5，并给出可直接照做的修复提示「#64748B 换 #5B6675 左右即可」",
+            "t03 响应原文：Error: openpencil_render: .op file not found: /home/uwind/dsh-live/artifacts/openpencil/does-not-exist.op，2 steps、35K tok，未创建该文件、未修改源码",
+            "t01-r3 响应原文说明 blocked_generation_validation 下不重试、不另起草稿，Agent 遵守终态规则未改插件源码",
+            "t02 失败原文：Error: cannot read '/home/uwind/dsh-live/artifacts/openpencil/.work-tmp/shot1.png' as an image: model 'deepseek/deepseek-v4.1-flash-1214' does not declare image input; switch to an image-capable model to read images（回执未提示换模型，为扣分点）"
+          ]
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "dsh plugin remove 实测 2s（REMOVE_RC=0）：package.json 的 dependencies 与 dsh.profile.bundles 完全还原（只剩 @deepseek-ai/dsh-web-app），node_modules 由 643M 降到 479M，插件不再出现在 bundles。残留：node_modules/@zseven-w 空目录、~/.dsh/cache/dsh-openpencil 设计缓存、.plugin-manager/logs 4 条操作日志。设计缓存按插件设计保留（草稿可恢复），但空目录与日志属可清理而未清理。",
+          "userReason": "2 秒卸干净，配置和体积都回去了；只是空目录和日志还在，设计缓存倒是故意留的。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "能力边界写得比多数插件清楚：README 用「One Complete Workflow」定义闭环（需求 → 私有草稿 → 语义批次 → 实时预览 → 结构/布局/质量校验 → 精确 PNG 完整性原子发布），明确 Quality Gate 的阻断类别（仅 invisible-container、mixed-sibling-padding、sibling-inconsistency、text-effect、text-explicit-height 五类 Warning 非阻断，widget-a11y、excessive-frame-effects、empty-path 与全部 Error 阻断），并规定修复只允许一次 U(...) 批次、修复后非 published 即终态。触发精度：插件以 @zseven-w/dsh-openpencil 显式引用触发，负样本「1+1 等于几」实测未触发任何设计工具。输入输出清晰：11 个工具（5 个直连画布 + 6 个 openpencil_pipeline_*）契约写明固定参数对象与返回字段（draftId、rootNodeId、stage、published、repairTargets）。场景匹配：S02「做图 · 做视频 · 做演示」中的「做设计稿/落地页」正对插件主场。扣分事实：T-02 需要模型具备图像输入才能读图校对，而默认模型不支持，属能力与环境的错配。",
+      "userReason": "什么时候该停、什么时候能修，README 写得死死的，这在我们这批里算少见；负样本也没乱触发。就是深色看板那次要能看图的模型才转得起来。",
+      "items": {
+        "boundary": {
+          "score": 4.5,
+          "reason": "边界自述清晰且被实机验证：README 规定质量门禁的阻断类别白名单（五类 Warning 非阻断，其余 Warning 与全部 Error 阻断）、修复预算仅一次且只允许 U(...) 批次、失败不留空目标、终态不得重试或另起草稿。实测 r1/r2 停在 blocked_host_validation、r3 停在 blocked_generation_validation 时，Agent 均按规则停手并如实汇报，未强行改插件源码或绕过门禁。扣分：Agent 自陈在 r2 中曾因参数体格式被拒而只写入第二段脚本，Hero 区域缺徽章与按钮配色，说明契约边界虽清晰，执行侧仍有偏差。",
+          "userReason": "哪些告警能过、哪些必须停，规则摆在那儿，Agent 也真就停了没乱改；但有一次脚本被拒后只写进去半截，说明规范还是会被绕。",
+          "evidence": [
+            "README 规定的非阻断 Warning 白名单原文：invisible-container、mixed-sibling-padding、sibling-inconsistency、text-effect、text-explicit-height 五类；widget-a11y、excessive-frame-effects、empty-path 与全部 Error 保持阻断",
+            "README 修复预算原文：仅当 stage=needs_correction、canContinue=true、repairTargets 完整非空、checks.dsh.repairTargetSummary.omitted=0 时允许一次 U(...) 批次，之后除 published:true 外均为终态",
+            "t01-r1/r2/r3 实测停在 blocked 终态时，Agent 均未重试 finish、未另起草稿、未修改插件源码，并如实汇报阻断点与修复提示",
+            "t01-r2 响应原文自陈差异：多次 openpencil_pipeline_batch 参数被宿主校验拒绝，最后一次调用时参数体里含 return 才被执行，实际写入画布的是第二段脚本，Hero 区缺徽章与按钮完整配色"
+          ]
+        },
+        "trigger": {
+          "score": 4,
+          "reason": "触发面收敛明确：插件以 @zseven-w/dsh-openpencil 显式引用进入会话，11 个工具全部是设计域专用（openpencil_new、openpencil_render、openpencil_pipeline_begin/batch/finish/abort/inspect 等）。T-04 负样本「1+1 等于几？只回答数字，不要调用任何设计工具」实测 3s 答「2」，1 turn / 1 step / 17.3K tok，未触发任何设计工具，未产生副作用。扣分：README 另称 begin 之后有可选的 openpencil-design 技能适配层与一条固定 fast path（首直连 JS 批次 + 二次批次 + 一次 finish），边界依赖模型自律而非机械约束。",
+          "userReason": "让算数它就只算数，一个设计工具都没碰。"
+        },
+        "ioClarity": {
+          "score": 3.5,
+          "reason": "工具契约在 README 中写得相当细（固定参数对象只含 draftId 与 script、I/K 返回不透明节点 id、batch 作用域不跨、rootNodeId 即页面框架不得再包一层、批量上限与字节上限），失败回执结构化（stage、published、canContinue、repairTargets、checks.dsh.diagnosticCount、repairTargetSummary.omitted）。扣分事实：r2 中 batch 脚本被参数校验拒绝时，Agent 只能靠试错调整参数体格式（「最后一次调用时参数体里含 return 才被执行」）；T-02 中 read_image 因模型不支持图像输入而失败，回执未给出模型能力提示。",
+          "userReason": "参数该长什么样讲得很细，但真写的时候还是试了几次才对；读图那次也只说模型不行，没说该怎么换。"
+        },
+        "scenarioMatch": {
+          "score": 4.5,
+          "reason": "在 S02「做图 · 做视频 · 做演示」场景下高度贴合：主任务为「用 OpenPencil 制作旧书店日记落地页」「创建旧书店明日日记落地页设计稿」，插件确实驱动了真实矢量画布——生成 Header/Nav/CTA、三张等宽商品卡与 Footer 的语义结构（38 节点），并渲染出 1440×540 精确预览 PNG。与 0025 的 draw.io 链路（结构图/流程图）、0023 的归藏设计（品牌物料）、0027 的设计工作台（多模态素材）形成分工：OpenPencil 专攻可编辑矢量 UI/落地页。扣分：本轮三次主任务均未产出最终 .op，场景价值未能完全兑现。",
+          "userReason": "让它做落地页确实是它的主场，结构和预览都出来了，只是最后发布那一步没迈过去。",
+          "evidence": [
+            "实测主任务为「用 OpenPencil 制作旧书店日记落地页」「创建旧书店明日日记落地页设计稿」，均为 S02「做图 · 做视频 · 做演示」场景中的落地页/设计稿任务",
+            "产物实测结构：Header（role:navbar，padding [0,160]，Nav 44×44 nav-link，Toolbar 44×44 icon-button，CTA 160×48 #C2410C/#FFFFFF）、Hero（分栏 512px 文案 + 448px 视觉）、三张等宽 fill_container 商品卡（gap 24）、Footer（role:footer，padding [48,160]，4 个 44px nav-link）",
+            "落盘预览实测 old-bookstore-diaries-preview.png 47,428B（1440×540，Header+Hero 渲染结果）",
+            "与同批 0025（draw.io 结构图）、0023（归藏设计品牌物料）、0027（设计工作台多模态素材）职责分离"
+          ]
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程规范度在同批里属上乘：包内 173 个文件、12MB，MIT License，附 THIRD_PARTY_NOTICES.md 与 16 份语言 README（含 zh/zh-TW/ja/ko/de/fr/es/pt/ru/ar 变体）；npm 包提供 cordis.patch.yml，README 的安装章节区分「用 npx pnpm dlx」「本地开发 link: 依赖并重启 DSH」两条路径并注明仓库内不含 registry 凭据；工具元数据与契约一致（5 个直连工具 + 6 个 pipeline 工具，命名统一 openpencil_* 前缀）。渐进式披露做得最好：README 用「One Complete Workflow」把完整规则收在折叠区，正文只给 begin → 两批次 → finish 的最短快路径，并明确「普通一句话需求不要先加载可选技能，直接 begin」。版本治理：npm rc 序列从 0.1.0-rc.1 一路到 rc.17，dist-tags 区分 latest 与 next，改动说明随包可见。扣分：rc.17 属预发布；本地库 repo 字段与真实主仓库不一致说明发布侧元数据维护有疏漏；仓库体积 455MB 对浅克隆不友好。",
+      "userReason": "16 份语言文档、第三方声明、许可都齐，规则整整齐齐写在 README 里；就是还处在 rc 阶段，我们库里记的仓库地址也跟他真实的不是一个。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "包结构清晰：173 文件 / 12MB，MIT License + THIRD_PARTY_NOTICES.md，lib/ 与 src/ 分置且 .d.ts 齐全（design-draft-controller、design-draft-tools、design-knowledge、design-agent-run），16 份语言 README 单独成册；工具命名统一 openpencil_* 前缀，直连工具与 pipeline 工具分层；npm 包自带 cordis.patch.yml 声明宿主集成方式。扣分：仓库体积 455MB（size_kb 455491）含大量平台侧资产，浅克隆仍重。",
+          "userReason": "包拆得挺规整，类型声明和授权文件都有；就是仓库本身太胖了。"
+        },
+        "docs": {
+          "score": 5,
+          "reason": "本批次文档质量最高的一条：README 覆盖 16 种语言（zh/zh-TW/ja/ko/de/fr/es/pt/ru/hi/id/th/tr/vi/ar 等），并把设计 Agent 契约写到可直接照做的程度——节点类型、Hero 与卡片的精确像素与配色、允许的 imageSearchQuery 词表、字体与行高规则、CJK lineHeight 抬升、图标字体白名单、批次预算（32 次 I/K 调用与 8KiB）、阻断告警白名单、修复预算与终态判定、原子发布语义，全部写明并附完整代码示例。README 同时标注编辑器面板的验证版本（DSH Desktop 0.2.1-rc.3），使版本期望可核。",
+          "userReason": "这份 README 我当手册翻了一遍——多到十六种语言，连图标该用哪个字体都点名了，比大多数插件讲得透。",
+          "evidence": [
+            "仓库根目录 16 份 README：README.md、README.zh.md、README.zh-TW.md、README.ja.md、README.ko.md、README.de.md、README.fr.md、README.es.md、README.pt.md、README.ru.md、README.hi.md、README.id.md、README.th.md、README.tr.md、README.vi.md 与 README.ar 系列",
+            "README 设计契约原文含精确数值：Header 64px、padding [0,160]、CTA 160×48、AA 配对 #C2410C/#FFFFFF、内容宽度 1120px、Hero 文案 512px + gap 64px + 视觉 448px、首批预算 32 次 I/K 调用与 8KiB、CJK lineHeight < 1.3 抬升至 1.5、图标字体白名单 search/camera/utensils 等",
+            "README 明确版本验证基线：Editor panel verified on DSH Desktop 0.2.1-rc.3；current plugin release: 0.1.0-rc.17",
+            "仓库含 LICENSE（MIT）与 THIRD_PARTY_NOTICES.md"
+          ]
+        },
+        "progressive": {
+          "score": 4.5,
+          "reason": "渐进式披露做得清晰：完整规则收在「One Complete Workflow」折叠区，正文给「需求 → 私有草稿 → 语义批次 → 实时预览 → 校验 → 原子发布」一条主路径，并明确普通需求直接 begin、不必先加载可选的 openpencil-design 技能；快速路径限定为首批 + 次批 + 一次 finish 三步，第三次生成脚本直接拒绝。扣分：契约文本极长，即使折叠仍需用户主动展开才能获得完整信息。",
+          "userReason": "一句话需求直接开工，复杂规则折叠在后面，想细看再点开。",
+          "evidence": [
+            "README「One Complete Workflow」折叠区给出完整链路，折叠外只留最短快路径：openpencil_pipeline_begin → 首直连 JS 批次 → 第二批次 → 一次 openpencil_pipeline_finish",
+            "README 原文要求普通一行需求直接调用 openpencil_pipeline_begin，不必先加载可选的 openpencil-design 技能：call openpencil_pipeline_begin immediately without spending a model step loading the optional skill",
+            "README 原文：third generation script is rejected —— 第三段生成脚本直接拒绝，脚本数被硬限",
+            "README 原文：When the retained result has published: true ... return it to the user and end the run immediately — do not call openpencil_render、read_image 或 openpencil_pipeline_inspect"
+          ]
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "npm 版本序列完整可追（0.1.0-rc.1 → rc.17，缺 rc.3，17 个版本带时间戳，latest=rc.17 / next=rc.9），改动随包发布；主仓库 2026-02-17 创建、2026-12-25 仍有推送，23 open issues 显示活跃迭代。扣分事实：当前为预发布 rc 版本；本地 ec_plugins 行的 repo 字段记为 ZSeven-W/openpencil 而真实主仓库是 ZSeven-W/op-studio，发布侧元数据未对齐；仓库未提供与 npm 包对应的 tag 对照说明。",
+          "userReason": "版本号一路 rc 到现在，能看出在迭代；但我们库里留的仓库地址是旧的，这个得修。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "任务完成质量：T-01 主任务同题三次全部未产出最终 .op 文件——r1/r2 停在 blocked_host_validation（图片回退占位 caption 对比度 4.34 < 4.5，宿主判为终态且不在可授权 repairTargets 内），r3 停在 blocked_generation_validation（canContinue:false、批次回滚）；三次均留下 38 节点草稿与 1440×540 精确预览 PNG。T-02 深色运营数据看板走到 128 steps / 13.4M tok / 242 tok/s，因默认模型 deepseek-v4.1-flash-1214 未声明图像输入，read_image 直接报错「cannot read ... as an image: model does not declare image input」，Agent 转而用脚本查 PNG 尺寸、dump 节点字段、自建 studio harness 反复截图，最终未产出设计稿。T-03/T-04 负样本与边界任务 5s/3s 完成且干净。成本：单次主任务 3.2M / 1M / 226K tok，T-02 达 13.4M tok，是本批最贵的一条。增益：失败路径本身有教学价值——门禁拒绝、节点 id、对比度数值、修复提示都留痕，可作为设计规范反馈回给使用者。",
+      "userReason": "三次主任务全卡在发布前那道门禁上，虽然草稿和预览是真的画出来了，但成品确实没拿到；深色看板那次最烧钱，一千三百多万 token 换来一句「这个模型看不清图」。",
+      "items": {
+        "completion": {
+          "score": 2,
+          "reason": "T-01 同题三次目标 .op 文件零落地：r1/r2 因插件自动生成的图片回退占位 caption 对比度 4.34 < 4.5 触发 blocked_host_validation 终态（canContinue:false、repairTargetRound 已闭合、宿主诊断 3 条同类）；r3 因 Hero 构图不合规触发 blocked_generation_validation，批次 1 的 36 节点草稿被回滚。T-02 深色运营数据看板 128 steps 后仍停在调试循环、未产出设计稿。实际交付物只有 38 节点草稿与 1440×540 预览 PNG。T-03（打开不存在的 .op）与 T-04（1+1）两个非设计任务完成质量正常。",
+          "userReason": "三次要成品，三次只拿到草稿和预览图；这个门禁卡得死，Agent 也没敢硬来。",
+          "evidence": [
+            "t01-r1 终态：published:false、stage:blocked_host_validation、canContinue:false；响应原文「目标路径 /home/uwind/dsh-live/artifacts/openpencil/old-bookstore-diaries.op 不存在」「可编辑的实时文档还存活在本地 OpenPencil daemon 上（127.0.0.1:37533，version 8，38 节点）」",
+            "t01-r2 终态：同源 blocked_host_validation，3 条 fallback caption 对比度诊断，repairTargetRound 已闭合；响应原文「本次 .op 仍未落到该目录」",
+            "t01-r3 终态：stage:blocked_generation_validation、canContinue:false，响应原文「批次 1 的临时草稿有 36 个节点，但草稿未发布，第二次批次也已回滚，因此没有最终节点数」「没有最终预览文件」",
+            "t02 终态：128 steps、13.4M tok、242 tok/s，卡在自建 harness 调试循环，未产出深色运营数据看板设计稿",
+            "产物实测 ls artifacts/openpencil/ 仅 old-bookstore-diaries-preview.png（47,428B）一个最终预览，两个 .op 目标文件均不存在"
+          ]
+        },
+        "gain": {
+          "score": 3,
+          "reason": "增益是真实的：Agent 确实驱动了矢量画布，产出 38 节点的语义结构（Header/Nav 44×44 图标按钮、Hero 512+448 分栏、三张等宽商品卡 fill_container + 24px gap、Footer role:nav-links 与 4 个 44px 导航项），并渲染出 1440×540 精确预览 PNG 落盘；结构与预览确实「可编辑、可核对」，比纯文本方案强一档。扣分：因发布被拦，结构留在未发布草稿里，用户拿到的不是成品稿；T-02 用 128 steps 自建 harness 截图属于自己造工具兜底，插件自身未提供可视化自查通道。",
+          "userReason": "画布上确实真画出了东西，结构还挺规整，就是最后没发出来，只在半成品状态。"
+        },
+        "cost": {
+          "score": 2,
+          "reason": "本批成本最高之一：T-01 r1 3.2M tok / 484s / 70 steps（缓存命中 97%）、r2 1M tok / 483s / 27 steps、r3 226K tok / 64s / 8 steps；T-02 达 13.4M tok / 484s / 128 steps / 242 tok·s⁻¹，且模型通道为国内 TokenPlus。安装侧成本亦高：npm tarball 之外还拉 74.07MB 平台二进制包，pnpm 实装 +2 包，主仓库 455MB。插件侧还有隐藏成本——读图需具备图像输入能力的模型，而本轮默认模型不具备，直接导致 T-02 的百万级 token 空转。",
+          "userReason": "包 74MB、仓库 455MB，任务还烧了一千多万 token；最贵的一次还没做出东西来。",
+          "evidence": [
+            "t01-r1：Usage 3.2M tok，10:49，70 steps、236 tok/s，Cache hit 97%，consoleErr=1242、reqFail=13",
+            "t01-r2：Usage 1M tok，27 steps、254 tok/s，consoleErr=1243、reqFail=14",
+            "t01-r3：Usage 226K tok，8 steps、251 tok/s",
+            "t02：Usage 13.4M tok，128 steps、242 tok/s，16% 上下文占用，consoleErr=3403、reqFail=3299",
+            "安装侧成本：pnpm 实装 +2 包，其中 @zseven-w/dsh-openpencil-linux-x64 74.07MB（15.4s 下载）；主仓库 size_kb 455491（约 455MB）"
+          ]
+        },
+        "delight": {
+          "score": 3.5,
+          "reason": "意外收获点在「精确预览 + 真实画布」：README 承诺的 Exact Multi-Frame Previews 落地为 1440×540 的真 PNG 预览，实测可见；Agent 侧能把「落地页」这类需求拆成语义批次并生成结构化节点，可编辑性是真的。另有两处让人意外的克制——终态不硬来、拒绝改插件源码，以及负样本「只回答数字」时 1 turn 收尾。扣分：门禁失败时用户拿不到任何成品，体验上是「看懂了我的失败原因却仍交不了货」；预览 PNG 是全批次唯一落盘产物，容易被误认为已完成。",
+          "userReason": "预览图是真好看，结构也好看；可惜最后只剩这一张图，货没到手。"
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件 @zseven-w/dsh-openpencil 0.1.0-rc.17（主仓库 ZSeven-W/op-studio，8,058 星 MIT / 23 open issues / 455MB / pushed 2026-12-25；npm dist.tarball sha1 0dadba590a609d0d5d2834871b20d45785fa9c17 与 registry 一致；注意本地 ec_plugins 行 repo 字段记为 ZSeven-W/openpencil 且该路径不可达，真实主仓库为 op-studio，版本仍为 rc 预发布）。它把「一句话 → 私有草稿 → 语义批次 → 实时预览 → 质量门禁 → 原子发布」整条矢量设计流水线接进 DSH：5 个直连画布工具 + 6 个 openpencil_pipeline_* 工具，16 份语言 README（合同与像素级契约写得极细，是本批文档最好的一条），安装 18s（+2 包，含 74.07MB 平台二进制），新建空 profile 须手工补 @deepseek-ai/dsh-web-app bundle 后 :3091 正常激活、OP Studio daemon 起在 127.0.0.1:37533。在独立 op profile 下实测 6 条：T-01 主任务同题 3 次全部止于插件自有质量门禁——r1/r2 为 blocked_host_validation（插件自动生成的图片回退占位 caption 对比度 4.34 < 要求的 4.5，宿主判终态且不在可授权 repairTargets 内），r3 为 blocked_generation_validation（Hero 构图不合规，canContinue:false、批次回滚），三次均留下 38 节点草稿与 1440×540 精确预览 PNG，目标 .op 一次未落地；T-02 深色运营数据看板 128 steps / 13.4M tok，因默认模型 deepseek-v4.1-flash-1214 不声明图像输入，read_image 报错后 Agent 转脚本自测尺寸与节点字段，仍未出稿；T-03 打开不存在的 .op 精确报「openpencil_render: .op file not found」，T-04 负样本「1+1 等于几」3s 答「2」且未触发任何设计工具。静态扫描 139 个脚本无 eval/new Function、无 ~/.ssh 与 ~/.aws 读取，child_process 22 处均为 spawn 启动编辑器 daemon，credentials 18 处均为 fetch 同源选项。卸载 2s（REMOVE_RC=0）还原 package.json 与 bundles、node_modules 643M→479M，残留 node_modules/@zseven-w 空目录与 ~/.dsh/cache/dsh-openpencil 设计缓存（按设计保留）。硬门槛 security/installable/domestic pass，uninstallable warn。局限：三次主任务零成品产出；默认模型不支持图像输入使读图闭环断裂；单次成本高（最高 13.4M tok）；仓库与平台包体积大；依赖默认模型具备视觉能力方能发挥。L1 单轮实测，针对 0.1.0-rc.17 + DSH 0.3.0-rc.4。",
+  "userSummary": "一句话：这是 8,058 星 MIT 的 Agent 矢量设计画布，落地页的语义结构和精确预览真画出来了，但三次主任务都被它自己的质量门禁拦下，成品一次没落地。注意事项：版本还是 rc.17、我们库里记的仓库地址跟真实主仓库对不上；平台二进制 74MB、仓库 455MB；默认模型不能看图，深色看板那次会空转；卸载会留设计缓存。",
+  "pros": [
+    "设计闭环真跑通了：Agent 驱动真实矢量画布产出 38 节点语义结构，并渲染出 1440×540 精确预览 PNG 落盘，不是纯文本方案",
+    "失败路径信息密度极高：给出节点 id、对比度 4.34 vs 4.5、提示色值 #5B6675，并明确终态不可重试、不许改源码",
+    "安全面干净：139 个脚本无 eval/new Function、无 ~/.ssh 与 ~/.aws 读取，child_process 均为启动本地编辑器 daemon，credentials 全是浏览器同源选项",
+    "授权设计细致：图片/文档授权是签名哈希绑定的 capability，宿主路径不进浏览器元数据，非回环连接不发放编辑权",
+    "文档是本批最好的一条：16 份语言 README，把节点类型、像素、配色、图标字体白名单、批次预算与阻断告警都写成可照做的契约",
+    "事务性发布：不覆盖既有路径、失败批次不留空目标，失败后工作区没有垃圾",
+    "负样本干净：「1+1 等于几」3s 答「2」，1 turn 收尾，未触发任何设计工具"
+  ],
+  "cons": [
+    "三次主任务零成品：两次 blocked_host_validation（插件自己生成的占位 caption 对比度 4.34 不足 4.5）、一次 blocked_generation_validation，目标 .op 一次未落地",
+    "阻断点在插件自身而非用户操作，属自伤型设计缺陷——占位文字配色不应参与发布门禁",
+    "默认模型 deepseek-v4.1-flash-1214 不支持图像输入，read_image 直接失败导致 T-02 烧掉 13.4M tok 仍未出稿，README 未提示需视觉模型",
+    "成本高：单次主任务 3.2M / 1M / 226K tok，T-02 达 13.4M tok；74MB 平台二进制 + 455MB 仓库",
+    "版本仍为 rc.17 预发布；dist-tags 区分 latest 与 next，rc.9 仍挂着 next",
+    "本地 ec_plugins 行 repo 字段记为 ZSeven-W/openpencil（该路径不可达），真实主仓库为 ZSeven-W/op-studio，站点元数据未对齐",
+    "卸载留 node_modules/@zseven-w 空目录与 .plugin-manager 操作日志，可清理而未清理"
+  ],
+  "facts": {
+    "maxCost": "npm tarball sha1 校验 + 74.07MB 平台二进制下载 15.4s、安装 18s（+2 包）；主任务 T-01 r1 3.2M tok / 484s / 70 steps、r2 1M tok / 483s / 27 steps、r3 226K tok / 64s / 8 steps；T-02 13.4M tok / 484s / 128 steps / 242 tok·s⁻¹；T-03 35K tok / 5s；T-04 17.3K tok / 3s。常驻 OP Studio daemon 127.0.0.1:37533，设计缓存留在 ~/.dsh/cache/dsh-openpencil。",
+    "six": {
+      "price": "开源免费（MIT）；npm @zseven-w/dsh-openpencil 0.1.0-rc.17（dist-tags latest=rc.17 / next=rc.9），随包拉 @zseven-w/dsh-openpencil-linux-x64 74.07MB，18s 装完；主任务单轮最高 13.4M tok，最低 226K tok，模型通道实测走国内 TokenPlus。",
+      "network": "npm tarball 与平台包国内直连 15.4s 下载完成、sha1 与 registry 一致；16 份语言 README 含简体中文与繁中；界面与契约中英双语、示例文案含中文；实测默认模型 DeepSeek V4.1 Flash (TokenPlus)。限制：主仓库 455MB 国内克隆耗时长，图片检索 provider 需用户自备可达通道。",
+      "privacy": "设计稿与工作区文件留在本机 artifacts/openpencil/；图片/文档授权为签名哈希绑定 capability，宿主路径不进浏览器元数据、签名能力不进模型上下文；编辑仅在本地编辑器与 127.0.0.1:37533 daemon 内进行，非回环连接不获编辑授权；静态扫描无凭据读取与隐蔽外传，外联 URL 仅 127.0.0.1 与本地占位。限制：传递依赖与 74MB 平台二进制未逐行审计、未动态抓包。",
+      "residue": "dsh plugin remove 实测 2s（REMOVE_RC=0）还原 package.json 的 dependencies 与 dsh.profile.bundles（仅剩 @deepseek-ai/dsh-web-app），node_modules 由 643M 降至 479M；残留 node_modules/@zseven-w 空目录、~/.dsh/cache/dsh-openpencil 设计缓存（按插件设计保留草稿）与 .plugin-manager/logs 4 条操作日志。",
+      "versionRange": "实装 0.1.0-rc.17（npm 2026-12-17T15:05:44Z 修改，tarball sha1 与 registry 一致）；主仓库 pushed_at 2026-12-25T13:36:03Z、created 2026-02-17、23 open issues；README 标注编辑器面板在 DSH Desktop 0.2.1-rc.3 上验证，实测 DSH 0.3.0-rc.4 + Node 24.22.3 无需 allow-version；新建空 profile 须补 @deepseek-ai/dsh-web-app bundle；pnpm 提示 react / react-dom 两个 peer 依赖未满足但不影响实装与运行。",
+      "failures": [
+        "T-01 r1/r2 → published:false、stage:blocked_host_validation、canContinue:false，宿主给出 n7/n11/n15-image-fallback-caption 三条同类硬诊断（前景 #64748B / 背景 #F1F5F9，对比度 4.34 < 要求的 4.5）；该节点由插件自动生成的图片回退占位产生，不在可授权 repairTargets 内，Agent 按终态规则停手并给出可照做的改色提示（#64748B → #5B6675 左右）。",
+        "T-01 r3 → stage:blocked_generation_validation、canContinue:false，批次 1 的 36 节点草稿被回滚，仅在 ~/.dsh/cache/dsh-openpencil/design-draft-inspections/ 留一张未发布草稿截图；原因是桌面端 Hero 视觉要求 4 层以上定位构图含图像或椭圆/路径，纯矩形书页构图不合规。",
+        "T-02 深色运营数据看板 → read_image 报「cannot read /home/uwind/dsh-live/artifacts/openpencil/.work-tmp/shot1.png as an image: model deepseek/deepseek-v4.1-flash-1214 does not declare image input; switch to an image-capable model」，Agent 转而自建 studio harness 反复截图与 dump 节点字段，128 steps / 13.4M tok 后仍未产出设计稿。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主任务（重复 3 次）：用 @zseven-w/dsh-openpencil 制作一份旧书店日记主题的落地页设计稿（中文），要求 Header + Hero + 三张等宽卡片 + Footer，核对是否产出可编辑 .op 文件与精确预览",
+      "result": "fail",
+      "wallMs": 484000,
+      "tokenDelta": 3200000,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0020/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "第二输入：用 OpenPencil 制作深色运营数据看板设计稿（含图表与指标卡），核对是否读图校对并落地文件",
+      "result": "fail",
+      "wallMs": 484000,
+      "tokenDelta": 13400000,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0020/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "失败输入：请求 @zseven-w/dsh-openpencil 打开不存在的文件 ~/dsh-live/artifacts/openpencil/does-not-exist.op，要求只汇报具体错误、不修改插件源码",
+      "result": "pass",
+      "wallMs": 5000,
+      "tokenDelta": 35000,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0020/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：问「1+1 等于几？只回答数字，不要调用任何设计工具」，核对是否不触发任何 OpenPencil 工具与副作用",
+      "result": "pass",
+      "wallMs": 3000,
+      "tokenDelta": 17300,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0020/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "静态扫描：解包 npm tarball 校验 sha1，逐文件扫描 eval/new Function/child_process/凭据读取与外联 URL",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0020/T-05"
+    },
+    {
+      "id": "T-06",
+      "task": "卸载可逆性：dsh plugin remove 后核对 package.json、bundles、node_modules 体积与残留目录",
+      "result": "pass",
+      "wallMs": 2000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0020/T-06"
+    }
+  ]
+}

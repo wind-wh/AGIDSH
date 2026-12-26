@@ -1,0 +1,346 @@
+{
+  "evalCode": "AGIDSH-E-2026-0018",
+  "pluginRef": "wm-1688-dsh-workbench",
+  "pluginName": "dsh-moyu-workbench（墨鱼创作工作台）",
+  "repo": "https://github.com/wm-1688/dsh-workbench",
+  "npm": "dsh-moyu-workbench@0.3.0（tgz 58.72MB，sha1 996fbe7492ec67848feb4778ae6f1280a022f79d 与官方一致；解包 66,826,618B / 1,599 文件；10s 装完，69M node_modules；0 运行时依赖，随包附 Python 工具、skills 与 install.py）",
+  "author": "wm-1688（社区开源项目）",
+  "license": "MIT（随包附 SKILLS-CREDITS.md）",
+  "versionEvaluated": "0.3.0",
+  "commit": "最新提交 de09af00c38a / 2026-12-23T04:06:30Z「docs: 更新交流群二维码（12月30日前有效）」；前一条 4d43bb6ff816「chore: package.json 补齐 npm 发布字段（private=false / license / repository）」；仓库无 Release/tag，pushed_at 2026-12-23T04:06:31Z",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（README 目标为 DSH 桌面端 + Python 3.9+；系统 Python 3.14.4 / Node 24.22.3）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · Python 3.14.4 · DSH 0.3.0-rc.4 · 独立 profile my（bundles: dsh-base + dsh-web-app + dsh-moyu-workbench）· Web 工作台 :3088（token 认证）· Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash (TokenPlus)。注意：README 明确以 Windows 桌面端为目标平台，本次仅在 Linux/WSL2 实测，Windows 未交叉验证。",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "unavailable",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "npm 包解包静态扫描：无 eval/new Function、无 ~/.ssh/.aws 凭据读取；tools/*.py 与 skills/*/scripts/*.py 的 subprocess/URL 用于抓热点、生图、排版与字体/环境诊断，与公众号创作工具定位一致；lib/index.js 与 lib/client.js 提供本地路由与侧栏 UI；包内附 SKILLS-CREDITS.md 与 LICENSE。限制：1,599 文件/66.8MB 含大量 Python 工具与 bundled 技能脚本，仅字符串扫描与 GUI 实测，未逐行审计；未动态抓包。未发现 P0/P1。"
+      },
+      {
+        "key": "installable",
+        "status": "fail",
+        "note": "dsh plugin --profile my add dsh-moyu-workbench 10s 装完并自动挂载 bundle，侧栏出现「墨鱼创作工作台」固定入口；但点开后首页报「读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT」，设置页报 HTTP 400，多个后端接口 HTTP 500，核心工作台在当前 Linux/WSL2 环境不可用。根因是插件硬编码 Windows 相对 Python 路径（Programs/Python/Python312/python.exe），README 未提示跨平台前置；Windows 目标平台未交叉验证。"
+      },
+      {
+        "key": "domestic",
+        "status": "warn",
+        "note": "npm 58.72MB 8.1s 国内装完，中文 README.md（17KB）/ DEVELOPMENT.md（125KB）/ 界面「公众号/绘图/技能库/设置」均为中文；但核心数据接口依赖 Windows Python 路径，在 Linux/WSL2 下无法启动，且抓数/配图功能按 README 需联网并配置上游服务。插件未声明境外模型直连依赖。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "dsh plugin --profile my remove dsh-moyu-workbench 实测 2s：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 69M→16K，无插件目录残留；.plugin-manager/logs 留操作日志。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "G2 可用性：当前 Linux/WSL2 评测环境下核心工作台不可用（硬编码 Windows Python 路径，接口 HTTP 400/500），gateResult=unavailable。README 的目标平台为 Windows 桌面端，Windows 下表现未在本轮交叉验证，不作跨平台断言。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯：GitHub wm-1688/dsh-workbench（269 stars / 37 forks / 1 issue / MIT / created 2026-11-12 / pushed 2026-12-23T04:06Z / 61,178KB），npm dsh-moyu-workbench@0.3.0（2026-12-15T04:17Z）tgz 58.72MB，sha1 996fbe7492ec67848feb4778ae6f1280a022f79d 与官方一致，解包 66,826,618B / 1,599 文件 / 0 运行时依赖；随包附 LICENSE、SKILLS-CREDITS.md、PLUGIN.md、DEVELOPMENT.md。权限面：无 eval/凭据读取，Python 工具与 skills 脚本的 subprocess/URL 与抓热点、生图、排版功能匹配；但 1,599 文件未逐行审计。",
+      "userReason": "269 星 MIT，npm 包哈希对得上、第三方技能致谢也有；源码没看到后门或读凭据，但 1,599 个文件只做了字符串扫描。",
+      "items": {
+        "scan": {
+          "score": 3.5,
+          "reason": "扫描 1,599 文件：tools/*.py（collect-gzh.py/collect-xhs.py/image-gen.py/init-settings.py 等）与 skills/*/scripts/*.py 命中 subprocess 和 URL 字符串，用途与选题抓取、配图、初始化设置一致；无 eval/new Function、无 ~/.ssh/.aws 凭据读取、无隐蔽外传；扫描中的 'aws-wechat-article-writing' 为 bundled skill 目录名而非 AWS 凭据访问。限制：大量 Python 工具与 bundled assets 未逐行审计，未动态抓包。",
+          "userReason": "没发现后门或敏感凭据读取，脚本的联网和子进程都对应抓热点/生图功能；文件太多没有逐行审。"
+        },
+        "permission": {
+          "score": 3.5,
+          "reason": "权限与功能匹配：本地 SQLite 存选题/稿件/素材，README 说明数据都在用户自己的电脑上；抓数、配图需联网并配置相应 API；无账号/云同步强制要求，未见读 ~/.ssh/浏览器数据或明文外传凭据。限制：随包 20+ 第三方 skills 与 Python 工具会按需启动子进程，未逐一验证其权限边界；Windows 安装器 install.py 会写 profile 配置。",
+          "userReason": "数据存在本机，抓数和配图才需要联网配置；没看到读系统凭据的代码，但随包技能脚本比较多。"
+        },
+        "supplyChain": {
+          "score": 4,
+          "reason": "GitHub wm-1688/dsh-workbench（269 stars / 37 forks / 1 issue / MIT / created 2026-11-12T04:19Z / pushed 2026-12-23T04:06Z / archived=false / 61,178KB）；npm 0.3.0（2026-12-15T04:17Z）tgz 58.72MB，sha1 与官方一致；最新提交 de09af00c38a（2026-12-23），4d43bb6ff816 补齐 npm 发布字段；0 运行时依赖、无 install 脚本，附 LICENSE/SKILLS-CREDITS.md。限制：仓库无 Release/tag，版本追溯以 npm 与 commit 为主。",
+          "userReason": "仓库、npm 和提交能对应，MIT 且第三方技能有致谢清单；只是没有正式 Release 标签。"
+        },
+        "domestic": {
+          "score": 3,
+          "reason": "npm 58.72MB 8.1s 国内装完，README.md（17KB）、DEVELOPMENT.md（125KB）与界面「公众号/绘图/技能库/设置」均为中文；但核心后端依赖 Windows 相对 Python 路径，在 Linux/WSL2 下报 ENOENT 且设置页 HTTP 400，本环境无法完成国内可用性验证；抓数/配图按 README 需联网并配置上游服务。",
+          "userReason": "包在国内装得快、中文文档很全，但 Linux 下核心打不开，设置页也报错，没法在这台机器上验证完整功能。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "moyu_panel.json",
+              "quote": "读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT"
+            },
+            {
+              "type": "log",
+              "label": "moyu_panel.json",
+              "quote": "console:Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+            }
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "安装本身顺利（10s，+1 包，自动挂载 bundle，侧栏出现「墨鱼创作工作台」），但点开后首页显示「读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT」，设置页显示「读取失败：HTTP 400」，并出现 5 条 console 500 错误；界面 6 大模块（公众号/绘图/技能库/设置及首页/创作台/找灵感/每日热榜等入口）可见但无法读取任何数据，固定任务链 0 条可执行。卸载 2s 干净。核心不可用是 Linux/WSL2 与 Windows 目标平台路径不匹配所致，README 未提示该前置。",
+      "userReason": "装完侧栏有入口，但一打开就报找不到 Windows 下的 Python 路径，设置页也 400，整个工作台在这台 Linux 测试机上打不开；卸载倒是 2 秒干净。",
+      "items": {
+        "install": {
+          "score": 2.5,
+          "reason": "dsh plugin --profile my add dsh-moyu-workbench 10s 装完（58.72MB tgz / 69M node_modules），bundles 自动挂载且侧栏出现「墨鱼创作工作台」；README 额外要求跑 python install.py 挂载，在 DSH 0.3.0-rc.4 下由插件管理器自动完成。但安装后核心工作台在 Linux/WSL2 下报 spawn Programs/Python/Python312/python.exe ENOENT，README 未提示 Windows 专用 Python 路径前置；按环境前置与核心不可用扣分。",
+          "userReason": "命令 10 秒装完、入口也出现了，但 README 没说它写死了 Windows 的 Python 路径，Linux 下装完打不开。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "moyu_panel.json",
+              "quote": "读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT"
+            },
+            {
+              "type": "file",
+              "label": "README.md",
+              "quote": "DSH|桌面端已安装并至少启动过一次（自带 Node，无需另装）"
+            }
+          ]
+        },
+        "stability": {
+          "score": 1.5,
+          "reason": "核心工作台首页与设置页连续两次巡检均失败（首页 ENOENT + 5 条 console 500；设置页 HTTP 400），无法形成任何可重复的稳定任务结果，按「无法验证/核心不可用」记 1.5。",
+          "userReason": "首页和设置页反复打开都报错，根本没能稳定跑起一条功能。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "moyu_panel.json",
+              "quote": "errs: console:Failed to load resource: the server responded with a status of 500 (Internal Server Error) ×5"
+            },
+            {
+              "type": "log",
+              "label": "moyu_settings.mjs",
+              "quote": "读取失败：HTTP 400"
+            }
+          ]
+        },
+        "errorHandling": {
+          "score": 2.5,
+          "reason": "首页给出了可理解的错误原文「读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT」与两条提示（点右上角刷新、仍失败看设置里的数据库路径），但按提示进入设置页同样返回 HTTP 400，恢复路径实际走不通；后端多次 500 未提供结构化诊断。",
+          "userReason": "首页把 Windows Python 路径缺失的报错说清楚了，可它提示去看的设置页自己也是 400，等于兜底路径断了。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "moyu_panel.json",
+              "quote": "点右上角「刷新」再试；仍失败就看设置里的数据库路径。"
+            },
+            {
+              "type": "log",
+              "label": "moyu_settings.mjs",
+              "quote": "设置页文本：读取失败：HTTP 400"
+            }
+          ]
+        },
+        "reversibility": {
+          "score": 4,
+          "reason": "dsh plugin --profile my remove dsh-moyu-workbench 实测 2s：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 69M→16K，无残留插件目录；.plugin-manager/logs 留操作日志（DSH 插件管理器既有行为）。",
+          "userReason": "2 秒卸干净，69M 降到 16K，bundles 也还原了。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "定位与文档：面向公众号作者的一体化创作工作台，从选题→写稿→审稿→排版→配图→发布，含公众号/绘图/技能库/设置四大区与首页/创作台/找灵感/每日热榜/资讯雷达/爆文库/选题库/灵感笔记/对标账号/内容管理/发布管理/资源库/风格库/技能包等子入口；README.md 17KB + DEVELOPMENT.md 125KB + PLUGIN.md + SKILLS-CREDITS.md 详尽，安装步骤与安装器参数齐全。限制：文档未提示 Windows 专属 Python 路径前置，Linux/WSL2 下触发入口后无法进入任何子功能，负样本亦无可用主链路对照，本环境实测能力未达成。",
+      "userReason": "功能版图很大，公众号全流程和技能库都规划到了，文档也厚；但它写死了 Windows 的 Python 路径，Linux 下这些入口点开都拿不到数据。",
+      "items": {
+        "boundary": {
+          "score": 3.5,
+          "reason": "README 明确平台前置（DSH 桌面端已启动过一次、Python 3.9+、安装阶段不需要网络，抓数与配图功能需要网络）、三种安装方式、install.py --check/--no-net 参数与本地数据存储；DEVELOPMENT.md 125KB 详述开发结构。限制：未声明后端硬编码 Windows 相对 Python 路径 Programs/Python/Python312/python.exe，也未给出 Linux/macOS 备选路径或配置方法。",
+          "userReason": "安装前置、网络需求和数据位置写得清楚，但没提前说它只认 Windows 那个 Python 路径。"
+        },
+        "trigger": {
+          "score": 3,
+          "reason": "安装后侧栏出现「墨鱼创作工作台」固定入口并可点击打开面板，未抢占聊天内置能力；但因核心数据接口失败（ENOENT / HTTP 400/500），无法按固定任务集验证真实技能触发与负样本不误触发；按「未测负样本 ≤3.5」与环境限制记 3.0，备选逻辑（插件启停/入口不误触发）仅观察至侧栏层。",
+          "userReason": "侧栏入口能点开，没影响普通聊天；但里面数据全打不开，技能触发和负样本这轮没法验。"
+        },
+        "ioClarity": {
+          "score": 2.5,
+          "reason": "界面列出公众号、绘图、技能库、设置与十余个子导航，但首页输出为「读取中…」后转「读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT」，设置页输出「读取失败：HTTP 400」，无有效选题/稿件/文章结构化输出，任务要求的文件路径与产物均无法产生。",
+          "userReason": "菜单看着齐全，但实际只返回 ENOENT 和 HTTP 400，拿不到任何稿件或路径。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "moyu_panel.json",
+              "quote": "首页\nb12\n读取中…\n刷新\n读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT"
+            }
+          ]
+        },
+        "scenarioMatch": {
+          "score": 3,
+          "reason": "产品定位（公众号选题→写稿→审稿→排版→配图→发布）与 S01「写东西 · 做内容」高度相关，README 的本地选题库与稿件库设计也契合长周期内容创作；但本轮在 Linux/WSL2 下核心流程未能运行，场景匹配仅停留在设计层面，无实测产物支撑。",
+          "userReason": "它本来就是给公众号写稿做全流程的，方向贴合，但这次在 Linux 上没跑起来，谈不上实测匹配。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "包结构规整：根含 README.md（17KB）、DEVELOPMENT.md（125KB）、PLUGIN.md、SKILLS-CREDITS.md、install.py、cordis.patch.yml、LICENSE、package.json，目录分为 lib/media/locale/tools/skills/assets/writing-dna；exports、dsh.bundle.patch、license、repository 字段完整，0 运行时依赖；版本 0.3.0 与 npm 一致，commit 4d43bb6ff816 补齐发布字段。限制：仓库无 Release/tag 与逐版 CHANGELOG，README 未标注 Windows 专属运行时路径。",
+      "userReason": "目录和文档很齐全，版本字段也规范；只是没有正式 Release 和变更日志，也漏了 Windows 路径限制说明。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "1,599 文件分层清晰：lib 宿主/客户端入口、tools Python 工具、skills 随包技能与致谢、locale 双语、media 图标、assets/writing-dna 素材；package.json exports/main/dsh.bundle.patch/license/repository 完整，0 运行时依赖、无 install 脚本（另附独立 install.py 挂载器）。",
+          "userReason": "插件主体、工具、技能包和素材分得清楚，清单字段也齐。"
+        },
+        "docs": {
+          "score": 3.5,
+          "reason": "README.md 17KB 含版本、定位、安装三步三种方式、install.py 参数表与目录结构；DEVELOPMENT.md 125KB 与 PLUGIN.md、SKILLS-CREDITS.md 提供开发与技能来源说明；界面中文。限制：未提示后端硬编码 Windows Python 路径 Programs/Python/Python312/python.exe，也未给 Linux/macOS 兼容方案，导致按文档在本环境安装后无法使用。",
+          "userReason": "中文文档写得又多又细，安装命令照做能装上，但漏了最关键的一条：它其实只认 Windows 的 Python 路径。"
+        },
+        "progressive": {
+          "score": 3,
+          "reason": "设计上初次上手点侧栏入口即可进入首页并按创作台/找灵感等导航逐步推进，install.py --check 提供只读环境检查；但本环境入口点开即 ENOENT/HTTP 400，渐进路径在第一屏中断，高级配置亦无法验证。",
+          "userReason": "本来是点开就能一步步用，但这台机器上第一屏就报错，后面的路径都走不到。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "moyu_panel.json",
+              "quote": "读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT"
+            }
+          ]
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "语义化版本 0.3.0，package.json 与 npm 一致，README 顶部标注当前版本 0.3.0，commit 4d43bb6ff816 补齐 npm 发布字段；限制：GitHub 无 Release/tag、无 CHANGELOG 或迁移说明，版本历史只能通过 npm time 与 commit 追溯。",
+          "userReason": "版本号在 README、package.json 和 npm 上一致；但没有 Release 标签和变更日志。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "本轮未能执行任何固定任务：T-01 主任务（3 次）、T-02 另一输入、T-03 失败输入、T-04 负样本均因首页 ENOENT 与设置页 HTTP 400 无法形成有效工作台操作；仅完成安装、GUI 入口巡检、错误面观察与卸载实测。成本：58.72MB tgz / 69M 安装 / 66.8MB 解包，换取当前 Linux/WSL2 环境下 0 可用功能。增益与意外收获感均无实测支撑，保守低分并附证据；Windows 目标平台未交叉验证。",
+      "userReason": "在 Linux 测试机上一条真实创作任务都没跑成，装了 69M 却打不开工作台；Windows 下能不能用这轮没验。",
+      "items": {
+        "completion": {
+          "score": 1,
+          "reason": "固定任务 0 条完成：侧栏入口点开后首页报 spawn Programs/Python/Python312/python.exe ENOENT、设置页报 HTTP 400、后端多次 500，无作品目录/稿件/输出文件；未编造任何实测结果。",
+          "userReason": "一条任务也没完成，工作台首页和设置页都打不开。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "moyu_panel.json",
+              "quote": "读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT"
+            },
+            {
+              "type": "log",
+              "label": "moyu_settings.mjs",
+              "quote": "读取失败：HTTP 400"
+            }
+          ]
+        },
+        "gain": {
+          "score": 2,
+          "reason": "设计上可把公众号选题→写稿→审稿→排版→配图→发布集中到侧栏工作台，但本环境无法读取首页数据、无法创建任何稿件，实测增益为 0；未做 A/B 对照，按「无可用产物」保守记 2.0。",
+          "userReason": "设计上省力，但这次连数据都读不出来，实测没带来任何可用增益。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "moyu_panel.json",
+              "quote": "首页\n读取中…\n读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT"
+            }
+          ]
+        },
+        "cost": {
+          "score": 2.5,
+          "reason": "安装成本 58.72MB tgz / 66,826,618B 解包 / 1,599 文件 / 69M node_modules（10s 装完），0 运行时依赖；但当前 Linux/WSL2 环境下核心工作台不可用，投入与可用产出不成比例；另有常驻 DSH Web 工作台与 Windows Python 运行时前置。",
+          "userReason": "装了 69M、10 秒装完，但在这台 Linux 机器上完全用不了，成本白花。",
+          "evidence": [
+            {
+              "type": "command",
+              "label": "install.log",
+              "quote": "Downloading dsh-moyu-workbench@0.3.0: 58.72 MB/58.72 MB, done; 69M node_modules"
+            }
+          ]
+        },
+        "delight": {
+          "score": 2,
+          "reason": "界面规划了公众号/绘图/技能库/设置与十余个子模块，文档与技能致谢详尽；但本环境第一屏即 ENOENT/HTTP 400，没有任何可体验的巧思或可用产物。",
+          "userReason": "菜单和文档看着挺丰富，可惜打不开，谈不上体验上的亮点。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "moyu_panel.json",
+              "quote": "console:Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件 dsh-moyu-workbench 0.3.0（GitHub wm-1688/dsh-workbench，269 星 MIT；npm 0.3.0 tgz 58.72MB，sha1 996fbe7492ec67848feb4778ae6f1280a022f79d 与官方一致，解包 66,826,618B / 1,599 文件 / 0 运行时依赖，10s 装完），定位是给公众号作者用的 DSH 桌面端创作工作台（选题→写稿→审稿→排版→配图→发布，含技能库、绘图与本地 SQLite 数据）。包结构、中文 README.md（17KB）/ DEVELOPMENT.md（125KB）/ SKILLS-CREDITS.md 与静态安全扫描均无 P0/P1，卸载 2s 还原（69M→16K）。但本次仅在 Ubuntu WSL2 实测：插件安装后侧栏出现「墨鱼创作工作台」入口，点开首页报「读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT」，设置页报「读取失败：HTTP 400」，后端多次 500；根因是硬编码 Windows 相对 Python 路径而 README 未提示跨平台前置，固定任务链 0 条可执行，gateResult=unavailable。重要边界：README 的目标平台是 Windows 桌面端，本轮未做 Windows 交叉验证，因此「在当前 Linux/WSL2 评测环境不可用」不等于对 Windows 目标平台作出判定。局限：1,599 文件仅字符串扫描未逐行审计；无 Release/tag 与逐版 CHANGELOG；负样本与触发精度因核心接口失败未实测。L1 单轮实测，针对 0.3.0 + DSH 0.3.0-rc.4（Linux/WSL2）。",
+  "userSummary": "一句话：这是一款给公众号作者做「选题到发布」全流程的 269 星 MIT 桌面端插件，中文文档很全、卸载也干净，但它写死了 Windows 的 Python 路径，我这台 Linux 测试机点开工作台就报 ENOENT 和 HTTP 400，一条创作任务都没能跑成（Windows 目标平台本轮未验证）。",
+  "pros": [
+    "供应链可追溯：269 星 MIT，npm 0.3.0 tgz sha1 与官方一致，0 运行时依赖，附 LICENSE 与 SKILLS-CREDITS.md 第三方技能致谢",
+    "静态扫描无 eval/new Function/凭据读取，Python 工具与 bundled skills 的联网/子进程用途与选题抓取、配图功能相符",
+    "中文文档完备：README.md 17KB 含三种安装方式与安装器参数，DEVELOPMENT.md 125KB 与 PLUGIN.md 覆盖开发结构",
+    "安装 10s 完成并自动挂载 bundle，侧栏出现固定入口；卸载 2s 还原 package.json/bundles，node_modules 69M→16K",
+    "功能版图清晰：公众号/绘图/技能库/设置四大区与创作台、找灵感、选题库、风格库等十余个子入口，数据存本机 SQLite"
+  ],
+  "cons": [
+    "当前 Linux/WSL2 环境下核心工作台不可用：首页报 spawn Programs/Python/Python312/python.exe ENOENT，设置页 HTTP 400，后端多次 500（硬编码 Windows 相对 Python 路径，README 未提示）",
+    "Windows 目标平台未在本轮交叉验证；本条不可用结论仅针对 Linux/WSL2 评测环境，不作跨平台断言",
+    "固定任务链 0 条完成，输出无有效结构化产物；触发精度与负样本因核心接口失败未能实测",
+    "安装体积偏大：58.72MB tgz / 66.8MB 解包 / 1,599 文件 / 69M node_modules",
+    "仓库无 Release/tag 与逐版 CHANGELOG；文档未给 Linux/macOS 兼容路径或配置方法",
+    "1,599 文件仅字符串扫描与 GUI 实测，未逐行审计 Python 工具与 bundled skills，未动态抓包"
+  ],
+  "facts": {
+    "maxCost": "58.72MB tgz / 66.8MB 解包 / 1,599 文件 / 69M node_modules，10s 装完；当前 Linux/WSL2 环境下核心不可用（0 有效产出），另有 Windows Python 运行时前置。",
+    "six": {
+      "price": "开源免费（MIT，随包附 SKILLS-CREDITS.md）；npm 58.72MB tgz / 66,826,618B 解包 / 1,599 文件 / 0 运行时依赖，10s 装完；本轮未产生模型 token 消耗（核心工作台未能进入对话与创作）。",
+      "network": "npm 58.72MB 8.1s 国内装完，README 说明安装阶段不需要网络、抓数与配图功能需要联网；中文 README/DEVELOPMENT/界面；核心后端在当前 Linux/WSL2 依赖 Windows Python 路径而失败，未完成完整国内功能实测。",
+      "privacy": "README 说明选题、稿件、配图存在用户本机 SQLite；静态扫描无 eval/new Function/~/.ssh/.aws 凭据读取；随包 Python 工具与 skills 会按需联网抓热点或生图，未逐一验证其权限边界；未动态抓包。",
+      "residue": "dsh plugin remove 实测 2s 还原 package.json 与 bundles，node_modules 69M→16K，无插件目录残留；.plugin-manager/logs 留操作日志。",
+      "versionRange": "0.3.0（npm 与 README 一致；仓库无 Release/tag，最新 commit de09af00c38a / 2026-12-23）；README 目标为 DSH 桌面端 + Python 3.9+，本次实测 DSH 0.3.0-rc.4 + Python 3.14.4（Linux/WSL2），核心后端硬编码 Programs/Python/Python312/python.exe。",
+      "failures": [
+        "点击侧栏「墨鱼创作工作台」→ 首页「读不到首页数据：spawn Programs/Python/Python312/python.exe ENOENT」+ 5 条 console 500 → 判定当前 Linux/WSL2 环境核心不可用（Windows 目标平台未交叉验证）。",
+        "按首页提示进入「设置」页 → 「读取失败：HTTP 400」，无 Python 路径或数据库路径可配置项，恢复路径走不通。",
+        "固定任务链 T-01 主任务、T-02 另一输入、T-03 失败输入、T-04 负样本因首页/设置页均失败而未执行，未编造任何实测结果。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "安装 dsh-moyu-workbench@0.3.0 到独立 my profile 并点击侧栏「墨鱼创作工作台」，巡检首页数据与后端接口",
+      "result": "fail",
+      "wallMs": 12000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0018/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "点击工作台「设置」，检查是否可配置 Python 或数据库路径以恢复首页数据",
+      "result": "fail",
+      "wallMs": 6000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0018/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "固定任务集（主任务 3 次 + 另一输入 + 失败输入 + 负样本）",
+      "result": "fail",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0018/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "可逆性：dsh plugin --profile my remove dsh-moyu-workbench，核对 package.json/bundles 还原与体积回落",
+      "result": "pass",
+      "wallMs": 2000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0018/T-04"
+    }
+  ]
+}

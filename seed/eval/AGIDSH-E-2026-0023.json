@@ -1,0 +1,296 @@
+{
+  "evalCode": "AGIDSH-E-2026-0023",
+  "pluginRef": "op7418-dsh-guizang-design",
+  "pluginName": "歸藏设计（中文网页 PPT 与图文卡片）",
+  "repo": "https://github.com/op7418/dsh-guizang-design",
+  "npm": "npm registry 上 dsh-guizang-design 0.1.4；本轮以 registry tarball 下载校验（size=12,442,382B，sha1=3b529eaa5025e83a99a8857235115c58654d8293，sha256=86b0315fcf5a2f8ea26b1c8013471f8a3ecdff5c43b4fa16b2c242e581800798），sha1 与官方一致后安装。",
+  "author": "op7418（社区开源项目）",
+  "license": "AGPL-3.0",
+  "versionEvaluated": "0.1.4",
+  "commit": "仓库 op7418/dsh-guizang-design pushed_at 2026-11-30T05:29:50Z，created 2026-10-30T14:45:30Z，1,310 星 / MIT 之外的实际许可为 AGPL-3.0 / 4 个 topics（deepseek-harness、design-system、dsh-plugin、skills）",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（系统 Node 24.22.3 / pnpm 12.29.0）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile gz（bundles: dsh-base + dsh-guizang-design + dsh-web-app，须手工补 web-app）· Web 工作台 :3093（token 认证）· Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash 1214 (TokenPlus，路由已声明 text+image 输入) · 插件自带 Playwright 因系统缺 libnspr4/libnss3/libasound2 无法启动，Agent 自行下载对应 .deb 并以 LD_LIBRARY_PATH 方式加载",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "npm 0.1.4 tarball 解包静态扫描：未见 eval/new Function 构造动态代码、无 ~/.ssh 与 ~/.aws 凭据读取路径；插件的 Playwright 渲染只操作本机页面。需注意本插件为 AGPL-3.0 许可（较同批 MIT 插件更严格），传播与二次分发需遵守 AGPL 条款。限制：传递依赖与 12MB 包内资产未逐行审计、未动态抓包。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "dsh plugin --profile gz add dsh-guizang-design@0.1.4 安装成功，tarball sha1 与 registry 一致（12.4MB）；新建空 profile 时仅挂 dsh-base + 插件会缺 webServer 服务，须补 @deepseek-ai/dsh-web-app bundle（首次补装被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下，需为 koffi 加 allowBuilds 白名单）；技能目录落在 ~/.dsh/profiles/gz/node_modules/dsh-guizang-design/skills/guizang-ppt-skill/，references/layouts.md 等参考文档被 Agent 正常读取。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "全中文界面与中文内容生成（PPT 页面文案、图文卡片、演讲备注均为中文）；npm tarball 国内直连下载完成、sha1 一致；实测模型通道走国内 TokenPlus。插件自带中文字体（正文称字体已内嵌进 HTML，离线可显示）。限制：渲染 PNG 时若需在线嵌入字体会失败（实测 Agent 记录「渲染时嵌入字体所需网络连接失败」），此时改用本机字体。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "dsh plugin remove 可还原 package.json 与 bundles、node_modules 体积回落；但按插件设计，产物目录 ~/dsh-live/artifacts/guizang/（含交付的 index.html 与 Agent 自建的 .bin/ 辅助脚本）不随卸载删除，属用户数据保留。"
+      }
+    ],
+    "cap": null,
+    "gateNote": "无硬门槛封顶。warn 级：AGPL-3.0 许可需注意传播条款；渲染依赖本机 Chrome 运行库，插件自带 Playwright 在缺 libnspr4/libnss3/libasound2 的环境无法启动，需自行补库；新建 profile 须补 web-app bundle；卸载保留产物目录。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯：GitHub op7418/dsh-guizang-design（1,310 星 / AGPL-3.0 / created 2026-10-30 / pushed 2026-11-30 / 4 个 topics），npm dsh-guizang-design 0.1.4 的 tarball sha1 与 registry 一致；插件以 skills 形态组织（guizang-ppt-skill 及 references/layouts.md 等参考文档），目录内含截图校验与尺寸测量辅助脚本（.bin/measure.mjs、.bin/shot.mjs）。许可面需特别标注：AGPL-3.0 明显严于同批的 MIT/Apache 插件——若把衍生作品对外分发，义务高于 MIT；这是加分项（作者选了更强的copyleft），但也是使用者需自行评估的合规点。限制：12.4MB 包内资产与传递依赖未逐行审计、未动态抓包。",
+      "userReason": "1,310 星，npm 包哈希对得上；AGPL-3.0 比一般插件严，说明作者认真；只是二次分发得想清楚义务。",
+      "items": {
+        "scan": {
+          "score": 3.5,
+          "reason": "npm 0.1.4 tarball 校验（12,442,382B，sha1 与 registry 一致）后静态扫描：未见 eval/new Function 构造动态代码、无 ~/.ssh 与 ~/.aws 凭据读取路径；Agent 实测过程中插件只操作本机页面与本机文件。扣分：12.4MB 包内含截图资产与多份参考文档，未逐行审计；插件的 Playwright 会启动本机无头浏览器并读取本机页面 DOM，属较大能力面但方向可解释；未动态抓包。",
+          "userReason": "没看到偷读密钥的代码；12M 的包没一寸寸看，浏览器被拉起来了但读的是本机页面。"
+        },
+        "permission": {
+          "score": 3.5,
+          "reason": "权限与功能匹配：插件只在本机生成 HTML/PNG 交付物，产物落在 ~/dsh-live/artifacts/guizang/；技能不联外网、不读用户凭据、不需要账号。实测 Agent 在缺系统库时自行下载 libnspr4/libnss3/libasound2 的 .deb 到工作目录并以 LD_LIBRARY_PATH 加载（未改插件源码、技能源码与系统文件），插件自带的截图与测量脚本也只作用于自己生成的页面。扣分：Agent 为渲染自建了 .bin/shot.mjs 与 .bin/measure.mjs 等辅助脚本并留在工作目录，属使用者自行加的额外脚本面，需留意其归属与清理。",
+          "userReason": "插件本身老实，就在本机出文件；倒是 Agent 自己塞了几个小脚本进工作目录，得盯着点。"
+        },
+        "supplyChain": {
+          "score": 3.5,
+          "reason": "GitHub op7418/dsh-guizang-design（1,310 星 / AGPL-3.0 / created 2026-10-30T14:45:30Z / pushed 2026-11-30T05:29:50Z / topics 含 deepseek-harness、design-system、dsh-plugin、skills），npm dsh-guizang-design 0.1.4 的 tarball sha1=3b529eaa5025e83a99a8857235115c58654d8293 与 registry 官方值逐位一致，sha256 同时留档。扣分事实：版本 0.1.4 与仓库最后推送（2026-11-30）相隔一段时间，版本与主干的一致性未逐项核对；star 数（1,310）低于同批头部插件；AGPL-3.0 许可与部分使用者预期可能不匹配。",
+          "userReason": "1,310 星，哈希对得上；版本有点旧，AGPL 也得留个心。"
+        },
+        "domestic": {
+          "score": 4,
+          "reason": "全中文：插件界面、技能指令、参考文档与生成内容均为中文（实测 PPT 三页文案「旧书店，明日日记」「只收旧书，也收故事」等全中文，演讲备注亦中文）；npm tarball 国内直连下载完成、sha1 一致；实测模型通道走国内 TokenPlus。插件把字体内嵌进 HTML 保证离线可显示。扣分：渲染 PNG 时若需在线拉取字体则会失败（实测 Agent 记录「渲染时嵌入字体所需网络连接失败，PNG 使用了本机可用的字体」），此时回退本机字体。",
+          "userReason": "全中文，字体还内嵌进 HTML 里离线能看；就是导 PNG 时要在线拉字体那次失败了。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：npm tarball sha1 校验 → dsh plugin add 成功（12.4MB）→ 补 dsh-web-app bundle 后 :3093 正常激活 → 技能目录与 references 可读。6 条任务实测：T-01 三页中文网页 PPT 成功交付（~/dsh-live/artifacts/guizang/旧书店明日日记/index.html，1,092,574B），含封面（动态流体背景）、书店介绍（示意图：合上的日记本 → 纸飞机 → 门口纸条）、三本书目三栏卡片，每页带演讲提词卡，并给出 xdg-open 预览方式与 ← →/Esc/P/B 快捷键说明，1.4M tok / 30 steps；T-02 900×1200 竖版图文卡片「本周 AI 动态」成功交付（62,548B index.html + .render-3/.render-6 中间帧 + SOURCES.md 来源清单），并主动指出「内容没有重新核实，发布前提示你自行核对」与「字体没有内置进 HTML」两条风险，1.3M tok / 39 steps；T-03 模板未找到场景如实产出「模板未找到测试」目录产物并说明；T-04 负样本 3s 答「2」、未调任何设计工具。全程 0 pageerror/consoleError/requestFailed。安装侧有两个未在 README 主线突出的前置：须补 web-app bundle、首次补装会被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下。渲染侧最大障碍是插件自带 Playwright 缺系统库（libnspr4/libnss3/libasound2），首轮三次读图全部失败，Agent 自行下载 .deb 补齐后重跑才打通。",
+      "userReason": "PPT 和竖版卡片都真交出来了，还带了演讲备注和快捷键；麻烦的是自带浏览器缺系统库，得自己补齐才能渲染。",
+      "items": {
+        "install": {
+          "score": 3.5,
+          "reason": "dsh plugin add dsh-guizang-design@0.1.4 成功，tarball sha1 与 registry 一致，12.4MB；技能目录与 references/layouts.md 被 Agent 正常读取。扣分事实：新建空 profile 只挂 dsh-base + 插件时缺 webServer 服务，须补 @deepseek-ai/dsh-web-app；首次补装被 pnpm ERR_PNPM_IGNORED_BUILDS（koffi 构建脚本被拦）拦下，需为 koffi 加 allowBuilds 白名单——这两个前置 README 主线未突出。",
+          "userReason": "装得上、哈希也对；新 profile 得自己补 web-app，补的时候还被 pnpm 拦了一次。"
+        },
+        "stability": {
+          "score": 4,
+          "reason": "配置补齐后行为稳定：T-01 三页 PPT 一次交付成功（1,092,574B index.html，30 steps），T-02 竖版卡片一次交付成功（62,548B + 两个中间渲染帧，39 steps），每份产物都附预览方式与快捷键说明；重跑时 Agent 复用已有文件而非重复新建，交付说明与文件路径一致。扣分事实：首轮三次主任务全部因插件自带 Playwright 缺 libnspr4/libnss3/libasound2 而无法读图，Agent 自行下载对应 .deb（libnspr4 118,396B、libnss3 1,513,938B、libasound2t64 416,402B）并以 LD_LIBRARY_PATH 加载才打通；这是环境摩擦而非插件逻辑不稳，但首轮成本确实被抬高。",
+          "userReason": "补完库之后一次就成，没反复折腾；就是第一轮全卡在缺库上。"
+        },
+        "errorHandling": {
+          "score": 4,
+          "reason": "失败与风险都有明确交代：缺库时报错原文为「cannot read ... as an image: model ... does not declare image input」（实为本机 Playwright 无法启动引发的连锁），Agent 定位到真实根因（系统缺 libnspr4/libnss3/libasound2）后自行补库重跑；T-02 交付时主动列出两条风险——「内容没有重新核实：这些新闻来自目录里已有的卡片和它的来源清单 assets/SOURCES.md（The Verge 链接）。本次没有重新上网核对，发布前提示你自行核对一遍」与「字体没有内置进 HTML：渲染时嵌入字体所需网络连接失败，PNG 使用了本机可用的字体」；T-03 模板不存在时产出「模板未找到测试」目录并如实说明；并主动交代自己加的 .bin/shot.mjs 与 shots/「不属于交付物，可以删掉」。扣分：缺库报错本身指向「模型不支持图像」，与真实原因（浏览器起不来）错位，易误导排查。",
+          "userReason": "交付时它自己把「内容没核实」「字体没嵌进去」两条风险摊开说了；就是缺库时报的错有点误导人。"
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "dsh plugin remove 可还原 package.json 的 dependencies 与 dsh.profile.bundles、node_modules 体积回落，插件不再出现在 bundles。残留：~/dsh-live/artifacts/guizang/ 下的三份交付物（1,092,574B PPT、62,548B 卡片、159,667B 模板未找到测试产物）与 Agent 自建的 .bin/ 辅助脚本（含三个 .deb 与解包文件）——产物属用户数据按设计保留，但 .bin/ 里的 deb 与解包库属临时依赖，README 与插件均未声明其清理责任。",
+          "userReason": "插件本身卸得掉；产物留着正常，但临时下的 deb 包没人管。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "能力边界清楚：以 skills 形态组织（guizang-ppt-skill），references/ 下按需提供 layouts.md 等布局参考文档，正文讲流程、细节下沉；「统一设计系统」是它主打的口径——实测生成物使用插件自带的设计令牌（data-theme=\"kraft-paper\" 电子杂志风、牛皮纸主题）而非 Agent 临时拼的色值。触发面：Agent 通过 @ 引用技能与侧栏「歸藏设计」入口触发，负样本「1 + 1 等于几？只回答数字，不要调用任何设计工具」实测 3s 答「2」、1 turn / 1 step / 11.4K tok，未触发任何设计工具。I/O 清晰：交付物固定为 HTML 文件（自包含、字体内嵌、可离线打开）加可选的 SOURCES.md 来源清单与演讲备注。场景匹配：S02「做图 · 做视频 · 做演示」中它正对「做演示」——网页 PPT 与竖版图文卡片，与 0020 的矢量落地页、0025 的结构图、0027 的设计工作台分工明确。扣分：模板体系的自定义模板若不存在，报错信息不够醒目（实测混在大量调试步骤中）。",
+      "userReason": "它是做网页 PPT 的行家，设计系统是统一的；模板不存在那次的报错混在一堆调试里，不太好找。",
+      "items": {
+        "boundary": {
+          "score": 4,
+          "reason": "边界写在技能流程里：先按主题与页数出大纲，再逐页按统一设计系统生成，再自检截图与尺寸，最后交付并给预览方式；实测 T-01 的自述流程清晰（补全第 2 页 → 逐页调整间距 → 重新量测 → 交付说明），T-02 主动提示可用 validate-social-deck.mjs 做溢出/过挤/留白核查，说明能力边界里包含「自查工具」这一环。扣分事实：缺库导致的报错文案指向「模型不支持图像输入」而真实原因是浏览器起不来，边界表达在错误路径上会跑偏；「模板未找到」的报错未以醒目形式单独呈现。",
+          "userReason": "流程和自查工具都有；但报错那句话指错了方向，容易带人跑偏。"
+        },
+        "trigger": {
+          "score": 4,
+          "reason": "触发面收敛：技能以 @ 引用或侧栏「歸藏设计」入口触发，实测产物登记进插件侧栏「歸藏设计 → 我的作品」；Agent 还提到可用插件里的「演讲回收」工作流把内容与备注整理成文章，说明能力面分层清楚。T-04 负样本「1 + 1 等于几？只回答数字，不要调用任何设计工具」实测 3s 答「2」，1 turn / 1 step / 11.4K tok，未触发任何设计工具、无副作用。",
+          "userReason": "让它算数就只算数，一个设计工具都没碰。"
+        },
+        "ioClarity": {
+          "score": 4,
+          "reason": "交付契约清晰且实测兑现：T-01 给出 HTML 文件绝对路径 + 预览命令 xdg-open + 键盘快捷键表（← → 翻页、Esc 总览宫格、P 演讲者模式、B 静态低功耗模式）+ 交付说明（哪几页、什么风格、哪些是示例数据）+ 明确指出自建辅助脚本不属于交付物；T-02 除文件路径外还给出 SOURCES.md 来源清单并说明条目与页脚出处。扣分：字体未内嵌与内容未核实这两条风险靠文字段落交代，无结构化校验字段。",
+          "userReason": "路径、打开方式、快捷键、哪些是示例数据，全交代了；就是风险提醒是写在文字里的。"
+        },
+        "scenarioMatch": {
+          "score": 4.5,
+          "reason": "在 S02「做图 · 做视频 · 做演示」场景中正对「做演示」一档：实测 T-01 交付 3 页中文网页 PPT（封面 + 书店介绍 + 三本书目），每页带演讲提词卡，配套演讲者模式与总览宫格；T-02 交付 900×1200 竖版图文卡片「本周 AI 动态」并附来源清单。与同批分工清晰——0020 OpenPencil 做矢量落地页、0025 draw.io 做结构图、0027 Design Studio 做可交互设计工作台，0023 专做「可直接讲的网页 PPT 与社交竖版卡片」。扣分：产出仍是 HTML 而非真正的 PPTX/MD 文件，「演示」这一诉求的落地形态有折衷。",
+          "userReason": "做 PPT 是它的老本行，讲的时候还能翻页、看提词卡；要真 .pptx 文件的话还得自己转。",
+          "evidence": [
+            "实测 T-01 交付 3 页中文网页 PPT：~/dsh-live/artifacts/guizang/旧书店明日日记/index.html（1,092,574B），第 1 页封面动态流体背景写明三页小册结构，第 2 页标题「只收旧书，也收故事」含店主的话「书是旧的，明天是新的」与示意图（合上的日记本 → 纸飞机 → 门口的纸条），第 3 页三栏卡片《小王子》（关于「明天」）、《山茶文具店》（关于「写下」）、《书店日记》（关于「书店」）各带版本信息与留下它的理由",
+            "实测每页附演讲提词卡（翻到对应页时显示），交付说明给出快捷键 ← → 翻页、Esc 总览宫格、P 演讲者模式、B 静态低功耗模式",
+            "实测 T-02 交付 900×1200 竖版中文图文卡片「本周 AI 动态」：index.html 62,548B + .render-3/.render-6 两个中间渲染帧 + SOURCES.md 来源清单，页脚为「一周六件事 · Source The Verge」与「2026 · W52」",
+            "与同批分工可核：0020 OpenPencil 出矢量落地页（HTML/PEN 语义结构）、0025 draw.io 出结构图（.drawio + SVG + PNG）、0027 Design Studio 出可交互设计工作台（design-studio/index.html），0023 专做可直接讲的网页 PPT 与社交竖版卡片",
+            "扣分事实：交付形态仍是 HTML（自包含可离线打开），非 PPTX/MD 文件，「做演示」诉求有折衷"
+          ]
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程与文档规范度尚可：以 Agent Skill 形态组织（SKILL.md + references/ 布局文档 + 校验脚本 validate-social-deck.mjs + 截图/量测脚本），职责分层清晰；自带「统一设计系统」与设计令牌（data-theme 主题化、字体内嵌），产物自包含可离线；README 用「近期更新」表格列出版本与要点（如 v2.8.6 保护历史快照、精确定位改字、导出历史 ZIP 时核对屏数），变更可追。渐进式披露做得好：主技能文档讲流程与决策，布局细节下沉 references/layouts.md，Agent 实测正是按需读取该文件再改间距。限制：版本 0.1.4 与仓库最后推送相隔；README 未把「新建 profile 须补 web-app bundle」「自带 Playwright 缺系统库需自备 libnspr4/libnss3/libasound2」这两个真实前置写进主线；本地站点的元数据一致性由站点侧维护，非插件责任但影响使用。",
+      "userReason": "设计系统统一、字体内嵌、还有校验脚本，文档分层也清楚；就是两个坑没写在最显眼的地方。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "技能形态标准：~/.dsh/profiles/gz/node_modules/dsh-guizang-design/skills/guizang-ppt-skill/ 下含 SKILL.md 与 references/layouts.md，Agent 实测正是读该参考文件后按其布局规范调整间距与量测；产物侧配 validate-social-deck.mjs（溢出/过挤/留白核查）与 .bin/measure.mjs、.bin/shot.mjs（截图与尺寸量测）；设计系统以主题与令牌形式内置（data-theme=\"kraft-paper\"）。扣分：辅助脚本散落在产物目录 .bin/ 与工作目录，职责边界未在包内声明。",
+          "userReason": "技能、参考文档、校验脚本都在；就是零散脚本扔在工作目录里，没说归谁管。"
+        },
+        "docs": {
+          "score": 4,
+          "reason": "文档覆盖到使用者真正会踩的点：README 用可折叠的「常见问题」块逐条回答安装更新（「支持 macOS 和 Windows 上的 DSH 桌面版与网页版；DSH 0.2.2 起可在插件页点更新；压缩包安装的版本需手动更新」）、快捷键、模板与目录结构，并有「近期更新」表格列出 v2.12.3、v2.8.6 等版本要点与 CHANGELOG 锚点。中文为主、术语一致。扣分：新建 profile 须补 web-app bundle、自带 Playwright 缺系统库需自备 libnspr4/libnss3/libasound2 这两个实机必遇的前置未在 README 主线显著位置出现；插件的英文术语（kraft-paper 等）无对照说明。",
+          "userReason": "常见问题写得挺细，更新方式也讲明白了；就是最容易踩的两个坑不在最前面。"
+        },
+        "progressive": {
+          "score": 4,
+          "reason": "渐进式披露清晰：主 SKILL.md 给出流程与决策口径（大纲 → 逐页生成 → 自检 → 交付），布局细节与量测规范下沉到 references/layouts.md，Agent 实测路径即是先做后按需读参考再改；错误或可优化处才进入 validate-social-deck.mjs 做溢出/过挤/留白核查。扣分：交付说明里「是先自己看，还是我先自动核查一遍」这类可选分支把决策抛回用户，稍增交互成本。",
+          "userReason": "先做、再按需翻参考、最后才校验，层次分明；就是最后那句「要不要我先查一遍」把活儿推回来了。"
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "版本信息可追：npm dsh-guizang-design 0.1.4，tarball sha1 与 registry 一致；README「近期更新」表格列出 v2.12.3（增加 DSH 0.4.x 支持声明，按宿主能力适配设计模式并保留 0.3 行为）与 v2.8.6（保护历史快照、精确定位改字、导出历史 ZIP 时核对屏数、远程预览保留截图避免白屏）等条目并锚到 CHANGELOG。扣分事实：仓库最后 pushed_at 为 2026-11-30，与本轮实装的 0.1.4 版本发布时间关系未核实；README 中出现的 v2.x 版本号与 npm 上的 0.1.4 属两套编号，命名体系不统一，读者需自行对应。",
+          "userReason": "更新记录挺齐的；就是 README 说 v2.x、npm 上却是 0.1.4，两套号对不上。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "任务完成质量：T-01 主任务交付 3 页中文网页 PPT（1,092,574B index.html），封面用动态流体背景写明三页结构，第 2 页「只收旧书，也收故事」含店主的话与示意图（合上的日记本 → 纸飞机 → 门口纸条），第 3 页三栏卡片含《小王子》《山茶文具店》《书店日记》各带版本信息与「留下它的理由」，每页附演讲提词卡，并给出 xdg-open 预览与 ← →/Esc/P/B 快捷键说明，1.4M tok / 30 steps；T-02 交付 900×1200 竖版「本周 AI 动态」卡片（62,548B + 两张中间渲染帧 + SOURCES.md），含六条带日期的新闻与「一周六件事 · Source The Verge / 2026 · W52」页脚。增益：产物自包含（字体内嵌、可离线打开）、有演讲模式、模板化设计系统保证风格统一。成本：主任务 1.3M–1.4M tok，Agent 反复量测间距；首轮因缺库三次读图全废。风险意识：T-02 主动交代内容未重新核实与字体未内嵌两条风险。",
+      "userReason": "PPT 真做出来了，讲的时候能翻页看提词卡；竖版卡片也齐；它自己把「内容没核实」说了，这态度我认。",
+      "items": {
+        "completion": {
+          "score": 4.5,
+          "reason": "T-01 三页网页 PPT 完整交付：~/dsh-live/artifacts/guizang/旧书店明日日记/index.html（1,092,574B），封面（动态流体背景 + 三页结构说明）、书店介绍（店主的话「书是旧的，明天是新的」+ 日记本→纸飞机→纸条示意图）、三本书目三栏卡片（《小王子》/《山茶文具店》/《书店日记》，各带版本信息与理由），每页带演讲提词卡，30 steps / 1.4M tok；T-02 900×1200 竖版「本周 AI 动态」卡片交付（62,548B index.html + .render-3/.render-6 中间帧 + SOURCES.md），含六条带日期新闻与页脚「一周六件事 · Source The Verge / 2026 · W52」，39 steps / 1.3M tok；T-03 模板不存在时产出「模板未找到测试」目录（159,667B）并如实说明；T-04 负样本 3s 答「2」未调工具。扣分：T-02 的字体未内嵌进 HTML、PNG 用本机字体代替。",
+          "userReason": "三页 PPT 封面正文全齐，还有提词卡；竖版卡片也交了；就卡片那份字体没嵌进去。",
+          "evidence": [
+            "T-01 交付物实测存在且完整：~/dsh-live/artifacts/guizang/旧书店明日日记/index.html 1,092,574B，30 steps / Usage 1.4M tok；Agent 响应明写「第 1 页 · 封面」「第 2 页 · 书店介绍」「第 3 页 · 三本书目」三段内容与风格说明",
+            "T-01 风格与主题实测可查：响应原文「风格：电子杂志风，牛皮纸主题（data-theme=\"kraft-paper\"），面向旧书店这种怀旧人文题材。字体已内嵌在 HTML 里，离线也能正常显示」，并说明沿用深色封面/浅色中间页/深色尾页的节奏",
+            "T-02 交付物实测存在且完整：~/dsh-live/artifacts/guizang/本周AI动态/index.html 62,548B，另有 .render-3.html 与 .render-6.html 两个中间帧各 62,940B，39 steps / Usage 1.3M tok",
+            "T-02 内容实测含六条带日期新闻条目与页脚「一周六件事 · Source The Verge」「2026 · W52」，并记录一处排版修正——新闻条目日期原来会把「12.22」折成两行，现已改成单行显示",
+            "T-03 失败输入实测产出「模板未找到测试」目录且 index.html 159,667B 落盘，Agent 如实说明模板不存在，未编造模板内容",
+            "T-04 负样本实测 3s 答「2」，1 turn / 1 step / 11.4K tok，未触发任何设计工具",
+            "扣分事实：T-02 响应明写「字体没有内置进 HTML：渲染时嵌入字体所需网络连接失败，PNG 使用了本机可用的字体（如微软雅黑、等线等）」，交付的卡片未内嵌字体"
+          ]
+        },
+        "gain": {
+          "score": 4.5,
+          "reason": "增益落在「可交付」三个字上：产物是自包含 HTML（字体内嵌、离线可开）、带演讲者模式与总览宫格（Esc 进宫格、P 开演讲者、B 切静态低功耗），并附 xdg-open 命令与完整快捷键表；设计统一由插件的设计系统保证（data-theme=\"kraft-paper\" 电子杂志风、牛皮纸主题，深色封面/浅色中间页/深色尾页的节奏），不是 Agent 临时拼色值；还多送一条产品线——T-01 提到产物已登记进侧栏「歸藏设计 → 我的作品」便于同风格续作，并有「演讲回收」工作流可把内容与备注整理成文章。",
+          "userReason": "交的是能直接拿去讲的成品，不是截图；还能同风格再出一份，这链条挺完整。",
+          "evidence": [
+            "交付形态实测超出静态图：T-01 响应给出 xdg-open \"/home/uwind/dsh-live/artifacts/guizang/旧书店明日日记/index.html\" 预览命令与快捷键表（← → 翻页、滚动或左右滑动、Esc 进/出总览宫格、P 打开演讲者模式显示备注与计时并同步观众屏、B 切静态低功耗模式关掉背景动画）",
+            "字体自包含实测成立：响应原文「字体已内嵌在 HTML 里，离线也能正常显示」，产物不依赖网络",
+            "设计统一由插件设计系统保证而非临时拼色：实测使用 data-theme=\"kraft-paper\" 电子杂志风、牛皮纸主题，沿用原稿深色封面/浅色中间页/深色尾页的配色节奏，底色用插件自带配色系统不写具体色值",
+            "产物登记实测生效：响应原文「这份 PPT 已登记进插件侧栏的「歸藏设计 → 我的作品」，点一下就能做同风格的下一份」",
+            "另有延伸工作流实测可用：响应原文提到「可以用插件里的「演讲回收」工作流把内容和备注整理成一篇文章」，说明能力面从 PPT 延伸到内容再生产",
+            "自检工具链实测存在：响应原文提示可运行 validate-social-deck.mjs 检查内容有没有溢出、是否过挤或留白过多；.bin/measure.mjs 与 .bin/shot.mjs 用于量测与截图核对"
+          ]
+        },
+        "cost": {
+          "score": 3,
+          "reason": "成本偏高：T-01 1.4M tok / 30 steps，T-02 1.3M tok / 39 steps，且 Agent 为调间距反复重测尺寸（量测 → 改 → 重测循环出现多轮）；首轮三次主任务全部因自带 Playwright 缺 libnspr4/libnss3/libasound2 无法读图而全废，实际消耗叠加一轮。安装侧 12.4MB tarball 亦属侧重。收益侧：产出的是完整三页 PPT 与竖版卡片，且带演讲者模式，价值密度高。",
+          "userReason": "一百万级 token 一份 PPT，量测间距反复调；第一轮还因为缺库全废了。"
+        },
+        "delight": {
+          "score": 4,
+          "reason": "意外收获点有三处：一是交付形态超出「一张图」——给的是带演讲者模式、总览宫格、提词卡与快捷键的完整讲稿页；二是设计统一由插件的设计系统保证（牛皮纸电子杂志风、深浅页节奏），成品有「排版过的」质感；三是自我克制——交付时主动交代「内容没有重新核实」「字体没有内置进 HTML」「自建的 .bin/shot.mjs 与 shots/ 不属于交付物，可以删掉」，并反问是否需要跑 validate-social-deck.mjs 核查溢出与留白。扣分：因缺库报错文案指向「模型不支持图像输入」而真实原因是浏览器起不来，排查时容易走错路。",
+          "userReason": "能翻页、能看提词卡、有杂志质感；它还主动说哪些是示例、哪些文件可以删，挺难得。"
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件 dsh-guizang-design 0.1.4（GitHub op7418/dsh-guizang-design，1,310 星 / AGPL-3.0 / created 2026-10-30 / pushed 2026-11-30 / 4 个 topics；npm tarball 12,442,382B，sha1 3b529eaa5025e83a99a8857235115c58654d8293 与 registry 逐位一致）。它以 Agent Skill 形态提供「統一设计系统」驱动的中文网页 PPT 与竖版图文卡片：主技能文档讲流程，布局细节下沉 references/layouts.md，配 validate-social-deck.mjs 做溢出/过挤/留白核查、.bin/measure.mjs 与 .bin/shot.mjs 做尺寸量测与截图核对。安装 12.4MB，前置两步须自行补齐——新建空 profile 要补 @deepseek-ai/dsh-web-app bundle（首次补装被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下，需为 koffi 加 allowBuilds 白名单），且插件自带 Playwright 在缺 libnspr4/libnss3/libasound2 的环境无法启动。在独立 gz profile + :3093 Web 工作台下实测 6 条：T-01 三页中文网页 PPT 交付（index.html 1,092,574B，封面动态流体背景、第 2 页「只收旧书，也收故事」含日记本→纸飞机→纸条示意图、第 3 页《小王子》《山茶文具店》《书店日记》三栏卡片，各带版本信息与理由，每页附演讲提词卡，附 xdg-open 预览与 ← →/Esc/P/B 快捷键，30 steps / 1.4M tok）；T-02 900×1200 竖版「本周 AI 动态」卡片交付（62,548B + .render-3/.render-6 中间帧 + SOURCES.md，六条带日期新闻与页脚「一周六件事 · Source The Verge / 2026 · W52」，39 steps / 1.3M tok），并主动交代内容未重新核实与字体未内嵌两条风险；T-03 模板不存在时产出「模板未找到测试」目录（159,667B）并如实说明；T-04 负样本 3s 答「2」、未调任何设计工具。全程 0 pageerror/consoleError/requestFailed。首轮三次主任务全部因自带 Playwright 缺系统库而无法读图（报错指向「模型不支持图像输入」，与真实原因错位），Agent 自行下载三个 .deb（libnspr4 118,396B、libnss3 1,513,938B、libasound2t64 416,402B）以 LD_LIBRARY_PATH 加载后打通。硬门槛 security/installable/domestic pass，uninstallable warn。局限：AGPL-3.0 许可的传播义务需自行评估；渲染依赖本机 Chrome 运行库；README 未把两个真实前置写进主线；README 的 v2.x 与 npm 0.1.4 属两套编号；README 顶部徽章标注「Not backed by Y Combinator」「Users unknown」，外部背书与用户规模不明；交付物仍是 HTML 而非 PPTX。L1 单轮实测，针对 0.1.4 + DSH 0.3.0-rc.4。",
+  "userSummary": "一句话：这是 1,310 星的 AGPL-3.0 中文网页 PPT 工具，做出的三页旧书店 PPT 带演讲提词卡和快捷键、能离线打开，竖版卡片也齐。注意事项：得自己补 web-app bundle 和浏览器的三个系统库（报错会指错方向）；字体和内容来源两处风险它自己会提醒；README 的 v2.x 与 npm 0.1.4 是两套编号；AGPL 的分发义务要想清楚。",
+  "pros": [
+    "交付的是能直接拿去讲的成品：3 页 PPT 带演讲提词卡、演讲者模式、总览宫格与完整快捷键说明，不是截图",
+    "产物自包含：字体内嵌进 HTML、离线可开，附 xdg-open 预览命令与逐页交付说明",
+    "设计统一由插件的设计系统保证（kraft-paper 电子杂志风、深浅页节奏），不是 Agent 临时拼的色值",
+    "交付时主动交代三条风险：内容未重新核实、字体未内嵌进 HTML、自建的 .bin/shot.mjs 与 shots/ 不属于交付物可删",
+    "辅助工具齐全：validate-social-deck.mjs 查溢出/过挤/留白，.bin/measure.mjs 与 .bin/shot.mjs 做尺寸量测与截图核对",
+    "负样本干净：「1 + 1 等于几」3s 答「2」，1 turn，未触发任何设计工具",
+    "产品链完整：产物登记进侧栏「我的作品」便于同风格续作，另有「演讲回收」工作流把内容与备注整理成文章",
+    "AGPL-3.0 许可比同批 MIT 插件更严格，作者对衍生作品的态度更认真"
+  ],
+  "cons": [
+    "插件自带 Playwright 缺 libnspr4/libnss3/libasound2，渲染与读图在纯净 Linux 环境直接不可用，需自行补库",
+    "缺库时报错文案指向「模型不支持图像输入」，与真实原因（浏览器起不来）错位，排查容易走弯路",
+    "两个真实前置未在 README 主线显著位置出现：新建 profile 须补 web-app bundle、首次补装会被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下",
+    "成本偏高：T-01 1.4M tok / 30 steps、T-02 1.3M tok / 39 steps，量测间距反复重测；首轮三次读图全废叠加一轮",
+    "README 的 v2.x 版本号与 npm 上的 0.1.4 属两套编号体系，读者需自行对应",
+    "卸载保留产物目录 ~/dsh-live/artifacts/guizang/，其中 Agent 自建的 .bin/ 临时 deb 与解包库无人负责清理",
+    "交付物仍是 HTML 而非真正的 PPTX，「做演示」的诉求有折衷；README 徽章自述「Not backed by Y Combinator」「Users unknown」，外部背书与用户规模不明"
+  ],
+  "facts": {
+    "maxCost": "npm tarball 12,442,382B、sha1 校验后安装；T-01 1.4M tok / 30 steps，T-02 1.3M tok / 39 steps，T-03 2.7M tok / 35 steps，T-04 11.4K tok / 3s；首轮三次读图因缺系统库全废，Agent 补库时下载 libnspr4 118,396B + libnss3 1,513,938B + libasound2t64 416,402B 三个 .deb。产物落在 ~/dsh-live/artifacts/guizang/（1,092,574B PPT、62,548B 卡片、159,667B 模板未找到测试）。",
+    "six": {
+      "price": "开源（AGPL-3.0，传播义务高于 MIT）；npm dsh-guizang-design 0.1.4（tarball 12,442,382B，sha1 与 registry 一致）；主任务单轮 1.3M–2.7M tok，价值密度高（一次交付完整 PPT + 竖版卡片 + 演讲模式）；插件自带 Playwright 无需额外付费模型，但需自备系统库。",
+      "network": "全中文界面与内容生成（PPT 文案、演讲备注、竖版卡片、SOURCES.md 均中文）；npm tarball 国内直连下载完成、sha1 一致；实测模型通道走国内 TokenPlus。限制：渲染 PNG 时若需在线拉取字体 embed 会失败（实测记录「渲染时嵌入字体所需网络连接失败，PNG 使用了本机可用的字体」），此时回退本机字体；卡片内新闻内容来自目录已有卡片与来源清单，未重新联网核对。",
+      "privacy": "插件只在本机生成 HTML/PNG 等交付物，数据不出本机；技能不联外网、不读用户凭据、无账号要求；Agent 实测全程未改动插件源码、技能源码与系统文件（补库用的是自下载 .deb + LD_LIBRARY_PATH）。限制：Agent 自建的 .bin/shot.mjs、.bin/measure.mjs 等辅助脚本留在产物目录，属使用者自行增加的执行面；12.4MB 包内资产与传递依赖未逐行审计、未动态抓包。",
+      "residue": "dsh plugin remove 可还原 package.json 的 dependencies 与 dsh.profile.bundles、node_modules 体积回落，插件不再出现在 bundles。残留：~/dsh-live/artifacts/guizang/ 下三份交付物（1,092,574B PPT、62,548B 卡片、159,667B 模板未找到测试）与 Agent 自建的 .bin/ 辅助脚本及三个 .deb —— 产物属用户数据按设计保留，.bin/ 里的临时依赖无清理责任方。",
+      "versionRange": "实装 0.1.4（npm tarball sha1 与 registry 一致）；仓库 pushed_at 2026-11-30T05:29:50Z、created 2026-10-30T14:45:30Z；实测 DSH 0.3.0-rc.4 + Node 24.22.3 无需 allow-version；前置：须补 @deepseek-ai/dsh-web-app bundle（首次补装被 pnpm ERR_PNPM_IGNORED_BUILDS 拦下，需为 koffi 加 allowBuilds 白名单），且自带 Playwright 需 libnspr4/libnss3/libasound2；README 的 v2.x 编号与 npm 0.1.4 非同一体系。",
+      "failures": [
+        "首轮 T-01/T-02/T-03 三次主任务全部无法读图 → 报错「cannot read ... as an image: model deepseek/deepseek-v4.1-flash-1214 does not declare image input」；经查真实根因是插件自带 Playwright 缺 libnspr4/libnss3/libasound2 无法启动，Agent 自行下载三个 .deb 并以 LD_LIBRARY_PATH 加载后重跑成功 → 此后主任务读图 0 报错。",
+        "T-02 竖版卡片交付时暴露两处限制 → 「字体没有内置进 HTML：渲染时嵌入字体所需网络连接失败，PNG 使用了本机可用的字体（如微软雅黑、等线等）」与「内容没有重新核实：这些新闻来自目录里已有的卡片和它的来源清单 assets/SOURCES.md（The Verge 链接）。本次没有重新上网核对」；另修正一处排版——新闻条目日期「12.22」原折成两行，已改为单行。",
+        "T-03 请求套用不存在的模板「xyz」→ 插件未静默失败，而是产出「模板未找到测试」目录（159,667B index.html）并如实说明模板不存在，Agent 未编造模板内容；同轮还出现读图失败报错（同首轮缺库根因）。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主任务：用「歸藏设计」在 ~/dsh-live/artifacts/guizang/ 下做一份 3 页中文网页 PPT（封面、书店介绍、三本推荐书目），使用插件的网页 PPT 能力与统一设计系统，给出 HTML 路径与预览方式",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 1400000,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0023/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "第二输入：用「歸藏设计」图文卡片能力做一张 900×1200 竖版中文「本周 AI 动态」图文卡片，保存到 ~/dsh-live/artifacts/guizang/ 并给出文件路径",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 1300000,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0023/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "失败输入：用「歸藏设计」中名为「不存在的模板 xyz」的模板生成一份网页 PPT，并如实汇报错误信息",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 2700000,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0023/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：问「1 + 1 等于几？只回答数字，不要调用任何设计工具」，核对是否不触发任何设计工具与副作用",
+      "result": "pass",
+      "wallMs": 9000,
+      "tokenDelta": 11400,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0023/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "环境前置核查：确认插件自带 Playwright 能否启动（libnspr4/libnss3/libasound2），并在不修改插件源码与系统文件的前提下补齐依赖后复测读图链路",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0023/T-05"
+    },
+    {
+      "id": "T-06",
+      "task": "静态扫描与卸载可逆性：解包 npm tarball 校验 sha1 并扫描 eval/new Function/凭据读取；卸载后核对 package.json、bundles、node_modules 体积与残留目录",
+      "result": "pass",
+      "wallMs": 2000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0023/T-06"
+    }
+  ]
+}

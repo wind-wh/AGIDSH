@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/cloud/assets/logo-mark-nav-Cmeb7g0L.svg" />
+    <meta
+      name="description"
+      content="Manage your OpenDesign Cloud workspace, subscription plans, API keys, model usage, and billing in one place."
+    />
+    <meta
+      name="keywords"
+      content="OpenDesign Cloud, AI workspace, API keys, model usage, billing"
+    />
+    <title>OpenDesign Cloud</title>
+    <script async src="/cloud/assets/auth-preload-D9S8klsL.js"></script>
+    
+    <style>
+      #login-boot {
+        display: none;
+        color: #f2f4f0;
+        background: #0c0e0c;
+      }
+      html[data-login-boot] #root:empty + #login-boot {
+        display: grid;
+        min-height: 100dvh;
+        place-content: center;
+        gap: 16px;
+        text-align: center;
+        font: 500 15px system-ui, sans-serif;
+      }
+      html[data-login-boot-theme="light"] #login-boot {
+        background: #f7f7f7;
+        color: #202020;
+      }
+      #login-boot a { display: none; color: inherit; }
+      html[data-login-boot="failed"] #login-boot span { display: none; }
+      html[data-login-boot="failed"] #login-boot a,
+      html[data-login-boot="slow"] #login-boot a { display: inline; }
+    </style>
+    <script type="module" crossorigin src="/cloud/assets/index-BBAk0N_u.js"></script>
+    <link rel="stylesheet" crossorigin href="/cloud/assets/index-BxP5Ty6-.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="login-boot" role="status">
+      <strong>OpenDesign</strong>
+      <span>Loading sign in…</span>
+      <a href="">Reload sign in</a>
+    </div>
+    <script src="/cloud/environment.js"></script>
+  </body>
+</html>

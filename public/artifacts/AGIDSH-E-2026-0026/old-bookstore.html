@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN" data-ipw-mobile-ready="true">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>旧书店明日日记 · 一家只卖旧书的小店</title>
+<meta name="description" content="旧书店明日日记：在旧书里，写下一页明天。每日一封纸质荐书便笺，三本值得慢慢读的好书。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ipw-color-bg);color:var(--ipw-color-text);font-family:var(--ipw-font-body);line-height:var(--ipw-body-line-height);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.shell{width:min(var(--ipw-content-width),calc(100% - 2 * var(--ipw-page-padding)));margin:auto}
+.grain:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- nav ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--ipw-color-bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .25s}
+.topbar.is-stuck{border-color:var(--ipw-color-border)}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;font:600 19px var(--ipw-font-display);letter-spacing:1px}
+.brand-mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--ipw-color-border);border-radius:50%;background:var(--ipw-color-surface);font:600 15px var(--ipw-font-display);color:var(--ipw-color-primary);letter-spacing:0}
+.brand small{display:block;font:400 9px/1.2 var(--ipw-font-body);letter-spacing:3px;color:var(--ipw-color-muted);text-transform:uppercase;margin-top:2px}
+.nav-links{display:flex;gap:30px;align-items:center}
+.nav-links a{font-size:13px;letter-spacing:1px;color:var(--ipw-color-muted);position:relative}
+.nav-links a:not(.button):after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--ipw-color-accent);transform:scaleX(0);transition:transform .25s;transform-origin:left}
+.nav-links a:not(.button):hover{color:var(--ipw-color-text)}
+.nav-links a:not(.button):hover:after{transform:scaleX(1)}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1px solid var(--ipw-color-primary);border-radius:var(--ipw-button-radius);background:var(--ipw-color-primary);color:var(--ipw-color-on-primary);font-size:13px;letter-spacing:1.5px;font-weight:500;transition:transform .2s,box-shadow .2s,background .2s}
+.button:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgb(122 74 53 / 22%)}
+.button.alt{background:transparent;color:var(--ipw-color-text);border-color:var(--ipw-color-border)}
+.button.alt:hover{background:var(--ipw-color-surface);box-shadow:none}
+.button.sm{min-height:38px;padding:0 16px;font-size:12px}
+.mobile-nav-toggle{display:none;width:44px;height:44px;border:1px solid var(--ipw-color-border);border-radius:var(--ipw-button-radius);background:var(--ipw-color-surface);font-size:18px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:64px 0 84px;display:grid;grid-template-columns:1.04fr .96fr;gap:52px;align-items:center}
+.hero-copy .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2.4px;color:var(--ipw-color-accent);font-weight:500}
+.hero-copy .eyebrow:before{content:'';width:26px;height:1px;background:var(--ipw-color-accent)}
+.hero h1{margin:20px 0 22px;font:500 calc(58px * var(--ipw-type-scale))/1.12 var(--ipw-font-display);letter-spacing:2px}
+.hero h1 em{font-style:normal;color:var(--ipw-color-primary);position:relative}
+.hero h1 em:after{content:'';position:absolute;left:0;right:0;bottom:6px;height:10px;background:color-mix(in srgb,var(--ipw-color-accent) 30%,transparent);z-index:-1}
+.hero p.lede{max-width:30em;margin:0;color:var(--ipw-color-muted);font-size:15.5px;line-height:1.95}
+.hero-actions{display:flex;align-items:center;gap:14px;margin-top:30px;flex-wrap:wrap}
+.hero-actions .hint{font-size:12px;color:var(--ipw-color-muted);letter-spacing:1px}
+.hero-visual{position:relative;padding:18px;background:var(--ipw-color-surface);border:1px solid var(--ipw-color-border);border-radius:4px;box-shadow:var(--ipw-card-shadow);transform:rotate(1.1deg)}
+.hero-visual:after{content:'';position:absolute;left:10px;right:10px;bottom:10px;top:10px;border:1px solid color-mix(in srgb,var(--ipw-color-border) 60%,transparent);pointer-events:none}
+.hero-visual img{border-radius:2px;width:100%;height:auto}
+.hero-ticket{position:absolute;left:-26px;bottom:38px;background:var(--ipw-color-surface);border:1px solid var(--ipw-color-border);border-radius:var(--ipw-card-radius);padding:14px 18px;box-shadow:var(--ipw-card-shadow);font:500 13px var(--ipw-font-display);letter-spacing:1px;transform:rotate(-3.5deg)}
+.hero-ticket small{display:block;font:400 10px var(--ipw-font-body);letter-spacing:2px;color:var(--ipw-color-muted);margin-bottom:4px}
+
+/* ---------- notes strip ---------- */
+.notes{display:grid;grid-template-columns:1.25fr .85fr .85fr;gap:0;border-top:1px solid var(--ipw-color-border);border-bottom:1px solid var(--ipw-color-border)}
+.notes>div{padding:22px 26px;border-right:1px solid var(--ipw-color-border)}
+.notes>div:last-child{border-right:0}
+.notes small{display:block;font-size:10px;letter-spacing:2.5px;color:var(--ipw-color-accent)}
+.notes strong{display:block;margin-top:10px;font:500 21px/1.5 var(--ipw-font-display)}
+.notes span{display:block;margin-top:4px;font-size:12.5px;color:var(--ipw-color-muted)}
+
+/* ---------- books ---------- */
+.books{padding:var(--ipw-section-space) 0}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin-bottom:40px}
+.section-head .kicker{font-size:10px;letter-spacing:3px;color:var(--ipw-color-accent);display:block;margin-bottom:12px}
+.section-head h2{margin:0;font:500 calc(38px * var(--ipw-type-scale))/1.2 var(--ipw-font-display);letter-spacing:1.5px}
+.section-head p{margin:10px 0 0;color:var(--ipw-color-muted);font-size:13.5px}
+.section-head .count{font:400 11px var(--ipw-font-body);letter-spacing:2px;color:var(--ipw-color-muted);white-space:nowrap;padding-bottom:6px}
+.book-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.book-card{display:flex;flex-direction:column;background:var(--ipw-card-bg);border:1px solid var(--ipw-card-border);border-radius:var(--ipw-card-radius);overflow:hidden;box-shadow:0 8px 22px rgb(72 52 32 / 6%);transition:transform .3s,box-shadow .3s}
+.book-card:hover{transform:translateY(-6px);box-shadow:var(--ipw-card-shadow)}
+.book-cover{position:relative;background:var(--ipw-color-secondary);padding:34px 26px 30px;display:grid;place-items:center;overflow:hidden}
+.book-cover:before{content:'';position:absolute;left:0;right:0;top:0;bottom:0;background:radial-gradient(ellipse at 50% 30%, rgb(255 250 240 / 55%), transparent 62%)}
+.book-cover img{position:relative;height:300px;width:auto;max-width:100%;border-radius:2px;box-shadow:0 14px 30px rgb(50 34 20 / 28%);transform:rotate(-1.2deg)}
+.book-tag{position:absolute;top:14px;left:14px;z-index:2;padding:5px 10px;border:1px solid var(--ipw-color-border);border-radius:999px;background:var(--ipw-color-surface);font-size:10px;letter-spacing:2px;color:var(--ipw-color-muted)}
+.book-body{display:flex;flex-direction:column;flex:1;padding:24px 24px 26px}
+.book-body .index{font:400 10px var(--ipw-font-body);letter-spacing:2.5px;color:var(--ipw-color-accent)}
+.book-body h3{margin:10px 0 4px;font:500 24px/1.35 var(--ipw-font-display);letter-spacing:1px}
+.book-body .author{margin:0;font-size:12px;color:var(--ipw-color-muted);letter-spacing:1px}
+.book-body .blurb{margin:16px 0 0;font-size:13.5px;line-height:1.9;color:var(--ipw-color-muted);flex:1}
+.book-foot{display:flex;align-items:center;justify-content:space-between;margin-top:22px;padding-top:16px;border-top:1px dashed var(--ipw-color-border);font-size:12px}
+.book-foot .note{display:flex;align-items:center;gap:8px;color:var(--ipw-color-muted);letter-spacing:.5px}
+.book-foot .note i{width:6px;height:6px;border-radius:50%;background:var(--ipw-color-success);display:inline-block}
+.book-foot a{font-weight:500;letter-spacing:1px;color:var(--ipw-color-primary);display:inline-flex;align-items:center;gap:6px}
+.book-foot a span{transition:transform .25s}
+.book-foot a:hover span{transform:translateX(4px)}
+
+/* ---------- cta ---------- */
+.cta{position:relative;padding:56px 60px;margin-top:8px;border-radius:var(--ipw-card-radius);background:var(--ipw-color-primary);color:var(--ipw-color-on-primary);display:grid;grid-template-columns:1.05fr .95fr;gap:52px;align-items:center;overflow:hidden}
+.cta:before{content:'明';position:absolute;right:96px;bottom:-52px;z-index:0;font:500 200px/1 var(--ipw-font-display);color:#fff;opacity:.07;pointer-events:none}
+.cta>*{position:relative;z-index:1}
+.cta .kicker{font-size:10px;letter-spacing:3px;color:#e9c58c;display:block;margin-bottom:14px}
+.cta h2{margin:0;font:500 calc(32px * var(--ipw-type-scale))/1.3 var(--ipw-font-display);letter-spacing:1.5px}
+.cta p{margin:12px 0 0;font-size:13.5px;line-height:1.9;color:color-mix(in srgb,var(--ipw-color-on-primary) 72%,transparent)}
+.cta-form{display:flex;gap:10px;position:relative;z-index:2}
+.cta-form input{flex:1;min-width:0;height:46px;padding:0 16px;border:1px solid color-mix(in srgb,var(--ipw-color-on-primary) 38%,transparent);border-radius:var(--ipw-button-radius);background:transparent;color:var(--ipw-color-on-primary);font-size:13px}
+.cta-form input::placeholder{color:color-mix(in srgb,var(--ipw-color-on-primary) 62%,transparent)}
+.cta-form .button{background:var(--ipw-color-accent);border-color:var(--ipw-color-accent);color:#2f1f14}
+.cta-form .button:hover{box-shadow:0 10px 22px rgb(0 0 0 / 25%)}
+.cta-status{margin:12px 0 0;font-size:12px;letter-spacing:.5px;color:#f1d9b4;min-height:18px}
+
+/* ---------- footer ---------- */
+.footer{padding:34px 0 44px;display:flex;justify-content:space-between;gap:18px;font-size:11px;letter-spacing:1.5px;color:var(--ipw-color-muted);border-top:1px solid var(--ipw-color-border);margin-top:64px}
+.footer nav{display:flex;gap:18px}
+
+/* ---------- motion ---------- */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.reveal.is-in{opacity:1;transform:none}
+.book-card.reveal:nth-child(2){transition-delay:.08s}
+.book-card.reveal:nth-child(3){transition-delay:.16s}
+
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr;gap:38px;padding:44px 0 64px}
+  .cta:before{right:36px;bottom:-40px;font-size:160px}
+  .hero h1{font-size:46px}
+  .hero-ticket{left:8px;bottom:18px}
+  .book-grid{grid-template-columns:1fr;gap:18px}
+  .cta{grid-template-columns:1fr;gap:26px;padding:38px 28px}
+  .notes{grid-template-columns:1fr}
+  .notes>div{border-right:0;border-bottom:1px solid var(--ipw-color-border)}
+  .notes>div:last-child{border-bottom:0}
+}
+@media(max-width:760px){
+  :root{--ipw-page-padding:22px}
+  .shell{width:min(100% - 32px,var(--ipw-content-width))}
+  .nav{height:68px}
+  .mobile-nav-toggle{display:grid;place-items:center}
+  .nav-links{display:none;position:absolute;z-index:50;left:16px;right:16px;top:70px;padding:18px;background:var(--ipw-color-surface);border:1px solid var(--ipw-color-border);border-radius:var(--ipw-card-radius);box-shadow:var(--ipw-card-shadow);flex-direction:column;align-items:flex-start;gap:16px}
+  .nav-links.open{display:flex}
+  .hero h1{font-size:38px}
+  .section-head{flex-direction:column;align-items:flex-start;gap:12px}
+  .section-head h2{font-size:29px}
+  .cta:before{right:14px;bottom:-30px;font-size:120px}
+  .cta-form{flex-direction:column}
+  .cta-form input{height:50px;flex:none;width:100%}
+  .footer{flex-direction:column;gap:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .book-card,.button{transition:none}
+}
+</style>
+<link rel="stylesheet" href="old-bookstore.tokens.css" data-ipw-design-tokens>
+</head>
+<body class="grain">
+<header class="topbar">
+  <div class="shell nav">
+    <a class="brand" href="#top" data-ipw-brand-slot>
+      <span class="brand-mark">旧</span>
+      <span>旧书店 · 明日日记<small>OLD BOOKS / TOMORROW'S DIARY</small></span>
+    </a>
+    <button class="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="切换导航菜单">☰</button>
+    <nav class="nav-links" id="site-menu" aria-label="主导航">
+      <a href="#books">本店书目</a>
+      <a href="#notes">明日便笺</a>
+      <a href="#about">关于小店</a>
+      <a class="button sm" href="#cta">到店小坐</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="eyebrow">今日新到 · 纸质书的明天</span>
+        <h1 id="hero-title">在旧书里，<br>写下一页<em>明天</em>。</h1>
+        <p class="lede">旧书店明日日记，藏在老街拐角的一间小铺。我们替每一本旧书重新包好书衣，附上一张手写便笺——告诉你它来过谁的书架，也猜一猜，它会在你的夜里翻到哪一页。</p>
+        <div class="hero-actions">
+          <a class="button" href="#books">看看今日荐书</a>
+          <a class="button alt" href="#about">了解小店</a>
+          <span class="hint">每日 10:00 – 21:00 · 周二店休</span>
+        </div>
+      </div>
+      <figure class="hero-visual">
+        <img src="old-bookstore/assets/hero-bookshelf.png" alt="旧书店的木书架，上面摆满旧书，台灯亮着，旁边有一架梯子" width="760" height="560">
+        <figcaption class="hero-ticket">
+          <small>TODAY'S NOTE</small>
+          今天只卖三本，慢慢读
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="notes" id="notes" aria-label="小店日常">
+      <div>
+        <small>明日便笺</small>
+        <strong>每天一封手写荐书便笺</strong>
+        <span>夹在书里的那张纸，写着我们为什么把它留下</span>
+      </div>
+      <div>
+        <small>今日荐书</small>
+        <strong>三本，不多不少</strong>
+        <span>每一本都有人读过、留过折角</span>
+      </div>
+      <div id="about">
+        <small>小店规矩</small>
+        <strong>旧书有旧书的故事</strong>
+        <span>包书衣、修补、编号，再把它交到你手上</span>
+      </div>
+    </section>
+
+    <section class="books" id="books" aria-labelledby="books-title">
+      <div class="section-head">
+        <div>
+          <span class="kicker">TODAY'S PICKS</span>
+          <h2 id="books-title">三本，值得慢慢读的书</h2>
+          <p>先从这三本开始，翻过它们，便笺上会多一行你的名字。</p>
+        </div>
+        <span class="count">本期书目 · 01 / 03</span>
+      </div>
+      <div class="book-grid">
+        <article class="book-card reveal">
+          <div class="book-cover">
+            <span class="book-tag">文学 · 旧版</span>
+            <img src="old-bookstore/assets/book-moon.png" alt="《月亮与六便士》旧书封面" width="520" height="700" loading="lazy">
+          </div>
+          <div class="book-body">
+            <span class="index">NO. 01</span>
+            <h3>月亮与六便士</h3>
+            <p class="author">毛姆 · 傅惟慈 译</p>
+            <p class="blurb">一个人到中年忽然放下一切，去画他非画不可的画。旧版书页发黄，却把「理想」两个字照得很亮。</p>
+            <div class="book-foot">
+              <span class="note"><i></i>本店在售 · 二手</span>
+              <a href="#cta">留给我 <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="book-card reveal">
+          <div class="book-cover">
+            <span class="book-tag">随笔 · 精装</span>
+            <img src="old-bookstore/assets/book-diary.png" alt="《明日日记》旧书封面" width="520" height="700" loading="lazy">
+          </div>
+          <div class="book-body">
+            <span class="index">NO. 02</span>
+            <h3>明日日记</h3>
+            <p class="author">旧书店 · 店主手记</p>
+            <p class="blurb">把明天要遇到的陌生人、要读的句子，先写进今天的本子里。小店自己的日记，随书附赠一张空白页。</p>
+            <div class="book-foot">
+              <span class="note"><i></i>本店在售 · 附便笺</span>
+              <a href="#cta">留给我 <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="book-card reveal">
+          <div class="book-cover">
+            <span class="book-tag">小说 · 平装</span>
+            <img src="old-bookstore/assets/book-bookstore.png" alt="《岛上书店》旧书封面" width="520" height="700" loading="lazy">
+          </div>
+          <div class="book-body">
+            <span class="index">NO. 03</span>
+            <h3>岛上书店</h3>
+            <p class="author">加布瑞埃拉·泽文 · 孙仲旭 译</p>
+            <p class="blurb">一间开在孤岛上的小书店，靠一本被遗落的书，重新和世界连上线。读它，像是在给自己的书架找一位邻居。</p>
+            <div class="book-foot">
+              <span class="note"><i></i>本店在售 · 二手</span>
+              <a href="#cta">留给我 <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta reveal" id="cta" aria-labelledby="cta-title">
+      <div>
+        <span class="kicker">JOIN THE DIARY</span>
+        <h2 id="cta-title">把你的名字，写进明天的便笺。</h2>
+        <p>留一个邮箱，每周五傍晚，我们给你寄来一页当周的手写荐书便笺。想取消，随时都可以。</p>
+      </div>
+      <div>
+        <form class="cta-form" novalidate>
+          <label hidden for="cta-email">邮箱地址</label>
+          <input id="cta-email" type="email" required placeholder="你的邮箱">
+          <button class="button" type="submit">订阅明日便笺</button>
+        </form>
+        <p class="cta-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="shell" style="display:flex;justify-content:space-between;gap:18px;align-items:center">
+    <span>© 2026 旧书店 · 明日日记　老街 17 号</span>
+    <nav aria-label="页脚导航">
+      <a href="#books">书目</a>
+      <a href="#notes">便笺</a>
+      <a href="#about">小店</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const topbar = document.querySelector('.topbar');
+  const onScroll = () => topbar.classList.toggle('is-stuck', window.scrollY > 8);
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+
+  const toggle = document.querySelector('.mobile-nav-toggle');
+  const menu = document.querySelector('#site-menu');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    menu?.classList.toggle('open', open);
+  });
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+    toggle?.setAttribute('aria-expanded', 'false');
+    menu.classList.remove('open');
+  }));
+
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('is-in'));
+  }
+
+  const form = document.querySelector('.cta-form');
+  const status = document.querySelector('.cta-status');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = form.querySelector('input');
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    status.textContent = '保存成功：' + input.value + '，我们会在周五傍晚寄来第一页便笺。';
+    input.value = '';
+  });
+})();
+</script>
+</body>
+</html>

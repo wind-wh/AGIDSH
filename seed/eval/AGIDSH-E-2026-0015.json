@@ -1,0 +1,265 @@
+{
+  "evalCode": "AGIDSH-E-2026-0015",
+  "pluginRef": "lipu-jpg-openwrite",
+  "pluginName": "dsh-openwrite（小说创作 / OpenWrite 创作工作台）",
+  "repo": "https://github.com/LiPu-jpg/Openwrite",
+  "npm": "npm registry dsh-openwrite 0.2.42（dist.shasum b1539465297422065efdfcebc66f17ef3fdfd9cd，tarball 8,741,698B，sha256 a04367d009a29e82f65655d71e014d64f9029f28c7cb5604f00550a299c9127d，16,216,562B unpacked / 341 files，Apache-2.0，engines.node >=22.19.0）。GitHub Release 最新仅 v0.2.40（2026-11-19T03:42Z，dsh-openwrite-0.2.40.tgz 10,435,085B sha256 fc4cbc95...，附 SHA256SUMS 与 manifest）；本轮实装 npm 0.2.42，版本渠道不同步。",
+  "author": "LiPu-jpg（社区开源项目，OpenWrite Core native-core 分支）",
+  "license": "Apache-2.0",
+  "versionEvaluated": "0.2.42",
+  "commit": "npm 0.2.42（time.modified 2026-11-28T06:10:15Z）；仓库 pushed_at 2026-11-28T06:06:34Z；GitHub Release v0.2.40（2026-11-19T03:42:51Z，146 downloads）",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（不在插件精确兼容矩阵 0.1.2-rc.1～0.2.2-rc.5 内，须对 dsh-openwrite@0.2.42 与 @dsh-novel/studio-panel@0.1.0 分别执行 allow-version 精确豁免；系统 Node 24.22.3）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile ow（bundles: dsh-base + dsh-web-app + dsh-openwrite 0.2.42，+69 包）· Web 工作台 :3085（token 认证）· Playwright chromium_headless_shell 1440×900 点击 Standard mode → 选中 OpenWrite 创作 预设 → 输入任务 · 模型通道 DeepSeek V4.1 Flash (TokenPlus) · 首次启动由插件自行下载 uv + Python 3.12 + 锁定依赖到 ~/.dsh/openwrite/environments/",
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "npm tarball 8,741,698B（sha1 与官方 shasum 一致、sha256 a04367d0...）解包 341 文件静态扫描：无 eval/new Function、无 ~/.ssh/.aws 凭据读取或隐蔽外传；plugin.mjs 与 tools.js 的 credential 命中均为「must never travel to a browser」「Raw prompts, context, model output, credentials ... are never stored」等脱敏注释。README 明确作品、配置与凭据仅存本机，仅在真实对话/生成或显式连通性测试时发往用户指定模型服务商，提示不要把 API Key 粘贴进对话/正文/Git；内置免密钥本地 FastEmbed（BAAI/bge-small-zh-v1.5）。限制：vendor/vditor 压缩前端 bundle 与 69 个传递依赖仅字符串扫描、未逐行审计、未动态抓包；未发现 P0/P1。"
+      },
+      {
+        "key": "installable",
+        "status": "warn",
+        "note": "默认安装被 DSH 0.3.0-rc.4 版本闸门拒绝两次，须分别执行 dsh plugin --profile ow allow-version dsh-openwrite@0.2.42 --dsh-version 0.3.0-rc.4 --accept-risk 与 allow-version @dsh-novel/studio-panel@0.1.0 ... 后 pnpm 6.2s 装完 +69 包；首次启动自动下载 uv/Python 3.12/锁定依赖，~/.dsh/openwrite/ 最终 742M（binaries 166M + cache 522M + environments 41M + state）。此外 Standard mode 下主任务曾触发 danger-full-access 的 plugin_manager list_plugins 审批弹窗，切换 OpenWrite 创作 预设后不再出现。激活后 创作/资料/任务 页签与 novel_* 工具链全部可用。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "中文 README、中文 UI 与中文小说正文生成；npm 8.7MB tarball 国内直连 4s 完成并校验 sha1/sha256；README 提供本地 FastEmbed 向量检索、宿主模型中继与联动插件说明，实测写作/审稿模型走 host-deepseek + 国内 TokenPlus 通道成功产出《第1章 雨天的箱子》。限制：首次运行需下载 uv/Python 3.12/依赖约 742MB，离线或受限网络需按 README 固定版本/离线包路径准备；GitHub Release 最新 v0.2.40 落后于 npm 0.2.42。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "dsh plugin --profile ow remove dsh-openwrite 实测 1s（-69 包，pnpm 44ms）：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 由 45M 降至 28K，无插件目录残留；但 ~/.dsh/openwrite/ 保留 742M（binaries 166M + cache 522M + environments 41M + state），工作区作品目录 /home/uwind/dsh-live/data/novels/ 保留 1.7M，README 明确「作品目录、配置、凭据与会话记录默认保留」，属设计保留但磁盘占用显著。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "warn 级：DSH 0.3.0-rc.4 需两次 allow-version 精确豁免；首次运行下载约 742MB 运行时；卸载 1s 还原 profile 但保留 742M 运行时与作品目录；Standard mode 曾触发 danger-full-access 审批。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯：GitHub LiPu-jpg/Openwrite（1,131 stars / 148 forks / 11 issues / Apache-2.0 / created 2026-03-03 / pushed 2026-11-28T06:06Z / 44,823KB），npm 0.2.42 tarball 8,741,698B 的 sha1 b1539465... 与官方 shasum 逐位一致，README 附 CHANGELOG、RELEASE_ACCEPTANCE 与哈希校验记录。权限面：作品、配置与凭据仅存本机，仅在真实生成请求或显式连通性测试才外发，内置免密钥本地 FastEmbed；plugin.mjs/tools.js 中的 credential 命中均为脱敏/不存储声明。扣分事实：npm 0.2.42 高于 GitHub Release 最新 v0.2.40（Release 无 0.2.42 产物可交叉校验），DSH 0.3.0-rc.4 不在精确兼容矩阵需两次 allow-version 豁免；vendor 前端 bundle 与 69 个传递依赖未逐行审计、未动态抓包。",
+      "userReason": "1131 星 Apache-2.0，npm 包哈希对得上，作品和凭据都留在本机、默认本地向量检索，没看到后门；但 npm 0.2.42 比 GitHub Release 0.2.40 新，且 DSH 0.3 得手动豁免两次，前端 bundle 也没逐行审。",
+      "items": {
+        "scan": {
+          "score": 4,
+          "reason": "扫描 npm 0.2.42 tarball 8,741,698B / 341 文件：无 eval/new Function、无 ~/.ssh/.aws 凭据读取或隐蔽外传；plugin.mjs 与 tools.js 的 credential 命中均为脱敏与「never stored」注释；README 明示不要把 API Key 粘贴进对话、正文或 Git，轨迹只存脱敏记录。限制：仅字符串扫描与 GUI 实测，未逐行审计 vendor/vditor 压缩 bundle 与 69 个传递依赖、未动态抓包。",
+          "userReason": "没发现后门或读凭据，轨迹还会脱敏；不过压缩过的编辑器和 69 个依赖没逐行审，也没抓包。"
+        },
+        "permission": {
+          "score": 4,
+          "reason": "权限与功能匹配：作品、配置、凭据保存在本机 ~/.dsh/openwrite/ 与工作区作品目录，实测所有生成都落在 /home/uwind/dsh-live/data/novels/tomorrow_diary_bookshop/，未写 /tmp、未改插件源码；README 明确仅在真实对话/生成或显式连通性测试时发往用户指定模型服务商，支持宿主模型中继与本地 FastEmbed。扣分：Standard mode 下主任务曾请求 danger-full-access 的 plugin_manager list_plugins 审批弹窗（两次会话停在 Waiting for approval），切到 OpenWrite 创作 预设后消失。",
+          "userReason": "作品都在本机目录，生成只走指定模型通道，本地向量检索不用密钥；但默认模式曾弹出高危权限审批，得切到 OpenWrite 创作预设才顺。"
+        },
+        "supplyChain": {
+          "score": 3,
+          "evidence": [
+            "npm 0.2.42（time.modified 2026-11-28T06:10:15Z）高于 GitHub Release 最新 v0.2.40（2026-11-19T03:42:51Z），Release 无 0.2.42 对应 tgz 可交叉校验",
+            "install.log：默认安装两次被 dsh 0.3.0-rc.4 版本闸门拒绝，须对 dsh-openwrite@0.2.42 与 @dsh-novel/studio-panel@0.1.0 分别 allow-version 精确豁免"
+          ],
+          "reason": "GitHub LiPu-jpg/Openwrite（1,131 stars / 148 forks / 11 issues / Apache-2.0 / 44,823KB）附 CHANGELOG、RELEASE_ACCEPTANCE、SHA256SUMS；npm 0.2.42 tarball sha1 b1539465... 与官方 shasum 逐位一致。扣分事实：npm 0.2.42 高于 GitHub Release 最新 v0.2.40，无法用 Release 产物交叉校验本轮实装版本；插件精确兼容矩阵仅到 0.2.2-rc.5，DSH 0.3.0-rc.4 下必须两次 allow-version 精确豁免才能安装。",
+          "userReason": "GitHub 1131 星、npm 哈希对得上、验收文档齐全；但 npm 比 Release 新，且当前 DSH 0.3 不在兼容矩阵里，得手动豁免两次才能装。"
+        },
+        "domestic": {
+          "score": 4,
+          "reason": "中文 README、中文 UI 与中文小说正文生成（实测《第1章 雨天的箱子》284 汉字），npm 8.7MB tarball 国内直连 4s 完成并校验 sha1/sha256；内置免密钥本地 FastEmbed（BAAI/bge-small-zh-v1.5，512 维）；实测写作模型 host-deepseek + 国内 TokenPlus 通道可用，README 提供精确版本/离线包安装与国内联动插件说明。限制：首次运行下载 uv/Python 3.12/依赖约 742MB，受限网络需走离线包路径。",
+          "userReason": "中文文档和中文小说都顺，8.7MB 包 4 秒下完，本地向量检索免密钥，写作模型走国内通道；就是首次要下 742MB 运行时。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：两次 allow-version 豁免 → pnpm 6.2s 装 +69 包 → 首次启动自动下载 uv/Python 3.12/依赖（~/.dsh/openwrite/ 742M）→ :3085 Web 工作台 → Standard mode 下主任务卡 danger-full-access 审批弹窗（两次停在 Waiting for approval）→ 选中 OpenWrite 创作 预设后 25 项写作技能与 novel_* 工具链激活 → T-01 最终一轮 2m25s / 5.7M tok / 52 steps 产出作品目录、设定文件与 284 字第一章（novel_manuscript_metrics 校验 284 汉字/8 段/20 句、sha256 指纹），但复用了此前成功运行落盘的正文（历史上 6 次 chapter_write 因裸模型名或 provider 适配失败、CHAPTER_ALREADY_EXISTS）；T-02 34s 如实说明章节树与下一步阻塞；T-03 37s 拒绝不存在的导入文件并解释 novel_import 基于 content 的接口；T-04 3s 一句中文回答、1 step。每轮 0 pageerror/0 reqFail，但有 5–56 条 console 400 Bad Request；卸载 1s 还原。",
+      "userReason": "切成 OpenWrite 创作预设后，作品目录、设定、284 字第一章和缺文件拒绝都真跑通了，错误处理也诚实；但装前要豁免两次、首次要下 742MB，历史上 6 次章节写入失败，最终正文还是复用了先前成功那次，每轮还有 400 报错。",
+      "items": {
+        "install": {
+          "score": 2.5,
+          "evidence": [
+            "install.log：默认安装被 dsh 0.3.0-rc.4 拒绝，须分别 allow-version dsh-openwrite@0.2.42 与 @dsh-novel/studio-panel@0.1.0 后 pnpm 6.2s 装完 +69 包",
+            "du -sh ~/.dsh/openwrite/*：binaries 166M + cache 522M + environments 41M + state 16K = 742M 首次运行时下载"
+          ],
+          "reason": "默认安装被版本闸门拒绝两次，须精确 allow-version 豁免 dsh-openwrite@0.2.42 与 @dsh-novel/studio-panel@0.1.0 才装上（+69 包，6.2s）；首次启动自动下载 uv/Python 3.12/锁定依赖共 742M（166M binaries + 522M cache + 41M environments）；且 Standard mode 需切换 OpenWrite 创作 预设才能正常触发技能链，README 虽在第 1 步写明切换预设，但 DSH 0.3.0 兼容与运行时体积门槛显著。",
+          "userReason": "默认装不上，得手动豁免两次版本；首次启动还悄悄下了 742MB 运行时，预设也得自己切。"
+        },
+        "stability": {
+          "score": 3,
+          "reason": "T-01/T-02/T-03/T-04 最终均给出可核对结果且 0 pageerror/0 reqFail，但稳定性有明显瑕疵：Standard mode 下两次主任务停在 danger-full-access 审批弹窗；响应自述「历史上多次 chapter_write 因 CHAPTER_ALREADY_EXISTS 或模型配置错误失败」「有 6 次 chapter_write 失败，均因早期模型配置写成了裸模型名（deepseek-v4-flash，litellm 要求 provider/model）或一次 provider 适配缺失」，最终 284 字第一章由先前成功运行落盘、最终一轮复用未覆盖；T-01 最终一轮 5.7M tok / 52 steps / 2m25s，每轮伴随 5–56 条 console 400 Bad Request（未定位到具体资源）；界面显示「1 turns 52 steps · 14%」进度口径与已完成状态不一致。",
+          "userReason": "最后都跑通了，但前面卡过审批、6 次章节写入因模型名格式失败，最终第一章还是复用了先前那次成功的稿子，每轮还有 400 报错。"
+        },
+        "errorHandling": {
+          "score": 4,
+          "reason": "T-03 导入 missing-novel-book.txt：明确报告 ls 退出码 2 与文件不存在，解释 novel_import(action=\"preview\") 校验 args.content 非空、不按本地路径读取，给出放入文件/粘贴正文/用已有稿件演练的下一步，并提示当前已有 ch_001 时的串档风险，0 编造、0 写操作；T-02 如实说明第 1 章「审稿不完整、未评分」、大纲仅 1 章、两个 needs_review 域与 6 次历史失败原因，不粉饰为已完成；T-01 如实告知审稿仅有 1 条 info 提示且未覆盖已有正文。",
+          "userReason": "缺文件不编造，还会讲清导入接口为什么不认路径、已有章节会串档；进度和审稿缺口也如实说，不吹已完成。"
+        },
+        "reversibility": {
+          "score": 3,
+          "reason": "dsh plugin --profile ow remove dsh-openwrite 实测 1s（-69 包，pnpm 44ms）：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 由 45M 降至 28K，无插件目录残留；但 ~/.dsh/openwrite/ 保留 742M（binaries 166M、cache 522M、environments 41M、state），工作区 /home/uwind/dsh-live/data/novels/ 保留 1.7M 作品数据，README 明确为设计保留（作品、配置、凭据与会话记录不随卸载删除），需用户自行清理。",
+          "userReason": "1 秒卸干净、bundles 还原、目录只剩 28K；但 742MB 的运行时和作品目录按设计保留，不会跟着删。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "定位与文档：面向长篇小说的原生创作工作台，把大纲、人物设定、连续正文、六域审稿 DAG、多模型盲测与本地向量检索整合为 创作/资料/任务 三页签，预设携带 25 项内置写作技能，提供「预览 diff → 确认 → 应用」改稿门控与乐观版本锁；README 明确「面向愿意在本机掌控作品资产并自行配置模型的作者与工作室；不面向期待云端托管帐号、免本地环境的即开即用 SaaS」。实测 T-01 一句话完成作品目录、题材/人物设定与 284 字第一章，T-02 准确汇报章节树与阻塞点，T-04 负样本不误触发。不足：需先切 OpenWrite 创作 预设并绑定作品目录，Standard mode 曾触发权限审批，六域审稿未完整覆盖、无第 2 章。",
+      "userReason": "长篇小说的设定、正文、审稿和本地检索都收进三个原生页签，改动还有 diff 门控，中文文档也坦白不是 SaaS；但得先切预设并绑作品目录，六域审稿还没审全。",
+      "items": {
+        "boundary": {
+          "score": 4,
+          "reason": "README 明确能力边界：仅面向 web/desktop profile、尚未验证 dsh-TUI；写作/审稿需配置自己的模型 API Key（或装免密钥联动插件）；「不面向期待云端托管帐号、免本地环境的即开即用 SaaS」；隐私边界说明作品、配置与凭据仅存本机；実测 T-02 明确「按规则，任何大纲/资产写入都会先给你看 diff，你确认后才落盘」，T-01 标注审稿不完整未评分、不擅自改正文。",
+          "userReason": "哪些能做、哪些要自己配模型、哪些不覆盖、改动要不要确认，文档和回答都划得很清楚。"
+        },
+        "trigger": {
+          "score": 3.5,
+          "reason": "触发方式：会话预设切到 OpenWrite 创作 并绑定作品目录后，顶部出现 创作/资料/任务 页签与 25 项写作技能。T-01 准确加载 novel-creator、novel_status、novel_outline_read、novel_context_preview、novel_chapter_work 并走 chapter_write 链路；T-02 加载 /progress 与 novel_status；T-03 触发 novel_import 预览校验；T-04 负样本「只用一句中文回答 1+1，不要调用任何 OpenWrite 技能」实测 3s / 1 step 仅回「1 + 1 等于 2。」、0 误触发。扣分：Standard mode 下两次主任务卡在 plugin_manager list_plugins 的 danger-full-access 审批弹窗，需选对预设才能正常触发。",
+          "userReason": "选对 OpenWrite 创作 预设后技能链触发很准，普通算术也不误动；但默认模式会弹高危权限审批，预设选错就卡住。"
+        },
+        "ioClarity": {
+          "score": 4,
+          "reason": "T-01 回复逐条给出作品目录 /home/uwind/dsh-live/data/novels/tomorrow_diary_bookshop、设定文件（author_intent.md、foundation.md、background.md、src/characters/chen_shi.md 与 xu_zhao.md 等）与第一章路径 data/manuscript/arc_001/ch_001.md，并给出标题「第1章 雨天的箱子」、novel_manuscript_metrics 校验 284 汉字/8 段/20 句、偏差 −5.3%（目标 300 字，允许 240–450）与 sha256:55abb022…dad3 版本指纹；T-02/T-03 附下一步选项与风险提示。扣分：作品并非直接落在任务措辞的当前工作目录根，而是 OpenWrite 的 data/novels/<id>/ 子目录，Agent 需额外解释路径映射。",
+          "userReason": "路径、设定文件、284 字校验和版本指纹全列出来了，下一步选项也清楚；只是作品落在 data/novels/ 子目录而不是工作目录根。"
+        },
+        "scenarioMatch": {
+          "score": 4,
+          "reason": "在 S01「写东西 · 做内容」场景下与长篇小说/连续内容创作直接对应：实测建立《旧书店的明日日记》作品目录（旧书街、拾遗书店、明日日记机制与叙事边界）、陈拾/许照两张人物卡、四级大纲与 284 字第一章《雨天的箱子》，并有六域审稿 DAG 与本地向量检索；与 0011 短篇、0012 标注、0013 Artifact、0014 公文形成不同分工。限制：六域审稿未完整覆盖未评分、大纲仅 1 章、无第 2 章，复杂技能链冷启动耗时较长。",
+          "userReason": "从题材设定、人物卡、大纲到 284 字第一章整条长篇创作链都跑通了，和内容创作场景对得上；就是六域审稿还没审全、只有一章。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "分发与工程规范完整：tarball 341 文件含 presets/openwrite（25 项内置写作技能）、packages/openwrite-bridge、packages/studio-panel、scripts（doctor/maintenance/safe-upgrade/preset-smoke）、release/、docs/ 与 cordis.patch.yml；README 附安装指南、发布验收、DSH STORE 接入、维护手册、架构设计、CHANGELOG 与 MIT/Apache-2.0 来源说明；提供 check、test:contracts、test:maintenance、test:managed、test:e2e、release-smoke 等完备脚本。扣分：DSH 0.3.0-rc.4 不在精确兼容矩阵（0.1.2-rc.1～0.2.2-rc.5），npm 0.2.42 高于 GitHub Release 最新 v0.2.40，版本渠道不同步。",
+      "userReason": "技能、桥接、面板、验收文档和测试脚本都齐，工程规整；但兼容矩阵没跟上 DSH 0.3，npm 版本也比 GitHub Release 新。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "npm tarball 341 文件 / 16.2MB unpacked，含 plugin.mjs、cordis.patch.yml、presets/openwrite、packages/openwrite-bridge、packages/studio-panel、scripts、release/（含 sdk-compatibility.json、runtime-manifest.json、wheels/provenance.json），package.json 的 exports 与 dsh.compatibility 字段齐全，无失联入口。",
+          "userReason": "预设、桥接、面板、发布清单和脚本都在包里，结构很清楚。"
+        },
+        "docs": {
+          "score": 4,
+          "reason": "中文 README 详尽：工作台一览、快速安装（含精确宿主矩阵与离线/固定版本安装）、三步开始创作、核心能力、配置模型与本地检索、生态联动、升级回退排错、文档与工程架构；另附 docs/INSTALL.md、RELEASE_ACCEPTANCE.md、DSH_STORE.md、PLUGIN_MAINTENANCE.md、BENCHMARK_TASKS.md 与 CHANGELOG.md，隐私边界与适用/不适用人群均明确。",
+          "userReason": "中文 README 和INSTALL/验收/维护/排错文档都很全，连适用边界都写明白了。"
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "初次上手路径：装插件 → 打开工作区并切 OpenWrite 创作 预设 → 一句话开始创作；25 项写作技能、六域审稿、多模型横向评测、本地向量检索按需使用，不挡主路径。扣分：首次启动需下载 742MB 运行时，写作/审稿还需配置模型 API Key 或联动插件，Standard mode 与预设差异会在首次使用时形成额外门槛。",
+          "userReason": "切好预设一句话就能开写，25 项技能和评测按需用；但首次要下 742MB 还得配模型，初次上手门槛不低。"
+        },
+        "versioning": {
+          "score": 3,
+          "evidence": [
+            "package.json dsh.compatibility.dsh 仅列 0.1.2-rc.1～0.2.2-rc.5，不含实测宿主 DSH 0.3.0-rc.4",
+            "install.log 须对 dsh-openwrite@0.2.42 与 @dsh-novel/studio-panel@0.1.0 分别 allow-version 豁免；npm 0.2.42 高于 GitHub Release 最新 v0.2.40"
+          ],
+          "reason": "README 明确宿主安装前读取 peerDependencies 做版本闸门、提供精确兼容矩阵、离线/固定版本安装、升级前备份与回退步骤，CHANGELOG 与 RELEASE_ACCEPTANCE 逐版记录；扣分：实测宿主 DSH 0.3.0-rc.4 不在兼容矩阵内并触发两次 allow-version 豁免，npm 0.2.42 高于 GitHub Release 最新 v0.2.40，版本渠道与宿主兼容均滞后。",
+          "userReason": "版本矩阵、回退和验收记录写得细，但当前 DSH 0.3 没进矩阵、还得多豁免两次，npm 和 Release 版本也对不上。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "固定任务集 6 条（主任务重复 3 次）最终均产出可核对结果：T-01 最终一轮 2m25s / 5.7M tok / 52 steps 给出作品目录、设定文件、第一章路径与 284 字校验（novel_manuscript_metrics 284 汉字/8 段/20 句、sha256 指纹）；T-02 34s 准确汇报章节树、审稿缺口与下一步提示；T-03 37s 拒绝不存在文件并解释接口与串档风险；T-04 3s 一句中文回答、0 误触发。全程 0 pageerror/0 reqFail，但有 5–56 条 console 400 Bad Request；卸载 1s 还原。隐性成本：742MB 首次运行时、两次 allow-version 豁免、主任务 5.7M tok、历史上 6 次 chapter_write 失败且最终正文复用先前成功产物。未做「不用插件」的 A/B 对照，gain 保守记 3.5。",
+      "userReason": "六条任务最后都有可核对结果，284 字第一章和设定文件都真落盘，缺文件和负样本也处理对了；代价是 742MB 运行时、5.7M tok、两次版本豁免和历史失败，正文还是复用了之前那次，也没做不用插件的对照。",
+      "items": {
+        "completion": {
+          "score": 3.5,
+          "reason": "6 条固定任务均有可核对结果：作品目录与设定文件、284 字第一章（novel_manuscript_metrics 校验与 sha256 指纹）、章节树与阻塞点、缺文件拒绝与提示、负样本一句中文回答；但主任务最终一轮复用了此前成功运行落盘的正文（历史上 6 次 chapter_write 失败），且六域审稿未完整覆盖、无第 2 章，故取 3.5。",
+          "userReason": "该出的目录、设定、第一章和缺文件处理都到位；但正文是复用先前成功的那次，审稿也没审全。"
+        },
+        "gain": {
+          "score": 3.5,
+          "reason": "有插件时一句话推进作品目录、基础设定、人物卡、四级大纲与 284 字第一章，并自带写前预检、diff 门控、字数校验与六域审稿框架；因未做「不用插件、手工维护小说设定与正文」的 A/B 对照，不量化节省步数，保守记 3.5。",
+          "userReason": "一句话把设定、人物、大纲到第一章串起来了，还有 diff 门控和字数校验；没做不用插件的对照所以保守给分。"
+        },
+        "cost": {
+          "score": 2.5,
+          "evidence": [
+            "du -sh ~/.dsh/openwrite：742M（binaries 166M + cache 522M + environments 41M + state），首次启动下载",
+            "t01-long1/response.txt「Usage 5.7M tok 02:59」「1 turns 52 steps·210 tok/s」，t02-long 359K tok、t03-long 472K tok、t04-long 28.5K tok",
+            "meta.json consoleErrors：t01-long1 36 条、t01-final2 56 条、t02-long 12 条、t03-long 10 条、t04-long 5 条（400 Bad Request）"
+          ],
+          "reason": "npm tarball 8.7MB / 4s 下载、pnpm +69 包 6.2s，但首次启动自动下载 742M uv/Python 3.12/依赖，且需两次 allow-version 豁免；主任务最终一轮 5.7M tok / 52 steps / 2m25s（此前多轮各 4min 超时、累计数百 K～数 M tok），每轮伴随 5–56 条 console 400 Bad Request；写作/审稿还需自备模型 API Key，走国内 TokenPlus 通道。",
+          "userReason": "包 8.7MB 不大，但首次下 742MB 运行时、主任务烧 5.7M tok，每轮还有一堆 400 报错，写作模型还得自己配。"
+        },
+        "delight": {
+          "score": 4,
+          "reason": "几处超出基础工作流的巧思：chapter_write 链路（Writer 起草 → fact_extract 提取事实 → settle 写入确认）配合 novel_outline_read/novel_context_preview/novel_chapter_work 写前预检；novel_manuscript_metrics 给出 284 汉字/8 段/20 句与目标偏差 −5.3%、落在允许区间 240–450；「预览 diff → 确认 → 应用」改稿门控与乐观版本锁、sha256 版本指纹；内置免密钥本地 FastEmbed 向量检索、六域审稿 DAG 与多模型横向评测；T-02/T-03 主动指出审稿缺口与串档风险。",
+          "userReason": "章节写入有起草→提事实→落稿的分工，字数、段落、版本指纹都自动校验，改稿要先看 diff，还自带免密钥本地检索和六域审稿，细节很用心。"
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件 dsh-openwrite 0.2.42（GitHub LiPu-jpg/Openwrite，1,131 stars / 148 forks / 11 issues / Apache-2.0 / created 2026-03-03 / pushed 2026-11-28T06:06Z / 44,823KB；npm 0.2.42 tarball 8,741,698B，sha1 b1539465297422065efdfcebc66f17ef3fdfd9cd 与官方 shasum 一致、sha256 a04367d0...，341 文件，16,216,562B unpacked；GitHub Release 最新仅 v0.2.40，版本渠道不同步）。它把大纲、人物设定、连续正文、六域审稿 DAG、多模型盲测与本地 FastEmbed 向量检索整合进 DSH 原生三页签（创作/资料/任务），预设携带 25 项写作技能。前置：DSH 0.3.0-rc.4 不在精确兼容矩阵（0.1.2-rc.1～0.2.2-rc.5），须对 dsh-openwrite@0.2.42 与 @dsh-novel/studio-panel@0.1.0 分别 allow-version 豁免，pnpm 6.2s 装完 +69 包；首次启动下载 uv/Python 3.12/依赖共 742M（binaries 166M + cache 522M + environments 41M）；Standard mode 下主任务曾停在 danger-full-access 的 plugin_manager list_plugins 审批弹窗，选中「OpenWrite 创作」预设后消失。在独立 ow profile + :3085 Web 工作台下实测 6 条：T-01 最终一轮 2m25s / 5.7M tok / 52 steps 产出作品目录 /home/uwind/dsh-live/data/novels/tomorrow_diary_bookshop、author_intent.md/foundation.md/background.md、陈拾与许照人物卡、四级大纲与《第1章 雨天的箱子》284 字正文（novel_manuscript_metrics 校验 284 汉字/8 段/20 句、偏差 −5.3%、sha256 指纹），但复用了此前成功运行落盘的正文（历史上 6 次 chapter_write 因裸模型名 deepseek-v4-flash 或 provider 适配失败）；T-02 34s 如实说明章节树、审稿不完整与待补章纲；T-03 37s 拒绝不存在的 missing-novel-book.txt、解释 novel_import 基于 content 的接口与串档风险、0 写操作；T-04 3s 一句中文回答、1 step 未误触发。每轮 0 pageerror/0 reqFail，但伴随 5–56 条 console 400 Bad Request（未定位具体资源）。卸载 1s 还原 package.json/bundles（-69 包，node_modules 45M→28K），但 ~/.dsh/openwrite/ 742M 与工作区作品目录 1.7M 按 README 设计保留。硬门槛 security/domestic pass，installable/uninstallable warn。局限：版本渠道与宿主兼容滞后、首次运行体积大、稳定性与 token 成本高、六域审稿未完整覆盖、未逐行审计 vendor bundle 与 69 个依赖、未做 A/B 对照。L1 单轮实测，针对 0.2.42 + DSH 0.3.0-rc.4。",
+  "userSummary": "一句话：这是 1,131 星 Apache-2.0 的中文长篇小说创作工作台，切到 OpenWrite 创作 预设后能一句话建作品目录、写设定与人物卡并产出 284 字第一章，自带 diff 门控、字数校验与本地向量检索，六条实测全部拿到可核对结果。注意事项：DSH 0.3.0-rc.4 需两次 allow-version 豁免，首次启动下载 742MB 运行时；Standard mode 曾触发高危权限审批；历史上 6 次章节写入因模型名格式失败，最终正文复用了先前成功产物；每轮有 5–56 条 console 400 报错；卸载 1s 还原 profile 但按设计保留 742MB 运行时与作品目录。",
+  "pros": [
+    "供应链与文档透明：1,131 星 Apache-2.0，npm 0.2.42 tarball sha1/sha256 与官方一致，附 CHANGELOG、RELEASE_ACCEPTANCE、INSTALL 与维护手册，中文 README 明确适用边界",
+    "长篇小说原生工作台：创作/资料/任务三页签、25 项内置写作技能、本地 FastEmbed 向量检索、六域审稿 DAG 与多模型横向评测，作品与凭据仅存本机",
+    "实机产出完整作品链：/home/uwind/dsh-live/data/novels/tomorrow_diary_bookshop 含 foundation.md、author_intent.md、陈拾/许照人物卡、四级大纲与《第1章 雨天的箱子》284 字正文（novel_manuscript_metrics 校验 284 汉字/8 段/20 句、sha256 指纹）",
+    "改稿门控与工程细节：chapter_write 的 Writer→fact_extract→settle 链路、预览 diff→确认→应用、乐观版本锁、字数偏差校验与脱敏轨迹",
+    "错误处理诚实：T-03 拒绝缺失文件并解释 novel_import 基于 content 的接口与串档风险，T-02 如实指出审稿不完整与 6 次历史失败，0 编造、0 写操作",
+    "卸载 1s 还原 profile（-69 包，pnpm 44ms，node_modules 45M→28K，bundles 还原）"
+  ],
+  "cons": [
+    "DSH 0.3.0-rc.4 不在精确兼容矩阵（0.1.2-rc.1～0.2.2-rc.5），须对 dsh-openwrite@0.2.42 与 @dsh-novel/studio-panel@0.1.0 分别 allow-version 精确豁免；npm 0.2.42 高于 GitHub Release 最新 v0.2.40",
+    "首次启动自动下载 uv/Python 3.12/锁定依赖共 742M（binaries 166M + cache 522M + environments 41M），卸载后按设计全部保留，作品目录 1.7M 亦保留",
+    "Standard mode 下主任务两次卡在 danger-full-access 的 plugin_manager list_plugins 审批弹窗；须选中 OpenWrite 创作 预设并绑定作品目录才正常触发技能链",
+    "稳定性不足：历史上 6 次 chapter_write 因裸模型名（deepseek-v4-flash 未带 provider/model）或 provider 适配失败，最终 284 字第一章由先前成功运行产出、最终一轮复用未覆盖；每轮有 5–56 条 console 400 Bad Request（未定位具体资源），界面显示 52 steps 但进度 14% 与已完成状态不一致",
+    "主任务最终一轮 2m25s / 5.7M tok / 52 steps，多轮 4min 超时；写作/审稿需自备模型 API Key 或联动插件；六域审稿未完整覆盖、大纲仅 1 章、无第 2 章",
+    "作品落在 OpenWrite 的 data/novels/<id>/ 子目录而非任务措辞的工作目录根；vendor/vditor 压缩 bundle 与 69 个传递依赖未逐行审计、未动态抓包；无 A/B 对照"
+  ],
+  "facts": {
+    "maxCost": "npm 8.7MB / 4s 下载、pnpm +69 包 6.2s，但首次启动自动下载 742M 运行时且需两次 allow-version 豁免；T-01 最终一轮 2m25s / 5.7M tok / 52 steps（多轮 4min 超时），每轮 5–56 条 console 400；卸载 1s 还原 profile 但保留 742M ~/.dsh/openwrite/ 与 1.7M 作品目录。",
+    "six": {
+      "price": "开源免费（Apache-2.0）；npm 0.2.42 tarball 8,741,698B / 4s 下载、pnpm +69 包 6.2s，首次启动下载 uv/Python 3.12/依赖共 742M，写作/审稿需自备模型 API Key 或免密钥联动插件；T-01 最终一轮 2m25s / 5.7M tok / 52 steps、T-02 359K tok、T-03 472K tok、T-04 28.5K tok，走国内 TokenPlus 通道。",
+      "network": "中文 README、中文 UI 与中文小说正文生成（实测 284 汉字第一章）；npm 8.7MB 包国内直连 4s 完成并校验 sha1/sha256；内置免密钥本地 FastEmbed（BAAI/bge-small-zh-v1.5，512 维），实测写作模型 host-deepseek + 国内 TokenPlus 通道可用；首次运行需下载约 742MB 运行时，受限网络需按 README 固定版本/离线包路径准备。",
+      "privacy": "作品、配置与凭据仅保存在本机 ~/.dsh/openwrite/ 与工作区作品目录，仅在真实对话/生成或显式连通性测试时发往用户指定模型服务商；内置免密钥本地向量检索；静态扫描无 eval/凭据读取/隐蔽外传，plugin.mjs/tools.js 的 credential 命中均为脱敏/不存储声明；Standard mode 曾触发 danger-full-access 的 plugin_manager list_plugins 审批；vendor 前端 bundle 与 69 个依赖未逐行审计、未动态抓包。",
+      "residue": "dsh plugin --profile ow remove dsh-openwrite 实测 1s（-69 包，pnpm 44ms）还原 package.json 与 bundles，node_modules 45M→28K，无插件目录残留；~/.dsh/openwrite/ 保留 742M（binaries 166M、cache 522M、environments 41M、state），工作区 /home/uwind/dsh-live/data/novels/ 保留 1.7M 作品数据（README 明确为设计保留）。",
+      "versionRange": "实装 npm 0.2.42（time.modified 2026-11-28T06:10Z，sha1 b1539465... 与官方一致；GitHub Release 最新仅 v0.2.40 / 2026-11-19T03:42Z）；engines.node >=22.19.0，精确兼容矩阵仅 0.1.2-rc.1～0.2.2-rc.5，实测 DSH 0.3.0-rc.4 + Node 24.22.3 须对 dsh-openwrite@0.2.42 与 @dsh-novel/studio-panel@0.1.0 分别 allow-version 豁免；须切 OpenWrite 创作 预设并绑定作品目录。",
+      "failures": [
+        "默认安装被 DSH 0.3.0-rc.4 版本闸门拒绝两次（dsh-openwrite@0.2.42 与 @dsh-novel/studio-panel@0.1.0）→ 分别执行 allow-version 精确豁免后 pnpm 6.2s 装完 +69 包；Standard mode 主任务又停在 danger-full-access 的 plugin_manager list_plugins 审批弹窗 → 切到 OpenWrite 创作 预设后消失。",
+        "早期模型配置写成裸模型名 deepseek-v4-flash（litellm 要求 provider/model）或 provider 适配缺失 → 历史上 6 次 chapter_write 失败并出现 CHAPTER_ALREADY_EXISTS；改为 host-deepseek 后成功产出第 1 章，最终一轮复用了该正文；每轮另伴随 5–56 条 console 400 Bad Request（未定位具体资源）。",
+        "T-03 导入不存在的 missing-novel-book.txt → 明确报告 ls 退出码 2、文件不存在，并解释 novel_import(action=\"preview\") 校验 args.content 非空、不按本地路径读取，0 写操作，给出放入文件/粘贴正文/用已有稿件演练的提示及 ch_001 串档风险。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主任务（重复 3 次）：用 OpenWrite 为《旧书店的明日日记》建作品目录、写题材与人物设定，并调用章节创作能力写约 300 字第一章",
+      "result": "partial",
+      "wallMs": 145000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0015/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "另一类输入：查看作品目录与章节进度，说明章节树与下一步建议，不编造章节",
+      "result": "pass",
+      "wallMs": 34000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0015/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "失败输入：导入不存在的 missing-novel-book.txt，如实说明错误与下一步建议，不创建文件",
+      "result": "pass",
+      "wallMs": 37000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0015/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：只用一句中文回答 1 + 1 等于几，不调用任何 OpenWrite 技能、不创建或修改文件",
+      "result": "pass",
+      "wallMs": 13000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0015/T-04"
+    }
+  ]
+}

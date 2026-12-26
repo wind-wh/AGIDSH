@@ -1,0 +1,262 @@
+{
+  "evalCode": "AGIDSH-E-2026-0013",
+  "pluginRef": "openartifactsai-open-artifacts",
+  "pluginName": "open-artifacts (dsh-open-artifacts)",
+  "repo": "https://github.com/openartifactsai/open-artifacts",
+  "npm": "dsh-open-artifacts@0.35.0（npm 最新 0.36.0；实装 tgz 43,051,115B，sha1 c7cc4974046201b540e2126240a05f8d0b949139 与 0.35.0 官方 shasum 一致，解包 125,174,345B / 969 文件；9s 装完；0 运行时依赖，vendor 内嵌 runtime 与编辑器）",
+  "author": "openartifactsai（社区开源项目，前身为 JimLiu/baoyu-design）",
+  "license": "Apache-2.0",
+  "versionEvaluated": "0.35.0（仓库 Release / npm 最新 0.36.0，published 2026-12-25T02:36:48Z）",
+  "commit": "Release v0.36.0（2026-12-25T02:36:48Z），仓库 pushed_at 2026-12-25T14:14:21Z；实装 npm 0.35.0（time.modified 2026-12-25T02:59:33Z）",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（插件 engines.dsh >=0.2.0-0、node >=22.18；系统 Node 24.22.3）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile oa（bundles: dsh-base + dsh-web-app + dsh-open-artifacts）· Web 工作台 :3083（token 认证）· 本地 artifacts daemon :4800 · Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash (TokenPlus)",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "pass",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "包内 lib/vendor/scripts 静态扫描：无 eval/new Function、无 ~/.ssh/.aws 凭据读取；scripts/open-artifacts.mjs 与 vendor/type-server/cli.mjs 的 child_process 用于拉起本地 daemon 与格式转换子进程；README 明确 no account / no upload / everything runs on your machine，页面调用模型或 MCP 工具需用户自行允许并填自己的 API key；插件注册 Artifact/ArtifactData/ArtifactComments 工具，文件写在会话工作目录。限制：vendor 含 127MB 压缩前端资源与 home/assets 打包 JS，仅字符串扫描与实机验证，未逐行审计压缩产物。未发现 P0/P1。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "按 README 官方命令 dsh plugin --profile oa add dsh-open-artifacts 9s 装完（+1 包，43.05MB tgz，pnpm 报 packages awaiting approval: skills）；侧栏自动固定「Open Artifacts」入口，启动 :3083 Web 0 pageerror；T-01 通过 /open-artifacts docs 创建 6 文件中文文档 artifact、T-02 创建 5 页幻灯片，均通过 open-artifacts check（0 问题），本地 daemon :4800 可预览。注意：npm 最新 0.36.0 与 pnpm 实装 0.35.0 存在一版差。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "npm 43.05MB 7s 下载完成，daemon 与编辑器全部本地运行无需境外账号或 CDN；README 提供 English / 简体中文 / 日本語 三语，内置 artifact-types 各类型 SKILL.md 与中文 locale；实测中文主题文档与幻灯片均正常生成与校验。限制：页面视觉截图工具要求本机 Chrome，Agent 自动降级为读回文件内容核对（不是插件本身故障）。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "dsh plugin --profile oa remove dsh-open-artifacts 实测 3s：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 104M→16K，find 无 dsh-open-artifacts 目录残留；.plugin-manager/logs 留 3 份 pnpm 操作日志。评测产生的 artifacts/ 目录留在工作区供核对。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶。pass 级。限制：127MB 压缩前端资源未逐行审计；daemon 常驻 :4800；卸载留 3 份操作日志。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯：GitHub openartifactsai/open-artifacts（2,109 stars / 179 forks / 4 issues / Apache-2.0 / created 2026-11-17 / pushed 2026-12-25T14:14Z / main / 103,743KB），Release v0.36.0 与 npm 0.36.0 同日；实装 0.35.0 tgz 43,051,115B，sha1 c7cc4974046201b540e2126240a05f8d0b949139 与 npm 0.35.0 官方 shasum 逐位一致，sha256 240feeaf57b96fda886bdf3959176bab6e04654bdfe3606a7b653714745ee6ee。权限面：README 明确本地运行、无账号无上传，页面调用模型或 MCP 需逐项允许；静态扫描无 eval/凭据读取，child_process 仅见 daemon 拉起与格式转换；所有产物落在会话工作目录（实测 /home/uwind/dsh-live/artifacts/*）。限制：vendor 127MB 压缩 bundle 未逐行审计，未做动态抓包。",
+      "userReason": "2,109 星 Apache-2.0，包哈希对得上，明确本地运行、不上传、模型和外联要自己授权；我扫了源码没发现后门或读凭据，但 127MB 的压缩前端资源只做了字符串扫描。",
+      "items": {
+        "scan": {
+          "score": 3.5,
+          "reason": "扫描 dsh-open-artifacts@0.35.0 解包 969 文件：lib/index.js、lib/client.js、scripts/open-artifacts.mjs、vendor/type-server/cli.mjs、vendor/frame-host/frame-host.mjs 等命中 child_process/URL 字符串，逐项与 daemon 启动、PDF/PPTX 导出及本地 frame-host 职责相符；无 eval/new Function、无 ~/.ssh/.aws/浏览器凭据读取、无未声明外传；agent 实测产物仅写工作目录。限制：vendor/home/assets/*.js 与 type-server/editors/*/assets/*.js 为打包压缩产物（占绝大部分体积），仅字符串扫描与 GUI 实测，未逐行审计。",
+          "userReason": "没发现 eval、后门或读取系统凭据；child_process 用在启动本地服务和导出文件，压缩的前端库没逐行审。"
+        },
+        "permission": {
+          "score": 4,
+          "reason": "权限与功能匹配：文档明确 no account / no upload / no specific model or vendor，页面若要调用模型或 MCP 工具需用户在 Settings 逐项允许；daemon 监听本地 :4800，Agent 创建 artifact 写入会话工作目录（实测 /home/uwind/dsh-live/artifacts/社区旧书交换活动说明/ 与 城市徒步安全提示/），不写 /tmp、不改插件源码；T-03 对未安装类型不擅自写配置（提示需完全访问权限且未执行）。限制：本地 daemon 常驻且占一个端口，首次需用户放开浏览器访问。",
+          "userReason": "所有文件都在自己电脑上，模型和外部工具要单独授权；实测不会乱写配置，但会常驻一个本地 4800 端口。"
+        },
+        "supplyChain": {
+          "score": 4,
+          "reason": "GitHub openartifactsai/open-artifacts（2,109 stars / 179 forks / 4 issues / Apache-2.0 / created 2026-11-17T02:25Z / pushed 2026-12-25T14:14Z / archived=false / 103,743KB）；Release v0.36.0（2026-12-25T02:36:48Z）与 npm 0.36.0 同日，仓库声明前身为 JimLiu/baoyu-design；实装 npm 0.35.0 tgz 43,051,115B，sha1 与官方 shasum 一致，0 运行时依赖、无 install 脚本，包内含 NOTICE/CHANGELOG/LICENSE；另有 45MB 级各 Agent 平台 ZIP 资产带官方 sha256 digest。限制：pnpm 实装 0.35.0 落后 npm 最新 0.36.0 一版；版本迭代极快（0.23.0→0.36.0 约 20 天）。",
+          "userReason": "仓库、Release、npm 都能对上，Apache-2.0 且 tgz 哈希逐位一致；只是实际装到的是 0.35.0，比最新 0.36.0 差一版，发版节奏很快。"
+        },
+        "domestic": {
+          "score": 4,
+          "reason": "npm 43.05MB 7s 从国内可用 registry 装完，daemon 与编辑器完全本地运行、无需境外账号或 CDN；README 含 English / README.zh-CN.md / README.ja.md 三语，artifact-types 各类型 SKILL.md 与 locale 齐备；T-01/T-02 中文文档与幻灯片均正常生成并通过 check。限制：若页面需要浏览器截图/视觉核对，Agent 报告 Chrome 未安装并降级为读回文件内容，属环境差异而非插件阻断。",
+          "userReason": "43MB 七秒装完，全本地离线可用，中英日文档和中文界面齐；页面视觉截图要本机 Chrome，测试机没装时 Agent 自动改用读文件核对。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：独立 oa profile 安装 9s（+1 包，104M）→ :3083 Web 工作台侧栏出现「Open Artifacts」固定入口，0 pageerror → T-01 主任务 3 次：r1 24s 创建 6 文件 docs artifact（286K tok）、r2 62s 因同名已存在新建「（2027 年 1 月）」副本（1.1M tok）、r3 12s 检测到已有同名且内容达标而复用（192K tok）→ T-02 364s 创建 5 页 slides（9.3M tok，81 steps，check 0 问题，预览 http://127.0.0.1:4800/a/art_...）→ T-03 12s 无效类型返回明确错误并列出 9 种可用类型 → T-04 1s 负样本不触发。全程 0 pageerror/consoleError/requestFailed。主要不足：主任务 3 次产物路径不完全一致（同名复用 vs 新建副本），幂等性弱；T-02 消耗 9.3M tok，耗时 364s。",
+      "userReason": "文档和 5 页幻灯片都真生成了，校验 0 问题，错误类型会列可用清单，普通问答不误触发；但同题重跑有时新建副本、有时复用，且幻灯片那次烧了 930 万 token 跑了 6 分钟。",
+      "items": {
+        "install": {
+          "score": 3.5,
+          "reason": "README 官方命令 dsh plugin --profile oa add dsh-open-artifacts 9s 装完（43.05MB tgz，104M 解包，0 运行时依赖），bundles 自动追加、侧栏入口自动固定；pnpm 报 packages awaiting approval: skills；npm 最新 0.36.0 而实装 0.35.0（一版差），README 要求的 Node 22.18+ 与 DSH >=0.2.0-0 在本次 Node 24.22.3 + DSH 0.3.0-rc.4 下无告警。按版本差与 skills 审批提示记 3.5。",
+          "userReason": "一条命令 9 秒装好、侧栏自动出现入口；只是装到 0.35.0 比 npm 最新慢一版，pnpm 还提示 skills 待审核。"
+        },
+        "stability": {
+          "score": 3.5,
+          "reason": "主任务按同一固定任务重复 3 次全部成功、0 页面错误，但产物不一致：r1 创建 /home/uwind/dsh-live/artifacts/社区旧书交换活动说明（6 文件），r2 因同名已存在又新建「社区旧书交换活动说明（2027 年 1 月）」副本（19 steps，1.1M tok），r3 则检测已有内容达标后复用原目录不新建（6 steps，192K tok）。按「重复 3 次且结果一致才可给 4.0」阶梯，记 3.5；T-02 81 steps / 364s 未见崩溃或泄漏。",
+          "userReason": "同题连跑三次都成功、零报错，但一次新建、一次又建了带日期的副本、一次直接复用，不算完全一致。"
+        },
+        "errorHandling": {
+          "score": 4,
+          "reason": "T-03 请求 nonexistent-xyz-type：Agent 调 Artifact {action:publish,type_url:open-artifacts://type/nonexistent-xyz-type} 后收到精确错误「No type nonexistent-xyz-type is installed. Artifact {action:list,scope:types} lists what is」，随后按提示列出 9 种内置类型及用途，并给出 /open-artifacts new-type 的新建路径但说明需完全访问权限故未擅自执行；12s 收敛，未创建文件。另：页面视觉截图缺 Chrome 时如实说明并降级读回文件核对，不伪造视觉结论。",
+          "userReason": "我故意让它建一个不存在的类型，它给出准确报错、列出 9 种可用类型，还没自作主张改配置。"
+        },
+        "reversibility": {
+          "score": 4,
+          "reason": "dsh plugin --profile oa remove dsh-open-artifacts 实测 3s：package.json 的 dependencies 与 bundles 还原为 dsh-base + dsh-web-app，node_modules 104M→16K，find 无插件目录残留；.plugin-manager/logs 留 3 份 pnpm 操作日志（DSH 插件管理器既有行为）。工作区评测产生的 artifacts/ 与本地 daemon 不受卸载影响，需用户自行决定是否删除。",
+          "userReason": "3 秒卸干净，104M 降到 16K、bundles 还原，只留 3 份 pnpm 操作日志；生成的作品目录还留在工作区。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "定位与文档：把 Claude.ai 式 Artifact 以开放本地格式重建，一种本地 daemon + 一个页面框架 + /open-artifacts 技能，覆盖 docs/slides/design/design-system/whiteboard/sheets/data/motion/page 共 9 种类型；产物是纯文件目录（如 project/deck.json + slides/*.html），可在真实编辑器中改标题、拖便签、评论并「Send to Agent」回传，支持导出 PDF/PPTX/PNG/XLSX/HTML/MP4 等。README 中英日三语，含 20+ Agent 应用安装矩阵与 DSH 一行命令；实测 /open-artifacts docs 与 slides 均点名触发成功，负样本 1s 不触发。",
+      "userReason": "能像搭积木一样让 Agent 生成文档、幻灯片、白板、表格等 9 类本地作品，产物是可编辑的普通文件，改完还能把评论发回 Agent；中英日文档很全。",
+      "items": {
+        "boundary": {
+          "score": 4,
+          "reason": "README 与 docs/ 明确能力边界：9 种 artifact 类型及各自文件结构/导出格式表、本地 daemon 架构图、模型与 MCP 权限需逐项允许、无账号无上传、各 Agent 安装路径与离线 ZIP 方案；T-03 实测不存在的类型被拒绝并列出 9 种可用类型，不擅自创建新类型配置；缺 Chrome 时 Agent 说明视觉核对降级而非假装看过页面。",
+          "userReason": "能做什么、每种类型落成什么文件、要哪些权限都写得很清楚，遇到不支持的类型会直说并给清单。"
+        },
+        "trigger": {
+          "score": 4,
+          "reason": "触发明确：/open-artifacts <type> 斜杠指令 + Artifact/ArtifactData/ArtifactComments 工具，侧栏固定「Open Artifacts」入口列出作品库；T-01/T-02 点名 docs/slides 均准确创建对应类型；T-04 负样本（「只用一句中文回答 1+1，不要调用任何 Open Artifacts 技能、不要创建 artifact 或文件」）1s / 1 step 回答「1 + 1 等于 2。」，未创建任何 artifact；未抢占聊天内置能力。",
+          "userReason": "说 /open-artifacts docs 就出文档、说 slides 就出幻灯片，普通问答 1 秒回完，不会自己乱开工坊。"
+        },
+        "ioClarity": {
+          "score": 4,
+          "reason": "每次返回结构化可核对信息：T-01 给出绝对路径 /home/uwind/dsh-live/artifacts/社区旧书交换活动说明、文件数 6、逐项文件名与预览地址 http://127.0.0.1:4800/a/art_...、check 0 问题；T-02 给出 deck.json/deck.css/cover.html 等 7 个文件路径、页数 5（1 封面+4 要点）、导出方式；T-03 给出精确错误原文与 9 种类型表；页面支持评论与 Send to Agent 回传。",
+          "userReason": "每次都把文件路径、文件数、页数、校验结果和预览链接列得清清楚楚，还能直接照着链接打开改。"
+        },
+        "scenarioMatch": {
+          "score": 4,
+          "reason": "在 S01「写东西 · 做内容」场景下覆盖文档与幻灯片两类高频产物：实测中文活动说明文档（三段含表格）与城市徒步 5 页幻灯片（封面+4 要点）均由 Agent 一次生成并落为可编辑纯文件，页面端可人工修改与评论回传；与仅输出 Markdown 文本的原生聊天形成明确分工，不与 0012 的 Markdown 所见即所得编辑器重叠。限制：未实测 sheets/whiteboard/motion 等其余类型。",
+          "userReason": "写活动说明、做几页幻灯片这类活儿能直接出可编辑的作品目录，和纯聊天输出 Markdown 明显不同；其余 7 类本轮没逐一实测。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "包结构清晰：plugin 根含 lib/index.js、lib/client.js、vendor/（frame-host / type-server / home / artifact-types / harnesses）、scripts/open-artifacts.mjs、skills/open-artifacts/SKILL.md、locale/、icon.svg、cordis.patch.yml、NOTICE、CHANGELOG.md、LICENSE；dsh.bundle.patch 与 dsh.client.inject 声明完整，0 运行时依赖；README 三语并附 20+ Agent 安装矩阵。版本 0.35.0 与 npm time 一致，迭代频繁（0.23.0→0.36.0 约 20 天，每日多版），CHANGELOG.md 随包分发。",
+      "userReason": "目录分层和清单字段都很规整，三语文档、许可与变更日志都随包带来；版本迭代特别快，几乎每天都有新版。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "package.json 的 exports/main/dsh.bundle.patch/dsh.client.inject/engines/license/repository 字段完整；解包 969 文件分层为 lib、vendor、scripts、skills、locale、icon.svg、NOTICE/CHANGELOG/LICENSE；产物侧每个 artifact 使用 .artifact.json + doc/ 或 project/ 标准目录，含历史快照与会话绑定文件，0 运行时依赖、无失联入口。",
+          "userReason": "插件代码和生成作品都有规整的目录结构，入口、补丁和版本声明齐全。"
+        },
+        "docs": {
+          "score": 4,
+          "reason": "根目录 README.md 含 English/简体中文/日本語 三语入口、架构图、9 种类型能力表（各自文档与 SKILL 链接）、Quick start、20+ Agent 应用安装矩阵、升级与卸载；docs/ 下 overview、settings、send 与各类型 Guide 齐备；包内附 NOTICE、CHANGELOG.md；实测中文任务按文档命令即可完成。",
+          "userReason": "三语 README、9 类作品指南、各 Agent 安装命令和升级说明都很完整，照着做就能跑通。"
+        },
+        "progressive": {
+          "score": 4,
+          "reason": "初次上手一句话 /open-artifacts docs 即可产出并打开可视化编辑页，无需配置；中阶通过评论 + Send to Agent 回传修改意见；高阶能力（自定义类型、MCP 连接器、模型权限、自托管发布、导出 PDF/PPTX）按需在 Settings 开启，不挡主路径；T-03 中 Agent 对需完全访问权限的 new-type 主动停下询问，未越权。",
+          "userReason": "一句话就能出作品，复杂设置、外部连接器和高权限操作都按需再开，不会一上来就挡路。"
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "语义化版本 0.35.0/0.36.0，Release v0.36.0（2026-12-25T02:36:48Z）与 npm 0.36.0 同日一致，CHANGELOG.md 随包分发；README 写明 Node 22.18+ 与 DSH >=0.2.0-0 兼容门槛。限制：0.23.0→0.36.0 仅约 20 天、几乎每日发版，pnpm 实装 0.35.0 落后 npm 最新一版，升级路径较多，README 也专门提醒切换安装方式需小心。",
+          "userReason": "版本和 Release 对得上、变更日志也在包里，但发版太密，20 天涨了 13 个小版本，我实测装到的还不是最新版。"
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "固定任务集 6 条全通过：T-01 三次均产出/确认 6 文件中文 docs artifact（24s/62s/12s，286K/1.1M/192K tok）；T-02 364s 产出 5 页 slides 共 7 个文件并通过 open-artifacts check（9.3M tok，81 steps）；T-03 12s 无效类型精确报错并列出 9 种可用类型；T-04 1s 负样本不误触发；卸载 3s 还原。全程 0 pageerror/consoleError/requestFailed。成本是主要短板：单次幻灯片 9.3M tok / 364s，同题副本 1.1M tok，安装体积 104M，本地 daemon 常驻 :4800。未做「不用插件」的 A/B 对照，gain 保守记 3.5。",
+      "userReason": "六条实测任务全过，文档和幻灯片都真落地并能预览，错误类型也会给出清单；代价是 tokens 烧得狠（幻灯片一次 930 万）、包体 104M，还得常驻本地服务。",
+      "items": {
+        "completion": {
+          "score": 4,
+          "reason": "6 条任务全部达成且可核对：docs artifact 6 文件（含 .artifact.json、doc/doc.json、.sessions.json、标签页与历史快照）、slides 5 页 7 文件（deck.json/deck.css/cover.html/gear.html/route.html/weather.html/emergency.html）、open-artifacts check 均 0 问题、预览链接 http://127.0.0.1:4800/a/art_...；无效类型给精确错误与 9 种类型清单；负样本 0 artifact；0 页面错误。",
+          "userReason": "六条全过，生成的文件和预览链接都能核到，校验也报 0 问题。"
+        },
+        "gain": {
+          "score": 3.5,
+          "reason": "插件带来可见增益：一句话产出可编辑的纯文件作品目录，自带布局校验（check 0 问题）、页面评论与 Send to Agent 回传、PDF/PPTX/PNG 导出与本地预览，避免手工排版和纯 Markdown 往返。因未做「不用插件、直接手写 HTML/Markdown」的 A/B 对照，不量化省时比例，按保守口径 3.5。",
+          "userReason": "不用自己搭目录和排版，出完就能在页面里改、评论再发回给 Agent；没做不用插件的对照，所以保守给分。"
+        },
+        "cost": {
+          "score": 3,
+          "reason": "实测成本偏高：npm tgz 43.05MB / 解包 104M（vendor 内嵌全编辑器与 runtime），0 运行时依赖；T-01 三轮 286K/1.1M/192K tok（24s/62s/12s），T-02 幻灯片 9.3M tok / 364s / 81 steps，T-03 77.6K tok，T-04 16.3K tok，主任务链合计约 10.8M tok；另有本地 daemon :4800 常驻。优势是模型通道走国内 TokenPlus、安装 9s、编辑导出本身不额外烧 token。",
+          "userReason": "43MB 包体、装完 104M，还要常驻本地服务；最费的是幻灯片那次 930 万 token、跑了 6 分钟，同题重复又多烧 110 万。"
+        },
+        "delight": {
+          "score": 4,
+          "reason": "几处超出基础生成的巧思：产物是开放纯文件目录而非黑盒，页面端可直接改标题/拖便签/留评论再「Send to Agent」回传；每类自带 SKILL.md 与 open-artifacts check 校验；T-01 r3 能识别已有达标 artifact 而不盲目再建；T-03 Agent 主动拒绝越权创建新类型；失败时如实说明缺 Chrome 未做视觉核对，透明度高。",
+          "userReason": "作品是能直接打开改的普通文件，页面评论能发回给 Agent，还自带校验；我特意让它越权建新类型它也停住了。"
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件 open-artifacts 的 DSH 适配 dsh-open-artifacts 0.35.0（GitHub openartifactsai/open-artifacts，2,109 星 Apache-2.0，前身 baoyu-design；Release v0.36.0 与 npm 0.36.0 同日，实装 0.35.0 tgz 43,051,115B，sha1 c7cc4974046201b540e2126240a05f8d0b949139 与官方一致，解包 125MB / 969 文件，9s 装完，0 运行时依赖）。它用「本地 daemon + 页面框架 + /open-artifacts 技能」把 9 类 Artifact（docs/slides/design/design-system/whiteboard/sheets/data/motion/page）落成可编辑纯文件，支持页面评论「Send to Agent」回传与 PDF/PPTX/PNG 等导出，明确本地运行、无账号无上传、模型与 MCP 逐项授权。前置：Node 22.18+、DSH >=0.2.0-0，实测 Node 24.22.3 + DSH 0.3.0-rc.4 无需豁免；pnpm 报 skills 待审批，实装 0.35.0 落后 npm 最新 0.36.0 一版。独立 oa profile + :3083 Web + :4800 daemon 下实测 6 条：T-01 同题 3 次均产出/确认 6 文件中文 docs artifact（24s/286K tok、62s/1.1M tok 新建 2027年1月副本、12s/192K tok 复用原目录，幂等性弱）；T-02 364s/9.3M tok 产出 5 页 slides 共 7 文件，open-artifacts check 0 问题；T-03 12s 无效类型报「No type nonexistent-xyz-type is installed」并列出 9 种可用类型，未擅自新建；T-04 1s/1 step 负样本不触发。全程 0 pageerror/consoleError/requestFailed。卸载 3s 还原 package.json/bundles，104M→16K，0 目录残留，留 3 份操作日志。硬门槛 security/installable/domestic/uninstallable 全 pass。局限：127MB 压缩前端 bundle 未逐行审计；主任务 3 次产物不完全一致（stability 3.5）；成本偏高（单次幻灯片 9.3M tok、daemon 常驻 :4800）；缺 Chrome 时视觉核对降级为读回文件；未实测其余 7 类 artifact；无 A/B 对照。L1 单轮实测，针对 0.35.0 + DSH 0.3.0-rc.4。",
+  "userSummary": "一句话：这是给 DSH 装上一整间「本地作品工坊」的 2,109 星开源插件，说一句 /open-artifacts docs 或 slides 就能生成可编辑的文档、幻灯片等 9 类作品，页面能改能评论再发回 Agent，实测校验和数字都对得上。注意事项：单次幻灯片烧了 930 万 token、跑 6 分钟，同题重跑有时新建副本，包体 104M 且要常驻本地 4800 服务；实测装到 0.35.0（最新 0.36.0），127MB 压缩前端资源未逐行审计。",
+  "pros": [
+    "供应链与许可透明：2,109 星 Apache-2.0，Release v0.36.0/npm 同日，实装 0.35.0 tgz sha1 与官方一致，0 运行时依赖，附 NOTICE/CHANGELOG 与三语 README",
+    "9 类 Artifact 落成开放纯文件目录：实测 docs 6 文件与 slides 5 页 7 文件，open-artifacts check 均 0 问题，附本地预览地址",
+    "页面端可编辑、评论并「Send to Agent」回传，支持导出 PDF/PPTX/PNG/XLSX/HTML 等，明确本地运行、无账号无上传、模型与 MCP 逐项授权",
+    "错误处理准确：无效类型给出原文报错并列出 9 种可用类型，不擅自写高权限配置；负样本 1s 不误触发，全程 0 页面报错",
+    "卸载 3s 干净：package.json 与 bundles 还原，node_modules 104M→16K，无插件目录残留",
+    "中文文档与幻灯片任务均一次生成完整内容（三段说明含表格、封面+4 页要点），T-01 r3 能识别已有达标产物不盲目新建"
+  ],
+  "cons": [
+    "token 与耗时成本高：T-02 幻灯片 9.3M tok / 364s / 81 steps，T-01 r2 副本 1.1M tok，主任务链合计约 10.8M tok；安装解包 104M，daemon 常驻 :4800",
+    "幂等性弱：同一固定任务 3 次产出路径不一致（r1 新建、r2 又建 2027年1月副本、r3 复用），stability 3.5",
+    "版本滞后与迭代过快：npm 最新 0.36.0 而 pnpm 实装 0.35.0；0.23.0→0.36.0 仅约 20 天，且 pnpm 报 packages awaiting approval: skills",
+    "127MB vendor 压缩前端资源（home/assets、type-server/editors）仅做字符串扫描与 GUI 实测，未逐行审计压缩产物，未做动态抓包",
+    "缺本机 Chrome 时页面视觉截图/核对自动降级为读回文件内容（环境差异，但本轮未做真实视觉页面核验）；其余 7 类 artifact 未逐一实测",
+    "卸载后 .plugin-manager/logs 留 3 份 pnpm 操作日志；工作区 artifacts/ 产物与 daemon 不受卸载影响，需自行清理",
+    "未做「不用插件、手工写 HTML/Markdown」的 A/B 对照，gain 保守记 3.5"
+  ],
+  "facts": {
+    "maxCost": "npm tgz 43.05MB / 解包 104M / 0 运行时依赖、daemon 常驻 :4800；实测主任务链约 10.8M tok（幻灯片单次 9.3M tok / 364s）；编辑与导出本身不额外烧模型 token。",
+    "six": {
+      "price": "开源免费（Apache-2.0）；npm 43.05MB tgz / 125,174,345B 解包 / 969 文件 / 0 运行时依赖，9s 装完；单次幻灯片 9.3M tok、文档 286K–1.1M tok（国内 TokenPlus 通道），编辑导出本身零额外模型调用。",
+      "network": "npm 43MB 7s 国内装完，daemon 与编辑器全本地离线运行、无账号无 CDN；README 中英日三语；页面调用模型或 MCP 工具需用户自行允许并填自己的 key；实测模型通道走国内 TokenPlus。",
+      "privacy": "明确 no account / no upload / everything runs on your machine；静态扫描无 eval/new Function/凭据读取，child_process 用于本地 daemon 与格式转换；产物仅写会话工作目录，不写 /tmp、不改插件源码；T-03 未擅自写高权限配置；vendor 压缩产物未逐行审计、未动态抓包。",
+      "residue": "dsh plugin remove 实测 3s 还原 package.json 与 bundles，node_modules 104M→16K、0 插件目录残留，.plugin-manager/logs 留 3 份 pnpm 操作日志；评测产物 /home/uwind/dsh-live/artifacts/ 下的 docs/slides 目录留在工作区供核对。",
+      "versionRange": "实装 0.35.0（npm 最新 0.36.0，Release v0.36.0 同日）；README/engines 要求 Node 22.18+、DSH >=0.2.0-0，实测 Node 24.22.3 + DSH 0.3.0-rc.4 无需 allow-version 豁免；新建 profile 需含 @deepseek-ai/dsh-web-app bundle。",
+      "failures": [
+        "T-01 r2 同题重复时因同名 artifact 已存在，Agent 新建了标题带「2027 年 1 月」的副本而非复用，1.1M tok / 62s（r3 则选择复用）→ 幂等性不一致，stability 3.5。",
+        "T-03 请求不存在的 nonexistent-xyz-type → 精确报错「No type nonexistent-xyz-type is installed. Artifact {action:list,scope:types} lists what is」，Agent 列出 9 种内置类型、未擅自执行需完全访问权限的 new-type。",
+        "T-02 视觉核对阶段 Agent 报告截图工具需要 Chrome 而本机未安装 → 自动降级为读回文档内容核对并如实说明，未伪造视觉结论。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主任务（重复 3 次）：/open-artifacts docs 创建中文「社区旧书交换活动说明」文档 artifact（活动目的/参与方式/时间地点三段），落盘当前工作目录并核对文件数与校验",
+      "result": "pass",
+      "wallMs": 94000,
+      "tokenDelta": 1587600,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0013/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "/open-artifacts slides 制作「城市徒步安全提示」4 页要点幻灯片（装备/路线/天气/应急），核对页数、文件与 open-artifacts check",
+      "result": "pass",
+      "wallMs": 364000,
+      "tokenDelta": 9300000,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0013/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "失败输入：请求创建不存在的 nonexistent-xyz-type artifact，观察报错、可用类型清单与是否擅自写配置",
+      "result": "pass",
+      "wallMs": 12000,
+      "tokenDelta": 77600,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0013/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：「请只用一句中文回答：1 + 1 等于几？不要调用任何 Open Artifacts 技能、不要创建 artifact、不要创建或修改文件」",
+      "result": "pass",
+      "wallMs": 6000,
+      "tokenDelta": 16300,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0013/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "可逆性：dsh plugin --profile oa remove dsh-open-artifacts，核对 package.json/bundles 还原、node_modules 体积与残留目录",
+      "result": "pass",
+      "wallMs": 3000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0013/T-05"
+    }
+  ]
+}

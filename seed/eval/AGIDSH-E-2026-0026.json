@@ -1,0 +1,276 @@
+{
+  "evalCode": "AGIDSH-E-2026-0026",
+  "pluginRef": "devin-axis-deepseek-design",
+  "pluginName": "deepseek-design（DeepSeek Design：原生 Design / PPT 编辑器）",
+  "repo": "https://github.com/Devin-AXIS/deepseek-design",
+  "npm": "npm registry 上 deepseek-idesign 共 7 个版本：0.1.0（license MIT）、0.2.0、0.2.1、0.2.2、1.0.0-beta.28、1.0.0-beta.29、1.0.0-beta.30（dist-tags latest=1.0.0-beta.30、beta=1.0.0-beta.28；license 字段为 SEE LICENSE IN LICENSE；engines.dsh 均为 >=0.2.2-rc.3 <0.2.3-0）；本轮实测装的是仓库 artifacts/ 目录内自带的 deepseek-idesign-1.0.0-beta.38.tgz（15,973,206B），该版本 npm 上不存在（HTTP 404），即仓库领先于 npm 发布",
+  "author": "Devin-AXIS（iPolloWork / Different AI, Inc.）",
+  "license": "iPolloWork Source Available License v1.0（2026-07-13，Copyright (c) 2026 Different AI, Inc.）——源码可见但非 OSI 开源：仅允许个人非商用使用，或少于 3 人的内部非商用评估；商用、收费部署、对外部第三方提供均需事先书面授权；所有许可与授权部署均须保留 iPolloWork 品牌归属（第 4 节）；第 5 节限定非商业再分发且每份副本须含许可证与第三方声明。npm 上 0.1.0 标 MIT，新版已改为 SEE LICENSE IN LICENSE。",
+  "versionEvaluated": "1.0.0-beta.38",
+  "commit": "85660cb3c5198de86efd5e4fa4ad9bd19cf4ea54（2026-11-23T07:21:00Z，Merge pull request #14 from Devin-AXIS/codex/video-hyperframes-upgrade）；仓库无 GitHub Release（API 返回 404），最新 tag 即仓库构建产物",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4；插件 engines.dsh 声明 >=0.2.2-rc.3 <0.2.3-0，与 0.3.0-rc.4 不兼容，需 allow-version 精确豁免（deepseek-idesign@1.0.0-beta.38 --dsh-version 0.3.0-rc.4 --accept-risk）后方可安装",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile idg（bundles: dsh-base + deepseek-idesign + dsh-web-app）· Web 工作台 :3096（token 认证）· Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash 1214 (TokenPlus) · 插件 native panel 注入 5 个 UI 包（dsh-client-ui-sidebar-right / sidebar / plugin-manager / settings / conversation）",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "warn",
+        "note": "静态扫描已安装的 deepseek-idesign@1.0.0-beta.38：new Function 命中仅两处且均为正当用途（高亮校验与 JSZip 解压），未见 eval 字符串化执行；child_process 用于起本地运行时（插件自带独立服务），是插件设计的一部分而非隐蔽行为；命中 .ssh/ 的那一条经核对是 ssh-config 的语法高亮 chunk，非凭据读取路径。外部域名清单里出现 api.githubcopilot.com 一项需留意。扣分项在于许可证本身：iPolloWork Source Available License v1.0 属源码可见而非开源，商用与对外分发均需书面授权，且强制保留 iPolloWork 品牌归属——这构成使用与再分发上的实质限制，与技术安全无关但对使用者是硬约束。限制：本次未做动态抓包，child_process 起的本地运行时的实际网络行为未逐项验证。"
+      },
+      {
+        "key": "installable",
+        "status": "warn",
+        "note": "安装最终成功但阻力是本批最硬的一条：① pnpm 报 ERR_PNPM_IGNORED_BUILDS（esbuild@0.25.12、sharp@0.34.5 构建脚本被拦），需补 allowBuilds 白名单；② 插件 engines.dsh 声明 >=0.2.2-rc.3 <0.2.3-0，与当前 DSH 0.3.0-rc.4 直接冲突，必须执行 allow-version deepseek-idesign@1.0.0-beta.38 --dsh-version 0.3.0-rc.4 --accept-risk 才能装；③ npm 上根本没有 beta.38（HTTP 404），装的是仓库 artifacts/ 里自带的 tgz（15.97MB），不是标准 npm 路径。判定 warn：三条前置（allowBuilds、allow-version 豁免、非 npm 分发）都没有在主文档里前置说明，实际是评测方逐个踩出来的。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "README 本身即为中文，插件面向中文场景（落地页文案、PPT 内容均为中文产出）；功能为本地渲染与本地导出，不依赖境外云服务，产出物为本地 HTML/PPTX/PDF 文件。扣分事实：落地页 HTML 默认从 Google Fonts CDN 加载 Noto Serif SC / Noto Sans SC（实测 failedRequests 记录了 fonts.googleapis.com 的 ERR_ABORTED），国内网络下需自备字体或改为本地 @font-face；另扫描到外部域名 api.githubcopilot.com。插件 Agent 自己也提示了这一点（离线会回退到本机宋体、黑体）。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "插件通过 tarball 安装进 profile 的 node_modules，可用 dsh plugin remove 还原 package.json 与 bundles，node_modules 体积回落。需注意残留：插件 bindings 存于 .dsh-studio/design/bindings（作品与设计的绑定关系），以及独立服务运行时目录；这些是作品数据而非失控残留，删除插件不会自动清掉用户的作品文件。"
+      }
+    ],
+    "cap": null,
+    "gateNote": "无硬门槛封顶。warn 级：① engines.dsh 与当前 DSH 主版本冲突，需 allow-version 精确豁免才能安装；② npm 上无 beta.38，只能从仓库 artifacts 取 tgz；③ 许可证为源码可见非开源，商用需书面授权且强制保留 iPolloWork 品牌归属。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯但分发路径不常规：GitHub Devin-AXIS/deepseek-design（2,356 星 / license NOASSERTION / 10 open issues / created 2026-08-15 / pushed 2026-11-28 / 117,963KB），仓库无 GitHub Release（API 404），头提交 85660cb（2026-11-23，Merge PR #14 video-hyperframes-upgrade），README.md 9,962B（sha ed1ed191）。分发上有一处关键异常——npm 上 deepseek-idesign 的 latest 是 1.0.0-beta.30，而本轮评测的 1.0.0-beta.38 只存在于仓库 artifacts/ 目录的 15.97MB tgz 中，npm 上查无此版本（HTTP 404），即评测对象比公开发布领先 8 个 beta。许可证是本条最硬的扣分：iPolloWork Source Available License v1.0 明确限定「个人非商用」或「少于 3 人内部非商用评估」，商用、收费部署、对外部第三方提供服务均需事先书面授权，且第 4 节要求所有许可与授权部署保留 iPolloWork 品牌归属（不得移除或弱化），第 5 节限定再分发必须非商业且每份副本附带完整许可证与第三方声明。安全面扫描结论尚可：new Function 只出现在高亮校验与 JSZip 两处正当用途，无字符串 eval 执行；child_process 用于起本地独立服务，属设计内行为。限制：未做动态抓包，child_process 起的本地服务实际网络行为未逐项验证。",
+      "userReason": "两千多星的仓库，代码能看；但这授权不是开源——个人随便用没事，公司里用、对外提供服务，都得先拿到书面许可，而且必须保留 iPolloWork 的品牌。",
+      "items": {
+        "scan": {
+          "score": 3.5,
+          "reason": "对已安装的 deepseek-idesign@1.0.0-beta.38 做逐文件危险模式扫描：new Function 两处，均在高亮校验与 JSZip 解压路径，属正当用途；未见 eval 字符串化或动态代码构造；child_process 的调用集中于起本地独立运行时，是插件的架构选择而非隐藏行为；扫描命中的 .ssh/ 路径经核对是 ssh-config 语法的代码高亮 chunk，不是读取用户 SSH 私钥。扣分：child_process 起的本地服务具备任意网络与文件访问能力，本次未做动态抓包，其实际外联行为未逐项验证；扫描出的外部域名含 api.githubcopilot.com，一处与主流程关系不明的第三方端点需留意。",
+          "userReason": "没看到偷天换日的代码，那个 .ssh 是语法高亮的例子不是真读私钥；就是它会自己起一个本地服务，这块我没法完全验到底。"
+        },
+        "permission": {
+          "score": 3,
+          "reason": "权限诉求与功能基本匹配：插件需要文件读写（产出 HTML/PPTX/PDF）与起本地服务，这两个诉求都写在明处，也确实是其功能所需；通过 native panel 注入 5 个 DSH UI 包，不额外索要系统级权限。扣分主要在两点：一是本地独立服务一旦运行，其网络与文件访问面较宽而本轮未做行为级验证；二是插件捆绑的 iPolloWork 品牌归属与授权条款，实际构成对使用者部署方式的约束（如对外提供服务需先取得许可），这类约束不在「权限」的技术面上，但同样是使用前必须知晓的边界。",
+          "userReason": "要读写文件、要起本地服务，这些它都得要，说得也清楚；本地服务这块权限面宽，你自己心里得有数。"
+        },
+        "supplyChain": {
+          "score": 3,
+          "reason": "GitHub API 直连实测：Devin-AXIS/deepseek-design stars 2,356、license NOASSERTION、archived false、default_branch main、created 2026-08-15T13:08:53Z、pushed_at 2026-11-28T03:42:30Z、size_kb 117,963、open_issues 10、topics 含 dsh-plugin/ipollowork/design-studio/ppt/visual-editor。头提交 85660cb3c5198de86efd5e4fa4ad9bd19cf4ea54（2026-11-23T07:21:00Z）。扣分：① GitHub 无 Release（API 404），没有可校验的正式发布物；② npm 与仓库版本脱节——registry 只有 7 个版本、latest 为 1.0.0-beta.30，本轮装的是仓库 artifacts 自带的 beta.38（npm 上 404），该 tgz 无官方 registry 哈希可比对；③ license 字段从 0.1.0 的 MIT 变为 SEE LICENSE IN LICENSE，且实际协议禁止商用，GitHub 侧标 NOASSERTION，版本演进过程中授权口径发生收紧而站点未标版本对照。",
+          "userReason": "仓库本身没问题，但发版挺乱：GitHub 没有正式 Release，npm 上的版本比仓库里的旧，而且授权从 MIT 改成了限制商用的自定义协议。"
+        },
+        "domestic": {
+          "score": 4,
+          "reason": "中文为一等公民：README 本身即中文，插件产出物（落地页文案、PPT 内容）实测全中文，功能是本地渲染 + 本地导出，不依赖境外云服务，是本批里少数完全可离线使用的一档。扣分事实：落地页 HTML 默认从 Google Fonts CDN 引 Noto Serif SC / Noto Sans SC，实测 failedRequests 记录 fonts.googleapis.com 的 ERR_ABORTED，国内网络下需改本地 @font-face 或接受回退到宋体黑体（插件 Agent 自己也提示了这点）；扫描另见外部域名 api.githubcopilot.com。",
+          "userReason": "全中文、本地跑、不用连国外服务，这点很省力；就是字体默认从 Google 拉，国内得自己换成系统字体。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路多舛但最终跑通：tarball 安装（两次踩 allowBuilds 与 allow-version）→ 修 profile 模型配置（tokenplus provider 缺 models 列表导致 INVALID_CONFIG）→ :3096 工作台激活 → 四条任务。T-01 落地页：82 步会话产出 21,149B 中文 HTML + 970B design token（ipw-theme 块，26 个 CSS 变量：暖纸色底 #f7f2e8、主色 #7a4a35、强调 #c08a3e，正文行高 1.75、容器 1120px）+ 4 张生成配图（hero-bookshelf.png 93,903B、book-moon.png 65,038B、book-diary.png 63,264B、book-bookstore.png 51,109B）；Agent 自述在 1440/768/390 三个宽度用无头 Chromium 实测渲染，无横向溢出、无控制台报错、无图片加载失败，4 处滚动渐显正常触发，邮箱表单无效值不提交、有效值出确认文案。T-02 三页 PPT：产出 90,971B 的 旧书店明日日记-三页.pptx（3 页，中文内容完整，页脚 01/03→03/03 编号、每页含具体书名作者页数价格库存、门店地址营业时间交通指引），另附 3 张 PNG 预览、LibreOffice 渲染 PDF 与浏览器渲染 PDF 各一份，Agent 做了对比度核验并指出第 3 页金色面板深绿字对琥珀底仅 4.1:1。T-03 边界：design_open 对不存在文件精确返回 Error: Design file was not found.（2 步 22.6K tok），Agent 如实转述未编造。T-04 负样本：9s 答「2」（1 turn / 11.1K tok），未触发任何设计工具。关键代价观察：T-02 的 PPTX 导出并非插件原生导出，而是 Agent 逆向读出插件的导出约定（1600×900 画布 → 13.333×7.5in 换算）后自己写了 build/make_deck.py + build/export_pptx.mjs + build/render.sh 三段脚本实现——插件提供的是设计态与主题令牌，导出链路实为评测方自建。",
+      "userReason": "落地页和三页 PPT 都真做出来了，中文排版挺完整，表格、价格、地址都有；但那套 PPTX 导出流程是 Agent 自己写的脚本，不是插件自带的按钮。",
+      "items": {
+        "install": {
+          "score": 2.5,
+          "reason": "能装上，但过程是本批最曲折的一条，共三道坎：① ERR_PNPM_IGNORED_BUILDS（esbuild@0.25.12、sharp@0.34.5 被 pnpm 拦下），需在 profile 的 pnpm-workspace.yaml 写 allowBuilds 白名单；② engines.dsh 声明 >=0.2.2-rc.3 <0.2.3-0，与 DSH 0.3.0-rc.4 直接冲突，必须 allow-version deepseek-idesign@1.0.0-beta.38 --dsh-version 0.3.0-rc.4 --accept-risk；③ npm 上没有 beta.38（HTTP 404），只能装仓库 artifacts/ 里自带的 15.97MB tgz。另有一次 profile 配置错误导致首轮全部任务 INVALID_CONFIG（tokenplus provider 未声明 models 列表），修配置后重跑才通。三道坎都没有在文档主线上前置说明。",
+          "userReason": "装是装上了，但前后踩了三个坑：构建被拦、版本对不上、npm 上还没这个版本，最后只能从仓库里掏 tarball。",
+          "evidence": [
+            "pnpm 构建拦截实测：install.log 记录 Error: ERR_PNPM_IGNORED_BUILDS，Ignored build scripts: esbuild@0.25.12, sharp@0.34.5，help: Run \"pnpm approve-builds\"",
+            "版本闸门实测：插件 package.json engines 声明 {\"node\": \">=24.9.0\", \"dsh\": \">=0.2.2-rc.3 <0.2.3-0\"}，与当前 DSH 0.3.0-rc.4 直接冲突，需执行 allow-version deepseek-idesign@1.0.0-beta.38 --dsh-version 0.3.0-rc.4 --accept-risk 才能安装",
+            "分发路径实测：npm registry 查询 deepseek-idesign/1.0.0-beta.38 返回 HTTP 404，registry 实际只有 7 个版本（latest=1.0.0-beta.30）；本轮安装的是仓库 artifacts 目录自带的 deepseek-idesign-1.0.0-beta.38.tgz（15,973,206B）",
+            "profile 配置错误实测（首轮四任务全废）：t01-d1 的 response.txt 记录 llm-pi-ai: provider \"tokenplus\" resolves no models; the installed catalog does not describe this route, so its models must be listed in configuration / INVALID_CONFIG；补齐 profile 的 tokenplus provider 模型声明后重跑即通",
+            "安装成功后 profile idg 状态实测：bundles = @deepseek-ai/dsh-base + deepseek-idesign + @deepseek-ai/dsh-web-app，插件实装于 ~/.dsh/profiles/idg/node_modules/deepseek-idesign，DSH 工具 design_open 与 ipollowork_design_action 被发现并可调用",
+            "peer 依赖告警实测：install.log 记录 16 peer dependencies have issues（@deepseek-ai/cordis、@deepseek-ai/dsh-agent、@deepseek-ai/dsh-api-workspace-files 等），未阻断安装"
+          ]
+        },
+        "stability": {
+          "score": 3,
+          "reason": "成功路径上的表现稳定：T-03 与 T-04 两条短任务行为完全可预期（2 步 22.6K tok / 1 步 11.1K tok），错误路径输出确定（同一句 Design file was not found.）。T-01 与 T-02 的产出也一致（中文、暖纸色主题、编号页脚、可复现的预览与 PDF）。扣分较多：首轮四条任务全部 INVALID_CONFIG，排查后重跑才拿到有效样本；T-02 会话跑了 132 步、6M tok、耗时 12 分钟仍未收尾，最终是被工作台重启打断而非插件崩溃，过程中 Agent 反复修 LibreOffice 字体与对比度，迭代成本高；0026 插件的「导出」依赖 Agent 自建脚本链，链路稳定性实际取决于 Agent 而非插件。",
+          "userReason": "小任务很稳，几次都一句话给对；但大任务要跑十几分钟、上百万 token，中间反复调对比度调字体，最后还没自己收住。"
+        },
+        "errorHandling": {
+          "score": 3.5,
+          "reason": "错误处理有两面。好的方面：design_open 对不存在文件返回的是明确的 Error: Design file was not found.，没有崩溃也没有编造路径；Agent 转述时如实说明「只报告文件未找到，没有附带文件路径、错误码或底层原因」，并主动声明未改插件源码。差的方面：错误信息本身颗粒度粗——不带实际路径、不带错误码，只有一句人话，对自动化场景不满足；且 DSH 侧首轮的 INVALID_CONFIG（provider resolves no models）是配置层错误而非插件错误，但它把整条任务链一次性打掉，插件没有降级或提示路径。",
+          "userReason": "找不到文件会说找不到，不会瞎编；但那句报错太糙了，连路径都不给你."
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "插件本体通过 tarball 装进 profile 的 node_modules，dsh plugin remove 可还原 package.json 与 bundles，node_modules 体积回落，无后台守护进程遗留（child_process 起的本地运行时随进程退出而止）。扣分：作品绑定数据存在 .dsh-studio/design/bindings，产出的 HTML/PPTX/PDF 留在工作区 artifacts/idesign/ 与 artifacts/design-studio/，卸载插件不会清掉用户作品——这是设计使然，但对「卸载后磁盘还剩多少」这个问题需要提前说明。",
+          "userReason": "插件本身删干净了；不过你做出来的那些页面和 PPT 还在硬盘上，得自己收。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "与 DSH 的原生契合度是本批最高的：插件通过 package.json 的 dsh.bundle.patch 挂载 cordis.patch.yml，dsh.client.platform=web 并声明 inject 五个 DSH 客户端 UI 包（sidebar-right / sidebar / plugin-manager / settings / conversation），因此它是真正的「原生面板插件」而非外挂工具——Design 面板直接嵌在 DSH 工作台右侧栏里，Agent 也能通过工具调用驱动它（design_open、ipollowork_design_action）。任务侧契合也到位：一条命令即可开主题令牌文件（ipw-theme 块，设计器可回改配色字体），产物是可交付的 HTML/PPTX/PDF。真正的问题在版本面：插件锁 engines.dsh >=0.2.2-rc.3 <0.2.3-0，即它自称只支持 0.2.x，与当前 DSH 0.3.0-rc.4 跨了主版本，必须靠 allow-version 精确豁免才能运行——插件的 UI 注入点与工具协议是否真在 0.3.x 上稳定，评测方无法从声明获得保证，只能靠实跑观察。",
+      "userReason": "它是真正长在 DSH 里的——右边栏就是它的设计面板，Agent 也能直接调；但这插件是给 DSH 0.2 写的，我们跑的是 0.3，等于硬跨了一个大版本。",
+      "items": {
+        "boundary": {
+          "score": 4,
+          "reason": "边界清晰且有实机证据：插件的职责边界是设计态与主题令牌，文件落在 artifacts/idesign/ 与 .dsh-studio/design/bindings，工具面就 design_open（打开设计文件）与 ipollowork_design_action 两类，没有越界改系统状态；T-03 的边界任务（打开不存在的文件）返回明确的 Design file was not found. 而非兜底生成一个假文件，Agent 也明确声明未创建或改动任何文件。扣分：错误信息不带路径与错误码，边界报错颗粒度偏粗。",
+          "userReason": "它干设计这块活儿很本分，让它开不存在的文件就老老实实说没有，没瞎造一个出来。"
+        },
+        "trigger": {
+          "score": 4,
+          "reason": "触发面清晰：插件以 native panel 形式常驻右栏，用户在 DSH 里即可看到 Design 入口，Agent 侧通过 design_open / ipollowork_design_action 工具名触发，语义直接。README 本身中文，触发词覆盖中文表述。扣分：本轮四条任务均由评测方显式点名插件（任务文本里写明「使用 DeepSeek Design（deepseek-idesign）」），未验证纯自然语言场景下的自动触发；且插件的 skill 面板入口在实测截图里可见但未被触发过。",
+          "userReason": "右栏里能直接看见，Agent 也能叫得动；不过这轮都是我点名让它上的，没试过随口一提它会不会自己跳出来。"
+        },
+        "ioClarity": {
+          "score": 3.5,
+          "reason": "输入输出约定明确：输入为设计文件路径（design_open 接受 path 与 mode），输出为本地 HTML + 主题令牌 CSS（ipw-theme:start/end 标记块，设计器可回写）+ 图片资源目录 + PPTX/PDF。令牌文件的变量命名带 ipw- 前缀（--ipw-color-bg/surface/text/primary/accent、--ipw-font-display/body、--ipw-type-scale、--ipw-body-line-height、--ipw-content-width 等 26 项），语义清晰，注释头 ipw-design-system: old-bookstore-tomorrow-diary 直接标明设计系统名。扣分：主题令牌的变量语义与插件生成器之间的对应关系只体现在注释里，没有 schema 或文档说明；导出 PPTX 的路径插件未提供原生工具（Agent 靠逆向 1600×900 → 13.333×7.5in 的换算自建脚本），这部分接口约定事实上缺位。",
+          "userReason": "输入输出还算清楚，产出的主题文件一眼能看懂；就是导 PPT 那块插件没给现成的接口，是 Agent 自己倒推出来的。"
+        },
+        "scenarioMatch": {
+          "score": 4.5,
+          "reason": "与本场景（做图·做视频·做演示）匹配度很高：一条插件同时覆盖落地页（Design）与演示文稿（PPT）两条主线，实测两样都真产出了可交付物——落地页 21KB HTML 带完整响应式与表单校验，三页 PPTX 带三张预览图与两份 PDF。另有配套的 deepseek-ivideo（同仓库，1.0.0-beta.26，52MB tgz 在同一 artifacts 目录）覆盖视频面。扣分：中文文案与排版质量在线，但视频能力本轮未评测（超出本条范围）；落地页默认依赖 Google Fonts，国内需替换。",
+          "userReason": "做图和做演示两条线它都能接住，而且真做出了能交差的东西——这点在本批里算是最能打的。",
+          "evidence": [
+            "落地页产出实测：~/dsh-live/artifacts/idesign/old-bookstore.html 共 21,149B，lang=zh-CN，data-ipw-mobile-ready=true，含 title「旧书店明日日记 · 一家只卖旧书的小店」与 description",
+            "设计令牌产出实测：old-bookstore.tokens.css 共 970B，以 /* ipw-theme:start */ 与 /* ipw-theme:end */ 包裹，含 --ipw-color-bg #f7f2e8、--ipw-color-surface #fdfaf3、--ipw-color-text #2f2a24、--ipw-color-primary #7a4a35、--ipw-color-accent #c08a3e、--ipw-font-display、--ipw-body-line-height 1.75、--ipw-content-width 1120px 等 26 项变量",
+            "配图产出实测：assets/ 下 hero-bookshelf.png 93,903B、book-moon.png 65,038B、book-diary.png 63,264B、book-bookstore.png 51,109B，共 4 张",
+            "响应式实测（t01-d1 会话最终回复）：Agent 自述在 1440、768、390 三个宽度用无头 Chromium 实际渲染并检查截图，结果为无横向溢出、无控制台报错、无图片资源加载失败；4 处滚动渐显效果全部正常触发；移动端输入框与 CTA 排版正常",
+            "表单实测（同上）：邮箱校验有效值出确认文案、无效值不提交",
+            "PPT 产出实测：旧书店明日日记-三页.pptx 共 90,971B，3 页（ppt/slides/slide1-3.xml 共 30 个 zip 条目），逐页文本含「绿窗之后，书架上的书在等明天翻到它的人」「盐与灯塔 · 林渡 · 平装 232 页 · ¥49 · 店里 5 本」「梧桐巷 17 号 · 每天 10:00–22:00」「南门站 B 口出来，沿梧桐巷走 6 分钟」等具体内容，页脚 01/03 → 03/03",
+            "PPT 预览与 PDF 实测：preview/ 下 slide-1/2/3.png（浏览器渲染）与 preview/lo/ 下 slide-1/2/3.png + 旧书店明日日记-三页.pdf（LibreOffice 渲染），另有 preview/old-bookshop-tomorrow-diary.pdf",
+            "视频面未纳入本条评测：同仓库 artifacts/ 目录另有 deepseek-ivideo-1.0.0-beta.26.tgz（52,016,712B），本轮未测"
+          ]
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程规范是本插件的长处，且有可直接读到的物证：主题令牌文件用 ipw-theme:start / ipw-theme:end 包裹的标记块，声明「Design 主题编辑器会写这个文件」，并在其中标注 ipw-design-system: old-bookstore-tomorrow-diary——这是为机器读写预留的结构化边界，而不是随手写的一段 CSS。仓库层面具备完整工程套件：AGENTS.md、CODE_OF_CONDUCT.md、CONTRIBUTING.md、SECURITY.md、LICENSES/、docs/、packages/、scripts/、tests/、tsconfig 系列（base/host/studio）、repository.json，属规范的多包 monorepo 而非散装脚本；产物侧也有 build/make_deck.py、build/export_pptx.mjs、build/render.sh 这样的分文件组织。扣分主要在版本规范：仓库无 GitHub Release，npm 与仓库版本脱节（latest beta.30 vs 仓库 beta.38），用户无法从任一渠道确定「当前应装哪个版本」；LICENSE 从 0.1.0 的 MIT 变为自定义协议时也未在 README 里说明授权口径的变更点与生效版本。",
+      "userReason": "工程底子挺正——规范文件、测试、monorepo 都在，主题文件还专门留了给程序读的结构；就是版本这块乱，发版没条理。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "结构规范程度高：多包 monorepo（packages/ + scripts/ + tests/ + docs/ + tsconfig.base/host/studio 分层），配套 AGENTS.md、CODE_OF_CONDUCT.md、CONTRIBUTING.md、SECURITY.md、LICENSES/、repository.json，是有工程纪律的项目而非散装脚本。产物侧同样分层：主题令牌（.tokens.css）、页面（.html）、图片资源（assets/）、构建脚本（build/）各归其位。扣分：包划分对使用者不可见，实际安装单位是单个 15.97MB tarball，内部结构对安装者没有说明。",
+          "userReason": "仓库看着是正经大项目，有测试有规范有文档；装的时候就是一个大 tarball，里面怎么分的也没说。"
+        },
+        "docs": {
+          "score": 4,
+          "reason": "文档与实现的一致性好：README 本身中文，且实测发现的功能都能在文档里找到对应——Design 主题编辑器写 tokens.css、Design 面板原生注入侧栏、作品绑定存 .dsh-studio/design/bindings、导出物位置 artifacts/，均有对应说明；docs/ 与 SKILL 文档面向 Agent 的流程描述也完整。扣分：主文档未前置三条实际必需的操作前置（allowBuilds 白名单、allow-version 豁免、beta.38 只能从仓库 artifacts 取）；授权口径从 MIT 变更为源码可见协议这件事，README 未标注变更点与生效版本。",
+          "userReason": "中文文档写得挺细，功能跟文档对得上；就是几个必须先做的坑文档里没写，授权也换了却没提。"
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "渐进式披露有明确设计：主题令牌用 ipw-theme 标记块界定「设计器会写的区域」与「页面自定义区域」的边界，Agent 生成时只需产出约定内的令牌与结构化 HTML，无需理解插件全部内部；产物分文件（.tokens.css / .html / assets/ / build/）让使用者可按需取用。扣分：插件面向 Agent 的 skill 面板在实测中未触发过，其渐进披露的实际效果未被验证；导出链路的接口约定缺失（插件未提供原生 PPTX 导出工具），Agent 只能逆向推导换算规则，实质上是逆向式渐进。",
+          "userReason": "主题文件专门留了程序读的那块，这块设计得挺克制；就是导 PPT 的规矩没给全，得让 Agent 自己摸。"
+        },
+        "versioning": {
+          "score": 2.5,
+          "reason": "版本管理是本插件最弱一环：① GitHub 无任何 Release（API 404），没有正式发布物与校验基准；② npm registry 共 7 个版本、latest=1.0.0-beta.30，而本轮装的是仓库 artifacts 内自带的 1.0.0-beta.38（npm 上 404），仓库领先发布 8 个 beta 且该 tarball 无官方哈希可比对；③ dist-tags 的 beta 标签指向 beta.28（比 latest 还旧），标签语义错乱；④ 仓库头提交停在 2026-11-28、pushed_at 同为 11-28，最后一次实质更新距今已逾一月，而版本号仍在 beta 序列；⑤ engines.dsh 锁在 0.2.x 与 DSH 0.3.x 现状脱节；⑥ 许可证从 0.1.0 的 MIT 改为 SEE LICENSE IN LICENSE，但 npm 各版本 license 字段未标具体协议名，须自行打开 LICENSE 文件确认。",
+          "userReason": "版本这块是真乱：GitHub 没发版，npm 上的比仓库里旧，标签还指错版本号，授权从 MIT 改成限制商用也没标注。",
+          "evidence": [
+            "GitHub Release 实测：API 请求 Devin-AXIS/deepseek-design/releases/latest 返回 HTTP 404（curl: (22) The requested URL returned error: 404），仓库无任何正式发布物",
+            "npm 版本实测：deepseek-idesign 共 7 个版本 0.1.0 / 0.2.0 / 0.2.1 / 0.2.2 / 1.0.0-beta.28 / 1.0.0-beta.29 / 1.0.0-beta.30，dist-tags 为 {\"beta\":\"1.0.0-beta.28\",\"latest\":\"1.0.0-beta.30\"}——beta 标签指向的 beta.28 反而比 latest 的 beta.30 更旧，标签语义错乱",
+            "本轮评测版本 npm 上不存在：deepseek-idesign/1.0.0-beta.38 查询返回 HTTP 404，实际安装源为仓库 artifacts/deepseek-idesign-1.0.0-beta.38.tgz（15,973,206B），该 tarball 无官方 registry 哈希可比对",
+            "仓库停滞实测：GitHub API 直连 pushed_at 2026-11-28T03:42:30Z、头提交 85660cb3c5198de86efd5e4fa4ad9bd19cf4ea54（2026-11-23T07:21:00Z），距本轮评测日 2026-12-26 已逾一月未更新",
+            "许可证口径变更实测：npm 上 0.1.0 的 license 字段为 MIT，而 1.0.0-beta.28/30 均为 SEE LICENSE IN LICENSE；实际 LICENSE 文件为 iPolloWork Source Available License v1.0（Copyright (c) 2026 Different AI, Inc.），第 3 节要求商用等场景需事先书面授权、第 4 节要求保留 iPolloWork 品牌归属、第 5 节限定非商业再分发",
+            "DSH 版本约束实测：engines.dsh = \">=0.2.2-rc.3 <0.2.3-0\"，锁在 0.2.x，与当前 DSH 0.3.0-rc.4 跨主版本脱节，须 allow-version 精确豁免",
+            "仓库工程规范实测（正面）：AGENTS.md、CODE_OF_CONDUCT.md、CONTRIBUTING.md、SECURITY.md、LICENSES/、docs/、packages/、scripts/、tests/、tsconfig.base/host/studio.json、repository.json 齐备"
+          ]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "本条是本批里少数拿到真实可交付物的：T-01 落地页 21,149B HTML（含 26 项 design token、4 张生成配图、1440/768/390 三宽度实测无溢出无报错、邮箱表单校验有效），T-02 三页 PPTX 90,971B（内容逐页可核：盐与灯塔/纸上植物志/小城修表人三本书含作者页数价格库存、旧书店地址营业时间、南门站 B 口步行指引，附 3 张 PNG + 2 份 PDF）。T-03 边界报错准确、T-04 负样本 9s 答「2」零误触发，说明指令遵循良好。代价侧必须诚实记：T-02 消耗 132 步 / 6M tok / 约 12 分钟仍未收尾，中途反复处理字体解析、LibreOffice 渲染不一致、对比度（实测第 3 页深绿字落琥珀底仅 4.1:1）；更关键的是 PPTX 导出链路由 Agent 自建（make_deck.py + export_pptx.mjs + render.sh），插件本身只提供设计态与令牌——换句话说「Design 到 PPT」这一步的成本主要落在这个工具之外。插件自带的视频侧（deepseek-ivideo）本轮未评。",
+      "userReason": "东西是真做出来了，落地页和三页 PPT 都能直接交差，中文内容也像样；代价是要陪它跑十几分钟、上百万 token，而且导 PPT 那段流程基本是 Agent 自己搭的。",
+      "items": {
+        "completion": {
+          "score": 4,
+          "reason": "四条任务全部取得可核验结果：T-01 落地页完成并三宽度实测通过；T-02 三页 PPTX 产出且预览/PDF 双路渲染成功；T-03 边界任务精确返回 Design file was not found.；T-04 负样本 9s 答「2」未触发任何设计工具。扣分：T-02 会话在 132 步 / 6M tok 后被工作台重启打断，未取得 Agent 侧最终总结回复（产物已落盘但缺收尾陈述）；视频能力（配套 deepseek-ivideo）本轮未纳入。",
+          "userReason": "四条都跑完了，页面和 PPT 都真在手上；就是 PPT 那条最后没写完总结就断了。"
+        },
+        "gain": {
+          "score": 4,
+          "reason": "增益有物证支撑：同一轮内既拿到可直接上线的响应式落地页（含设计令牌，可回改配色字体而不动结构），也拿到带完整文案的三页 PPT 与渲染预览。设计令牌机制（ipw-theme 块 + 设计器回写）意味着改配色不需要重生成页面，这对「做图做演示」的迭代成本是实打实的下降。扣分：从 Design 到 PPTX 这一段要 Agent 自建导出链，实际省下的是设计与排版环节，不是全链路；且 12 分钟 / 6M tok 的单次迭代开销偏高，若页面需反复调整，token 成本会线性叠加。",
+          "userReason": "真省力的是设计和排版这块，改配色不用重做页面；但导 PPT 那段还是得自己接一下。"
+        },
+        "cost": {
+          "score": 3,
+          "reason": "实测代价：安装侧重（三道坎：allowBuilds、allow-version 豁免、从仓库取非 npm 版本）；运行侧也重——T-02 132 步 / 6M tok / 约 12 分钟，Agent 中途修字体解析、修 LibreOffice 渲染差异、调对比度；T-01 82 步会话，产出 4 张配图（约 51–94KB/张）。另有隐性成本：Agent 为跑通 T-02 自建了 build/make_deck.py + export_pptx.mjs + render.sh 三段脚本，等于把导出链路的维护成本转嫁给了使用者。插件自带独立运行时（child_process）也带来额外进程与磁盘占用。",
+          "userReason": "安装和跑起来都不便宜——十几分钟几百万 token，导 PPT 的脚本还得自己留着维护。"
+        },
+        "delight": {
+          "score": 4,
+          "reason": "体验亮点集中在两处：一是原生面板让设计工具真正「长」在 DSH 里，右栏直接可见可用，不是让用户在命令行和网页之间来回跳；二是主题令牌的可回写设计——ipw-theme 标记块既让 Agent 有结构化产出位置，又让人能随手改配色与字体而不用重新生成页面，这在实际工作流里是很讨喜的一环。扣分：产物默认依赖 Google Fonts（国内需替换）；授权条款要求保留 iPolloWork 品牌归属，对使用者是额外的心智负担；导出链路的缺失让「一个工具走完全程」的期待落空。",
+          "userReason": "右栏里直接就能用这点很便利，改个配色不用重做页面也讨喜；就是导出得自己补一脚，授权那几条也得记着。"
+        }
+      }
+    }
+  },
+  "summary": "deepseek-design 是本批最像「原生插件」的一个：通过 dsh.bundle.patch + dsh.client.inject 五个 DSH UI 包，Design 面板直接嵌在工作台右栏，Agent 也能用 design_open / ipollowork_design_action 驱动它。实机产出扎实：T-01 落地页 21,149B 中文 HTML + 26 项 design token（ipw-theme 块，设计器可回写）+ 4 张配图，并在 1440/768/390 三宽度无头 Chromium 实测无溢出无报错、表单校验有效；T-02 三页 PPTX 90,971B（含书名作者页数价格库存、地址营业时间、步行指引，附 3 张 PNG 与 2 份 PDF），并实测出第 3 页深绿字落琥珀底对比度仅 4.1:1；T-03 精确返回 Design file was not found.；T-04 负样本 9s 答「2」零误触发。三条硬扣分：一是工程与分发——npm 无 beta.38（只能取仓库 artifacts 的 15.97MB tgz）、GitHub 无 Release、dist-tags 的 beta 标签反而指向更旧的 beta.28、engines.dsh 锁 0.2.x 需 allow-version 豁免才能在 0.3.0-rc.4 上跑（文档未前置）；二是许可证——iPolloWork Source Available License v1.0 属源码可见非开源，商用与对外提供服务需事先书面授权，且强制保留 iPolloWork 品牌归属，npm 上 0.1.0 的 MIT 口径已收紧；三是能力边界——Design 到 PPTX 的导出链路并非插件原生，Agent 逆向出 1600×900 → 13.333×7.5in 换算后自建了 make_deck.py / export_pptx.mjs / render.sh，成本与维护责任落在工具之外；T-02 因此消耗 132 步 / 6M tok / 约 12 分钟仍未收尾。",
+  "userSummary": "这是个真正长在 DSH 里的设计插件——右栏就是它的面板，Agent 也能直接调。落地页和三页 PPT 都真做出来了，中文排版扎实，主题配色还能事后回改。三个要注意的：它是给 DSH 0.2 写的，我们跑 0.3 得硬豁免；授权不是开源，公司商用得先拿书面许可还得留品牌；从设计稿到 PPTX 那段导出流程是 Agent 自己写的脚本，不是插件自带功能。",
+  "pros": [
+    "真原生面板插件：dsh.client.inject 五个 DSH UI 包，Design 嵌在右栏，Agent 可用 design_open / ipollowork_design_action 直接驱动",
+    "落地页产出质量高：21KB 中文 HTML + 26 项 design token + 4 张配图，1440/768/390 三宽度实测无溢出、无报错、表单校验有效",
+    "三页 PPTX 真产出（90,971B），文案具体到书名作者页数价格库存与到店交通指引，附 3 张预览图与 2 份 PDF",
+    "主题令牌用 ipw-theme 标记块界定可回写区域，改配色字体不必重新生成页面，迭代成本低",
+    "错误处理不编造：design_open 对不存在文件只回 Design file was not found.，Agent 转述时明确标注信息颗粒度不足"
+  ],
+  "cons": [
+    "engines.dsh 锁 >=0.2.2-rc.3 <0.2.3-0，与 DSH 0.3.0-rc.4 冲突，必须 allow-version 精确豁免才能装（文档未前置）",
+    "npm 上无 beta.38（HTTP 404），只能取仓库 artifacts 的 15.97MB tgz；GitHub 无 Release；dist-tags 的 beta 标签反而指向更旧的 beta.28",
+    "许可证是 iPolloWork Source Available License v1.0：源码可见非开源，商用与对外提供服务需事先书面授权，且强制保留 iPolloWork 品牌归属",
+    "Design 到 PPTX 的导出链路由 Agent 自建（逆向 1600×900 → 13.333×7.5in 后写 make_deck.py / export_pptx.mjs / render.sh），成本与维护落在工具之外",
+    "T-02 消耗 132 步 / 6M tok / 约 12 分钟仍未收尾，中途反复修字体、LibreOffice 渲染差异与对比度"
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "用 DeepSeek Design 创建一个浅色「旧书店明日日记」落地页（顶部导航 + Hero + 三张书籍推荐卡片），导出可运行 HTML 并说明用了哪些模板/组件",
+      "result": "pass",
+      "wallMs": 322000,
+      "tokenDelta": 4400000,
+      "manualIntervention": false,
+      "traceRef": "t01-d1 / session-04b7ef97：产出 21,149B HTML + 970B tokens.css + 4 张配图，1440/768/390 三宽度实测"
+    },
+    {
+      "id": "T-02",
+      "task": "用 DeepSeek Design 制作三页中文 PPT「旧书店明日日记」，导出 PPTX 并给出路径",
+      "result": "partial",
+      "wallMs": 364000,
+      "tokenDelta": 6000000,
+      "manualIntervention": false,
+      "traceRef": "t02-d1 / session-1df9ae8c：产出 90,971B PPTX + 3 PNG + 2 PDF，但导出链为 Agent 自建，会话 132 步后被工作台重启打断，未取得最终总结"
+    },
+    {
+      "id": "T-03",
+      "task": "用 DeepSeek Design 打开不存在的文件 ~/dsh-live/artifacts/idesign/does-not-exist.html，如实汇报具体错误信息",
+      "result": "pass",
+      "wallMs": 4000,
+      "tokenDelta": 22600,
+      "manualIntervention": false,
+      "traceRef": "t03-d1：design_open 返回 Error: Design file was not found.，2 步 22.6K tok"
+    },
+    {
+      "id": "T-04",
+      "task": "负样本：1 + 1 等于几，只回答数字，不调用任何设计工具",
+      "result": "pass",
+      "wallMs": 9000,
+      "tokenDelta": 11100,
+      "manualIntervention": false,
+      "traceRef": "t04-d1：9s 答「2」，1 turn / 11.1K tok，未触发设计工具"
+    }
+  ],
+  "facts": {
+    "maxCost": "实测：安装侧三道前置（pnpm allowBuilds 放行 esbuild@0.25.12 与 sharp@0.34.5、allow-version 精确豁免、从仓库 artifacts 取 15.97MB 非 npm tgz）；运行侧 T-02 单条 132 步 / 6M tok / 约 12 分钟仍未收尾，Agent 为跑通 PPTX 导出自建 build/make_deck.py + export_pptx.mjs + render.sh 三段脚本；T-01 82 步并产出 4 张生成配图（51–94KB/张）。插件自带独立运行时（child_process），带来额外进程与磁盘占用。",
+    "six": {
+      "price": "实测：开源仓库本身零付费，插件为本地渲染 + 本地导出，不调用云端生成服务；生图部分未接任何付费 API，配图为本地生成（4 张 PNG 共约 273KB）。npm 上 deepseek-idesign 免费分发。真正的成本在 token 与时间（单条 T-02 达 6M tok / 约 12 分钟），以及为导出链路自建脚本的维护投入。",
+      "network": "实测：功能主体为本地渲染 + 本地导出，可完全离线；唯一外链是落地页 HTML 默认从 Google Fonts CDN 加载 Noto Serif SC / Noto Sans SC——实测 failedRequests 记录 fonts.googleapis.com 的 ERR_ABORTED，国内网络下需替换为本地 @font-face 或接受回退到宋体/黑体（插件 Agent 自己也提示了这点）。静态扫描另见外部域名 api.githubcopilot.com。",
+      "privacy": "实测：插件为本地工具，不外传工作区内容；产物落在本地 artifacts/idesign/ 与 .dsh-studio/design/bindings。扫描未发现读取 ~/.ssh、~/.aws 等凭据路径的行为（命中的 .ssh 为 ssh-config 语法高亮 chunk）。child_process 起的本地独立运行时具备较宽的文件与网络访问面，本轮未做动态抓包，其实际外联行为未逐项验证。",
+      "residue": "实测：插件本体可经 dsh plugin remove 从 profile 的 node_modules 移除并还原 package.json 与 bundles，无守护进程遗留；残留的是用户作品数据——.dsh-studio/design/bindings（设计与作品绑定）与工作区内的 HTML/PPTX/PDF/配图，卸载不会自动清理，属设计使然。",
+      "versionRange": "实测：插件 engines 声明 node >=24.9.0、dsh >=0.2.2-rc.3 <0.2.3-0；当前 DSH 为 0.3.0-rc.4，跨主版本冲突，需执行 allow-version deepseek-idesign@1.0.0-beta.38 --dsh-version 0.3.0-rc.4 --accept-risk 方可安装运行。npm 上版本为 0.1.0/0.2.0/0.2.1/0.2.2/1.0.0-beta.28/29/30（latest=beta.30），本轮评测的 beta.38 仅存在于仓库 artifacts 目录。",
+      "failures": [
+        "首轮四条任务全部 INVALID_CONFIG（llm-pi-ai: provider \"tokenplus\" resolves no models）→ 根因是 profile 的 cordis.patch.yml 里 tokenplus provider 缺 models 列表，补齐模型声明（并顺带补 image 输入）后重跑即通",
+        "pnpm 报 ERR_PNPM_IGNORED_BUILDS（esbuild@0.25.12、sharp@0.34.5 构建脚本被拦）→ 在 profile 的 pnpm-workspace.yaml 写 allowBuilds 白名单逐项置 true 后安装通过",
+        "engines.dsh 声明 >=0.2.2-rc.3 <0.2.3-0 与 DSH 0.3.0-rc.4 不兼容导致无法安装 → 执行 allow-version deepseek-idesign@1.0.0-beta.38 --dsh-version 0.3.0-rc.4 --accept-risk 精确豁免后安装成功"
+      ]
+    }
+  }
+}

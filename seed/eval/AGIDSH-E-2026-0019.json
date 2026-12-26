@@ -1,0 +1,357 @@
+{
+  "evalCode": "AGIDSH-E-2026-0019",
+  "pluginRef": "akira399-dsh-novel-writer",
+  "pluginName": "dsh-novel-writer（大肥鱼的小说工坊）",
+  "repo": "https://github.com/akira399/dsh-novel-writer",
+  "npm": "无对应 npm 包（GitHub Release v0.1.8 提供 dsh-external-dsh-novel-writer-0.1.8.tgz，1,811,090B，sha256 fe6ce7670cd177f6854d02e96247683dd15ad47e2cb054b3b0186680d736a1aa 与官方 digest 逐位一致，解包 379 文件；注意 npm 上 dsh-novel-writer@8.4.0 属于 siweina/dsh-novel-writer，非本仓库，未混用）",
+  "author": "akira399（社区开源项目）",
+  "license": "MIT",
+  "versionEvaluated": "0.1.8（@dsh-external/dsh-novel-writer；README 要求「只装最新版 0.2.x」，但仓库最新 Release 停在 v0.1.8 / 2026-08-27）",
+  "commit": "Release v0.1.8（2026-08-27T04:19:38Z）；仓库 pushed_at 2026-10-06T13:25:23Z，无更新的 Release/tag",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-26",
+  "recheckDue": "2027-03-26",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（README 要求 DSH Desktop/CLI 0.2.0-rc.2+，v0.1.x 面向 0.1.0-rc.6；系统 Node 24.22.3）",
+  "environment": "Ubuntu (WSL2) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · 独立 profile nw（bundles: dsh-base + dsh-web-app + @dsh-external/dsh-novel-writer，含 allow-version 精确豁免）· Web 工作台 :3089（token 认证）· Playwright chromium_headless_shell 1440×900 · 模型通道 DeepSeek V4.1 Flash (TokenPlus)",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "unavailable",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "pass",
+        "note": "Release tgz 解包 379 文件静态扫描：无 eval/new Function、无 child_process、无 ~/.ssh/.aws 凭据读取或隐蔽外传；lib/routes.js 仅命中 URL pathname 解析。cordis.patch.yml 与 dsh.bundle.patch、dsh.client.inject 声明清晰。未发现 P0/P1；未逐行审计 1.8MB 前端 bundle，未动态抓包。"
+      },
+      {
+        "key": "installable",
+        "status": "fail",
+        "note": "两道阻断：① DSH 0.3.0-rc.4 安装闸门直接拒绝 @dsh-external/dsh-novel-writer@0.1.8（peerDependencies 要求 @deepseek-ai/dsh-* ^0.1.0-rc.6，提示可能导致崩溃或数据损坏）；② 按官方提示执行 dsh plugin --profile nw allow-version @dsh-external/dsh-novel-writer@0.1.8 --dsh-version 0.3.0-rc.4 --accept-risk 后 pnpm 72ms 装完，但启动 dsh web 报「dsh-novel-writer: failed to import ... SyntaxError: The requested module '@deepseek-ai/dsh-settings' does not provide an export named 'settingsNamespace'」，插件未激活，核心功能 0 次可用。"
+      },
+      {
+        "key": "domestic",
+        "status": "warn",
+        "note": "Release tgz 1.81MB 20s 直连下载完成且 sha256 一致，README.md / README.en.md 与中文界面文案齐备；但插件在 DSH 0.3.0-rc.4 下未激活，国内可用性无法进入功能层验证。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "dsh plugin --profile nw remove @dsh-external/dsh-novel-writer 实测 1s：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 24K，无残留插件目录；.plugin-manager/logs 留操作日志。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "G2 可用性：版本闸门拒绝 + 精确豁免后 ESM 导入失败（settingsNamespace 未导出），插件未激活，gateResult=unavailable。另有供应链口径不一致：README 要求只装 0.2.x，仓库最新 Release 为 v0.1.8。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可追溯但存在版本口径冲突：GitHub akira399/dsh-novel-writer（132 stars / 9 forks / 8 issues / MIT / created 2026-08-17 / pushed 2026-10-06 / 2,208KB），Release v0.1.8（2026-08-27T04:19:38Z）tgz 1,811,090B，sha256 fe6ce7670cd177f6854d02e96247683dd15ad47e2cb054b3b0186680d736a1aa 与官方 digest 逐位一致；包内 package.json 为 @dsh-external/dsh-novel-writer@0.1.8，声明 1 个运行时依赖 schemastery + 8 个 optional peerDependencies。冲突点：README 要求「只装最新版 0.2.x」，而仓库最新 Release 是 v0.1.8；npm 同名 dsh-novel-writer@8.4.0 属于 siweina/dsh-novel-writer，与本仓库无关，未混用。权限面：379 文件静态扫描无 eval/child_process/凭据读取，lib/routes.js 仅 URL pathname 解析；未逐行审计前端 bundle、未动态抓包。",
+      "userReason": "仓库、MIT 和 Release 哈希都能对上，源码扫描干净；但 README 让装 0.2.x，仓库最新却只有 0.1.8，而且 npm 上同名包是另一个作者的项目，容易装错。",
+      "items": {
+        "scan": {
+          "score": 4,
+          "reason": "扫描 Release v0.1.8 解包 379 文件：无 eval/new Function、无 child_process、无 ~/.ssh/.aws/浏览器数据读取；lib/routes.js 命中项为「const path = new URL(url ?? '/', 'http://localhost').pathname」，属本地路由解析；cordis.patch.yml 仅声明服务与侧栏注入，未见未声明外传或未授权执行。限制：1.81MB 包内含前端资源，未逐行审计压缩产物、未动态抓包。",
+          "userReason": "379 个文件扫下来没有 eval、后门或读凭据的代码，唯一 URL 命中就是本地路由解析。"
+        },
+        "permission": {
+          "score": 4,
+          "reason": "权限与功能匹配：README 明确九阶段创作流程、世界书设定注入、本地书籍导入与产物存 docs/<阶段>.md + versions/<阶段>/v<n>，所有创作数据落本机；静态扫描无凭据读取或额外端口监听；需求侧未请求账号或云同步。限制：插件未激活，无法动态验证运行时权限边界。",
+          "userReason": "按文档作品和版本都存在本机，没看到读凭据或额外开端口；只是插件没激活，动态权限没法实测。"
+        },
+        "supplyChain": {
+          "score": 2.5,
+          "reason": "GitHub akira399/dsh-novel-writer（132 stars / 9 forks / 8 issues / MIT / created 2026-08-17 / pushed 2026-10-06 / archived=false / 2,208KB），Release v0.1.8（2026-08-27T04:19:38Z）sha256 逐位一致，包内 1 个运行时依赖 schemastery + 8 个 optional peerDependencies。扣分事实：README 明确「只装最新版 0.2.x」，但仓库最新 Release 为 v0.1.8 且无 0.2.x tag；npm 同名包 dsh-novel-writer@8.4.0 的 repository 指向 siweina/dsh-novel-writer，与本项目无关，按名字搜索极易误装。",
+          "userReason": "Release 哈希对得上，但文档让装 0.2.x、仓库却只有 0.1.8，npm 上同名包还是另一个作者的项目，供应链辨识度差。",
+          "evidence": [
+            {
+              "type": "file",
+              "label": "README.md",
+              "quote": "只装最新版 0.2.x。步骤：从 https://github.com/akira399/dsh-novel-writer/releases/latest 下载最新的 dsh-external-dsh-novel-writer-*.tgz（版本号最大的那个；别下 v0.1.x）"
+            },
+            {
+              "type": "command",
+              "label": "npm view dsh-novel-writer@8.4.0 repository",
+              "quote": "git+https://github.com/siweina/dsh-novel-writer.git"
+            }
+          ]
+        },
+        "domestic": {
+          "score": 3,
+          "reason": "Release tgz 1.81MB 20s 国内直连下载完成、sha256 一致；README.md 与 README.en.md 中英双语、中文界面文案与九阶段流程说明齐备，无境外 CDN 或账号依赖说明；但插件在 DSH 0.3.0-rc.4 下因 ESM 导入失败未激活，中文功能层无法实测。",
+          "userReason": "1.8MB 二十秒下完、中英文档都在，但插件没激活，国内实际功能没能跑起来。"
+        }
+      }
+    },
+    "reliability": {
+      "reason": "安装与启动两道硬阻断：① DSH 0.3.0-rc.4 安装闸门按 peerDependencies ^0.1.0-rc.6 拒绝，输出精确到包/版本的 allow-version 命令；② 执行精确豁免后 pnpm 72ms 装完（+4 包），但 dsh web 启动报「dsh-novel-writer (@dsh-external/dsh-novel-writer): failed to import ... SyntaxError: The requested module '@deepseek-ai/dsh-settings' does not provide an export named 'settingsNamespace'」，插件未激活、侧栏无入口，固定任务链 0 条可执行。卸载 1s 还原干净。",
+      "userReason": "先被 DSH 版本闸门拦下，按提示豁免装上了，启动时又报 dsh-settings 没导出 settingsNamespace，插件根本激活不了；卸载倒是一秒还原。",
+      "items": {
+        "install": {
+          "score": 1.5,
+          "reason": "dsh plugin --profile nw add file:<v0.1.8.tgz> 被 DSH 0.3.0-rc.4 安装闸门拒绝（8 个 @deepseek-ai/dsh-* peerDependencies 均要求 ^0.1.0-rc.6，明确警告可能导致崩溃或数据损坏）；按官方 allow-version 精确豁免后 pnpm 72ms 装完并自动挂载 bundle，但启动 dsh web 时 ESM 导入失败（settingsNamespace 未导出），插件未激活。README 声称 0.2.x 与最新 Release 0.1.8 不一致，进一步抬高安装成本。",
+          "userReason": "默认安装直接被版本闸门拒绝；豁免后装上又启动报错，核心一直起不来。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "install.log",
+              "quote": "dsh: installation rejected: Plugin @dsh-external/dsh-novel-writer@0.1.8 is incompatible with dsh 0.3.0-rc.4: requirements {\"@deepseek-ai/dsh-tools\":\"^0.1.0-rc.6\", ...}"
+            },
+            {
+              "type": "log",
+              "label": "web.log",
+              "quote": "SyntaxError: The requested module '@deepseek-ai/dsh-settings' does not provide an export named 'settingsNamespace'"
+            }
+          ]
+        },
+        "stability": {
+          "score": 1,
+          "reason": "插件在 DSH 0.3.0-rc.4 下从未激活，无法完成任何一次主任务运行，无稳定性数据；按 0 次成功/核心不可用记 1.0，不编造重复运行结论。",
+          "userReason": "一次都没能激活，谈不上稳定或重复运行。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "web.log",
+              "quote": "dsh: warning: 1 entry did not activate; dsh-novel-writer (@dsh-external/dsh-novel-writer): failed to import"
+            }
+          ]
+        },
+        "errorHandling": {
+          "score": 2.5,
+          "reason": "第一道版本闸门报错质量高：精确列出不兼容的 8 个 peerDependencies 与可执行的 allow-version 命令，并提示可能崩溃/数据损坏；但第二道启动期 SyntaxError（settingsNamespace 未导出）无修复指引、无降级运行，插件直接未激活，用户无法从报错自行恢复。",
+          "userReason": "安装闸门的报错很详细、还给了豁免命令；但豁免后启动时报的模块导出错误没有任何修复提示。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "install.log",
+              "quote": "dsh: to accept the risk, run: dsh plugin --profile nw allow-version @dsh-external/dsh-novel-writer@0.1.8 --dsh-version 0.3.0-rc.4 --accept-risk"
+            },
+            {
+              "type": "log",
+              "label": "web.log",
+              "quote": "SyntaxError: The requested module '@deepseek-ai/dsh-settings' does not provide an export named 'settingsNamespace'"
+            }
+          ]
+        },
+        "reversibility": {
+          "score": 4,
+          "reason": "dsh plugin --profile nw remove @dsh-external/dsh-novel-writer 实测 1s（-4 包）：package.json 依赖与 bundles 还原为 dsh-base + dsh-web-app，node_modules 24K，无残留目录；.plugin-manager/logs 留操作日志（含 allow-version 豁免记录）。",
+          "userReason": "1 秒卸干净、依赖和 bundles 都还原，只剩操作日志。"
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "定位与文档：面向网络小说创作的九阶段门禁式流程 + 世界书设定注入 + 本地书籍导入 + AI 润色/去 AI 味 + 黄金三章诊断 + 百万字一致性，README 含版本对照表（0.1.x 对应 0.1.0-rc.6、0.2.x 对应 0.2.0-rc.2）、快速开始、产物路径 docs/<阶段>.md 与 versions/<阶段>/v<n>、命令行与部署说明；但版本指引与仓库实际 Release 冲突，且插件在 DSH 0.3.0-rc.4 下未激活，触发精度与负样本均无实测。",
+      "userReason": "小说工坊的九阶段流程、世界书和版本留档设计得挺细，中文文档也有版本对照表；可惜版本指引和仓库发布对不上，插件也没激活。",
+      "items": {
+        "boundary": {
+          "score": 3.5,
+          "reason": "README 明确版本对照表（0.1.x / 0.2.x 分别对应哪代 DSH）、settings 命名空间位置、九阶段门禁流程、产物路径与版本快照机制、升级/部署注意事项（含 DSH 文件时间戳导致 bundle 版本号不变的规避）；限制：未说明 0.3.0-rc.4 的兼容状态，且「只装 0.2.x」与实际最新 Release v0.1.8 冲突。",
+          "userReason": "版本对照和产物路径写得很细，但没交代 0.3 宿主怎么兼容，还把读者指向了仓库里不存在的 0.2.x。"
+        },
+        "trigger": {
+          "score": 2.5,
+          "reason": "插件因 ESM 导入失败未激活，侧栏无入口、预设不可选，点名触发与负样本均无法实测；按「未测负样本 ≤3.5」且在核心未激活情况下保守记 2.5。",
+          "userReason": "插件压根没激活，触发和负样本这轮都没法测。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "web.log",
+              "quote": "dsh: warning: 1 entry did not activate"
+            }
+          ]
+        },
+        "ioClarity": {
+          "score": 2,
+          "reason": "README 对产物结构（docs/<阶段>.md + versions/<阶段>/v<n>）与斜杠指令（如「修订第 3 章，校错别字」→ novel_revise）有清晰定义；但本轮插件未激活，无任何可观察的输入输出或文件路径，实用层记 2.0。",
+          "userReason": "文档里写了产物目录和修订指令，但实际一次输出都没产生。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "web.log",
+              "quote": "failed to import: .../lib/index.js:1 import { settingsNamespace } from '@deepseek-ai/dsh-settings'"
+            }
+          ]
+        },
+        "scenarioMatch": {
+          "score": 3,
+          "reason": "产品定位（网络小说九阶段创作、世界书、润色、一致性）与 S01「写东西 · 做内容」方向相关，与同场景的文档/编辑器类插件形成不同分工；但本轮核心未激活，场景匹配仅停留在文档设计层，无实测产物。",
+          "userReason": "做网络小说这个方向跟写作场景是贴合的，可惜没跑起来，没法验证实际匹配度。"
+        }
+      }
+    },
+    "convention": {
+      "reason": "包内结构规整：lib/index.js、lib/client.js、lib/routes.js、lib/types/index.d.ts、src、assets、cordis.patch.yml、README.md/README.en.md、AGENTS.md、docs、LICENSE；package.json 的 exports/main/types/dsh.bundle.patch/dsh.client.inject 完整，1 个运行时依赖 schemastery。版本 0.1.8 与 Release v0.1.8 一致，但 README 要求装 0.2.x，仓库无 0.2.x Release/tag 与 CHANGELOG，文档与发布口径冲突。",
+      "userReason": "代码分层和声明字段都挺规范，但文档口径和仓库实际发布脱节，也缺少变更日志。",
+      "items": {
+        "structure": {
+          "score": 4,
+          "reason": "379 文件分层为 lib（宿主/客户端/路由/类型）、src、assets、docs、AGENTS.md、cordis.patch.yml、README.md/README.en.md/LICENSE；exports 同时给出 types 与 default，dsh.bundle.patch 与 dsh.client.inject 声明完整，0 失联入口。",
+          "userReason": "入口、类型、补丁和文档都放得整齐，清单字段也全。"
+        },
+        "docs": {
+          "score": 3,
+          "reason": "README.md 含九阶段流程、世界书、版本对照表、快速开始、产物路径、命令行与部署注意事项，README.en.md 英文对照；但核心安装指引「只装最新版 0.2.x」与仓库最新 Release v0.1.8 冲突，未提示 0.3.0-rc.4 的 settingsNamespace 兼容问题，也未说明 npm 同名包并非本项目。",
+          "userReason": "功能文档写得细，但最关键的安装版本号写错了方向，也没提醒别搜到 npm 上同名的别家包。",
+          "evidence": [
+            {
+              "type": "file",
+              "label": "README.md",
+              "quote": "只装最新版 0.2.x ... 别下 v0.1.x，那是给旧版 DSH 的"
+            }
+          ]
+        },
+        "progressive": {
+          "score": 2.5,
+          "reason": "设计上新建会话选预设即可开始九阶段创作，产物自动留版本快照；但本轮插件未激活，预设与入口均不可用，初次上手路径在第一关中断。",
+          "userReason": "本来选个预设就能开写，实际连预设都出不来。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "web.log",
+              "quote": "dsh-novel-writer: failed to import ... SyntaxError"
+            }
+          ]
+        },
+        "versioning": {
+          "score": 2,
+          "reason": "Release v0.1.8（2026-08-27）与包内 0.1.8 一致，README 有版本对照表；但 README 明确要求安装 0.2.x，而仓库 pushed_at 2026-10-06 仍无任何 0.2.x Release/tag，无 CHANGELOG 或迁移说明；npm 同名 dsh-novel-writer@8.4.0 又属 siweina/dsh-novel-writer，版本号体系混乱。",
+          "userReason": "README 要 0.2.x、仓库只有 0.1.8、npm 同名包还是别家 8.4.0，版本线对不上。",
+          "evidence": [
+            {
+              "type": "command",
+              "label": "GitHub releases / tags",
+              "quote": "latest tag=v0.1.8 (2026-08-27T04:19:38Z); tags: v0.1.8, v0.1.7, v0.1.6 ..."
+            }
+          ]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "固定任务链 0 条可执行：插件在 DSH 0.3.0-rc.4 下先被版本闸门拒绝、再于精确豁免后因 settingsNamespace 导入错误未激活，无任何作品目录、章节文件或版本快照产出；仅完成供应链取证、静态扫描、安装/启动失败面与卸载实测。包体 1.81MB 不大，但本环境 0 可用产出，增益/意外收获感均无实测支撑。",
+      "userReason": "一条小说创作任务都没跑起来，1.8MB 包体不大但产出为零，实际增益和亮点无从谈起。",
+      "items": {
+        "completion": {
+          "score": 1,
+          "reason": "固定任务 0 条完成：插件未激活，无 docs/<阶段>.md、versions/<阶段>/v<n> 或任何章节文件；6 条任务未执行，未编造实测结果。",
+          "userReason": "插件没激活，零产物。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "web.log",
+              "quote": "dsh-novel-writer: failed to import ... SyntaxError"
+            }
+          ]
+        },
+        "gain": {
+          "score": 2,
+          "reason": "文档设计的九阶段门禁与版本快照可针对长篇小说创作提供流程约束，但本环境 0 次可用执行、无 A/B 对照，实测增益不存在。",
+          "userReason": "设计上有流程价值，但一次没跑起来，没有实测增益。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "web.log",
+              "quote": "dsh: warning: 1 entry did not activate"
+            }
+          ]
+        },
+        "cost": {
+          "score": 2.5,
+          "reason": "包体小（tgz 1,811,090B，20s 下载，1 个运行时依赖 schemastery，安装 72ms），但需 allow-version 精确豁免并额外补 dsh-web-app bundle 与模型路由配置，最终核心仍不可用；投入产出为 0，隐性成本还包括辨析同名 npm 包与 README/Release 版本冲突。",
+          "userReason": "包本身才 1.8MB，但要手动豁免版本、补配置，最后还是用不了，还得多花时间辨认同名包。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "install.log",
+              "quote": "dsh: allowed @dsh-external/dsh-novel-writer@0.1.8 for DSH 0.3.0-rc.4; web.log: SyntaxError"
+            }
+          ]
+        },
+        "delight": {
+          "score": 2,
+          "reason": "README 描述的阶段版本快照、去 AI 味、黄金三章诊断等设计有巧思，但本轮插件未激活，无任何可体验的实际功能。",
+          "userReason": "文档里的功能点挺有意思，可惜一次都没能体验。",
+          "evidence": [
+            {
+              "type": "log",
+              "label": "web.log",
+              "quote": "dsh-novel-writer: failed to import"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "summary": "实测社区插件「大肥鱼的小说工坊」dsh-novel-writer（GitHub akira399/dsh-novel-writer，132 星 MIT；Release v0.1.8 / 2026-08-27，tgz 1,811,090B，sha256 fe6ce7670cd177f6854d02e96247683dd15ad47e2cb054b3b0186680d736a1aa 与官方 digest 逐位一致，解包 379 文件，1 个运行时依赖 schemastery；静态扫描无 eval/child_process/凭据读取）。产品定位是九阶段门禁式网络小说创作 + 世界书设定注入 + 本地书籍导入 + AI 润色/去 AI 味 + 版本快照，中英 README 与版本对照表齐备。但存在两处硬阻断与一处供应链口径冲突：① README 明确要求「只装最新版 0.2.x、别下 v0.1.x」，而仓库最新 Release 停在 v0.1.8 且无任何 0.2.x tag；npm 同名 dsh-novel-writer@8.4.0 属于 siweina/dsh-novel-writer，并非本项目（未混用）；② DSH 0.3.0-rc.4 安装闸门按 peerDependencies ^0.1.0-rc.6 拒绝，给出精确 allow-version 豁免命令；③ 执行精确豁免后 pnpm 72ms 装完，但启动 dsh web 报「SyntaxError: The requested module '@deepseek-ai/dsh-settings' does not provide an export named 'settingsNamespace'」，插件未激活，固定任务链 0 条可执行，gateResult=unavailable。卸载 1s 还原（24K）。局限：未逐行审计前端 bundle、未动态抓包；触发精度与负样本因未激活未实测；0.2.x 是否真在作者其他分发渠道存在本轮未能验证。L1 单轮实测，针对 v0.1.8 + DSH 0.3.0-rc.4。",
+  "userSummary": "一句话：这是一款 132 星 MIT 的网络小说九阶段创作插件，源码扫描干净、包才 1.8MB，但 README 让装 0.2.x 而仓库最新只有 0.1.8，在 DSH 0.3.0-rc.4 上先被版本闸门拒绝、豁免后启动又报模块导出错误，插件始终没激活，一条任务都没能跑成；卸载 1 秒还原。",
+  "pros": [
+    "Release v0.1.8 tgz 1,811,090B 的 sha256 与官方 digest 逐位一致，MIT 许可，仅 1 个运行时依赖",
+    "379 文件静态扫描无 eval/new Function/child_process/凭据读取或隐蔽外传，lib/routes.js 仅本地 pathname 解析",
+    "中英 README 与版本对照表齐全，九阶段门禁、世界书注入、版本快照 docs/<阶段>.md + versions/<阶段>/v<n> 的设计描述清楚",
+    "DSH 安装闸门报错精确列出不兼容的 8 个 peerDependencies 与 allow-version 命令，卸载 1s 还原至 24K",
+    "包体小（1.81MB / 20s 下载），无账号或境外 CDN 依赖说明"
+  ],
+  "cons": [
+    "DSH 0.3.0-rc.4 安装闸门默认拒绝；按 allow-version 精确豁免后启动报 SyntaxError（@deepseek-ai/dsh-settings 未导出 settingsNamespace），插件未激活、核心 0 可用",
+    "README 要求「只装最新版 0.2.x、别下 v0.1.x」，但仓库最新 Release 为 v0.1.8（2026-08-27），无 0.2.x tag 或 CHANGELOG",
+    "npm 同名包 dsh-novel-writer@8.4.0 属于 siweina/dsh-novel-writer，与本项目无关，按名称安装极易误装",
+    "固定任务链 0 条完成，触发精度、负样本与动态权限边界均未实测；前端 bundle 未逐行审计、未动态抓包",
+    "启动期 SyntaxError 无降级或修复提示，用户难以自行恢复；还需额外补 dsh-web-app bundle 与模型路由配置",
+    "卸载后 .plugin-manager/logs 留 pnpm 操作日志与 allow-version 豁免记录（DSH 插件管理器既有行为）"
+  ],
+  "facts": {
+    "maxCost": "tgz 1.81MB / 20s 下载 / 1 个运行时依赖；安装需 allow-version 精确豁免并补 web-app bundle 与模型路由，最终核心未激活（0 产出），另有辨析同名 npm 包的隐性成本。",
+    "six": {
+      "price": "开源免费（MIT）；GitHub Release v0.1.8 tgz 1,811,090B / 379 文件 / 1 个运行时依赖 schemastery，pnpm 72ms 装完；本轮未产生模型 token 消耗（插件未激活）。",
+      "network": "Release tgz 1.81MB 20s 国内直连下载完成、sha256 一致；README.md/README.en.md 双语，无境外 CDN 或账号依赖说明；但插件未激活，功能层国内可用性无法验证。",
+      "privacy": "静态扫描无 eval/child_process/凭据读取/隐蔽外传；README 说明作品与版本留档在本地 docs/ 与 versions/ 目录；因未激活，未做动态抓包与运行时权限验证。",
+      "residue": "dsh plugin remove 实测 1s（-4 包）还原 package.json 与 bundles，node_modules 24K、无插件目录残留；.plugin-manager/logs 留操作日志与 allow-version 豁免记录。",
+      "versionRange": "实装 @dsh-external/dsh-novel-writer@0.1.8（Release v0.1.8 / 2026-08-27）；README 要求 0.2.x + DSH Desktop/CLI 0.2.0-rc.2+，但仓库无 0.2.x Release；实测 DSH 0.3.0-rc.4 默认拒绝，peerDependencies ^0.1.0-rc.6，allow-version 豁免后 ESM 导入失败。",
+      "failures": [
+        "DSH 0.3.0-rc.4 安装闸门拒绝 v0.1.8（8 个 @deepseek-ai/dsh-* peerDependencies 要求 ^0.1.0-rc.6）→ 按官方提示执行 allow-version 精确豁免。",
+        "豁免后启动 dsh web 报「SyntaxError: The requested module '@deepseek-ai/dsh-settings' does not provide an export named 'settingsNamespace'」，1 entry did not activate → 插件未激活，固定任务链未执行。",
+        "README 指引安装 0.2.x 与仓库最新 Release v0.1.8 冲突；npm 同名 dsh-novel-writer@8.4.0 属 siweina/dsh-novel-writer，与本项目不同源。"
+      ]
+    }
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "下载校验 Release v0.1.8 tgz 并尝试安装到独立 nw profile（DSH 0.3.0-rc.4）",
+      "result": "fail",
+      "wallMs": 22000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0019/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "执行 allow-version 精确豁免后重装并启动 :3089 Web 工作台，检查插件激活状态",
+      "result": "fail",
+      "wallMs": 15000,
+      "tokenDelta": 0,
+      "manualIntervention": true,
+      "traceRef": "trace://AGIDSH-E-2026-0019/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "固定任务集（主任务 3 次 + 另一输入 + 失败输入 + 负样本）",
+      "result": "fail",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0019/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "可逆性：dsh plugin --profile nw remove @dsh-external/dsh-novel-writer，核对 package.json/bundles 还原与体积",
+      "result": "pass",
+      "wallMs": 1000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0019/T-04"
+    }
+  ]
+}
