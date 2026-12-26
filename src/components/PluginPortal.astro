@@ -1,7 +1,7 @@
 ---
 /** 插件门户（/plugins/）：以 7 个场景专区为主入口的编辑精选页，不是全量目录。
- *  结构：① H1 + 搜索 + 全库目录卡 + 披露 → ② 7 张专区卡 → ③ 本周新收录 → ④ 全库目录入口（9 个一级类目文字链 + 官方桌面端说明）→ ⑤ 页脚出口
- *  9 个一级类目 / 21 个二级类目只在「全库目录」里做筛选视图，不在门户重复陈列。
+ *  结构：① H1 + 搜索 + 全库目录卡 + 披露 → ② 7 张专区卡 → ③ 本周新收录 → ④ 全库目录入口（21 个二级类目文字链 + 官方桌面端说明）→ ⑤ 页脚出口
+ *  全库目录的 21 个二级类目只在「全库目录」里做筛选视图，不在门户重复陈列（一级类目层 V1.42.0 已退场）。
  *  ?q= 走 PortalResults（noindex）；?c= / ?type= 由 middleware 301 到全库目录筛选（/plugins/all/?cat=<二级 slug>）；空 ?q= 302 回门户。 */
 import Base from "../layouts/Base.astro";
 import CuratedCard from "./CuratedCard.astro";
@@ -9,7 +9,7 @@ import CuratedCopyScript from "./CuratedCopyScript.astro";
 import PortalResults from "./PortalResults.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { NAV_SCENES, scenePath } from "../data/scenes";
-import { TAXONOMY_L1, TAXONOMY_L2 } from "../data/taxonomy";
+import { TAXONOMY_L2, TAXONOMY_FALLBACK, l2Label } from "../data/taxonomy";
 import { OFFICIAL_DESKTOP } from "../data/official-desktop";
 import {
 	getCuratedCards,
@@ -21,6 +21,7 @@ import {
 	type LibraryRow,
 } from "../utils/curation-data";
 import { getSiteStats } from "../utils/site-stats";
+import { getTaxonomyStats } from "../utils/taxonomy-data";
 
 const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
@@ -74,9 +75,15 @@ const suggestions = (() => {
 })();
 
 const batch = getWeeklyBatch(params.get("batch"));
-const classLinks = TAXONOMY_L1.map((l) => ({ slug: l.slug, zh: l.zh, en: l.en }));
+const tstats = getTaxonomyStats();
+const catLinks = TAXONOMY_L2.map((l) => ({
+	slug: l.slug,
+	label: l2Label(l.slug, locale),
+	count: tstats.l2Counts[l.slug] ?? 0,
+})).sort((a, b) => b.count - a.count);
 
-const classHref = (slug: string) => L(`plugins/c/${slug}`);
+const allHref = L("plugins/all");
+const catHref = (slug: string) => `${allHref}?cat=${slug}`;
 const sceneHref = (slug: string) => L(scenePath(slug as any));
 const troubleHref = L("troubleshooting");
 const evalHref = L("evaluation");
@@ -132,7 +139,7 @@ const description = zh
 					<a class="pt-allcard" href={L("plugins/all")} data-px="library_dir_click" data-px-props={JSON.stringify({ src: "portal_hero" })}>
 						<span class="pt-allcard-kicker">ALL INDEXED · 全库目录</span>
 						<span class="pt-allcard-title">全库插件目录 · {totalIndexed.toLocaleString("en-US")} 条 →</span>
-						<span class="pt-allcard-sub">按 {TAXONOMY_L1.length} 个一级类目 / {TAXONOMY_L2.length} 个二级类目浏览全部在库插件，含未入选条目</span>
+						<span class="pt-allcard-sub">按 {TAXONOMY_L2.length} 个二级类目浏览全部在库插件，含未入选条目</span>
 					</a>
 					</div>
 					<p class="pt-disclosure">
@@ -213,7 +220,7 @@ const description = zh
 					</section>
 				)}
 
-				{/* ④ 全库目录入口（9 个一级类目只在这里做文字链）+ 官方桌面客户端说明 */}
+				{/* ④ 全库目录入口（21 个二级类目文字链 + 其他）+ 官方桌面客户端说明 */}
 				<section class="pt-lib" id="pt-lib" aria-labelledby="pt-lib-title">
 					<div class="pt-sec-head">
 						<div>
@@ -224,20 +231,21 @@ const description = zh
 					</div>
 					<p class="pt-lib-note">
 						{t(
-							`The full library lists all ${totalIndexed.toLocaleString("en-US")} indexed plugins (including ones not in the curated ${cards.length}) — browse by 9 top-level categories / 21 sub-category tags or search by keyword. Facts and L0 screening only; one plugin may carry several tags, so category counts overlap and should not be summed.`,
-							`全库目录收全部 ${totalIndexed.toLocaleString("en-US")} 条在库插件（含未入选），按 9 个一级类目 / 21 个二级类目标签筛选或搜索关键词；只陈列基础信息与 L0 体检结论，不做选型判断。同一插件可带多个标签，类目之间会重叠，数量不宜相加。`,
+							`The full library lists all ${totalIndexed.toLocaleString("en-US")} indexed plugins (including ones not in the curated ${cards.length}) — browse by 21 categories or search by keyword. Facts and L0 screening only; one plugin may carry several tags, so category counts overlap and should not be summed.`,
+							`全库目录收全部 ${totalIndexed.toLocaleString("en-US")} 条在库插件（含未入选），按 21 个二级类目筛选或搜索关键词；只陈列基础信息与 L0 体检结论，不做选型判断。同一插件可带多个标签，类目之间会重叠，数量不宜相加。`,
 						)}
 					</p>
-					<nav class="pt-lib-row" aria-label={t("Full library categories", "全库目录一级类目")}>
-						{classLinks.map((c) => (
-							<a class="pt-lib-link" href={classHref(c.slug)}>{zh ? c.zh : c.en}</a>
+					<nav class="pt-lib-row" aria-label={t("Full library categories", "全库目录二级类目")}>
+						{catLinks.map((c) => (
+							<a class="pt-lib-link" href={catHref(c.slug)}>{c.label}</a>
 						))}
-						<a class="pt-lib-link is-all" href={L("plugins/all")}>{t("All · search / filter →", "全部 · 搜索 / 筛选 →")}</a>
+						<a class="pt-lib-link" href={catHref(TAXONOMY_FALLBACK.slug)}>{zh ? TAXONOMY_FALLBACK.zh : TAXONOMY_FALLBACK.en}</a>
+						<a class="pt-lib-link is-all" href={allHref}>{t("All · search / filter →", "全部 · 搜索 / 筛选 →")}</a>
 					</nav>
 					<div class="pt-official-bar">
 						<div>
 							<b>官方桌面客户端（DeepSeek 出品）不混入第三方精选池</b>
-							<span>官网安装包当前 v{OFFICIAL_DESKTOP.installerVersion}（{OFFICIAL_DESKTOP.verifiedAt} 核对），支持 Windows 64 位与 macOS Apple 芯片；第三方社区客户端 / 市场条目在全库目录的「入口与生态」类目里单独陈列。</span>
+							<span>官网安装包当前 v{OFFICIAL_DESKTOP.installerVersion}（{OFFICIAL_DESKTOP.verifiedAt} 核对），支持 Windows 64 位与 macOS Apple 芯片；第三方社区客户端 / 市场条目在全库目录的「客户端与启动器」「市场与合集」二级类目里单独陈列。</span>
 						</div>
 						<div class="pt-official-links">
 							<a href={OFFICIAL_DESKTOP.guideHref}>官方桌面端指南 →</a>

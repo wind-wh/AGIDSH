@@ -21,9 +21,9 @@ import { getL0Result } from "../lib/l0/repo.js";
 import { l0VerdictLabel } from "../lib/l0/labels.js";
 import { getL0PlusResult } from "../lib/l0plus/repo.js";
 import { l0plusVerdictLabel } from "../lib/l0plus/labels.js";
-import { getClassCards, getCuratedBySlug, getFallbackAlternatives, getSceneCards } from "../utils/curation-data";
+import { getCuratedBySlug, getFallbackAlternatives, getSceneCards, getTagCards } from "../utils/curation-data";
 import { SCENE_BY_SLUG, scenePath } from "../data/scenes";
-import { L1_BY_CODE, l1Label, l2Label, primaryL1Code, primaryL2Slug } from "../data/taxonomy";
+import { l2Label, primaryL2Slug } from "../data/taxonomy";
 import { CURATION_META } from "../data/curation";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -98,15 +98,11 @@ const listed = fmtDate(d.source_date || plugin.publishedAt || plugin.createdAt);
 const pluginsHref = getRelativeLocaleUrl(locale, "plugins", { normalizeLocale: false });
 const homeHref = getRelativeLocaleUrl(locale, "", { normalizeLocale: false });
 const canonical = Astro.url.href.replace(/\/?$/, "/");
-const primaryL1 = primaryL1Code(cats);
 const primaryL2 = primaryL2Slug(cats);
-const primaryLabel = l1Label(primaryL1, locale);
-const primaryL1Def = primaryL1 !== "other" ? L1_BY_CODE[primaryL1] : null;
+const primaryLabel = l2Label(primaryL2, locale);
 const allHref = getRelativeLocaleUrl(locale, "plugins/all", { normalizeLocale: false }).replace(/\/?$/, "/");
-const catHref = primaryL1Def
-	? getRelativeLocaleUrl(locale, `plugins/c/${primaryL1Def.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/")
-	: `${allHref}?cat=other`;
 const l2HrefOf = (slug: string) => `${allHref}?cat=${slug}`;
+const catHref = l2HrefOf(primaryL2);
 const sceneDef = curated?.scene ? SCENE_BY_SLUG[curated.scene] : null;
 const sceneHref = sceneDef && curated?.scene
 	? getRelativeLocaleUrl(locale, scenePath(curated.scene), { normalizeLocale: false }).replace(/\/?$/, "/")
@@ -118,11 +114,11 @@ const relatedLabel = curated
 			? "看专区页"
 			: "Zone page"
 		: zh
-			? "看类目页"
-			: "Category page"
+			? "看该类目"
+			: "Category"
 	: zh
-		? "看全部精选"
-		: "All curated plugins";
+		? "看该类目"
+		: "Category";
 const fallbackAlts = curated ? { cards: [], inferred: false } : getFallbackAlternatives(cats);
 
 // 安装命令（真实可用：dsh 支持 github: 前缀；intro 里已出现该写法）
@@ -132,11 +128,11 @@ const cloneCmd = `git clone https://github.com/${d.repo}.git`;
 // 同场景其他精选：只从精选池取（同场景 top4），不跨场景、不做「替代/推荐」暗示
 let related: any[] = [];
 if (curated) {
-	const pool = curated.zones.length ? getSceneCards(curated.zones[0]) : getClassCards(curated.l1Code);
+	const pool = curated.zones.length ? getSceneCards(curated.zones[0]) : getTagCards(curated.l2);
 	related = pool.filter((c) => c.slug !== slug).slice(0, 4);
 	if (!related.length) related = fallbackAlts.cards.slice(0, 4);
 } else {
-	// 未精选：按主分类 → 该一级类目精选池 top3（与原兜底页同源；inferred=true 时页面标注「按分类推断」）
+	// 未精选：按主分类（二级类目）→ 该二级类目精选池 top3（与原兜底页同源；inferred=true 时页面标注「按分类推断」）
 	related = fallbackAlts.cards.slice(0, 4);
 }
 
@@ -206,8 +202,7 @@ const breadcrumbLd = {
 								</a>
 							) : null;
 						})}
-						<a class:list={["ds-pill", !(curated?.zones?.length) && "is-accent"]} href={catHref}>{primaryLabel}</a>
-						<a class="ds-pill" href={l2HrefOf(primaryL2)}>{l2Label(primaryL2, locale)}</a>
+						<a class:list={["ds-pill", !(curated?.zones?.length) && "is-accent"]} href={catHref}>{l2Label(primaryL2, locale)}</a>
 						<span class="ds-pill">{kindLabel(d.plugin_kind, locale)}</span>
 						{archived && <span class="ds-pill is-warn">{zh ? "已归档" : "Archived"}</span>}
 						{l0 && (
@@ -445,7 +440,7 @@ const breadcrumbLd = {
 			{related.length > 0 && (
 				<section class="ds-related">
 					<div class="ds-section-head">
-						<h2>{curated ? (sceneDef ? (zh ? "同专区的其他精选" : "More in this zone") : (zh ? "同类目的其他精选" : "More in this category")) : (zh ? "同类目的其他精选" : "More in this category")}{!curated && fallbackAlts.inferred && <small class="ds-section-note">{zh ? "按主分类推断，可能不准" : "inferred from primary category"}</small>}</h2>
+						<h2>{curated ? (sceneDef ? (zh ? "同专区的其他精选" : "More in this zone") : (zh ? "同二级类目的其他精选" : "More in this category")) : (zh ? "同二级类目的其他精选" : "More in this category")}{!curated && fallbackAlts.inferred && <small class="ds-section-note">{zh ? "按主分类推断，可能不准" : "inferred from primary category"}</small>}</h2>
 						<a href={relatedHref}>{relatedLabel} →</a>
 					</div>
 					<div class="ds-cards">

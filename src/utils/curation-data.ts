@@ -2,7 +2,8 @@
  *  性能约定：一次请求最多 2 条 SQL（plugins+L0 一条 LEFT JOIN；评测徽章走 getLatestForRefs），
  *  进程内 60s 缓存；绝不 fetchAllPlugins。缺表/坏数据/DB 异常一律降级为「无卡片」，不 500。
  *  分类体系 v1.3：卡片带主分类（l1Code / l2）与专区归属（zones）；专区 = 跨类目策展，不参与计数去重。
- *  V1.41.1：专区是精选主入口；类目视图只做全库目录标签筛选（ClassPage 不再调 getClassCards），getClassCards 仅服务详情页同类推荐。 */
+ *  V1.41.1：专区是精选主入口；类目视图只做全库目录标签筛选（ClassPage 不再调 getClassCards）。
+ *  V1.42.0：一级类目层退场（前台不再出现）；详情页同类推荐 / 兜底替代改用二级类目（getTagCards）。 */
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
@@ -279,9 +280,11 @@ export function getSceneCounts(): Record<string, number> {
 	return out;
 }
 
-/** 一级类目精选池：主分类在该 L1 的精选（详情页同类推荐 / 兜底替代用；类目视图不做编辑精选） */
-export function getClassCards(code: L1Code | "other"): CuratedCard[] {
-	return getCuratedCards().filter((c) => c.l1Code === code);
+/** 二级类目精选池：命中该二级类目标签的精选（详情页同类推荐 / 兜底替代用） */
+export function getTagCards(slug: string): CuratedCard[] {
+	return getCuratedCards()
+		.filter((c) => c.l2 === slug || c.categories.includes(slug))
+		.sort((a, b) => a.weight - b.weight || b.stars - a.stars);
 }
 
 export function getNewStars(): CuratedCard[] {
@@ -311,11 +314,11 @@ export function getWeeklyBatch(id?: string | null): WeeklyBatchView {
 	return { id: batch.id, date: batch.date, cards: picked, nextId: next?.id || batch.id };
 }
 
-/** 兜底页替代：按 taxonomy 主分类 → 该一级类目精选池 top3；other 不给 */
+/** 兜底页替代：按主分类二级类目 → 该二级类目精选池 top3；other 不给 */
 export function getFallbackAlternatives(categories: string[]): { cards: CuratedCard[]; inferred: boolean } {
-	const code = primaryL1Code(categories);
-	if (code === "other") return { cards: [], inferred: false };
-	const list = getClassCards(code).slice(0, 3);
+	const l2 = primaryL2Slug(categories);
+	if (l2 === TAXONOMY_FALLBACK.slug) return { cards: [], inferred: false };
+	const list = getTagCards(l2).slice(0, 3);
 	if (list.length) return { cards: list, inferred: true };
 	return { cards: [], inferred: false };
 }

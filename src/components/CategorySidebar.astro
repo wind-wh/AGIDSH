@@ -1,7 +1,7 @@
 ---
-/** 插件侧栏：一级类目 9 + 场景专区 7 + 折叠二级类目 21（分类体系 v1.3）。 */
+/** 插件侧栏：浏览 3 + 场景专区 7 + 二级类目 21 + 其他（V1.42.0 起一级类目层退场）。 */
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { TAXONOMY_L1, TAXONOMY_L2, l2Label } from "../data/taxonomy";
+import { TAXONOMY_L2, TAXONOMY_FALLBACK, l2Label } from "../data/taxonomy";
 import { NAV_SCENES, scenePath } from "../data/scenes";
 import { getSiteStats } from "../utils/site-stats";
 import { getTaxonomyStats } from "../utils/taxonomy-data";
@@ -46,18 +46,6 @@ const portalHref = linkTo("plugins");
 		</li>
 	</ul>
 
-	<p class="ds-side-title">{t("Categories", "一级类目")}</p>
-	<ul class="ds-side-list">
-		{TAXONOMY_L1.map((l) => (
-			<li>
-				<a class="ds-side-item" href={linkTo(`plugins/c/${l.slug}`)} aria-current={activeSlug === l.slug ? "page" : undefined}>
-					<span>{zh ? l.zh : l.en}</span>
-					<span class="ds-side-count">{(tstats.l1Counts[l.code] ?? 0).toLocaleString("en-US")}</span>
-				</a>
-			</li>
-		))}
-	</ul>
-
 	<p class="ds-side-title">{t("Zones", "场景专区")}</p>
 	<ul class="ds-side-list">
 		{NAV_SCENES.map((s) => (
@@ -69,24 +57,25 @@ const portalHref = linkTo("plugins");
 		))}
 	</ul>
 
-	<details class="ds-side-types">
-		<summary>{t("By sub-category", "按二级类目")}</summary>
-		<ul class="ds-side-list">
-			{TAXONOMY_L2.map((c) => (
-				<li>
-					<a class="ds-side-item" href={`${linkTo("plugins/all")}?cat=${c.slug}`} aria-current={activeSlug === c.slug ? "page" : undefined}>
-						<span>{l2Label(c.slug, locale)}</span>
-						<span class="ds-side-count">{(tstats.l2Counts[c.slug] ?? siteStats.catCounts[c.slug] ?? 0).toLocaleString("en-US")}</span>
-					</a>
-				</li>
-			))}
-		</ul>
-	</details>
+	<p class="ds-side-title">{t("Categories", "二级类目")}</p>
+	<ul class="ds-side-list">
+		{TAXONOMY_L2.map((c) => (
+			<li>
+				<a class="ds-side-item" href={`${linkTo("plugins/all")}?cat=${c.slug}`} aria-current={activeSlug === c.slug ? "page" : undefined}>
+					<span>{l2Label(c.slug, locale)}</span>
+					<span class="ds-side-count">{(tstats.l2Counts[c.slug] ?? siteStats.catCounts[c.slug] ?? 0).toLocaleString("en-US")}</span>
+				</a>
+			</li>
+		))}
+		<li>
+			<a class="ds-side-item" href={`${linkTo("plugins/all")}?cat=${TAXONOMY_FALLBACK.slug}`} aria-current={activeSlug === TAXONOMY_FALLBACK.slug ? "page" : undefined}>
+				<span>{zh ? TAXONOMY_FALLBACK.zh : TAXONOMY_FALLBACK.en}</span>
+				<span class="ds-side-count">{(siteStats.catCounts[TAXONOMY_FALLBACK.slug] ?? 0).toLocaleString("en-US")}</span>
+			</a>
+		</li>
+	</ul>
 </aside>
 
 <style>
 	.ds-side-code { font-style: normal; font-family: ui-monospace, monospace; font-size: 0.6rem; color: var(--color-text-muted); margin-right: 0.25rem; }
-	.ds-side-types { margin-top: 0.8rem; }
-	.ds-side-types summary { cursor: pointer; font-size: 0.74rem; color: var(--color-text-muted); padding: 0.2rem 0; }
-	.ds-side-types[open] summary { margin-bottom: 0.3rem; }
 </style>

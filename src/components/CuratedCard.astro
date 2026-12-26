@@ -6,7 +6,7 @@ import { Image } from "emdash/ui";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import type { CuratedCard } from "../utils/curation-data";
 import { SCENE_BY_SLUG } from "../data/scenes";
-import { L1_BY_CODE, l1Label, l2Label } from "../data/taxonomy";
+import { l2Label } from "../data/taxonomy";
 
 interface Props {
 	card: CuratedCard;
@@ -22,9 +22,7 @@ interface Props {
 }
 const { card, zh, locale, src, pos = 0, compact = false, pxEvent = "curated_card_click", pxExtra } = Astro.props;
 const scene = card.scene ? SCENE_BY_SLUG[card.scene] : null;
-const l1Def = card.l1Code !== "other" ? L1_BY_CODE[card.l1Code] : null;
 const portalBase = getRelativeLocaleUrl(locale, "plugins", { normalizeLocale: false }).replace(/\/?$/, "/");
-const classHref = l1Def ? getRelativeLocaleUrl(locale, `plugins/c/${l1Def.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/") : `${portalBase}all/?cat=other`;
 const l2Href = `${portalBase}all/?cat=${card.l2}`;
 const href = getRelativeLocaleUrl(locale, `plugins/${card.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/");
 const installCmd = `dsh plugin add github:${card.repo}`;
@@ -75,7 +73,6 @@ const alt = zh ? card.oneLinerZh : card.oneLinerEn || card.titleEn;
 	{
 		!compact && (
 			<div class="cc-catrow">
-				<a class="cc-cat" href={classHref}>{l1Label(card.l1Code, locale)}</a>
 				<a class="cc-cat" href={l2Href}>{l2Label(card.l2, locale)}</a>
 			</div>
 		)

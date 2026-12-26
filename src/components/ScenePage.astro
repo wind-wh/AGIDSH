@@ -1,6 +1,6 @@
 ---
 /** 场景专区页（/plugins/scene/{slug}/，7 个上线专区各 1 页：6 个旧场景保留改版 + OPC·一人公司）。
- *  结构：面包屑 → 专区头（编号 + 专区类型 + H1 + 副题 + 所属一级类目）→ 精选卡（8–12 条，带主分类徽标）
+ *  结构：面包屑 → 专区头（编号 + 专区类型 + H1 + 副题 + 相关二级类目）→ 精选卡（8–12 条，带二级类目徽标）
  *        → 99 星精选池规则说明 → 场景包 → 相关页面 → 上/下一个专区。
  *  硬规定 12：不做选型判断；旗舰专区 OPC 按五段工作流（找选题 / 做内容 / 找客户 / 交付 / 合规与账）分组。 */
 import Base from "../layouts/Base.astro";
@@ -8,7 +8,7 @@ import CuratedCard from "./CuratedCard.astro";
 import CuratedCopyScript from "./CuratedCopyScript.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { NAV_SCENES, SCENE_BY_SLUG, scenePath, type SceneSlug } from "../data/scenes";
-import { L1_BY_CODE, ZONE_BY_SLUG, l1Label } from "../data/taxonomy";
+import { ZONE_BY_SLUG, l2Label, l2SlugsOfL1 } from "../data/taxonomy";
 import { CURATION_META } from "../data/curation";
 import { getSceneCards, getSceneEvals, type CuratedCard as Card } from "../utils/curation-data";
 
@@ -29,7 +29,7 @@ const portalHref = L("plugins");
 const homeHref = L("");
 const detailHref = (s: string) => L(`plugins/${s}`);
 const sceneHref = (s: string) => L(scenePath(s as SceneSlug));
-const classHref = (l1Slug: string) => L(`plugins/c/${l1Slug}`);
+const catHref = (l2: string) => `${L("plugins/all")}?cat=${l2}`;
 const troubleHref = L("troubleshooting");
 const evalHref = L("evaluation");
 
@@ -42,7 +42,7 @@ const isFlagship = !!scene?.isFlagship;
 const gridCards = [...cards].sort((a, b) => a.weight - b.weight || b.stars - a.stars);
 
 const zoneDef = scene ? ZONE_BY_SLUG[scene.slug] : null;
-const zoneL1 = (zoneDef?.l1 ?? []).map((c) => L1_BY_CODE[c]).filter(Boolean);
+const zoneL2 = [...new Set((zoneDef?.l1 ?? []).flatMap((c) => l2SlugsOfL1(c)))];
 const segLabels = zoneDef?.subScenes ?? [];
 const segGroups = isFlagship
 	? [1, 2, 3, 4, 5]
@@ -61,7 +61,7 @@ const next = navIdx >= 0 ? NAV_SCENES[(navIdx + 1) % NAV_SCENES.length] : null;
 const reviewedAt = cards.reduce((m, c) => (c.curatedAt > m ? c.curatedAt : m), CURATION_META.reviewedAt);
 const title = zh ? `${name}：场景专区与精选插件` : `${name}: plugin zone`;
 const description = zh
-	? `${tagline}（${desc}已精选 ${cards.length} 条，编辑筛选 + L0 静态体检；所属一级类目：${zoneL1.map((l) => l.zh).join("、")}）`
+	? `${tagline}（${desc}已精选 ${cards.length} 条，编辑筛选 + L0 静态体检；相关二级类目：${zoneL2.map((s) => l2Label(s, "zh-CN")).join("、")}）`
 	: `${desc} (${cards.length} curated, editorial selection + L0 screening)`;
 const origin = Astro.url.origin;
 const canonical = new URL(sceneHref(slug), origin).href;
@@ -111,10 +111,10 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 				{t(`Curated ${cards.length}`, `已精选 ${cards.length}`)} · {t(`Reviewed ${reviewedAt}`, `复核 ${reviewedAt}`)} · {CURATION_META.appliesTo}
 			</p>
 			<p class="sp-desc">{desc}</p>
-			<nav class="sp-l1" aria-label={t("Full library categories", "全库目录相关类目")}>
+			<nav class="sp-l1" aria-label={t("Full library categories", "全库目录相关二级类目")}>
 				<span>{t("Browse full library by category", "想按类目翻全库")}</span>
-				{zoneL1.map((l) => (
-					<a href={classHref(l.slug)}>{l1Label(l.code, locale)} →</a>
+				{zoneL2.map((s) => (
+					<a href={catHref(s)}>{l2Label(s, locale)} →</a>
 				))}
 				<a href={L("plugins/all")}>{t("Full directory", "全库目录")} →</a>
 			</nav>
@@ -130,7 +130,7 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 								{g.label}
 								<small>{t(`${g.cards.length} curated`, `${g.cards.length} 条`)}</small>
 							</h2>
-							<span>{t("Editorial pick from other categories", "跨一级类目策展")}</span>
+							<span>{t("Editorial pick across categories", "跨类目策展")}</span>
 						</div>
 						<div class="sp-grid">
 							{g.cards.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
@@ -157,7 +157,7 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 			<div class="sp-link-grid">
 				<a href={L("plugins/all")}>
 					<b>{t("Full plugin directory", "全库插件目录")}</b>
-					<span>{t("All indexed plugins, filtered by category tags", "按 9 个一级类目 / 21 个二级类目标签翻全部在库条目")}</span>
+					<span>{t("All indexed plugins, filtered by category", "按 21 个二级类目翻全部在库条目")}</span>
 				</a>
 				<a href={troubleHref}>
 					<b>{t("Troubleshooting handbook", "排错手册")}</b>
