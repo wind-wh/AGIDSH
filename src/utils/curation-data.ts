@@ -1,6 +1,7 @@
-/** 精选池读路径（只读）：TS seed（scenes.ts + curation.ts）+ 按 slug 批量读库。
+/** 精选池读路径（只读）：TS seed（curation.ts）+ 按 slug 批量读库。
  *  性能约定：一次请求最多 2 条 SQL（plugins+L0 一条 LEFT JOIN；评测徽章走 getLatestForRefs），
- *  进程内 60s 缓存；绝不 fetchAllPlugins。缺表/坏数据/DB 异常一律降级为「无卡片」，不 500。 */
+ *  进程内 60s 缓存；绝不 fetchAllPlugins。缺表/坏数据/DB 异常一律降级为「无卡片」，不 500。
+ *  分类体系 v1.3：卡片带主分类（l1Code / l2）与专区归属（zones）；专区 = 跨类目策展，不参与计数去重。 */
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
@@ -10,10 +11,18 @@ import {
 	CURATION_META,
 	SCENE_PACKS,
 	WEEKLY_BATCHES,
+	zonesOfCurationItem,
 	type CurationFlags,
-	type CurationItem,
 } from "../data/curation";
-import { CATEGORY_TO_SCENE, SCENES, SCENE_BY_SLUG, type SceneSlug } from "../data/scenes";
+import { SCENES, SCENE_BY_SLUG, type SceneSlug } from "../data/scenes";
+import {
+	primaryL1Code,
+	primaryL2Slug,
+	l1CodesOf,
+	TAXONOMY_FALLBACK,
+	type L1Code,
+	type LegacySceneSlug,
+} from "../data/taxonomy";
 import { getLatestForRefs } from "../lib/eval/repo";
 
 export interface L0Reason {
@@ -33,8 +42,17 @@ export interface CuratedCard {
 	oneLinerZh: string;
 	oneLinerEn: string;
 	maxCostZh: string;
-	scene: SceneSlug;
-	secondaryScenes: SceneSlug[];
+	/** 主专区（zones 首项）；仅回一级类目池的条目为 null */
+	scene: SceneSlug | null;
+	/** 所属全部专区（可重叠；OPC 与旧专区可并存） */
+	zones: SceneSlug[];
+	/** OPC·一人公司 五段工作流编号（1..5） */
+	opcSegment?: 1 | 2 | 3 | 4 | 5;
+	/** 主分类（由库内 categories 按 primaryRank 派生） */
+	l1Code: L1Code | "other";
+	l2: string;
+	/** 命中的所有一级类目（去重、动线序） */
+	l1Hits: L1Code[];
 	weight: number;
 	flags: CurationFlags;
 	l1: { total: number; stars: number; code: string } | null;
@@ -168,7 +186,7 @@ function buildCards(): CuratedCard[] {
 		const pair = bySlug[it.slug];
 		const zhRow = pair?.zh || pair?.en;
 		if (!zhRow) continue; // 查不到就不显示，不留死链
-		const enRow = pair?.en || pair?.zh;
+		const enRow = pair?.en || zhRow;
 		const b = badges.get(it.slug);
 		const l0v = zhRow.l0_verdict === "pass" || zhRow.l0_verdict === "warn" ? zhRow.l0_verdict : "unknown";
 		const reasonsRaw = parseJson<any[]>(zhRow.l0_reasons, []);
@@ -181,6 +199,9 @@ function buildCards(): CuratedCard[] {
 		const evidence: CuratedCard["evidence"] = l1 ? "l1" : l0v === "warn" ? "warn" : "nominated";
 		const descZh = zhRow.description || "";
 		const descEn = enRow.description || "";
+		const categories = parseJson<string[]>(zhRow.categories, []);
+		const zones = zonesOfCurationItem(it);
+		const l1Code = primaryL1Code(categories);
 		cards.push({
 			slug: it.slug,
 			title: zhRow.title || it.slug,
@@ -193,8 +214,12 @@ function buildCards(): CuratedCard[] {
 			oneLinerZh: it.oneLinerZh || "",
 			oneLinerEn: it.oneLinerEn || firstSentence(descEn, 90),
 			maxCostZh: it.maxCostZh || "",
-			scene: it.primaryScene,
-			secondaryScenes: (it.secondaryScenes || []).filter(Boolean) as SceneSlug[],
+			scene: zones[0] ?? null,
+			zones,
+			opcSegment: it.opcSegment,
+			l1Code,
+			l2: primaryL2Slug(categories) || TAXONOMY_FALLBACK.slug,
+			l1Hits: l1CodesOf(categories),
 			weight: Number(it.weight || 99),
 			flags: it.flags || {},
 			l1,
@@ -205,7 +230,7 @@ function buildCards(): CuratedCard[] {
 			license: zhRow.license || "",
 			kind: zhRow.plugin_kind || "plugin",
 			lastPush: (zhRow.last_push || "").slice(0, 10),
-			categories: parseJson<string[]>(zhRow.categories, []),
+			categories,
 			preview: previewUrlOf(previewMeta(zhRow.preview)),
 			previewObj: previewMeta(zhRow.preview),
 			hasPreview: !!previewMeta(zhRow.preview),
@@ -215,7 +240,7 @@ function buildCards(): CuratedCard[] {
 		});
 	}
 	const sceneOrder = Object.fromEntries(SCENES.map((s) => [s.slug, s.order]));
-	cards.sort((a, b) => (sceneOrder[a.scene] ?? 99) - (sceneOrder[b.scene] ?? 99) || a.weight - b.weight);
+	cards.sort((a, b) => (sceneOrder[a.scene ?? ""] ?? 99) - (sceneOrder[b.scene ?? ""] ?? 99) || a.weight - b.weight);
 	return cards;
 }
 
@@ -243,17 +268,24 @@ export function isCurated(slug: string | undefined | null): boolean {
 	return !!getCuratedBySlug(slug);
 }
 
+/** 专区成员（zones 含该专区；可重叠） */
 export function getSceneCards(scene: SceneSlug): CuratedCard[] {
-	return getCuratedCards().filter((c) => c.scene === scene);
+	return getCuratedCards().filter((c) => c.zones.includes(scene));
 }
 
+/** 专区策展计数（不参与导航计数去重） */
 export function getSceneCounts(): Record<string, number> {
 	const out: Record<string, number> = {};
 	for (const s of SCENES) out[s.slug] = 0;
-	for (const c of getCuratedCards()) out[c.scene] = (out[c.scene] || 0) + 1;
+	for (const c of getCuratedCards()) for (const z of c.zones) out[z] = (out[z] || 0) + 1;
 	return out;
 }
 
+/** 一级类目精选池：任一所含标签命中该 L1（§2「精选命中」口径） */
+export function getClassCards(code: L1Code | "other"): CuratedCard[] {
+	if (code === "other") return [];
+	return getCuratedCards().filter((c) => c.l1Hits.includes(code));
+}
 
 export function getNewStars(): CuratedCard[] {
 	return getCuratedCards().filter((c) => c.flags.newStar);
@@ -267,7 +299,7 @@ export function getRecentUpdated(n = 12): CuratedCard[] {
 
 export interface ScenePackView {
 	key: string;
-	scene: SceneSlug;
+	scene: LegacySceneSlug;
 	zh: string;
 	en: string;
 	descZh: string;
@@ -304,24 +336,18 @@ export function getWeeklyBatch(id?: string | null): WeeklyBatchView {
 	return { id: batch.id, date: batch.date, cards: picked, nextId: next?.id || batch.id };
 }
 
-/** 兜底页替代：旧 categories → 场景 argmax → 该场景 top3；映射不到给必装 3 张 */
+/** 兜底页替代：按 taxonomy 主分类 → 该一级类目精选池 top3；other 不给 */
 export function getFallbackAlternatives(categories: string[]): { cards: CuratedCard[]; inferred: boolean } {
-	const tally: Record<string, number> = {};
-	for (const c of categories || []) {
-		const scene = CATEGORY_TO_SCENE[c];
-		if (scene) tally[scene] = (tally[scene] || 0) + 1;
-	}
-	const best = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0];
-	if (best) {
-		const list = getSceneCards(best as SceneSlug).slice(0, 3);
-		if (list.length) return { cards: list, inferred: true };
-	}
+	const code = primaryL1Code(categories);
+	if (code === "other") return { cards: [], inferred: false };
+	const list = getClassCards(code).slice(0, 3);
+	if (list.length) return { cards: list, inferred: true };
 	return { cards: [], inferred: false };
 }
 
 export function getEvalScene(code: string): { slug: string; nameZh: string; nameEn: string; color: string } | null {
 	const card = getCuratedCards().find((c) => c.l1 && c.l1.code === code);
-	if (!card) return null;
+	if (!card || !card.scene) return null;
 	const s = SCENE_BY_SLUG[card.scene];
 	return s ? { slug: s.slug, nameZh: s.nameZh, nameEn: s.nameEn, color: s.color } : null;
 }
@@ -399,7 +425,7 @@ export function searchLibrary(
 	};
 }
 
-/** 卡片检索：名称 / slug / 作者 / 仓库 子串匹配（精选 57 条内存过滤） */
+/** 卡片检索：名称 / slug / 作者 / 仓库 子串匹配（编辑层内存过滤） */
 export function searchCurated(q: string): CuratedCard[] {
 	const needle = (q || "").trim().toLowerCase();
 	if (!needle) return [];
@@ -408,7 +434,7 @@ export function searchCurated(q: string): CuratedCard[] {
 	);
 }
 
-/** 场景页「相关评测」：本场景池内带 L1 报告的卡片 */
+/** 专区页「相关评测」：本专区池内带 L1 报告的卡片 */
 export function getSceneEvals(scene: SceneSlug): CuratedCard[] {
 	return getSceneCards(scene).filter((c) => c.l1 && c.l1.code);
 }

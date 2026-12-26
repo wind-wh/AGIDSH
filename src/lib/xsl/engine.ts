@@ -13,7 +13,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 // @ts-ignore 旧站预处理 JS，已改为 ESM 导出
 import { BM25Index } from "./retrieval.js";
-import CAT_LABELS from "../../data/xsl-cat-labels.json";
+import { catLabel, kindLabel } from "../../utils/categories";
 
 const RECALL_TOPN = 20;
 const RERANK_TOPN = 24;
@@ -29,9 +29,8 @@ const EMBED_MODEL = process.env.EMBED_MODEL || "BAAI/bge-m3";
 const EMBED_TIMEOUT_MS = parseInt(process.env.EMBED_TIMEOUT_MS || "5000", 10);
 const EMBED_CACHE_MAX = 500;
 
-const LABELS = CAT_LABELS as { kind: Record<string, { zh: string; en: string }>; cat: Record<string, { zh: string; en: string }> };
-const catLabelOf = (c: string) => (LABELS.cat && LABELS.cat[c] && LABELS.cat[c].zh) || c;
-const kindLabelOf = (k: string) => (LABELS.kind && LABELS.kind[k] && LABELS.kind[k].zh) || k;
+const catLabelOf = (c: string) => catLabel(c, "zh-CN");
+const kindLabelOf = (k: string) => kindLabel(k, "zh-CN");
 
 export type Candidate = {
 	slug: string;
@@ -153,7 +152,7 @@ function buildRetriever(): { index: any; docs: Candidate[] } {
 			if (Array.isArray(parsed)) cats = parsed.map(String);
 		} catch {}
 		const catText = cats
-			.map((cc) => `${cc} ${(LABELS.cat[cc] || {}).zh || ""} ${(LABELS.cat[cc] || {}).en || ""}`.toLowerCase())
+			.map((cc) => `${cc} ${catLabel(cc, "zh-CN")} ${catLabel(cc, "en")}`.toLowerCase())
 			.join(" ");
 		const full = contentToPlain(r.content);
 		return {

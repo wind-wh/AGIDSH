@@ -10,7 +10,7 @@ export const GET: APIRoute = async () => {
 	const cards = getCuratedCards();
 	const curation: Record<string, string> = {};
 	const entries = cards.map((c) => {
-		curation[c.slug] = c.scene;
+		curation[c.slug] = c.scene ?? "";
 		return {
 			slug: c.slug,
 			title: c.title,

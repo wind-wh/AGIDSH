@@ -4,6 +4,7 @@
 import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
+import { L1_BY_SLUG, TAXONOMY_L2 } from "../data/taxonomy";
 
 export const DIR_PAGE_SIZE = 48;
 
@@ -26,6 +27,8 @@ export interface DirRow {
 export interface DirQuery {
 	q?: string;
 	cat?: string;
+	/** 一级类目 slug（任一标签命中，跨多个二级时 OR 匹配） */
+	l1?: string;
 	sort?: string;
 	page?: number;
 }
@@ -84,6 +87,14 @@ export function listDirectory(query: DirQuery = {}): DirResult {
 	if (cat) {
 		where.push("p.categories LIKE ? ESCAPE '\\'");
 		args.push(`%"${escapeLike(cat)}"%`);
+	}
+	const l1def = query.l1 ? L1_BY_SLUG[String(query.l1)] : null;
+	if (l1def) {
+		const tags = TAXONOMY_L2.filter((l) => l.l1 === l1def.code).map((l) => l.slug);
+		if (tags.length) {
+			where.push("(" + tags.map(() => "p.categories LIKE ? ESCAPE '\\'").join(" OR ") + ")");
+			args.push(...tags.map((t) => `%"${escapeLike(t)}"%`));
+		}
 	}
 	const order =
 		sort === "updated"

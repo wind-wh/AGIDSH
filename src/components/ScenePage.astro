@@ -1,15 +1,17 @@
 ---
-/** 场景页（/plugins/scene/{slug}/，每场景 1 页）。
- *  结构：面包屑 → H1 + 副题 → 已做 L1 实测 / 仅 L0 体检或提名（按证据分层）
- *        → 场景包 → 相关页面 → 上/下一场景。
- *  硬规定 12：不写「先看结论 / 先装这 N 个 / 先别装 / 编辑首选」等选型判断；只按证据三态分组。 */
+/** 场景专区页（/plugins/scene/{slug}/，7 个上线专区各 1 页：6 个旧场景保留改版 + OPC·一人公司）。
+ *  结构：面包屑 → 专区头（编号 + 专区类型 + H1 + 副题 + 所属一级类目）→ 精选卡（8–12 条，带主分类徽标）
+ *        → 99 星精选池规则说明 → 场景包 → 相关页面 → 上/下一个专区。
+ *  硬规定 12：不做选型判断；旗舰专区 OPC 按五段工作流（找选题 / 做内容 / 找客户 / 交付 / 合规与账）分组。 */
 import Base from "../layouts/Base.astro";
 import CuratedCard from "./CuratedCard.astro";
 import CuratedCopyScript from "./CuratedCopyScript.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { NAV_SCENES, SCENE_BY_SLUG, scenePath, type SceneSlug } from "../data/scenes";
+import { L1_BY_CODE, ZONE_BY_SLUG, ZONE_OF_LEGACY_SCENE, l1Label } from "../data/taxonomy";
 import { CURATION_META } from "../data/curation";
 import { getSceneCards, getSceneEvals, getScenePacks, type CuratedCard as Card } from "../utils/curation-data";
+import { STAR_POOL_MIN, getTaxonomyStats } from "../utils/taxonomy-data";
 
 interface Props {
 	slug: string;
@@ -28,6 +30,7 @@ const portalHref = L("plugins");
 const homeHref = L("");
 const detailHref = (s: string) => L(`plugins/${s}`);
 const sceneHref = (s: string) => L(scenePath(s as SceneSlug));
+const classHref = (l1Slug: string) => L(`plugins/c/${l1Slug}`);
 const troubleHref = L("troubleshooting");
 const evalHref = L("evaluation");
 
@@ -37,18 +40,36 @@ const desc = scene ? (zh ? scene.descZh : scene.descEn) : "";
 const cards = scene ? getSceneCards(scene.slug) : [];
 const reported = cards.filter((c) => c.evidence === "l1");
 const screened = cards.filter((c) => c.evidence !== "l1");
-const packs = scene ? getScenePacks().filter((p) => p.scene === scene.slug) : [];
+const packs = scene ? getScenePacks().filter((p) => ZONE_OF_LEGACY_SCENE[p.scene] === scene.slug) : [];
 const evals = scene ? getSceneEvals(scene.slug) : [];
-const isPlatform = !!scene?.isPlatform;
+const isFlagship = !!scene?.isFlagship;
 const isSecondary = !!scene?.isSecondary;
+
+const zoneDef = scene ? ZONE_BY_SLUG[scene.slug] : null;
+const zoneL1 = (zoneDef?.l1 ?? []).map((c) => L1_BY_CODE[c]).filter(Boolean);
+const segLabels = zoneDef?.subScenes ?? [];
+const segGroups = isFlagship
+	? [1, 2, 3, 4, 5]
+			.map((n) => ({
+				n,
+				label: segLabels[n - 1] ?? t(`Step ${n}`, `第 ${n} 段`),
+				cards: [...cards.filter((c) => c.opcSegment === n)].sort((a, b) => a.weight - b.weight),
+			}))
+			.filter((g) => g.cards.length > 0)
+	: [];
+
+const tstats = getTaxonomyStats();
+const poolByL1 = zoneL1.map((l) => ({ l, count: tstats.starPool.poolByL1[l.code] ?? 0 }));
 
 const navIdx = scene ? NAV_SCENES.findIndex((s) => s.slug === scene.slug) : -1;
 const prev = navIdx >= 0 ? NAV_SCENES[(navIdx - 1 + NAV_SCENES.length) % NAV_SCENES.length] : null;
 const next = navIdx >= 0 ? NAV_SCENES[(navIdx + 1) % NAV_SCENES.length] : null;
 
 const reviewedAt = cards.reduce((m, c) => (c.curatedAt > m ? c.curatedAt : m), CURATION_META.reviewedAt);
-const title = zh ? `${name}：精选 DSH 插件与实测信息` : `${name}: curated DSH plugins and test data`;
-const description = zh ? `${desc}（已精选 ${cards.length} 个，编辑筛选 + L0 静态体检）` : `${desc} (${cards.length} curated, editorial selection + L0 screening)`;
+const title = zh ? `${name}：场景专区与精选插件` : `${name}: plugin zone`;
+const description = zh
+	? `${tagline}（${desc}已精选 ${cards.length} 条，编辑筛选 + L0 静态体检；所属一级类目：${zoneL1.map((l) => l.zh).join("、")}）`
+	: `${desc} (${cards.length} curated, editorial selection + L0 screening)`;
 const origin = Astro.url.origin;
 const canonical = new URL(sceneHref(slug), origin).href;
 
@@ -90,21 +111,46 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 		</nav>
 
 		<header class="sp-head">
-			<span class="sp-kicker">{scene?.id} · {isPlatform ? t("PLATFORM LAYER", "平台层") : t("WORK SCENE", "工作场景")}</span>
+			<span class="sp-kicker">
+				{scene?.id} · {isFlagship ? t("FLAGSHIP ZONE", "旗舰专区") : t("SCENE ZONE", "场景专区")}{isSecondary ? ` · ${t("SECONDARY", "次要")}` : ""}
+			</span>
 			<h1>{name}</h1>
+			<p class="sp-tag">{tagline}</p>
 			<p class="sp-meta">
 				{t(`Curated ${cards.length}`, `已精选 ${cards.length}`)} · {t(`Reviewed ${reviewedAt}`, `复核 ${reviewedAt}`)} · {CURATION_META.appliesTo}
-				{isSecondary && <em>{t("Secondary scene", "次要场景")}</em>}
 			</p>
 			<p class="sp-desc">{desc}</p>
-			{isPlatform && (
-				<div class="sp-platform-note">
-					{t("Platform layer, not a work scene: entries grouped by how you run DSH.", "平台层 · 不是工作场景：按使用形态分组的入口。")}
-				</div>
-			)}
+			<nav class="sp-l1" aria-label={t("Related categories", "所属一级类目")}>
+				<span>{t("Related categories", "所属一级类目")}</span>
+				{poolByL1.map(({ l, count }) => (
+					<a href={classHref(l.slug)}>
+						{l.code} {l1Label(l.code, locale)} <i>{count.toLocaleString("en-US")}</i>
+					</a>
+				))}
+			</nav>
 		</header>
 
-		{reported.length > 0 && (
+		{isFlagship && segGroups.length > 0 && (
+			<div class="sp-segments">
+				{segGroups.map((g) => (
+					<section class="sp-group" aria-labelledby={`sp-seg-${g.n}`}>
+						<div class="sp-group-head">
+							<h2 id={`sp-seg-${g.n}`}>
+								<span class="sp-seg-no">0{g.n}</span>
+								{g.label}
+								<small>{t(`${g.cards.length} curated`, `${g.cards.length} 条`)}</small>
+							</h2>
+							<span>{t("Editorial pick from other categories", "跨一级类目策展")}</span>
+						</div>
+						<div class="sp-grid">
+							{g.cards.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
+						</div>
+					</section>
+				))}
+			</div>
+		)}
+
+		{!isFlagship && reported.length > 0 && (
 			<section class="sp-group" aria-labelledby="sp-rep-title">
 				<div class="sp-group-head">
 					<h2 id="sp-rep-title">{t(`With an L1 hands-on report (${reported.length})`, `已做 L1 实测（${reported.length}）`)}</h2>
@@ -116,7 +162,7 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 			</section>
 		)}
 
-		{!isPlatform && screened.length > 0 && (
+		{!isFlagship && screened.length > 0 && (
 			<section class="sp-group" aria-labelledby="sp-scr-title">
 				<div class="sp-group-head">
 					<h2 id="sp-scr-title">{t(`L0 screening only (${screened.length})`, `仅 L0 静态体检 / 仅提名（${screened.length}）`)}</h2>
@@ -128,7 +174,21 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 			</section>
 		)}
 
-		{!isPlatform && packs.length > 0 && (
+		<section class="sp-pool" aria-labelledby="sp-pool-title">
+			<h2 id="sp-pool-title">{STAR_POOL_MIN} 星精选池规则</h2>
+			<p>
+				专区卡片只取编辑判断层（跨一级类目策展，本专区 {cards.length} 条）。另有 {STAR_POOL_MIN} 星精选池按事实规则派生：<code>ec_plugins.stars ≥ {STAR_POOL_MIN}</code>（含 {STAR_POOL_MIN}）且已发布、中文条目、未删除、未归档 → 自动列入；第三方桌面客户端不进新增池（现存编辑判断层条目保留）。星数是仓库星数快照，不是插件质量评分。
+			</p>
+			<div class="sp-pool-links">
+				{poolByL1.map(({ l, count }) => (
+					<a href={classHref(l.slug)}>
+						{l.code} {l1Label(l.code, locale)} · {t(`${count} in pool`, `池内 ${count} 条`)}
+					</a>
+				))}
+			</div>
+		</section>
+
+		{packs.length > 0 && (
 			<section class="sp-packs" aria-labelledby="sp-packs-title">
 				<h2 id="sp-packs-title">{t("Scene pack", "场景包")}</h2>
 				{packs.map((p) => (
@@ -146,49 +206,41 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 			</section>
 		)}
 
-		{!isPlatform && (
-			<section class="sp-links" aria-labelledby="sp-links-title">
-				<h2 id="sp-links-title">{t("More in this scene", "本场景的相关页面")}</h2>
-				<div class="sp-link-grid">
-					<a href={troubleHref}>
-						<b>{t("Troubleshooting handbook", "排错手册")}</b>
-						<span>{t("Fingerprint → 3 steps → how to know it's fixed", "报错指纹 → 三步 → 怎么知道好了")}</span>
+		<section class="sp-links" aria-labelledby="sp-links-title">
+			<h2 id="sp-links-title">{t("More pages", "相关页面")}</h2>
+			<div class="sp-link-grid">
+				{poolByL1.slice(0, 1).map(({ l }) => (
+					<a href={classHref(l.slug)}>
+						<b>{l1Label(l.code, locale)} · 一级类目页</b>
+						<span>{l.tagline}</span>
 					</a>
-					<a href={L("dsharness-guide")}>
-						<b>{t("DSH guide", "DSH 指南")}</b>
-						<span>{t("Install, configure, permissions and workspace notes from the official docs", "安装、配置、权限与工作区等官方文档要点整理")}</span>
+				))}
+				<a href={troubleHref}>
+					<b>{t("Troubleshooting handbook", "排错手册")}</b>
+					<span>{t("Fingerprint → 3 steps → how to know it's fixed", "报错指纹 → 三步 → 怎么知道好了")}</span>
+				</a>
+				<a href={L("dsharness-guide")}>
+					<b>{t("DSH guide", "DSH 指南")}</b>
+					<span>{t("Install, configure, permissions and workspace notes from the official docs", "安装、配置、权限与工作区等官方文档要点整理")}</span>
+				</a>
+				{evals.length > 0 && (
+					<a href={`/eval/${evals[0].l1!.code}/`}>
+						<b>{t("Hands-on evaluation", "相关评测")}</b>
+						<span>{evals.map((c) => `${titleOf(c)} ${Number(c.l1?.total).toFixed(1)}`).join(" · ")}</span>
 					</a>
-					{evals.length > 0 && (
-						<a href={`/eval/${evals[0].l1!.code}/`}>
-							<b>{t("Hands-on evaluation", "相关评测")}</b>
-							<span>{evals.map((c) => `${titleOf(c)} ${Number(c.l1?.total).toFixed(1)}`).join(" · ")}</span>
-						</a>
-					)}
-				</div>
-			</section>
-		)}
+				)}
+			</div>
+		</section>
 
-		{isPlatform && cards.length > 0 && (
-			<section class="sp-group" aria-labelledby="sp-all-title">
-				<div class="sp-group-head">
-					<h2 id="sp-all-title">{t(`All ${cards.length} shells`, `全部 ${cards.length} 张`)}</h2>
-					<span>{t("Platform layer · not a work scene", "平台层 · 不是工作场景")}</span>
-				</div>
-				<div class="sp-grid">
-					{cards.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}
-				</div>
-			</section>
-		)}
-
-		{!isPlatform && prev && next && (
-			<nav class="sp-pager" aria-label={t("Scenes", "场景导航")}>
+		{prev && next && (
+			<nav class="sp-pager" aria-label={t("Zones", "专区导航")}>
 				<a href={sceneHref(prev.slug)}>← {zh ? prev.nameZh : prev.nameEn}</a>
 				<a href={sceneHref(next.slug)}>{zh ? next.nameZh : next.nameEn} →</a>
 			</nav>
 		)}
 
 		<p class="sp-foot">
-			<a href={portalHref}>← {t("All scenes", "回到精选门户")}</a> · <a href={evalHref}>{t("How we evaluate", "评测方法")}</a>
+			<a href={portalHref}>← {t("All zones", "回到精选门户")}</a> · <a href={evalHref}>{t("How we evaluate", "评测方法")}</a>
 		</p>
 	</div>
 
@@ -203,25 +255,32 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 	.sp-head { padding: 0.6rem 0 0.2rem; }
 	.sp-kicker { display: block; font-family: ui-monospace, monospace; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; color: var(--sc, var(--color-accent-ink)); }
 	.sp-head h1 { margin: 0.2rem 0 0.3rem; font-size: clamp(1.5rem, 3.2vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-	.sp-meta { margin: 0; font-size: 0.74rem; color: var(--color-text-muted); }
-	.sp-meta em { margin-left: 0.4rem; padding: 0.02rem 0.35rem; border: 1px solid var(--color-border); font-style: normal; font-size: 0.64rem; }
-	.sp-desc { margin: 0.45rem 0 0; max-width: 48rem; font-size: 0.88rem; line-height: 1.7; color: var(--color-text-secondary); }
-	.sp-platform-note { margin-top: 0.6rem; padding: 0.5rem 0.7rem; border: 1px dashed var(--color-border); font-size: 0.78rem; line-height: 1.6; color: var(--color-text-secondary); background: var(--color-surface); }
-
-	.sp-verdicts h2 { margin: 0 0 0.4rem; font-size: 0.92rem; font-weight: 800; }
-	.sp-verdicts ol { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.28rem; }
-	.sp-verdicts li { font-size: 0.84rem; line-height: 1.55; }
-	.sp-verdicts a { color: var(--color-text); text-decoration: none; }
-	.sp-verdicts a:hover { color: var(--color-accent-ink); text-decoration: underline; }
+	.sp-tag { margin: 0; font-size: 0.9rem; color: var(--color-text-secondary); }
+	.sp-meta { margin: 0.25rem 0 0; font-size: 0.74rem; color: var(--color-text-muted); }
+	.sp-desc { margin: 0.4rem 0 0; max-width: 48rem; font-size: 0.84rem; line-height: 1.7; color: var(--color-text-muted); }
+	.sp-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.65rem; font-size: 0.72rem; color: var(--color-text-muted); }
+	.sp-l1 a { padding: 0.18rem 0.45rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); text-decoration: none; font-size: 0.72rem; }
+	.sp-l1 a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.sp-l1 i { font-style: normal; color: var(--color-text-muted); font-size: 0.62rem; margin-left: 0.15rem; }
 
 	.sp-group { margin-top: 1.5rem; }
-	.sp-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 0.8rem; margin-bottom: 0.55rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--color-border); }
-	.sp-group-head h2 { margin: 0; font-size: 1.02rem; font-weight: 800; }
-	.sp-group-head span { font-size: 0.7rem; color: var(--color-text-muted); }
+	.sp-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 0.8rem; margin-bottom: 0.55rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--color-border); border-left: 2px solid var(--sc, var(--color-accent)); padding-left: 0.55rem; }
+	.sp-group-head h2 { margin: 0; font-size: 1.02rem; font-weight: 800; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; }
+	.sp-group-head h2 small { font-size: 0.68rem; font-weight: 500; color: var(--color-text-muted); }
+	.sp-group-head > span { font-size: 0.7rem; color: var(--color-text-muted); }
+	.sp-seg-no { font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 700; color: var(--sc, var(--color-accent-ink)); }
 	.sp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
 	@media (max-width: 1199px) { .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 	@media (max-width: 1023px) { .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 759px) { .sp-grid { grid-template-columns: 1fr; } }
+
+	.sp-pool { margin-top: 1.4rem; padding: 0.65rem 0.8rem; border: 1px dashed var(--color-border); background: var(--color-surface); }
+	.sp-pool h2 { margin: 0 0 0.25rem; font-size: 0.88rem; font-weight: 800; }
+	.sp-pool p { margin: 0; font-size: 0.76rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.sp-pool code { font-family: ui-monospace, monospace; font-size: 0.72rem; }
+	.sp-pool-links { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.45rem; }
+	.sp-pool-links a { padding: 0.16rem 0.42rem; border: 1px solid var(--color-border); font-size: 0.7rem; color: var(--color-text-secondary); text-decoration: none; }
+	.sp-pool-links a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
 
 	.sp-packs { margin-top: 1.5rem; padding: 0.75rem 0.85rem; border: 1px solid var(--color-border); background: var(--color-surface); }
 	.sp-packs h2 { margin: 0 0 0.4rem; font-size: 0.95rem; font-weight: 800; }
@@ -236,7 +295,8 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 
 	.sp-links { margin-top: 1.5rem; }
 	.sp-links h2 { margin: 0 0 0.5rem; font-size: 0.98rem; font-weight: 800; }
-	.sp-link-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+	.sp-link-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; }
+	@media (max-width: 1023px) { .sp-link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 759px) { .sp-link-grid { grid-template-columns: 1fr; } }
 	.sp-link-grid a { display: flex; flex-direction: column; gap: 0.18rem; padding: 0.55rem 0.65rem; border: 1px solid var(--color-border); color: inherit; text-decoration: none; background: var(--color-surface); }
 	.sp-link-grid a:hover { border-color: var(--color-accent); }

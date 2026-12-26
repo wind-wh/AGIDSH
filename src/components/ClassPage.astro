@@ -1,0 +1,314 @@
+---
+/** 一级类目页（/plugins/c/<l1-slug>/）：9 个一级类目（D1–D9）各自的落地页。
+ *  结构：面包屑 → H1 + 一句话范围 + 计数 → 二级类目筛选 chips（?l2=<slug>）
+ *        → 编辑判断层精选卡（6–10 张，按标签任一命中）→ 99 星池规则说明
+ *        → 全库目录（listDirectory，l1 过滤 + 可选 l2 过滤 + 关键词 + 排序 + 分页）
+ *  本页只陈列事实与规则，不做选型判断（硬规定 12）。 */
+import Base from "../layouts/Base.astro";
+import CuratedCard from "./CuratedCard.astro";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { L1_BY_CODE, L1_BY_SLUG, TAXONOMY_L2, TAXONOMY_L1, l2Label, type L1Code } from "../data/taxonomy";
+import { getClassCards, getCuratedCards, type CuratedCard as Card } from "../utils/curation-data";
+import { getTaxonomyStats, STAR_POOL_MIN } from "../utils/taxonomy-data";
+import { listDirectory, DIR_PAGE_SIZE, type DirSort } from "../utils/library-directory";
+import { catLabel, kindLabel } from "../utils/categories";
+
+interface Props {
+	slug: string;
+}
+const { slug } = Astro.props;
+const locale = Astro.currentLocale ?? "zh-CN";
+const L = (p: string) => {
+	const clean = p.replace(/^\/+|\/+$/g, "");
+	const u = getRelativeLocaleUrl(locale, clean, { normalizeLocale: false });
+	return u.endsWith("/") ? u : u + "/";
+};
+const l1 = L1_BY_SLUG[slug];
+if (!l1) return Astro.rewrite("/404");
+const code = l1.code;
+const params = Astro.url.searchParams;
+const l2Raw = (params.get("l2") ?? "").trim();
+const l2 = TAXONOMY_L2.find((x) => x.slug === l2Raw && x.l1 === code)?.slug || "";
+const sortRaw = (params.get("sort") ?? "").trim();
+const sort: DirSort = sortRaw === "updated" || sortRaw === "name" ? sortRaw : "stars";
+const pageNum = Math.max(1, Math.floor(Number(params.get("page")) || 1));
+const q = (params.get("q") ?? "").trim().slice(0, 80);
+
+const stats = getTaxonomyStats();
+const res = listDirectory({ q: q || undefined, l1: slug, cat: l2 || undefined, sort, page: pageNum });
+const curatedSlugs = new Set(getCuratedCards().map((c) => c.slug));
+const classCards: Card[] = getClassCards(code);
+const l2s = TAXONOMY_L2.filter((x) => x.l1 === code);
+const poolCount = stats.starPool.poolByL1[code] ?? 0;
+const classCount = stats.l1Counts[code] ?? 0;
+
+const title = `${l1.zh}：DSH 插件类目`;
+const description = `${l1.zh}（${l1.en}）类目：${l1.tagline}。当前收录 ${classCount.toLocaleString("en-US")} 条，含 ${l2s.length} 个二级类目；页面只陈列基础信息与 L0 静态体检结论。`;
+const canonical = new URL(L(`plugins/c/${l1.slug}`), Astro.url.origin).href;
+const homeHref = L("");
+const portalHref = L("plugins");
+const classHref = (c: string) => L(`plugins/c/${L1_BY_CODE[c as L1Code].slug}`);
+const l2Href = (s: string) => `/plugins/?c=${encodeURIComponent(s)}`;
+
+const classPageHref = (opts: { l2?: string; sort?: DirSort; page?: number; q?: string } = {}) => {
+	const sp = new URLSearchParams();
+	if (opts.l2) sp.set("l2", opts.l2);
+	if (opts.q) sp.set("q", opts.q);
+	if (opts.sort && opts.sort !== "stars") sp.set("sort", opts.sort);
+	if (opts.page && opts.page > 1) sp.set("page", String(opts.page));
+	const s = sp.toString();
+	return `${L(`plugins/c/${l1.slug}`)}${s ? `?${s}` : ""}`;
+};
+
+const l0Label = (v: string) => (v === "pass" ? "L0 通过" : v === "warn" ? "L0 注意" : v === "risk" ? "L0 风险" : "L0 未检");
+const l0Class = (v: string) => (v === "pass" || v === "warn" || v === "risk" ? v : "unchecked");
+const fmtDate = (iso: string) => (iso ? iso.slice(0, 10) : "");
+
+const pageNums: (number | "gap")[] = (() => {
+	if (res.pages <= 1) return [];
+	const keep = new Set<number>();
+	for (const n of [1, res.page - 2, res.page - 1, res.page, res.page + 1, res.page + 2, res.pages]) {
+		if (n >= 1 && n <= res.pages) keep.add(n);
+	}
+	const sorted = [...keep].sort((a, b) => a - b);
+	const out: (number | "gap")[] = [];
+	let prev = 0;
+	for (const n of sorted) {
+		if (prev && n - prev > 1) out.push("gap");
+		out.push(n);
+		prev = n;
+	}
+	return out;
+})();
+
+const breadcrumbLd = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: [
+		{ "@type": "ListItem", position: 1, name: "首页", item: new URL(homeHref, Astro.url.origin).href },
+		{ "@type": "ListItem", position: 2, name: "插件", item: new URL(portalHref, Astro.url.origin).href },
+		{ "@type": "ListItem", position: 3, name: l1.zh, item: canonical },
+	],
+};
+---
+
+<Base title={title} description={description} canonical={canonical}>
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+	</Fragment>
+
+	<div class="cp-page">
+		<nav class="cp-crumb" aria-label="面包屑">
+			<a href={homeHref}>首页</a><span aria-hidden="true">›</span>
+			<a href={portalHref}>插件</a><span aria-hidden="true">›</span>
+			<span aria-current="page">{l1.zh}</span>
+		</nav>
+
+		<header class="cp-head">
+			<span class="cp-kicker">{l1.code} · {l1.en.toUpperCase()}</span>
+			<h1>{l1.zh}</h1>
+			<p class="cp-tag">{l1.tagline}</p>
+			<p class="cp-meta">
+				<b>{classCount.toLocaleString("en-US")}</b> 条命中本类（任一标签命中，类内去重） · 主分类 <b>{(stats.primaryL1Counts[code] ?? 0).toLocaleString("en-US")}</b> 条 · <b>{l2s.length}</b> 个二级类目 · 编辑层精选命中 <b>{classCards.length}</b> 条
+			</p>
+		</header>
+
+		<nav class="cp-l2" aria-label="二级类目筛选">
+			<a class:list={["cp-chip", !l2 && "is-on"]} href={classPageHref({})}>全部</a>
+			{l2s.map((x) => (
+				<a class:list={["cp-chip", l2 === x.slug && "is-on"]} href={classPageHref({ l2: x.slug })}>
+					{x.zh} <i>{(stats.l2Counts[x.slug] ?? 0).toLocaleString("en-US")}</i>
+				</a>
+			))}
+		</nav>
+
+		{classCards.length > 0 && (
+			<section class="cp-sec" aria-labelledby="cp-pick-title">
+				<div class="cp-sec-head">
+					<h2 id="cp-pick-title">编辑精选 · 命中本类 {classCards.length} 条</h2>
+					<span>编辑判断层：一句话功能叙述 + 已知代价；不写选型结论</span>
+				</div>
+				<div class="cp-grid">
+					{classCards.slice(0, 10).map((c, i) => <CuratedCard card={c} zh={true} locale={locale} src="class" pos={i + 1} />)}
+				</div>
+			</section>
+		)}
+
+		<section class="cp-rule" aria-labelledby="cp-rule-title">
+			<h2 id="cp-rule-title">{STAR_POOL_MIN} 星精选池 · 本类 {poolCount} 条</h2>
+			<p>
+				判定规则（只写事实）：<code>ec_plugins.stars ≥ {STAR_POOL_MIN}</code>（含 {STAR_POOL_MIN}）且已发布、中文条目、未删除、未归档 → 自动列入精选池；第三方桌面客户端不进新增池（现存编辑判断层条目保留）。星数是仓库星数快照，不是插件质量评分。
+			</p>
+		</section>
+
+		<section class="cp-sec" aria-labelledby="cp-all-title">
+			<div class="cp-sec-head">
+				<h2 id="cp-all-title">{l2 ? `二级类目 · ${l2Label(l2)}` : `全库目录 · 本类 ${classCount.toLocaleString("en-US")} 条`}</h2>
+				<span>共 {res.total.toLocaleString("en-US")} 条 · 第 {res.page} / {res.pages} 页 · 每页 {DIR_PAGE_SIZE} 条{!res.fromDb ? "（数据源暂不可用）" : ""}</span>
+			</div>
+
+			<form class="cp-filter" method="get" action={L(`plugins/c/${l1.slug}`)} role="search">
+				{l2 && <input type="hidden" name="l2" value={l2} />}
+				<input type="search" name="q" value={q} placeholder="在「{l1.zh}」内搜插件名、仓库、作者或简介…" aria-label="搜索本类插件" />
+				<select name="sort" aria-label="排序方式">
+					<option value="stars" selected={sort === "stars"}>星标降序</option>
+					<option value="updated" selected={sort === "updated"}>最近更新</option>
+					<option value="name" selected={sort === "name"}>名称 A–Z</option>
+				</select>
+				<button type="submit">筛选</button>
+			</form>
+
+			{res.rows.length > 0 ? (
+				<ul class="cp-list">
+					{res.rows.map((r) => {
+						const cats = r.categories.filter((c) => TAXONOMY_L2.some((x) => x.slug === c)).slice(0, 3);
+						return (
+							<li>
+								<a class="cp-row" href={L(`plugins/${r.slug}`)}>
+									<span class="cp-initial" aria-hidden="true">{String(r.title || r.slug).trim().slice(0, 1).toUpperCase()}</span>
+									<span class="cp-body">
+										<span class="cp-title-row">
+											<span class="cp-title">{r.title}</span>
+											{curatedSlugs.has(r.slug) && <span class="cp-badge is-cur">编辑精选</span>}
+											{r.stars >= STAR_POOL_MIN && <span class="cp-badge">{STAR_POOL_MIN}★ 池</span>}
+											{r.kind !== "plugin" && <span class="cp-badge">{kindLabel(r.kind, locale)}</span>}
+										</span>
+										{r.description && <span class="cp-desc">{r.description}</span>}
+										<span class="cp-meta-line">
+											<span class="cp-repo">{r.owner} / {r.repo}</span>
+											<span class="cp-dot" aria-hidden="true">·</span>
+											<span>★ {r.stars.toLocaleString("en-US")}</span>
+											{cats.length > 0 && (
+												<>
+													<span class="cp-dot" aria-hidden="true">·</span>
+													<span>{cats.map((c) => catLabel(c, locale)).join(" / ")}</span>
+												</>
+											)}
+											{fmtDate(r.lastPush) && (
+												<>
+													<span class="cp-dot" aria-hidden="true">·</span>
+													<span>更新 {fmtDate(r.lastPush)}</span>
+												</>
+											)}
+										</span>
+									</span>
+									<span class={`cp-l0 is-${l0Class(r.l0)}`}>{l0Label(r.l0)}</span>
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			) : (
+				<div class="cp-empty">
+					<p>本类暂无可列出的在库条目。</p>
+					<p>去 <a href={portalHref}>插件门户</a> 看全部一级类目，或在 <a href={L("plugins/all")}>全库目录</a> 关键词查找。</p>
+				</div>
+			)}
+
+			{res.pages > 1 && (
+				<nav class="cp-pager" aria-label="分页">
+					{res.page > 1 ? <a href={classPageHref({ l2: l2 || undefined, sort, q: q || undefined, page: res.page - 1 })} rel="prev">← 上一页</a> : <span class="is-off">← 上一页</span>}
+					{pageNums.map((n) =>
+						n === "gap" ? (
+							<span class="cp-gap" aria-hidden="true">…</span>
+						) : n === res.page ? (
+							<span class="is-on" aria-current="page">{n}</span>
+						) : (
+							<a href={classPageHref({ l2: l2 || undefined, sort, q: q || undefined, page: n })}>{n}</a>
+						),
+					)}
+					{res.page < res.pages ? <a href={classPageHref({ l2: l2 || undefined, sort, q: q || undefined, page: res.page + 1 })} rel="next">下一页 →</a> : <span class="is-off">下一页 →</span>}
+				</nav>
+			)}
+		</section>
+
+		<nav class="cp-others" aria-label="其他一级类目">
+			<span>其他一级类目</span>
+			<div>
+				{TAXONOMY_L1.filter((x) => x.code !== code).map((x) => (
+					<a href={classHref(x.code)}>{x.code} {x.zh} <i>{(stats.l1Counts[x.code] ?? 0).toLocaleString("en-US")}</i></a>
+				))}
+			</div>
+		</nav>
+
+		<p class="cp-foot">
+			口径：一级类目 = 任一标签命中即计入（类内去重，跨一级会重复出现）；主分类每插件只设 1 个（命中二级里 primaryRank 最小者所属一级）。二级类目筛选与旧标签 1:1，旧地址 <code>/category/&lt;slug&gt;/</code> 已 301 到 <code>/plugins/?c=&lt;slug&gt;</code>。去 <a href={portalHref}>插件门户</a> 按专区找，或 <a href={L("plugins/all")}>全库目录</a> 看全部。
+		</p>
+	</div>
+</Base>
+
+<style>
+	.cp-page { max-width: 1180px; margin: 0 auto; padding: 1rem 1.1rem 3.2rem; }
+	.cp-crumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.76rem; color: var(--color-text-muted); }
+	.cp-crumb a { color: inherit; text-decoration: none; }
+	.cp-crumb a:hover { text-decoration: underline; }
+	.cp-head { margin: 0.55rem 0 0.7rem; }
+	.cp-kicker { display: block; font-family: ui-monospace, monospace; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; color: var(--color-text-muted); }
+	.cp-head h1 { margin: 0.22rem 0 0.3rem; font-size: clamp(1.5rem, 3.2vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+	.cp-tag { margin: 0; font-size: 0.9rem; color: var(--color-text-secondary); }
+	.cp-meta { margin: 0.35rem 0 0; font-size: 0.74rem; color: var(--color-text-muted); line-height: 1.6; }
+	.cp-meta b { color: var(--color-text); }
+	.cp-l2 { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.8rem 0 0.4rem; }
+	.cp-chip { padding: 0.26rem 0.55rem; border: 1px solid var(--color-border); font-size: 0.74rem; color: var(--color-text-secondary); text-decoration: none; }
+	.cp-chip i { font-style: normal; font-size: 0.64rem; color: var(--color-text-muted); margin-left: 0.15rem; }
+	.cp-chip:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.cp-chip.is-on { border-color: var(--color-accent); background: var(--color-accent); color: #fff; font-weight: 700; }
+	.cp-chip.is-on i { color: rgba(255, 255, 255, 0.82); }
+	.cp-sec { margin-top: 1.5rem; }
+	.cp-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 0.9rem; margin-bottom: 0.6rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--color-border); }
+	.cp-sec-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+	.cp-sec-head span { font-size: 0.72rem; color: var(--color-text-muted); }
+	.cp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+	@media (max-width: 1199px) { .cp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+	@media (max-width: 1023px) { .cp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 759px) { .cp-grid { grid-template-columns: 1fr; } }
+	.cp-rule { margin-top: 1.2rem; padding: 0.65rem 0.8rem; border: 1px dashed var(--color-border); background: var(--color-surface); }
+	.cp-rule h2 { margin: 0 0 0.25rem; font-size: 0.88rem; font-weight: 800; }
+	.cp-rule p { margin: 0; font-size: 0.76rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.cp-rule code { font-family: ui-monospace, monospace; font-size: 0.72rem; }
+	.cp-filter { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.2rem 0 0.55rem; }
+	.cp-filter input[type="search"] { flex: 1 1 240px; min-width: 0; max-width: 440px; padding: 0.55rem 0.7rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.84rem; }
+	.cp-filter select { padding: 0.55rem 0.5rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.8rem; }
+	.cp-filter button { padding: 0.55rem 1rem; border: 1px solid transparent; background: var(--color-accent); color: #fff; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+	.cp-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); background: var(--color-surface); }
+	.cp-list li + li { border-top: 1px solid var(--color-border); }
+	.cp-row { display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.75rem; color: inherit; text-decoration: none; }
+	.cp-row:hover { background: var(--color-surface-2); }
+	.cp-initial { flex: none; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); font-weight: 800; color: var(--color-accent-ink); }
+	.cp-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.12rem; }
+	.cp-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.28rem; }
+	.cp-title { font-size: 0.88rem; font-weight: 700; overflow-wrap: anywhere; }
+	.cp-badge { font-size: 0.6rem; padding: 0.05rem 0.34rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); white-space: nowrap; }
+	.cp-badge.is-cur { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.cp-desc { font-size: 0.78rem; line-height: 1.55; color: var(--color-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+	.cp-meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.35rem; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.66rem; color: var(--color-text-muted); }
+	.cp-repo { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.cp-dot { opacity: 0.6; }
+	.cp-l0 { flex: none; align-self: flex-start; margin-top: 0.1rem; font-size: 0.64rem; padding: 0.08rem 0.38rem; border: 1px solid var(--color-border); white-space: nowrap; }
+	.cp-l0.is-pass { color: #4ade80; border-color: rgba(74, 222, 128, 0.45); }
+	.cp-l0.is-warn { color: #ff8b5c; border-color: rgba(255, 139, 92, 0.45); }
+	.cp-l0.is-risk { color: #ff6b81; border-color: rgba(255, 107, 129, 0.5); }
+	.cp-l0.is-unchecked { color: var(--color-text-muted); border-style: dashed; }
+	.cp-empty { padding: 1rem; border: 1px dashed var(--color-border); background: var(--color-surface); font-size: 0.86rem; color: var(--color-text-secondary); }
+	.cp-empty p { margin: 0 0 0.35rem; }
+	.cp-empty a { color: var(--color-accent-ink); }
+	.cp-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 1rem; font-size: 0.78rem; }
+	.cp-pager a, .cp-pager span { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 0.5rem; border: 1px solid var(--color-border); text-decoration: none; color: var(--color-text-secondary); }
+	.cp-pager a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.cp-pager .is-on { border-color: var(--color-accent); background: var(--color-accent); color: #fff; font-weight: 700; }
+	.cp-pager .is-off { opacity: 0.45; }
+	.cp-pager .cp-gap { border-color: transparent; min-width: 1.2rem; }
+	.cp-others { margin-top: 1.6rem; padding-top: 0.6rem; border-top: 1px solid var(--color-border); font-size: 0.76rem; color: var(--color-text-muted); }
+	.cp-others > span { display: block; margin-bottom: 0.35rem; font-size: 0.7rem; }
+	.cp-others div { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+	.cp-others a { padding: 0.2rem 0.45rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); text-decoration: none; font-size: 0.72rem; }
+	.cp-others a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.cp-others i { font-style: normal; color: var(--color-text-muted); font-size: 0.62rem; }
+	.cp-foot { margin-top: 1.4rem; padding-top: 0.7rem; border-top: 1px solid var(--color-border); font-size: 0.72rem; line-height: 1.7; color: var(--color-text-muted); }
+	.cp-foot a { color: var(--color-accent-ink); }
+	.cp-foot code { font-family: ui-monospace, monospace; font-size: 0.68rem; }
+	@media (max-width: 640px) {
+		.cp-row { align-items: flex-start; }
+		.cp-initial { display: none; }
+	}
+</style>

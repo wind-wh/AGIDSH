@@ -29,7 +29,7 @@ const catOptions = catSlugs
 const canonical = new URL("/plugins/all/", Astro.url.origin).href;
 const title = `全库插件目录 · ${totalText} 条在库 DSH 插件`;
 const description =
-	`站内已收录的全部 ${totalText} 条可安装 DeepSeek Harness（DSH）插件目录：按星标排序，可按 ${catSlugs.length} 个分类筛选、按关键词查找；只陈列基础信息与 L0 静态体检结论，不做选型判断。`;
+	`站内已收录的全部 ${totalText} 条可安装 DeepSeek Harness（DSH）插件目录：按星标排序，可按 ${catSlugs.length} 个二级类目标签筛选、按关键词查找；只陈列基础信息与 L0 静态体检结论，不做选型判断。`;
 
 const l0Label = (v: string) => (v === "pass" ? "L0 通过" : v === "warn" ? "L0 注意" : v === "risk" ? "L0 风险" : "L0 未检");
 const l0Class = (v: string) => (v === "pass" || v === "warn" || v === "risk" ? v : "unchecked");
@@ -62,7 +62,7 @@ const pageNums: (number | "gap")[] = (() => {
 	return out;
 })();
 
-const filterNote = [cat ? `分类「${catLabel(cat, locale)}」` : "", q ? `关键词「${q}」` : ""].filter(Boolean).join(" · ");
+const filterNote = [cat ? `二级类目「${catLabel(cat, locale)}」` : "", q ? `关键词「${q}」` : ""].filter(Boolean).join(" · ");
 
 /** 左侧分类栏链接：保留当前搜索词与排序，只换分类 */
 const catHref = (slug: string) => {
@@ -93,15 +93,15 @@ const catHref = (slug: string) => {
 			<span class="ap-kicker">FULL LIBRARY · DIRECTORY</span>
 			<h1>全库插件目录</h1>
 			<p class="ap-sub">
-				站内已收录的全部 <b>{totalText}</b> 条可安装 DSH 插件都在这里，默认按星标降序，可按 {catSlugs.length} 个分类筛选或输入关键词查找。本页只陈列基础信息与 L0 静态体检结论，不做选型判断；编辑筛选后的场景精选见 <a href="/plugins/">插件门户</a>。
+				站内已收录的全部 <b>{totalText}</b> 条可安装 DSH 插件都在这里，默认按星标降序，可按 {catSlugs.length} 个二级类目标签筛选或输入关键词查找。本页只陈列基础信息与 L0 静态体检结论，不做选型判断；编辑筛选后的场景精选见 <a href="/plugins/">插件门户</a>。
 			</p>
 		</header>
 
 		<div class="ap-shell">
-			<aside class="ap-side" aria-label="按分类筛选">
+			<aside class="ap-side" aria-label="按二级类目标签筛选">
 				<div class="ap-side-stick">
 					<div class="ap-side-title">
-						<span>全部分类</span>
+						<span>二级类目标签</span>
 						<span>{catOptions.length} 类</span>
 					</div>
 					<nav class="ap-cats">
@@ -182,7 +182,7 @@ const catHref = (slug: string) => {
 		) : (
 			<div class="ap-empty">
 				<p>没有匹配「{q || catLabel(cat, locale)}」的在库条目。</p>
-				<p><a href="/plugins/all/">查看全库全部 {totalText} 条</a> · 或者去 <a href="/plugins/">插件门户</a> 按工作场景找。</p>
+				<p><a href="/plugins/all/">查看全库全部 {totalText} 条</a> · 或者去 <a href="/plugins/">插件门户</a> 按场景专区或一级类目找。</p>
 			</div>
 		)}
 

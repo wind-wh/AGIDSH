@@ -20,6 +20,8 @@
     "seed:l0plus": "node scripts/seed-l0plus.mjs",
     "test:eval": "node --test src/lib/eval/score.test.mjs",
     "px:report": "node scripts/metrics-report.mjs",
+    "validate:taxonomy": "node scripts/validate-taxonomy.mjs",
+    "validate:starpool": "node scripts/validate-starpool.mjs",
     "validate:curation": "node scripts/validate-curation.mjs",
     "validate:evidence": "node scripts/validate-evidence.mjs",
     "validate:facts": "node scripts/validate-facts.mjs",

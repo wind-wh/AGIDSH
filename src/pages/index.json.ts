@@ -15,7 +15,7 @@ export const GET: APIRoute = async () => {
 	if (!cache || now - cache.at > CACHE_TTL_MS) {
 		const plugins = await fetchAllPlugins();
 		const curation: Record<string, string> = {};
-		for (const c of getCuratedCards()) curation[c.slug] = c.scene;
+		for (const c of getCuratedCards()) curation[c.slug] = c.scene ?? "";
 		cache = { at: now, body: JSON.stringify(buildIndex(plugins, SITE_ORIGIN, undefined, curation)) };
 	}
 	return new Response(cache.body, {

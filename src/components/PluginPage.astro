@@ -8,7 +8,7 @@ import { Image, PortableText } from "emdash/ui";
 import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
-import { catLabel, kindLabel, platformLabel } from "../utils/categories";
+import { kindLabel, platformLabel } from "../utils/categories";
 import { normalizePortableMarkdown } from "../utils/portable-markdown";
 import EvalReport from "./EvalReport.astro";
 import EvalState from "./EvalState.astro";
@@ -21,8 +21,9 @@ import { getL0Result } from "../lib/l0/repo.js";
 import { l0VerdictLabel } from "../lib/l0/labels.js";
 import { getL0PlusResult } from "../lib/l0plus/repo.js";
 import { l0plusVerdictLabel } from "../lib/l0plus/labels.js";
-import { getCuratedBySlug, getFallbackAlternatives, getSceneCards } from "../utils/curation-data";
+import { getClassCards, getCuratedBySlug, getFallbackAlternatives, getSceneCards } from "../utils/curation-data";
 import { SCENE_BY_SLUG, scenePath } from "../data/scenes";
+import { L1_BY_CODE, l1Label, l2Label, primaryL1Code, primaryL2Slug } from "../data/taxonomy";
 import { CURATION_META } from "../data/curation";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -94,15 +95,33 @@ const fmtDate = (s: string | undefined) => {
 const lastPush = fmtDate(d.last_push);
 const listed = fmtDate(d.source_date || plugin.publishedAt || plugin.createdAt);
 
-const primaryCat = cats[0] || "other";
-const catHref = getRelativeLocaleUrl(locale, `category/${primaryCat}`, { normalizeLocale: false });
 const pluginsHref = getRelativeLocaleUrl(locale, "plugins", { normalizeLocale: false });
 const homeHref = getRelativeLocaleUrl(locale, "", { normalizeLocale: false });
 const canonical = Astro.url.href.replace(/\/?$/, "/");
-const sceneDef = curated ? SCENE_BY_SLUG[curated.scene] : null;
-const sceneHref = curated
+const primaryL1 = primaryL1Code(cats);
+const primaryL2 = primaryL2Slug(cats);
+const primaryLabel = l1Label(primaryL1, locale);
+const primaryL1Def = primaryL1 !== "other" ? L1_BY_CODE[primaryL1] : null;
+const catHref = primaryL1Def
+	? getRelativeLocaleUrl(locale, `plugins/c/${primaryL1Def.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/")
+	: `${getRelativeLocaleUrl(locale, "plugins/all", { normalizeLocale: false }).replace(/\/?$/, "/")}?cat=other`;
+const l2HrefOf = (slug: string) => `${pluginsHref.replace(/\/?$/, "/")}?c=${slug}`;
+const sceneDef = curated?.scene ? SCENE_BY_SLUG[curated.scene] : null;
+const sceneHref = sceneDef && curated?.scene
 	? getRelativeLocaleUrl(locale, scenePath(curated.scene), { normalizeLocale: false }).replace(/\/?$/, "/")
-	: pluginsHref;
+	: catHref;
+const relatedHref = curated ? (sceneDef ? sceneHref : catHref) : catHref;
+const relatedLabel = curated
+	? sceneDef
+		? zh
+			? "看专区页"
+			: "Zone page"
+		: zh
+			? "看类目页"
+			: "Category page"
+	: zh
+		? "看全部精选"
+		: "All curated plugins";
 const fallbackAlts = curated ? { cards: [], inferred: false } : getFallbackAlternatives(cats);
 
 // 安装命令（真实可用：dsh 支持 github: 前缀；intro 里已出现该写法）
@@ -112,10 +131,11 @@ const cloneCmd = `git clone https://github.com/${d.repo}.git`;
 // 同场景其他精选：只从精选池取（同场景 top4），不跨场景、不做「替代/推荐」暗示
 let related: any[] = [];
 if (curated) {
-	const same = getSceneCards(curated.scene).filter((c) => c.slug !== slug);
-	related = same.slice(0, 4);
+	const pool = curated.zones.length ? getSceneCards(curated.zones[0]) : getClassCards(curated.l1Code);
+	related = pool.filter((c) => c.slug !== slug).slice(0, 4);
+	if (!related.length) related = fallbackAlts.cards.slice(0, 4);
 } else {
-	// 未精选：按旧分类推到同场景 → 该场景精选 top3（与原兜底页同源；inferred=true 时页面标注「按旧分类推断」）
+	// 未精选：按主分类 → 该一级类目精选池 top3（与原兜底页同源；inferred=true 时页面标注「按分类推断」）
 	related = fallbackAlts.cards.slice(0, 4);
 }
 
@@ -141,7 +161,7 @@ const breadcrumbLd = {
 	itemListElement: [
 		{ "@type": "ListItem", position: 1, name: zh ? "首页" : "Home", item: new URL(homeHref, canonical).href },
 		{ "@type": "ListItem", position: 2, name: zh ? "插件" : "Plugins", item: new URL(pluginsHref, canonical).href },
-		{ "@type": "ListItem", position: 3, name: sceneDef ? (zh ? sceneDef.nameZh : sceneDef.nameEn) : catLabel(primaryCat, locale), item: new URL(sceneDef ? sceneHref : catHref, canonical).href },
+		{ "@type": "ListItem", position: 3, name: primaryLabel, item: new URL(catHref, canonical).href },
 		{ "@type": "ListItem", position: 4, name: d.title, item: canonical },
 	],
 };
@@ -167,11 +187,7 @@ const breadcrumbLd = {
 			<span aria-hidden="true">›</span>
 			<a href={pluginsHref}>{zh ? "插件" : "Plugins"}</a>
 			<span aria-hidden="true">›</span>
-			{sceneDef ? (
-				<a href={sceneHref}>{zh ? sceneDef.nameZh : sceneDef.nameEn}</a>
-			) : (
-				<a href={catHref}>{catLabel(primaryCat, locale)}</a>
-			)}
+			<a href={catHref}>{primaryLabel}</a>
 			<span aria-hidden="true">›</span>
 			<span aria-current="page">{d.title}</span>
 		</nav>
@@ -181,21 +197,16 @@ const breadcrumbLd = {
 			<header class="ds-hero-card">
 				<div class="ds-hero-main">
 					<div class="ds-pills">
-						{sceneDef ? (
-							<>
-								<a class="ds-pill is-accent" href={sceneHref}>{zh ? sceneDef.nameZh : sceneDef.nameEn}</a>
-								{curated?.secondaryScenes?.map((ss) => {
-									const sd = SCENE_BY_SLUG[ss];
-									return sd ? (
-										<a class="ds-pill" href={getRelativeLocaleUrl(locale, scenePath(ss), { normalizeLocale: false })}>
-											{zh ? sd.nameZh : sd.nameEn}
-										</a>
-									) : null;
-								})}
-							</>
-						) : (
-							<a class="ds-pill is-accent" href={catHref}>{catLabel(primaryCat, locale)}</a>
-						)}
+						{curated?.zones?.map((z, zi) => {
+							const sd = SCENE_BY_SLUG[z];
+							return sd ? (
+								<a class:list={["ds-pill", zi === 0 && "is-accent"]} href={getRelativeLocaleUrl(locale, scenePath(z), { normalizeLocale: false }).replace(/\/?$/, "/")}>
+									{zh ? sd.nameZh : sd.nameEn}
+								</a>
+							) : null;
+						})}
+						<a class:list={["ds-pill", !(curated?.zones?.length) && "is-accent"]} href={catHref}>{primaryLabel}</a>
+						<a class="ds-pill" href={l2HrefOf(primaryL2)}>{l2Label(primaryL2, locale)}</a>
 						<span class="ds-pill">{kindLabel(d.plugin_kind, locale)}</span>
 						{archived && <span class="ds-pill is-warn">{zh ? "已归档" : "Archived"}</span>}
 						{l0 && (
@@ -433,8 +444,8 @@ const breadcrumbLd = {
 			{related.length > 0 && (
 				<section class="ds-related">
 					<div class="ds-section-head">
-						<h2>{zh ? "同场景的其他精选" : "More in this scene"}{!curated && fallbackAlts.inferred && <small class="ds-section-note">{zh ? "按旧分类推断，可能不准" : "inferred from legacy categories"}</small>}</h2>
-						<a href={sceneHref}>{curated ? (zh ? "看场景页" : "Scene guide") : (zh ? "看全部精选" : "All curated plugins")} →</a>
+						<h2>{curated ? (sceneDef ? (zh ? "同专区的其他精选" : "More in this zone") : (zh ? "同类目的其他精选" : "More in this category")) : (zh ? "同类目的其他精选" : "More in this category")}{!curated && fallbackAlts.inferred && <small class="ds-section-note">{zh ? "按主分类推断，可能不准" : "inferred from primary category"}</small>}</h2>
+						<a href={relatedHref}>{relatedLabel} →</a>
 					</div>
 					<div class="ds-cards">
 						{related.map((c: any) => (

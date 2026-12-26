@@ -1,29 +1,13 @@
-/** 22 个插件分类的中英显示名映射（slug -> label）。 */
+/** 插件分类显示名（统一从 taxonomy.ts 派生，唯一 SSOT）。
+ *  旧 22 标签的两套中文名（categories.ts 旧表 / xsl-cat-labels.json）已废止，历史名只留在 taxonomy.L2.legacyZh。
+ *  catLabel / kindLabel / platformLabel 保留原签名，调用方不用改。 */
+import { TAXONOMY_L2, TAXONOMY_FALLBACK, l2Label } from "../data/taxonomy";
 
-export const CATEGORY_LABELS: Record<string, { en: string; zh: string }> = {
-	"session-context": { en: "Sessions & Context", zh: "会话与上下文" },
-	"dev-workflow": { en: "Dev Workflow", zh: "开发工作流" },
-	"preset-prompt": { en: "Presets & Prompts", zh: "预设与提示词" },
-	"client-launcher": { en: "Clients & Launchers", zh: "客户端与启动器" },
-	"vision-media": { en: "Vision & Media", zh: "视觉与媒体" },
-	"model-routing": { en: "Model Routing", zh: "模型路由" },
-	"ui-theme": { en: "UI & Themes", zh: "界面与主题" },
-	"notify-remote": { en: "Notify & Remote", zh: "通知与远程" },
-	"approval-security": { en: "Approval & Security", zh: "审批与安全" },
-	"memory-knowledge": { en: "Memory & Knowledge", zh: "记忆与知识" },
-	productivity: { en: "Productivity", zh: "效率工具" },
-	"subagent-multi": { en: "Sub-agents & Multi", zh: "子智能体与多代理" },
-	"docs-writing": { en: "Docs & Writing", zh: "文档与写作" },
-	"search-web": { en: "Search & Web", zh: "搜索与网络" },
-	"data-analysis": { en: "Data Analysis", zh: "数据分析" },
-	"usage-cost": { en: "Usage & Cost", zh: "用量与成本" },
-	"market-collection": { en: "Markets & Collections", zh: "市场与合集" },
-	"runtime-inject": { en: "Runtime Inject", zh: "运行时注入" },
-	"pet-fun": { en: "Pet & Fun", zh: "趣味插件" },
-	"migrate-compat": { en: "Migrate & Compat", zh: "迁移与兼容" },
-	"learn-tutorial": { en: "Learn & Tutorial", zh: "学习与教程" },
-	other: { en: "Other", zh: "其他" },
-};
+/** 22 个标签的展示名（21 个二级 + 兜底 other），由 taxonomy 派生 */
+export const CATEGORY_LABELS: Record<string, { en: string; zh: string }> = Object.fromEntries([
+	...TAXONOMY_L2.map((l) => [l.slug, { en: l.en, zh: l.zh }]),
+	[TAXONOMY_FALLBACK.slug, { en: TAXONOMY_FALLBACK.en, zh: TAXONOMY_FALLBACK.zh }],
+]);
 
 /** kind（plugin/client/bundle/…）的显示名 */
 export const KIND_LABELS: Record<string, { en: string; zh: string }> = {
@@ -45,9 +29,7 @@ export const PLATFORM_LABELS: Record<string, { en: string; zh: string }> = {
 };
 
 export function catLabel(slug: string, lang: string): string {
-	const hit = CATEGORY_LABELS[slug];
-	if (!hit) return slug;
-	return lang === "zh-CN" ? hit.zh : hit.en;
+	return l2Label(slug, lang === "zh-CN" ? "zh-CN" : "en");
 }
 
 export function kindLabel(kind: string, lang: string): string {
@@ -71,7 +53,7 @@ export const AUTHOR_TOTAL = 373;
 /** 兜底快照：全部插件 Star 总和（实时值走 utils/site-stats.ts）。 */
 export const STAR_TOTAL = 1910623;
 
-/** 分类展示顺序与条目数（源：ec_plugins locale=en，2026-12 实测统计）。 */
+/** 兜底分类计数（DB 不可用时的静态快照；实时值走 utils/site-stats.ts › catCounts）。 */
 export const PLUGIN_CATEGORIES: { slug: string; count: number }[] = [
 	{ slug: "session-context", count: 2257 },
 	{ slug: "dev-workflow", count: 2205 },

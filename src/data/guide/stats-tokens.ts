@@ -72,7 +72,7 @@ function queryLatestDshVersionFromDb(): string | null {
 export function getStatTokenValues(): StatTokenValues {
 	const site = getSiteStats();
 	const l0 = (l0Summary as any).finalCounts || {};
-	const sceneCount = SCENES.filter((s) => s.slug !== "entry").length;
+	const sceneCount = SCENES.length;
 	return {
 		pluginTotal: site.plugins,
 		curatedCount: CURATED.filter((c) => c.status === "curated").length,

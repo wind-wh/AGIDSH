@@ -1,0 +1,14 @@
+---
+/** 一级类目页（中文）：/plugins/c/{l1-slug}/ —— 未知 slug → 404。 */
+import ClassPage from "../../../components/ClassPage.astro";
+import { L1_BY_SLUG } from "../../../data/taxonomy";
+
+export const prerender = false;
+const slug = Astro.params.slug || "";
+if (!L1_BY_SLUG[slug]) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
+---
+
+<ClassPage slug={slug} />

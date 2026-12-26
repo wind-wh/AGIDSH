@@ -9,9 +9,11 @@ import { Image } from "emdash/ui";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { GUIDE_SECTIONS, ONLINE_UNITS } from "../data/guide/registry";
-import { NAV_SCENES, SCENE_BY_SLUG, scenePath } from "../data/scenes";
+import { NAV_SCENES, scenePath } from "../data/scenes";
+import { TAXONOMY_L1 } from "../data/taxonomy";
 import { CURATION_META } from "../data/curation";
 import { getCuratedCards, getSceneCards, getSceneCounts, getWeeklyBatch, type CuratedCard } from "../utils/curation-data";
+import { getTaxonomyStats } from "../utils/taxonomy-data";
 import { getPublishedList } from "../lib/eval/repo";
 import { getEvalDriftSummary } from "../lib/eval/drift.js";
 import { L0_VERDICT } from "../lib/l0/labels.js";
@@ -67,7 +69,7 @@ const featuredPosts = (pluginPosts.length >= 4 ? pluginPosts : allPosts).slice(0
 const dshLinks = [
 	{ no: "01", title: "36 节互动主题课", desc: "安装、使用、插件与开发，按路径学", href: "/dsharness-guide/" },
 	{ no: "02", title: "版本动态", desc: "官方 Release 的中文速读与影响卡", href: "/releases/" },
-	{ no: "03", title: "插件精选", desc: "按工作场景整理的 DSH 插件目录", href: "/plugins/" },
+	{ no: "03", title: "插件精选", desc: "按场景专区与一级类目整理的 DSH 插件目录", href: "/plugins/" },
 	{ no: "04", title: "TRACE-DSH 评测", desc: "五维 20 项实机评测报告", href: "/evaluation/" },
 ];
 
@@ -90,7 +92,7 @@ const qHref = (base: string, q: string) => `${L(base)}?${new URLSearchParams({ q
 const sceneCounts = getSceneCounts();
 const curatedTotal = getCuratedCards().length;
 const EVIDENCE_ORDER: Record<CuratedCard["evidence"], number> = { l1: 0, warn: 1, nominated: 2 };
-const scenePicks = (slug: CuratedCard["scene"]) =>
+const scenePicks = (slug: NonNullable<CuratedCard["scene"]>) =>
 	[...getSceneCards(slug)].sort((a, b) => (EVIDENCE_ORDER[a.evidence] ?? 3) - (EVIDENCE_ORDER[b.evidence] ?? 3) || a.weight - b.weight).slice(0, 2);
 const sceneRows = NAV_SCENES.map((s) => ({
 	scene: s,
@@ -98,8 +100,8 @@ const sceneRows = NAV_SCENES.map((s) => ({
 	count: sceneCounts[s.slug] || 0,
 	picks: scenePicks(s.slug),
 }));
-const platformScene = SCENE_BY_SLUG.entry;
-const platformPicks = platformScene ? scenePicks(platformScene.slug) : [];
+const tstats = getTaxonomyStats();
+const classRows = TAXONOMY_L1.map((l) => ({ l, url: L(`plugins/c/${l.slug}`), count: tstats.l1Counts[l.code] ?? 0 }));
 const batch = getWeeklyBatch("01");
 const weeklyCards = batch.cards.slice(0, 6);
 
@@ -261,13 +263,13 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					<div class="hp-hero-cta">
 						<a class="hp-btn hp-btn-primary" href={L("start")} data-px="hero_cta_click" data-px-props={JSON.stringify({ cta: "start" })}>3 分钟跑起来 →</a>
 						<button type="button" class="hp-btn hp-btn-ghost" data-fish-ask="我刚开始用 DeepSeek Harness，安装和模型配置该从哪里入手？" data-px="hero_cta_click" data-px-props={JSON.stringify({ cta: "fish" })}>问小鱼</button>
-						<a class="hp-hero-textlink" href="#scenes">直接按工作场景找插件 ↓</a>
+						<a class="hp-hero-textlink" href="#scenes">直接按场景专区找插件 ↓</a>
 					</div>
 
 					<dl class="hp-content-ledger" aria-label="站内整理内容规模">
 						<div><dt>指南</dt><dd>{`六条学习路径 · ${GUIDE_SECTIONS.length} 张导学速查表 + ${ONLINE_TOTAL_COUNT} 节互动主题课`}</dd></div>
 						<div><dt>排错</dt><dd>{`${TROUBLES.length} 条指纹记录`}</dd></div>
-						<div><dt>场景整理</dt><dd>{`${NAV_SCENES.length} 个工作场景`}</dd></div>
+						<div><dt>场景专区</dt><dd>{`${NAV_SCENES.length} 个场景专区`}</dd></div>
 						<div><dt>精选复核</dt><dd>{CURATION_META.reviewedAt}</dd></div>
 					</dl>
 				</div>
@@ -376,7 +378,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 				<div class="hp-toc-links">
 					<a href="#quickstart">启动</a>
 					<a href="#trouble">排错速查</a>
-					<a href="#scenes">场景插件</a>
+					<a href="#scenes">场景专区</a>
 					<a href="#evidence">实测与体检</a>
 					<a href="#guide">玩法与指南</a>
 					<a href="#reading">DSH 专题</a>
@@ -523,24 +525,9 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 								</a>
 							))}
 						</div>
-						<a class="hp-sc-more" href={url}>进入该场景整理 →</a>
+						<a class="hp-sc-more" href={url}>进入该专区 →</a>
 					</article>
 				))}
-
-				{platformScene && (
-					<article class="hp-scene-card" style={`--scene-c:${platformScene.color}`}>
-						<div class="hp-sc-top"><span class="hp-sc-id">{platformScene.id}</span><span class="hp-sc-count">{`整理 ${sceneCounts.entry || 0} 条`}</span></div>
-						<h3><a href={L(scenePath("entry"))}>{platformScene.nameZh}</a></h3>
-						<p class="hp-sc-tag">{platformScene.taglineZh}</p>
-						<div class="hp-sc-subs">{platformScene.subScenes.slice(0, 3).map((sub) => <span>{sub}</span>)}</div>
-						<div class="hp-sc-picks">
-							{platformPicks.map((c) => (
-								<a href={L(`plugins/${c.slug}`)}><i class={`hp-ev-dot is-${c.evidence}`} aria-hidden="true"></i><span>{c.title}</span><em>{evidenceLabel(c, true)}</em></a>
-							))}
-						</div>
-						<a class="hp-sc-more" href={L(scenePath("entry"))}>进入入口与分发 →</a>
-					</article>
-				)}
 
 				<article class="hp-scene-card hp-utility-card">
 					<div class="hp-sc-top"><span class="hp-sc-id">ALL</span><span class="hp-sc-count">全库目录</span></div>
@@ -567,7 +554,14 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 
 			</div>
 
-			<div class="hp-scene-footnote">卡片内优先列出该场景已有 L1 实测的记录，不足两条时按编辑序补足；点击插件名看详情，点击底部进入完整场景。</div>
+			<nav class="hp-l1-row" aria-label="一级类目">
+				<span class="hp-l1-label">一级类目 · {classRows.length} 个</span>
+				{classRows.map(({ l, url, count }) => (
+					<a href={url}><i>{l.code}</i>{l.zh}<em>{count.toLocaleString("en-US")}</em></a>
+				))}
+			</nav>
+
+			<div class="hp-scene-footnote">卡片内优先列出该专区已有 L1 实测的记录，不足两条时按编辑序补足；点击插件名看详情，点击底部进入完整专区。</div>
 
 			<div class="hp-subhead">
 				<div>
@@ -1293,6 +1287,12 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 	.hp-sc-more { margin-top: 0.48rem; font-size: 0.72rem; color: var(--hp-pale); }
 	.hp-sc-more:hover { color: var(--hp-orange-hi); }
 	.hp-scene-footnote { margin-top: 0.55rem; font-size: 0.72rem; color: var(--hp-muted); }
+	.hp-l1-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px dashed rgba(168, 204, 238, 0.22); }
+	.hp-l1-label { margin-right: 0.3rem; font-size: 0.7rem; color: var(--hp-muted); }
+	.hp-l1-row a { display: inline-flex; align-items: baseline; gap: 0.25rem; padding: 0.24rem 0.5rem; border: 1px solid var(--hp-line); color: var(--hp-ink); text-decoration: none; font-size: 0.74rem; }
+	.hp-l1-row a:hover { border-color: var(--hp-pale); color: var(--hp-orange-hi); }
+	.hp-l1-row i { font-style: normal; font-family: ui-monospace, monospace; font-size: 0.6rem; color: var(--hp-muted); }
+	.hp-l1-row em { font-style: normal; font-size: 0.62rem; color: var(--hp-muted); }
 	.hp-utility-card { border-top-color: var(--hp-orange); }
 	.hp-legend-card { border-top-color: var(--hp-pale); background: rgba(23, 52, 85, 0.72); }
 	.hp-legend-card h3 { font-size: 1rem; }

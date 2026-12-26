@@ -6,6 +6,7 @@ import { Image } from "emdash/ui";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import type { CuratedCard } from "../utils/curation-data";
 import { SCENE_BY_SLUG } from "../data/scenes";
+import { L1_BY_CODE, l1Label, l2Label } from "../data/taxonomy";
 
 interface Props {
 	card: CuratedCard;
@@ -20,7 +21,11 @@ interface Props {
 	pxExtra?: Record<string, string | number>;
 }
 const { card, zh, locale, src, pos = 0, compact = false, pxEvent = "curated_card_click", pxExtra } = Astro.props;
-const scene = SCENE_BY_SLUG[card.scene];
+const scene = card.scene ? SCENE_BY_SLUG[card.scene] : null;
+const l1Def = card.l1Code !== "other" ? L1_BY_CODE[card.l1Code] : null;
+const portalBase = getRelativeLocaleUrl(locale, "plugins", { normalizeLocale: false }).replace(/\/?$/, "/");
+const classHref = l1Def ? getRelativeLocaleUrl(locale, `plugins/c/${l1Def.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/") : `${portalBase}all/?cat=other`;
+const l2Href = `${portalBase}?c=${card.l2}`;
 const href = getRelativeLocaleUrl(locale, `plugins/${card.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/");
 const installCmd = `dsh plugin add github:${card.repo}`;
 const name = zh ? card.title : card.titleEn || card.title;
@@ -42,7 +47,7 @@ const pxProps = JSON.stringify({ ...(pxExtra || {}), slug: card.slug, scene: car
 const alt = zh ? card.oneLinerZh : card.oneLinerEn || card.titleEn;
 ---
 
-<article class:list={["cc", compact && "is-compact"]} data-scene={card.scene} style={`--sc:${scene?.color || "#4a90d9"}`}>
+<article class:list={["cc", compact && "is-compact"]} data-scene={card.scene ?? ""} style={`--sc:${scene?.color || "#4a90d9"}`}>
 	<a class="cc-main" href={href} data-px={pxEvent} data-px-props={pxProps}>
 		{!compact && (
 			<span class="cc-media">
@@ -67,6 +72,14 @@ const alt = zh ? card.oneLinerZh : card.oneLinerEn || card.titleEn;
 			)}
 		</span>
 	</a>
+	{
+		!compact && (
+			<div class="cc-catrow">
+				<a class="cc-cat" href={classHref}>{l1Label(card.l1Code, locale)}</a>
+				<a class="cc-cat" href={l2Href}>{l2Label(card.l2, locale)}</a>
+			</div>
+		)
+	}
 	{
 		!compact && (
 			<div class="cc-foot">
@@ -124,6 +137,9 @@ const alt = zh ? card.oneLinerZh : card.oneLinerEn || card.titleEn;
 	.cc-line { font-size: 0.73rem; line-height: 1.5; color: var(--color-text-secondary); }
 	.cc-line b { margin-right: 0.35rem; font-size: 0.66rem; font-weight: 700; color: var(--color-text-muted); }
 	.cc-cost { color: #ffd9c4; }
+	.cc-catrow { display: flex; flex-wrap: wrap; gap: 0.3rem; padding: 0 0.8rem 0.45rem; }
+	.cc-cat { font-size: 0.64rem; padding: 0.06rem 0.35rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); text-decoration: none; white-space: nowrap; }
+	.cc-cat:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
 	.cc-foot { display: flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.6rem 0.5rem; border-top: 1px dashed var(--color-border); }
 	.cc-cmd { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.65rem; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.cc-copy { flex: none; min-height: 30px; padding: 0.25rem 0.6rem; border: 1px solid var(--color-border); border-radius: 0; background: transparent; color: var(--color-text); font: inherit; font-size: 0.68rem; cursor: pointer; }

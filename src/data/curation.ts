@@ -5,9 +5,12 @@
  *  - status: "candidate" = 候补（P1，待读完 L0 reasons 并补文案后转 curated）
  *  - status: "excluded"  = 排除（黑名单；见 EXCLUDED）
  *  2026-12-24：13 个工作场景每场景 10 条 + 平台层 6 条 = 136 条 curated；CANDIDATES 已清空（15 条全部转正）。
- *  计数一律由 status=curated 派生，不要在页面写死「136」。
+ *  2026-12-26（V1.39 分类体系 v1.3）：编辑判断层 136 → 146（新增 §9 周涨幅 Top10）；专区归并 6 旧场景 + 新建 OPC。
+ *  专区归属：`zones` 显式覆盖 > 旧 primaryScene 映射（ZONE_OF_LEGACY_SCENE）；撤并旧场景的条目 zones=[]，只回一级类目精选池。
+ *  计数一律由 status=curated 派生，不要在页面写死「146」。
  */
-import type { SceneSlug } from "./scenes";
+import type { LegacySceneSlug, ZoneSlug } from "./taxonomy.ts";
+import { ZONE_OF_LEGACY_SCENE } from "./taxonomy.ts";
 
 export type CurationStatus = "curated" | "candidate" | "excluded";
 export type CurationBatch = "p0" | "p1";
@@ -21,8 +24,13 @@ export interface CurationFlags {
 
 export interface CurationItem {
 	slug: string;
-	primaryScene: SceneSlug;
-	secondaryScenes?: SceneSlug[];
+	/** 旧工作场景（溯源与 zone 默认归并依据）；13 场景 + 平台层 entry */
+	primaryScene: LegacySceneSlug;
+	secondaryScenes?: LegacySceneSlug[];
+	/** 专区归属覆盖（含空数组：只回一级类目池）；未定义时按 ZONE_OF_LEGACY_SCENE 派生 */
+	zones?: ZoneSlug[];
+	/** OPC·一人公司 五段工作流编号（1 找选题 / 2 做内容 / 3 找客户 / 4 交付 / 5 合规与账） */
+	opcSegment?: 1 | 2 | 3 | 4 | 5;
 	status: CurationStatus;
 	batch?: CurationBatch;
 	/** 同场景内唯一整数，越小越前（编辑序） */
@@ -52,7 +60,7 @@ const AT = CURATION_META.reviewedAt;
 const AT2 = "2026-12-24";
 
 /** 已发布（136：13 个工作场景 × 10 + 平台层 6） */
-export const CURATED: CurationItem[] = [
+const CURATED_BASE: CurationItem[] = [
 	// ───────────── S01 写东西 · 做内容（5） ─────────────
 	{
 		slug: "alchaincyf-nuwa-skill",
@@ -1904,6 +1912,185 @@ export const CURATED: CurationItem[] = [
 	},
 ];
 
+/** 专区归属覆盖（分类体系 v1.3）：未列出的条目按旧 primaryScene 自动归并 */
+export const ZONE_OVERRIDES: Record<string, { zones: ZoneSlug[]; opcSegment?: 1 | 2 | 3 | 4 | 5 }> = {
+	// ── visual 专区重排：S02(10) + S11 image(10) 共 20，保留 12 条，其余 8 条回 D5 一级类目池 ──
+	"freestylefly-awesome-gpt-image-2": { zones: [] },
+	"saos-3624-dsh-see-now": { zones: [] },
+	"ysr666-dsh-vision-router": { zones: [] },
+	"dickpy-dsh-imagegen": { zones: [] },
+	"wonderandyou-dsh-qwen-paint": { zones: [] },
+	"orderg-x-dsh-design-studio": { zones: [] },
+	"zseven-w-openpencil": { zones: [] },
+	"yang0-dsh-handraw-style": { zones: [] },
+	// ── OPC·一人公司（8 条，全部来自存量 136 池跨区挑选，不新增条目；5 段工作流）──
+	"mvanhorn-last30days-skill": { zones: ["research", "opc-one-person"], opcSegment: 1 },
+	"wm-1688-dsh-workbench": { zones: ["writing", "opc-one-person"], opcSegment: 2 },
+	"alchaincyf-huashu-design": { zones: ["visual", "opc-one-person"], opcSegment: 2 },
+	"xmanrui-dsh-im": { zones: ["automation", "opc-one-person"], opcSegment: 3 },
+	"chromoany-dsh-notify-me": { zones: ["automation", "opc-one-person"], opcSegment: 3 },
+	"alchaincyf-huashu-excel": { zones: ["opc-one-person"], opcSegment: 4 },
+	"ethanyoq-invoice-downloader": { zones: ["opc-one-person"], opcSegment: 5 },
+	"perrylink-dsh-permission-rules": { zones: ["opc-one-person"], opcSegment: 5 },
+};
+
+/** 周涨幅 Top10（§9，2026-12-26 入选编辑精选；旧 primaryScene 只作溯源，zones=[] 只回一级类目池） */
+export const GROWTH_TOP10: CurationItem[] = [
+	{
+		slug: "8cheh-dsh-medit",
+		primaryScene: "fun",
+		zones: [],
+		status: "curated",
+		batch: "p0",
+		weight: 1,
+		oneLinerZh: "AI 音乐编辑器以左侧栏面板接入 DSH",
+		maxCostZh: "助手需复用 DSH 已配置的兼容模型",
+		nominatedBy: "star-scan",
+		curatedAt: "2026-12-26",
+		curatedBy: BY,
+		note: "周涨幅 Top10 #1 · AGIDSH-E-2026-0028",
+	},
+	{
+		slug: "duskriver-dsh-opencode-go",
+		primaryScene: "model",
+		zones: [],
+		status: "curated",
+		batch: "p0",
+		weight: 2,
+		oneLinerZh: "在 DSH 里使用 OpenCode Go 模型",
+		maxCostZh: "需自备 OpenCode Go API Key",
+		nominatedBy: "star-scan",
+		curatedAt: "2026-12-26",
+		curatedBy: BY,
+		note: "周涨幅 Top10 #2 · AGIDSH-E-2026-0029",
+	},
+	{
+		slug: "fb0sh-dsh-pentester",
+		primaryScene: "coding",
+		zones: [],
+		status: "curated",
+		batch: "p0",
+		weight: 3,
+		oneLinerZh: "蜂群式安全插件：5 角色预设与双图工作台",
+		maxCostZh: "含调用前拦截网关与 Burp 报文复核",
+		nominatedBy: "star-scan",
+		curatedAt: "2026-12-26",
+		curatedBy: BY,
+		note: "周涨幅 Top10 #3 · AGIDSH-E-2026-0030",
+	},
+	{
+		slug: "amlyczz-dsh-agy-link",
+		primaryScene: "coding",
+		zones: [],
+		status: "curated",
+		batch: "p0",
+		weight: 4,
+		oneLinerZh: "接入 Google Antigravity 模型",
+		maxCostZh: "需在界面内完成 Google OAuth 登录",
+		nominatedBy: "star-scan",
+		curatedAt: "2026-12-26",
+		curatedBy: BY,
+		note: "周涨幅 Top10 #4 · AGIDSH-E-2026-0031",
+	},
+	{
+		slug: "michengai-dsh-archive-manager",
+		primaryScene: "memory",
+		zones: [],
+		status: "curated",
+		batch: "p0",
+		weight: 5,
+		oneLinerZh: "查看、恢复与管理 DSH 已归档会话",
+		maxCostZh: "面向归档会话，不含在线会话操作",
+		nominatedBy: "star-scan",
+		curatedAt: "2026-12-26",
+		curatedBy: BY,
+		note: "周涨幅 Top10 #5 · AGIDSH-E-2026-0032",
+	},
+	{
+		slug: "omdsh-dev-dsh-genui",
+		primaryScene: "research",
+		zones: [],
+		status: "curated",
+		batch: "p0",
+		weight: 6,
+		oneLinerZh: "在助手回复内联渲染交互式 UI 组件",
+		maxCostZh: "需配合 dsh-ui 围栏与浏览器渲染器",
+		nominatedBy: "star-scan",
+		curatedAt: "2026-12-26",
+		curatedBy: BY,
+		note: "周涨幅 Top10 #6 · AGIDSH-E-2026-0033",
+	},
+	{
+		slug: "aureth-labs-dsh-aurabot",
+		primaryScene: "automation",
+		zones: [],
+		status: "curated",
+		batch: "p0",
+		weight: 7,
+		oneLinerZh: "给 AI 机器人设定性格声音，在 QQ、B站聊天",
+		maxCostZh: "需自备 QQ 账号并接入 OneBot 等模块",
+		nominatedBy: "star-scan",
+		curatedAt: "2026-12-26",
+		curatedBy: BY,
+		note: "周涨幅 Top10 #7 · AGIDSH-E-2026-0034",
+	},
+	{
+		slug: "tranquillitatis-lab-dsh-live-compact",
+		primaryScene: "memory",
+		zones: [],
+		status: "curated",
+		batch: "p0",
+		weight: 8,
+		oneLinerZh: "原地压缩已完成轮次并保留前缀缓存",
+		maxCostZh: "压缩范围限定为已结束的轮次",
+		nominatedBy: "star-scan",
+		curatedAt: "2026-12-26",
+		curatedBy: BY,
+		note: "周涨幅 Top10 #8 · AGIDSH-E-2026-0035",
+	},
+	{
+		slug: "drscrewdriver-dsh-prime-memory",
+		primaryScene: "memory",
+		zones: [],
+		status: "curated",
+		batch: "p0",
+		weight: 9,
+		oneLinerZh: "分层蒸馏记忆，每步前自动注入上下文",
+		maxCostZh: "后台蒸馏持续调用模型并写入本地记忆",
+		nominatedBy: "star-scan",
+		curatedAt: "2026-12-26",
+		curatedBy: BY,
+		note: "周涨幅 Top10 #9 · AGIDSH-E-2026-0036",
+	},
+	{
+		slug: "kadaliao-dsh-bots",
+		primaryScene: "model",
+		zones: [],
+		status: "curated",
+		batch: "p0",
+		weight: 10,
+		oneLinerZh: "为每个 bot 独立配置人格、模型与记忆",
+		maxCostZh: "多 bot 各自绑定模型并独立运行",
+		nominatedBy: "star-scan",
+		curatedAt: "2026-12-26",
+		curatedBy: BY,
+		note: "周涨幅 Top10 #10 · AGIDSH-E-2026-0037",
+	},
+];
+
+/** 已发布编辑判断层（146 = 136 + 周涨幅 Top10；status=curated 派生） */
+export const CURATED: CurationItem[] = [...CURATED_BASE, ...GROWTH_TOP10].map((it) => {
+	const ov = ZONE_OVERRIDES[it.slug];
+	return ov ? { ...it, ...ov } : it;
+});
+
+/** 这条精选挂哪些专区：显式 zones 优先，否则按旧 primaryScene 归并（撤并场景 → 空） */
+export function zonesOfCurationItem(it: CurationItem): ZoneSlug[] {
+	if (Array.isArray(it.zones)) return it.zones;
+	const z = ZONE_OF_LEGACY_SCENE[it.primaryScene];
+	return z ? [z] : [];
+}
+
 /** 候补（2026-12-24 已全部转正；保留空数组供门户/校验引用） */
 export const CANDIDATES: CurationItem[] = [];
 
@@ -1965,7 +2152,7 @@ export const WEEKLY_BATCHES: { id: string; date: string; slugs: string[] }[] = [
 ];
 
 /** 场景包元信息（成员由 flags.scenePack 派生；缺员显示「还有 N 件待复核」） */
-export const SCENE_PACKS: { key: string; scene: SceneSlug; zh: string; en: string; descZh: string; descEn: string }[] = [
+export const SCENE_PACKS: { key: string; scene: LegacySceneSlug; zh: string; en: string; descZh: string; descEn: string }[] = [
 	{ key: "writing", scene: "writing", zh: "场景包 · 写作与内容", en: "Scenario pack · Writing & content", descZh: "公文、小说、风格蒸馏与近期调研相关的能力整理。", descEn: "Capabilities for official documents, fiction, style distillation and recent-info research." },
 	{ key: "design", scene: "visual", zh: "场景包 · 设计与图表", en: "Scenario pack · Design & diagrams", descZh: "架构图、信息图、设计稿等图表与设计能力整理。", descEn: "Diagram and design capabilities, from architecture diagrams to deliverable design files." },
 	{ key: "memory", scene: "memory", zh: "场景包 · 记忆与上下文", en: "Scenario pack · Memory & context", descZh: "跨会话记忆项目与上下文的插件整理。", descEn: "Plugins for remembering projects and context across sessions." },

@@ -313,7 +313,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       },
       {
         "label": "业务场景数量",
-        "value": "{{stat:sceneCount}} 个业务场景（另含平台层入口）",
+        "value": "{{stat:sceneCount}} 个场景专区",
         "href": "/plugins/"
       },
       {

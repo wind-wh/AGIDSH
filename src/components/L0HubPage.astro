@@ -113,7 +113,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 			<a class="l0-stat is-total" href={L("l0")}>
 				<span class="l0-stat-n">{fmt(total)}</span>
 				<span class="l0-stat-l">{t("Plugins screened", "体检插件总数")}</span>
-				<span class="l0-stat-s">{t("22 categories · deduped by repo", "22 个分类 · 按仓库去重")}</span>
+				<span class="l0-stat-s">{t("22 tags · deduped by repo", "22 个标签 · 按仓库去重")}</span>
 			</a>
 			{VERDICTS.map((v) => (
 				<a class:list={["l0-stat", `is-${v}`]} href={buildHref({ verdict: v })} aria-current={verdict === v ? "true" : undefined}>

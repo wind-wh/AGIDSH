@@ -1,31 +1,7 @@
 /** DSH 索引 JSON 构建器（本地数据源）。
  *  TODO(数据源适配)：versions[].source.commit 当前为占位，待接入真实 commit 字段后替换。 */
 import type { SiteEntry } from "./site-data";
-
-const CATEGORY_TITLES: Record<string, { en: string; zh: string }> = {
-	"session-context": { en: "Sessions & Context", zh: "会话与上下文" },
-	"dev-workflow": { en: "Dev Workflow", zh: "开发工作流" },
-	"preset-prompt": { en: "Prompts & Skills", zh: "提示词与技能" },
-	"client-launcher": { en: "Clients & Launchers", zh: "客户端与启动器" },
-	"vision-media": { en: "Vision & Media", zh: "视觉与多媒体" },
-	"model-routing": { en: "Models & Routing", zh: "模型与路由" },
-	"ui-theme": { en: "UI & Themes", zh: "界面与主题" },
-	"notify-remote": { en: "Notifications & Remote", zh: "通知与远程" },
-	"approval-security": { en: "Approval & Security", zh: "审批与安全" },
-	"memory-knowledge": { en: "Memory & Knowledge", zh: "记忆与知识库" },
-	productivity: { en: "Productivity & Tasks", zh: "效率与任务" },
-	"subagent-multi": { en: "Subagents & Orchestration", zh: "子代理与编排" },
-	"docs-writing": { en: "Docs & Writing", zh: "文档与写作" },
-	"search-web": { en: "Search & Web Access", zh: "搜索与联网" },
-	"data-analysis": { en: "Data Analysis", zh: "数据分析" },
-	"usage-cost": { en: "Usage & Cost", zh: "用量与成本" },
-	"market-collection": { en: "Markets & Collections", zh: "市场与合集" },
-	"runtime-inject": { en: "Runtime Inject", zh: "运行时注入" },
-	"pet-fun": { en: "Pets & Fun", zh: "桌宠与娱乐" },
-	"migrate-compat": { en: "Migration & Compatibility", zh: "迁移与兼容" },
-	"learn-tutorial": { en: "Learn & Tutorial", zh: "学习与教程" },
-	other: { en: "Other", zh: "其他" },
-};
+import { l2Label } from "../data/taxonomy";
 
 export function pluginPath(e: SiteEntry, origin: string): string {
 	// 中文单语站：无语言前缀，直链真实 slug（旧 /plugins/{owner}/{short}/ 会 301 中转）
@@ -37,7 +13,7 @@ export function buildIndex(plugins: SiteEntry[], origin: string, limit?: number,
 	const cats: Record<string, { title: { en: string; zh: string } }> = {};
 	for (const p of list) {
 		for (const c of p.categories) {
-			if (!cats[c]) cats[c] = { title: CATEGORY_TITLES[c] ?? { en: c, zh: c } };
+			if (!cats[c]) cats[c] = { title: { en: l2Label(c, "en"), zh: l2Label(c, "zh-CN") } };
 		}
 	}
 	return {

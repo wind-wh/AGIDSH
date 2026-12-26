@@ -4,6 +4,7 @@ import { getEmDashCollection } from "emdash";
 import { SITE_ORIGIN } from "../utils/site-data";
 import { getCuratedCards } from "../utils/curation-data";
 import { SCENES } from "../data/scenes";
+import { TAXONOMY_L1 } from "../data/taxonomy";
 import { getPublishedCodes } from "../lib/eval/repo";
 import { artifactsForCode } from "../data/eval-artifacts";
 import { chronicleForCode } from "../data/eval-chronicles";
@@ -59,7 +60,11 @@ export const GET: APIRoute = async () => {
 		urls.push({ loc: `${SITE_ORIGIN}${u}`, priority: u === "/dsharness-guide/" ? "0.8" : "0.7" });
 	}
 
-	// 场景页（全部场景各 1 页）
+	// 一级类目页（9 个：D1–D9）
+	for (const l of TAXONOMY_L1) {
+		urls.push({ loc: `${SITE_ORIGIN}/plugins/c/${l.slug}/`, priority: "0.7" });
+	}
+	// 专区页（7 个上线专区：6 个保留改版 + 1 个新建 OPC；撤并旧场景 URL 不入表）
 	for (const s of SCENES) {
 		urls.push({ loc: `${SITE_ORIGIN}/plugins/scene/${s.slug}/`, priority: "0.7" });
 	}

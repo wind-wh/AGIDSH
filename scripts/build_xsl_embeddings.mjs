@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { pathToFileURL } from "node:url";
 
 const MODEL = process.env.EMBED_MODEL || "BAAI/bge-m3";
 const BASE = (process.env.EMBED_BASE || "https://api.siliconflow.cn/v1").replace(/\/+$/, "");
@@ -23,12 +24,16 @@ function loadKey() {
 	const m = fs.readFileSync(f, "utf8").match(/SILICONFLOW_API_KEY\s*:\s*['"]?([^'"\s]+)/);
 	return m ? m[1].trim() : "";
 }
-function loadLabels() {
-	const f = path.join(process.cwd(), "src", "data", "xsl-cat-labels.json");
+async function loadLabels() {
+	const kind = { plugin: { zh: "插件" }, client: { zh: "客户端" }, bundle: { zh: "套件" }, collection: { zh: "合集" }, skin: { zh: "皮肤" }, resource: { zh: "资源" } };
 	try {
-		return JSON.parse(fs.readFileSync(f, "utf8"));
+		const mod = await import(pathToFileURL(path.join(process.cwd(), "src", "data", "taxonomy.ts")).href);
+		const cat = {};
+		for (const l of mod.TAXONOMY_L2) cat[l.slug] = { zh: l.zh, en: l.en };
+		cat[mod.TAXONOMY_FALLBACK.slug] = { zh: mod.TAXONOMY_FALLBACK.zh, en: mod.TAXONOMY_FALLBACK.en };
+		return { kind, cat };
 	} catch {
-		return { kind: {}, cat: {} };
+		return { kind, cat: {} };
 	}
 }
 function plain(raw) {
@@ -51,7 +56,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const key = loadKey();
 if (!key) throw new Error("缺少 SILICONFLOW_API_KEY");
-const labels = loadLabels();
+const labels = await loadLabels();
 const dbPath = process.env.EMDASH_DB_PATH || path.join(process.cwd(), "data.db");
 const db = new DatabaseSync(dbPath);
 const rows = db

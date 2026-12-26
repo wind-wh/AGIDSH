@@ -1,21 +1,21 @@
 ---
-/** 插件门户（/plugins/）：场景精选入口，不是全量目录。
- *  8 段：① H1 + 搜索 + 披露 → ② 10 张场景卡 → ③ 本周值班 → ④ 编辑合集 → ⑤ 平台层横条
- *        → ⑥ 单轴 chips + 折叠 22 类型 → ⑦ 10 段场景网格 → ⑧ 页脚出口
- *  ?q= / ?type= 走 PortalResults（noindex）；空 ?q= 302 回门户；非法 ?type= 301 回门户。 */
+/** 插件门户（/plugins/）：7 个场景专区 + 9 个一级类目的精选入口，不是全量目录。
+ *  8 段：① H1 + 搜索 + 披露 → ② 7 张专区卡 → ③ 本周值班 → ④ 编辑合集 → ⑤ 9 个一级类目 + 官方客户端说明
+ *        → ⑥ 专区 chips + 折叠 21 个二级类目 → ⑦ 7 段专区网格 → ⑧ 页脚出口
+ *  ?q= / ?c=<二级 slug> / ?type=<二级 slug> 走 PortalResults（noindex）；空 ?q= 302 回门户；非法 ?type= 301 回门户。 */
 import Base from "../layouts/Base.astro";
 import CuratedCard from "./CuratedCard.astro";
 import CuratedCopyScript from "./CuratedCopyScript.astro";
 import PortalResults from "./PortalResults.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { PLUGIN_CATEGORIES, catLabel } from "../utils/categories";
-import { NAV_SCENES, SCENE_BY_SLUG, scenePath, sceneAnchor } from "../data/scenes";
+import { catLabel } from "../utils/categories";
+import { NAV_SCENES, scenePath, sceneAnchor } from "../data/scenes";
+import { TAXONOMY_L1, TAXONOMY_L2, l2Label } from "../data/taxonomy";
 import { CANDIDATES } from "../data/curation";
 import { OFFICIAL_DESKTOP } from "../data/official-desktop";
 import {
 	getCuratedCards,
 	getSceneCounts,
-	getSceneCards,
 	getNewStars,
 	getScenePacks,
 	getWeeklyBatch,
@@ -25,6 +25,7 @@ import {
 	type LibraryRow,
 } from "../utils/curation-data";
 import { getSiteStats } from "../utils/site-stats";
+import { getTaxonomyStats } from "../utils/taxonomy-data";
 
 const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
@@ -38,6 +39,9 @@ const params = Astro.url.searchParams;
 const qRaw = params.get("q");
 const q = (qRaw ?? "").trim();
 const typeRaw = (params.get("type") ?? "").trim();
+const cRaw = (params.get("c") ?? "").trim();
+const catKey = typeRaw || cRaw;
+const tstats = getTaxonomyStats();
 const portalHref = L("plugins");
 
 const cards = getCuratedCards();
@@ -46,18 +50,18 @@ const siteStats = getSiteStats();
 const totalIndexed = siteStats.plugins;
 const l1Count = cards.filter((c) => c.l1).length;
 
-const isResult = !!q || !!typeRaw;
+const isResult = !!q || !!catKey;
 let curatedHits: Card[] = [];
 let lib: { total: number; rows: LibraryRow[] } = { total: 0, rows: [] };
 if (isResult) {
-	curatedHits = q ? searchCurated(q) : cards.filter((c) => c.categories.includes(typeRaw));
-	lib = searchLibrary({ q, category: typeRaw || undefined, exclude: curatedHits.map((c) => c.slug) });
+	curatedHits = q ? searchCurated(q) : cards.filter((c) => c.categories.includes(catKey));
+	lib = searchLibrary({ q, category: catKey || undefined, exclude: curatedHits.map((c) => c.slug) });
 }
 
 /** 零结果建议：按 q 命中场景搜索词排序，取前 2 个 */
 const suggestions = (() => {
 	if (!isResult) return [];
-	const needle = (q || catLabel(typeRaw, locale) || "").toLowerCase();
+	const needle = (q || catLabel(catKey, locale) || "").toLowerCase();
 	const scored = NAV_SCENES.map((s) => {
 		let score = 0;
 		const hay = [s.nameZh, s.nameEn, s.taglineZh, s.taglineEn, ...s.searchTerms, ...s.subScenes].map((x) => String(x).toLowerCase());
@@ -82,15 +86,22 @@ const newStars = getNewStars();
 const pendingNewStars = CANDIDATES.filter((c) => c.flags?.newStar).length;
 const packs = getScenePacks();
 const batch = getWeeklyBatch(params.get("batch"));
-const entryCards = getSceneCards("entry");
-const entryScene = SCENE_BY_SLUG["entry"];
-const categories = PLUGIN_CATEGORIES.map((c) => ({
+const categories = TAXONOMY_L2.map((c) => ({
 	slug: c.slug,
-	label: catLabel(c.slug, locale),
-	count: siteStats.catCounts[c.slug] ?? c.count,
+	label: l2Label(c.slug, locale),
+	count: tstats.l2Counts[c.slug] ?? siteStats.catCounts[c.slug] ?? 0,
+}));
+const classCards = TAXONOMY_L1.map((l) => ({
+	code: l.code,
+	slug: l.slug,
+	zh: l.zh,
+	en: l.en,
+	tagline: l.tagline,
+	count: tstats.l1Counts[l.code] ?? 0,
 }));
 
 const detailHref = (slug: string) => L(`plugins/${slug}`);
+const classHref = (slug: string) => L(`plugins/c/${slug}`);
 const sceneHref = (slug: string) => L(scenePath(slug as any));
 const troubleHref = L("troubleshooting");
 const evalHref = L("evaluation");
@@ -111,10 +122,10 @@ const evText = (c: Card) =>
 				: "Nominated · untested";
 const evClass = (c: Card) => (c.evidence === "l1" ? "is-l1" : c.evidence === "warn" ? "is-warn" : "is-nom");
 const nameOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
-const title = zh ? "插件精选：按工作场景整理" : "Curated plugins: organized by work scene";
+const title = zh ? "插件精选：按场景专区与一级类目整理" : "Curated plugins: organized by zone and category";
 const description = zh
-	? `精选 ${cards.length} 个 DeepSeek Harness 插件：编辑筛选 + L0 静态体检，按 10 个工作场景整理；全量 ${totalIndexed.toLocaleString("en-US")} 条可搜。`
-	: `${cards.length} curated DeepSeek Harness plugins organized by work scene — editorial selection + L0 static screening; all ${totalIndexed} indexed plugins stay searchable.`;
+	? `精选 ${cards.length} 个 DeepSeek Harness 插件：编辑筛选 + L0 静态体检，按 ${NAV_SCENES.length} 个场景专区与 ${TAXONOMY_L1.length} 个一级类目整理；全量 ${totalIndexed.toLocaleString("en-US")} 条可搜。`
+	: `${cards.length} curated DeepSeek Harness plugins organized by ${NAV_SCENES.length} zones and ${TAXONOMY_L1.length} categories — editorial selection + L0 static screening; all ${totalIndexed} indexed plugins stay searchable.`;
 ---
 
 {
@@ -123,7 +134,7 @@ const description = zh
 			zh={zh}
 			locale={locale}
 			q={q}
-			type={typeRaw}
+			type={catKey}
 			curatedHits={curatedHits}
 			lib={lib}
 			suggestions={suggestions}
@@ -161,19 +172,19 @@ const description = zh
 					<a class="pt-allcard" href={L("plugins/all")} data-px="library_dir_click" data-px-props={JSON.stringify({ src: "portal_hero" })}>
 						<span class="pt-allcard-kicker">ALL INDEXED · 全库目录</span>
 						<span class="pt-allcard-title">全库插件目录 · {totalIndexed.toLocaleString("en-US")} 条 →</span>
-						<span class="pt-allcard-sub">按 {siteStats.categories} 个分类浏览全部在库插件，含未入选条目</span>
+						<span class="pt-allcard-sub">按 {TAXONOMY_L1.length} 个一级类目 / {TAXONOMY_L2.length} 个二级类目浏览全部在库插件，含未入选条目</span>
 					</a>
 					</div>
 					<p class="pt-disclosure">
 						{t(
-							`Curated ${cards.length} = editorial selection + L0 static screening; only ${l1Count} have an L1 hands-on report.`,
-							`精选 ${cards.length} = 编辑筛选 + L0 静态体检；L1 实测只有 ${l1Count} 条。`,
+							`Curated ${cards.length} = editorial selection + L0 static screening; 99-star pool is derived from repository stars ≥ 99; only ${l1Count} have an L1 hands-on report.`,
+							`精选 ${cards.length} = 编辑筛选 + L0 静态体检；99 星池由仓库星数 ≥ 99 自动派生；L1 实测只有 ${l1Count} 条。`,
 						)}
 					</p>
 					<details class="pt-criteria" id="pt-criteria">
 						<summary>{t("How we curate ▾", "怎么被收录 ▾")}</summary>
 						<ul>
-							<li>{t("In the index, installable, stars ≥ 100, readable description; an editor wrote the one-line function note and known cost — no selection verdicts.", "在库、可安装、star ≥ 100、有可读简介；编辑写过一句话功能叙述与已知代价，不写选型结论。")}</li>
+							<li>{t("In the index, installable, stars ≥ 99, readable description; an editor wrote the one-line function note and known cost — no selection verdicts.", "在库、可安装、star ≥ 99、有可读简介；编辑写过一句话功能叙述与已知代价，不写选型结论。")}</li>
 							<li>{t("L0 static screening must be pass or warn; risk / unchecked stay out. L0 pass is not a security guarantee.", "L0 静态体检为 pass 或 warn；risk / unchecked 不进池。L0 通过 ≠ 安全。")}</li>
 							<li>
 								{t(`Only ${l1Count} plugins have an L1 hands-on report — see `, `L1 实测只有 ${l1Count} 条，报告见 `)}
@@ -191,11 +202,11 @@ const description = zh
 							<span class="pt-kicker">BY THE JOB</span>
 							<h2 id="pt-scenes-title">{t("Pick by the job on your desk", "按你手上的活找")}</h2>
 						</div>
-						<span class="pt-sec-note">{NAV_SCENES.length} 个场景 · S10 为次要</span>
+						<span class="pt-sec-note">{NAV_SCENES.length} 个场景专区 · Z0 为旗舰、Z5 为次要</span>
 					</div>
 					<div class="pt-scene-grid">
 						{NAV_SCENES.map((s) => (
-							<article class:list={["pt-scene", s.isSecondary && "is-secondary"]} style={`--sc:${s.color}`}>
+							<article class:list={["pt-scene", s.isFlagship && "is-flagship", s.isSecondary && "is-secondary"]} style={`--sc:${s.color}`}>
 								<a
 									class="pt-scene-main"
 									href={sceneHref(s.slug)}
@@ -215,7 +226,7 @@ const description = zh
 										<a href={`#${sceneAnchor(s.slug)}`}>{t(`See all ${counts[s.slug] || 0}`, `查看全部 ${counts[s.slug] || 0} 个`)}</a>
 									</li>
 									<li>
-										<a href={sceneHref(s.slug)}>{t("Scene page", "场景页")}</a>
+										<a href={sceneHref(s.slug)}>{t("Zone page", "专区页")}</a>
 									</li>
 									<li>
 										<a href={troubleHref}>{t("Troubleshooting", "踩坑手册")}</a>
@@ -308,35 +319,36 @@ const description = zh
 					</div>
 				</section>
 
-				{/* ⑤ 平台层横条 */}
-				{entryCards.length > 0 && entryScene && (
-					<section class="pt-entry" aria-labelledby="pt-entry-title" style={`--sc:${entryScene.color}`}>
-						<div class="pt-sec-head">
-							<div>
-								<span class="pt-kicker">{t("PLATFORM LAYER · NOT A WORK SCENE", "平台层 · 不是工作场景")}</span>
-								<h2 id="pt-entry-title">{t("Entries & distribution", "入口与分发")}</h2>
-							</div>
-							<a class="pt-sec-link" href={sceneHref("entry")}>
-								{t(`All ${entryCards.length} →`, `全部 ${entryCards.length} 张 →`)}
+				{/* ⑤ 一级类目 + 官方桌面客户端说明 */}
+				<section class="pt-l1" id="pt-l1" aria-labelledby="pt-l1-title">
+					<div class="pt-sec-head">
+						<div>
+							<span class="pt-kicker">BY CATEGORY</span>
+							<h2 id="pt-l1-title">{t("Or browse by category", "或按一级类目找")}</h2>
+						</div>
+						<span class="pt-sec-note">{t(`${classCards.length} categories · 1 primary category per plugin`, `${classCards.length} 个一级类目 · 每插件只设 1 个主分类`)}</span>
+					</div>
+					<div class="pt-l1-grid">
+						{classCards.map((c) => (
+							<a class="pt-l1-card" href={classHref(c.slug)} data-px="class_card_click" data-px-props={JSON.stringify({ l1: c.code, src: "portal" })}>
+								<span class="pt-l1-code">{c.code}</span>
+								<b>{zh ? c.zh : c.en}</b>
+								<span class="pt-l1-tag">{c.tagline}</span>
+								<span class="pt-l1-count">{t(`${c.count.toLocaleString("en-US")} plugins`, `${c.count.toLocaleString("en-US")} 条命中`)}</span>
 							</a>
+						))}
+					</div>
+					<div class="pt-official-bar">
+						<div>
+							<b>官方桌面客户端（DeepSeek 出品）不混在下方第三方精选池里</b>
+							<span>官网安装包当前 v{OFFICIAL_DESKTOP.installerVersion}（{OFFICIAL_DESKTOP.verifiedAt} 核对），支持 Windows 64 位与 macOS Apple 芯片；第三方社区客户端 / 市场条目在「入口与生态」一级类目单独陈列。</span>
 						</div>
-						<div class="pt-official-bar">
-							<div>
-								<b>官方桌面客户端（DeepSeek 出品）不混在下方第三方精选池里</b>
-								<span>官网安装包当前 v{OFFICIAL_DESKTOP.installerVersion}（{OFFICIAL_DESKTOP.verifiedAt} 核对），支持 Windows 64 位与 macOS Apple 芯片；下方卡片是社区客户端 / 市场等第三方条目。</span>
-							</div>
-							<div class="pt-official-links">
-								<a href={OFFICIAL_DESKTOP.guideHref}>官方桌面端指南 →</a>
-								<a href={OFFICIAL_DESKTOP.downloadPageUrl} target="_blank" rel="noopener">官网下载 ↗</a>
-							</div>
+						<div class="pt-official-links">
+							<a href={OFFICIAL_DESKTOP.guideHref}>官方桌面端指南 →</a>
+							<a href={OFFICIAL_DESKTOP.downloadPageUrl} target="_blank" rel="noopener">官网下载 ↗</a>
 						</div>
-						<div class="pt-entry-grid">
-							{entryCards.map((c, i) => (
-								<CuratedCard card={c} zh={zh} locale={locale} src="entry" pos={i + 1} compact />
-							))}
-						</div>
-					</section>
-				)}
+					</div>
+				</section>
 
 				{/* ⑥ chips + 折叠类型 */}
 				<nav class="pt-chips" aria-label={t("Scenes", "场景")}>
@@ -351,10 +363,10 @@ const description = zh
 					))}
 				</nav>
 				<details class="pt-types">
-					<summary>{t("By technical type (for developers)", "按技术类型找（给开发者）")}</summary>
+					<summary>{t(`By sub-category (${categories.length})`, `按二级类目找（${categories.length} 个）`)}</summary>
 					<div class="pt-type-list">
 						{categories.map((c) => (
-							<a href={`${portalHref}?type=${c.slug}`}>
+							<a href={`${portalHref}?c=${c.slug}`}>
 								{c.label} <i>{c.count.toLocaleString("en-US")}</i>
 							</a>
 						))}
@@ -364,10 +376,13 @@ const description = zh
 				{/* ⑦ 场景精选网格 */}
 				<div class="pt-groups">
 					{NAV_SCENES.map((s) => {
-						const list = cards.filter((c) => c.scene === s.slug);
+						const rawList = cards.filter((c) => c.zones.includes(s.slug));
+						const list = s.slug === "opc-one-person"
+							? [...rawList].sort((a, b) => (a.opcSegment ?? 9) - (b.opcSegment ?? 9) || a.weight - b.weight)
+							: rawList;
 						if (!list.length) return null;
 						return (
-							<section class:list={["pt-group", s.isSecondary && "is-secondary"]} id={sceneAnchor(s.slug)} style={`--sc:${s.color}`}>
+							<section class:list={["pt-group", s.isFlagship && "is-flagship", s.isSecondary && "is-secondary"]} id={sceneAnchor(s.slug)} style={`--sc:${s.color}`}>
 								<div class="pt-group-head">
 									<h2>
 										<span class="pt-group-no">{s.id}</span>
@@ -375,7 +390,7 @@ const description = zh
 										<small>{t(`Curated ${list.length}`, `已精选 ${list.length}`)}</small>
 										{s.isSecondary && <em>{t("Secondary", "次要")}</em>}
 									</h2>
-									<a href={sceneHref(s.slug)}>{t("Scene guide →", "看场景页 →")}</a>
+									<a href={sceneHref(s.slug)}>{t("Zone page →", "看专区页 →")}</a>
 								</div>
 								<p class="pt-group-desc">{zh ? s.descZh : s.descEn}</p>
 								<div class="pt-grid">
@@ -395,7 +410,7 @@ const description = zh
 						<a href={nominationMailto} data-px="nomination_click" data-px-props={JSON.stringify({ src: "portal_footer" })}>{t("Nominate a plugin", "提名插件")}</a>
 						<a href={correctionMailto} data-px="correction_click" data-px-props={JSON.stringify({ page: "portal" })}>{t("Report an error", "纠错")}</a>
 						<a href={evalHref}>{t("Evaluation method", "评测方法")}</a>
-						<button type="button" class="pt-foot-btn" data-fish-ask={zh ? "帮我按工作场景挑一个 DSH 插件，我平时主要做什么？" : "Help me pick a DSH plugin by job scene."}>{t("Ask the fish", "问小鱼")}</button>
+						<button type="button" class="pt-foot-btn" data-fish-ask={zh ? "帮我按场景专区或一级类目找一个 DSH 插件，我平时主要做什么？" : "Help me find a DSH plugin by zone or category."}>{t("Ask the fish", "问小鱼")}</button>
 						<a href="#pt-search">{t(`Search all ${totalIndexed.toLocaleString("en-US")} →`, `在 ${totalIndexed.toLocaleString("en-US")} 条里搜 →`)}</a>
 					</div>
 					<p class="pt-foot-note">
@@ -469,10 +484,11 @@ const description = zh
 	.pt-sec-link:hover { text-decoration: underline; }
 
 	/* ② 场景卡 */
-	.pt-scene-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.55rem; }
+	.pt-scene-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; }
 	.pt-scene { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--color-border); border-left: 2px solid var(--sc, var(--color-accent)); border-radius: 0; background: var(--color-surface); }
 	.pt-scene:hover { border-color: var(--sc, var(--color-accent)); }
 	.pt-scene.is-secondary { background: color-mix(in srgb, var(--sc, #94a3b8) 8%, var(--color-surface)); }
+	.pt-scene.is-flagship { border-left-width: 4px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc, #ffb020) 32%, transparent); }
 	.pt-scene-main { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; padding: 0.65rem 0.7rem 0.5rem; color: inherit; text-decoration: none; }
 	.pt-scene-no { font-family: ui-monospace, monospace; font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; color: var(--sc, var(--color-accent-ink)); }
 	.pt-scene-name { margin: 0; font-size: 0.92rem; font-weight: 750; line-height: 1.3; }
@@ -521,9 +537,16 @@ const description = zh
 	.pt-pack-pending { font-size: 0.64rem; color: var(--color-text-muted); border: 1px dashed var(--color-border); padding: 0.02rem 0.3rem; }
 	.pt-col-note { margin: 0.4rem 0 0; font-size: 0.68rem; color: var(--color-text-muted); }
 
-	/* ⑤ 平台层 */
-	.pt-entry-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
-	@media (max-width: 759px) { .pt-entry-grid { grid-template-columns: 1fr; } }
+	/* ⑤ 一级类目 */
+	.pt-l1-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+	@media (max-width: 1023px) { .pt-l1-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 759px) { .pt-l1-grid { grid-template-columns: 1fr; } }
+	.pt-l1-card { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.7rem; border: 1px solid var(--color-border); border-left: 3px solid var(--color-accent); background: var(--color-surface); color: inherit; text-decoration: none; min-width: 0; }
+	.pt-l1-card:hover { border-color: var(--color-accent); background: var(--color-surface-2); }
+	.pt-l1-code { font-family: ui-monospace, monospace; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; color: var(--color-text-muted); }
+	.pt-l1-card b { font-size: 0.92rem; font-weight: 750; }
+	.pt-l1-tag { font-size: 0.72rem; line-height: 1.5; color: var(--color-text-muted); }
+	.pt-l1-count { font-size: 0.68rem; color: var(--color-text-secondary); }
 
 	/* ⑥ chips + 类型 */
 	.pt-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1.6rem; }
@@ -538,6 +561,7 @@ const description = zh
 
 	/* ⑦ 场景网格 */
 	.pt-group { margin-top: 1.6rem; scroll-margin-top: 5rem; }
+	.pt-group.is-flagship > .pt-group-head { border-left-width: 4px; }
 	.pt-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 0.8rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--color-border); border-left: 2px solid var(--sc, var(--color-accent)); padding-left: 0.55rem; }
 	.pt-group-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; }
 	.pt-group-no { font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 700; color: var(--sc, var(--color-accent-ink)); }
