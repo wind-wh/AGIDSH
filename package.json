@@ -32,13 +32,15 @@
     "px:week": "node scripts/metrics-report.mjs --week",
     "check:site": "node scripts/site-selfcheck.mjs",
     "validate:guide": "node scripts/validate-guide.mjs",
-    "test:guide": "node --test src/data/guide/legacy-redirects.test.mjs && node scripts/validate-guide.selftest.mjs"
+    "test:guide": "node --test src/data/guide/legacy-redirects.test.mjs && node scripts/validate-guide.selftest.mjs",
+    "postinstall": "node scripts/patch-em-analytics-hub.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.5",
     "@astrojs/react": "^7.0.0",
     "astro": "^7.3.2",
-    "emdash": "^1.7.0",
+    "em-analytics-hub": "^0.3.0",
+    "emdash": "^1.8.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
