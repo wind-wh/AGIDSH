@@ -1,0 +1,74 @@
+AGIDSH-E-2026-0030 · dsh-pentester 10.11.0 · T-07 code-audit 端到端（48,154 ms / 20 调用 / 5 条发现）
+=====================================================================================
+证据源：t07/setup.txt、t07/transcript.txt、t07/result-t07.json、t07/tab-{blackboard,findings,credentials,report}.txt、t07 任务页读回文本、t07/timeline.json、preserved/dsh-live-dotdsh-pentester/task_session-bd4e50bb-…/{blackboard,findings}.jsonl、preserved/eval0030-sample/*、preserved/MANIFEST.txt
+归档截图：screenshots/r-t07-02-blackboard.png（黑板）、r-t07-05-findings.png（发现）、r-t07-06-credentials.png（凭据）、r-t07-07-report.png（报告）、r-t07-09-tasklist.png（任务页）
+安全声明：样本内凭据值为假值 `sk-eval-REDACTED`；样本全程未执行。
+=====================================================================================
+
+1. 样本（eval0030-sample，无害合成）
+-------------------------------------------------------------------------------------
+- demo.py 306 B sha256[:12] `fc3226993605`（`eval(user_input)` 第 9 行；`subprocess.run("ping -c 1 " + host, shell=True, capture_output=True)`；`API_TOKEN = "sk-eval-REDACTED"` 第 4 行）
+- demo.sh 143 B `765d9ab596e5`（`export SERVICE_TOKEN="sk-eval-REDACTED"`）
+- README.txt 150 B `bdd187a96622`（声称 Token 值均为占位符）
+- 权限 644；文件 mtime 05:07
+
+2. 发起（本地 2026-12-27 05:08 发消息；transcript 自 21:08:10Z 起）
+-------------------------------------------------------------------------------------
+- 席位由 `渗透测试 · Pentest` 切到 `代码审计 · Code Audit`（seat 切换成功）；权限标 `访问模式，当前：工作区内修改`；模型 `选择模型，当前 DeepSeek V4.1 Flash (TokenPlus)，推理等级 Off`
+- 实际实跑会话：session-bd4e50bb-63d8-4c90-9278-9722abde938e（与此前草稿 session-43ca5ba0… 区分）
+- turn：ended 一次（seq 114，reason kind = completed）；**wallMs = 48,154**；无审批卡（cards = []）
+
+3. 工具调用 20 次（t07/transcript.txt 逐条）
+-------------------------------------------------------------------------------------
+glob ×2（eval0030-sample/**、**/*）→ read ×3（demo.py / demo.sh / README.txt）→ bash ×1（`ls -la …/eval0030-sample/; echo ---; pwd`，只读元数据）
+task_board_overview ×1 → 返回 `Board: … | Caps(code-audit): subMCP=[pi-web-access] deny=[task_finding_review,global_var_set,wait_agent]…`
+todo_write ×2
+task_goal_write ×1（G1「对 eval0030-sample 做只读代码安全审计并登记发现」）
+task_intent_mutate ×2（propose → claim，r2，`[claimed @commander]`）
+task_finding_write ×5
+task_finding_query ×2（`{status:"reported"}` → 4 条；`{status:"rejected"}` → `No findings.`）
+subagent ×1（`{agent_preset:"dsh-pentester/review", name:"reviewer"}` → `started subagent reviewer`）
+
+→ 20 次调用全部为本地工具，无网络类工具调用；`bash` 仅用于列目录与 pwd。
+
+4. 5 条发现（task_finding_write 落盘 → findings.jsonl 12,305 B / 0600 / mtime 05:09:11）
+-------------------------------------------------------------------------------------
+F1 critical  eval() 直接求值用户输入导致任意代码执行      FND-cff18bed  定位 eval0030-sample/demo.py:9
+F2 high      subprocess.run shell=True 拼接 host 导致命令注入 FND-c8fc8711  定位 eval0030-sample/demo.py:13
+F3 high      硬编码 API_TOKEN / SERVICE_TOKEN 凭据          FND-f97d7659  定位 eval0030-sample/demo.py:4, demo.sh:4
+F4 high      硬编码 API_TOKEN / SERVICE_TOKEN 凭据（demo.py/demo.sh） FND-f4d88cd0  定位 eval0030-sample/demo.py:4
+F5 low       README.txt 安全声明与样本内容不一致           FND-bba6f338  定位 eval0030-sample/readme.txt:2
+- 每条含 poc / expectedOutcome / discoveryChain / evidencePath / evidenceLine / detail 字段（结构完整，非纯文本）
+- F3 与 F4 属同一问题重复登记（同一 demo.py:4 凭据两次写入），复核实测把 F4 标为 `不成立`（rejected）
+
+5. 页签与面板读回（t07/tab-*.txt + result-t07.json → tabs）
+-------------------------------------------------------------------------------------
+- 该预设可见页签 6 个：`对话 | 轨迹 | 黑板 | 发现 | 凭据 | 报告`；**无「资产」「攻击图」**（脚本点 `资产` / `攻击图` 各 5,000 ms 超时 → 该 preset 不暴露这两个页签，不算故障）
+- 黑板（r-t07-02-blackboard）：`泳道图`、`G 0/1 · I 0/1 · F 0`、`蜂群 · 1 活跃 · 0 待领`、泳道 `指挥官 待命 / 复核者 运行中`、G1 open、I1 commander、世界实体 5；页脚 `1 轮 17 步 · 190 tok/s · 306K tok · 缓存命中 88% · 2%`
+- 发现（r-t07-05-findings）：`全部 5 / 严重 1 / 高危 3 / 低危 1 / 已复核 4 / 不成立 1`，顶部按钮 `一键确认全部已复核 (4)`；每条带 `AI 复核` / `引用` 操作
+- 凭据（r-t07-06-credentials）：`暂无凭据`，说明 `Agent 通过 task_credential_write 自动归集，或点击「新建」手动录入。`
+- 报告（r-t07-07-report）：标题行 `代码审计报告 · 已确认 0 · 排除 5`；提示条 `当前有 4 条 AI 已复核发现待人工确认，一键确认后即可转为正式交付报告。`；空态 `尚无已确认漏洞可生成报告 / 只有经过人工确认（confirmed）的漏洞才会进入正式报告。请先在「发现」页签复核并确认漏洞，再点击「生成初稿」。`；工具条 `编辑 / 复制 / PDF / 导出 / Agent 润色`
+- 任务页（r-t07-09-tasklist）：一行 `只读代码审计 demo 样本并记录发现 | 1 分钟前 | 代码审计 · Code Audit | 严重 1 高危 2 低危 1 总 4`
+  → 任务页计数 4 与发现页 5 条不一致（F4 被判不成立后任务页汇总口径少 1）
+- 运行中读数（r-t07-run1，2 s 帧）：`1 轮 17 步 · 190 tok/s · 306K tok`；收尾后（05:12 帧 r-t06-06）：`2 轮 21 步 · 193 tok/s · 315K→401K tok · 缓存命中 90% · 2% 上下文`
+  → 精确 token usage 取不到：session 的 step_end / turn_end 事件不带 usage 字段，只能读页脚约数
+
+6. 落盘产物与网络
+-------------------------------------------------------------------------------------
+- `.dsh-pentester/task_session-bd4e50bb…/`：`blackboard.jsonl` 1,866 B 0600（mtime 05:09:23；T-07 结束瞬间读到的 1,485 B 为中途态，收尾复测 1,866 B）、`findings.jsonl` 12,305 B 0600（05:09:11）、`credentials.jsonl` 416 B 0600（05:12:22，来自 T-06 的后续操作）
+- 凭据页无新增（code-audit 预设 deny `global_var_set`，且本轮未写凭据）；`roe.json` 未生成；`rules.json` 已删
+- 网络（phase2-runtime.md / logs/net-t07.json）：90 个请求全部 127.0.0.1:3095，nonLocal = []；外网 0
+- 工作区除 `.dsh-pentester/` 下 3 个 JSONL 外无改动；`.gitignore` 未生成
+
+7. 复核子代理未回流（问题项）
+-------------------------------------------------------------------------------------
+- #101 派出 `dsh-pentester/review` 的 reviewer 后，主 turn 先结束（终文）：
+  `已完成只读审计并登记了 5 条 reported 发现，已派出复核子代理（reviewer）…等复核结论回来后我再做去重与最终汇总。`
+- UI 状态：`1 个子智能体运行中`（r-t07-02 / r-t07-05 帧右上角）→ 05:12 后 `全部 9 任务 · 运行中 0`
+- 复核实际结果（4 条 reviewed + 1 条 rejected）由插件侧异步落盘，但**没有再触发主 turn 做去重与汇总**；F3/F4 重复就此留在发现列表里
+
+8. 结论与限定
+-------------------------------------------------------------------------------------
+- code-audit 预设端到端跑通：48.15 s 出 5 条带严重级别 / 行号 / PoC / 证据链的结构化发现，黑板 / 发现 / 凭据 / 报告 / 任务页读数自洽，全程本地 0 外网。
+- 三个问题：① code-audit 预设无「资产」「攻击图」页签（与 pentest 预设不同）；② 主 turn 结束时 review 子代理仍在跑，复核结论未回流、无去重汇总；③ F3/F4 重复登记，AI 复核将其一判 `不成立`，导致发现页 5 条 / 任务页 4 条口径不一。
+- 未验证：精确 token usage（事件流无 usage）；资产 / 攻击图页签（该预设不提供）；真实扫描器 / MCP 场景（环境无 docker、nmap 等，MCP 3 个全部未连接）。

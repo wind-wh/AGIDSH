@@ -1,0 +1,60 @@
+AGIDSH-E-2026-0030 · dsh-pentester 10.11.0 · T-01 面板入口 / 5 页签 / 重载与重启 / headless 差异
+=====================================================================================
+被测：dsh-pentester@10.11.0（超节点版本串 v10.11.0#dc10256），DSH 0.3.0-rc.4，WSL Ubuntu uwind，Node v24.22.3 / pnpm 12.29.0
+web 端口：http://127.0.0.1:3095（127.0.0.1 绑定）；headless profile 单独安装
+证据源：t01/result-t01.json、t01/restarts.json、t01/r3-r3start2.json、t01/mcp-status.json、t01/draft.txt、t01/hl/h-{A-notp,B-withkeys,C-withkeys}.{rc,ms,out,err}、t01/presets-mcp.txt、logs/net-t01.json
+归档截图：screenshots/r-t01-01-entry.png（入口帧）、r-06-tab-presets.png（Agent 预设页）、r-17-presets-bottom-mcp.png（预设页底 · MCP 区块）、r-t08-01-panel-reloaded.png（T-08 轮重载后的同一面板）
+=====================================================================================
+
+1. 入口与页签（web，04:47 重启后）
+-------------------------------------------------------------------------------------
+- 面板标题行：`渗透测试 | v10.11.0#dc10256 | 新建`；waitPanelMs = 3,092
+- 页签 5 个，顺序：`任务` / `资产` / `知识库` / `拦截` / `Agent 预设`；默认选中 `任务`
+- 任务页空态：`全部 0 / 运行中 0 / 已置顶 0 / 已归档 0`，正文 `暂无任务。只有本插件的四个预设下的会话算任务。`
+  → 判读要点：任务列表只认插件 4 个预设下的会话，普通会话不进任务页（与 T-07 任务页出现一行 `只读代码审计 demo 样本并记录发现` 互证）。
+- 头部主按钮：`新建`（aria 为空串，无副标题）；toasts = []
+
+2. 草稿 composer（未发消息的草稿态）
+-------------------------------------------------------------------------------------
+- 输入框占位：`描述你想要构建的内容, / 调用指令, @ 文件或对话`；默认占位文本 `对xxx开展授权渗透测试。`
+- 席位（seat）：`渗透测试 · Pentest`；工作区标签 `dsh-live`；权限标签 `工作区内修改`
+- 模型按钮（修复后）：`选择模型，当前 DeepSeek V4.1 Flash (TokenPlus)，推理等级 Off`
+- draftMs = 3,237；盘上 draft 会话 3 个（preset 均为 `dsh-pentester/pentest`）：session-a382656d-e4df-44b8-bf5e-ec81d1fe1a2f、session-ff34cc25-8816-4988-8062-5a60cfddce4f、session-8341bce0-8d15-4d57-ba1a-75d841488d2a
+- consoleErr = []；pageErrors 1 条：`Error: uiConversation.binding: unknown session "session-a382656d-e4df-44b8-bf5e-ec81d1fe1a2f"`
+  → 属宿主 UI 对草稿会话的绑定噪音（草稿会话未进 DSH 会话库），非插件自身报错。
+- 网络：166 请求全部命中 127.0.0.1:3095（200 × 165、303 × 1），failed = []，externalHosts = []，nonLocalRequests = []
+
+3. 重载复验 2 轮（DOM 就绪 + 总耗时）
+-------------------------------------------------------------------------------------
+轮 1：reload → DOM 40 ms；总 1,394 ms；标题串 = `渗透测试 | v10.11.0#dc10256 | 新建`；5 页签齐 → ok
+轮 2：reload → DOM 42 ms；总 1,278 ms；同上 → ok
+→ 判读：刷新后页签结构稳定，无丢页签、无回退到宿主默认页。
+
+4. 进程重启 3 次（04:40 → 04:48）
+-------------------------------------------------------------------------------------
+- n1：banner 04:40:09，ready ≈ 1 s（1 s 步长轮询）；无 TOKENPLUS_API_KEY、有 DEEPSEEK_API_KEY；日志 2 行 179 B，fatal/uncaught = 0
+- n2：banner 04:47:55，ready 3,165 ms；重登后 header/tabs/任务页空态同前，pageErrors 0，consoleErr 0
+- n3：banner 04:48:19，ready 3,393 ms；同上（登录口令行重建）
+- 每次停服：kill 2 个 pid → 1 s 内端口 curl=000（r3a、r3b 两轮）
+- 重启后盘上草稿会话仍在（3 个 dsh-pentester/pentest draft）
+
+5. headless profile：能跑，但不组合预设
+-------------------------------------------------------------------------------------
+- 安装/启动：web 与 headless 两个 profile 各自安装（装后 dump-config web 1,444 行 / headless 435 行）
+- h-A（无 TOKENPLUS_API_KEY）：rc = 1，3,368 ms，stderr 345 B，首行
+  `dsh: MISSING_CREDENTIAL: llm-pi-ai: no credential for provider route "tokenplus"; its profile resolves TOKENPLUS_API_KEY, which is not set — store TOKENPLUS_API_KEY through the credentials service (the web Models page writes it) or export it, and remove apiKey`
+- h-B / h-C（补 key 后）：rc = 0，3,412 ms / 3,282 ms，stdout = `OK`（3 B），stderr 0 B
+- 关键边界（前置确认，见 phase1-install.md / phase2-runtime.md）：headless 入口 resolveAgent() 的 assertAdoptable 拒 `agentPreset !== null`；
+  实测用 `--patch` 把 registry default 设成 `dsh-pentester/pentest` 后，system 仍为 3,448 字符通用「You are a coding agent…」，tools 24 个，guard 未挂载。
+  → 因此 T-03..T-07 的 guard / 规则 / 预设能力全部在 web 会话内实测；headless 只验到「装得上、跑得通单轮」。
+
+6. 依赖与降级面
+-------------------------------------------------------------------------------------
+- MCP 服务器 3 个，t01/mcp-status.json 记录全部 `未连接`：`fofax 未连接：fofax`、`hackerone 未连接：hackerone`、`corzex-pentest 未连接：corzex-pentest`
+  → 未连接时面板仍可进入，预设页底给出提示「MCP 服务器 3」+ 添加服务器入口；未阻断面板其它页签。
+- 宿主 PATH：docker / nmap / sqlmap / nuclei / gobuster / ffuf 全部 NOT_FOUND；python3 = /usr/bin/python3
+  → 无外部扫描器可用，T-07 代码审计走只读静态路径（样本未执行）。
+
+7. 归属说明
+-------------------------------------------------------------------------------------
+T-01 相关截图登记于本产物；T-08（负样本 + web 重载）的 `r-t08-01-panel-reloaded.png` 一并附在末位，供对照「重载后面板仍可用」。

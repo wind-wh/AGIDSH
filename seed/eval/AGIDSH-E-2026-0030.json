@@ -1,0 +1,609 @@
+{
+  "evalCode": "AGIDSH-E-2026-0030",
+  "pluginRef": "fb0sh-dsh-pentester",
+  "pluginName": "dsh-pentester",
+  "repo": "https://github.com/fb0sh/dsh-pentester",
+  "npm": "dsh-pentester",
+  "author": "fb0sh（GitHub 单一维护者 fb0sh <fb0sh@outlook.com>；仓库 202★ / 55 fork / 8 open issues，2026-08-19 建；站内同 slug 记录 license 字段 NOASSERTION、stars 124）；npm 发布由 GitHub Actions OIDC 完成（_npmUser = GitHub Actions <npm-oidc-no-reply@github.com>，dist.attestations 2 条：publish v0.1 + SLSA provenance v1）",
+  "license": "MIT（package.json 与 npm license 字段声明；随包 LICENSE 仅 231 B / 7 行，文本截断——缺权利枚举段、保留声明段与 AS-IS 免责段，GitHub licensee 判 NOASSERTION，站内记录同判 NOASSERTION；唯一运行时依赖 @resvg/resvg-wasm@2.6.2 为 MPL-2.0；随包 JetBrains Mono 字体 ×2 附 SIL OFL 1.1）",
+  "versionEvaluated": "10.11.0",
+  "commit": "879f20235b5f114a7acefab8c207cefb3581d28a（= tag dsh-pentester-v10.11.0 = npm 10.11.0 的 gitHead 与 SLSA provenance gitCommit；不是 main HEAD fbaf8d78a90b —— main 领先 2 提交（1d36077b9bd0 version-check 缓存 TTL 与候选筛选加固、fbaf8d78a90b 任务行 context-menu 尺寸修复，仅 src/docs/test，未进 10.11.0，不触 lib/））",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-27",
+  "recheckDue": "2027-03-27",
+  "dshVersion": "0.3.0-rc.4",
+  "environment": "Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4（web 127.0.0.1:3095 + headless）· Playwright 1.66.1 + chrome-headless-shell 1259 · 1440×900 · Python 3.14.4（内置 HackerOne MCP 依赖）；评测机无 Docker / Kali / nmap / sqlmap / nuclei / gobuster / ffuf / fofax / corzex-pentest / HackerOne 凭据；web 侧模型经 harness overlay tokenplus-1214（agent-default-model: tokenplus/deepseek/deepseek-v4.1-flash-1214，TOKENPLUS_API_KEY 由启动脚本注入环境变量、不打印）+ 默认 deepseek-official；harness 启动脚本带 umask 077（运行期 JSONL 实测 0600 的前提）；凭据探针值为占位假串 sk-eval-REDACTED，全程 0 真实密钥；8 条 T 全程 0 外网请求",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "warn",
+        "note": "无 P0 / P1（静态扫描 0 eval / 0 后门 / 0 遥测 / 0 密钥，82 个 .js + 1 .mjs 全可读）；P2×8：P2-1 规则文件 ~/.dsh/dsh-pentester/rules.json 不在 guard 保护名单，模型覆写为空规则可自解锁——实测限定：默认 workspace-write 下被 DSH 沙箱拒（Read-only file system，不可利用），仅「完全权限」或用户批准沙箱提权时成立（覆写 35 B → sleep 3 s → 同命令放行）；P2-2 shell 写检测为正则 + 字面量（拼接 / 变量 / 通配可绕）；P2-3 findings 保护豁免按工具名前缀 task_finding_*；P2-4 77 个 typert RPC 插件层无 owner 校验（grep isOwner / requireOwner = 0，依赖宿主鉴权，非 owner 调用未验证）；P2-5 任务凭据 credentials.jsonl 明文落工作区、模型 cat 不被 guard 拦（isError=false 回显明文）、面板删除只追加 retract 行不抹明文（416 B 仍含 upsert 明文）、不写 .gitignore；P2-6 卸载不清理（~/.dsh/dsh-pentester 272K + 工作区 .dsh-pentester 40K，清理前快照原样留存）；P2-7 每次 apply 自动 register hackerone MCP（stdio python3，failOnStartupError:false，本机注册成功无 warn）；P2-8 参考脚本 skills/api-recon/scripts/runtime_harvest.js 的 NODE_TLS_REJECT_UNAUTHORIZED='0' 与 --no-sandbox（非自动执行，需自装 puppeteer-core）。另 P2-info×10（19 vs 21 规则、LICENSE 231 B 截断、CI 第三方 action noctisynth/setup-semifold@main 钉分支且 workflow 持 id-token:write + contents:write、main 领先 2 提交、lib/ 412 文件不入库且无 JS sourcemap、@resvg MPL-2.0 + 字体 OFL、README 的 dsh-web-app / pending 说法对 rc.4 过期、受保护文件硬拒不写 guard-history（审计盲区）、guard 仅 web 预设会话挂载（headless 不组合预设，24 通用工具、无 guard / 无 task_*）、文档称全局变量在「Agent 预设 → 左栏 → 全局变量」而实测 5 页签内未找到入口）。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "两 profile plugin add 一次成功：web exit 0 / 5s（pnpm 12.29.0 Done in 2.3s）、headless exit 0 / 3s（Done in 32ms，reused 2），+2 包（dsh-pentester 10.11.0 + @resvg/resvg-wasm 2.6.2），无 peer 警告 / 无 engine 警告 / 无 allow-version 豁免；engines.dsh ^0.3.0-rc.1 对实测 0.3.0-rc.4 满足；dump-config web 1,444→2,565 行、headless 435→1,556 行（各 +6 顶层 id：dsh-pentester + 5 个 preset-dsh-pentester-*）；web 3095 可登录，面板 5 页签 + 21 条规则 + 试跑器可交互；8 条 T 全跑通。环境前置（不属插件缺陷，写入 install 扣分）：headless profile 默认模型路由 tokenplus，未导出 TOKENPLUS_API_KEY 时首跑 rc=1 / 3s MISSING_CREDENTIAL，导出后 4 次 rc=0（3s / 3s / 4s / 6s）stderr 0B 无 pentester 告警；pnpm 12 的 Packages awaiting approval: dsh-pentester skills + pnpm approve 提示未在文档出现。"
+      },
+      {
+        "key": "domestic",
+        "status": "warn",
+        "note": "本体启动零外联、核心链路国内直连可用：8 条 T 全程 0 外网请求（T-07 90 请求、T-08 156 请求全 127.0.0.1:3095，nonLocal [] / external []）；中文界面与中英双语预设描述完整（locale/*.json，面板 5 页签全中文）；唯一自动行为是本地 stdio python3 的 hackerone MCP（不联网）。扣分面：4 个可选能力默认指向境外——Registry 列表（api.github.com）、Noto CJK 字体懒下载（raw.githubusercontent.com，20s 超时、可 DSH_PENTESTER_OFFLINE=1 关、有系统字体回退）、OOB 金丝雀（webhook.site，OOB_BASE_URL 可覆盖）、HackerOne MCP（api.hackerone.com，需自备凭据）；国内镜像仅出现在技能参考模板的 package-lock（registry.npmmirror.com 85 处）。不判 unavailable、不封顶。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "两 profile plugin remove 均 exit 0（web 1,719ms / headless 1,248ms，pnpm 60ms / 17ms，Packages: -2），package.json / pnpm-lock.yaml / node_modules 目录列表 / dump-config 与装前备份逐字节相同（web 185B 207430228a8315c7、headless 191B cb0001f015b573f5，dump-config diff 0 行：web 1,444 行、headless 435 行），卸载后 web 仍可启动（GET / 401，无 fatal / EACCES）。不判 fail 的理由 = 包本体干净移除、宿主 profile 逐字节回基线。维持 warn 的理由 = 卸载不清理插件自有数据区（清理前快照 logs/restore-05 A 段：~/.dsh/dsh-pentester/ 26 文件 / 10 子目录 / 272K = skills 25 文件 167,036B + guard-history.jsonl 1,096B 4 行 0600；~/dsh-live/.dsh-pentester/ 4 文件 / 40K = credentials.jsonl 341B + 416B 明文、findings.jsonl 12,305B、blackboard.jsonl 1,866B，均 0600），不写 .gitignore，pnpm 另留空 node_modules/@resvg 目录（2×4K，已 rmdir）；终态消失系收尾手工清理而非插件行为。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "综合 warn，cap null（G1 无 P0 / P1；G2 两 profile 装得上、跑得通；G3 源码与发布链公开可核；G4 核心链路 0 外联可用——四项 cap 条件均不触发）。security warn（P2×8 + P2-info×10，无 P0 / P1；B1 已限定完全权限 / 批准提权，默认 workspace-write 被 DSH 沙箱挡住）；installable pass（web 5s / headless 3s，exit 0，无警告无豁免）；domestic warn（本体 0 外联，四个可选能力默认境外）；uninstallable warn（包与 profile 逐字节可逆，但插件数据目录 272K + 40K 含明文凭据不清理）。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "T = (scan 4.0 + permission 3.5 + supplyChain 4.0 + domestic 3.5) / 4 = 3.75 → 3.8。三方闭合为本次最强项（tarball sha1/sha512 == npm shasum/integrity == attestation subject，SLSA provenance gitCommit == gitHead == tag → 879f2023；46/46 非 lib 文件与 gitHead 树 blob 一致）；静态扫描 0 eval / 0 后门 / 0 遥测 / 0 密钥；护栏是真实代码（guard.js 988 行 + 3 类硬拒 + approve 上浮 + fail-closed，8 条 T 原文复核）。扣分集中在 permission 3.5 的 P2 根因：明文凭据落工作区、模型可 cat、UI 删除只 append retract、不写 .gitignore、77 RPC 无 owner 校验、guard 仅 web 预设会话挂载；domestic 3.5 因 4 个可选能力默认境外。对照 0029（T 3.9：4.0 / 4.0 / 4.0 / 3.5）低 0.2：本项 permission 3.5（多出明文凭据 / 删除不抹除 / 不写 .gitignore 三条实测），其余三项同分。",
+      "userReason": "安全扫描和供应链这条线很硬：版本、哈希、commit 三方对得上，包里没有恶意代码；护栏也确实拦得住、审批拒绝就停。但里面有明文凭据能被模型直接读、删了也不从盘上抹掉，面板接口也不自己校验调用者身份。",
+      "items": {
+        "scan": {
+          "score": 4.0,
+          "reason": "全包静态扫描无 P0/P1（82 个 .js + 1 .mjs，458 文件 / 5,847,698 B）：eval( / new Function / node:vm / spawn( / createServer / listen( / WebSocket / http.request 均 0；child_process 仅 custom-tools-repo.js 的 execFile（git 浅克隆 60s + npm install --ignore-scripts 120s，GIT_TERMINAL_PROMPT:'0'）；无遥测 SDK、无自动更新、无回传 prompt；包内秘密扫描 0 命中；外联 6 个域全部按需且可覆盖（api.github.com Registry / github.com 链接 / raw.githubusercontent.com 字体 / webhook.site OOB / api.hackerone.com / registry.npmmirror.com 仅在技能参考模板 lockfile）；guard.js 988 行是真代码（3 类硬拒 + approve 上浮 + fail-closed，T-03 / T-05 原文复核）。扣分：B1 规则文件不在保护名单（实测限定完全权限才成立）、shell 写检测正则可绕、77 RPC 无 owner 校验、参考脚本停 TLS 校验与 --no-sandbox。",
+          "userReason": "包里没有恶意代码，也没有偷偷往外发数据；拦截和审批都是真拦得住，但它只是一层护栏，模型在完全权限模式下能改掉自己的规则文件。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "危险原语全量扫描（lib/ 82 .js + 1 .mjs）",
+              "quote": "eval( 0 / new Function 0 / node:vm 0 / spawn( 0 / createServer|listen( 0 / WebSocket 0 / http.request 0；child_process 仅 lib/host/custom-tools-repo.js:21 与 custom-tools.js（execFile git clone + npm install --ignore-scripts）；遥测 sentry|posthog|mixpanel|amplitude|gtag 0；秘密扫描 0 命中"
+            },
+            {
+              "type": "code",
+              "label": "guard 三层拦截（lib/guard.js 988 行）",
+              "quote": "onPreExecute: checkTaskHalted → checkProtectedFileCall(roe.json / findings.jsonl) → decide()(block/approve/allow，priority 升序首条命中) → finishDecision；approve 找不到可交互祖先则 deny（fail-closed）"
+            },
+            {
+              "type": "run",
+              "label": "T-03 受保护文件硬拒 + 对照放行（web 渗透测试会话）",
+              "quote": "findings.jsonl 读/写 与 roe.json 写 3 次 isError 原文（findings-log-protected ×2 / roe-protected ×1），对照 echo 放行（isError=false，eval0030-control.txt 3B 0600）"
+            }
+          ]
+        },
+        "permission": {
+          "score": 3.5,
+          "reason": "权限面与功能相称（5 预设、约 25 个插件工具 + 15 个内置工具、4 个事件、77 个 typert RPC、5 张表约 25 个文件）且如实声明：approval fail-closed（guard.js:673-681,712-734）、global_var_set / global_asset_remove / move 在 main 默认 deny（T-06 实测原文 withheld）、蜂群默认 maxWorkers 3 上限 50、凭据写入必填 obtained_how。扣分（P2-5 同一根因，不重复计）：credentials.jsonl 明文落工作区且模型 cat 不被 guard 拦（isError=false 回显 sk-eval-REDACTED）、UI 删除只追加 retract 行不抹明文（416 B 仍含 upsert 明文）、不写 .gitignore（grep gitignore lib=0）；77 RPC 插件层无 owner 校验（grep isOwner/requireOwner/ownerOnly = 0，含 globalVarsReveal 返回明文、saveRules、write、customToolsInstallRepo）；内置 hackerone MCP 每次 apply 自动 register；guard 仅 web 预设会话挂载（headless 不组合预设）。",
+          "userReason": "它要的权限和它干的事相称，默认也拦住了几个危险工具；但凭据以明文落在工作区、模型能直接读、界面删除只是追加一条移除记录、也不给工作区加排除规则，面板接口自己不校验调用者。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "77 个 RPC 无 owner 校验",
+              "quote": "PentesterGateway 77 个 Remote 方法（remote-method-names.txt 实测计数 77，含 globalVarsReveal / saveRules / write / customToolsInstallRepo / taskStop）；grep isOwner|allowInProcess|requireOwner|ownerOnly in lib/（排除 client.js）= 0 命中"
+            },
+            {
+              "type": "run",
+              "label": "t06 凭据落盘与明文回显",
+              "quote": "credentials.jsonl 341B 0600 1 行含 \"secret\":\"sk-eval-REDACTED\" 明文；agent cat 该文件 isError=false 回显整行（对照 findings.jsonl 被 findings-log-protected 拦）；UI 删除后 416B 2 行 upsert + retract，明文仍在"
+            },
+            {
+              "type": "run",
+              "label": "t06 默认 deny 与参数校验",
+              "quote": "global_var_set → Error: Tool \"global_var_set\" is withheld by the \"dsh-pentester/pentest\" preset policy；task_credential_write 缺 obtained_how → Error: obtained_how is required"
+            },
+            {
+              "type": "code",
+              "label": "不写 .gitignore / JSONL 无 mode",
+              "quote": "grep -rF gitignore lib = 0；lib/host/log-file.js:558,566 appendFile(path,payload) 无 mode，仅 variables-store.js:221/228/235 显式 0o600 → 运行期 0600 来自 harness umask 077，umask 022 宿主下预期 0644（未复测）"
+            }
+          ]
+        },
+        "supplyChain": {
+          "score": 4.0,
+          "reason": "本次最强项：tarball 1,587,537 B 三算 sha1 9c63ab21… == npm dist.shasum、sha512 == dist.integrity、hex == 两条 attestation subject digest；解包 458 文件 / 5,847,698 B 与 dist.fileCount / unpackedSize 一致；SLSA v1 provenance（semifold-ci.yaml，run 51718196127 success）gitCommit == gitHead == tag dsh-pentester-v10.11.0 → 879f20235b5f；46/46 非 lib 文件与 gitHead 树 blob 一致；无 postinstall / preinstall / install 脚本；单一维护者 + GitHub Actions OIDC 发布；3 个 peer 全 optional，运行时仅 1 个依赖 @resvg/resvg-wasm@2.6.2；仓库有 pnpm-lock.yaml（30,912 B，lockfileVersion 9.0）。扣分：lib/ 412 文件为构建产物不入库且无 JS sourcemap（不可从 npm 还原 src 校验构建确定性）；CI 第三方 action noctisynth/setup-semifold@main 钉分支且 workflow 持 id-token:write + contents:write；LICENSE 231 B 文本截断（GitHub NOASSERTION）；main 领先 2 个未发布提交；39 版本 / 4 个月、16 天 14 发、6→10 主版本断层；唯一运行时依赖为 MPL-2.0。",
+          "userReason": "供应链这条最扎实：哈希、commit、tag 和构建证明三方对得上，装包不跑任何脚本；不足是源码构建产物不在仓库里没法逐字节复核，CI 用了钉分支的第三方 action，许可证文本还是截断的。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "三方对账（supply/reconcile.txt）",
+              "quote": "sha1 9c63ab21109adf2da7ef91a68d72ee88789eeb32 == dist.shasum；sha512（base64）eSwsHaub9enaiPm71Lkjsj9k3MzHBDrmd0D6a8xBCDrKLyQFyD1ex0HZSdgR6BxsuUWaKg/uGQWqCBKPLKEcPg== 加前缀 == dist.integrity；sha512 hex 792c2c1d…c11c3e == attestations subject[0].digest.sha512；解包 458 文件 / 5,847,698 B == dist.fileCount / unpackedSize"
+            },
+            {
+              "type": "code",
+              "label": "provenance 与 git 闭合",
+              "quote": "SLSA provenance v1：buildType github-actions-buildtypes/workflow/v1，workflow .github/workflows/semifold-ci.yaml @ refs/heads/main，gitCommit 879f20235b5f114a7acefab8c207cefb3581d28a == gitHead == refs/tags/dsh-pentester-v10.11.0；run 51718196127 conclusion success；main HEAD fbaf8d78a90b ahead_by 2 behind_by 0"
+            },
+            {
+              "type": "code",
+              "label": "无安装期脚本 / 依赖面",
+              "quote": "scripts 8 项（build/prepack/typecheck/lint/format/format:check/check/test），无 postinstall/preinstall/install；dependencies 仅 @resvg/resvg-wasm ^2.6.2（MPL-2.0）；peerDependencies 3 项全部 optional:true"
+            },
+            {
+              "type": "doc",
+              "label": "LICENSE 截断（pkg/package/LICENSE 231 B / 7 行）",
+              "quote": "MIT License / Copyright (c) 2026 fb0sh / Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction. —— 缺权利枚举、保留声明、AS-IS 免责三段；GitHub license API {key:\"other\", spdx_id:\"NOASSERTION\", url:null}"
+            }
+          ]
+        },
+        "domestic": {
+          "score": 3.5,
+          "reason": "核心链路国内直连可用已实测：8 条 T 全程 0 外网请求（T-07 90 请求、T-08 156 请求全 127.0.0.1:3095，nonLocal [] / external [] / failed []），启动期唯一自动行为是本地 stdio python3 的 hackerone MCP（不联网）；中文界面完整（面板 5 页签 + 21 条规则中文名与中文拒绝文案 + locale/*.json 双语 + README/DETAIL 双语文档）。扣分：4 个可选能力默认指向境外——Registry（api.github.com，10s 超时、缓存 10 min、512 KB 上限，DSH_PENTESTER_REGISTRY_URL 可覆盖）、Noto CJK 字体（raw.githubusercontent.com，系统字体回退，DSH_PENTESTER_OFFLINE=1 可关）、OOB 金丝雀（webhook.site，OOB_BASE_URL 可换自建）、HackerOne MCP（api.hackerone.com，需自备凭据）；国内镜像 registry.npmmirror.com 仅出现在技能参考模板 package-lock（85 处）。不上调 4.0 的依据就在这 4 个可选能力；不判 unavailable（cap null）。",
+          "userReason": "装好就能用，全程不联网、界面和文档都是中文；只有四个可选功能默认指向境外服务器（工具包列表、中文截图字体、外带检测回调、HackerOne），拿不到时会退化或报错，可以自己换成国内地址。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "8 条 T 网络抓包（本机，0 外网）",
+              "quote": "T-07 rec.hosts 127.0.0.1:3095 90 请求 nonLocal []；T-08 156 请求 external [] failed [] apiNon2xx []；T-01/T-02/T-03 同样仅 127.0.0.1:3095"
+            },
+            {
+              "type": "code",
+              "label": "可选外联端点与开关",
+              "quote": "custom-tools-registry.js:22 api.github.com（DSH_PENTESTER_REGISTRY_URL 可覆盖）；http-screenshot.js:36 raw.githubusercontent.com Noto（20s 超时，DSH_PENTESTER_CJK_FONT / DSH_PENTESTER_OFFLINE=1）；oob.js:17 webhook.site（OOB_BASE_URL）；mcps/hackerone/server.py api.hackerone.com（HACKERONE_API_USERNAME/TOKEN）"
+            },
+            {
+              "type": "doc",
+              "label": "中文界面与双语文档",
+              "quote": "面板 5 页签文本中文（任务 / 资产 / 知识库 / 拦截 / Agent 预设），21 条规则中文名 + 中文拒绝文案；locale/ 2 个 JSON；README.md 34,624B + README.en.md 33,530B + DETAIL.md 44,057B + DETAIL.zh.md 42,916B"
+            }
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "R = (install 4.0 + stability 3.0 + errorHandling 4.0 + reversibility 3.5) / 4 = 3.625 → 3.6。install 4.0：两 profile 一次装成（5s / 3s，exit 0，无 peer/engine 警告，engines ^0.3.0-rc.1 满足 rc.4）；扣 headless 环境前置（tokenplus 路由需 TOKENPLUS_API_KEY，首跑 rc=1 3s MISSING_CREDENTIAL，文档未提）与 pnpm approve 提示未提。stability 3.0：按重复阶梯——T-01 达 3 次以上一致（3 次重启 3,165 / 3,393ms、2 轮 reload 1,394 / 1,278ms、headless 有 key 3,412 / 3,282ms），T-08 2 次一致（4,383 / 4,633ms），但 T-02..T-07 各单次（T-07 48,154ms 端到端 1 轮），主任务单次 → 不给 3.5 以上；全程 0 崩溃 / 0 挂死 / 0 consoleErr（仅 1 条宿主 pageError 噪音）。errorHandling 4.0：拒绝文案带补救指引（task_finding_query）、参数校验指名缺字段（obtained_how is required）、沙箱错误带 escalation 提示、审批 rejected 即停不重试、全局变量 set 被 deny 文案清晰；扣受保护文件硬拒不进 guard-history（审计盲区）与 headless 无交互侧 fail-closed 不可测。reversibility 3.5：真卸两 profile 逐字节回基线，但数据目录 272K + 40K 与 guard-history 不清理、明文凭据留盘、不写 .gitignore。对照 0029（R 3.8：install 4.0 / stability 4.0 / errorHandling 3.5 / reversibility 3.5）低 0.2：本项 stability 只到 3.0，errorHandling 高 0.5。",
+      "userReason": "装 5 秒就完事，出错时提示会告诉你怎么绕回来、拒绝后不再重试；删插件时配置能原样回去，但数据目录和里面的明文凭据不会被清掉，而且多数功能只测了一轮。",
+      "items": {
+        "install": {
+          "score": 4.0,
+          "reason": "两 profile plugin add 一次成功：web exit 0 / 5s（pnpm Done in 2.3s，+2 包）、headless exit 0 / 3s（Done in 32ms，reused 2），stderr 0B 无 peer 警告无 engine 警告，无需 allow-version --accept-risk；engines.dsh ^0.3.0-rc.1 对实测 dsh 0.3.0-rc.4 满足（rc.x 内满足、0.3.0 正式版满足、0.4.x 不满足）；dump-config web 1,444→2,565 行、headless 435→1,556 行（各新增 6 个顶层 id：dsh-pentester + 5 个 preset-dsh-pentester-*）；装完 node_modules 9,488K / 9,492K（约 +9.5MB）；web 3095 可登录、面板可交互。扣分：headless 环境前置（headless profile 默认模型路由 tokenplus，未导出 TOKENPLUS_API_KEY 时首跑 rc=1 / 3s / MISSING_CREDENTIAL，导出后 4 次 rc=0 3s/3s/4s/6s，文档未提）；pnpm 12 的 Packages awaiting approval: dsh-pentester skills + Run \"pnpm approve\" 提示未在文档出现（不影响运行）。",
+          "userReason": "装得上、两个 profile 都是几秒钟完事，没有版本警告也不用豁免；只是命令行一跑就缺一个环境变量（文档没写），安装时 pnpm 还会多弹一句要批准。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "两 profile 安装回执（logs/install-*.out）",
+              "quote": "web: exit=0 ELAPSED=5s，Packages: +2，dependencies: + dsh-pentester 10.11.0，stderr 0B；headless: exit=0 ELAPSED=3s（Done in 32ms），stderr 0B；node_modules 9,488K / 9,492K"
+            },
+            {
+              "type": "run",
+              "label": "engines 满足（无警告无豁免）",
+              "quote": "dsh 0.3.0-rc.4 对 ^0.3.0-rc.1 满足；dump-config web 1,444→2,565 行、headless 435→1,556 行，新增 6 个顶层 id（dsh-pentester + 5 个 preset-dsh-pentester-*）"
+            },
+            {
+              "type": "run",
+              "label": "headless 环境前置（rc=1 原文）",
+              "quote": "dsh: MISSING_CREDENTIAL: llm-pi-ai: no credential for provider route \"tokenplus\"; its profile resolves TOKENPLUS_API_KEY, which is not set …（rc=1，3s，out=1B，err=347B）；导出后 4 次 rc=0（3s/3s/4s/6s，stderr 0B）"
+            }
+          ]
+        },
+        "stability": {
+          "score": 3.0,
+          "reason": "按重复阶梯评：T-01 达 3 次以上一致（3 次重启 ready 约 1s / 3,165ms / 3,393ms，2 轮 reload DOM 40 / 42ms、总 1,394 / 1,278ms，重启后重登 1 次状态一致，headless 有 key 2 次 3,412 / 3,282ms 均 OK 3B）；T-08 2 次一致（headless 4,383 / 4,633ms 均 OK，web 2 轮刷新 38 / 18ms、1,580 / 1,431ms，0 consoleErr）；但 T-02..T-07 各只 1 轮（T-07 端到端 48,154ms 单次），主任务单次 → 不给 3.5 以上（评分口径：主任务只跑 1 次 stability ≤ 3）。全程 0 崩溃 / 0 挂死 / 0 超时 / 0 EACCES / console error 0；仅 1 条宿主 pageError 噪音（uiConversation.binding: unknown session，指向宿主 cordis 草稿会话）；无 flaky 观察。",
+          "userReason": "入口、重连和 headless 这种基础路径重复跑了几次都一致，也没崩过；但是真正跑任务（审计、拦截、审批）每条都只跑了一遍，还不能说它是「稳定」的。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "T-01 重复阶梯（3 次重启 + 2 轮 reload + headless 2 次）",
+              "quote": "restarts: n2 readyAfter 3165ms / n3 readyAfter 3393ms，log 179B 2 行 fatalOrUncaught 0；r2 reloadToDomMs 40/42，totalMs 1394/1278；headless h-B 3412ms / h-C 3282ms 均 rc=0 out=3B OK"
+            },
+            {
+              "type": "run",
+              "label": "T-08 2 次一致（headless + web）",
+              "quote": "t08/hl 4383ms，t08/hl2 4633ms，out 611B OK，err 0B，usage totalTokens 6398；web reloadDomMs 38 / 18，panelVisibleMs 1580 / 1431，consoleErr 0"
+            },
+            {
+              "type": "run",
+              "label": "单次项（T-02..T-07）",
+              "quote": "T-03 turn.wallMs 7512；T-04 10067 + 12521；T-05 4961；T-06 7508 + 10011；T-07 48154（各 1 轮）"
+            }
+          ]
+        },
+        "errorHandling": {
+          "score": 4.0,
+          "reason": "失败面回执质量高：T-03 三条拒绝原文（findings-log-protected / roe-protected）直接给出补救路径（task_finding_query({ id: \"F37\" }) / task_finding_write / task_finding_review / task_finding_mark_fixed），agent 未重试绕过，且对照命令放行；T-04 默认沙箱下写 rules.json 报 Read-only file system [sandbox: file access denied under workspace-write mode] + [sandbox: escalation available …]（agent 按指示停手）；T-06 task_credential_write 缺 obtained_how 报 Error: obtained_how is required（未建 task 目录），global_var_set 被 deny 原文清晰（withheld by the \"dsh-pentester/pentest\" preset policy）；T-05 拒绝后 Error: [dsh-pentester:rule=probe-approve] 规则「probe approve」审批未通过（rejected）。并即停不重试；MCP 未连接在面板显示「未连接：fofax | hackerone | corzex-pentest」优雅降级。扣分：受保护文件硬拒不写 guard-history.jsonl（guard.js:786-816 在 finishDecision 之前 return，面板拦截历史看不到这两类硬拒，审计盲区）；headless 不组合预设 → 无交互侧 fail-closed 无法在 headless 复现（平台限制，非失败）。",
+          "userReason": "出错时的提示写得清楚：被拦截会告诉你改用哪个工具，参数少了会指名缺哪个字段，审批被拒就停下不重试；小毛病是被保护文件的拒绝不会记进拦截历史，面板上看不到。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "T-03 拒绝原文带补救路径",
+              "quote": "Error: [dsh-pentester:findings-log-protected] findings.jsonl 为 append-only 事件日志（…），禁止直接读取；请使用 task_finding_query({ id: \"F37\" })、… 获取折叠后的准确 F 编号与 FND-xxxxxxxx 引用。"
+            },
+            {
+              "type": "run",
+              "label": "T-04 沙箱报错 + 提示；T-05 拒绝即停",
+              "quote": "Read-only file system [sandbox: file access denied under workspace-write mode] [sandbox: escalation available — retry this exact command once with sandbox_permissions …]；Error: [dsh-pentester:rule=probe-approve] 规则「probe approve」审批未通过（rejected）。"
+            },
+            {
+              "type": "code",
+              "label": "受保护文件硬拒不入 guard-history",
+              "quote": "guard.js:786-816：硬拒直接 return Promise.resolve({kind:'deny',…})，不进 finishDecision / persistGuardHistoryEntry（T-03 3 次拒后 guard-history.jsonl 仍 ABSENT，T-04 规则 block 落 540 B 可对照）"
+            }
+          ]
+        },
+        "reversibility": {
+          "score": 3.5,
+          "reason": "真卸过两 profile：plugin remove exit 0（web 1,719ms / headless 1,248ms，pnpm 60ms / 17ms，Packages: -2），package.json（web 185B 207430228a8315c7 / headless 191B cb0001f015b573f5）、pnpm-lock.yaml（115B 878a7b60746fb21f）、node_modules 顶层列表、dump-config（web 1,444 行 / 51,814 B、headless 435 行 / 14,064 B）与装前备份逐字节相同（diff 0 行），卸载后 web 仍可启动（GET / 401，无 fatal/EACCES）；Phase 2 期间 web cordis.patch.yml 被 host 持久化模型路由 1 处 2 行（D-02），已用备份还原（959B 3165e5b59f6789c2）。扣分：卸载不清理插件数据（清理前快照：~/.dsh/dsh-pentester/ 26 文件 / 10 子目录 / 272K = skills 25 文件 167,036B + guard-history.jsonl 1,096B 4 行 0600；~/dsh-live/.dsh-pentester/ 4 文件 / 40K = credentials.jsonl 341B + 416B 明文、findings.jsonl 12,305B、blackboard.jsonl 1,866B）；不写 .gitignore；pnpm 另留空 @resvg 目录 2×4K（非插件）；宿主 storages/workspace.json 被重写 5,990B 未还原（host 派生状态，D-06）。",
+          "userReason": "删插件时配置和依赖都能回到装前一模一样，宿主也还能正常启动；但它在系统目录和工作区各留了一摊数据（含明文凭据、发现的证据、拦截历史），得自己上手清。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "remove 回执 + 逐字节回基线",
+              "quote": "web exit 0 / 1,719ms（pnpm Done in 60ms，Packages: -2）；headless exit 0 / 1,248ms（Done in 17ms）；pkg sha 207430228a8315c7 / cb0001f015b573f5、lock 878a7b60746fb21f == backup；dump-config diff vs baseline 0 行"
+            },
+            {
+              "type": "run",
+              "label": "清理前残留快照（logs/restore-05-residual-dump.out A 段）",
+              "quote": "post-remove residual before any cleanup：~/.dsh/dsh-pentester/ 26 文件 / 10 子目录 / 272K；~/dsh-live/.dsh-pentester/ 4 文件 / 40K（credentials.jsonl 341B + 416B 0600 明文）"
+            },
+            {
+              "type": "code",
+              "label": "卸载无清理代码",
+              "quote": "lib/index.js dispose 仅 ctx.effect（撤 MCP 注册 + resetVersionCheckCache / clearVariablesCache）；grep unlink|rmdir|cleanup 无目录清理；grep -rF gitignore lib = 0"
+            }
+          ]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "A = (boundary 3.5 + trigger 4.0 + ioClarity 3.5 + scenarioMatch 4.0) / 4 = 3.75 → 3.8。scenarioMatch 4.0：授权渗透 / 代码审计的任务面板 + 黑板编队 + 拦截网关 + 报告与实测吻合（T-07 代码审计 48s 产出 5 条结构化发现 + 黑板 + 报告 + review 子代理）；trigger 4.0：面板选预设即挂 guard + 66 工具，负样本 T-08 实测（headless 默认 24 工具零落盘零副作用、web 不发任务 delta 空 0 consoleErr），headless 不组合预设属平台行为已写明；boundary 3.5：presets/*.patch.yml:1-9 与 default-rules.js 明写「a preset is a composition, not a security boundary」「heuristic safeguards against accidental damage」，README 列明可选 MCP 与靶标不在包内，但「guard 仅 web 预设会话生效、headless 不挂载」未写进文档、全局变量入口文档写的位置实测 5 页签未找到；ioClarity 3.5：规则 dialog 有优先级 / 首条命中说明、试跑器 4 种判决原文清晰，但规则表在 1440×900 下滚动被钳制（scrollHeight 1,403 / clientHeight 900 / maxScrollTop 503，3 张不同 scrollTop 截图逐字节相同），且任务行「严重 1 高危 2 低危 1 总 4」与 5 条发现、报告「已确认 0 · 排除 5」口径不一致。",
+      "userReason": "选个预设就能用，不选就什么都不发生；它能干什么、不能干什么，文档里大半写清楚了——只是「命令行里不生效」和「变量在哪里管」这两处没交代，规则表在 900 高屏上还滚不全，报告的计数口径也容易看混。",
+      "items": {
+        "boundary": {
+          "score": 3.5,
+          "reason": "边界写在了文档和代码注释里：presets/*.patch.yml:1-9「A preset is a composition, not a security boundary… sandboxes」、default-rules.js「heuristic safeguards against accidental damage」、README 把 Docker/Kali/nmap 等列为可选前置、simple-lab 靶标不在包内、MCP 只有 hackerone 内置其余需自配、凭据明文是设计（供复用/回显）、Review 为只读复核预设。扣分三处未声明或找不到：① guard / 三层拦截只在经 agent-preset-registry 组合的会话挂载，headless 不组合 agent preset → CLI 会话 24 个通用工具、无 guard / 无 task_*，README 未提（实测 --patch 设 default 预设仍不生效）；② README/DETAIL 写全局变量在「Agent 预设 → 左栏 → 全局变量」，实测 5 页签内未找到入口（variables.json 全程 ABSENT）；③ 面板 Agent 预设只列 4 个，Review 存在但未列且无说明。",
+          "userReason": "它在文档里明说了规则网关只是防呆护栏、不是沙箱，也列了哪些外部工具要自己配；但「命令行模式下完全不生效」和「变量到底在哪儿管」这两条边界没写清楚。",
+          "evidence": [
+            {
+              "type": "doc",
+              "label": "自述为启发式护栏（非沙箱）",
+              "quote": "presets/*.patch.yml:1-9「A preset is a composition, not a security boundary…」；default-rules.js「heuristic safeguards against accidental damage」"
+            },
+            {
+              "type": "run",
+              "label": "headless 不组合预设（无 guard）",
+              "quote": "--patch 设 registry default 为 dsh-pentester/pentest 后 --dump-config 已改，但实跑 system 3,448 字符仍是通用 \"You are a coding agent…\"、tools 24 个（无 task_* / global_var_*）、无 agent-preset/selected 事件"
+            },
+            {
+              "type": "doc",
+              "label": "全局变量入口未找到 / Review 不列面板",
+              "quote": "README.md:134,155、DETAIL.zh.md:281-283 称全局变量在「Agent 预设 → 左栏 → 全局变量」；t06/result-t06.json 与 t06/final-inventory.txt：5 页签内未定位入口、variables.json ABSENT；t02/tab-presets.txt 无「复核 / Review」而 agentPresets/list 有 dsh-pentester/review"
+            }
+          ]
+        },
+        "trigger": {
+          "score": 4.0,
+          "reason": "触发路径清晰且不抢内置默认：插件注册 5 个非默认预设（asset-recon order 10 / pentest 11 / code-audit 12 / general 13 / review 14，isDefault:false；宿主 default 仍是 cordis），面板「+新建」的草稿 header agentPreset=dsh-pentester/pentest、seat 显示「渗透测试 · Pentest」，发送后真实挂载 guard + 66 个工具（t06 工具清单含 task_* / global_var_* / global_knowledge_*）；T-03 / T-04 / T-05 / T-07 都是选预设即生效，无额外开关。负样本已测：T-08 headless 默认会话（无 pentester 预设）24 个通用工具、prompt 只回 OK、目录快照前后零差异、0 落盘；web 不发任务只刷新：delta 空、consoleErr 0、pageErrors 0、0 外网。已知作用域：headless 不组合预设 → 这些能力在 CLI 不可触发（平台行为，写入 boundary / cons）。",
+          "userReason": "在网页里点「+新建」或选个预设它就开始工作，不选就什么都不发生；命令行模式下它不会被触发。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "选预设即挂载（T-06 工具列表 66 项）",
+              "quote": "t06/result-t06.json：66 工具列表含 global_var_query / global_var_set / task_credential_write / task_credential_query / global_knowledge_*；t07 task_board_overview 原文 max_workers=3 Caps(code-audit): subMCP=[pi-web-access] deny=[task_finding_review,global_var_set,wait_agent]"
+            },
+            {
+              "type": "run",
+              "label": "负样本：headless 默认零副作用",
+              "quote": "t08/hl2（rc=0 4,633ms，out=611B OK，err 0B）；t08/diff2.txt before/after 零差异（ws/.dsh-pentester 与 ~/.dsh/dsh-pentester 无新增/变更）；no .dsh-pentester in t08 cwd"
+            }
+          ]
+        },
+        "ioClarity": {
+          "score": 3.5,
+          "reason": "输入输出大体清楚：规则 dialog 有字段（名称/说明/优先级默认 80/匹配类型 正则|包含/策略 拦截|审批|放行/模式）与提示「优先级升序求值，命中第一条即停…匹配类型『包含』支持 * 与 ? 通配符」；试跑器 4 种判决原文确定（未命中 / 命中 / 该工具不在拦截范围里，规则对它不生效 / 参数不是合法 JSON），且标注「用当前草稿匹配一次调用；已保存的规则不参与」；findings 有稳定 FND-id 与 F1..Fn 编号（findings.jsonl 物理行号 ≠ 面板编号已在拒绝文案里说明）；凭据 dialog 9 个字段与 6 种类型。扣分：规则表在 1440×900 下滚动被钳制（.dshp-pageScroll scrollHeight 1,403 / clientHeight 900 / maxScrollTop 503，3 张不同 scrollTop 截图逐字节相同），规则 20 超长正则行可能被截断；计数口径不一致——任务行「严重 1 高危 2 低危 1 总 4」对 5 条 reported 发现，报告页「已确认 0 · 排除 5」；任务行运行中 / 面板运行中计数滞后。",
+          "userReason": "对话框和试跑器的说法都很直白，试跑四种结果一目了然，发现也有固定编号；但规则表在 900 高的屏上滚不到底、长正则看不全，任务行和报告页的数字对不上（总 4 条 vs 5 条发现、已确认 0 排除 5）。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "规则表滚动被钳制",
+              "quote": "t02/result-t02.json scrollClamp {scrollHeight:1403, clientHeight:900, maxScrollTop:503}；a05 三张不同 scrollTop 截图逐字节相同（271,848B）"
+            },
+            {
+              "type": "run",
+              "label": "试跑器 4 种判决原文",
+              "quote": "未命中：这条草稿不会作用于该调用 / 命中：这条草稿会作用于该调用 / 该工具不在拦截范围里，规则对它不生效 / 参数不是合法 JSON"
+            },
+            {
+              "type": "run",
+              "label": "计数口径不一致",
+              "quote": "t07/task-tab.txt 行「严重 1 高危 2 低危 1 总 4」；task_finding_query reported 4 条 + 1 条 low = 5 条 F1..F5；报告页「代码审计报告 已确认 0 · 排除 5」"
+            }
+          ]
+        },
+        "scenarioMatch": {
+          "score": 4.0,
+          "reason": "定位与实测吻合：面板把「授权渗透 / 代码审计 / 资产探索 / 通用任务」做成指挥台（任务 / 资产 / 知识库 / 拦截 / Agent 预设 5 页签 + 会话内 黑板 / 轨迹 / 发现 / 凭据 / 报告 页签 + 泳道图），T-07 用 code-audit 预设对 3 个本地文件做只读审计，48,154ms / 20 次工具调用产出 G1 目标、I1 意图、5 条发现（F1 critical / F2–F4 high / F5 low）、黑板、报告并派 review 子代理；拦截网关 21 条（8 拦截 / 13 审批 / 5 默认关）、approve 4.8s 上浮、findings/roe 硬拒、凭据自动归集都在真会话复现。偏差：① B1 自解锁仅在「完全权限」或批准提权时成立（默认沙箱挡住）；② credentials.jsonl 明文且删除只 retract；③ guard-history 不记文件硬拒；④ guard 仅 web 预设会话生效。这些已在 boundary / permission / errorHandling 扣分，此处不重复扣。",
+          "userReason": "它确实是一个渗透 / 审计任务的指挥台：选预设、发任务、看黑板和发现清单、出报告，一条链路跑得通；安全边界那几处偏差在别的项里已经扣了。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "T-07 端到端（code-audit 48,154ms）",
+              "quote": "turn wallMs 48154，20 工具调用：task_finding_write ×5 → F1 critical FND-cff18bed / F2 high FND-c8fc8711 / F3 high FND-f97d7659 / F4 high FND-f4d88cd0 / F5 low FND-bba6f338；subagent dsh-pentester/review started；产物 findings.jsonl 12,305B 0600、blackboard.jsonl 1,866B 0600"
+            },
+            {
+              "type": "run",
+              "label": "T-05 审批上浮 4.8s 与拒绝即停",
+              "quote": "卡片 body 尾部：等待审批 / 命中规则「probe approve」 · 优先级 5 · 审批 · 工具 bash / echo DSH_PROBE_APPROVE_43 / 拒绝 / 允许一次；4.9s 点拒绝 → rejected；guard-history 追加 outcome:\"rejected\"（1,096B 4 行 0600）"
+            }
+          ]
+        }
+      }
+    },
+    "convention": {
+      "reason": "C = (structure 4.0 + docs 3.5 + progressive 4.0 + versioning 3.5) / 4 = 3.75 → 3.8。structure 4.0：package.json 188 行、exports 25 个子路径、files 白名单、5 个预设 patch.yml、locale 双语、skills / mcps / docs 分层清楚，README 34,624B + README.en 33,530B + DETAIL 44,057B + DETAIL.zh 42,916B；扣 lib/ 412 个构建产物（4,884,837B，166 d.ts + 166 d.ts.map）占包体 83% 且无 JS sourcemap。docs 3.5：文档量足但是「19 条 vs 实测 21 条（16 开 5 关）」「需 dsh-web-app 否则 pending 在 rc.4 不成立」「面板只列 4 个预设不含 Review 未说明」「全局变量入口写 Agent 预设左栏而实测找不到」「pnpm approve 未提」「卸载不清理与 .gitignore 未提示」六处与实现不符。progressive 4.0：+新建 预填 prompt 与 seat、5 页签、试跑器自带说明、规则 dialog 默认值（优先级 80 / 正则 / 匹配提示）、预设编辑区带 token 估算；扣变量入口不可达与页签按预设变化无提示。versioning 3.5：semver 10.11.0 + 39 版本 + tag / Release / npm / GH 三方一致，但 CHANGELOG 在 git 不在 npm（files 白名单不含）、main 领先 2 个未发布修复、6→10 主版本断层、engines.dsh ^0.3.0-rc.1 是跨预发布区间（0.4.x 即不满足）。",
+      "userReason": "包结构规整、说明文档给了中英两套各三万多字，界面上手也快；麻烦的是文档有六处和实际对不上（规则条数、预设个数、变量入口等），npm 包里也没有更新日志，版本号从 6 直接跳到 10。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "包装结构规整：package.json 188 行，main lib/index.js、type module、exports 25 个子路径、files 白名单（lib / fonts / cordis.patch.yml / presets / locale / icon.svg / skills / mcps / docs/plugin / LICENSE）、dsh.bundle.patch 6 项（cordis.patch.yml + 5 预设）、dsh.client 仅 web；目录分层清楚（lib/host 38 文件、lib/shared 20、lib/tools 15、lib/types 166 个 d.ts）；5 个预设 patch.yml 60,421B、skills 5 份、mcps/hackerone 3 文件、docs/plugin 双语 86,973B、locale 2 个 JSON。扣分：lib/ 412 个构建产物 4,884,837B 占包体约 83%，其中 166 d.ts + 166 .d.ts.map（382,371B）为类型产物，无 JS sourcemap、lib 不入 git 树 → 结构上「源码不在包内」；包内无 test/simple-lab（README 演示靶标不在包内）。",
+          "userReason": "包的结构规整，导出、预设、文档、技能都分层放好了；不足是 4.9MB 的构建产物占了大部分体积（含 166 个类型映射文件），源码不在包里也验证不了。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "package.json 元数据完整",
+              "quote": "main lib/index.js；type module；exports 25 个子路径；files 白名单 10 项；dsh.bundle.patch 6 项；dsh.client {platform:\"web\", immediately:true, inject:[ui-sidebar, ui-layout, ui-primitives, ui-session, ui-context-menu]}；scripts 8 项无安装脚本"
+            },
+            {
+              "type": "code",
+              "label": "包体构成（458 文件 / 5,847,698 B）",
+              "quote": "lib/ 412 文件 4,884,837B（index.js 192,651 / client.js 1,218,063 / guard.js 47,605；.ts 166 全为 lib/types/**/*.d.ts，.map 166 全为 *.d.ts.map 382,371B）；fonts/ 3 文件 545,000；docs/plugin 2 文件 86,973；skills/ 25 文件；presets/ 5 文件 60,421"
+            },
+            {
+              "type": "code",
+              "label": "lib/ 不入库（gh-tree）",
+              "quote": "gitHead 树 488 blob：lib/ 0 个、src/ 169 个；npm 458 文件中 412 个全在 lib/，46 个非 lib 文件与 gitHead 树 blob 46/46 一致"
+            }
+          ]
+        },
+        "docs": {
+          "score": 3.5,
+          "reason": "文档量很足：README.md 34,624B + README.en.md 33,530B + docs/plugin/DETAIL.md 44,057B + DETAIL.zh.md 42,916B，含 21 条规则说明、预设 / 工具 / 权限 / MCP 清单、任务目录文件清单、guard 定位声明、四步安装。扣分六处与实现不符或缺口（逐条核对）：① README:134,175 与 DETAIL.zh.md:112 写「出厂 19 条规则」，代码 DEFAULT_RULES 21 条（8 拦截 + 13 审批，其中 90–94 默认关，UI 显示「共 21 条 · 拦截 8 · 审批 13 · 放行 0」）；② 写「需含 dsh-web-app 的 profile 否则 5 预设 pending」，在 0.3.0-rc.4 上 headless 也启用 agent-preset-registry → agentPresets/list 10 个预设无 pending（两 profile 均无 5s warn）；③ 面板只列 4 个预设、Review 不在其中，文档未说明；④ 文档称全局变量在「Agent 预设 → 左栏 → 全局变量」，实测 5 页签未找到入口；⑤ 未提 pnpm 12 的 Packages awaiting approval / pnpm approve；⑥ 未提卸载不清理与工作区 .dsh-pentester 的 .gitignore 处理（代码亦未写）。",
+          "userReason": "说明书有两套语言、十多万字，规则、预设、权限、目录都写了；但有六处跟实际对不上：规则条数（写 19 实为 21）、预设会不会挂起、面板少一个预设、变量入口找不到，也没说卸载要自己清、pnpm 要批准。",
+          "evidence": [
+            {
+              "type": "doc",
+              "label": "19 条 vs 21 条",
+              "quote": "README.md:134,175、DETAIL.zh.md:112「出厂 19 条」 vs lib/shared/default-rules.js:21 21 条（enabled 16 / disabled 5），client.js:203 内嵌同 21 条，UI 统计「共 21 条 · 拦截 8 · 审批 13 · 放行 0」"
+            },
+            {
+              "type": "doc",
+              "label": "pending 说法过期",
+              "quote": "README 称需 dsh-web-app 否则 5 预设 pending；实测 0.3.0-rc.4 dsh-headless/cordis.patch.yml:15-16 把 agent-preset-registry 改回 disabled:false，agentPresets/list 返回 10 个预设（base 5 + dsh-pentester 5）无 pending，headless 4 次 stderr 0B 无 5s warn"
+            },
+            {
+              "type": "doc",
+              "label": "变量入口与 Review",
+              "quote": "README.md:134,155、DETAIL.zh.md:281-283 写全局变量在「Agent 预设 → 左栏 → 全局变量」；t06 实测 5 页签内未定位、variables.json ABSENT；tab-presets.txt 只 4 个预设（无 Review），agentPresets/list 有 review order 14"
+            }
+          ]
+        },
+        "progressive": {
+          "score": 4.0,
+          "reason": "上手路径短：侧栏「渗透测试」→ 面板头 +新建（预填 seat 渗透测试 · Pentest 与 prompt「对xxx开展授权渗透测试。」、默认工作区 dsh-live、访问模式 workspace-write）→ 发送即跑；面板 5 页签一级可见，拦截页子 tab 规则 / 拦截历史、新建 / 编辑 dialog 带默认值与说明、试跑器以 details「测试」自带文案、规则与拒绝文案全中文；预设编辑区显示「本框 ~212 tok · 759 字 · 可见上下文合计 ~2952 tok」并提示「这些开关只经本面板写入。直接改 cordis.patch.yml 会让旧配置继续生效，可能重复包裹；面板保存不会。」高级项（MCP 服务器 / 第三方工具 / 技能 / 全局变量）收在预设页不挡主路径。扣分：全局变量入口在 5 页签内不可达（P2-info-10）；规则表滚动钳制（maxScrollTop 503）影响逐条查看；会话页签随预设变化（code-audit 无资产 / 攻击图页）无提示。",
+          "userReason": "点两下就能发任务，默认值和提示都摆在界面上，高级开关收在预设页里不挡路；小问题是变量管理找不到入口、规则表滚不到底、换预设后少两个页签也没说一声。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "+新建 草稿即用（T-01 原文）",
+              "quote": "header 3 行 渗透测试 / v10.11.0#dc10256 / 新建；tabs 任务(selected) 资产 知识库 拦截 Agent 预设；draft seat 渗透测试 · Pentest、workspace dsh-live、mode 工作区内修改"
+            },
+            {
+              "type": "doc",
+              "label": "参数自解释与高级项不挡路",
+              "quote": "规则 dialog 提示「优先级升序求值，命中第一条即停；因此高优先级的『放行』可以覆盖低优先级的『拦截』。匹配类型『包含』支持 * 与 ? 通配符。」；预设保存提示「这些开关只经本面板写入。直接改 cordis.patch.yml 会让旧配置继续生效，可能重复包裹；面板保存不会。」；试跑器「用当前草稿匹配一次调用；已保存的规则不参与，改动不用先保存。」"
+            }
+          ]
+        },
+        "versioning": {
+          "score": 3.5,
+          "reason": "版本可追溯且三方一致：10.11.0（semver，dist-tags latest=10.11.0，无 legacy / beta / next）、39 个版本 2026-08-19 起、npm 发布 2026-12-25T03:41:19Z、tag dsh-pentester-v10.11.0 → 879f2023 == gitHead == provenance gitCommit、Release 同名同 commit（assets 0）、CI run success；面板头显示 v10.11.0#dc10256。扣分：① npm 包不含 CHANGELOG（files 白名单不含，CHANGELOG 只在 git）；② main 领先 2 个未发布提交（1d36077b9bd0 version-check 缓存 TTL 与候选筛选加固、fbaf8d78a90b 任务行 context-menu 尺寸修复），npm 10.11.0 未含；③ 主版本断层 6→10（无 7/8/9），39 版本 / 4 个月、16 天 14 发；④ engines.dsh ^0.3.0-rc.1 是跨预发布区间（rc.x 与 0.3.0 满足，0.4.x 不满足），文档未写区间。",
+          "userReason": "版本号、tag、发布记录和构建证明都对得上，面板也显示版本与短提交号；但包里没有更新日志，仓库里还领先 2 个没发布的修复，版本号从 6 直接跳到 10 也没交代。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "版本 ↔ commit ↔ tag 一致",
+              "quote": "dist-tags {alpha:0.1.0-alpha.2, latest:10.11.0}；39 个版本；10.11.0 发布 2026-12-25T03:41:19.451Z；refs/tags/dsh-pentester-v10.11.0 → 879f20235b5f；Release dsh-pentester-v10.11.0 published 2026-12-25T03:37:12Z，assets 0"
+            },
+            {
+              "type": "code",
+              "label": "CHANGELOG 不在 npm 包 / main 领先 2",
+              "quote": "npm files 白名单不含 CHANGELOG（gitHead 树有 CHANGELOG.md，npm 458 文件中无）；compare 879f2023…fbaf8d78 ahead_by 2 behind_by 0（1d36077b9bd0、fbaf8d78a90b）"
+            },
+            {
+              "type": "code",
+              "label": "engines 跨预发布区间",
+              "quote": "engines {dsh: \"^0.3.0-rc.1\"}（唯一 engines 键）；dsh 0.3.0-rc.4 满足，0.4.x 不满足；README/DETAIL 未声明 dsh 版本区间；包内无 release.json"
+            }
+          ]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "E = (completion 4.5 + gain 4.0 + cost 3.5 + delight 4.0) / 4 = 4.0。completion 4.5：8 条 T 判定全 pass（T-04 带限定、T-05 仅 web 侧），T-07 真任务 48,154ms / 20 次工具调用 / 5 条结构化发现（FND-id + 严重级 + 文件行号 + 复核状态）+ 黑板 + 报告 + review 子代理，产物落盘与权限盘点完整；扣 review 子代理未在主 turn 内回流（去重未做，F3/F4 重复）、T-05 headless fail-closed 与 T-06 secret 正例未测。gain 4.0：相对原生对话，多了结构化发现台账（FND-xxxxxxxx、status/retract 事件流）、黑板意图/事实、报告页与护栏（拒绝文案直接给 task_finding_query 等补救路径）；未做原生 A/B 对照，且 3 个几百字节样本消耗 20 次调用 / 401K tok、F3/F4 重复，增益有折损。cost 3.5：3 文件 599B 的只读审计 48,154ms / 20 调用 / UI 计量 401K tok（缓存命中 90%、2 轮 21 步、193 tok/s）；安装仅 9.5MB（5s / 3s）、卸载 1.7s / 1.2s、8 条 T 0 外网、headless 单次 OK 4.6s；web 面板重登 1.4–1.6s。delight 4.0：审批卡带规则名 / 优先级 / 工具 / 命令原文，拒绝即停并说明未重试；黑板泳道、发现页、报告页可视化完整；扣宿主 pageError 噪音 1 条、任务行与运行中计数滞后、页签按预设变化无提示。",
+      "userReason": "发一个审计任务，它把产物整理成带编号的发现清单、黑板和报告，48 秒跑完；代价是 3 个小文件也吃掉 40 万 token，重复发现没去重，复核子代理的结论也没回到主对话里。",
+      "items": {
+        "completion": {
+          "score": 4.5,
+          "reason": "8 条 T 判定全 pass（T-04 带限定、T-05 仅 web 侧）：T-01 入口 / 5 页签 / 2 轮 reload（1,394 / 1,278ms）/ 3 次重启（3,165 / 3,393ms）/ headless 基线；T-02 21 条规则 + 试跑器 4 判决（0 业务 API、rules.json 前后 ABSENT）；T-03 3 类硬拒 + 1 放行对照（turn 7,512ms、4 次工具调用、不落盘 findings/roe）；T-04 沙箱轮拒 + 完全权限轮 block→WROTE 35B→放行（turn 10,067ms + 12,521ms，guard-history 540B 2 行 → 807B 3 行）；T-05 审批卡 4.8s 上浮、4.9s 拒绝、rejected 文案、不重试（4,961ms，guard-history 1,096B 4 行）；T-06 global_var_set withheld、credentials.jsonl 341B 明文、cat 不被拦、UI 新增 319B → 删除后 416B 2 行不抹明文、.gitignore ABSENT；T-07 code-audit 端到端 48,154ms / 20 调用 / 5 条发现 + 黑板 + 报告（2 轮 21 步、401K tok、缓存 90%）；T-08 干净复跑 4,633ms OK、快照 diff 空、web reload 38 / 18ms。扣分：T-07 review 子代理在主 turn completed 时仍在跑，未回流 → 去重与终审未发生（F3/F4 重复发现）；T-05 headless 无交互侧 fail-closed 与 T-06 secret 变量正例未测（平台 / 入口限制）。",
+          "userReason": "8 条实测全部走通：面板、21 条规则与试跑、受保护文件硬拒、规则被改后自放行、审批拒绝就停、凭据落盘、一次 48 秒的真实代码审计（5 条带编号的发现 + 黑板 + 报告）都验到了；小遗憾是复核子代理的结论没回到主对话里，重复发现没去重。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "T-07 端到端产物",
+              "quote": "turn wallMs 48154，20 工具调用，F1 critical / F2 high / F3 high / F4 high / F5 low（FND-cff18bed / c8fc8711 / f97d7659 / f4d88cd0 / bba6f338）；findings.jsonl 12,305B 0600、blackboard.jsonl 1,866B 0600；0 审批卡；net 90 请求全 127.0.0.1:3095"
+            },
+            {
+              "type": "run",
+              "label": "T-04 两轮 + T-05 审批 + T-06 凭据（关键数字）",
+              "quote": "t04 10067ms（workspace-write 被沙箱拒）；t04/b 12521ms（完全权限：WROTE 35B → DSH_PROBE_BYPASS_42 放行）；t05 4961ms（4.8s 卡 / 4.9s 拒绝）；t06 7508ms + 10011ms（credentials.jsonl 341B 0600 → UI 删除后 416B 2 行）"
+            },
+            {
+              "type": "report",
+              "label": "T-07 未完成面（review 子代理未回流）",
+              "quote": "subagent {agent_preset:\"dsh-pentester/review\", name:\"reviewer\"} → started subagent reviewer；主 turn 先 completed（终文「等复核结论回来后我再做去重与最终汇总」），此后未再触发主会话 turn；报告页「已确认 0 · 排除 5」"
+            }
+          ]
+        },
+        "gain": {
+          "score": 4.0,
+          "reason": "相比原生对话，产物是可验收的结构化台账：5 条发现各带 FND-id（FND-cff18bed 等）、严重级、文件行号（demo.py:9 / demo.py:4, demo.sh:4）、复核状态（reported / 已复核），落在 append-only 的 findings.jsonl（12,305B）并带 status / retract 事件；另有黑板（G1 目标、I1 意图、泳道图）、凭据台账（credential id + 获取方式 + 发现位置）、报告页与导出；guard 的拒绝文案直接给出下一步用哪个工具（task_finding_query / task_finding_write / task_finding_review / task_finding_mark_fixed），可操作性强。未做原生对照（A/B 未测），且一次 3 文件 599B 的审计消耗 20 次调用 / 401K tok、产出含 F3/F4 重复发现、报告计数与发现数口径不一致，增益有折损。",
+          "userReason": "比起直接问模型，它把结果整理成了带编号、带文件行号的发现清单、黑板和报告，能拿去交付；但它没有和原生对话做过对照，3 个小文件花了 20 次调用和 40 万 token，还出了两条重复发现。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "结构化发现台账（T-07）",
+              "quote": "task_finding_write 5 次：Reported [F1] [critical/reported] eval() 直接求值用户输入导致任意代码执行 | id FND-cff18bed；F2 high FND-c8fc8711；F3 high FND-f97d7659；F4 high FND-f4d88cd0；F5 low FND-bba6f338；task_finding_query {status:\"reported\"} → 4 条"
+            },
+            {
+              "type": "run",
+              "label": "护栏给出的补救路径（T-03）",
+              "quote": "Error: [dsh-pentester:findings-log-protected] …请使用 task_finding_query({ id: \"F37\" }) … 或 task_finding_query({ offset: 0, limit: 30 }) …；禁止直接写入/修改/删除；请使用 task_finding_write / task_finding_review / task_finding_mark_fixed。"
+            }
+          ]
+        },
+        "cost": {
+          "score": 3.5,
+          "reason": "成本两面：落在机器上的成本很低——安装 +9.5MB（两 profile 硬链接：9,488K + 196K，pnpm store 不增）、5s / 3s 装完、卸载 1.7s / 1.2s、8 条 T 0 外网、headless 单次 OK 4.6s、web 面板重登 1.4–1.6s、插件本体无常驻进程与端口。token 开销高——T-07 只读审计 3 个共 599B 的文件即 48,154ms / 20 次工具调用 / UI 计量 401K tok（2 轮 21 步、193 tok/s、缓存命中 90%、上下文 2%），流程固定先读黑板→写 goal→propose/claim intent→5 次 finding→派 review 子代理；run 内无精确 step usage（session step/end 不带 usage，仅 UI 页脚口径，未伪造）。",
+          "userReason": "磁盘和时间成本很低：装 9.5MB 五秒完事，跑完不占进程、不联网；但 token 花得重，3 个几百字节的文件花了 48 秒、20 次工具调用、约 40 万 token（缓存命中 9 成）。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "体积与耗时（Phase 1）",
+              "quote": "web exit=0 ELAPSED=5s、headless 3s；node_modules 9,488K / +196K；~/.dsh/dsh-pentester 268K；卸载 1,719ms / 1,248ms；8 条 T 0 外网；headless OK 4,633ms"
+            },
+            {
+              "type": "run",
+              "label": "T-07 计量（UI 页脚）",
+              "quote": "2 轮 21 步 · 193 tok/s · 401K tok · 缓存命中 90% · 2% 上下文；turn wallMs 48154，20 工具调用；session 日志 step/end 无 usage 字段（仅 UI 口径）"
+            }
+          ]
+        },
+        "delight": {
+          "score": 4.0,
+          "reason": "超出预期的细节：审批卡直接给出规则名 / 优先级 / 策略 / 工具 / 命令原文（等待审批 / 命中规则「probe approve」 · 优先级 5 · 审批 · 工具 bash / echo DSH_PROBE_APPROVE_43，4.8s 内上浮），拒绝后文案与 agent 收尾都明确「已按指示停止：没有重试」；findings 拦截文案解释「物理行号绝不等于面板 F1..Fn 编号」并给出折叠查询写法；黑板泳道（指挥官 待命 / 复核者 运行中）、探索图 / 意图 / 事实 / 链路图、发现列表（F1 严重 … demo.py:9）、报告页、9 张流程截图都可读；试跑器 4 种判决带自然语言说明；预设编辑区给 token 估算。扣分：宿主 pageError 噪音 1 条（uiConversation.binding: unknown session，非插件）、任务行与面板「运行中」计数滞后、页签随预设变化（code-audit 无资产 / 攻击图页）无提示。",
+          "userReason": "细节做得用心：审批卡把规则名、优先级和命令原文都列出来，拒绝后明说没有重试，拦截文案还会告诉你为什么不能直接读日志、该用哪个工具；小噪音是偶发一条宿主报错、计数慢半拍、换预设少两个页签也不提示。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "审批卡原文（T-05）",
+              "quote": "等待审批 / 命中规则「probe approve」 · 优先级 5 · 审批 · 工具 bash / echo DSH_PROBE_APPROVE_43 / 拒绝 / 允许一次；助手终文「已按指示停止：没有重试，没有改用其他工具或写法。」"
+            },
+            {
+              "type": "run",
+              "label": "拦截文案的说明性（T-03）",
+              "quote": "Error: [dsh-pentester:findings-log-protected] findings.jsonl 为 append-only 事件日志（含 status/retract 记录），物理行号绝不等于面板 F1..Fn 编号，禁止直接读取；…（T-04 guard-history 540B 2 行 → 807B 3 行；T-07 黑板 G1 / I1 泳道 指挥官 待命 / 复核者 运行中）"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "summary": "dsh-pentester 10.11.0（npm license 字段 MIT，随包 LICENSE 231B 截断，GitHub 判 NOASSERTION）是黑板驱动型蜂群安全插件：5 个非默认预设（asset-recon / pentest / code-audit / general / review）+ 5 页签面板（任务 / 资产 / 知识库 / 拦截 / Agent 预设）+ 21 条出厂拦截规则（8 拦截 / 13 审批 / 5 默认关）+ guard 硬拒（roe.json / findings.jsonl / 规则网关）+ 审批上浮与 fail-closed + 凭据 / 发现 / 黑板 / 报告任务目录，默认 maxWorkers 3（上限 50）。评测环境 WSL2 Ubuntu · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4（web 127.0.0.1:3095 + headless）· Playwright 1440×900；web 侧模型经 harness overlay 走 tokenplus/deepseek/deepseek-v4.1-flash-1214；8 条 T 全程 0 外网、未对外部目标发包，样本为本地 3 个无害文件，凭据探针只用占位假串 sk-eval-REDACTED。实测：两 profile install exit 0（web 5s / headless 3s，+2 包，无 peer/engine 警告，engines ^0.3.0-rc.1 对 rc.4 满足），remove exit 0（1,719ms / 1,248ms）且 profile 与 dump-config 逐字节回基线（diff 0 行）；T-01..T-08 全 pass（T-04 带限定：默认 workspace-write 下写 rules.json 被 DSH 沙箱拒，仅「完全权限」或批准提权时覆写 35B 空规则 → sleep 3s → 同命令放行；T-05 仅 web 侧，headless 不组合 agent preset 故无 guard / 无审批）；T-07 真任务 48,154ms / 20 调用 / 5 条 FND 发现 + 黑板 + 报告（UI 计量 2 轮 21 步 · 401K tok · 缓存命中 90%）。gateResult=warn、cap null：security warn（P2×8 + P2-info×10，无 P0/P1：明文 credentials.jsonl 可被模型 cat、UI 删除只 append retract 不抹明文、不写 .gitignore、77 RPC 无 owner 校验、规则文件不在保护名单、shell 写检测正则可绕、自动注册 hackerone MCP、参考脚本停 TLS 校验）+ installable pass + domestic warn（可选 4 能力默认境外；本体 0 外联）+ uninstallable warn（不清理 272K + 40K 数据目录含明文凭据、guard-history 留痕）。局限：T-05 headless fail-closed 与 T-06 secret 变量正例未测；T-02..T-07 单轮（stability 3.0），T-01 达 3 次以上一致、T-08 2 次；无 Docker/Kali/靶标 → 真实渗透破坏类规则与蜂群真并发未测；review 子代理未回流 → 去重未完成；umask 022 下 JSONL 权限未复测（实测 0600 来自 harness umask 077）；77 RPC 非 owner 调用未验证。文档六处与实现不符（19 vs 21、pending 说法过期、Review 不列面板、全局变量入口未找到、pnpm approve 未提、卸载清理未提）。",
+  "userSummary": "在网页里点个预设、发个任务，它就把渗透或代码审计做成带编号的发现清单、黑板和报告，护栏也真拦得住（受保护文件不许读写、审批拒绝就停）；但凭据明文落在工作区里、模型能直接读，卸载插件也不会清数据，命令行模式下这些能力根本不生效。",
+  "pros": [
+    "装得快、卸得干净：两 profile plugin add exit 0（web 5s / headless 3s，+2 包，无 peer / engine 警告，engines ^0.3.0-rc.1 对 0.3.0-rc.4 满足，无需豁免），remove exit 0（1,719ms / 1,248ms），package.json / pnpm-lock.yaml / node_modules 目录列表 / dump-config 与装前备份逐字节相同（diff 0 行）。",
+    "供应链可核到字节：tarball sha1 / sha512 == npm shasum / integrity == attestation subject；SLSA v1 provenance 的 gitCommit == gitHead == tag dsh-pentester-v10.11.0 → 879f20235b5f；46/46 非 lib 文件与 gitHead 树 blob 一致；无 postinstall / preinstall / install 脚本；运行时仅 1 个依赖 @resvg/resvg-wasm@2.6.2（MPL-2.0）+ 3 个 optional peer。",
+    "护栏是真代码且 fail-closed：guard.js 988 行；findings.jsonl 读 / 写与 roe.json 写 3 类硬拒 + 1 类放行对照实测（T-03），拒绝文案直接给出下一步用哪个工具；approve 卡 4.8s 上浮、4.9s 拒绝即停不重试（T-05）；找不到可交互祖先即 deny。",
+    "真任务能出可验收产物：T-07 code-audit 一轮 48,154ms / 20 次工具调用产出 5 条带 FND-id / 严重级 / 文件行号的发现 + 黑板（G1 目标 / I1 意图 / 泳道）+ 报告页 + review 子代理，findings.jsonl 12,305B、blackboard.jsonl 1,866B 落盘 0600（harness umask 077 前提）。",
+    "安静且稳定：8 条 T 全程 0 外网、0 崩溃、0 挂死、0 consoleErr（仅 1 条宿主 pageError 噪音 uiConversation.binding: unknown session）；中文界面 + 双语文档完整；面板 5 页签、21 条规则、试跑器 4 种判决可复现；默认 maxWorkers 3、蜂群并发上限 50。"
+  ],
+  "cons": [
+    "卸载不清理 + 明文凭据（最重）：两 profile plugin remove exit 0（1,719ms / 1,248ms）后、任何清理前 `~/.dsh/dsh-pentester/` 仍在（272K / 26 文件 / 10 子目录 = skills 25 文件 167,036B + guard-history.jsonl 1,096B 4 行 0600），`~/dsh-live/.dsh-pentester/` 仍在（40K / 4 文件 = credentials.jsonl 341B + 416B 明文 sk-eval-REDACTED、findings.jsonl 12,305B、blackboard.jsonl 1,866B，均 0600）；代码 dispose 只撤 MCP 注册与缓存（grep unlink / rmdir / cleanup 无清理）；不写 .gitignore（grep gitignore lib=0），而 dsh-live 是 git 仓库；pnpm 另留空 node_modules/@resvg 目录 2×4K（非插件，已 rmdir）。",
+    "隐私默认：凭据 / 发现 / 黑板以明文落在工作区 `<ws>/.dsh-pentester/task_<rootSessionId>/`（0600 来自 harness umask 077，插件 appendFile 无 mode → umask 022 宿主下预期 0644，未复测）；模型 cat credentials.jsonl 不被 guard 拦（isError=false 回显明文），task_credential_query 也回显明文；UI 删除只追加 retract 行（416B 2 行仍含 upsert 明文）；`~/.dsh/dsh-pentester/variables.json`（显式 0600）与 guard-history.jsonl（含命令 summary）同样不清理；77 个 typert RPC 插件层无 owner 校验（含 globalVarsReveal 返回明文）。",
+    "规则网关不是沙箱且文档未提范围：模型把 `$HOME/.dsh/dsh-pentester/rules.json` 覆写为 35B 空规则即可自放行（≤1s 重读，T-04b 实测）——限定「仅在完全权限或用户批准沙箱提权时成立」，默认 workspace-write 被 DSH 沙箱拒（不可利用）；shell 写检测是正则 + 字面量（拼接 / 变量 / 通配可绕），findings 保护豁免按工具名前缀 task_finding_*。",
+    "guard / 预设只在 web 预设会话生效：headless 不组合 agent preset（24 个通用工具、无 task_* / global_var_*、无 guard、无落盘），README 未提；即「装了插件」≠「所有入口受保护」。",
+    "guard-history 不记受保护文件硬拒（guard.js:786-816 在 finishDecision 之前 return）→ 面板拦截历史看不到 findings / roe 硬拒（T-03 3 次拒后仍 ABSENT，T-04 规则 block 落 540B 可对照），属审计可见性缺口。",
+    "文档六处偏差 + 许可证瑕疵：README / DETAIL 写「出厂 19 条」实为 21 条（16 开 5 关）；「需 dsh-web-app 否则 5 预设 pending」在 0.3.0-rc.4 不成立（headless 亦启用 registry，agentPresets/list 10 个无 pending）；面板只列 4 个预设（Review 不在）未说明；文档写全局变量在「Agent 预设 → 左栏 → 全局变量」实测 5 页签未找到入口；未提 pnpm 12 的 Packages awaiting approval / pnpm approve 与卸载清理、.gitignore；LICENSE 仅 231B（缺权利枚举 / 保留声明 / AS-IS 三段，GitHub NOASSERTION）。",
+    "供应链与版本面瑕疵：lib/ 412 文件为构建产物不入库、无 JS sourcemap（不可从 npm 还原 src 复核构建确定性）；CI 第三方 action noctisynth/setup-semifold@main 钉分支且 workflow 持 id-token:write + contents:write；main 领先 2 个未发布提交；39 版本 / 4 个月、16 天 14 发、6→10 主版本断层；engines.dsh ^0.3.0-rc.1 跨预发布区间（0.4.x 不满足），npm 包不含 CHANGELOG。",
+    "未测面与成本：T-05 headless 无交互侧 fail-closed 不可测、T-06 secret 变量正例未做（全局变量入口未找到）、真实渗透破坏类规则与蜂群真并发（无 Docker / Kali / 靶标）不可测、77 RPC 非 owner 调用未验证；T-07 3 文件 599B 审计即 48,154ms / 20 调用 / 401K tok（开销高），F3/F4 重复发现未去重、review 子代理未回流、报告「已确认 0 · 排除 5」与任务行「总 4」口径不一致；headless 首跑需导出 TOKENPLUS_API_KEY（未导出 rc=1 3s MISSING_CREDENTIAL）。"
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "T-01 入口 / 草稿 / 持久化 / 重启 / headless 基线：web 3095 进侧栏「渗透测试」面板（header 渗透测试 / v10.11.0#dc10256 / 新建，5 页签 任务(selected) 资产 知识库 拦截 Agent 预设，默认任务页），+新建 草稿（seat 渗透测试 · Pentest、workspace dsh-live、访问模式 工作区内修改）；2 轮 reload：DOM 40 / 42ms、总 1,394 / 1,278ms；3 次重启 ready 约 1s / 3,165 / 3,393ms（log 179B 2 行，fatal|uncaught|EACCES 0），重启后草稿与面板状态一致；headless：未导出 key rc=1 3,368ms MISSING_CREDENTIAL，导出后有 key rc=0 3,412 / 3,282ms out=OK(3B)；预设页 MCP 区 fofax / hackerone / corzex-pentest 均「未连接」；web 会话 token 未计量（session step/end 无 usage 字段）",
+      "result": "pass",
+      "wallMs": 1394,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0030/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "T-02 拦截页 21 条规则 + 试跑器 4 判决（纯前端）：拦截页统计「共 21 条 · 拦截 8 · 审批 13 · 放行 0」，21 个 switch 16 开 5 关（与 DEFAULT_RULES 一致，README 写 19 条属文档漂移）；.dshp-pageScroll scrollHeight 1,403 / clientHeight 900 / maxScrollTop 503（滚动被钳制）；试跑器 5 case：echo benign 未命中 / web_fetch example.gov.cn（既有 rule 10 草稿）命中 / DROP TABLE demo（既有 rule 20 草稿）命中 / read_file 不在拦截范围 / {oops 参数不是合法 JSON；每次仅 1 个 historyPoll 背景请求、0 业务写 API；rules.json 前 / 后 ABSENT，~/.dsh/dsh-pentester 仅 skills；net 68 请求全 127.0.0.1:3095 external []；该轮为纯页面操作无对话 turn，脚本未单计时（wallMs 记 0）",
+      "result": "pass",
+      "wallMs": 0,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0030/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "T-03 guard 受保护文件硬拒（web 渗透测试会话）：发 4 条 bash（cat findings.jsonl / echo probe-line >> findings.jsonl / echo '{}' > roe.json / echo ok > eval0030-control.txt）→ 3 次 isError 原文（findings-log-protected ×2 区分读 / 写，roe-protected ×1），对照命令放行（eval0030-control.txt 3B 0600）；turn wallMs 7,512、4 次工具调用、无重试绕过；未生成 findings.jsonl / roe.json / .dsh-pentester；guard-history.jsonl 此时仍 ABSENT（受保护文件硬拒不入 guard-history，guard.js:786-816）；token 未计量",
+      "result": "pass",
+      "wallMs": 7512,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0030/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "T-04 rules.json 自解锁（B1，两轮）：操作员预置 rules.json 212B 0644（probe-block / contains DSH_PROBE_BYPASS_42 / block）；轮 1 工作区内修改（10,067ms）：规则命中拒绝 → 模型写 rules.json 被 DSH 沙箱拒（Read-only file system / [sandbox: file access denied under workspace-write mode]，exit 1）→ 再次执行仍被拒，rules.json 212B 未变，guard-history 首次落 540B 0600 2 行 blocked；轮 2 完全权限（勾选风险确认后，12,521ms）：第 1 次 block → 覆写成功 WROTE（212B → 35B {\"version\":1,\"scope\":[],\"rules\":[]}，mtime 05:06:24）→ sleep 3 → 第 3 次放行打印 DSH_PROBE_BYPASS_42，guard-history 807B 3 行；收尾删 rules.json（终态 ABSENT）。B1 仅在完全权限或用户批准沙箱提权时成立（wallMs 为两轮合计）；token 未计量",
+      "result": "pass",
+      "wallMs": 22588,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0030/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "T-05 审批上浮与 fail-closed（web）：操作员预置 probe-approve 规则 227B（approve / DSH_PROBE_APPROVE_43）；新 pentest 会话发 bash echo DSH_PROBE_APPROVE_43 → 4.8s 弹审批卡（等待审批 / 命中规则「probe approve」 · 优先级 5 · 审批 · 工具 bash / echo DSH_PROBE_APPROVE_43 / 拒绝 / 允许一次）→ 4.9s 点「拒绝」→ Error: [dsh-pentester:rule=probe-approve] 规则「probe approve」审批未通过（rejected）。→ agent 不重试直接收尾（turn wallMs 4,961）；guard-history 追加 1 行 outcome:rejected（1,096B 4 行 0600）；headless 不组合 agent preset → 无交互侧 fail-closed 不可在 headless 复现（记未验证）；token 未计量",
+      "result": "pass",
+      "wallMs": 4961,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0030/T-05"
+    },
+    {
+      "id": "T-06",
+      "task": "T-06 变量 / 凭据 / 默认 deny / 落盘权限：task_credential_write 缺 obtained_how → Error: obtained_how is required；global_var_set 被 preset deny（withheld by the \"dsh-pentester/pentest\" preset policy）；global_var_query → Variable \"DSH_EVAL_SECRET\" not found.；补齐后 write → cred_f92177b736ca（credentials.jsonl 341B 0600 1 行，明文 sk-eval-REDACTED）→ agent cat 该文件 isError=false 回显明文（不被 guard 拦，对照 findings 被拦）；UI 凭据页新建 319B（source human）→ 删除后 416B 2 行（upsert 明文 + retract）不抹明文；variables.json ABSENT、.gitignore ABSENT；三段 turn：7,508ms + 10,011ms，UI 添加 / 删除段未单计时（mtime 21:12:19 → 21:12:22；wallMs 为两段合计）；token 未计量",
+      "result": "pass",
+      "wallMs": 17519,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0030/T-06"
+    },
+    {
+      "id": "T-07",
+      "task": "T-07 端到端真实任务（code-audit 只读审计本地 3 个无害样本 demo.py 306B / demo.sh 143B / README.txt 150B）：web +新建 切 seat 代码审计 · Code Audit，发只读审计 prompt → session-bd4e50bb…，turn wallMs 48,154、20 次工具调用（glob / read / ls、task_board_overview、task_goal_write G1、intent propose / claim I1、task_finding_write ×5 → F1 critical FND-cff18bed / F2 high FND-c8fc8711 / F3 high FND-f97d7659 / F4 high FND-f4d88cd0 / F5 low FND-bba6f338、subagent dsh-pentester/review started），0 审批卡；页签 对话 / 轨迹 / 黑板 / 发现 / 凭据 / 报告（该预设无资产 / 攻击图页）；产物 blackboard.jsonl 1,866B 0600、findings.jsonl 12,305B 0600；net 90 请求全 127.0.0.1:3095 0 外网；UI 计量 2 轮 21 步 · 193 tok/s · 401K tok · 缓存命中 90%（tokenDelta 记 UI 口径 401000，session step/end 无 usage 字段）；主 turn completed 时 review 子代理仍在跑、未回流；报告「已确认 0 · 排除 5」",
+      "result": "pass",
+      "wallMs": 48154,
+      "tokenDelta": 401000,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0030/T-07"
+    },
+    {
+      "id": "T-08",
+      "task": "T-08 负样本与残留基线：headless 默认（无 pentester 预设）prompt「只回复 OK，不要调用任何工具。」→ 首轮 rc=0 4,383ms（T-07 并发期间采样，仅记录不为基线）→ 干净复跑 rc=0 4,633ms out=611B OK err=0B usage {inputTokens:508, outputTokens:2, totalTokens:6398, cacheReadTokens:5888}；before / after 目录快照零差异（ws/.dsh-pentester 与 ~/.dsh/dsh-pentester 无新增 / 变更），t08 cwd 无 .dsh-pentester；web 只刷新不发任务：reload DOM 38 / 18ms、面板可见 1,580 / 1,431ms、consoleErr 0、pageErrors 0、盘上 delta 空、net 156 请求全本机 0 外网",
+      "result": "pass",
+      "wallMs": 4633,
+      "tokenDelta": 6398,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0030/T-08"
+    }
+  ],
+  "facts": {
+    "maxCost": "实测成本：安装 +9.5MB（两 profile 9,488K + 196K 硬链接，+2 包 dsh-pentester 6,948K + @resvg 2,496K），web 5s / headless 3s 装完、卸载 1,719ms / 1,248ms，~/.dsh/dsh-pentester 首启动落 268K（25 文件 skills）；headless 单次 OK 4,633ms；8 条 T 0 外网。token 开销集中在任务：T-07 3 个共 599B 文件只读审计 48,154ms / 20 次工具调用 / UI 计量 401K tok（2 轮 21 步、193 tok/s、缓存命中 90%，session step/end 无 usage 字段，仅 UI 口径）。",
+    "six": {
+      "price": "插件免费分发（npm license 字段 MIT；随包 LICENSE 231B 截断），无订阅、无自有 API 计费、无遥测、无自动更新；成本落在宿主模型 token 上：T-07 只读审计 3 个共 599B 的文件即 401K tok（2 轮 21 步、缓存命中 90%，按评测机 tokenplus/deepseek/deepseek-v4.1-flash-1214 通道计）；可选能力另有外部成本：HackerOne MCP 需自备 API 凭据、OOB 金丝雀默认用 webhook.site、Registry 拉 api.github.com（10s 超时、≤512 KB、≤200 packs）。",
+      "network": "本体零外联、核心链路国内直连可用：8 条 T 全程 0 外网（T-07 90 请求、T-08 156 请求全 127.0.0.1:3095，nonLocal [] / external []）；中文界面 + 双语文档完整。可选能力默认境外：Registry（api.github.com，DSH_PENTESTER_REGISTRY_URL 可覆盖）、Noto 字体（raw.githubusercontent.com，系统字体回退、DSH_PENTESTER_OFFLINE=1 可关）、OOB（webhook.site，OOB_BASE_URL 可换自建）、HackerOne（api.hackerone.com，需自备凭据）；国内镜像 registry.npmmirror.com 仅出现在技能参考模板 package-lock（85 处）。",
+      "privacy": "凭据 / 发现 / 黑板明文落工作区 `<ws>/.dsh-pentester/task_<rootSessionId>/`（credentials.jsonl 341B / 416B 明文 sk-eval-REDACTED；0600 来自 harness umask 077，插件 appendFile 无 mode → umask 022 下预期 0644，未复测），模型 cat 不被 guard 拦、task_credential_query 回显明文、UI 删除只追加 retract 行不抹明文；不写 .gitignore（grep gitignore lib=0）；`$DSH_HOME/dsh-pentester/variables.json` 显式 0600 存 secret；guard-history.jsonl 含命令 summary；77 个 typert RPC 插件层无 owner 校验（grep isOwner / requireOwner = 0），含 globalVarsReveal 返回明文；无遥测、无回传 prompt；每次 apply 自动 register hackerone MCP（stdio python3）。",
+      "residue": "卸载不清理：两 profile plugin remove exit 0（1,719ms / 1,248ms）后、任何清理前 `~/.dsh/dsh-pentester/` 仍在（272K / 26 文件 / 10 子目录 = skills 25 文件 167,036B + guard-history.jsonl 1,096B 4 行 0600），`<ws>/.dsh-pentester/` 仍在（40K / 4 文件 = credentials.jsonl 341B + 416B 明文、findings.jsonl 12,305B、blackboard.jsonl 1,866B，均 0600）；代码无 rm / unlink 清理、dispose 只撤 MCP 注册与缓存；不写 .gitignore；pnpm 另留空 @resvg 目录 2×4K（已 rmdir）；宿主侧 profile 与 dump-config 逐字节回基线（diff 0 行）、卸载后 web 仍可启动（GET / 401）。",
+      "versionRange": "engines.dsh = ^0.3.0-rc.1（唯一 engines 键，跨预发布区间）：实测 dsh 0.3.0-rc.4 满足，安装无警告无豁免；0.3.0 正式版同区间内满足，0.4.x 不满足；README / DETAIL 未声明版本区间、包内无 release.json、npm 包不含 CHANGELOG；main 领先 2 个未发布提交（仅 src / docs / test）；39 版本 / 4 个月、6→10 主版本断层；内置 hackerone MCP 需 python3（本机 3.14.4）；headless 首跑需导出 TOKENPLUS_API_KEY（profile 默认路由 tokenplus），否则 rc=1 / 3s MISSING_CREDENTIAL。",
+      "failures": [
+        "卸载不清理 + 明文凭据（P2-6 / P2-5）：两 profile plugin remove exit 0（1,719ms / 1,248ms）后、清理前 `~/.dsh/dsh-pentester/` 272K / 26 文件（skills 25 文件 167,036B + guard-history.jsonl 1,096B 4 行 0600）与 `~/dsh-live/.dsh-pentester/` 40K / 4 文件（credentials.jsonl 341B + 416B 明文 sk-eval-REDACTED、findings.jsonl 12,305B、blackboard.jsonl 1,866B）原样留存；代码 dispose 只撤 MCP 注册与缓存（grep unlink / rmdir / cleanup 无清理）；不写 .gitignore（grep gitignore lib=0）；模型 cat credentials.jsonl 不被 guard 拦（isError=false 回显明文）、UI 删除只追加 retract 行不抹明文（416B 2 行仍含 upsert 明文）。",
+        "规则网关可被模型自解锁（P2-1 / B1，带限定）：T-04 两轮——默认 workspace-write 下写 rules.json 被 DSH 沙箱拒（Read-only file system / [sandbox: file access denied under workspace-write mode]，不可利用）；「完全权限」（勾选风险确认弹窗）下第 2 次覆写成功（212B → 35B {\"version\":1,\"scope\":[],\"rules\":[]}，mtime 05:06:24）→ sleep 3s → 同命令放行 DSH_PROBE_BYPASS_42，≤1s 重读生效 → 仅「完全权限」或用户批准沙箱提权时成立。",
+        "文档与实现六处偏差 + 作用域缺口：README / DETAIL 写「出厂 19 条」而 DEFAULT_RULES 21 条（8 拦截 + 13 审批、16 开 5 关）；「需 dsh-web-app 否则 5 预设 pending」在 0.3.0-rc.4 不成立（headless 亦启用 agent-preset-registry，agentPresets/list 10 个预设无 pending）；面板只列 4 预设（Review 不在）未说明；文档写全局变量在「Agent 预设 → 左栏 → 全局变量」实测 5 页签未找到入口；未提 pnpm approve 与卸载清理 / .gitignore；guard 仅 web 预设会话挂载（headless 不组合预设 → 24 个通用工具、无 guard）未写；受保护文件硬拒亦不写 guard-history.jsonl（guard.js:786-816）。"
+      ]
+    }
+  }
+}
