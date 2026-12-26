@@ -1,0 +1,9 @@
+STEP 1 | ERR | Error executing tool generate_song
+STEP 2 | ERR | Error executing tool import_audio
+STEP 3 | ERR | Error executing tool separate_stems
+
+# Raw inner messages for the same calls (medit.store.EditError, path inside the server):
+# STEP 1 | ERR | no AI engine available: ComfyUI is not running at http://127.0.0.1:8188; or add an ElevenLabs / Replicate key in AI services and make it the default (or pass backend='elevenlabs' / 'replicate' explicitly)
+# STEP 2 | ERR | audio file not found: /home/uwind/agidsh-eval-runs/AGIDSH-E-2026-0028/t03b/nope.wav
+# STEP 3 | ERR | no stem separator: run `medit uvr install`: it adds audio-separator (+ onnxruntime) on top of Applio's environment (its torch with CUDA is reused, Applio is not modified); or pip install "medit-mcp[stems]" (Demucs + torch, ~2 GB; a GPU helps but is not needed), or point MEDIT_DEMUCS_PYTHON to a Python that has demucs
+# STEP 3 (demucs only) | ERR | pip install "medit-mcp[stems]" (Demucs + torch, ~2 GB; a GPU helps but is not needed), or point MEDIT_DEMUCS_PYTHON to a Python that has demucs

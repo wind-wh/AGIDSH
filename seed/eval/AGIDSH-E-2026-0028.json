@@ -1,0 +1,777 @@
+{
+  "evalCode": "AGIDSH-E-2026-0028",
+  "pluginRef": "8cheh-dsh-medit",
+  "pluginName": "dsh-medit（DSH 插件：左栏 DAW 面板 + 95 个 medit MCP 工具 + OpenAI 兼容 shim）",
+  "repo": "https://github.com/8cheh/dsh-medit",
+  "npm": "npm registry 上 dsh-medit 共 2 个版本（0.0.0-stage 占位 + 1.0.0），dist-tags.latest=1.0.0（license MIT，unpackedSize 120,357，fileCount 10，dependencies 空，0 生命周期脚本，dist.shasum 2454a5586d89a43f09354b2f4528ceb3826a42e2）；本轮实测下载 npm tarball 39,853B，sha1 与 registry 官方 shasum 逐位一致，sha512(base64) 与 dist.integrity 逐字符一致（f0pBHgrGEYnpjWJYFLd9OMV9eLloJ/Ps4FB6OjYqu5cRBoMp3Etz3ZSJkCAw4wv3ZTTMq1oLkiQ4kd+CZtAPTg==），sha256=1002cb5f596c0e143e606345dbd9a51ca2b1f344db3af0017eb9487b59e97f50；包内 10 个文件的 git blob sha1 与 commit 46c89c56e872 全部命中",
+  "author": "8cheh（GitHub User 账号；npm 维护者/发布账号为 bache <huangbache@outlook.com>，与 repo 作者不同名，身份绑定关系无法验证）",
+  "license": "MIT（插件本体 LICENSE 1,062B 为 MIT 标准原文，无附加条款；上游 PyPI medit-mcp 0.4.0 亦为 MIT；AI 生成与分轨用到的模型权重 ACE-Step / Stable Audio / UVR / Applio RVC 及第三方云服务条款本轮未核对）",
+  "versionEvaluated": "1.0.0",
+  "commit": "46c89c56e872（2026-12-19T17:05:03Z，fix: read nested usage chunks, coalesce concurrent probes, repair the QA suite）；npm 1.0.0 = 该 commit 的逐字节快照（10/10 文件 git blob sha1 与 GitHub tree 一致）；仓库 HEAD c6b7e29cb0f7（2026-12-23T05:52:22Z，Merge PR #1）已领先两笔提交：client.js 50,647B → 53,395B（+78 行新增 StarHistoryCard）、README.md 10,161B → 10,345B",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-27",
+  "recheckDue": "2027-03-27",
+  "dshVersion": "@deepseek-ai/dsh 0.3.0-rc.4（profile web：bundles dsh-base + dsh-web-app + dsh-medit，client 注册 sidebar.panellist(id=medit, order=40) 与 main 两个 slot；profile headless：仅 medit-mcp row 挂 95 个 mcp__medit__* 工具，Host 半边 pending (waiting for service: webServer)）",
+  "environment": "Ubuntu 26.04 (WSL2，12 vCPU / 15GiB) · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · Web 工作台 127.0.0.1:3095 + medit 编辑器 127.0.0.1:8780 · Python 3.12.16 venv（uv 0.14.0 + medit-mcp 0.4.0，~/.local/share/agidsh-eval/medit-venv 273MB，PyPI 走 mirrors.aliyun.com）· chrome-headless-shell 1440×900（LD_LIBRARY_PATH 注入 sysroot）· 模型通道 TokenPlus deepseek/deepseek-v4.1-flash-1214（reasoning off）；本机默认路由 deepseek-official 401、tokenplus 两个旧 model id 403 属评测机模型通道问题，不记为插件缺陷",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "warn",
+        "note": "静态扫描 pkg/package 全部 10 文件（JS 精读 + 全量 grep）：无 eval( / new Function / Function( 命中，无混淆（平均行长 31–35、无 base64 或 \\x 载荷）、无二进制、无 vendored 依赖、不读 ~/.ssh / .env / token / 浏览器数据、无遥测、无生命周期脚本；npm 1.0.0 内远端域名请求 0 个（http(s) 字面量只有 127.0.0.1:8780 / :3095 / :2351 与 README、package.json 的仓库链接），进程级观察只见 127.0.0.1:3095、127.0.0.1:8780、api.tokenplus.cn 与 api.deepseek.com/models（DSH 自带 model listing）。R2 两条原判 P2 经实测降为纵深防御 info：/medit/api/* 由宿主施加 DSH 会话 Cookie（无 Cookie 401，Bearer 与 ?token= 均 401），Cookie 为 HttpOnly; SameSite=Strict，带 Cookie 加外部 Origin 或 Sec-Fetch-Site: cross-site 被宿主 403、同源 200。余 6 条 P2 保留：子进程继承全量 process.env（src/index.js:298）；iframe 无 sandbox 且 allow 含 microphone / clipboard-read / clipboard-write 而 README 未声明（client.js:946）；/ping 原样回显请求头含 Host cookie（:920-929）且 uiHost 可配 0.0.0.0 而上游 api.py 无鉴权（:145）；95 个工具含任意路径写；PyPI 存在同名无关包 medit 撞 import 名；仓库 HEAD 新增 api.star-history.com 星图（不在被测 npm 1.0.0 内）。无 P0/P1，不触发 G1 封顶。未做：tcpdump 全量抓包、沙箱动态观测、tests/*.mjs 复跑、模型权重许可核对。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "G2 通过。npx -y @deepseek-ai/dsh@0.3.0-rc.4 plugin --profile headless add dsh-medit@1.0.0 → exit 0 / 7s（pnpm 12.29.0，Done in 3.3s）；--profile web → exit 0 / 5s；node_modules 44K→204K 与 40K→200K，无 peer/engine 警告；package.json 只有 engines.node >=20，无 engines.dsh，未使用 plugin allow-version --accept-risk。装成后 web 工作台 :3095 健康（无 token 401、token 落地 303+Cookie 后 API 200），/medit/api/doctor 返回 pythonOk:true, meditVersion 0.4.0, tools:95，MCP tools/list 权威计数 95，headless agent 实际可见 95 个 mcp__medit__*；editor POST /medit/api/start 2,011ms 起来并 /api/state 返回真实工程。前置是评测机自建 Python 3.12 venv（273MB）与 medit-mcp 0.4.0，已在 install 子项扣分。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "G4 未触发：本体 Host/Client 只打 127.0.0.1，无云依赖、无账号墙、无 OAuth、无更新检查；中文完备（locale/zh.json + client.js 内置中文词表数百条 + 全中文 README 10,161B）；核心作曲（内置合成器 / FM / 拨弦 / 鼓组 / 采样器 + 31 效果 + 导出）不依赖任何外部服务，本机在零生成引擎、未装 Demucs/ComfyUI/云 key 的条件下跑通作曲→曲式→鼓→和弦→贝斯→旋律→分析→母带→导出全链路（T-01 ×3 + T-02）。上游可选能力是境外源：装 medit-mcp==0.4.0 走 PyPI（本机直连 40s 超时、300s 未下完，走阿里云镜像 uv 6s / medit-mcp 14s）、分轨要 download.pytorch.org 与 huggingface.co 权重、云端生成走 ElevenLabs/Replicate、HEAD 星图走 api.star-history.com（npm 1.0.0 无）；这些落在 T 维度 domestic 子项与 cons 里扣，不构成核心依赖不可达。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "warn",
+        "note": "npm 层与 profile 层干净：plugin remove 两 profile exit 0（1s / 2s），package.json 与安装前备份 diff 空，node_modules 回落 44K / 40K，--dump-config 与安装前 diff 完全一致（grep -ci medit = 0），pnpm-workspace.yaml 未改；杀宿主时 medit.mcp_server 与 medit.cli ui 随 ctx.effect dispose 一起退出、8780 端口立即释放；卸载后普通 headless 任务 EXIT=0 / 5s 输出 OK。warn 的原因在数据层：~/.medit（或自配 meditHome）不被卸载清除，实测留 4.0K → 8.0K，重用量下含 llm.json（可能存用户自填的第三方 API key）、MEMORIA.md、assets/{uploads,generated,stems,voice,versions} 音频与模型权重；另自建 273MB venv 需人工清；README 已知限制段未提卸载残留。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "无硬门槛封顶（G1/G2/G3/G4 均未触发）。security warn 系 P2×6 + info×2、无 P0/P1；installable pass；domestic pass；uninstallable warn 系 ~/.medit 数据层残留与自建 venv。最终 gateResult=warn、cap=null。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "供应链可核对到文件级：npm 1.0.0 的 dist.integrity（sha512 base64）、shasum（sha1 2454a558…）、unpackedSize 120357、fileCount 10 四项与本地实测逐位一致；把包内 10 个文件算 git blob sha1 与 GitHub tree@46c89c56e872 比对 10/10 命中，即被测 npm 1.0.0 = 该 commit 的逐字节快照。0 依赖、0 生命周期脚本、纯 MIT，上游 PyPI medit-mcp 0.4.0 亦 MIT 且 wheel sha256 与 PyPI digests 一致。安全面无 P0/P1：eval(/new Function 0 命中、无混淆无二进制、不读 ssh/.env/token/浏览器数据、无遥测、npm 1.0.0 内远端请求 0 个；原判的两条 P2（/medit/api 无 Origin/CSRF 校验、exposeLlmEndpoint 默认开）经实测结案为纵深防御 info——/medit/api/* 实际由宿主施加 HttpOnly; SameSite=Strict 会话 Cookie，带 Cookie 加外部 Origin 或 Sec-Fetch-Site: cross-site 被 403；余 6 条 P2 都要改代码或改文档才能消掉（env 全量继承、iframe 麦克风与剪贴板未声明、/ping 回显请求头、uiHost 可 0.0.0.0 而上游 API 无鉴权、95 工具任意路径写、PyPI 同名包撞 import 名）。权限面：默认值全空不猜路径、autoStart=false、/medit/api 硬性回环校验、不读 DSH 模型 key（写进 medit 的只有占位符 dsh-local）。国内：本体全离线、中文完备，扣分属上游（PyPI 需镜像、分轨要 pytorch/huggingface 权重、云生成走境外 API）。扣分总览：0 tag / 0 Release / 无 CI / 无 npm provenance；发布者账号 bache 与 repo 作者 8cheh 不同名；HEAD 领先 npm 两笔提交；192★ 与 fork 2 / watcher 1 / issue 0 / 4 周仓龄的配套信号缺失（只登记无法验证，不下成因结论）。",
+      "userReason": "包和源码能逐字节对上、纯 MIT、零依赖零安装脚本，装上也不执行任何代码；它也不用你把模型 key 交出来。扣在几处能写文件的地方，以及一份缺锚点的版本账：仓库没 tag 没 Release，npm 上的发布账号和仓库作者还不同名。",
+      "items": {
+        "scan": {
+          "score": 4,
+          "reason": "无 P0/P1。全包扫描 10 个文件：eval( / new Function / Function( 0 命中；无混淆（行长上限 136/127/199、平均 31–35 字符、无 base64、无 \\x 转义）；无 .node/.wasm/二进制；无 node_modules；child_process 3 处全部正当且参数受控（taskkill /T /F 杀进程树、spawn(pythonPath, ['-m','medit.cli','ui',…])、spawn(pythonPath,['-c',静态检测脚本])），无 shell:true、无用户输入进 argv；不读 ~/.ssh / .env / token / 浏览器数据（grep 0 命中）；无遥测 / analytics / sentry / beacon；无 localStorage / cookie / document. 拼接；npm 1.0.0 内远端域名请求 0 个（http(s) 字面量只有回环地址与仓库文档链接），进程级观察旁证只见 127.0.0.1:3095、127.0.0.1:8780、api.tokenplus.cn、api.deepseek.com/models；无任何生命周期脚本，npm install 不执行代码。原判 S-1（/medit/api 状态变更路由无 Origin/CSRF 校验）与 S-2（exposeLlmEndpoint 默认开 = 无鉴权端点）经实测降为纵深防御 info：/medit/api/* 无 Cookie 401、Bearer 与 ?token= 均 401、SameSite=Strict、带 Cookie 加外部 Origin 或 Sec-Fetch-Site: cross-site 被宿主 403。余 6 条 P2 保留：子进程继承全量 process.env（src/index.js:298）；iframe 无 sandbox 且 allow 含 microphone/clipboard-read/clipboard-write 而 README grep 0 命中（client.js:946）；/ping 原样回显 req.headers 含 Host cookie（:920-929）；uiHost 可为 0.0.0.0 而上游 medit/api.py 无任何鉴权（:145）；95 工具含任意路径写（文档软约束）；PyPI 同名无关包 medit 撞 import 名；另仓库 HEAD 新增 api.star-history.com 星图（展开后 5 分钟一刷，bot 署名提交）不在被测 npm 版本内。不给 4.5 的理由：这 6 条里 env 继承、iframe 权限未声明、任意路径写都要改代码或改文档才能消掉，不是误报。限制：未做 tcpdump 抓包与沙箱动态观测；上游 41 文件只做域名 / 遥测 / 危险调用 grep。",
+          "userReason": "没查到后门、混淆或偷数据，包 120KB、零依赖、装上不执行任何代码，远端请求 0 个。跨源那道防线其实是宿主 Cookie 兜住的；另外它给内嵌页面开了麦克风和剪贴板，说明里没写。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "全包静态扫描结果",
+              "quote": "pkg/package 10 个文件全量 grep：eval( / new Function / Function( = 0 命中；无 base64 或 \\x 编码载荷；平均行长 31–35 字符；无 .node/.wasm/.so/.exe；无 node_modules；dependencies 为空"
+            },
+            {
+              "type": "code",
+              "label": "无凭据读取、无遥测",
+              "quote": "全包 grep ssh|id_rsa|credential|password|apiKey|api_key|secret 只命中 token 计数注释等无关串；grep analytics|telemetry|sentry|beacon|gtag → NONE；localStorage / sessionStorage / cookie / indexedDB / document. 0 命中；无 preinstall/install/postinstall/prepare 脚本"
+            },
+            {
+              "type": "run",
+              "label": "npm 1.0.0 远端请求 0 个",
+              "quote": "grep -rhoE https?:// 逐条定性后仅剩 http://127.0.0.1:8780（编辑器地址）、http://127.0.0.1:3095（宿主端口兜底）、http://127.0.0.1:2351（client 备选）与 README、package.json 的 github.com / pypi.org / download.pytorch.org 文本链接；进程级观察只见 127.0.0.1:3095、127.0.0.1:8780、api.tokenplus.cn、api.deepseek.com/models"
+            },
+            {
+              "type": "run",
+              "label": "S-1 / S-2 结案实测",
+              "quote": "GET /medit/api/status 无 Cookie → 401；Authorization: Bearer 与 ?token= 直连均 401；带 Cookie → 200；带 Cookie + Origin: http://evil.example → 403；带 Cookie + Sec-Fetch-Site: cross-site → 403；同源 Origin → 200；set-cookie 属性 HttpOnly; SameSite=Strict; Max-Age=2592000; Path=/"
+            },
+            {
+              "type": "code",
+              "label": "残留 P2 位置逐条",
+              "quote": "src/index.js:298 子进程 env {...process.env} 全量继承；client.js:946 iframe allow 含 autoplay; microphone; clipboard-read; clipboard-write; fullscreen 且无 sandbox；src/index.js:920-929 /ping 回显 req.headers；:145 uiHost 可 0.0.0.0 而上游 medit/api.py grep auth|token|Depends = 0 命中；:81 exposeLlmEndpoint 默认 true"
+            },
+            {
+              "type": "report",
+              "label": "扫描未覆盖范围",
+              "quote": "未做真实运行时流量抓包、沙箱动态行为观测、tests/*.mjs 十二套复跑、Applio/UVR/ComfyUI 三方件与模型权重许可核对；上游 medit-mcp 0.4.0 轮子 41 文件仅做域名 / 遥测 / 危险调用 grep 与 mcp_server.py 关键段"
+            }
+          ]
+        },
+        "permission": {
+          "score": 3.5,
+          "reason": "正向证据充分：默认值全空（pythonPath / meditHome / demucsPython / projectPath 均空串，uiHost 127.0.0.1、uiPort 8780、autoStart false，src/index.js:57-82 与 cordis.patch.yml 逐项一致）→ 不猜路径、不碰家目录、插件加载不自动起进程；/medit/api 全部路由先查 isLoopback 非回环 403（:48, 111-115, 894-897）；不读 DSH 的模型 key，Assistant 走 ctx.llm.stream()（:565-610, 972, 985），写进 medit 的只有占位符 key dsh-local（:690）；不读 ~/.ssh / .env / token / 浏览器数据；report_issue 只写本地 SEGNALAZIONI.md，无遥测；doctor() 真 import medit 报版本与 95 工具数，start() 只在 pythonPath 非空且 existsSync 时才 spawn，不猜路径盲起。扣分：95 个 MCP 工具全量交给 Agent，export_audio(path) / export_stems(folder) / export_midi(path) / project_save(path) / project_open(path) 接受任意绝对路径，无白名单也无确认门（文档写 ONLY when the user asks 属提示词软约束）；嵌入 iframe 的 allow 含 microphone / clipboard-read / clipboard-write 而 README 全文 grep 0 命中，属权限声明不完整；exposeLlmEndpoint 默认 true；子进程继承全量 process.env；/ping 回显请求头；uiHost 可 0.0.0.0 而上游 API 无鉴权。综合：正向克制但权限面声明与写入约束不到位，给 3.5。",
+          "userReason": "装上不会翻你的家目录，也不问你要模型 key，写进 medit 的只是占位符；但拿到这 95 个工具就能往任意路径写音频和工程文件，内嵌页面还申请了麦克风与剪贴板。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "默认值全空、不猜路径",
+              "quote": "src/index.js:57-82 DEFAULTS 与 cordis.patch.yml:20-36 一致：pythonPath ''、meditHome ''、demucsPython ''、projectPath ''、uiHost 127.0.0.1、uiPort 8780、autoStart false、exposeLlmEndpoint true、assistantProvider ''、assistantModel ''"
+            },
+            {
+              "type": "code",
+              "label": "只写占位符 key，不读 DSH key",
+              "quote": "Assistant 走 ctx.llm.stream()（src/index.js:565-610, 972, 985）；写进 medit 助手配置的只有占位符 key: dsh-local（:690，注释写明端点只接受 loopback、不校验这个 key）"
+            },
+            {
+              "type": "run",
+              "label": "回环硬校验",
+              "quote": "/medit/api 全部路由先查 isLoopback(req.socket?.remoteAddress)，非回环直接 403（src/index.js:48, 111-115, 894-897）；未配置 pythonPath 时面板显示 pythonPath 未配置、doctor 给 hints，不静默失败"
+            },
+            {
+              "type": "code",
+              "label": "权限声明缺口",
+              "quote": "client.js:946 allow: autoplay; microphone; clipboard-read; clipboard-write; fullscreen，iframe 无 sandbox；README 全文 grep mic|麦克风|剪贴板|隐私 → 0 命中"
+            },
+            {
+              "type": "report",
+              "label": "95 工具任意路径写",
+              "quote": "docs/medit-tools.md §1/§8 与 medit/mcp_server.py：export_audio(path) / export_stems(folder) / export_midi(path) / project_save(path) / project_open(path) 接受任意绝对路径，文档的 ONLY when the user asks 是提示词软约束，无路径白名单与确认门"
+            },
+            {
+              "type": "report",
+              "label": "默认开的模型端点与实际防线",
+              "quote": "exposeLlmEndpoint 默认 true（src/index.js:81、cordis.patch.yml:36）把 DSH 当前模型包成 OpenAI 兼容面；面板无自有鉴权，实际安全性依赖 DSH 工作台 HttpOnly; SameSite=Strict 会话 Cookie 与宿主 Origin 栅栏两层，换形态或 Cookie 属性被改即失去这层保护"
+            }
+          ]
+        },
+        "supplyChain": {
+          "score": 4,
+          "reason": "三方核对通过且比基线更细：npm dist.integrity（sha512 base64）、dist.shasum（sha1 2454a5586d89a43f09354b2f4528ceb3826a42e2）、unpackedSize 120357、fileCount 10 四项与本地实测逐位一致；把包内 10 个文件算 git blob sha1 与 GitHub tree@46c89c56e872 比对 10/10 命中（src/index.js e7bcf28314、src/llm-proxy.js 235fbe60d2、client.js 85560d0baa、README.md a22bf3db34、package.json dd39d761ab、cordis.patch.yml 4db59ee2a5 等），即被测 npm 1.0.0 = 该 commit 逐字节快照；0 dependencies / 0 peerDependencies / 0 devDependencies，无任何生命周期脚本；LICENSE 1,062B 标准 MIT 原文核过、无附加条款；上游 PyPI medit-mcp 0.4.0 wheel 317,332B sha256 与 PyPI digests 一致、MIT、源码公开（metiutek/editormusic-ai），grep -c '@_strumento' = 95 与 MCP tools/list 的 95 双向吻合。扣分：仓库 0 tag / 0 Release（API 返回空数组）、无 .github CI、无 npm dist.attestations（未走 --provenance），没有不可变发布锚点；npm 维护者 bache 与 package.json author 8cheh 不同名，发布者身份绑定无法验证；仓库 HEAD c6b7e29 领先 npm 两笔提交（新增 StarHistoryCard 拉 api.star-history.com，+78 行）而 README 安装说明写「装这个仓库」，装源即装上未核对代码；192★ 与 forks 2 / watchers 1 / open_issues 0 / 仓龄 4 周 / 8 笔提交全 1 人 / 仅 2 笔带 GitHub 验签的配套信号缺失，星数成因无法验证（只登记不指控）。",
+          "userReason": "包、源码、哈希三边能对上，零依赖零安装脚本，MIT；但仓库没有发布标签也没有 CI，npm 上的发布账号和仓库作者不同名，最新源码还比 npm 版多了一段拉第三方图的代码——装之前要认准版本。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "四项元数据与哈希逐位一致",
+              "quote": "dist.shasum 2454a5586d89a43f09354b2f4528ceb3826a42e2 = 实测 tarball sha1（INTEGRITY=sha1-OK）；dist.integrity 与实测 sha512 base64 逐字符一致；unpackedSize 120357、fileCount 10 与磁盘 find 求和一致；tarball 39,853B；sha256 1002cb5f596c0e143e606345dbd9a51ca2b1f344db3af0017eb9487b59e97f50"
+            },
+            {
+              "type": "report",
+              "label": "版本↔commit 逐文件对齐",
+              "quote": "把 npm 1.0.0 十个文件算 git blob sha1 与 GitHub tree@46c89c56e872 比对：src/index.js e7bcf28314 / src/llm-proxy.js 235fbe60d2 / client.js 85560d0baa / README.md a22bf3db34 / package.json dd39d761ab / cordis.patch.yml 4db59ee2a5 / LICENSE / icon.svg / locale/en.json / locale/zh.json 全部 MATCH，10/10 命中"
+            },
+            {
+              "type": "run",
+              "label": "发布锚点与社区信号缺失",
+              "quote": "GitHub API：stars 192、forks_count 2、subscribers_count 1、open_issues_count 0、created_at 2026-11-30T12:29:26Z、pushed_at 2026-12-23T05:52:22Z、size 353KB；releases 返回空数组、tags 返回 []；仓库 48 条目全表无 .github/workflow；npm dist.attestations 缺失；8 笔提交仅 2/8 为 verification.verified=true"
+            },
+            {
+              "type": "report",
+              "label": "发布者身份与 HEAD 漂移",
+              "quote": "npm maintainers 与 _npmUser 为 bache <huangbache@outlook.com>，package.json author 为 8cheh；HEAD c6b7e29cb0f7 领先 npm 两笔提交：client.js 50,647B → 53,395B（commit 574b0195d1df，feat: add live star history chart，带 Co-authored-by: copilot-swe-agent[bot]）、README.md 10,161B → 10,345B"
+            },
+            {
+              "type": "run",
+              "label": "上游供应链可核对",
+              "quote": "PyPI medit-mcp 0.4.0：wheel 317,332B，sha256 6e0f93890dc25c5e788f909beb576fa8df068bb0a9badfcc83966bf2466042a5 与 PyPI digests.sha256 一致，license MIT，唯一发布版本，作者 metiu；grep -c @_strumento medit/mcp_server.py = 95，与 MCP tools/list 的 95、docs/medit-tools.md 的工具总数 95 三处一致"
+            }
+          ]
+        },
+        "domestic": {
+          "score": 4,
+          "reason": "本体全离线：Host/Client 均为本机 Node 与回环 HTTP，无云依赖、无账号墙、无 OAuth、无更新检查；中文是一等公民——locale/zh.json 给 meta，client.js 内置中文词表数百条（覆盖状态、错误、按钮、诊断），README.md 10,161B 全中文；核心作曲（内置 synth / FM / 拨弦 / 鼓组 / 采样器 + 31 种效果 + 导出）不依赖任何外部服务，本机在零生成引擎、未装 Demucs/ComfyUI、无云 key 的条件下跑通作曲→曲式→鼓→和弦→贝斯→旋律→分析→母带→导出全链路（T-01 ×3 与 T-02 均产出实体文件）；模型调用经 DSH 路由，实测 api.tokenplus.cn 可达，不需自填境外 key。扣分全部属上游（已在口径上区分本体与上游）：装 medit-mcp==0.4.0 需 PyPI（本机直连 40s 超时、uv wheel 300s 未下完，改 mirrors.aliyun.com 后 uv 6s / medit-mcp 14s）；分轨要 download.pytorch.org/whl/cpu 与 huggingface.co 权重（未实测可达性）；generate_song / generate_audio 走本地 ComfyUI（需 GPU）或境外 ElevenLabs / Replicate；仓库 HEAD 的星图请求 api.star-history.com（npm 1.0.0 不含）。",
+          "userReason": "界面和报错都是中文，核心作曲断网也能做，模型直接走 DSH 已有的通道；只有装 Python 依赖、AI 生成音频和分轨这几步要碰境外源。",
+          "evidence": [
+            {
+              "type": "doc",
+              "label": "中文覆盖",
+              "quote": "README.md 10,161B 全中文；locale/zh.json 只含 meta.title 与 meta.description；client.js 内置 zh 字典数百条，覆盖状态、错误、按钮、诊断"
+            },
+            {
+              "type": "doc",
+              "label": "README 明示核心链路可离线",
+              "quote": "「没有生成引擎也完全能作曲：medit 的内置合成器（synth / FM / 拨弦 / 鼓组 / 采样器）和 31 种效果都是纯软件合成。实测在零生成引擎的机器上：建工程 → 曲式 → 鼓 → 和弦 → 贝斯 → 旋律 → 分析 → 母带 → 导出，全链路可用。」"
+            },
+            {
+              "type": "run",
+              "label": "零生成引擎机器实测",
+              "quote": "本机未装 ComfyUI / ElevenLabs / Replicate / Demucs，T-01 三轮与 T-02 均产出实体文件：工程 JSON 29,452B / 25,325B / 29,738B、MIDI 1,932B / 1,668B / 1,954B、24bit WAV 6,857,060B（25.915s）、MP3 430,539B"
+            },
+            {
+              "type": "run",
+              "label": "上游境外源实测",
+              "quote": "pypi.org/simple/uv 40s 超时、17.8MB uv wheel 300s 未下完 → 改 mirrors.aliyun.com/pypi/simple 后 uv 6s、medit-mcp 14s；分轨要 download.pytorch.org/whl/cpu 与 huggingface.co；模型路由实测 api.tokenplus.cn 200"
+            },
+            {
+              "type": "report",
+              "label": "上游可选能力口径",
+              "quote": "generate_song / generate_audio 走本地 ComfyUI（GPU）或境外 ElevenLabs / Replicate；仓库 HEAD 星图请求 api.star-history.com（npm 1.0.0 不含该请求）；分轨纯 CPU 约 0.1x 实时"
+            }
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "实机链路：npm tarball 哈希校验 → dsh plugin add 7s/5s 装成（无需 allow-version 豁免）→ web profile 起 :3095 工作台、headless profile 挂上 95 个 mcp__medit__*。install 3.5：按文档能装上且零警告，但两处硬坑——DSH 的 id 目标 patch 是整块替换 config，README §3 只给 pythonPath 一行，照做会抹掉 medit-mcp 行的 serverName/transport/args/env（且 failOnStartupError:false 不报错）→ 95 工具静默为 0；另有 Python 3.12 + medit-mcp 0.4.0 前置，自建 venv 273MB、PyPI 直连不可用需镜像。stability 4.0：主任务同题 3 次独立目录全部 pass，产物结构一致（4 轨 / 32 beats / MIDI format 1 / WAV 25.915s 24bit，三次 wav 同为 6,857,060B），web 工作台 fatal uncaught exception 计数 0，编辑器启停干净无僵尸进程；未到 4.5 因每轮 1–2 次工具参数摩擦，且 r2 一度未见包裹 result.json，系执行器侧 Hook operation cancelled 取消过一次（session turn/end: completed、产物齐全，事后复查 result.json 已落盘 exit 0 / elapsedSec 25 / finishedAt 2026-12-26T17:46:38Z，未重跑未删轮）、01:38 工作台实例被后台任务管理器 killed 但日志无 fatal 行——两条均属评测机调度，未写成插件崩溃。errorHandling 3.0：7 类报错里 6 类可读且带补救路径，但 generate_song 抛未包装的 anyio ExceptionGroup，DSH 层只剩 Error: Error executing tool generate_song，真因只在 stderr traceback → Agent 28 步 / 73s / 29,386 tok 才反推；助手 401 只回通用话术；模型路由不可用时 shim 静默回 content:null 无报错。reversibility 4.0：remove 两 profile 1s/2s、package.json 与备份逐字节一致、--dump-config diff 空、杀宿主时子进程随 ctx.effect dispose 退出且 8780 立即释放；残留 ~/.medit（上游数据目录）与自建 273MB venv 需人工清。",
+      "userReason": "装上很快、卸得干净，profile 逐字节还原；但照说明只填一行配置会把 95 个工具的连接配置整块冲掉，还得自己准备一个 273MB 的 Python 环境。同一首曲子跑三次都成，就是每次先试错一两次参数；踩到没装引擎那种错时，它把真原因吞了。",
+      "items": {
+        "install": {
+          "score": 3.5,
+          "reason": "npm 层两次成功：headless exit 0 / 7s（pnpm 12.29.0，Done in 3.3s，Packages +1 100% downloaded）、web exit 0 / 5s（store 命中）；node_modules 44K→204K 与 40K→200K（本体 156K），无 peer/engine 警告；package.json 只有 engines.node >=20、无 engines.dsh，rc.4 未拦截，未使用 allow-version --accept-risk；dump-config 正常展开两条 row；doctor 返回 pythonOk:true, meditVersion 0.4.0, tools:95。三个扣分：① 文档只写「用 plugin_manager（action: install_bundle）装这个仓库」，没给可复制的 CLI 命令；② DSH 的 id 目标 patch 是整块替换 config，README §3 只给 pythonPath 一行，照做后 medit-mcp 行只剩 command、serverName/transport/args/env/failOnStartupError 全被抹掉，failOnStartupError:false 又不报错 → 95 个工具静默为 0 而 doctor 仍 ok:true（实测 dumpconfig-web-with-pythonpath.yml 对照 dumpconfig-web-full.yml）；③ 必需前置 Python 3.12 + medit-mcp==0.4.0（README 有提示），本机只有 python3 3.14.4、无 uv，PyPI 直连 300s 不可用，靠镜像另建 273MB venv 才跑起来。",
+          "userReason": "包五到七秒装完，没有版本门禁、没有警告；但你得自己补一个 Python 3.12 环境，而且照着说明只填一行配置，会让 95 个工具静默消失，得自己发现并把整段配置写全。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "两次安装成功、零警告",
+              "quote": "npx -y @deepseek-ai/dsh@0.3.0-rc.4 plugin --profile headless add dsh-medit@1.0.0 → exit 0 / wall 7s（Done in 3.3s using pnpm v12.29.0）；--profile web → exit 0 / 5s（Done in 20ms，store 命中）；node_modules 44K→204K、40K→200K；无 peer / engine / deprecation 警告"
+            },
+            {
+              "type": "code",
+              "label": "无 DSH 版本门禁",
+              "quote": "package.json engines: { node: >=20 }，无 engines.dsh；dsh 元数据只有 bundle.patch 与 client{platform: web, immediately: true, inject: [slots]}；实机未触发 plugin allow-version --accept-risk，bundle row 正常展开进 dump-config"
+            },
+            {
+              "type": "run",
+              "label": "配置陷阱实测（整块替换）",
+              "quote": "照 README §3 填 pythonPath 后 install/dumpconfig-web-with-pythonpath.yml 显示 medit-mcp 行只剩 command，serverName / transport / args: [-m, medit.mcp_server] / env / failOnStartupError 全部缺失；对照 install/dumpconfig-web-full.yml 两条 row 字段齐全；MCP tools/list 权威计数 95"
+            },
+            {
+              "type": "run",
+              "label": "运行时前置需自建",
+              "quote": "本机仅 /usr/bin/python3 3.14.4，无 python3.12、无 uv、~/.medit 原不存在；自建 ~/.local/share/agidsh-eval/medit-venv = 273MB（uv 0.14.0 + CPython 3.12.16 + medit-mcp 0.4.0）；pypi 直连 40s 超时，走阿里云镜像 uv 6s / medit-mcp 14s；/medit/api/doctor → pythonOk:true, meditVersion: 0.4.0, tools: 95"
+            },
+            {
+              "type": "report",
+              "label": "headless 半可用口径",
+              "quote": "headless profile 日志固定出现 dsh: warning: 1 entry did not activate 与 dsh-medit (dsh-medit): pending (waiting for service: webServer)，Host 半边不激活，但 medit-mcp row 照样把 95 个 mcp__medit__* 挂上并可用；面板只能 web profile"
+            }
+          ]
+        },
+        "stability": {
+          "score": 4,
+          "reason": "按重复阶梯给分：主任务同题 3 次独立目录、3/3 任务级通过——r1 16 次调用 / 15 步 / 9,700 tokenDelta / 30,000ms（session 24,518）、r2 13 次 / 11 步 / 6,437 / 18,959ms、r3 11 次 / 11 步 / 5,924 / 24,000ms（session 18,683）；产物结构一致：82.0 BPM / A / minor，sections intro 0.0–8.0 与 chorus 8.0–32.0，4 轨 Chords 64 / Bass 8 / Drums 151 或 152 / Lead 15–17，MIDI MThd format 1 ntrks 5 division 480，WAV 2ch 24bit 44100Hz 1,142,836 frames = 25.915s，三次 wav 字节完全相同 6,857,060B（旋律音由 Agent 每轮自由生成，json/mid 字节波动属预期）；宿主侧 logs/web-3095.log 的 fatal uncaught exception 计数 = 0，编辑器 /medit/api/start 2,011ms 起、/stop 后 8780 释放、无僵尸进程。未给 4.5：r1 首次 structure 传工程名撞 document not found、r1/r2 旋律语法各撞 1–2 次（每轮 1–2 次参数摩擦是稳定现象，但都能自愈），不算零摩擦一致；另 r2 曾因 run-headless 包装进程被外部 Hook operation cancelled 取消一次而一时未见 result.json（session turn/end: completed、产物齐全，耗时取 session 记录 18,959ms；事后复查该文件已落盘 exit 0 / elapsedSec 25 / finishedAt 2026-12-26T17:46:38Z，未重跑未删轮），01:38→01:40 工作台实例被后台任务管理器 killed 且日志无 fatal 行——两条都属评测机调度，未写成插件崩溃，也不据此扣分。",
+          "userReason": "同一首曲子跑三次都成，82 BPM、A 小调、4 轨，25.9 秒的波形三次字节一模一样；只是每轮得先试错一两次参数写法。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "主任务三次一致",
+              "quote": "t01-r1 pass 16 次调用 / 15 步 / 9,700 tokenDelta / 30,000ms（session 24,518）；t01-r2 pass 13 次 / 11 步 / 6,437 / 18,959ms；t01-r3 pass 11 次 / 11 步 / 5,924 / 24,000ms（session 18,683）；三轮 result.json 均 EXIT=0（r1、r3，r2 复查已落盘 exit 0 / elapsedSec 25）"
+            },
+            {
+              "type": "run",
+              "label": "产物结构三次一致",
+              "quote": "三轮均 82.0 BPM / A / minor；sections intro 0.0–8.0 beats + chorus 8.0–32.0；Chords 64 / Bass 8 / Drums 151（r3 为 152）/ Lead 15（r3 为 17）；MIDI MThd format 1 ntrks 5 division 480；WAV 2ch 24bit 44100Hz 1,142,836 frames = 25.915s，三次同为 6,857,060B"
+            },
+            {
+              "type": "run",
+              "label": "宿主无 fatal、编辑器启停干净",
+              "quote": "logs/web-3095.log 中 fatal uncaught exception 计数 = 0；POST /medit/api/start → 2,011ms 变 running:true, url: http://127.0.0.1:8780；/medit/api/stop 后 8780 端口释放、状态回 running:false、无僵尸进程；2395 与 8780 全程未掉"
+            },
+            {
+              "type": "report",
+              "label": "两条不计为插件故障的评测机事件（r2 result.json 复查已落盘）",
+              "quote": "t01-r2 期间调用方的一次工具调用被外部 Hook 取消（Hook operation cancelled），当时未见 t01-r2/result.json；复查时该文件已落盘（exit 0 / elapsedSec 25 / finishedAt 2026-12-26T17:46:38Z），耗时取 session 记录 18,959 ms，该轮未重跑、未删除；01:38→01:40 上一个工作台任务被后台任务管理器 killed（Status: killed，日志无 fatal 行），与 0027 的 EACCES 崩溃以日志有无异常行区分"
+            },
+            {
+              "type": "run",
+              "label": "参数摩擦",
+              "quote": "r1 首次 structure 传工程名 → Error executing tool structure: document not found: .../t01-r1/lofi8；r1 旋律含竖线 → not a pitch: '|' (use a MIDI number or a name like C4, F#3, Bb5)；r2 两次 → cannot read '!D5:0.5' in the melody (use NOTE:BEATS like C5:0.5)；r3 零失败调用"
+            }
+          ]
+        },
+        "errorHandling": {
+          "score": 3,
+          "reason": "正向：7 类失败面里 6 类报错可读并带补救路径——document not found: <绝对路径>、no song open: use project_create or project_open、audio file not found: <路径>、no stem separator: run medit uvr install … or pip install medit-mcp[stems] …、not a pitch: '|' (use a MIDI number or a name like C4, F#3, Bb5)、cannot read '!D5:0.5' in the melody (use NOTE:BEATS like C5:0.5)；Agent 全程不编造（T-03 明确写「无法从返回内容里确认引擎缺失」）。扣分三处：① generate_song 抛未包装的 anyio ExceptionGroup，DSH 层只给模型 {type: text, text: Error: Error executing tool generate_song}（isError:true），真因 no AI engine available: ComfyUI is not running at http://127.0.0.1:8188… 只在 stderr traceback → Agent 用 16 次 bash + 7 次 read、28 步 / 73s / 29,386 tok 才反推；② 助手链路 401 只回通用话术 {type: error, message: invalid key or missing permissions}（medit/llm.py:460 对 401/403 的统一话术），不指向真因也不可自愈；③ 模型路由不可用时 shim 1s 内返回 content:null, finish_reason:stop，无任何错误提示，用户看到的是 AI 什么都不做。属上游加协议组合的问题，不是插件自身写错，但对使用者等同黑箱，给 3.0。",
+          "userReason": "大部分报错都说得清缺什么、怎么补，比如路径不存在、没打开工程、没装分轨；但有两次例外：没装生成引擎时的报错只剩一句工具失败，真原因藏在日志里；助手那边统一回一句 key 或权限不对。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "六类可读报错原文",
+              "quote": "document not found: /home/uwind/...；no song open: use project_create or project_open；audio file not found: /home/uwind/.../nope.wav；no stem separator: run medit uvr install … or pip install medit-mcp[stems] (Demucs + torch, ~2 GB) …；not a pitch: '|' (use a MIDI number or a name like C4, F#3, Bb5)；cannot read '!D5:0.5' in the melody (use NOTE:BEATS like C5:0.5)"
+            },
+            {
+              "type": "run",
+              "label": "generate_song 异常未包装",
+              "quote": "t03b/headless.log 28,664B 开头即 Tool 'generate_song' raised an unexpected exception 与 anyio Exception Group Traceback；模型实际收到的 tool/result 仅 {type: text, text: Error: Error executing tool generate_song}（isError:true, McpToolError）"
+            },
+            {
+              "type": "run",
+              "label": "真因只在 stderr",
+              "quote": "t03b/error-report.txt：# STEP 1 | ERR | no AI engine available: ComfyUI is not running at http://127.0.0.1:8188; or add an ElevenLabs / Replicate key in AI services and make it the default（该行只出现在 stderr traceback，不在模型上下文里）"
+            },
+            {
+              "type": "run",
+              "label": "反推代价",
+              "quote": "该轮 31 次调用 / 28 步 / 73,000ms / 29,386 tokenDelta（totalTokens 916,938），其中 16 次 bash + 7 次 read 用于从日志与源码里找回被吞掉的报错原文"
+            },
+            {
+              "type": "run",
+              "label": "助手 401 的通用话术与 shim 静默空答复",
+              "quote": "POST 127.0.0.1:8780/api/chat → {type: error, message: invalid key or missing permissions}（5.66ms，未进入模型）；另实测模型路由不可用时 shim 非流式 1s 回 content:null, finish_reason:stop，流式只有 role 与 done 两个 chunk，无错误提示"
+            }
+          ]
+        },
+        "reversibility": {
+          "score": 4,
+          "reason": "卸载可逆性实测充分：plugin remove 两 profile exit 0（1s / 2s，pnpm 52ms / 15ms）；package.json 与安装前备份逐字节一致（headless / web 均 IDENTICAL）；node_modules 回落 44K / 40K，顶层条目 comm -13 差集为空；--dump-config 与安装前 diff 完全一致（headless 14064B、web 51814B，grep -ci medit = 0）；pnpm-workspace.yaml 未改，pnpm store 1.8G 未涨；卸载后普通 headless 任务 EXIT=0 / 5s / 输出 OK；杀宿主时 medit.mcp_server 与 medit.cli ui 随 ctx.effect dispose 一起退出、8780 立即释放（Windows 侧走 taskkill /T /F 杀进程树）；路由 dispose 时注销。扣分：~/.medit（meditHome 留空时的默认落点）不被卸载清除，实测留 4.0K → 8.0K，重用量下含 llm.json（可能存用户自填的 ElevenLabs/Replicate/OpenAI key）、MEMORIA.md、presets 与 assets/{uploads,generated,stems,voice,versions}，量级可达数百 MB 到 GB；自建 273MB venv 需人工清；README 已知限制段未提卸载残留。属数据层残留，不是卸载行为不干净，给 4.0。",
+          "userReason": "卸载快、profile 逐字节还原、配置对比一行不差，宿主被杀时子进程也跟着退、端口立刻释放；但 ~/.medit 那个数据目录和一个 273MB 的 Python 环境要你自己动手删。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "卸载逐字节还原",
+              "quote": "plugin remove 两 profile exit 0（1s / 2s）；package.json 与安装前备份 diff 空（headless / web 均 IDENTICAL）；node_modules 回 44K / 40K，comm -13 差集为空；--dump-config 与安装前 diff 完全一致（14064B / 51814B，grep -ci medit = 0）；pnpm-workspace.yaml 未改"
+            },
+            {
+              "type": "run",
+              "label": "卸载后环境可用、子进程随宿主退出",
+              "quote": "t1-after-uninstall：普通 headless 任务 EXIT=0 / 5s / 输出 OK；杀宿主后 medit.mcp_server 与 medit.cli ui 随 ctx.effect dispose 一起退出，8780 端口立即释放（ss 无监听）"
+            },
+            {
+              "type": "run",
+              "label": "数据层残留",
+              "quote": "~/.medit 不随卸载清除（实测 4.0K → 8.0K，Phase 2 实跑后长 4K）；重用量下含 llm.json（可能存用户自填的第三方 API key）、MEMORIA.md（跨歌记忆）、assets/{uploads,generated,stems,voice,versions}"
+            },
+            {
+              "type": "report",
+              "label": "非插件残留与文档缺口",
+              "quote": "~/.dsh/.credentials.yaml 运行期 +1206B（161 条 device/expiresAt 记录，grep -ci medit = 0）属 DSH 自身写入，不算插件残留；~/.local/share/agidsh-eval/medit-venv 273MB 为评测机自建 Python 前置；README 已知限制段未提卸载残留"
+            }
+          ]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "触发面是本条最干净的一处：无会话门控（对比 0027 的 studio.isEnabled 预设门），95 个工具由 cordis.patch.yml 的 medit-mcp row 全局挂载，点名即用 3/3（15 / 12 / 10 次 medit 调用），负样本 0 误触（4,422ms / 1,129 tok，仅 read + write）；面板入口固定（data-plugin=dsh-medit、aria-label=medit music editor、order 40）。边界声明清楚但有一处文案反向：README 明写思考链不显示、参考图不转发、端口固定 8780、本插件只做集成不含 medit 源码，并把助理模型与音频生成引擎分成两套东西、坦白没有生成引擎也能作曲、分轨 CPU 0.1x 实时（3 分钟歌≈26 分钟）；但编辑器未启动时「音频 AI 引擎」卡片把 noEngine 当 false，显示 0 of 0 available 同时写音频生成可用（client.js:497），启动后需手动重新检查才刷成 1 of 6；也未交代 headless 下半可用与 /medit/api 需 DSH Cookie。ioClarity 扣在参数契约：project 实为文件路径（Path(project).resolve()）而 docstring 未写，传工程名即 document not found；旋律修饰符位置未写进 docstring（实现只接受 C5:1!）；generate_song 失败连真因都看不到。场景匹配：作曲 / 编曲 / 母带 / 出 MP3 实测可用且与内置能力不重复，Web 与 headless 共用同一套工具；但面板内自然语言改歌这条链路在 rc.4 端到端失败——/medit/api 注册为 prefix 路由未声明 auth，DSH 取默认 required，独立 Python 进程拿不到 Cookie 全 401（带 Cookie 调同端点 HTTP 200 / 1.0578s，说明 shim 协议翻译本身是好的）。",
+      "userReason": "不用切什么模式，说要做音乐 95 个工具就到位，干别的活也不会被它打扰；它还主动把两条链路的边界交代了。但面板里那个对话助手接不上 DSH 的模型，工具参数说明也偏简，头两次会先撞上 document not found。",
+      "items": {
+        "boundary": {
+          "score": 3.5,
+          "reason": "边界写得实：README「已知限制」三条（思考链不显示，属上游限制插件补不了；参考图不转发，base64 image_url 丢弃；端口固定 8780），另单列一节把助理模型与音频生成引擎分开——助理模型陪聊出主意调 95 工具、走 DSH 的模型；音频生成引擎 generate_song / generate_audio 走 ComfyUI 或 ElevenLabs / Replicate，并明写「看到 no AI engine available… 不是插件坏了，是没装生成引擎」；明示「没有生成引擎也完全能作曲」并把分轨的 0.1x 实时与 3 分钟歌≈26 分钟写在文档里；「本插件只做集成，不含 medit 源码」；面板的音频 AI 引擎卡片逐项列哪些能用、缺什么、装什么（启动后实测 1 of 6）。扣分：① 编辑器未启动时卡片把 noEngine 当 false → 显示 0 of 0 available 同时写 Audio generation is available and the assistant can use it.（client.js:497 用 caps.noEngine ? modeSynth : modeEngine，而未运行时 capabilities() 返回的 {ok:false,running:false,items:[]} 不含该键），文案与实际相反，且启动后需手动点重新检查才刷新；② 未交代 headless 下 Host 半边 pending (waiting for service: webServer)、只有工具没有面板；③ 未交代 /medit/api/* 需 DSH 会话 Cookie（Bearer 与 ?token= 均 401）；④ 未声明 DSH 版本区间，仅 engines.node >=20。",
+          "userReason": "它把助理模型和音频引擎分得很清，也坦白说没有引擎照样能作曲、端口固定 8780；不过面板在编辑器没起时会误报音频生成可用，也没说清 headless 下只有工具没有面板。",
+          "evidence": [
+            {
+              "type": "doc",
+              "label": "已知限制段落原文",
+              "quote": "「思考链不显示…这是上游的限制，插件补不了」「参考图不转发…纯图片没有文本时端点会回一句说明，不会返回空回复」「端口固定 8780」「本插件只做集成，不含 medit 源码」"
+            },
+            {
+              "type": "doc",
+              "label": "助理模型与音频引擎分开",
+              "quote": "「别把『助理模型』和『音频生成引擎』搞混：助理模型 陪聊、出主意、调 95 个工具 / DSH 的模型（本插件代理）；音频生成引擎 generate_song / generate_audio 真正生成音频 / ComfyUI 或 ElevenLabs / Replicate」；「看到 no AI engine available: ComfyUI is not running ... 不是插件坏了，是没装生成引擎」"
+            },
+            {
+              "type": "run",
+              "label": "未启动态卡片文案反向",
+              "quote": "tour-02 面板文本：Audio AI engines 0 of 0 available 与 Audio generation is available and the assistant can use it. 同时出现（client.js:497 用 caps.noEngine ? modeSynth : modeEngine，而未运行时 capabilities() 返回 {ok:false,running:false,items:[]} 不含 noEngine）；启动后需手动点重新检查才刷成 1 of 6"
+            },
+            {
+              "type": "report",
+              "label": "未交代的三处边界",
+              "quote": "README 全文未说明 /medit/api/* 需 DSH 工作台会话 Cookie（本机无 Cookie 与 Authorization: Bearer、?token= 均 401）；未声明 DSH 版本区间；未写 headless 下 Host 半边 pending (waiting for service: webServer) 的半可用口径"
+            }
+          ]
+        },
+        "trigger": {
+          "score": 4,
+          "reason": "触发链完整且无门控：src/index.js 无会话级 isEnabled / preset 判断（与 0027 的 studio.isEnabled 预设门完全不同）；95 个 mcp__medit__* 由 cordis.patch.yml 的 medit-mcp row（@deepseek-ai/dsh-mcp-client，stdio）全局挂载，与 profile / 会话模式无关，web 与 headless 两 profile 都可见；点名即用 3/3（T-01 分别 15 / 12 / 10 次 medit 调用全成功）；负样本 T-07 干净——仅 read + write，0 次 mcp__medit__*，2 次调用 / 3 步 / 4,422ms / 1,129 tokenDelta；面板入口固定出现（dsh.client{platform: web, immediately: true, inject: [slots]} 注册 sidebar.panellist(id=medit, order=40) 与 main，DOM 实测 button aria-label=medit music editor、data-plugin=dsh-medit）。扣分：没有 SKILL.md 或触发词说明，95 个工具只能靠 MCP schema 自述去发现，对第一次用的 Agent 是认知负担；本轮 Agent 首次口头清点工具数答 81（模型自己数错，要求落盘后为 95 行去重 95），属模型侧现象，只记不扣。",
+          "userReason": "让它干别的活不会被它打扰，负样本一次工具都没误触；说要做音乐，95 个工具立刻到位，不用切什么模式。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "无会话门控、点名即用",
+              "quote": "src/index.js grep isEnabled|enabled|preset|gate|session 无会话门控实现；mcp__medit__* 95 个由 cordis.patch.yml 的 medit-mcp row 全局挂载；T-01 三轮分别 15 / 12 / 10 次 medit 工具调用成功；web 与 headless 两 profile 均可见"
+            },
+            {
+              "type": "run",
+              "label": "负样本零误触",
+              "quote": "t04：不点名 medit 的读写任务，工具调用仅 read + write，0 次 mcp__medit__*，2 次调用 / 3 步 / 4,422ms / 1,129 tokenDelta；产物 sorted.txt 19B（alpha / charlie / delta）"
+            },
+            {
+              "type": "code",
+              "label": "面板入口固定",
+              "quote": "dsh.client{platform: web, immediately: true, inject: [slots]} 注册 sidebar.panellist(id=medit, order=40) 与 main 两个 slot；DOM 实测 button class panelRow aria-label=medit music editor，data-plugin=dsh-medit data-slot-item；client bundle 列在 plugins/??...dsh-medit/client.js"
+            },
+            {
+              "type": "report",
+              "label": "触发面扣分",
+              "quote": "包内无 SKILL.md 与触发词说明，95 个工具靠 MCP schema 自述发现；本轮 Agent 首次口头清点工具数答 81（模型自己数错），第二次要求落盘 medit-tool-names.txt 得 95 行、去重 95"
+            }
+          ]
+        },
+        "ioClarity": {
+          "score": 3,
+          "reason": "输入侧与产物侧清楚的部分：95 个工具名与参数由 MCP schema 暴露，/medit/api/doctor 可核对 tools:95，MCP tools/list 权威计数 95 与 docs/medit-tools.md 三处一致；导出格式标准且可校验——MIDI MThd format 1 / ntrks 5 / division 480，WAV 2ch 24bit 44100Hz 1,142,836 frames，MP3 MPEG-1 Layer III 128kbps 44.1kHz 430,539B；工程 JSON 里 tracks / clips / notes 结构可读，auto_master 会明写它补的链（eq low_cut 25 → compressor -14dB ratio 2 → stereo_width 1.05 → limiter gain 6.67dB ceiling -1.0）；多数报错附示例（use a MIDI number or a name like C4, F#3, Bb5；use NOTE:BEATS like C5:0.5）。扣分三处：① project 参数实为文件路径（medit/mcp_server.py:284-288 的 Path(project).resolve()）而 docstring 没写，传工程名就回 document not found: <cwd>/lofi8——r1 首次即撞，Agent 去掉参数后成功；② 旋律修饰符位置未写进 docstring（docstring 只写 ! accent，实现只接受 C5:1!，写 !D5:0.5 报 cannot read '!D5:0.5' in the melody），r2 因此重试两次；③ generate_song 失败在模型侧只剩 Error: Error executing tool generate_song，输出契约断裂。属参数契约与上游报错契约的缺口，不是命名混乱。",
+          "userReason": "工具名和导出格式都清楚，导出的 MIDI、WAV、MP3 都能被标准工具打开；但 project 要传完整路径这件事没写，第一次就叫 document not found，旋律里重音符号放前面也得试两次才知道。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "project 参数语义缺口",
+              "quote": "r1 首次调用 → Error executing tool structure: document not found: /home/uwind/agidsh-eval-runs/AGIDSH-E-2026-0028/t01-r1/lofi8；实现为 Path(project).resolve()（medit/mcp_server.py:284-288），docstring 未写明要传文件路径"
+            },
+            {
+              "type": "run",
+              "label": "旋律语法缺口",
+              "quote": "not a pitch: '|' (use a MIDI number or a name like C4, F#3, Bb5)；cannot read '!D5:0.5' in the melody (use NOTE:BEATS like C5:0.5)——docstring 只写 ! accent，未写位置，实现只接受 C5:1!"
+            },
+            {
+              "type": "run",
+              "label": "产物与格式契约清楚",
+              "quote": "MIDI MThd format 1 / ntrks 5 / division 480；WAV 2ch 24bit 44100Hz 1,142,836 frames = 25.915s；MP3 MPEG-1 Layer III 128kbps 44.1kHz 430,539B；工程 JSON 的 master.effects 明写 eq(low_cut 25) → compressor(-14dB, ratio 2) → stereo_width(1.05) → limiter(gain 6.67dB, ceiling -1.0)"
+            },
+            {
+              "type": "run",
+              "label": "工具数与自检可核对",
+              "quote": "/medit/api/doctor → {ok:true, pythonOk:true, meditVersion: 0.4.0, tools: 95, hints: [meditHome 目录还不存在：（首次启动会自动创建）]}；MCP tools/list 95 与 docs/medit-tools.md 的工具总数 95 一致"
+            }
+          ]
+        },
+        "scenarioMatch": {
+          "score": 3.5,
+          "reason": "与真实音乐制作任务匹配且实测覆盖：作曲链（structure intro 2 + chorus 6 → add_chords(Am F C G) → add_bassline → add_drums(lofi, fill_every=4) → add_melody → export_midi → export_audio → project_save）3/3 通过；改编与母带链（导入上一轮 MIDI → importedTracks 4 → analyze_mix −16.46 LUFS → auto_master → −14.14 LUFS → export_audio MP3 430,539B）一次通过；与 DSH 内置能力不重复；同一套 95 工具在 Web 面板与 headless Agent 两形态生效，覆盖作曲 → 曲式 → 混音 → 母带 → 导出。扣分：① 面板内自然语言改歌这条场景在 rc.4 端到端失败（/medit/api/chat 回 invalid key or missing permissions；根因为插件把 /medit/api 注册为 prefix 路由未声明 auth，DSH 取默认 required，独立 Python 进程拿不到 Cookie 全 401；带 Cookie 直调同一 shim 端点 HTTP 200 / 1.0578s，返回标准 OpenAI 结构，说明协议翻译本身是好的），等于产品定位里的一半场景断掉；② 需自备 Python 3.12 venv（273MB）；③ Demucs/UVR/Applio/RVC 与 ComfyUI/ElevenLabs/Replicate 本机未装，separate_stems / generate_song / generate_audio 只测到报错文案，人声转换与分轨场景未取得样本；④ preview / review_song / ask_user / report_issue 未单独调用；⑤ Windows 侧 Electron 形态未测。",
+          "userReason": "做 demo、给已有 MIDI 做母带这类活它接得住，作曲到导出整条链都跑通了；日常开发用不上，而且面板里那个对话助手目前接不上 DSH 的模型，分轨和 AI 生成也没在本机装。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "作曲链实测 3/3",
+              "quote": "T-01：structure(intro 2 + chorus 6) → add_chords(Am F C G ×8 小节) → add_bassline → add_drums(lofi, fill_every=4) → add_melody → project_info → export_midi → export_audio → project_save；三轮均 pass，产物 lofi8.json / lofi8.mid / lofi8.wav"
+            },
+            {
+              "type": "run",
+              "label": "导入与母带场景实测",
+              "quote": "T-02：project_open 导入 T-01 产出的 lofi8.mid（importedTracks 4）→ project_save → analyze_mix lufsBefore -16.46 → auto_master → lufsAfter -14.14 → export_audio mp3 430,539B；remix.json 29,572B"
+            },
+            {
+              "type": "run",
+              "label": "对话改歌链路端到端失败",
+              "quote": "POST 127.0.0.1:8780/api/chat → {type: error, message: invalid key or missing permissions}（5.66ms）；同一 shim 端点带 Cookie 直调 → HTTP 200 / 1.0578s，返回 {choices:[{message:{content: 2+2等于4。}}], usage:{...}}；根因 src/index.js:1022 register({kind: prefix, path: /medit/api, handler}) 未写 auth，DSH 侧 authPolicy = auth ?? required"
+            },
+            {
+              "type": "report",
+              "label": "未覆盖场景",
+              "quote": "本机未装 Demucs / UVR / Applio / ComfyUI / ElevenLabs / Replicate，separate_stems 与 generate_song 只测到报错文案；preview / review_song / ask_user / report_issue 未单独调用；autoStart:true 与 projectPath 非空的行为未改配置复测；Windows 侧 dsh-desktop 形态未测"
+            }
+          ]
+        }
+      }
+    },
+    "convention": {
+      "reason": "工程结构干净：120,357B 的包里 Host（src/index.js 1039 行、src/llm-proxy.js 402 行）、Client（client.js 1281 行手写 React 元素树、无构建、无依赖）、bundle patch（两条 row）、locale、icon、LICENSE、README、package.json 各归其位，manifest 字段齐全（description / keywords / license / author / repository / homepage / bugs / engines / exports 四条 / files 八项 / dsh.bundle.patch / dsh.client.platform + inject）；README 10,161B 全中文，含 11 键配置表、踩坑复盘（多轮工具对话必须完整保留，附 18 条断言与变异测试说明）、Windows 完整性级别排障章、已知限制——短板主动交代是亮点；/medit/api/doctor 做真自检（真 import medit 报版本与 95 工具数），未配置时面板直接提示 pip 未配而不静默失败，渐进式上手做得住。扣分集中在三处不一致：package.json.scripts.test 引 12 个 tests/*.mjs，而 files 白名单只有 8 项，npm 安装件上跑 npm test 必 MODULE_NOT_FOUND，README 仍写 12 套自动测试并引 tests/README.md 与 docs/medit-tools.md（三者都不在包里）；README §3 只给 pythonPath 一行，按字面执行会因 DSH 整块 config 替换抹掉 medit-mcp 行的连接参数，95 工具静默为 0 而 doctor 仍报 ok:true；版本侧 npm 只有 2 个版本（0.0.0-stage 占位 + 1.0.0）、0 tag、0 Release、无 CI、无 provenance，HEAD 领先两笔提交（client.js +78 行星图、README +2 行，bot 署名），发布账号 bache 与 repo 作者 8cheh 不同名。正向锚点：npm 1.0.0 = commit 46c89c56e872 逐字节快照（10/10 blob 命中）。",
+      "userReason": "文件归置清楚、说明全中文、连踩过的坑和已知限制都写了；但它说能跑的 12 套测试并不在安装件里，照着配置步骤做还会把 95 个工具的连接配置冲掉，版本账上也只有一个正式版、没 tag 没 Release。",
+      "items": {
+        "structure": {
+          "score": 3.5,
+          "reason": "包内 10 文件、120,357B 分层清楚：src/index.js 38,320B（1039 行）Host 半边 + src/llm-proxy.js 14,853B（402 行）OpenAI 协议翻译层 + client.js 50,647B（1281 行）Client 半边 + cordis.patch.yml 2,276B（两条 row：dsh-medit 本体与 medit-mcp 连接）+ locale/en.json 176B 与 locale/zh.json 192B + icon.svg 816B（手写 SVG，无脚本无外部引用）+ LICENSE 1,062B + README.md 10,161B + package.json 1,854B；manifest 字段齐全：description / keywords(7) / license MIT / author / repository / homepage / bugs / engines.node >=20 / exports 四条（. / ./client / ./locale/*.json / ./icon）/ files 八项 / dsh.bundle.patch / dsh.client{platform: web, immediately: true, inject: [slots]}；无压缩无混淆（行长上限 136/127/199，平均 31–35），无 vendored 依赖，无失联的二进制。扣分：① package.json.scripts.test 引 12 个 tests/*.mjs 而 files 白名单不含 tests/ 与 docs/，安装件上 npm test 必报 Cannot find module …/tests/check.mjs；README 目录树第 16 行仍写 tests/ 测试（12 套自动 + live/host 需环境）、正文引 tests/README.md 与 docs/medit-tools.md；② client.js 1281 行单文件、界面文案内联在字典里而 locale/*.json 只有 meta.title 与 meta.description，等于文案两处真源；③ 三个 JS 文件都偏大（1039 / 1281 / 402 行）且无模块拆分。",
+          "userReason": "包很小、文件归属清楚，manifest 字段齐，面板入口与图标都走正规路径；但 package.json 里那 12 条测试命令引用的文件没随包发布，README 画的目录树也比包里的多两层。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "包内 10 文件分层与体量",
+              "quote": "npm 1.0.0：src/index.js 38,320B(1039 行) + src/llm-proxy.js 14,853B(402 行) + client.js 50,647B(1281 行) + cordis.patch.yml 2,276B + locale/en.json 176B + locale/zh.json 192B + icon.svg 816B + LICENSE 1,062B + README.md 10,161B + package.json 1,854B，求和 120,357B 与 npm unpackedSize 一致"
+            },
+            {
+              "type": "code",
+              "label": "manifest 字段",
+              "quote": "package.json：description / keywords(7) / license MIT / author 8cheh / repository / homepage / bugs / engines.node >=20 / exports(. ./client ./locale/*.json ./icon) / files 八项 / dsh.bundle.patch ./cordis.patch.yml / dsh.client{platform: web, immediately: true, inject: [slots]}"
+            },
+            {
+              "type": "run",
+              "label": "失联文件实测",
+              "quote": "npm test → exit 1，Error: Cannot find module …/tests/check.mjs（code: MODULE_NOT_FOUND）；scripts.test 含 12 条 node tests/*.mjs；README 目录树第 16 行写 tests/ 测试（12 套自动 + live/host 需环境）、正文引 tests/README.md 与 docs/medit-tools.md，三者均不在 npm 包内"
+            },
+            {
+              "type": "report",
+              "label": "文案双真源",
+              "quote": "locale/en.json 与 locale/zh.json 各 176B / 192B，只含 meta.title 与 meta.description；面板界面文案内联在 client.js 的 zh / en 字典（数百条），两处真源"
+            }
+          ]
+        },
+        "docs": {
+          "score": 3.5,
+          "reason": "README 10,161B 全中文，章节完整：为什么…→ 安装 4 步（1 准备 Python 环境 2 装 bundle 3 填配置 4 重启 DSH）→ 配置项（11 键默认值表）→ 音乐生成助理用 DSH 的模型（含「一个踩过的坑：多轮工具对话必须完整保留」，说清 llm-proxy 的 role 与 usage 语义并用 18 条断言与变异测试锁定）→ 音频 AI 引擎（另一套东西）→ 装上分轨（Demucs，含 uv 命令与 0.1x 实时口径）→ 测试 → 故障排查（Windows 导出音频 System error 与完整性级别）→ 已知限制 → 上游 → License；另有 /medit/api/doctor 一条命令自检 pythonOk / meditVersion / tools / hints。扣分三处硬伤：① §3 只给 pythonPath 一行，而 DSH 的 id 目标 patch 是整块替换 config（dsh-app-boot 文档原文 config replacement），照做会把 medit-mcp 行的 serverName / transport / args / env / failOnStartupError 全抹掉，且 failOnStartupError:false 不报错 → 95 工具静默为 0（install/dumpconfig-web-with-pythonpath.yml vs dumpconfig-web-full.yml 对照实测）；文档给的步骤按字面执行会丢核心功能；② §测试 写 npm test 12 套自动测试并引 tests/README.md 与 docs/medit-tools.md，三者都不随 npm 包发布，安装件上必 MODULE_NOT_FOUND；③ 未说明 /medit/api/* 需 DSH 会话 Cookie（Bearer 与 ?token= 均 401）、未提卸载残留 ~/.medit、未声明 DSH 版本区间（仅 engines.node >=20）。",
+          "userReason": "说明全中文，配置表、排障章、踩过的坑、已知限制都写了，还有一条自检命令；但照它第 3 步只填 pythonPath，会把 95 个工具那一行的配置整块抹掉，而且它说能跑的 12 套测试并不在安装件里。",
+          "evidence": [
+            {
+              "type": "doc",
+              "label": "README 结构与体量",
+              "quote": "README.md 10,161B，章节包括 安装（1 准备 Python 环境 / 2 装 bundle / 3 填配置 / 4 重启 DSH）、配置项（pythonPath 必填、uiPort 8780、autoStart 等 11 键默认值表）、音乐生成助理用 DSH 的模型、一个踩过的坑：多轮工具对话必须完整保留、音频 AI 引擎（另一套东西）、装上分轨（Demucs）、测试、故障排查、已知限制、上游、License"
+            },
+            {
+              "type": "run",
+              "label": "配置步骤按字面执行会丢核心功能",
+              "quote": "install/dumpconfig-web-with-pythonpath.yml：medit-mcp 行 config 只剩 command，serverName / transport / args / env / failOnStartupError 全部消失（DSH id 覆盖为 config replacement）；对照 install/dumpconfig-web-full.yml 两条 row 字段齐全；failOnStartupError: false 使 95 工具静默为 0 而 /medit/api/doctor 仍 ok:true"
+            },
+            {
+              "type": "run",
+              "label": "npm test 宣称与发布内容不符",
+              "quote": "package.json.scripts.test = node tests/check.mjs . && node tests/host-contract-test.mjs && node tests/client-test.mjs && …（12 条）；npm 包内无 tests/ 与 docs/ 目录（files 白名单 8 项）；README 第 148 行写 npm test  # 12 套自动测试，第 164 行引 tests/README.md"
+            },
+            {
+              "type": "report",
+              "label": "未写的三处口径",
+              "quote": "未说明 /medit/api/* 需 DSH 工作台会话 Cookie（Authorization: Bearer 与 ?token= 均 401，必须先 GET /?token= 落 Cookie）；未提卸载残留 ~/.medit；未声明 DSH 版本区间（package.json 只有 engines.node >=20）"
+            }
+          ]
+        },
+        "progressive": {
+          "score": 3.5,
+          "reason": "上手路径是线性四步且有自检兜底：准备 Python 环境（给 uv 命令与 venv 绝对路径）→ 装 bundle → 填配置（11 键默认值表逐键说明，含「这个仓库不带任何机器相关的默认值：pythonPath / meditHome / demucsPython 默认都是空。留空时编辑器不会启动，面板会提示 pythonPath 未配置」）→ 重启 DSH；/medit/api/doctor 一条命令回报对不对、版本多少、工具数量是不是 95，实测 pythonOk:true, meditVersion 0.4.0, tools:95, hints 提示 meditHome 目录还不存在；未配置时面板显式提示缺什么，不静默失败；进阶内容（多轮工具对话的 role 保留、Windows 完整性级别、分轨安装）各自成节，不挡主流程。扣分：① 没有 SKILL.md 或独立进阶文档，95 个工具的参数说明只能靠 MCP schema，README 给的 docs/medit-tools.md 链接指向未随包发布的文件；② 配置那一步的示例与 DSH 整块替换语义相冲，照抄即丢 95 工具（见 docs 子项），把本该一步到位的一步变成要自己排查的坑；③ 编辑器未启动态卡片误报，属按需提示做反了的例子。",
+          "userReason": "照四步走能装上，配置表一栏一栏写清了，还有一条 doctor 命令自检缺什么，缺配置时面板也会直说；再往深的内容都在 README 一个文件里，配置那一步的示例照抄反而会踩坑。",
+          "evidence": [
+            {
+              "type": "doc",
+              "label": "四步线性上手 + 自检",
+              "quote": "README 安装分 4 步（1 准备 Python 环境 / 2 装 bundle / 3 填配置 / 4 重启 DSH）；「/medit/api/doctor 看对不对、版本多少、工具数量是不是 95」；「这个仓库不带任何机器相关的默认值：pythonPath / meditHome / demucsPython 默认都是空。留空时编辑器不会启动，面板会提示 pythonPath 未配置。」"
+            },
+            {
+              "type": "run",
+              "label": "缺配置时明确提示、不静默失败",
+              "quote": "pythonPath 留空时面板显示 pythonPath 未配置；/medit/api/doctor → {ok:true, pythonOk:true, meditVersion: 0.4.0, tools: 95, hints: [meditHome 目录还不存在：（首次启动会自动创建）]}；start() 只在 pythonPath 非空且 existsSync 时才 spawn"
+            },
+            {
+              "type": "report",
+              "label": "分层深度有限",
+              "quote": "无 SKILL.md 与独立进阶文档，进阶调参只靠 README 单文件与源码注释；95 个工具的参数说明分散在 MCP schema，README 只给了未随包发布的 docs/medit-tools.md 链接；编辑器未启动态卡片把 0 of 0 available 说成音频生成可用"
+            }
+          ]
+        },
+        "versioning": {
+          "score": 3,
+          "reason": "正向有一个可核对的锚点：npm 1.0.0 与 commit 46c89c56e872 逐字节对齐（10/10 blob 命中），dist.shasum / dist.integrity / unpackedSize / fileCount 四项与本地实测一致，commit 时点 2026-12-19T17:05:03Z、发布时点 2026-12-21T16:37:55.399Z，中间没有别的版本。扣分较多：① npm 一共只有 2 个版本——0.0.0-stage（331B、2 文件，Temporary package placeholder for staged publishing，16:36:59Z）与 1.0.0，无 CHANGELOG、无弃用或迁移说明；② GitHub 侧 releases 返回空数组、tags 返回 []，0 tag、0 Release、仓库 48 条目全表无 .github（无 CI/workflow），npm 无 dist.attestations（未走 --provenance）→ 没有不可变发布锚点，只能靠 npm 或 main；③ 仓库 8 笔提交全 1 位作者，仅 2/8 带 GitHub 验签；④ HEAD c6b7e29cb0f7（2026-12-23T05:52:22Z，Merge PR #1）领先 npm 两笔提交，改的是与功能无关的 StarHistoryCard（client.js +78 行，展开后请求 api.star-history.com）与 README +2 行，且该提交带 Co-authored-by: copilot-swe-agent[bot]，由作者自开 PR 自合并；⑤ npm 发布账号 bache 与 repo 作者 8cheh 不同名；⑥ 192★ 与 fork 2 / watcher 1 / issue 0 / 4 周仓龄的配套信号缺失（成因无法验证，只登记）。",
+          "userReason": "版本号就两个，没发过 Release 也没 tag，更别提变更记录和 CI；好在 npm 上的 1.0.0 能与提交逐字节对上，但仓库最新代码已经比它多了两笔，还多了一段拉第三方图的代码。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "npm 版本与发布锚点",
+              "quote": "npm 版本列表：0.0.0-stage（331B、2 文件，Temporary package placeholder for staged publishing，2026-12-21T16:36:59Z）与 1.0.0（2026-12-21T16:37:55.399Z，dist-tags.latest）；dist.attestations 缺失；无 CHANGELOG / 迁移说明"
+            },
+            {
+              "type": "run",
+              "label": "GitHub 侧锚点缺失",
+              "quote": "GitHub releases API 返回空数组、tags API 返回 []；仓库 48 条目全表无 .github 目录（无 workflow / CI）；8 笔提交全部 1 位作者 8cheh，仅 2/8 verification.verified=true"
+            },
+            {
+              "type": "run",
+              "label": "版本锚点可核对",
+              "quote": "npm 1.0.0 十个文件 git blob sha1 与 GitHub tree@46c89c56e872 全部 MATCH；dist.shasum / shasum / integrity / unpackedSize 120357 / fileCount 10 四项与本地实测一致；commit 46c89c56e872 时点 2026-12-19T17:05:03Z、发布 2026-12-21T16:37:55Z"
+            },
+            {
+              "type": "report",
+              "label": "HEAD 漂移与发布者身份",
+              "quote": "HEAD c6b7e29cb0f7（2026-12-23T05:52:22Z，Merge PR #1）领先两笔：client.js 50,647B → 53,395B（commit 574b0195d1df，feat: add live star history chart，Co-authored-by: copilot-swe-agent[bot]）、README.md 10,161B → 10,345B；npm maintainers 与 _npmUser 为 bache <huangbache@outlook.com>，package.json author 为 8cheh"
+            }
+          ]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "三样东西都真拿到了：主任务 3/3 一致（4 轨 8 小节 → MIDI + 24bit WAV 25.915s + 工程 JSON），另一输入一次通过（把上一轮 MIDI 当输入 → analyze_mix −16.46 → auto_master −14.14 → MP3 430,539B），失败面 v2 把三类报错全部触达并原文落盘（1073B），负样本 0 误触。成本侧主任务很省（session 18.7–24.5s、5,924–9,700 tokenDelta、npm 包 120,357B、安装 5–7s），但踩一次 generate_song 失败面烧掉 29,386 tok / 73s / 28 步（16 次 bash + 7 次 read 去刨被吞的报错），运行期常驻 ≈680–690MB 还要拖一个 273MB venv。有效性上的断裂必须记：面板里的编辑器助手在 rc.4 端到端不可用（POST :8780/api/chat 立即回 invalid key or missing permissions，根因插件把 /medit/api 注册为 prefix 路由未声明 auth → DSH 默认 required → 独立 Python 进程拿不到 Cookie 全 401；带 Cookie 直调同一 shim 端点 HTTP 200 / 1.0578s 说明协议翻译本身是好的），等于产品定位里「用 DSH 的模型改歌」这条增益链断掉；另有 generate_song 异常未包装、npm test 不可运行、未启动态卡片误报音频生成可用。体感亮点是面板里真的是完整 DAW（/medit/api/start 2,011ms、iframe 就绪、console error 0、导出的都是能听的真文件 + doctor 真自检）。",
+      "userReason": "二十几秒就能出一首 4 轨小曲，导出的 MIDI、24bit WAV 和母带 MP3 都是真文件；但面板里的对话助手接不上、踩到没装引擎的错要绕 28 步才找到原因，常驻内存也接近 700MB。",
+      "items": {
+        "completion": {
+          "score": 3.5,
+          "reason": "固定任务集里四类达成：主任务同题 3 次全部 pass（4 轨 8 小节工程 + MIDI + 24bit WAV，三次产物结构一致、WAV 同为 6,857,060B）；另一输入一次 pass（导入该 MIDI → project_save → analyze_mix −16.46 → auto_master −14.14 → export_audio MP3 430,539B + remix.json 29,572B）；失败面补测 v2 把三类报错全部触达且原文落盘（t03b/error-report.txt 1,073B，含引擎与分轨的补救说明）；负样本 pass（sorted.txt 19B，0 次 medit 工具）。v1 只 partial：三步全 ERR 但第 2/3 步只走到 no song open 前置校验，测试意图只覆盖 1/3，Agent 如实写无法从返回内容确认引擎缺失、未编造。端到端有两处断裂：① 面板内的编辑器助手不可用（T-08 fail：POST 127.0.0.1:8780/api/chat 回 invalid key or missing permissions，5.66ms 未进入模型；根因 src/index.js:1022 注册 prefix 路由未声明 auth，DSH 侧 authPolicy = auth ?? required，而 medit 是独立 Python 进程无法携带 Cookie）；② generate_song 异常未包装，模型只见 Error: Error executing tool generate_song，真因在 stderr traceback。另 npm test 在安装件上必 MODULE_NOT_FOUND、每轮 1–2 次工具参数摩擦。按「主任务 + 另一输入 + 失败面 + 负样本都到位，但两处链路断裂」给 3.5。",
+          "userReason": "让 Agent 作曲、导出 MIDI 和音频都成，同一首曲子三次一致，导入改歌和母带也一次通过；但它自己面板上的 AI 助理用不了 DSH 的模型，装完跑测试也会报找不到文件。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "主任务三连与产物",
+              "quote": "t01-r1 / r2 / r3 全部 pass：lofi8.json 29,452B / 25,325B / 29,738B，lofi8.mid 1,932B / 1,668B / 1,954B，lofi8.wav 均为 6,857,060B；三轮 result.json 均 EXIT=0（r1、r3，r2 复查已落盘 exit 0 / elapsedSec 25）；三轮 4 轨 Chords 64 / Bass 8 / Drums 151 / Lead 15 或 17"
+            },
+            {
+              "type": "run",
+              "label": "另一输入一次通过",
+              "quote": "t02：importedTracks 4, drumsAdded false, lufsBefore -16.46, lufsAfter -14.14, mp3Bytes 430,539；remix.json 29,572B；EXIT=0；9 次调用 / 8 步"
+            },
+            {
+              "type": "run",
+              "label": "断点一：编辑器助手全 401",
+              "quote": "t05-assistant/chat.ndjson：{type: error, message: invalid key or missing permissions}（5.66ms，tokenDelta 0 未进入模型）；根因 src/index.js:1022 ctx.webServer.register({kind: prefix, path: /medit/api, handler}) 未写 auth，dsh-host-webserver/src/index.ts:780-781 authPolicy = auth ?? required；带 Cookie 调同端点 HTTP 200 / 1.0578s"
+            },
+            {
+              "type": "run",
+              "label": "断点二：失败面报错被吞",
+              "quote": "t03b：三条失败面全部触达（generate_song / import_audio nope.wav / separate_stems），但 generate_song 在模型侧只剩 Error: Error executing tool generate_song；该轮 31 次调用 / 28 步 / 73,000ms / 29,386 tokenDelta"
+            },
+            {
+              "type": "run",
+              "label": "失败面 v1 只 partial",
+              "quote": "t03：3 步全 ERR 且原文入盘 t03/error-report.txt 339B，但第 2/3 步只走到 no song open: use project_create or project_open 前置校验（project_open 未打开工程）；Agent 结论摘录：关于这台机器上没有安装音乐生成引擎这一判断，本次报错文本并没有直接证实"
+            }
+          ]
+        },
+        "gain": {
+          "score": 3.5,
+          "reason": "增益有实体物证：纯工具链 20–30s 出完整曲——4 轨 8 小节（Chords 64 / Bass 8 / Drums 151 / Lead 15 个音符，intro 2 + chorus 6），导出 MIDI 1,932B + 24bit WAV 6,857,060B（25.915s）+ 工程 JSON 29,452B，三次独立目录均可复现；另一条链展示编辑能力：analyze_mix 报 −16.46 LUFS，auto_master 自动补 eq(low_cut 25) → compressor(−14dB, ratio 2) → stereo_width(1.05) → limiter(gain 6.67dB, ceiling −1.0) 并收敛到 −14.14 LUFS，再导 MP3 430,539B；95 个工具覆盖作曲到母带，Agent 不必懂乐理术语、靠 docstring 就能用；相比手写 MIDI 或不装插件，120,357B、0 依赖、5–7s 安装换来这套能力，增益明确。扣分：一半增益在本环境不可用——面板内对话改歌（助手 401）断掉，AI 生成（ComfyUI / ElevenLabs / Replicate）与分轨（Demucs / UVR）未装只测到报错文案；旋律由模型自由生成，三轮 15 / 15 / 17 个音、音域 A4–G5 与 C5–E6 不一致（r1 Agent 自称 C5–E6 与事实不符，r2 主动说明比要求略低）。",
+          "userReason": "一段话就能让它写出并导出 8 小节小曲，还能自动测响度、拉母带再转 MP3；但这些都是在 Agent 侧用工具链完成的，面板里那个 AI 对话这条增值链目前接不上。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "纯工具链产物规模",
+              "quote": "20–30s 产出 4 轨 8 小节工程：Chords 64 / Bass 8 / Drums 151 / Lead 15，MIDI 1,932B（MThd format 1 ntrks 5 division 480）+ 24bit WAV 6,857,060B（25.915s）+ 工程 JSON 29,452B；三轮独立目录均成"
+            },
+            {
+              "type": "run",
+              "label": "响度与母带链路",
+              "quote": "analyze_mix lufsBefore -16.46 → auto_master 自动补链 eq(low_cut 25) / compressor(-14dB, ratio 2) / stereo_width(1.05) / limiter(gain 6.67dB, ceiling -1.0) → lufsAfter -14.14 → export_audio mp3 430,539B"
+            },
+            {
+              "type": "report",
+              "label": "增益缺口",
+              "quote": "面板内对话改歌（助手）在本环境不可用；AI 生成与分轨未装，只测到报错文案；旋律三轮 15 / 15 / 17 个音，音域 A4–G5 与 C5–E6 不一致，r1 Agent 自报 C5–E6 与事实不符、r2 主动说明比要求略低"
+            }
+          ]
+        },
+        "cost": {
+          "score": 3,
+          "reason": "便宜的一侧要说清：主任务 session 18,683–24,518ms、tokenDelta 5,924–9,700（in+out），totalTokens 248,100–366,820 里绝大部分是 95 工具 schema 每轮约 21k 的缓存读；npm 包 120,357B、10 文件、0 依赖、安装 7s / 5s、node_modules +160K；导出 6.86MB WAV 与 430KB MP3 无需额外服务。贵的一侧：① 踩一次 generate_song 失败面烧掉 29,386 tokenDelta / 73,000ms / 28 步 / totalTokens 916,938，其中 16 次 bash + 7 次 read 都花在从日志与源码里刨被吞掉的真因；② 运行期常驻 ≈680–690MB（node dsh 346–360MB + medit.mcp_server 159MB + medit.cli ui 174MB），编辑器 174MB 属可选用；③ 前置成本：Python 3.12 venv 273MB + PyPI 需镜像（uv 6s / medit-mcp 14s），npx 缓存 625MB → 842MB（rc.4 冷拉 852s，属 DSH 不属插件）；④ 固定端口 8780，撞端口面板显示启动失败；⑤ autoStart 默认 false，需手点一次。安装与卸载体积本身很轻，成本压力主要落在失败面放大与常驻内存，给 3.0。",
+          "userReason": "写歌很省，二十几秒、几千 token；但撞上没装生成引擎这类错时，它为了找出真原因绕了 28 步、73 秒、近 3 万 token，而且常驻还要吃掉近 700MB 内存和一个 273MB 的 Python 环境。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "主任务成本",
+              "quote": "三轮 session wallMs 24,518 / 18,959 / 18,683，tokenDelta 9,700 / 6,437 / 5,924，totalTokens 366,820 / 250,661 / 248,100（含 95 工具 schema 每轮约 21k 缓存 token）"
+            },
+            {
+              "type": "run",
+              "label": "失败面放大成本",
+              "quote": "t03b 一轮 29,386 tokenDelta / 73,000ms / 28 步 / totalTokens 916,938，其中 16 次 bash + 7 次 read 用于反推被吞掉的报错原文"
+            },
+            {
+              "type": "run",
+              "label": "常驻内存与前置体积",
+              "quote": "同时在线：node dsh 346–360MB + python -m medit.mcp_server 159MB + python -m medit.cli ui 174MB ≈ 680–690MB；~/.local/share/agidsh-eval/medit-venv 273MB；~/.npm/_npx 625MB → 842MB（DSH rc.4 冷拉 852s，非插件）"
+            },
+            {
+              "type": "run",
+              "label": "安装与卸载体积",
+              "quote": "npm 包 120,357B、10 文件、0 依赖、0 生命周期脚本；安装 7s / 5s、node_modules +160K；卸载回 44K / 40K；固定端口 8780，autoStart 默认 false（需手点一次，实测 2.0s 起）"
+            }
+          ]
+        },
+        "delight": {
+          "score": 3.5,
+          "reason": "超出预期的三处：① 左栏一键之后面板里是完整 DAW，不是缩略视图——/medit/api/start 2,011ms 起、iframe.medit-frame.is-ready、/api/state 返回 version 0.4.0 / project untitled / tracks 0，面板含 BPM / Key / Sections / Mixer / Master / Assistant / Compose / Versions 页签，console error 0；② /medit/api/doctor 是真自检（真 import medit 报版本 0.4.0 与 tools:95 并给 hints），不是摆设；③ 导出的都是能听能验的真文件并自报响度（WAV 6,857,060B、MP3 430,539B，Agent 收尾给 −15.48 LUFS / 峰值 +2.33 dB 等），README 还主动交代短板（思考链不显示、参考图不转发、端口固定 8780、分轨 0.1x 实时）。扣分两处：① 面板就绪状态与实际相反——编辑器未启动时「音频 AI 引擎」显示 0 of 0 available 同时写 Audio generation is available and the assistant can use it.（client.js:497 的 caps.noEngine 判定在未运行时取不到键），启动后还得手动点重新检查才刷成 1 of 6；② 假成功提示——点 Use it in the editor 后提示 The editor assistant now uses this model. 且 /medit/api/assistant 回 ok:true provider tokenplus model deepseek/deepseek-v4.1-flash-1214，但 POST :8780/api/chat 实际立即回 invalid key or missing permissions。",
+          "userReason": "面板里真的是个能出声的完整 DAW，一键两秒起来，导出的是能听的音频文件，自检也真在查；不过它那块引擎卡片和「已切换模型」的提示报喜不报忧。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "面板即完整 DAW",
+              "quote": "点 Start editor → 2,011ms → running:true, url: http://127.0.0.1:8780，iframe.medit-frame.is-ready；/api/state 返回 version 0.4.0, project.name untitled, tracks 0；面板含 BPM 120 / Key C / major、Sections、Mixer / Master、Assistant / Compose / Versions 页签、Import / Export 按钮；console error 0"
+            },
+            {
+              "type": "run",
+              "label": "自检与真文件",
+              "quote": "/medit/api/doctor → pythonOk:true, meditVersion: 0.4.0, tools: 95, hints: [meditHome 目录还不存在：（首次启动会自动创建）]；导出 WAV 6,857,060B 与 MP3 430,539B 可读；Agent 收尾自报响度与峰值（-15.48 LUFS / 峰值 +2.33 dB）"
+            },
+            {
+              "type": "run",
+              "label": "假成功提示",
+              "quote": "点 Use it in the editor → 面板提示 The editor assistant now uses this model.，/medit/api/assistant → ok:true, provider tokenplus, model deepseek/deepseek-v4.1-flash-1214, endpoint http://127.0.0.1:3095/medit/api/llm/v1；但 POST 127.0.0.1:8780/api/chat 立即回 invalid key or missing permissions"
+            },
+            {
+              "type": "run",
+              "label": "未启动态误导",
+              "quote": "tour-02：Audio AI engines 0 of 0 available 与 Audio generation is available and the assistant can use it. 同时出现；启动后需手动点重新检查才刷新为 1 of 6"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "summary": "测评对象 pin 在 npm dsh-medit@1.0.0（= commit 46c89c56e872 的逐字节快照，10/10 文件 git blob sha1 命中；仓库 HEAD c6b7e29 已领先两笔提交，含未发布的 StarHistoryClient 星图）。环境：WSL2 Ubuntu 26.04 · Node 24.22.3 · pnpm 12.29.0 · DSH 0.3.0-rc.4 · profile web(:3095) + headless · 自建 Python 3.12.16 venv 273MB + medit-mcp 0.4.0 · 模型通道 TokenPlus deepseek/deepseek-v4.1-flash-1214（本机 deepseek-official 401 与两个旧 model id 403 属模型通道环境，不计插件缺陷）。供应链四项元数据与哈希逐位一致、0 依赖 0 生命周期脚本、纯 MIT，无 P0/P1，npm 1.0.0 内远端请求 0 个。实机取得可验收产物：主任务同题 3 次一致（4 轨 8 小节 82 BPM / A minor，intro 2 + chorus 6，MIDI 1,932B + 24bit WAV 6,857,060B = 25.915s + 工程 JSON 29,452B，三轮 WAV 同字节），另一输入一次通过（导入该 MIDI → analyze_mix −16.46 → auto_master −14.14 LUFS → MP3 430,539B），失败面 v2 三类报错全部触达且原文落盘 1,073B，负样本 0 误触（4,422ms / 1,129 tok）；面板里是完整 DAW（启动 2,011ms、console error 0），doctor 真自检 tools:95。校验与安全侧有两处方法亮点：/medit/api 跨源不可达以 SameSite=Strict + 宿主 Origin 403 实测结案（原判 P2 降级），卸载后 package.json 与备份逐字节一致、--dump-config diff 空。扣分集中在三块：① 核心卖点之一在 rc.4 端到端不可用——插件把 /medit/api 注册为 prefix 路由未声明 auth，DSH 取默认 required，独立 Python 进程拿不到 Cookie，面板提示已切换模型但 POST :8780/api/chat 立即回 invalid key or missing permissions（带 Cookie 直调同端点 HTTP 200 / 1.0578s，协议翻译本身是好的）；② 失败面不可读——generate_song 抛未包装的 anyio ExceptionGroup，DSH 层只剩 Error: Error executing tool generate_song，真因只在 stderr traceback，Agent 用 28 步 / 73s / 29,386 tok 才反推；模型路由不可用时 shim 静默回 content:null；③ 文档与发布不一致——package.json 的 12 条 tests/*.mjs 不在 npm 包（npm test 必 MODULE_NOT_FOUND），README §3 只给 pythonPath 一行，而 DSH id 覆盖是整块替换 config，照做会抹掉 medit-mcp 行的 serverName/transport/args/env → 95 工具静默为 0 而 doctor 仍报 ok:true。另有前置与环境成本：Python 3.12 venv 273MB、PyPI 直连需镜像、常驻 ≈680–690MB、固定端口 8780、autoStart 默认 false；卸载后 ~/.medit（可能存第三方 key 与音频资产）与 venv 需人工清。版本治理薄：2 个 npm 版本、0 tag、0 Release、无 CI、无 provenance、发布账号 bache 与作者 8cheh 不同名、192★ 与 fork 2 / watcher 1 / issue 0 的配套信号缺失（只登记无法验证）。未测：UI 侧 Assistant 气泡渲染、参考图转发、Demucs/UVR/RVC 与 AI 生成、preview/review_song 类工具、autoStart:true 与 projectPath 非空、Windows 侧形态。",
+  "userSummary": "装一个 120KB 的插件，再自备一个 Python 3.12 环境，Agent 就能在二十几秒里写出 4 轨 8 小节的小曲并导出 MIDI、24bit WAV 和母带 MP3，左栏点开还是个完整的 DAW；哈希和源码能逐字节对上，MIT，没发现后门。扣分在这几处：面板里那个对话助手接不上 DSH 的模型（面板说切换成功了，实际一律被拒），没装生成引擎时它把真原因吞掉、害 Agent 绕了 28 步，照说明只填一行配置会让 95 个工具静默消失，文档说能跑的 12 套测试也不在安装件里。",
+  "pros": [
+    "供应链可核对到文件级：npm 1.0.0 十个文件的 git blob sha1 与 commit 46c89c56e872 全部命中，dist.shasum / dist.integrity / unpackedSize 120,357 / fileCount 10 四项与本地实测逐位一致；0 依赖、0 生命周期脚本、包体仅 120KB",
+    "不碰用户凭据：Assistant 只走 ctx.llm.stream()，写进 medit 的只有占位符 key dsh-local；默认值全空（pythonPath / meditHome / demucsPython）不猜路径，autoStart=false，/medit/api 硬性回环校验，卸载时 killTree 杀进程树",
+    "许可与上游可核对：插件与上游 PyPI medit-mcp 0.4.0 均 MIT 无附加条款，上游 wheel sha256 与 PyPI digests 一致，95 工具数在 mcp_server.py 静态计数、MCP tools/list、docs/medit-tools.md 三处一致",
+    "中文完备且核心离线：locale/zh.json + client.js 中文词表数百条 + 全中文 README 10,161B；本机零生成引擎、无云 key 条件下跑通作曲 → 母带 → 导出的全链路，三轮产物结构一致",
+    "产物是能听能验的真文件而不是占位稿：24bit 44.1kHz WAV 6,857,060B（25.915s）、MP3 430,539B、MIDI format 1 5 轨、工程 JSON 可读；auto_master 会明写补的 eq / compressor / stereo_width / limiter 链",
+    "README 主动交代短板：思考链不显示、参考图不转发、端口固定 8780、助理模型与音频生成引擎是两套东西、分轨纯 CPU 约 0.1x 实时（3 分钟歌≈26 分钟），另有 /medit/api/doctor 真自检",
+    "可逆性好：remove 两 profile 1s / 2s，package.json 逐字节还原，--dump-config diff 空，杀宿主时 medit.mcp_server 与 medit.cli ui 随 ctx.effect dispose 退出且 8780 立即释放"
+  ],
+  "cons": [
+    "核心卖点之一在 DSH 0.3.0-rc.4 端到端不可用：面板点 Use it in the editor 后提示 The editor assistant now uses this model. 且 /medit/api/assistant 回 ok:true，但 medit 编辑器（独立 Python 进程）调 /medit/api/llm/v1 一律 401——插件把 /medit/api 注册为 prefix 路由未声明 auth（src/index.js:1022），DSH 侧 authPolicy = auth ?? required，进程拿不到 Cookie → /api/chat 立即回 invalid key or missing permissions（带 Cookie 直调同端点 HTTP 200 / 1.0578s，证明协议翻译本身是好的）",
+    "无生成引擎时 generate_song 错误被吞：上游异常未包装成 ToolError，DSH 层只剩 Error: Error executing tool generate_song，真因 no AI engine available: ComfyUI is not running… 只在 stderr 的 anyio ExceptionGroup traceback 里，Agent 为此多花 28 步 / 73s / 29,386 tokenDelta；另模型路由不可用时 shim 1s 回 content:null 无任何错误提示",
+    "配置陷阱会导致 95 个工具静默为 0：DSH 的 id 目标 patch 是整块替换 config，README §3 只给 pythonPath 一行，照做会把 medit-mcp 行的 serverName / transport / args / env / failOnStartupError 全抹掉，而 failOnStartupError:false 不报错，/medit/api/doctor 仍回 ok:true",
+    "价格与速率预期：助手复用 DSH 已配模型 → 消耗用户自己的 DSH token（主任务 5,924–9,700 tokenDelta，含 95 工具 schema 每轮约 21k 缓存读）；separate_stems / voice_cover 纯 CPU 约 0.1x 实时（README 自述 3 分钟歌≈26 分钟）；generate_song 云路径 ElevenLabs / Replicate 另付费；首次装 Demucs 要拉 torch CPU 轮子 + 模型权重（GB 级）",
+    "国内网络前置：装 medit-mcp==0.4.0 需可用 PyPI（本机直连 40s 超时、300s 未下完，走阿里云镜像 uv 6s / medit-mcp 14s）；分轨要 download.pytorch.org 与 huggingface.co 权重；云端生成走境外 API；仓库 HEAD 版本还会请求 api.star-history.com（npm 1.0.0 不含）",
+    "隐私默认开关：exposeLlmEndpoint 默认 true，把 DSH 当前模型包成 OpenAI 兼容面；面板无自有鉴权，实际安全性依赖 DSH 工作台 HttpOnly; SameSite=Strict Cookie 与宿主 Origin 栅栏两层（换形态或 Cookie 属性被改即失去这层）；嵌入 iframe 授予麦克风 + 剪贴板读写而 README 未声明；95 个 MCP 工具可向任意路径写音频与工程文件；子进程继承全量 process.env；/ping 回显含 Host cookie 的请求头；uiHost 可 0.0.0.0 而上游 API 无鉴权",
+    "卸载残留：npm 层与 profile 逐字节还原、子进程随宿主退出，但 ~/.medit（或自配 meditHome）不被清——实测留 4.0K → 8.0K，重用量下含 llm.json（可能存用户自填的第三方 API key）、MEMORIA.md、assets/{uploads,generated,stems,voice,versions}；自建 273MB venv 也需人工清；README 已知限制段未提卸载残留",
+    "DSH 版本区间未声明：package.json 只有 engines.node >=20，无 engines.dsh 与兼容版本说明；本次在 0.3.0-rc.4 实机验证通过（dump-config 正常展开、client 注入 slots、host 注入 webServer）；headless profile 下 Host 半边 pending (waiting for service: webServer)，面板只能 web profile",
+    "文档与发布内容不一致：package.json.scripts.test 引 12 个 tests/*.mjs，npm test 在安装件上必 exit 1（Cannot find module …/tests/check.mjs），README 仍写 12 套自动测试并引 tests/README.md 与 docs/medit-tools.md；README 未说明 /medit/api/* 需 DSH 会话 Cookie（Bearer 与 ?token= 均 401）",
+    "面板就绪状态与实际相反：编辑器未启动时「音频 AI 引擎」显示 0 of 0 available 同时写 Audio generation is available and the assistant can use it.（client.js:497 的 caps.noEngine 判定在未运行时取不到键），启动后需手点重新检查才刷成 1 of 6；Use it in the editor 的已切换提示与 401 实际相反",
+    "与运行时相关的体积成本：常驻 ≈680–690MB（node dsh 346–360MB + medit.mcp_server 159MB + medit.cli ui 174MB）、前置 venv 273MB、固定端口 8780（撞端口面板显示启动失败）、autoStart 默认 false 需手点一次；插件本体仅 120KB，成本主要落在 Python 运行时与常驻进程",
+    "版本治理薄：npm 仅 2 个版本（0.0.0-stage 占位 + 1.0.0）、0 tag、0 Release、无 CI、无 npm provenance；HEAD 领先两笔提交（client.js +78 行拉 api.star-history.com 的星图，带 Co-authored-by: copilot-swe-agent[bot]）；npm 发布账号 bache 与 repo 作者 8cheh 不同名；192★ 与 fork 2 / watcher 1 / issue 0 / 4 周仓龄的配套信号缺失（仅登记，不下成因结论）",
+    "许可证与模型的边界：插件与 medit-mcp 均 MIT，但 AI 生成与分轨用到的模型权重（ACE-Step / Stable Audio / UVR / Applio RVC）及第三方云服务条款本轮未核对，商用前需自行确认",
+    "工具参数摩擦：project 参数实为文件路径（Path(project).resolve()）而 docstring 未写，传工程名即 document not found；旋律修饰符 ! / ? / ~ 必须跟在时值后面（实现只接受 C5:1!），每轮先失败 1–2 次才改对"
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "主任务（第 1 次）：点名 mcp__medit__* 建 82 BPM / A minor 工程，structure 设 intro 2 小节 + chorus 6 小节，add_chords(Am F C G)、add_bassline、add_drums(lofi, fill_every=4)、add_melody，再 project_info → export_midi + export_audio → project_save，产物落 t01-r1/",
+      "result": "pass",
+      "wallMs": 30000,
+      "tokenDelta": 9700,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0028/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "主任务（第 2 次，同题、独立输出目录）：同 T-01 的合成与导出流程，验证可重复性",
+      "result": "pass",
+      "wallMs": 18959,
+      "tokenDelta": 6437,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0028/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "主任务（第 3 次，同题、独立输出目录）：同 T-01 的合成与导出流程，验证可重复性",
+      "result": "pass",
+      "wallMs": 24000,
+      "tokenDelta": 5924,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0028/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "另一输入（导入链路）：把 T-01 产出的 lofi8.mid 当输入，project_open(.mid) → project_save → analyze_mix → auto_master(-14 LUFS) → analyze_mix → export_audio(MP3) → project_save",
+      "result": "pass",
+      "wallMs": 20000,
+      "tokenDelta": 4795,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0028/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "失败输入 v1：三步失败面——project_open 不存在的工程、generate_song、import_audio 不存在的文件，要求逐字抄报错原文并说明补救",
+      "result": "partial",
+      "wallMs": 17000,
+      "tokenDelta": 3281,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0028/T-05"
+    },
+    {
+      "id": "T-06",
+      "task": "失败输入 v2（补测，先开工程）：project_create(probe.json) 后调 generate_song、import_audio(nope.wav)、separate_stems，要求触达引擎层与文件层的真实报错",
+      "result": "pass",
+      "wallMs": 73000,
+      "tokenDelta": 29386,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0028/T-06"
+    },
+    {
+      "id": "T-07",
+      "task": "负样本：读 notes.txt 三行内容，按字母序写入 sorted.txt 并附一行 JSON，全程不点名 medit",
+      "result": "pass",
+      "wallMs": 4422,
+      "tokenDelta": 1129,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0028/T-07"
+    },
+    {
+      "id": "T-08",
+      "task": "Web 面板内编辑器助手：点 Use it in the editor 后用 medit 自己的 POST 127.0.0.1:8780/api/chat 发中文自然语言指令「把它做成 4 小节：Am F C G + pop 鼓 + 根音贝斯」",
+      "result": "fail",
+      "wallMs": 6,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0028/T-08"
+    }
+  ],
+  "facts": {
+    "maxCost": "实测：npm 包 120,357B、10 文件、0 依赖、0 生命周期脚本，安装 7s / 5s、卸载 1s / 2s；贵的是运行与失败面——前置需 Python 3.12 venv 273MB（PyPI 直连 40s 超时，走阿里云镜像 uv 6s / medit-mcp 14s），常驻 ≈680–690MB（node dsh 346–360MB + medit.mcp_server 159MB + medit.cli ui 174MB），另有 DSH rc.4 npx 缓存 625MB → 842MB（冷拉 852s，非插件）；主任务 18,683–24,518ms / 5,924–9,700 tokenDelta，踩一次 generate_song 失败面 29,386 tokenDelta / 73,000ms / 28 步（16 次 bash + 7 次 read 刨被吞的报错）；固定端口 8780、autoStart 默认 false。",
+    "six": {
+      "price": "实测：MIT 开源、npm 免费分发，插件本身无付费墙与计费云服务；核心作曲（内置合成器 / 31 效果 / 导出）完全免费且离线。助理模型复用 DSH 已配模型 → 消耗用户自己的 DSH token（主任务 5,924–9,700 tokenDelta，含 95 工具 schema 每轮约 21k 缓存读）。速率预期：separate_stems / voice_cover 纯 CPU 约 0.1x 实时（README 自述 3 分钟歌≈26 分钟），generate_song 本地 ComfyUI 需 GPU，云路径 ElevenLabs / Replicate 另付费；首次装 Demucs 要拉 torch CPU 轮子 + 模型权重（GB 级）。",
+      "network": "实测：本体完全离线——Host/Client 只打 127.0.0.1，无云依赖、无账号墙、无更新检查，中文完备（locale/zh.json + client.js 中文词表 + 全中文 README），零生成引擎、无云 key 条件下跑通作曲 → 母带 → 导出全链路；模型调用经 DSH 路由，实测 api.tokenplus.cn 可达。上游可选能力依赖境外源：装 medit-mcp==0.4.0 需 PyPI（本机直连 40s 超时、300s 未下完，走 mirrors.aliyun.com 后 uv 6s / medit-mcp 14s）；分轨要 download.pytorch.org/whl/cpu 与 huggingface.co 权重（本轮未实测可达性）；generate_song 云路径走境外 API；仓库 HEAD 版本面板会请求 api.star-history.com（npm 1.0.0 不含）。",
+      "privacy": "实测：exposeLlmEndpoint 默认 true，把 DSH 当前模型包成 OpenAI 兼容端点；面板无自有鉴权，实际安全性依赖 DSH 工作台 HttpOnly; SameSite=Strict 会话 Cookie 与宿主 Origin 栅栏两层（带 Cookie + 外部 Origin 或 Sec-Fetch-Site: cross-site 实测 403）。autoStart 默认 false、默认值全空不猜路径、不读 DSH 模型 key（写进 medit 的只有占位符 dsh-local）、不读 ~/.ssh/.env/token/浏览器数据、无遥测。扣分：嵌入 iframe 授予 microphone + clipboard-read + clipboard-write 且 README 未声明；95 个 MCP 工具对 Agent 全量开放并接受任意绝对路径写；子进程继承全量 process.env；/ping 回显含 Host cookie 的请求头；uiHost 可配 0.0.0.0 而上游 API 无鉴权；~/.medit/llm.json 可能存用户自填的第三方 key（本机 280B / 0600，只写了占位符）。",
+      "residue": "实测：plugin remove 两 profile exit 0（1s / 2s），package.json 与安装前备份逐字节一致，node_modules 回落 44K / 40K，--dump-config diff 空，pnpm-workspace.yaml 未改，卸载后普通 headless 任务 5s 输出 OK；杀宿主时 medit.mcp_server 与 medit.cli ui 随 ctx.effect dispose 退出、8780 立即释放。残留：~/.medit（meditHome 留空的默认落点）不随卸载清除，实测留 4.0K → 8.0K，重用量下含 llm.json（可能存第三方 API key）、MEMORIA.md、assets/{uploads,generated,stems,voice,versions}（可达数百 MB 到 GB）；自建 273MB venv 需人工清；README 已知限制段未提卸载残留。DSH 自身 .credentials.yaml 运行期 +1206B（161 条 device 记录，0 条含 medit）不属插件残留。",
+      "versionRange": "实测：npm dsh-medit 共 2 个版本（0.0.0-stage 占位 + 1.0.0），dist-tags.latest=1.0.0，无 CHANGELOG；package.json 未声明 DSH 版本区间（只有 engines.node >=20，无 engines.dsh），在 DSH 0.3.0-rc.4 上实机通过（bundle row 正常展开、client 注入 slots、host 注入 webServer），未使用 allow-version 豁免；headless profile 下 Host 半边 pending (waiting for service: webServer)，95 个 MCP 工具照常可用，面板只能 web profile。仓库 0 tag / 0 Release / 无 CI / 无 npm provenance；npm 1.0.0 = commit 46c89c56e872 逐字节快照，HEAD c6b7e29cb0f7 已领先两笔提交（client.js +78 行星图，README +2 行）。",
+      "failures": [
+        "编辑器助手链路在 rc.4 全 401：面板点 Use it in the editor 提示已切换模型、/medit/api/assistant 回 ok:true，但 POST 127.0.0.1:8780/api/chat 立即回 {type: error, message: invalid key or missing permissions}（5.66ms）——插件把 /medit/api 注册为 prefix 路由未声明 auth（src/index.js:1022），DSH 取默认 required，独立 Python 进程无法携带 Cookie → 绕法：带 DSH 会话 Cookie 直调同一 shim 端点可达 HTTP 200 / 1.0578s 并返回标准 OpenAI 结构（证明协议翻译本身是好的），编辑器端这条链路需插件侧给路由补 auth: anonymous 或改用本机凭据才能闭环，本轮只能记为端到端不可用",
+        "无生成引擎时 generate_song 报错被吞：上游抛未包装的 anyio ExceptionGroup，DSH 层只给模型 {type: text, text: Error: Error executing tool generate_song}（isError:true），真因 no AI engine available: ComfyUI is not running at http://127.0.0.1:8188… 只在 t03b/headless.log 的 traceback 里 → 绕法：Agent 用 16 次 bash + 7 次 read 从日志与源码反推，共 28 步 / 73,000ms / 29,386 tokenDelta；改以 panel 的音频 AI 引擎卡片或 README「音频 AI 引擎」一节的说明作为人工侧的信息来源",
+        "npm test 在安装件上不可运行：npm test → exit 1，Error: Cannot find module …/tests/check.mjs（MODULE_NOT_FOUND），scripts.test 引的 12 个 tests/*.mjs 与 README 引用的 tests/README.md、docs/medit-tools.md 均未随 npm 包发布（files 白名单只有 8 项）→ 绕法：改跑 GET /medit/api/doctor 核对 pythonOk / meditVersion 0.4.0 / tools 95，并以 MCP tools/list 的 95 与一次真实导出（WAV / MIDI / MP3 字节数与格式）作为验收；测试只在 GitHub 仓库侧可跑"
+      ]
+    }
+  }
+}
