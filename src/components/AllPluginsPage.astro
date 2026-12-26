@@ -1,7 +1,7 @@
 ---
 /** 全库插件目录（/plugins/all/）：在库全部插件的信息陈列页（分页 48/页）。
  *  只列事实（名称/仓库/简介/星标/分类/L0 静态体检结论/更新时间），不做选型判断；
- *  noindex,follow、不进 sitemap；条目统一链到 /plugins/<slug>/（精选 → 详情，其余 → 未入选兜底页）。 */
+ *  noindex,follow、不进 sitemap；条目统一链到 /plugins/<slug>/（全库共用完整详情页；未入选页带 noindex,follow）。 */
 import Base from "../layouts/Base.astro";
 import { CATEGORY_LABELS, catLabel, kindLabel } from "../utils/categories";
 import { getSiteStats } from "../utils/site-stats";
@@ -175,7 +175,7 @@ const filterNote = [cat ? `分类「${catLabel(cat, locale)}」` : "", q ? `关�
 		)}
 
 		<p class="ap-foot">
-			口径说明：L0 是只读静态体检，不是安全审计；条目按星标 / 更新时间 / 名称排序，仅代表数据顺序，不构成选型结论。每条链接到站内插件页（未入选条目为兜底页，只含基础信息）。
+			口径说明：L0 是只读静态体检，不是安全审计；条目按星标 / 更新时间 / 名称排序，仅代表数据顺序，不构成选型结论。每条链接到站内插件详情页（未入选条目同样显示完整详情，页面带 noindex,follow、不进 sitemap）。
 		</p>
 	</div>
 </Base>
