@@ -2,7 +2,7 @@
 import type { APIRoute } from "astro";
 import { getEmDashCollection } from "emdash";
 import { SITE_ORIGIN } from "../utils/site-data";
-import { getCuratedCards } from "../utils/curation-data";
+import { getGuidePluginSlugs } from "../utils/guide-index";
 import { SCENES } from "../data/scenes";
 import { getPublishedCodes } from "../lib/eval/repo";
 import { artifactsForCode } from "../data/eval-artifacts";
@@ -41,17 +41,19 @@ export const GET: APIRoute = async () => {
 		urls.push({ loc: `${SITE_ORIGIN}/play/${play.slug}/`, priority: "0.6" });
 	}
 
-	const [authors, posts, news] = await Promise.all([
+	const [, posts, news] = await Promise.all([
 		getEmDashCollection("authors", { locale: "zh-CN", limit: 1000 }),
 		getEmDashCollection("blog_posts", { locale: "zh-CN", limit: 1000 }),
 		getEmDashCollection("ai_news", { locale: "zh-CN", limit: 1000 }),
 	]);
-	for (const e of authors.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/authors/${(e as any).slug}/`, priority: "0.6" });
+	// 作者页不进 sitemap（华哥定）：作者档案是聚合视图，插件详情页才是内容主体。
+	// 作者页另带 noindex,follow，避免移出 sitemap 后仍被搜索引擎索引。
 	for (const e of posts.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/blog/${(e as any).slug}/`, priority: "0.6" });
 	for (const e of news.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/ai-news/${(e as any).slug}/`, priority: "0.5" });
-	// 只收已发布精选：未入选兜底页 noindex，不进 sitemap
-	for (const c of getCuratedCards()) {
-		urls.push({ loc: `${SITE_ORIGIN}/plugins/${c.slug}/`, priority: "0.7" });
+	// 插件详情页：收录全部「有完整 AI 导读」的已发布插件（≥2 个导读小节标题）。
+	// 判定口径与详情页 robots 完全一致（src/utils/guide-index.ts），凡入表者页面必可索引。
+	for (const slug of getGuidePluginSlugs()) {
+		urls.push({ loc: `${SITE_ORIGIN}/plugins/${slug}/`, priority: "0.6" });
 	}
 
 	// 指南 URL：仅已上线 43 个新 URL（总览 + 在线 hub + 在线叶子）；旧地址全部 410 下线，绝不可入 sitemap。

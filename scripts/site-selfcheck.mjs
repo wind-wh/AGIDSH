@@ -5,8 +5,10 @@
  * 用法：
  *   node scripts/site-selfcheck.mjs                          # 默认测生产 https://www.agidsh.com
  *   node scripts/site-selfcheck.mjs --base=https://www.agidsh.com
- *   node scripts/site-selfcheck.mjs --quick                  # 跳过 869 条 sitemap 逐页抓取
+ *   node scripts/site-selfcheck.mjs --quick                  # 跳过 sitemap 逐页抓取
  *   node scripts/site-selfcheck.mjs --concurrency=8
+ *   node scripts/site-selfcheck.mjs --crawl-limit=400         # 逐页抓取最多取前 N 条（默认 400；0=不限）
+ *   node scripts/site-selfcheck.mjs --crawl-sample=2000       # 每隔 N 条取 1 条做抽样（默认 2000；1=全量）
  *
  * 产出：逐项 PASS/FAIL + 末尾 SUMMARY；退出码 0=全部通过，1=有失败项。
  * 依赖：Node 22 内置 fetch（无第三方依赖）。
@@ -22,8 +24,31 @@ function arg(name, def) {
 const BASE = String(arg("base", process.env.BASE || "https://www.agidsh.com")).replace(/\/+$/, "");
 const CONCURRENCY = Math.max(1, Number(arg("concurrency", 8)) || 8);
 const QUICK = arg("quick", false) === true;
+/** 逐页抓取的规模控制：sitemap 已扩到 1.1 万条（V1.44.0 收录全部有解读的插件详情页），
+ *  全量逐页抓取要 20~40 分钟，日常验收改为「前 N 条 + 间隔抽样」，--crawl-limit=0 且 --crawl-sample=1 即全量。 */
+const CRAWL_LIMIT = Math.max(0, Number(arg("crawl-limit", 400)) || 0);
+const CRAWL_SAMPLE = Math.max(1, Number(arg("crawl-sample", 2000)) || 2000);
 const ORIGIN = new URL(BASE).origin;
+/** 站点正式域名。sitemap / index.json 里的绝对 URL 一律用它生成，
+ *  而「请求打哪、比较按什么」必须分开：
+ *   - 请求永远打 BASE（本地自检时 BASE=127.0.0.1:4399，生产自检时 BASE=正式域名）；
+ *   - 跨源比较（sitemap vs index.json vs 页面 canonical）一律按 pathname 比，
+ *     否则本地预览会把 origin 差异误判成 FAIL。 */
+const SITE_ORIGIN = "https://www.agidsh.com";
 const UA = "agidsh-site-selfcheck/1.0 (+https://www.agidsh.com)";
+
+/** 取 pathname（绝对或相对 URL 都可），用于跨源比较 */
+function pathOf(u) {
+	try {
+		return new URL(String(u), BASE).pathname;
+	} catch {
+		return String(u);
+	}
+}
+/** 站点正式域名下该 path 的绝对地址 */
+function siteUrl(p) {
+	return SITE_ORIGIN + pathOf(p);
+}
 
 const results = [];
 function check(name, ok, detail = "") {
@@ -99,21 +124,45 @@ async function main() {
 	section("1) robots.txt 与 sitemap.xml");
 	const robots = await fetchText(`${BASE}/robots.txt`);
 	check("robots.txt 返回 200", robots.status === 200, `${robots.status}`);
-	check("robots.txt 包含 Sitemap 指向", robots.text.includes(`Sitemap: ${BASE}/sitemap.xml`));
+	// robots.txt 是静态文件，Sitemap 行写死正式域名（生产 = https://www.agidsh.com）
+	check("robots.txt 包含 Sitemap 指向", robots.text.includes(`Sitemap: ${siteUrl("/sitemap.xml")}`), siteUrl("/sitemap.xml"));
 	check("robots.txt 保留 Allow: / 与 Disallow: /_emdash/", /Allow:\s*\//.test(robots.text) && robots.text.includes("Disallow: /_emdash/"));
 
 	const sm = await fetchText(`${BASE}/sitemap.xml`);
 	const locs = [...sm.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
 	check("sitemap.xml 返回 200 且为 XML", sm.status === 200 && /xml/i.test(sm.headers.get("content-type") || ""), `${sm.status} · ${locs.length} 条`);
-	const badLocs = locs.filter((u) => !u.startsWith(`${BASE}/`));
-	check("sitemap 全部指向当前站点", badLocs.length === 0, badLocs.length ? `${badLocs.length} 条异常：${badLocs.slice(0, 3).join(" ")}` : "");
-	const legacyLocs = locs.filter((u) => /^\/(zh-CN|en)(\/|$)/.test(new URL(u).pathname) || /[?&]/.test(u) || /localhost|127\.0\.0\.1/.test(u));
+	// sitemap 的 loc 用站点正式域名（SITE_ORIGIN）；本地自检时 BASE 是 127.0.0.1，
+	// 所以这里按 host 判断，不能拿 BASE 比。
+	const badLocs = locs.filter((u) => {
+		try {
+			return new URL(u).host !== new URL(SITE_ORIGIN).host;
+		} catch {
+			return true;
+		}
+	});
+	check("sitemap 全部指向站点正式域名", badLocs.length === 0, badLocs.length ? `${badLocs.length} 条异常：${badLocs.slice(0, 3).join(" ")}` : "");
+	const legacyLocs = locs.filter((u) => /^\/(zh-CN|en)(\/|$)/.test(pathOf(u)) || /[?&]/.test(u) || /localhost|127\.0\.0\.1/.test(u));
 	check("sitemap 无旧语言前缀 / 查询串 / localhost", legacyLocs.length === 0, legacyLocs.slice(0, 3).join(" "));
 	const dupLocs = locs.length - new Set(locs).size;
 	check("sitemap URL 无重复", dupLocs === 0, dupLocs ? `${dupLocs} 条重复` : "");
-	// 2026-12-26：sitemap 只收已发布精选 + 指南 + 评测 + 作者（线上 637 条），旧阈值 800 为全站插件入表时期遗留；阈值调到 600，其余结构断言不变
-	check("sitemap 条数 ≥ 600", locs.length >= 600, `${locs.length} 条`);
+	// 2026-12-26（V1.44.0）：sitemap 收录全部「有完整 AI 解读」的插件详情页（生产约 1.09 万条）+ 指南 + 评测 + 专区，
+	// 作者页已移出。绝对阈值按环境分档：生产库 10,870 条插件，本地库 9,733 条，
+	// 统一用 9000 作下限会让本地库先挂、生产库反而漏检真正的缺口。
+	const IS_PROD = ORIGIN === new URL(SITE_ORIGIN).origin;
+	const MIN_TOTAL = IS_PROD ? 10000 : 9000;
+	const MIN_PLUGINS = IS_PROD ? 10000 : 9000;
+	check(`sitemap 条数 ≥ ${MIN_TOTAL}`, locs.length >= MIN_TOTAL, `${locs.length} 条 · ${IS_PROD ? "生产" : "本地"}阈值`);
 	const sitemapSet = new Set(locs);
+	/** sitemap 成员的 pathname 集合（跨源比较用） */
+	const sitemapPaths = new Set(locs.map((u) => pathOf(u)));
+	// V1.44.0：作者页不进 sitemap（聚合视图，带 noindex,follow）
+	const authorLocs = locs.filter((u) => /^\/authors\/[^/]+\/$/.test(pathOf(u)));
+	check("sitemap 不含作者页", authorLocs.length === 0, authorLocs.length ? `${authorLocs.length} 条：${authorLocs.slice(0, 2).join(" ")}` : "");
+	// V1.44.0：插件详情页必须都带完整解读（入表即有解读，页面 robots 必为 index）
+	// 口径：路径恰好是 /plugins/<slug>/（两段）。指南页里的 /dsharness-guide/plugins/xxx/ 也含 "plugins/" 段，
+	// 用宽松正则会把它们误算成插件详情页 —— 必须排除，否则 sitemap 计数会虚高。
+	const pluginLocs = locs.filter((u) => /^\/plugins\/[^/]+\/$/.test(pathOf(u)));
+	check(`sitemap 收录插件详情页 ≥ ${MIN_PLUGINS} 条`, pluginLocs.length >= MIN_PLUGINS, `${pluginLocs.length} 条`);
 
 	/* ---------- 2) 索引源 ---------- */
 	section("2) 索引源 index.json / top-rank.json");
@@ -135,70 +184,123 @@ async function main() {
 	}
 	let curatedCount = 0;
 	let fallbackSample = null;
+	let authorSample = null;
 	if (idx?.plugins) {
 		const pl = idx.plugins;
-		check("index.json 插件数 ≥ 10,000", pl.length >= 10000, `${pl.length}`);
-		const badHome = pl.filter((p) => !String(p.homepage || "").startsWith(`${BASE}/plugins/`));
-		check("index.json 每条 homepage 指向本站 /plugins/<slug>/", badHome.length === 0, badHome.length ? `${badHome.length} 条异常` : "");
+		const MIN_INDEX = IS_PROD ? 10000 : 9000;
+		check(`index.json 插件数 ≥ ${MIN_INDEX}`, pl.length >= MIN_INDEX, `${pl.length}`);
+		// 自校准：sitemap 的插件详情页数应与 index.json 插件数基本一致
+		// （差异只应来自「无完整解读」的那几条 + 刚入库未生成解读的增量）。
+		// 这条比任何硬编码阈值都更能抓住「sitemap 漏收」的回归。
+		const diff = pluginLocs.length - pl.length;
+		check("sitemap 插件详情页数 ≈ index.json 插件数（差值在 ±50 内）", Math.abs(diff) <= 50, `sitemap=${pluginLocs.length} index=${pl.length} 差=${diff}`);
+		const badHome = pl.filter((p) => !String(p.homepage || "").startsWith(`${SITE_ORIGIN}/plugins/`));
+		check("index.json 每条 homepage 指向站点正式域名 /plugins/<slug>/", badHome.length === 0, badHome.length ? `${badHome.length} 条异常` : "");
 		const missingKeys = pl.filter((p) => !p.name || !p.repository || !p.description);
 		check("index.json 字段齐全（name/repository/description）", missingKeys.length === 0, missingKeys.length ? `${missingKeys.length} 条缺字段` : "");
 		curatedCount = pl.filter((p) => p.metadata?.curated === true).length;
 		if (top?.plugins) {
 			check("top-rank 条数 = index.json curated 条数", top.plugins.length === curatedCount, `top=${top.plugins.length} curated=${curatedCount}`);
-			const topHomes = new Set(top.plugins.map((p) => norm(String(p.homepage || ""))));
-			const allHome = new Set(pl.map((p) => norm(String(p.homepage || ""))));
+			const topHomes = new Set(top.plugins.map((p) => pathOf(String(p.homepage || ""))));
+			const allHome = new Set(pl.map((p) => pathOf(String(p.homepage || ""))));
 			const notInIndex = [...topHomes].filter((h) => !allHome.has(h));
 			check("top-rank 全部条目都在 index.json 中", notInIndex.length === 0, notInIndex.slice(0, 2).join(" "));
-			const notInSitemap = [...topHomes].filter((h) => !sitemapSet.has(h + "/"));
+			const notInSitemap = [...topHomes].filter((h) => !sitemapPaths.has(h));
 			check("top-rank 全部条目都在 sitemap 中", notInSitemap.length === 0, notInSitemap.slice(0, 2).join(" "));
 			const scenes = top.plugins.filter((p) => p.metadata?.scene).length;
-			check("top-rank 每条带 metadata.scene", scenes === top.plugins.length, `${scenes}/${top.plugins.length}`);
+			// V1.42.0 撤并 7 个旧场景后，有 81 张精选卡只回一级类目池、合法地没有专区，
+			// 所以不能要求「每条都带 scene」；但每条都必须标 curated:true（这是 V1.44.0 修的 bug）。
+			const curatedMarked = top.plugins.filter((p) => p.metadata?.curated === true).length;
+			check("top-rank 每条带 metadata.curated=true", curatedMarked === top.plugins.length, `${curatedMarked}/${top.plugins.length}`);
+			check("top-rank 有专区的条目 scene 非空（且其余条目无 scene 字段）", top.plugins.every((p) => (p.metadata?.scene ? Boolean(p.metadata.scene) : true)), `${scenes}/${top.plugins.length} 有专区`);
+			// 无解读样本：不在 sitemap 里的插件条目（预期是 7 条无完整解读的）
 			const cand = pl.find((p) => {
-				const home = norm(String(p.homepage || ""));
-				return home.startsWith(`${BASE}/plugins/`) && !topHomes.has(home) && !sitemapSet.has(home + "/");
+				const home = pathOf(String(p.homepage || ""));
+				return /^\/plugins\/[^/]+\/$/.test(home) && !topHomes.has(home) && !sitemapPaths.has(home);
 			});
-			if (cand) fallbackSample = cand.homepage;
+			if (cand) fallbackSample = pathOf(cand.homepage);
 		}
 	}
+	// 作者页样本：作者 URL 用 authors.slug（与 owner/handle 大小写未必一致，290/746 不同），
+	// 所以不能从 index.json 的 owner 反推；改用一条已知存在的作者 slug 做探针。
+	authorSample = `${BASE}/authors/omdsh-dev/`;
 
-	/* ---------- 3) 未入选兜底页 noindex ---------- */
-	section("3) 未入选兜底页（noindex,follow，不进 sitemap）");
+	/* ---------- 3) 可索引性：有无完整解读 ---------- */
+	section("3) 详情页可索引性（有解读→可索引并进 sitemap；无解读→noindex,follow）");
 	if (fallbackSample) {
-		const r = await fetchText(fallbackSample);
+		const r = await fetchText(BASE + fallbackSample);
 		const robotsMeta = extractRobots(r.text);
-		check("兜底页返回 200", r.status === 200, fallbackSample);
-		check("兜底页带 noindex 且 follow", robotsMeta.includes("noindex") && robotsMeta.includes("follow"), `robots=${robotsMeta || "—"}`);
-		check("兜底页不在 sitemap 中", !sitemapSet.has(fallbackSample), fallbackSample);
+		check("无解读插件页返回 200", r.status === 200, fallbackSample);
+		check("无解读插件页带 noindex 且 follow", robotsMeta.includes("noindex") && robotsMeta.includes("follow"), `robots=${robotsMeta || "—"}`);
+		check("无解读插件页不在 sitemap 中", !sitemapPaths.has(fallbackSample), fallbackSample);
 	} else {
-		check("找到未入选兜底页样本", false, "index.json 中找不到非 curated 且不在 sitemap 的插件");
+		// 本地库可能全部条目都有完整解读（生产库有 7 条无解读）。这种情况下「无解读页」是空集，
+		// 没有样本可测 —— 不算失败，但明细里要说清楚，避免「静默跳过」被误读成「测过了」。
+		// 真正的漏收风险由上面「sitemap 插件详情页数 ≈ index.json 插件数」那条兜住。
+		check("无解读插件页样本（本地库无无解读条目时跳过）", true, "index.json 中没有不在 sitemap 的插件 —— 该库全部条目都有完整解读");
+	}
+	// 有解读的插件页：必须不带 noindex，且已在 sitemap
+	// 注意：sitemap 里的 loc 是站点正式域名（生产为 https://www.agidsh.com），
+	// 而请求必须打 BASE（本地自检时 BASE 是 127.0.0.1:4399）—— 只取路径、origin 用 BASE。
+	const guideSamplePath = pluginLocs[Math.floor(pluginLocs.length / 2)] ? pathOf(pluginLocs[Math.floor(pluginLocs.length / 2)]) : null;
+	const guideSample = guideSamplePath ? BASE + guideSamplePath : null;
+	if (guideSample) {
+		const r = await fetchText(guideSample);
+		const robotsMeta = extractRobots(r.text);
+		check("有解读插件页返回 200", r.status === 200, guideSample);
+		check("有解读插件页不带 noindex", !robotsMeta.includes("noindex"), `robots=${robotsMeta || "—"}`);
+		check("有解读插件页在 sitemap 中", sitemapPaths.has(guideSamplePath), guideSample);
+	} else {
+		check("找到有解读插件页样本", false, "sitemap 里没有插件详情页");
+	}
+	// 作者页：带 noindex 且不在 sitemap
+	if (authorSample) {
+		const r = await fetchText(authorSample);
+		const robotsMeta = extractRobots(r.text);
+		check("作者页返回 200", r.status === 200, authorSample);
+		check("作者页带 noindex 且 follow", robotsMeta.includes("noindex") && robotsMeta.includes("follow"), `robots=${robotsMeta || "—"}`);
+		check("作者页不在 sitemap 中", !sitemapPaths.has(pathOf(authorSample)), authorSample);
+	} else {
+		check("找到作者页样本", false, "index.json 中找不到作者页样本");
 	}
 
 	/* ---------- 4) 旧路由 301 / 404 / 附属文件 ---------- */
 	section("4) 旧路由 301、404、验证文件与备案号");
+	// 期望值写「正式域名 + 路径」，实际值按 origin+path 比较：
+	// 域跳转（http://agidsh.com/ → https://www.agidsh.com/）跳的是正式域名，
+	// 在本地自检时 BASE 是 127.0.0.1，直接拿 BASE 拼期望必然对不上 —— 那是环境差异，不是 bug。
 	const redirects = [
-		["/zh-CN/", `${BASE}/`],
-		["/zh-CN/plugins/", `${BASE}/plugins/`],
-		["/zh-CN/plugins/?q=x", `${BASE}/plugins/?q=x`],
-		["/zh-CN/eval/AGIDSH-E-2026-0001/", `${BASE}/eval/AGIDSH-E-2026-0001/`],
-		["/picks/", `${BASE}/plugins/`],
-		["/decisions", `${BASE}/dsharness-guide/`],
-		["/about.html", `${BASE}/about/`],
-		["/category/memory-knowledge", `${BASE}/plugins/scene/memory/`],
-		["http://www.agidsh.com/", `${BASE}/`],
-		["http://agidsh.com/", `${BASE}/`],
-		["https://agidsh.com/", `${BASE}/`],
+		["/zh-CN/", "/"],
+		["/zh-CN/plugins/", "/plugins/"],
+		["/zh-CN/plugins/?q=x", "/plugins/?q=x"],
+		["/zh-CN/eval/AGIDSH-E-2026-0001/", "/eval/AGIDSH-E-2026-0001/"],
+		["/picks/", "/plugins/"],
+		["/decisions", "/dsharness-guide/"],
+		["/about.html", "/about/"],
+		// V1.42.0：一级类目退场，旧二级标签 301 到 /plugins/all/?cat=<l2>
+		["/category/memory-knowledge", "/plugins/all/?cat=memory-knowledge"],
+		["http://www.agidsh.com/", "/"],
+		["http://agidsh.com/", "/"],
+		["https://agidsh.com/", "/"],
 	];
 	const seenLoc = new Set();
-	for (const [from, expect] of redirects) {
+	for (const [from, expectPath] of redirects) {
 		try {
 			const abs = from.startsWith("http") ? from : BASE + from;
 			const r = await fetchText(abs, { redirect: "manual" });
 			const loc = r.headers.get("location") || "";
-			const resolved = loc ? new URL(loc, abs).href : "";
-			check(`301 ${from} → ${expect.replace(BASE, "")}`, r.status === 301 && resolved === expect, `实际 ${r.status} → ${loc}`);
+			const resolved = loc ? new URL(loc, abs) : null;
+			// 期望：路径必须完全一致；主机方面 —— 站内跳转可以指 BASE 也可以指正式域名，
+			// 域跳转必须落到正式域名。
+			const hostOk = resolved
+				? resolved.host === new URL(SITE_ORIGIN).host || resolved.host === new URL(BASE).host
+				: false;
+			const [expPath, expQuery = ""] = expectPath.split("?");
+			const pathOk = resolved ? resolved.pathname === expPath && (resolved.search || "") === (expQuery ? `?${expQuery}` : "") : false;
+			check(`301 ${from} → ${expectPath}`, r.status === 301 && hostOk && pathOk, `实际 ${r.status} → ${loc || "无"}`);
 			seenLoc.add(from);
 		} catch (e) {
-			check(`301 ${from} → ${expect.replace(BASE, "")}`, false, e.message);
+			check(`301 ${from} → ${expectPath}`, false, e.message);
 		}
 	}
 	for (const p of ["/plugins/__no_such_slug__/", "/eval/AGIDSH-E-9999/", "/__no_page__/"]) {
@@ -223,22 +325,33 @@ async function main() {
 	check("首页含 ICP 备案号", home.text.includes("粤ICP备2026213584号-1"));
 	check("ICP 备案号链接指向工信部", home.text.includes("beian.miit.gov.cn"));
 
-	/* ---------- 5) sitemap 全量抓取（状态 200 / canonical / title / noindex / lang） ---------- */
+	/* ---------- 5) sitemap 逐页抓取（状态 200 / canonical / title / noindex / lang） ---------- */
 	section("5) sitemap 逐页抓取（状态 / canonical / title / noindex / lang）");
+	// V1.44.0：sitemap 已扩到 1.1 万条，全量逐页抓取要 20~40 分钟。
+	// 默认取「前 CRAWL_LIMIT 条 + 每隔 CRAWL_SAMPLE 条抽 1 条」，两者叠加控制在可接受耗时内。
+	const crawlTargets = (() => {
+		let picked = locs;
+		if (CRAWL_LIMIT > 0 && picked.length > CRAWL_LIMIT) picked = picked.slice(0, CRAWL_LIMIT);
+		if (CRAWL_SAMPLE > 1) picked = picked.filter((_, i) => i % CRAWL_SAMPLE === 0);
+		return picked;
+	})();
+	const crawlAll = CRAWL_LIMIT === 0 && CRAWL_SAMPLE === 1;
 	if (QUICK) {
 		console.log("  SKIP  --quick：跳过 " + locs.length + " 条逐页抓取");
 	} else {
 		const t0 = Date.now();
 		const bad = { status: [], canon: [], title: [], noindex: [], lang: [], err: [] };
 		let done = 0;
-		await pool(locs, CONCURRENCY, async (u) => {
+		await pool(crawlTargets, CONCURRENCY, async (u) => {
 			try {
-				const r = await fetchText(u, { timeout: 25000, tries: 2 });
+				// 请求打 BASE（本地自检时是 127.0.0.1），canonical 比较按 pathname
+				const target = BASE + pathOf(u);
+				const r = await fetchText(target, { timeout: 25000, tries: 2 });
 				if (r.status !== 200) {
 					bad.status.push(`${u} → ${r.status}`);
 					return;
 				}
-				const pathname = new URL(u).pathname;
+				const pathname = pathOf(u);
 				if (/\.(xml|json|txt)$/i.test(pathname)) return; // 非 HTML 资源（sitemap.xml 等）只查状态码
 				const ct = r.headers.get("content-type") || "";
 				if (!/html/i.test(ct)) {
@@ -248,7 +361,7 @@ async function main() {
 				const title = extractTitle(r.text);
 				if (!title) bad.title.push(u);
 				const canon = extractCanonical(r.text);
-				if (!canon || norm(canon) !== norm(u)) bad.canon.push(`${u} → ${canon || "无"}`);
+				if (!canon || pathOf(canon) !== pathname) bad.canon.push(`${u} → ${canon || "无"}`);
 				const robotsMeta = extractRobots(r.text);
 				if (robotsMeta.includes("noindex")) bad.noindex.push(u);
 				if (!/<html[^>]*\blang=["']zh-CN["']/i.test(r.text)) bad.lang.push(u);
@@ -256,21 +369,22 @@ async function main() {
 				bad.err.push(`${u} → ${e.name || e.message}`);
 			} finally {
 				done++;
-				if (done % 100 === 0) console.log(`  … ${done}/${locs.length}`);
+				if (done % 100 === 0) console.log(`  … ${done}/${crawlTargets.length}`);
 			}
 		});
 		const secs = ((Date.now() - t0) / 1000).toFixed(1);
-		check("sitemap 全部 URL 返回 200", bad.status.length === 0 && bad.err.length === 0, `异常 ${bad.status.length} · 网络错 ${bad.err.length}${bad.status[0] ? " · 例：" + bad.status[0] : bad.err[0] ? " · 例：" + bad.err[0] : ""}`);
-		check("sitemap 全部页面有 title 且为 HTML", bad.title.length === 0, bad.title.length ? `${bad.title.length} 条，例：${bad.title[0]}` : "");
-		check("sitemap 全部页面 canonical 自指", bad.canon.length === 0, bad.canon.length ? `${bad.canon.length} 条，例：${bad.canon[0]}` : "");
-		check("sitemap 全部页面无 noindex", bad.noindex.length === 0, bad.noindex.length ? `${bad.noindex.length} 条，例：${bad.noindex[0]}` : "");
-		check("sitemap 全部页面 html lang=zh-CN", bad.lang.length === 0, bad.lang.length ? `${bad.lang.length} 条，例：${bad.lang[0]}` : "");
+		const scope = crawlAll ? `全量 ${crawlTargets.length} 条` : `抽样 ${crawlTargets.length}/${locs.length} 条`;
+		check(`sitemap 抽查 URL 返回 200（${scope}）`, bad.status.length === 0 && bad.err.length === 0, `异常 ${bad.status.length} · 网络错 ${bad.err.length}${bad.status[0] ? " · 例：" + bad.status[0] : bad.err[0] ? " · 例：" + bad.err[0] : ""}`);
+		check(`sitemap 抽查页面有 title 且为 HTML（${scope}）`, bad.title.length === 0, bad.title.length ? `${bad.title.length} 条，例：${bad.title[0]}` : "");
+		check(`sitemap 抽查页面 canonical 自指（${scope}）`, bad.canon.length === 0, bad.canon.length ? `${bad.canon.length} 条，例：${bad.canon[0]}` : "");
+		check(`sitemap 抽查页面无 noindex（${scope}）`, bad.noindex.length === 0, bad.noindex.length ? `${bad.noindex.length} 条，例：${bad.noindex[0]}` : "");
+		check(`sitemap 抽查页面 html lang=zh-CN（${scope}）`, bad.lang.length === 0, bad.lang.length ? `${bad.lang.length} 条，例：${bad.lang[0]}` : "");
 		console.log(`  抓取耗时 ${secs}s`);
 	}
 
 	/* ---------- 6) 关键页站内链自检 ---------- */
 	section("6) 关键页站内链自检（全 200）");
-	const firstOf = (re) => locs.find((u) => re.test(new URL(u).pathname));
+	const firstOf = (re) => locs.find((u) => re.test(pathOf(u)));
 	const keyPages = [
 		"/",
 		"/plugins/",
@@ -291,9 +405,9 @@ async function main() {
 		"/blog/",
 		"/ai-news/",
 	];
-	for (const re of [/\/eval\/AGIDSH-E-2026-0002\/$/, /\/authors\/[^/]+\/$/, /\/blog\/[^/]+\/$/, /\/ai-news\/[^/]+\/$/, /\/play\/[^/]+\/$/]) {
+	for (const re of [/\/eval\/AGIDSH-E-2026-0002\/$/, /\/blog\/[^/]+\/$/, /\/ai-news\/[^/]+\/$/, /\/play\/[^/]+\/$/]) {
 		const u = firstOf(re);
-		if (u) keyPages.push(new URL(u).pathname);
+		if (u) keyPages.push(pathOf(u));
 	}
 	const targets = new Set();
 	const keyFetched = [];

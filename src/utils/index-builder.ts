@@ -8,7 +8,7 @@ export function pluginPath(e: SiteEntry, origin: string): string {
 	return `${origin}/plugins/${e.slug}/`;
 }
 
-export function buildIndex(plugins: SiteEntry[], origin: string, limit?: number, curation?: Record<string, string>) {
+export function buildIndex(plugins: SiteEntry[], origin: string, limit?: number, curation?: Record<string, string | null>) {
 	const list = limit ? plugins.slice(0, limit) : plugins;
 	const cats: Record<string, { title: { en: string; zh: string } }> = {};
 	for (const p of list) {
@@ -52,7 +52,12 @@ export function buildIndex(plugins: SiteEntry[], origin: string, limit?: number,
 					category: p.categories[0] ?? "other",
 					keywords: p.categories.slice(),
 					sortKeys: { stars: p.stars },
-					...(curation && curation[p.slug] ? { curated: true, scene: curation[p.slug] } : {}),
+					// 策展标记：只要在策展表里就是 curated:true。
+					// scene 可能为空（V1.42.0 撤并 7 个旧场景后，这批卡只回一级类目池、没有专区），
+					// 所以判空要看「是否在 curation 里」，不能用 scene 本身的 truthy —— 否则会被整块吞掉。
+					...(curation && Object.prototype.hasOwnProperty.call(curation, p.slug)
+						? { curated: true, ...(curation[p.slug] ? { scene: curation[p.slug] } : {}) }
+						: {}),
 				},
 			};
 		}),

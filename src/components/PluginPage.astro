@@ -22,6 +22,7 @@ import { l0VerdictLabel } from "../lib/l0/labels.js";
 import { getL0PlusResult } from "../lib/l0plus/repo.js";
 import { l0plusVerdictLabel } from "../lib/l0plus/labels.js";
 import { getCuratedBySlug, getFallbackAlternatives, getSceneCards, getTagCards } from "../utils/curation-data";
+import { hasGuideContent } from "../utils/guide-index";
 import { SCENE_BY_SLUG, scenePath } from "../data/scenes";
 import { l2Label, primaryL2Slug } from "../data/taxonomy";
 import { CURATION_META } from "../data/curation";
@@ -47,9 +48,9 @@ const stampLabel = stampOk
 // L0 安全体检结论：仅中文详情页展示；缺表/坏数据降级为 null，绝不 500
 const l0 = zh ? getL0Result(slug) : null;
 const l0plus = zh ? getL0PlusResult(slug) : null;
-/** 全库插件统一完整详情页：精选命中显示编辑文案 / 场景 / 同场景精选；未命中用分类 + 旧分类推断的同场景精选，页面仍 200 + noindex,follow、不进 sitemap */
+/** 全库插件统一完整详情页：精选命中显示编辑文案 / 场景 / 同场景精选；未命中用分类 + 旧分类推断的同场景精选，页面仍 200。
+ *  可索引性不看精选身份，只看正文有没有完整 AI 解读（有解读 → 可索引并进 sitemap）。 */
 const curated = getCuratedBySlug(slug);
-
 const { entry: plugin, error, cacheHint } = await getEmDashEntry("plugins", slug, { locale });
 if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
@@ -63,6 +64,9 @@ const seo = getSeoMeta(plugin, { siteTitle, siteUrl: Astro.url.origin, path: log
 
 const d = plugin.data as any;
 const bodyContent = normalizePortableMarkdown(d.content);
+/** 是否可被搜索引擎收录：有完整 AI 导读（≥2 个导读小节标题）的页面可索引并进 sitemap。
+ *  精选只是编辑策展，与可索引性是两件事 —— 精选必然有导读，但有导读不等于精选。 */
+const indexable = hasGuideContent(d.content);
 const cats: string[] = Array.isArray(d.categories) ? d.categories : [];
 const stars: number | undefined = typeof d.stars === "number" ? d.stars : undefined;
 const platformList: string[] = Array.isArray(d.platform) ? d.platform : [];
@@ -173,7 +177,7 @@ const breadcrumbLd = {
 	content={{ collection: "plugins", id: plugin.data.id, slug }}
 >
 	<Fragment slot="head">
-		{!curated && <meta name="robots" content="noindex,follow" />}
+		{!indexable && <meta name="robots" content="noindex,follow" />}
 		<script type="application/ld+json" set:html={JSON.stringify(softwareLd)} />
 		<script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
 	</Fragment>
@@ -400,7 +404,7 @@ const breadcrumbLd = {
 			{/* ========== 正文 ========== */}
 			{d.content && (
 				<section class="ds-panel ds-prose">
-					<h2>{zh ? "插件简介" : "About this plugin"}</h2>
+					<h2>{zh ? "项目README解读" : "README walkthrough"}</h2>
 					<PortableText value={bodyContent} />
 				</section>
 			)}

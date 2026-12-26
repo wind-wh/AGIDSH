@@ -8,9 +8,9 @@ export const prerender = false;
 
 export const GET: APIRoute = async () => {
 	const cards = getCuratedCards();
-	const curation: Record<string, string> = {};
+	const curation: Record<string, string | null> = {};
 	const entries = cards.map((c) => {
-		curation[c.slug] = c.scene ?? "";
+		curation[c.slug] = c.scene ?? null;
 		return {
 			slug: c.slug,
 			title: c.title,

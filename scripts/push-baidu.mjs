@@ -9,7 +9,8 @@
  *   node scripts/push-baidu.mjs --all            # 推全部（按 priority 从高到低）
  *   node scripts/push-baidu.mjs                   # 增量：只推从未成功推过的 URL（sitemap lastmod 是构建日，不用于判变）
  * 参数：--site（站点源，默认 https://www.agidsh.com 或 env BAIDU_PUSH_SITE）/ --push-site（推送参数域名，默认从 site 去协议）
- *       --token（或 env BAIDU_PUSH_TOKEN）/ --sitemap / --state（默认 data/baidu-push-state.json）/ --limit（默认 50）/ --dry-run
+ *       --token（或 env BAIDU_PUSH_TOKEN）/ --sitemap / --state（默认 data/baidu-push-state.json）/ --limit（默认 2000）
+ *       --max-batches（默认 5：一次运行最多连推几批，遇配额耗尽自动停，下轮增量继续）/ --dry-run
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -28,7 +29,9 @@ const PUSH_SITE = val("push-site", process.env.BAIDU_PUSH_SITE_PARAM || SITE.rep
 const TOKEN = val("token", process.env.BAIDU_PUSH_TOKEN || "");
 const SITEMAP = val("sitemap", `${SITE}/sitemap.xml`);
 const STATE = val("state", path.join(process.cwd(), "data", "baidu-push-state.json"));
-const LIMIT = Math.max(1, Number(val("limit", "50")) || 50);
+// V1.44.0：sitemap 扩到 1.1 万条，默认 50 条/次要推 230 次 → 默认放大到 2000 条/批，并支持连续多批。
+const LIMIT = Math.max(1, Number(val("limit", "2000")) || 2000);
+const MAX_BATCHES = Math.max(1, Number(val("max-batches", "5")) || 5);
 const ALL = has("all");
 const DRY = has("dry-run");
 
@@ -64,51 +67,72 @@ try {
 	state = JSON.parse(fs.readFileSync(STATE, "utf8"));
 } catch {}
 const todo = ALL ? ordered : ordered.filter((u) => !state[u]);
-const batch0 = todo.slice(0, LIMIT);
-console.log(`sitemap=${entries.length} 待推=${todo.length} 本批=${batch0.length} mode=${ALL ? "all" : "incremental"} push-site=${PUSH_SITE}${DRY ? " (dry-run)" : ""}`);
+console.log(`sitemap=${entries.length} 待推=${todo.length} mode=${ALL ? "all" : "incremental"} push-site=${PUSH_SITE} limit=${LIMIT} max-batches=${MAX_BATCHES}${DRY ? " (dry-run)" : ""}`);
 
-if (!batch0.length) {
+if (!todo.length) {
 	console.log("nothing to push");
 	process.exit(0);
 }
 if (DRY) {
-	console.log("sample:", batch0.slice(0, 3).join(" , "));
+	console.log("sample:", todo.slice(0, 3).join(" , "));
+	const batches = [];
+	for (let i = 0; i < todo.length && batches.length < MAX_BATCHES; i += LIMIT) batches.push(todo.slice(i, i + LIMIT));
+	console.log(`  计划 ${batches.length} 批：${batches.map((b) => b.length).join(" + ")}`);
 	process.exit(0);
 }
 
 const endpoint = `http://data.zz.baidu.com/urls?site=${encodeURIComponent(PUSH_SITE)}&token=${encodeURIComponent(TOKEN)}`;
 // 候选批量：先尽量用大配额（若站点配额上调会自动多吃），再按常见小配额梯度下探
 const candidates = [...new Set([LIMIT, 50, 30, 20, 15, 10, 8, 6, 4, 3, 2, 1].filter((n) => n <= LIMIT && n >= 1))].sort((a, b) => b - a);
-let accepted = [];
-let lastErr = "";
-for (let attempt = 0; attempt < candidates.length; attempt++) {
-	const size = candidates[attempt];
-	const slice = batch0.slice(0, size);
-	const res = await fetchText(endpoint, { method: "POST", headers: { "Content-Type": "text/plain" }, body: slice.join("\n") });
-	let json = null;
-	try {
-		json = JSON.parse(res.text);
-	} catch {}
-	console.log(`try#${attempt + 1} size=${size} http=${res.status} resp=${res.text.trim()}`);
-	if (json && typeof json.success === "number" && json.success > 0) {
-		accepted = slice.slice(0, json.success);
+
+/** 推一批，返回真正被接受的 URL 数组；一条都没接受时返回 null（配额耗尽/参数问题） */
+async function pushBatch(batch) {
+	for (let attempt = 0; attempt < candidates.length; attempt++) {
+		const size = candidates[attempt];
+		const slice = batch.slice(0, size);
+		const res = await fetchText(endpoint, { method: "POST", headers: { "Content-Type": "text/plain" }, body: slice.join("\n") });
+		let json = null;
+		try {
+			json = JSON.parse(res.text);
+		} catch {}
+		console.log(`  try#${attempt + 1} size=${size} http=${res.status} resp=${res.text.trim()}`);
+		if (json && typeof json.success === "number" && json.success > 0) {
+			return slice.slice(0, json.success);
+		}
+		const msg = (json && json.message) || `http ${res.status}`;
+		// 只有配额/批量大小类拒绝才继续换更小批量；站点初始化失败等非批量问题直接退出
+		if (!/quota|配额|上限|超出|over|exceed|too many|size/i.test(msg)) return null;
+	}
+	return null;
+}
+
+// V1.44.0：连续多批推送（配额允许时一次跑完 1.1 万条），配额耗尽即停并保留状态，下轮增量续推。
+let totalAccepted = 0;
+let stopped = false;
+for (let bi = 0; bi < MAX_BATCHES && !stopped; bi++) {
+	const offset = totalAccepted;
+	const batch = todo.slice(offset, offset + LIMIT);
+	if (!batch.length) break;
+	console.log(`batch ${bi + 1}/${MAX_BATCHES}：${batch.length} 条`);
+	const accepted = await pushBatch(batch);
+	if (!accepted || !accepted.length) {
+		console.log(`  本批未接受（配额耗尽或参数问题），停止后续批次`);
+		stopped = true;
 		break;
 	}
-	lastErr = (json && json.message) || `http ${res.status}`;
-	// 只有配额/批量大小类拒绝才继续换更小批量；站点初始化失败等非批量问题直接退出
-	if (!/quota|配额|上限|超出|over|exceed|too many|size/i.test(lastErr)) break;
+	const now = new Date().toISOString();
+	for (const u of accepted) state[u] = now;
+	fs.mkdirSync(path.dirname(STATE), { recursive: true });
+	fs.writeFileSync(STATE, JSON.stringify(state, null, 2), "utf8");
+	totalAccepted += accepted.length;
+	console.log(`  已接受 ${accepted.length} 条（累计 ${totalAccepted}），已记账`);
 }
 
-if (!accepted.length) {
-	console.error(`ERROR: 未推送成功（${lastErr}），状态未更新`);
+if (!totalAccepted) {
+	console.error("ERROR: 未推送成功，状态未更新");
 	process.exit(1);
 }
-
-const now = new Date().toISOString();
-for (const u of accepted) state[u] = now;
-fs.mkdirSync(path.dirname(STATE), { recursive: true });
-fs.writeFileSync(STATE, JSON.stringify(state, null, 2), "utf8");
-console.log(`state saved: pushedNow=${accepted.length} totalTracked=${Object.keys(state).length} -> ${STATE}`);
-if (todo.length > accepted.length) {
-	console.log(`note: 仍有 ${todo.length - accepted.length} 条未推（配额或 limit 限制），下次增量继续`);
+console.log(`state saved: pushedNow=${totalAccepted} totalTracked=${Object.keys(state).length} -> ${STATE}`);
+if (todo.length > totalAccepted) {
+	console.log(`note: 仍有 ${todo.length - totalAccepted} 条未推（配额或 max-batches 限制），下次增量继续`);
 }

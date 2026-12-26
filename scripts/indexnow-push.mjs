@@ -75,33 +75,47 @@ try {
 	state = JSON.parse(fs.readFileSync(STATE, "utf8"));
 } catch {}
 const todo = ALL ? ordered : ordered.filter((u) => !state[u]);
-const batch = todo.slice(0, LIMIT);
-console.log(`sitemap=${entries.length} 待提交=${todo.length} 本批=${batch.length} mode=${ALL ? "all" : "incremental"} endpoint=${ENDPOINT}${DRY ? " (dry-run)" : ""}`);
-if (!batch.length) {
+console.log(`sitemap=${entries.length} 待提交=${todo.length} mode=${ALL ? "all" : "incremental"} endpoint=${ENDPOINT}${DRY ? " (dry-run)" : ""}`);
+if (!todo.length) {
 	console.log("nothing to submit");
 	process.exit(0);
 }
+
+// V1.44.0：sitemap 扩到 1.1 万条，超过 IndexNow 单次 10,000 条上限 → 自动分批连续提交。
+// 每批独立提交、独立记账；任一批失败即中止并保留未提交状态（下一轮增量会补上）。
+const batches = [];
+for (let i = 0; i < todo.length; i += LIMIT) batches.push(todo.slice(i, i + LIMIT));
+console.log(`分批：${batches.length} 批（每批 ≤${LIMIT} 条）`);
+
 if (DRY) {
-	console.log("sample:", batch.slice(0, 3).join(" , "));
+	console.log("sample:", todo.slice(0, 3).join(" , "));
+	for (let i = 0; i < batches.length; i++) {
+		console.log(`  batch ${i + 1}/${batches.length}: ${batches[i].length} 条 · 首条 ${batches[i][0]}`);
+	}
 	process.exit(0);
 }
 
-const payload = { host: HOST, key: KEY, keyLocation: KEY_LOC, urlList: batch };
-const res = await fetchText(ENDPOINT, {
-	method: "POST",
-	headers: { "Content-Type": "application/json; charset=utf-8" },
-	body: JSON.stringify(payload),
-});
-console.log(`indexnow http=${res.status} body=${(res.text || "").trim().slice(0, 300) || "(empty)"}`);
+let submitted = 0;
+for (let bi = 0; bi < batches.length; bi++) {
+	const batch = batches[bi];
+	const payload = { host: HOST, key: KEY, keyLocation: KEY_LOC, urlList: batch };
+	const res = await fetchText(ENDPOINT, {
+		method: "POST",
+		headers: { "Content-Type": "application/json; charset=utf-8" },
+		body: JSON.stringify(payload),
+	});
+	console.log(`batch ${bi + 1}/${batches.length} http=${res.status} body=${(res.text || "").trim().slice(0, 300) || "(empty)"}`);
 
-// IndexNow 状态码：200 OK（已接收）；202 Accepted（已接收待验证 key）；其它为错误
-if (res.status !== 200 && res.status !== 202) {
-	console.error(`ERROR: IndexNow 未接受（http=${res.status}），状态未更新`);
-	process.exit(1);
+	// IndexNow 状态码：200 OK（已接收）；202 Accepted（已接收待验证 key）；其它为错误
+	if (res.status !== 200 && res.status !== 202) {
+		console.error(`ERROR: IndexNow 未接受（http=${res.status}），批次 ${bi + 1} 及其后未提交；已记账 ${submitted} 条`);
+		process.exit(1);
+	}
+
+	const now = new Date().toISOString();
+	for (const u of batch) state[u] = now;
+	submitted += batch.length;
+	fs.mkdirSync(path.dirname(STATE), { recursive: true });
+	fs.writeFileSync(STATE, JSON.stringify(state, null, 2), "utf8");
 }
-
-const now = new Date().toISOString();
-for (const u of batch) state[u] = now;
-fs.mkdirSync(path.dirname(STATE), { recursive: true });
-fs.writeFileSync(STATE, JSON.stringify(state, null, 2), "utf8");
-console.log(`state saved: submitted=${batch.length} totalTracked=${Object.keys(state).length} -> ${STATE}`);
+console.log(`state saved: submitted=${submitted} totalTracked=${Object.keys(state).length} -> ${STATE}`);
