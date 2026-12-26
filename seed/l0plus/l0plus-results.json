@@ -1,0 +1,1062 @@
+{
+ "generatedAt": "2026-12-26T06:53:31.783Z",
+ "level": "L0+",
+ "method": "TRACE-DSH L0+ 动态观测（路线 A · 轻量并发批量沙箱）",
+ "runner": "l0plus-run.mjs",
+ "environment": {
+  "host": "VM-0-4-opencloudos",
+  "node": "v22.24.0",
+  "dshBaseVersion": "0.3.0-rc.4",
+  "rootfs": "/opt/emdash/inspect/rootfs",
+  "sandbox": "shared read-only rootfs + per-plugin writable /app /home/inspect /tmp + unshare(mount,pid,uts,ipc) + uid 1000",
+  "network": "shared host network (no packet capture / no network namespace)",
+  "concurrency": 2
+ },
+ "targetsFile": "targets.json",
+ "counts": {
+  "ok": 8,
+  "unchecked": 1
+ },
+ "results": [
+  {
+   "pluginRef": "tt-a1i-archify",
+   "npm": "@tt-a1i/archify-dsh",
+   "versionRequested": "",
+   "startedAt": "2026-12-26T06:51:34.704Z",
+   "finishedAt": "2026-12-26T06:51:41.744Z",
+   "totalMs": 7040,
+   "registryUsed": "npmmirror",
+   "npmVersion": "1.2.0",
+   "install": {
+    "ok": true,
+    "ms": 1919,
+    "attempts": [
+     {
+      "registry": "npmmirror",
+      "legacyPeerDeps": false,
+      "ok": true,
+      "code": 0,
+      "timedOut": false,
+      "ms": 1919,
+      "added": "added 1 package in 2s",
+      "notFound": false,
+      "eresolve": false,
+      "note": ""
+     }
+    ],
+    "added": "added 1 package in 2s",
+    "note": "",
+    "legacyPeerDeps": false
+   },
+   "payload": {
+    "name": "@tt-a1i/archify-dsh",
+    "version": "1.2.0",
+    "license": "MIT",
+    "description": "Opt-in DeepSeek Harness Skill-only bundle for the Archify architecture-diagram skill.",
+    "bytes": 22320417,
+    "files": 446,
+    "npmVersionStored": "1.2.0",
+    "deps": 0,
+    "peerDeps": 0,
+    "peerDepNames": [],
+    "optionalDeps": 0,
+    "engines": {
+     "node": "^22.19.0 || >=24.0.0"
+    },
+    "scriptsCount": 0,
+    "lifecycleScripts": [],
+    "rootEntries": [
+     "README.md",
+     "lib",
+     "skills"
+    ],
+    "topNodeModules": 1,
+    "topNodeModulesBytes": 22320880,
+    "hasSkillMd": false
+   },
+   "cli": {
+    "bins": [],
+    "okCount": 0,
+    "note": "未声明 bin 入口（由 DSH 加载）"
+   },
+   "dshMount": {
+    "ok": true,
+    "attempted": true,
+    "note": "",
+    "ms": 5100,
+    "add": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 2373,
+     "incompatible": false,
+     "note": ""
+    },
+    "dump": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 233,
+     "mentionsPkg": true,
+     "bytes": 12657,
+     "note": ""
+    },
+    "profileDeps": [
+     "@tt-a1i/archify-dsh"
+    ],
+    "pnpmVersion": "10.34.10"
+   },
+   "footprint": {
+    "homeFiles": 2,
+    "homeBytes": 4266,
+    "sample": [
+     ".npmrc",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/@tt-a1i/archify-dsh.json"
+    ],
+    "note": "rootfs 只读，仅 /app /home/inspect /tmp 可写；/home/inspect 统计排除 npm 缓存与临时 pnpm"
+   },
+   "sandbox": {
+    "uid": 1000,
+    "node": "v24.24.0",
+    "root": "readonly+rw-app/home/tmp"
+   },
+   "errorCode": "",
+   "errorNote": "",
+   "verdict": "ok",
+   "sandboxExit": {
+    "code": 0,
+    "signal": "",
+    "timedOut": false,
+    "ms": 7122
+   }
+  },
+  {
+   "pluginRef": "rohitg00-agentmemory",
+   "npm": "@agentmemory/agentmemory",
+   "versionRequested": "",
+   "startedAt": "2026-12-26T06:51:34.714Z",
+   "finishedAt": "2026-12-26T06:53:07.051Z",
+   "totalMs": 92337,
+   "registryUsed": "npmmirror",
+   "npmVersion": "0.9.40",
+   "install": {
+    "ok": true,
+    "ms": 43527,
+    "attempts": [
+     {
+      "registry": "npmmirror",
+      "legacyPeerDeps": false,
+      "ok": true,
+      "code": 0,
+      "timedOut": false,
+      "ms": 43527,
+      "added": "added 145 packages in 43s",
+      "notFound": false,
+      "eresolve": false,
+      "note": ""
+     }
+    ],
+    "added": "added 145 packages in 43s",
+    "note": "",
+    "legacyPeerDeps": false
+   },
+   "payload": {
+    "name": "@agentmemory/agentmemory",
+    "version": "0.9.40",
+    "license": "Apache-2.0",
+    "description": "Local-first memory for AI agents over MCP and REST. Ranked first in six HotpotQA and LoCoMo retrieval comparisons against archived local peers.",
+    "bytes": 15893631,
+    "files": 459,
+    "npmVersionStored": "0.9.40",
+    "deps": 10,
+    "peerDeps": 0,
+    "peerDepNames": [],
+    "optionalDeps": 3,
+    "engines": {
+     "node": ">=20.0.0"
+    },
+    "scriptsCount": 63,
+    "lifecycleScripts": [
+     "prepack"
+    ],
+    "rootEntries": [
+     "README.md",
+     "dist"
+    ],
+    "topNodeModules": 121,
+    "topNodeModulesBytes": 411837131,
+    "hasSkillMd": false
+   },
+   "cli": {
+    "bins": [
+     {
+      "name": "agentmemory",
+      "path": "dist/cli.mjs",
+      "help": {
+       "code": 0,
+       "timedOut": false,
+       "ms": 809,
+       "responsive": true,
+       "sample": "agentmemory — persistent memory for AI coding agents\n\nUsage: agentmemory [command] [options]\n\nCommands:\n (default) Start agentmemory via a p"
+      },
+      "version": {
+       "code": 0,
+       "timedOut": false,
+       "ms": 458,
+       "ok": true,
+       "sample": "0.9.40"
+      }
+     },
+     {
+      "name": "entire-agentmemory",
+      "path": "bin/entire-agentmemory.mjs",
+      "help": {
+       "code": 0,
+       "timedOut": false,
+       "ms": 467,
+       "responsive": true,
+       "sample": "Usage: agentmemory import entire [options]\n entire agentmemory [options]\n\nSave checkpoint summaries from the current Git repository to a loc"
+      },
+      "version": {
+       "code": 0,
+       "timedOut": false,
+       "ms": 471,
+       "ok": true,
+       "sample": "0.9.40"
+      }
+     }
+    ],
+    "okCount": 2,
+    "note": ""
+   },
+   "dshMount": {
+    "ok": true,
+    "attempted": true,
+    "note": "",
+    "ms": 46381,
+    "add": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 41647,
+     "incompatible": false,
+     "note": ""
+    },
+    "dump": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 226,
+     "mentionsPkg": false,
+     "bytes": 12244,
+     "note": ""
+    },
+    "profileDeps": [
+     "@agentmemory/agentmemory"
+    ],
+    "pnpmVersion": "10.34.10"
+   },
+   "footprint": {
+    "homeFiles": 133,
+    "homeBytes": 19191208,
+    "sample": [
+     ".npmrc",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/adm-zip.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/cjs-module-lexer.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/debug.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/define-data-property.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/define-properties.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/detect-libc.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/dotenv.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/es-define-property.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/es-errors.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/es-module-lexer.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/escape-string-regexp.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/fast-string-truncated-width.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/fast-string-width.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/fast-wrap-ansi.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/flatbuffers.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/global-agent.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/globalthis.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/gopd.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/guid-typescript.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/has-property-descriptors.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/iii-sdk.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/import-in-the-middle.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/json-schema-to-ts.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/json5.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/long.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/matcher.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/module-details-from-path.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/ms.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/object-keys.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/onnxruntime-common.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/onnxruntime-node.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/onnxruntime-web.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/picocolors.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/platform.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/protobufjs.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/require-in-the-middle.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/semver.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/serialize-error.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/sharp.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/sisteransi.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/standardwebhooks.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/ts-algebra.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/type-fest.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/undici-types.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/ws.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/yaml.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/zod.json"
+    ],
+    "note": "rootfs 只读，仅 /app /home/inspect /tmp 可写；/home/inspect 统计排除 npm 缓存与临时 pnpm"
+   },
+   "sandbox": {
+    "uid": 1000,
+    "node": "v24.24.0",
+    "root": "readonly+rw-app/home/tmp"
+   },
+   "errorCode": "",
+   "errorNote": "",
+   "verdict": "ok",
+   "sandboxExit": {
+    "code": 0,
+    "signal": "",
+    "timedOut": false,
+    "ms": 92486
+   }
+  },
+  {
+   "pluginRef": "ebony-vinyl-dsh-our-free-model",
+   "npm": "@ebony-vinyl/dsh-our-free-model",
+   "versionRequested": "",
+   "startedAt": "2026-12-26T06:51:42.037Z",
+   "finishedAt": "2026-12-26T06:51:49.257Z",
+   "totalMs": 7220,
+   "registryUsed": "npmmirror",
+   "npmVersion": "3.2.7",
+   "install": {
+    "ok": true,
+    "ms": 1979,
+    "attempts": [
+     {
+      "registry": "npmmirror",
+      "legacyPeerDeps": false,
+      "ok": false,
+      "code": 1,
+      "timedOut": false,
+      "ms": 795,
+      "added": "",
+      "notFound": false,
+      "eresolve": true,
+      "note": "code ERESOLVE · ERESOLVE unable to resolve dependency tree · While resolving: undefined@undefined"
+     },
+     {
+      "registry": "npmmirror",
+      "legacyPeerDeps": true,
+      "ok": true,
+      "code": 0,
+      "timedOut": false,
+      "ms": 1184,
+      "added": "added 1 package in 1s",
+      "notFound": false,
+      "eresolve": false,
+      "note": ""
+     }
+    ],
+    "added": "added 1 package in 1s",
+    "note": "peer 依赖冲突（ERESOLVE）",
+    "legacyPeerDeps": true
+   },
+   "payload": {
+    "name": "@ebony-vinyl/dsh-our-free-model",
+    "version": "3.2.7",
+    "license": "MIT",
+    "description": "Our Free Model (OFM) — 本地 AI 模型网关，支持桌面应用、独立服务和 DeepSeek Harness (DSH) 插件。统一接入免费模型、账号渠道与自带 API Key 的模型，提供 OpenAI 兼容接口和用量统计。",
+    "bytes": 21505014,
+    "files": 453,
+    "npmVersionStored": "3.2.7",
+    "deps": 0,
+    "peerDeps": 5,
+    "peerDepNames": [
+     "@deepseek-ai/cordis",
+     "@deepseek-ai/dsh-commands",
+     "@deepseek-ai/dsh-credentials",
+     "@deepseek-ai/dsh-llm",
+     "@deepseek-ai/schemastery"
+    ],
+    "optionalDeps": 0,
+    "engines": {
+     "node": "^22.19.0 || >=24.0.0"
+    },
+    "scriptsCount": 24,
+    "lifecycleScripts": [],
+    "rootEntries": [
+     "index.js"
+    ],
+    "topNodeModules": 1,
+    "topNodeModulesBytes": 21506065,
+    "hasSkillMd": false
+   },
+   "cli": {
+    "bins": [],
+    "okCount": 0,
+    "note": "未声明 bin 入口（由 DSH 加载）"
+   },
+   "dshMount": {
+    "ok": true,
+    "attempted": true,
+    "note": "",
+    "ms": 5216,
+    "add": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 2611,
+     "incompatible": false,
+     "note": ""
+    },
+    "dump": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 306,
+     "mentionsPkg": true,
+     "bytes": 12380,
+     "note": ""
+    },
+    "profileDeps": [
+     "@ebony-vinyl/dsh-our-free-model"
+    ],
+    "pnpmVersion": "10.34.10"
+   },
+   "footprint": {
+    "homeFiles": 2,
+    "homeBytes": 20382,
+    "sample": [
+     ".npmrc",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/@ebony-vinyl/dsh-our-free-model.json"
+    ],
+    "note": "rootfs 只读，仅 /app /home/inspect /tmp 可写；/home/inspect 统计排除 npm 缓存与临时 pnpm"
+   },
+   "sandbox": {
+    "uid": 1000,
+    "node": "v24.24.0",
+    "root": "readonly+rw-app/home/tmp"
+   },
+   "errorCode": "",
+   "errorNote": "",
+   "verdict": "ok",
+   "sandboxExit": {
+    "code": 0,
+    "signal": "",
+    "timedOut": false,
+    "ms": 7313
+   }
+  },
+  {
+   "pluginRef": "dsh-market-dsh-market",
+   "npm": "dshmarket",
+   "versionRequested": "",
+   "startedAt": "2026-12-26T06:51:49.644Z",
+   "finishedAt": "2026-12-26T06:52:18.542Z",
+   "totalMs": 28898,
+   "registryUsed": "npmmirror",
+   "npmVersion": "1.88.11",
+   "install": {
+    "ok": true,
+    "ms": 3122,
+    "attempts": [
+     {
+      "registry": "npmmirror",
+      "legacyPeerDeps": false,
+      "ok": true,
+      "code": 0,
+      "timedOut": false,
+      "ms": 3122,
+      "added": "added 7 packages in 3s",
+      "notFound": false,
+      "eresolve": false,
+      "note": ""
+     }
+    ],
+    "added": "added 7 packages in 3s",
+    "note": "",
+    "legacyPeerDeps": false
+   },
+   "payload": {
+    "name": "dshmarket",
+    "version": "1.88.11",
+    "license": "MIT",
+    "description": "Visual plugin market inside DeepSeek Harness — browse, search, and one-click install community plugins. · DSH 可视化插件市场：逛一逛，点一下，装好。",
+    "bytes": 4654906,
+    "files": 177,
+    "npmVersionStored": "1.88.11",
+    "deps": 2,
+    "peerDeps": 3,
+    "peerDepNames": [
+     "@deepseek-ai/cordis",
+     "@deepseek-ai/dsh-settings",
+     "@deepseek-ai/schemastery"
+    ],
+    "optionalDeps": 0,
+    "engines": {
+     "dsh": ">=0.1.0-rc.7"
+    },
+    "scriptsCount": 13,
+    "lifecycleScripts": [
+     "prepare",
+     "prepack"
+    ],
+    "rootEntries": [
+     "README.md",
+     "lib",
+     "assets"
+    ],
+    "topNodeModules": 6,
+    "topNodeModulesBytes": 7870702,
+    "hasSkillMd": false
+   },
+   "cli": {
+    "bins": [],
+    "okCount": 0,
+    "note": "未声明 bin 入口（由 DSH 加载）"
+   },
+   "dshMount": {
+    "ok": true,
+    "attempted": true,
+    "note": "",
+    "ms": 25748,
+    "add": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 8316,
+     "incompatible": false,
+     "note": ""
+    },
+    "dump": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 352,
+     "mentionsPkg": true,
+     "bytes": 12294,
+     "note": ""
+    },
+    "profileDeps": [
+     "dshmarket"
+    ],
+    "pnpmVersion": "10.34.10"
+   },
+   "footprint": {
+    "homeFiles": 5,
+    "homeBytes": 1099266,
+    "sample": [
+     ".npmrc",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/argparse.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/dshmarket.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/js-yaml.json",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/undici.json"
+    ],
+    "note": "rootfs 只读，仅 /app /home/inspect /tmp 可写；/home/inspect 统计排除 npm 缓存与临时 pnpm"
+   },
+   "sandbox": {
+    "uid": 1000,
+    "node": "v24.24.0",
+    "root": "readonly+rw-app/home/tmp"
+   },
+   "errorCode": "",
+   "errorNote": "",
+   "verdict": "ok",
+   "sandboxExit": {
+    "code": 0,
+    "signal": "",
+    "timedOut": false,
+    "ms": 28989
+   }
+  },
+  {
+   "pluginRef": "tencent-browserskill",
+   "npm": "@wxg-prc-cpg/browser-skill-dsh-plugin",
+   "versionRequested": "",
+   "startedAt": "2026-12-26T06:52:18.840Z",
+   "finishedAt": "2026-12-26T06:52:24.163Z",
+   "totalMs": 5323,
+   "registryUsed": "npmmirror",
+   "npmVersion": "0.7.1",
+   "install": {
+    "ok": true,
+    "ms": 1188,
+    "attempts": [
+     {
+      "registry": "npmmirror",
+      "legacyPeerDeps": false,
+      "ok": true,
+      "code": 0,
+      "timedOut": false,
+      "ms": 1188,
+      "added": "added 5 packages in 1s",
+      "notFound": false,
+      "eresolve": false,
+      "note": ""
+     }
+    ],
+    "added": "added 5 packages in 1s",
+    "note": "",
+    "legacyPeerDeps": false
+   },
+   "payload": {
+    "name": "@wxg-prc-cpg/browser-skill-dsh-plugin",
+    "version": "0.7.1",
+    "license": "MIT",
+    "description": "DeepSeek Harness plugin that bundles the BrowserSkill skill and on-demand bsk CLI setup",
+    "bytes": 203285,
+    "files": 34,
+    "npmVersionStored": "0.7.1",
+    "deps": 0,
+    "peerDeps": 2,
+    "peerDepNames": [
+     "@deepseek-ai/cordis",
+     "@deepseek-ai/schemastery"
+    ],
+    "optionalDeps": 0,
+    "engines": null,
+    "scriptsCount": 3,
+    "lifecycleScripts": [],
+    "rootEntries": [
+     "README.md",
+     "lib"
+    ],
+    "topNodeModules": 3,
+    "topNodeModulesBytes": 691399,
+    "hasSkillMd": false
+   },
+   "cli": {
+    "bins": [
+     {
+      "name": "bsk-dsh-install",
+      "path": "./bin/install-bsk.mjs",
+      "help": {
+       "code": 1,
+       "timedOut": false,
+       "ms": 47,
+       "responsive": true,
+       "sample": "sh: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)\nerror: required command not found: curl"
+      },
+      "version": {
+       "code": 1,
+       "timedOut": false,
+       "ms": 53,
+       "ok": false,
+       "sample": "sh: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)\nerror: required command not found: cu"
+      }
+     }
+    ],
+    "okCount": 1,
+    "note": ""
+   },
+   "dshMount": {
+    "ok": true,
+    "attempted": true,
+    "note": "",
+    "ms": 4021,
+    "add": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 1392,
+     "incompatible": false,
+     "note": ""
+    },
+    "dump": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 230,
+     "mentionsPkg": true,
+     "bytes": 12354,
+     "note": ""
+    },
+    "profileDeps": [
+     "@wxg-prc-cpg/browser-skill-dsh-plugin"
+    ],
+    "pnpmVersion": "10.34.10"
+   },
+   "footprint": {
+    "homeFiles": 2,
+    "homeBytes": 41146,
+    "sample": [
+     ".npmrc",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/@wxg-prc-cpg/browser-skill-dsh-plugin.json"
+    ],
+    "note": "rootfs 只读，仅 /app /home/inspect /tmp 可写；/home/inspect 统计排除 npm 缓存与临时 pnpm"
+   },
+   "sandbox": {
+    "uid": 1000,
+    "node": "v24.24.0",
+    "root": "readonly+rw-app/home/tmp"
+   },
+   "errorCode": "",
+   "errorNote": "",
+   "verdict": "ok",
+   "sandboxExit": {
+    "code": 0,
+    "signal": "",
+    "timedOut": false,
+    "ms": 5398
+   }
+  },
+  {
+   "pluginRef": "roland0511-dsh-marktext",
+   "npm": "dsh-marktext",
+   "versionRequested": "",
+   "startedAt": "2026-12-26T06:52:24.335Z",
+   "finishedAt": "2026-12-26T06:52:35.515Z",
+   "totalMs": 11180,
+   "registryUsed": "npmmirror",
+   "npmVersion": "0.1.20",
+   "install": {
+    "ok": true,
+    "ms": 1455,
+    "attempts": [
+     {
+      "registry": "npmmirror",
+      "legacyPeerDeps": false,
+      "ok": true,
+      "code": 0,
+      "timedOut": false,
+      "ms": 1455,
+      "added": "added 1 package in 1s",
+      "notFound": false,
+      "eresolve": false,
+      "note": ""
+     }
+    ],
+    "added": "added 1 package in 1s",
+    "note": "",
+    "legacyPeerDeps": false
+   },
+   "payload": {
+    "name": "dsh-marktext",
+    "version": "0.1.20",
+    "license": "MIT",
+    "description": "MarkText (muya) WYSIWYG Markdown editor in the DeepSeek Harness right sidebar: open .md files, edit them as rendered documents, save back with a version guard.",
+    "bytes": 12971350,
+    "files": 703,
+    "npmVersionStored": "0.1.20",
+    "deps": 0,
+    "peerDeps": 0,
+    "peerDepNames": [],
+    "optionalDeps": 0,
+    "engines": {
+     "node": ">=20"
+    },
+    "scriptsCount": 3,
+    "lifecycleScripts": [],
+    "rootEntries": [
+     "README.md",
+     "lib"
+    ],
+    "topNodeModules": 1,
+    "topNodeModulesBytes": 12971786,
+    "hasSkillMd": false
+   },
+   "cli": {
+    "bins": [],
+    "okCount": 0,
+    "note": "未声明 bin 入口（由 DSH 加载）"
+   },
+   "dshMount": {
+    "ok": true,
+    "attempted": true,
+    "note": "",
+    "ms": 9695,
+    "add": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 6430,
+     "incompatible": false,
+     "note": ""
+    },
+    "dump": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 323,
+     "mentionsPkg": true,
+     "bytes": 12302,
+     "note": ""
+    },
+    "profileDeps": [
+     "dsh-marktext"
+    ],
+    "pnpmVersion": "10.34.10"
+   },
+   "footprint": {
+    "homeFiles": 2,
+    "homeBytes": 27804,
+    "sample": [
+     ".npmrc",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/dsh-marktext.json"
+    ],
+    "note": "rootfs 只读，仅 /app /home/inspect /tmp 可写；/home/inspect 统计排除 npm 缓存与临时 pnpm"
+   },
+   "sandbox": {
+    "uid": 1000,
+    "node": "v24.24.0",
+    "root": "readonly+rw-app/home/tmp"
+   },
+   "errorCode": "",
+   "errorNote": "",
+   "verdict": "ok",
+   "sandboxExit": {
+    "code": 0,
+    "signal": "",
+    "timedOut": false,
+    "ms": 11254
+   }
+  },
+  {
+   "pluginRef": "openartifactsai-open-artifacts",
+   "npm": "dsh-open-artifacts",
+   "versionRequested": "",
+   "startedAt": "2026-12-26T06:52:35.902Z",
+   "finishedAt": "2026-12-26T06:53:10.132Z",
+   "totalMs": 34229,
+   "registryUsed": "npmmirror",
+   "npmVersion": "0.37.0",
+   "install": {
+    "ok": true,
+    "ms": 16241,
+    "attempts": [
+     {
+      "registry": "npmmirror",
+      "legacyPeerDeps": false,
+      "ok": true,
+      "code": 0,
+      "timedOut": false,
+      "ms": 16241,
+      "added": "added 1 package in 16s",
+      "notFound": false,
+      "eresolve": false,
+      "note": ""
+     }
+    ],
+    "added": "added 1 package in 16s",
+    "note": "",
+    "legacyPeerDeps": false
+   },
+   "payload": {
+    "name": "dsh-open-artifacts",
+    "version": "0.37.0",
+    "license": "Apache-2.0",
+    "description": "Open Artifacts in DeepSeek Harness: the Artifact, ArtifactData and ArtifactComments tools, comments on artifact pages waking the session that owns them, the Ope",
+    "bytes": 132309680,
+    "files": 1019,
+    "npmVersionStored": "0.37.0",
+    "deps": 0,
+    "peerDeps": 0,
+    "peerDepNames": [],
+    "optionalDeps": 0,
+    "engines": {
+     "dsh": ">=0.2.0-0",
+     "node": ">=22.18"
+    },
+    "scriptsCount": 0,
+    "lifecycleScripts": [],
+    "rootEntries": [
+     "lib",
+     "skills"
+    ],
+    "topNodeModules": 1,
+    "topNodeModulesBytes": 132310172,
+    "hasSkillMd": false
+   },
+   "cli": {
+    "bins": [],
+    "okCount": 0,
+    "note": "未声明 bin 入口（由 DSH 加载）"
+   },
+   "dshMount": {
+    "ok": true,
+    "attempted": true,
+    "note": "",
+    "ms": 17927,
+    "add": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 7248,
+     "incompatible": false,
+     "note": ""
+    },
+    "dump": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 275,
+     "mentionsPkg": true,
+     "bytes": 12329,
+     "note": ""
+    },
+    "profileDeps": [
+     "dsh-open-artifacts"
+    ],
+    "pnpmVersion": "10.34.10"
+   },
+   "footprint": {
+    "homeFiles": 2,
+    "homeBytes": 45716,
+    "sample": [
+     ".npmrc",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/dsh-open-artifacts.json"
+    ],
+    "note": "rootfs 只读，仅 /app /home/inspect /tmp 可写；/home/inspect 统计排除 npm 缓存与临时 pnpm"
+   },
+   "sandbox": {
+    "uid": 1000,
+    "node": "v24.24.0",
+    "root": "readonly+rw-app/home/tmp"
+   },
+   "errorCode": "",
+   "errorNote": "",
+   "verdict": "ok",
+   "sandboxExit": {
+    "code": 0,
+    "signal": "",
+    "timedOut": false,
+    "ms": 35308
+   }
+  },
+  {
+   "pluginRef": "zseven-w-openpencil",
+   "npm": "@zseven-w/dsh-openpencil",
+   "versionRequested": "",
+   "startedAt": "2026-12-26T06:53:11.178Z",
+   "finishedAt": "2026-12-26T06:53:31.528Z",
+   "totalMs": 20349,
+   "registryUsed": "npmmirror",
+   "npmVersion": "0.1.0-rc.17",
+   "install": {
+    "ok": true,
+    "ms": 9144,
+    "attempts": [
+     {
+      "registry": "npmmirror",
+      "legacyPeerDeps": false,
+      "ok": true,
+      "code": 0,
+      "timedOut": false,
+      "ms": 9144,
+      "added": "added 7 packages in 9s",
+      "notFound": false,
+      "eresolve": false,
+      "note": ""
+     }
+    ],
+    "added": "added 7 packages in 9s",
+    "note": "",
+    "legacyPeerDeps": false
+   },
+   "payload": {
+    "name": "@zseven-w/dsh-openpencil",
+    "version": "0.1.0-rc.17",
+    "license": "MIT",
+    "description": "Preview, inspect, and edit real .op OpenPencil design documents inside DSH conversations — headless rendering, a read-only canvas, and a managed editor.",
+    "bytes": 11314340,
+    "files": 173,
+    "npmVersionStored": "0.1.0-rc.17",
+    "deps": 0,
+    "peerDeps": 2,
+    "peerDepNames": [
+     "react",
+     "react-dom"
+    ],
+    "optionalDeps": 6,
+    "engines": {
+     "node": ">=24.11.0"
+    },
+    "scriptsCount": 25,
+    "lifecycleScripts": [],
+    "rootEntries": [
+     "README.md",
+     "lib"
+    ],
+    "topNodeModules": 6,
+    "topNodeModulesBytes": 175868050,
+    "hasSkillMd": false
+   },
+   "cli": {
+    "bins": [],
+    "okCount": 0,
+    "note": "未声明 bin 入口（由 DSH 加载）"
+   },
+   "dshMount": {
+    "ok": true,
+    "attempted": true,
+    "note": "",
+    "ms": 11182,
+    "add": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 8487,
+     "incompatible": false,
+     "note": ""
+    },
+    "dump": {
+     "ok": true,
+     "code": 0,
+     "timedOut": false,
+     "ms": 185,
+     "mentionsPkg": true,
+     "bytes": 12330,
+     "note": ""
+    },
+    "profileDeps": [
+     "@zseven-w/dsh-openpencil"
+    ],
+    "pnpmVersion": "10.34.10"
+   },
+   "footprint": {
+    "homeFiles": 8,
+    "homeBytes": 244597,
+    "sample": [
+     ".npmrc",
+     ".cache/pnpm/metadata-v1.3/registry.npmmirror.com/@zseven-w/dsh-openpencil.json",
+     ".cache/pnpm/metadata-full-v1.3/registry.npmmirror.com/@zseven-w/dsh-openpencil-darwin-arm64.json",
+     ".cache/pnpm/metadata-full-v1.3/registry.npmmirror.com/@zseven-w/dsh-openpencil-darwin-x64.json",
+     ".cache/pnpm/metadata-full-v1.3/registry.npmmirror.com/@zseven-w/dsh-openpencil-linux-arm64.json",
+     ".cache/pnpm/metadata-full-v1.3/registry.npmmirror.com/@zseven-w/dsh-openpencil-linux-x64.json",
+     ".cache/pnpm/metadata-full-v1.3/registry.npmmirror.com/@zseven-w/dsh-openpencil-win32-arm64.json",
+     ".cache/pnpm/metadata-full-v1.3/registry.npmmirror.com/@zseven-w/dsh-openpencil-win32-x64.json"
+    ],
+    "note": "rootfs 只读，仅 /app /home/inspect /tmp 可写；/home/inspect 统计排除 npm 缓存与临时 pnpm"
+   },
+   "sandbox": {
+    "uid": 1000,
+    "node": "v24.24.0",
+    "root": "readonly+rw-app/home/tmp"
+   },
+   "errorCode": "",
+   "errorNote": "",
+   "verdict": "ok",
+   "sandboxExit": {
+    "code": 0,
+    "signal": "",
+    "timedOut": false,
+    "ms": 20442
+   }
+  },
+  {
+   "pluginRef": "akira399-dsh-novel-writer",
+   "npm": "",
+   "versionRequested": "",
+   "verdict": "unchecked",
+   "errorCode": "no_npm",
+   "errorNote": "无 npm 分发包（路线 A v1 只探 npm 包）"
+  }
+ ]
+}

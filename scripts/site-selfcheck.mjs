@@ -111,7 +111,8 @@ async function main() {
 	check("sitemap 无旧语言前缀 / 查询串 / localhost", legacyLocs.length === 0, legacyLocs.slice(0, 3).join(" "));
 	const dupLocs = locs.length - new Set(locs).size;
 	check("sitemap URL 无重复", dupLocs === 0, dupLocs ? `${dupLocs} 条重复` : "");
-	check("sitemap 条数 ≥ 800", locs.length >= 800, `${locs.length} 条`);
+	// 2026-12-26：sitemap 只收已发布精选 + 指南 + 评测 + 作者（线上 637 条），旧阈值 800 为全站插件入表时期遗留；阈值调到 600，其余结构断言不变
+	check("sitemap 条数 ≥ 600", locs.length >= 600, `${locs.length} 条`);
 	const sitemapSet = new Set(locs);
 
 	/* ---------- 2) 索引源 ---------- */

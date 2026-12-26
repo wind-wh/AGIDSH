@@ -118,6 +118,7 @@ const STATIC_200_INTERNAL = new Set([
 	"/troubleshooting/",
 	"/start/",
 	"/l0/",
+	"/l0plus/",
 	"/releases/",
 	"/evaluation/",
 	"/about/",

@@ -6273,3 +6273,85 @@ html[data-skin="playful"] body .cu-scope .search-input,
 html[data-skin="playful"] body .cu-scope input {
   background: var(--eye-paper-2) !important;
 }
+
+
+/* ============================================================
+   L0+ dynamic probe (route A) — candy overrides
+   ============================================================ */
+html[data-skin="playful"] body .lp-kicker { color: #000000 !important; }
+html[data-skin="playful"] body .lp-stat,
+html[data-skin="playful"] body .lp-stats > *,
+html[data-skin="playful"] body .lp-card {
+  background: #ffffff !important;
+  border: 3px solid #000000 !important;
+  border-radius: 0 !important;
+  color: #000000 !important;
+}
+html[data-skin="playful"] body .lp-stat.is-total { box-shadow: 6px 6px 0 #ffe66d !important; }
+html[data-skin="playful"] body .lp-stat.is-ok { box-shadow: 6px 6px 0 #4ecdc4 !important; }
+html[data-skin="playful"] body .lp-stat.is-partial { box-shadow: 6px 6px 0 #ffe66d !important; }
+html[data-skin="playful"] body .lp-stat.is-blocked { box-shadow: 6px 6px 0 #ff6b6b !important; }
+html[data-skin="playful"] body .lp-stat.is-unchecked { box-shadow: 6px 6px 0 #cfcfcf !important; }
+html[data-skin="playful"] body .lp-stat:hover { transform: translateY(-4px) rotate(-1.5deg) !important; }
+html[data-skin="playful"] body .lp-stat-n,
+html[data-skin="playful"] body .lp-stat-l,
+html[data-skin="playful"] body .lp-stat-l i,
+html[data-skin="playful"] body .lp-stat-s,
+html[data-skin="playful"] body .lp-card h2,
+html[data-skin="playful"] body .lp-card-hint,
+html[data-skin="playful"] body .lp-card .lp-small,
+html[data-skin="playful"] body .lp-table th,
+html[data-skin="playful"] body .lp-table td,
+html[data-skin="playful"] body .lp-table td a,
+html[data-skin="playful"] body .lp-table td a b { color: #000000 !important; }
+html[data-skin="playful"] body .lp-table th { background: #ffe66d !important; border-bottom: 2px solid #000000 !important; }
+html[data-skin="playful"] body .lp-table td { border-bottom: 1px solid #000000 !important; }
+html[data-skin="playful"] body .lp-btn,
+html[data-skin="playful"] body .lp-filters input,
+html[data-skin="playful"] body .lp-filters select {
+  background: #ffffff !important;
+  border: 2px solid #000000 !important;
+  border-radius: 0 !important;
+  color: #000000 !important;
+}
+html[data-skin="playful"] body .lp-btn { background: #ffe66d !important; font-weight: 800 !important; }
+html[data-skin="playful"] body .l0p-badge,
+html[data-skin="playful"] body .lp-tag {
+  border: 1.5px solid #000000 !important;
+  border-radius: 0 !important;
+  color: #000000 !important;
+  background: #ffffff !important;
+}
+html[data-skin="playful"] body .l0p-badge.is-ok { background: #95e1d3 !important; }
+html[data-skin="playful"] body .l0p-badge.is-partial,
+html[data-skin="playful"] body .lp-tag.is-warn { background: #ffe66d !important; }
+html[data-skin="playful"] body .l0p-badge.is-blocked { background: #ffb3b3 !important; }
+html[data-skin="playful"] body .l0p-badge.is-unchecked { background: #e5e5e5 !important; }
+html[data-skin="playful"] body .l0p-badge::before { background: #000000 !important; }
+html[data-skin="playful"] body .ds-l0p-verdict {
+  border: 2px solid #000000 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+html[data-skin="playful"] body .ds-l0p-verdict i { color: #000000 !important; }
+html[data-skin="playful"] body .ds-l0p-verdict.is-ok { background: #95e1d3 !important; }
+html[data-skin="playful"] body .ds-l0p-verdict.is-partial { background: #ffe66d !important; }
+html[data-skin="playful"] body .ds-l0p-verdict.is-blocked { background: #ffb3b3 !important; }
+html[data-skin="playful"] body .ds-l0p-verdict.is-unchecked { background: #e5e5e5 !important; }
+html[data-skin="playful"] body .ds-l0p .ds-l0p-lead,
+html[data-skin="playful"] body .ds-l0p .ds-l0p-meta,
+html[data-skin="playful"] body .ds-l0p .ds-l0p-cell,
+html[data-skin="playful"] body .ds-l0p .ds-l0p-foot,
+html[data-skin="playful"] body .ds-l0p .ds-l0p-note,
+html[data-skin="playful"] body .ds-l0p .ds-l0p-head h2,
+html[data-skin="playful"] body .ds-l0p .ds-l0p-cell h3,
+html[data-skin="playful"] body .ds-l0p .ds-l0p-attempts { color: #000000 !important; }
+html[data-skin="playful"] body .ds-l0p .ds-l0p-cell { border: 1.5px solid #000000 !important; border-radius: 0 !important; }
+html[data-skin="playful"] body .ds-l0p .ds-l0p-warn { background: #ffe66d !important; color: #000000 !important; }
+html[data-skin="playful"] body .ds-l0p .is-ok { color: #0a7d6f !important; }
+html[data-skin="playful"] body .ds-l0p .is-fail { color: #b02a2a !important; }
+html[data-skin="playful"] body .ds-pill.ds-l0p-pill.is-ok { background: #95e1d3 !important; color: #000000 !important; border-color: #000000 !important; }
+html[data-skin="playful"] body .ds-pill.ds-l0p-pill.is-partial { background: #ffe66d !important; color: #000000 !important; border-color: #000000 !important; }
+html[data-skin="playful"] body .ds-pill.ds-l0p-pill.is-blocked { background: #ffb3b3 !important; color: #000000 !important; border-color: #000000 !important; }
+html[data-skin="playful"] body .ds-pill.ds-l0p-pill.is-unchecked { background: #e5e5e5 !important; color: #000000 !important; border-color: #000000 !important; }

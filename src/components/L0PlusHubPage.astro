@@ -1,0 +1,281 @@
+---
+/** /l0plus/：TRACE-DSH L0+ 动态观测总览（路线 A · 特需补充层；只出动态事实与四态标签，不评分） */
+import L0PlusBadge from "./L0PlusBadge.astro";
+import { queryL0Plus, getL0PlusCounts } from "../lib/l0plus/repo.js";
+import { L0PLUS_VERDICT, l0plusErrorLabel, l0plusVerdictLabel } from "../lib/l0plus/labels.js";
+
+const sp = Astro.url.searchParams;
+const VERDICTS = ["ok", "partial", "blocked", "unchecked"] as const;
+const verdict = VERDICTS.includes((sp.get("verdict") || "") as any) ? (sp.get("verdict") as string) : "";
+const q = sp.get("q") || "";
+const sort = ["stars", "verdict", "size", "probed"].includes(sp.get("sort") || "") ? sp.get("sort")! : "stars";
+const page = Math.max(1, Number(sp.get("page") || "1") || 1);
+
+const res = queryL0Plus({ verdict, q, sort, page, perPage: 40 });
+const counts = getL0PlusCounts();
+const total = Number(counts.total || 0);
+const probedDate = String(counts.latestProbedAt || "").slice(0, 10);
+const fmt = (n: number) => Number(n || 0).toLocaleString("en-US");
+const pct = (n: number, d: number) => (d ? ((n / d) * 100).toFixed(1) + "%" : "—");
+const sizeText = (b: number) =>
+	Number(b || 0) >= 1048576 ? `${(Number(b) / 1048576).toFixed(1)} MB` : Number(b || 0) >= 1024 ? `${Math.round(Number(b) / 1024)} KB` : `${Number(b || 0)} B`;
+const secText = (ms: number) => (Number(ms || 0) >= 1000 ? `${(Number(ms) / 1000).toFixed(1)} s` : `${Number(ms || 0)} ms`);
+
+const buildHref = (changes: Record<string, string | null>) => {
+	const merged: Record<string, string> = { q, verdict, sort: sort === "stars" ? "" : sort, page: page > 1 ? String(page) : "" };
+	for (const [k, v] of Object.entries(changes)) merged[k] = v || "";
+	// 改变筛选/搜索/排序时回到第 1 页
+	if (["q", "verdict", "sort"].some((k) => k in changes) && !("page" in changes)) merged.page = "";
+	const p = new URLSearchParams();
+	for (const k of ["q", "verdict", "sort", "page"]) if (merged[k]) p.set(k, merged[k]);
+	const qs = p.toString();
+	return "/l0plus/" + (qs ? `?${qs}` : "");
+};
+const sortOptions = [
+	{ key: "stars", zh: "按星标" },
+	{ key: "verdict", zh: "按标签" },
+	{ key: "size", zh: "按包体体量" },
+	{ key: "probed", zh: "按观测时间" },
+];
+---
+
+<div class="lp-page">
+	<header class="lp-hero">
+		<nav class="lp-crumb" aria-label="面包屑">
+			<a href="/">首页</a><span>›</span>
+			<a href="/evaluation/">评测方法</a><span>›</span>
+			<span>L0+ 动态观测</span>
+		</nav>
+		<span class="lp-kicker">TRACE-DSH · L0+ DYNAMIC SANDBOX PROBE · ROUTE A · {probedDate || "—"}</span>
+		<h1>L0+ 动态观测：L0 与 L1 之间的特需补充</h1>
+		<p class="lp-sub">
+			在隔离沙箱里把 npm 包真的装一遍，再探它能不能挂进 DSH：回答 L0 静态体检回答不了的「装得上吗、起得来吗」。L0+ 只对编辑选定的插件按需观测（当前 {fmt(total)} 条试点，不是全站覆盖），只出动态事实与四态标签，<b>不是 L1 评分</b>，也不构成安全担保。
+		</p>
+		<div class="lp-tags">
+			<span class="lp-tag">只读 rootfs + 独立 /app · HOME · /tmp</span>
+			<span class="lp-tag">uid 1000 · unshare 命名空间</span>
+			<span class="lp-tag">共享宿主网络 · 未抓包</span>
+			<span class="lp-tag is-warn">不跑真实任务 · 不做 20 项评分</span>
+		</div>
+	</header>
+
+	<section class="lp-stats" aria-label="标签分布">
+		<a class="lp-stat is-total" href="/l0plus/">
+			<span class="lp-stat-n">{fmt(total)}</span>
+			<span class="lp-stat-l">已观测插件</span>
+			<span class="lp-stat-s">特需补充试点批 · 非全站覆盖</span>
+		</a>
+		{VERDICTS.map((v) => (
+			<a class:list={["lp-stat", `is-${v}`]} href={buildHref({ verdict: v })} aria-current={verdict === v ? "true" : undefined}>
+				<span class="lp-stat-n">{fmt((counts as any)[v] || 0)}</span>
+				<span class="lp-stat-l"><i aria-hidden="true">{L0PLUS_VERDICT[v].icon}</i>{l0plusVerdictLabel(v, true)}</span>
+				<span class="lp-stat-s">{pct(Number((counts as any)[v] || 0), total)} · {L0PLUS_VERDICT[v].descZh}</span>
+			</a>
+		))}
+	</section>
+
+	<section class="lp-card" id="results">
+		<div class="lp-card-head">
+			<h2>观测结果</h2>
+			<span class="lp-card-hint">与 L0 静态体检分层：L0 回答「敢不敢装」的静态面，L0+ 只补「装得上、挂得上」的动态事实</span>
+		</div>
+		<form class="lp-filters" method="get" action="/l0plus/">
+			<input type="search" name="q" value={q} placeholder="搜索插件名 / pluginRef / npm 包名" aria-label="搜索" />
+			<select name="verdict" aria-label="按标签筛选">
+				<option value="">全部标签</option>
+				{VERDICTS.map((v) => (
+					<option value={v} selected={verdict === v}>{l0plusVerdictLabel(v, true)}</option>
+				))}
+			</select>
+			<select name="sort" aria-label="排序">
+				{sortOptions.map((o) => (
+					<option value={o.key} selected={sort === o.key}>{o.zh}</option>
+				))}
+			</select>
+			<button class="lp-btn" type="submit">筛选</button>
+			<a class="lp-reset" href="/l0plus/">重置</a>
+			<span class="lp-count">命中 {fmt(res.total)} 条</span>
+		</form>
+
+		{res.rows.length === 0 ? (
+			<p class="lp-empty">没有符合当前筛选条件的观测记录。</p>
+		) : (
+			<div class="lp-tablewrap">
+				<table class="lp-table">
+					<thead>
+						<tr>
+							<th>插件</th>
+							<th>观测包</th>
+							<th>标签</th>
+							<th>安装</th>
+							<th>DSH 挂载</th>
+							<th class="num">包体</th>
+							<th class="num">耗时</th>
+							<th>观测时间</th>
+						</tr>
+					</thead>
+					<tbody>
+						{res.rows.map((r: any) => (
+							<tr>
+								<td>
+									<a href={`/plugins/${r.slug}/`}><b>{r.title || r.slug}</b></a>
+									<div class="lp-small">{r.repo || r.slug}</div>
+								</td>
+								<td>
+									{r.npm ? (
+										<>
+											<span class="lp-mono">{r.npm}{r.npmVersion ? `@${r.npmVersion}` : ""}</span>
+											{r.registry && r.installOk ? <div class="lp-small">{r.registry}</div> : null}
+										</>
+									) : (
+										<span class="lp-small">—</span>
+									)}
+								</td>
+								<td>
+									<L0PlusBadge verdict={r.verdict} zh={true} compact />
+									{r.errorCode && r.verdict === "unchecked" && <div class="lp-small">{l0plusErrorLabel(r.errorCode, r.errorNote, true)}</div>}
+								</td>
+								<td class="lp-small">
+									{r.installOk ? (
+										<>
+											<span class="is-ok">通过</span> · {secText(r.installMs)}
+											{r.legacyPeerDeps && <div class="lp-warn">需 --legacy-peer-deps</div>}
+										</>
+									) : r.verdict === "unchecked" ? (
+										"—"
+									) : (
+										<span class="is-fail">失败</span>
+									)}
+								</td>
+								<td class="lp-small">
+									{r.installOk ? (
+										r.dshMountOk ? (
+											<span class="is-ok">通过</span>
+										) : (
+											<>
+												<span class="is-fail">未通过</span>
+												{r.dshMountNote && <div class="lp-note">{String(r.dshMountNote).slice(0, 48)}</div>}
+											</>
+										)
+									) : (
+										"—"
+									)}
+								</td>
+								<td class="num lp-small">{r.pkgBytes ? sizeText(r.pkgBytes) : "—"}</td>
+								<td class="num lp-small">{r.totalMs ? secText(r.totalMs) : "—"}</td>
+								<td class="lp-small">{String(r.probedAt || "").slice(0, 10) || "—"}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		)}
+
+		{res.pages > 1 && (
+			<nav class="lp-pager" aria-label="分页">
+				{res.page > 1 ? <a href={buildHref({ page: String(res.page - 1) } as any)}>← 上一页</a> : <span class="is-off">← 上一页</span>}
+				<span>第 {res.page} / {res.pages} 页</span>
+				{res.page < res.pages ? <a href={buildHref({ page: String(res.page + 1) } as any)}>下一页 →</a> : <span class="is-off">下一页 →</span>}
+			</nav>
+		)}
+	</section>
+
+	<section class="lp-card lp-method" id="method">
+		<h2>怎么读 L0+</h2>
+		<div class="lp-method-grid">
+			<div>
+				<b>四态标签（只描述动态事实）</b>
+				<p>✓ 装得上 · 起得来：隔离沙箱 npm 安装成功，且 DSH 挂载探测（dsh plugin add + dump-config）或 CLI 入口探测通过；! 装得上 · 起不来：装成功但挂载/入口探测未过；✕ 装不上：隔离环境安装失败；? 未观测：非 npm 分发包、未排队或沙箱环境异常。</p>
+			</div>
+			<div>
+				<b>路线 A 是什么</b>
+				<p>轻量并发批量沙箱：每个插件独立 /app、HOME、/tmp 与只读 rootfs，串起「npm 安装（npmmirror 优先、npmjs 回退；peer 冲突时同源回退 --legacy-peer-deps）→ 载荷刻画 → CLI 入口探测 → DSH 挂载探测 → 写入足迹」。单条约几秒到一分半，当前并发 2。</p>
+			</div>
+			<div>
+				<b>没做什么（如实披露）</b>
+				<p>共享宿主网络，未做网络隔离或抓包；不跑真实模型任务、不跑固定任务集、不做 20 项打分；不做依赖漏洞库比对；路线 A v1 只探 npm 分发包，GitHub Release / Skill 目录形态记为未观测。</p>
+			</div>
+			<div>
+				<b>与 L0、L1 的关系</b>
+				<p>L0 是全站只读静态初筛（敢不敢装）；L0+ 是 L0 与 L1 之间的特需补充层，只对选定插件补动态事实；L1 才是完整的五维 20 项实机评测（60–90 分钟/条）。L0+ 与 L0、L1 各管一层：不上榜、不评分，也不越位。</p>
+				<p><a href="/evaluation/#l0plus">完整口径（方法页）→</a> · <a href="/l0/">L0 静态体检 →</a></p>
+			</div>
+		</div>
+	</section>
+
+	<p class="lp-foot">
+		AGIDSH 编辑部 · TRACE-DSH L0+ · 动态观测数据来自生产沙箱批处理 · 最近观测 {String(counts.latestProbedAt || "").slice(0, 16).replace("T", " ")} UTC · 个人独立站点，非 DeepSeek 官方
+	</p>
+</div>
+
+<style>
+	.lp-page { max-width: 1240px; margin: 0 auto; padding: 1rem 1.1rem 3.5rem; }
+	.lp-crumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.76rem; color: var(--color-text-muted); margin-bottom: 0.65rem; }
+	.lp-crumb a { color: inherit; text-decoration: none; }
+	.lp-crumb a:hover { text-decoration: underline; }
+	.lp-hero { margin-bottom: 1rem; }
+	.lp-kicker { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: #2dd4bf; margin-bottom: 0.4rem; }
+	.lp-hero h1 { margin: 0 0 0.45rem; font-size: clamp(1.5rem, 3vw, 2.05rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.22; }
+	.lp-sub { margin: 0; max-width: 980px; font-size: 0.88rem; line-height: 1.75; color: var(--color-text-secondary); }
+	.lp-sub b { color: var(--color-text); }
+	.lp-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+	.lp-tag { font-size: 0.68rem; padding: 0.16rem 0.5rem; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-secondary); background: var(--color-surface); }
+	.lp-tag.is-warn { color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.1); }
+
+	.lp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; margin: 0.9rem 0 0.8rem; }
+	@media (min-width: 900px) { .lp-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+	.lp-stat { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.65rem 0.75rem 0.6rem; border: 1px solid var(--color-border); border-radius: 0.65rem; background: var(--color-surface); color: inherit; text-decoration: none; min-width: 0; }
+	a.lp-stat:hover { border-color: var(--color-text-muted); }
+	a.lp-stat[aria-current="true"] { border-color: currentColor; }
+	.lp-stat-n { font-size: 1.32rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+	.lp-stat-l { display: flex; align-items: center; gap: 0.25rem; font-size: 0.72rem; font-weight: 700; color: var(--color-text-secondary); }
+	.lp-stat-l i { font-style: normal; font-size: 0.68rem; }
+	.lp-stat-s { font-size: 0.64rem; line-height: 1.45; color: var(--color-text-muted); }
+	.lp-stat.is-total .lp-stat-n { color: var(--color-text); }
+	.lp-stat.is-ok { border-top: 2px solid #2dd4bf; } .lp-stat.is-ok .lp-stat-n, .lp-stat.is-ok .lp-stat-l { color: #2dd4bf; }
+	.lp-stat.is-partial { border-top: 2px solid #fbbf24; } .lp-stat.is-partial .lp-stat-n, .lp-stat.is-partial .lp-stat-l { color: #fbbf24; }
+	.lp-stat.is-blocked { border-top: 2px solid #ff5c7a; } .lp-stat.is-blocked .lp-stat-n, .lp-stat.is-blocked .lp-stat-l { color: #ff6b81; }
+	.lp-stat.is-unchecked { border-top: 2px solid rgba(255, 255, 255, 0.35); } .lp-stat.is-unchecked .lp-stat-n, .lp-stat.is-unchecked .lp-stat-l { color: rgba(255, 255, 255, 0.62); }
+
+	.lp-card { border: 1px solid var(--color-border); border-radius: 0.85rem; background: var(--color-surface); padding: 0.95rem 1rem 1rem; margin-bottom: 0.75rem; scroll-margin-top: 4.5rem; }
+	.lp-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.75rem; margin-bottom: 0.6rem; }
+	.lp-card h2 { margin: 0; font-size: 0.96rem; font-weight: 750; }
+	.lp-card-hint { font-size: 0.66rem; color: var(--color-text-muted); }
+
+	.lp-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.65rem; }
+	.lp-filters input, .lp-filters select { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: 0.4rem; color: var(--color-text); padding: 0.36rem 0.5rem; font: inherit; font-size: 0.74rem; outline: none; }
+	.lp-filters input { min-width: 220px; flex: 1 1 220px; max-width: 340px; }
+	.lp-filters input:focus, .lp-filters select:focus { border-color: #2dd4bf; }
+	.lp-btn { padding: 0.36rem 0.8rem; border: 1px solid #2dd4bf; border-radius: 0.4rem; background: rgba(45, 212, 191, 0.15); color: #5eead4; font: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+	.lp-btn:hover { background: rgba(45, 212, 191, 0.25); }
+	.lp-reset { font-size: 0.72rem; color: var(--color-text-muted); }
+	.lp-count { margin-left: auto; font-size: 0.68rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.lp-empty { margin: 0.4rem 0; font-size: 0.78rem; color: var(--color-text-muted); }
+
+	.lp-tablewrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: 0.55rem; }
+	.lp-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+	.lp-table th, .lp-table td { padding: 0.42rem 0.55rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border); }
+	.lp-table th { font-size: 0.64rem; letter-spacing: 0.04em; color: var(--color-text-muted); font-weight: 600; white-space: nowrap; background: var(--color-surface-2); position: sticky; top: 0; }
+	.lp-table tbody tr:last-child td { border-bottom: 0; }
+	.lp-table tbody tr:hover { background: rgba(45, 212, 191, 0.05); }
+	.lp-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.lp-table a { color: var(--color-text); text-decoration: none; }
+	.lp-table a:hover { color: var(--color-accent-ink); text-decoration: underline; }
+	.lp-small { font-size: 0.66rem; line-height: 1.5; color: var(--color-text-muted); }
+	.lp-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.68rem; word-break: break-all; }
+	.lp-table .is-ok { color: #2dd4bf; font-weight: 650; }
+	.lp-table .is-fail { color: #ff6b81; font-weight: 650; }
+	.lp-warn { color: #fbbf24; }
+	.lp-note { color: #ff8b9b; }
+	.lp-pager { display: flex; align-items: center; justify-content: center; gap: 0.85rem; margin-top: 0.7rem; font-size: 0.74rem; }
+	.lp-pager a { color: var(--color-accent-ink); text-decoration: none; }
+	.lp-pager a:hover { text-decoration: underline; }
+	.lp-pager .is-off { color: var(--color-text-muted); opacity: 0.5; }
+
+	.lp-method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem 1.2rem; }
+	@media (max-width: 760px) { .lp-method-grid { grid-template-columns: 1fr; } }
+	.lp-method-grid b { display: block; font-size: 0.78rem; margin-bottom: 0.2rem; }
+	.lp-method-grid p { margin: 0 0 0.3rem; font-size: 0.74rem; line-height: 1.68; color: var(--color-text-secondary); }
+	.lp-method-grid a { color: var(--color-accent-ink); }
+	.lp-foot { margin-top: 0.8rem; font-size: 0.66rem; line-height: 1.7; color: var(--color-text-muted); }
+</style>

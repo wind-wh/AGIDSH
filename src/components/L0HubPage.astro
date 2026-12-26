@@ -105,7 +105,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 				<span class="l0-tag">{t("Read-only · code never executed", "只读 · 不运行插件代码")}</span>
 				<span class="l0-tag">{t("New plugins screened daily", "新增插件每日自动补检")}</span>
 				<span class="l0-tag">{t("Snapshot pinned: treeSha / pushedAt", "快照锁定：treeSha / pushedAt")}</span>
-				<span class="l0-tag is-warn">{t("Sandbox install / runtime not executed", "未执行沙箱安装/运行动态阶段")}</span>
+				<span class="l0-tag is-warn">{t("Sandbox install / runtime not done here · see L0+", "未做沙箱安装/运行 · 动态事实见 L0+")}</span>
 			</div>
 		</header>
 
@@ -138,6 +138,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 			<a href="#risks">{t("Risk list", "高危风险清单")}</a>
 			<a href="#results">{t("All results", "全部结果")}</a>
 			<a href={zh ? "/evaluation/#l0" : "/evaluation/#l0"}>{t("What L0 means", "L0 口径说明")} →</a>
+			<a href="/l0plus/">{t("L0+ dynamic probe", "L0+ 动态观测")} →</a>
 		</nav>
 
 		<div class="l0-cols">
@@ -368,12 +369,12 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 				</div>
 				<div>
 					<b>{t("What we did not do", "未做的部分（如实披露）")}</b>
-					<p>{zh ? "未执行 npm/pnpm install、未在 DSH 沙箱加载/启动/卸载、未做动态网络与文件监控、未比对依赖漏洞库。L0 是静态体检结果，不是 L1 评测，也不构成安全担保。" : "No npm/pnpm install, no DSH sandbox load/start/uninstall, no runtime network/file monitoring, no dependency CVE lookup. L0 is a static screening result, not an L1 evaluation and not a security guarantee."}</p>
+					<p>{zh ? "未执行 npm/pnpm install、未在 DSH 沙箱加载/启动/卸载、未做动态网络与文件监控、未比对依赖漏洞库。装得上、挂得上这类动态事实只在 L0+ 里对少量选定插件按需观测，不是全站覆盖；L0 是静态体检结果，不是 L1 评测，也不构成安全担保。" : "No npm/pnpm install, no DSH sandbox load/start/uninstall, no runtime network/file monitoring, no dependency CVE lookup. Dynamic facts such as install and mount are probed on demand in L0+ for a small set of selected plugins (not site-wide). L0 is a static screening result, not an L1 evaluation and not a security guarantee."}</p>
 				</div>
 				<div>
 					<b>{t("Snapshot & re-check", "快照与复评")}</b>
 					<p>{zh ? `全量基线结论锁定 ${generatedDate} 的默认分支快照（treeSha / pushedAt）；每日新增插件按当天快照补检（最近更新 ${lastUpdateDate || generatedDate}）。仓库更新后结论可能变化；发现误报或作者申诉可邮件联系编辑部。` : `Baseline verdicts pinned to the default-branch snapshot on ${generatedDate} (treeSha / pushedAt); new plugins are screened daily on the day's snapshot (latest ${lastUpdateDate || generatedDate}). Findings may change after repo updates; report false positives or appeal by email.`}</p>
-					<p><a href={zh ? "/evaluation/#l0" : "/evaluation/#l0"}>{t("Full method & limitations →", "完整口径与局限 →")}</a> · <a href="mailto:sand-li@foxmail.com?subject=L0%20feedback">{t("Feedback / appeal", "申诉与反馈")}</a></p>
+					<p><a href={zh ? "/evaluation/#l0" : "/evaluation/#l0"}>{t("Full method & limitations →", "完整口径与局限 →")}</a> · <a href="/l0plus/">{t("L0+ dynamic probe →", "L0+ 动态观测 →")}</a> · <a href="mailto:sand-li@foxmail.com?subject=L0%20feedback">{t("Feedback / appeal", "申诉与反馈")}</a></p>
 				</div>
 			</div>
 		</section>

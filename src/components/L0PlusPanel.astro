@@ -1,0 +1,209 @@
+---
+/** 插件详情页 L0+ 动态观测面板（路线 A：隔离沙箱安装 + 入口/挂载探测；只出事实与标签，不评分）。 */
+import { L0PLUS_VERDICT, l0plusErrorLabel, l0plusVerdictLabel } from "../lib/l0plus/labels.js";
+import { l0VerdictLabel } from "../lib/l0/labels.js";
+
+interface Props {
+	result: any;
+	zh?: boolean;
+}
+const { result, zh = true } = Astro.props;
+const key = result.verdict in L0PLUS_VERDICT ? result.verdict : "unchecked";
+const v = L0PLUS_VERDICT[key];
+const probe = result.probe || {};
+const payload = probe.payload || {};
+const cli = probe.cli || {};
+const dm = probe.dshMount || {};
+const fp = probe.footprint || {};
+const install = probe.install || {};
+const attempts = Array.isArray(install.attempts) ? install.attempts : [];
+const probed = String(result.probedAt || "").slice(0, 16).replace("T", " ");
+const fmt = (n: number) => Number(n || 0).toLocaleString("en-US");
+const sizeText = (b: number) =>
+	Number(b || 0) >= 1048576 ? `${(Number(b) / 1048576).toFixed(1)} MB` : Number(b || 0) >= 1024 ? `${Math.round(Number(b) / 1024)} KB` : `${Number(b || 0)} B`;
+const secText = (ms: number) => (Number(ms || 0) >= 1000 ? `${(Number(ms) / 1000).toFixed(1)} s` : `${Number(ms || 0)} ms`);
+const verdictText = l0plusVerdictLabel(key, zh);
+const errText = result.errorCode ? l0plusErrorLabel(result.errorCode, result.errorNote, zh) : "";
+const l0Text = result.l0Verdict ? l0VerdictLabel(result.l0Verdict, zh) : "";
+const methodHref = "/evaluation/#l0plus";
+const hubHref = "/l0plus/";
+const lifecycle: string[] = Array.isArray(payload.lifecycleScripts) ? payload.lifecycleScripts : [];
+const bins: any[] = Array.isArray(payload.bins) ? payload.bins : [];
+const cliBins: any[] = Array.isArray(cli.bins) ? cli.bins : [];
+const rootEntries: string[] = Array.isArray(payload.rootEntries) ? payload.rootEntries : [];
+
+const lead = zh
+	? key === "ok"
+		? `隔离沙箱里装得上，DSH 也认它：npm 安装成功${dm.ok ? "，dsh 挂载探测（plugin add + dump-config）通过" : "，CLI 入口探测有响应"}。这里只观测「装得上、起得来」，不跑真实任务，也不打分。`
+		: key === "partial"
+			? `隔离沙箱里装得上，但没起来：npm 安装成功，${dm.note || "DSH 挂载 / 入口探测未通过"}。`
+			: key === "blocked"
+				? `隔离沙箱里装不上：${errText || result.errorNote || "安装失败"}。`
+				: `尚未做动态观测：${errText || result.errorNote || "未排队或环境未就绪"}。`
+	: key === "ok"
+		? "Installs and mounts in an isolated sandbox: npm install succeeded and the DSH mount probe (plugin add + dump-config) or CLI entry probe passed. No real tasks, no score."
+		: key === "partial"
+			? "Installs, but the boot/mount probe did not pass in the isolated sandbox."
+			: key === "blocked"
+				? `Install failed in the isolated sandbox: ${errText || result.errorNote || "unknown reason"}.`
+				: `Dynamic probe not run: ${errText || result.errorNote || "not queued"}.`;
+---
+
+<section class:list={["ds-panel", "ds-l0p", `is-${key}`]} id="l0plus" data-l0plus-verdict={key}>
+	<div class="ds-l0p-head">
+		<h2>
+			{zh ? "L0+ 动态观测" : "L0+ dynamic sandbox probe"}
+			<small>TRACE-DSH · L0+ SANDBOX PROBE · ROUTE A</small>
+		</h2>
+		<span class={`ds-l0p-verdict is-${key}`}>
+			<i aria-hidden="true">{v.icon}</i>{verdictText}
+		</span>
+	</div>
+
+	<p class="ds-l0p-lead">{lead}</p>
+
+	<dl class="ds-l0p-meta">
+		{result.npm && <div><dt>{zh ? "观测包" : "Package"}</dt><dd>{result.npm}{result.npmVersion ? `@${result.npmVersion}` : ""}</dd></div>}
+		{probed && <div><dt>{zh ? "观测时间" : "Probed"}</dt><dd>{probed} UTC</dd></div>}
+		{l0Text && <div><dt>{zh ? "L0 静态结论" : "L0 static"}</dt><dd>{l0Text}</dd></div>}
+		{result.installOk && <div><dt>{zh ? "包体" : "Package size"}</dt><dd>{sizeText(result.pkgBytes)} · {fmt(result.pkgFiles)} {zh ? "文件" : "files"}</dd></div>}
+		{result.totalMs > 0 && <div><dt>{zh ? "总耗时" : "Total"}</dt><dd>{secText(result.totalMs)}</dd></div>}
+	</dl>
+
+	<div class="ds-l0p-grid">
+		<div class="ds-l0p-cell">
+			<h3>{zh ? "安装" : "Install"}</h3>
+			<ul>
+				<li>
+					<b>{result.installOk ? (zh ? "通过" : "OK") : key === "unchecked" ? (zh ? "未执行" : "Not run") : zh ? "失败" : "Failed"}</b>
+					{result.installOk && (
+						<span>
+							{zh ? "npm install · " : "npm install · "}{result.registry || "npm"} · {secText(result.installMs)}
+							{result.legacyPeerDeps ? zh ? " · 需 --legacy-peer-deps（peer 冲突）" : " · needed --legacy-peer-deps (peer conflict)" : ""}
+						</span>
+					)}
+				</li>
+				{!result.installOk && (result.errorNote || errText) && <li class="ds-l0p-note">{String(result.errorNote || errText).slice(0, 220)}</li>}
+			</ul>
+		</div>
+		<div class="ds-l0p-cell">
+			<h3>{zh ? "载荷" : "Payload"}</h3>
+			<ul>
+				{payload.version && <li>{zh ? "版本" : "Version"} <b>{payload.version}</b>{payload.license ? ` · ${payload.license}` : ""}</li>}
+				{payload.engines && <li>{zh ? "engine 声明" : "engines"} <code>{Object.entries(payload.engines).map(([k, e]) => `${k} ${e}`).join(" · ")}</code></li>}
+				{payload.deps != null && <li>{zh ? "运行时依赖" : "Runtime deps"} <b>{Number(payload.deps || 0)}</b>{Number(payload.peerDeps || 0) > 0 ? ` · peer ${Number(payload.peerDeps)}` : ""}</li>}
+				{lifecycle.length > 0 && <li class="ds-l0p-warn">{zh ? "含生命周期脚本" : "Lifecycle scripts"} <b>{lifecycle.join(" / ")}</b></li>}
+				{bins.length > 0 && <li>{zh ? "bin 入口" : "bins"} <b>{bins.map((b: any) => b.name).join(" / ")}</b></li>}
+				{rootEntries.length > 0 && <li class="ds-l0p-muted">{zh ? "包根目录" : "Root entries"}：{rootEntries.slice(0, 8).join(" · ")}</li>}
+			</ul>
+		</div>
+		<div class="ds-l0p-cell">
+			<h3>{zh ? "入口与 DSH 挂载" : "Entry & DSH mount"}</h3>
+			<ul>
+				{key !== "unchecked" && (
+					<li>
+						{zh ? "DSH 挂载：" : "DSH mount: "}
+						<b class={dm.ok ? "is-ok" : "is-fail"}>{dm.ok ? (zh ? "通过" : "Passed") : dm.note ? (zh ? `未通过（${dm.note}）` : `Failed (${dm.note})`) : zh ? "未通过" : "Failed"}</b>
+						{dm.ok && dm.pnpmVersion ? <span class="ds-l0p-muted"> · pnpm {dm.pnpmVersion}</span> : ""}
+					</li>
+				)}
+				{key !== "unchecked" && bins.length > 0 && (
+					<li>
+						{zh ? "CLI 探测：" : "CLI probe: "}
+						{cliBins.length > 0
+							? cliBins.map((b: any) => (
+									<span>
+										<code>{b.name}</code>
+										{b.help?.responsive ? " --help ✓" : " --help ✕"}
+										{b.version?.ok ? " · --version ✓" : " · --version ✕"}
+									</span>
+								))
+							: bins.map((b: any) => b.name).join(" / ")}
+					</li>
+				)}
+				{key !== "unchecked" && bins.length === 0 && <li class="ds-l0p-muted">{zh ? "未声明 bin 入口（由 DSH 加载）" : "No bin entry (loaded by DSH)"}</li>}
+				{key === "unchecked" && <li class="ds-l0p-muted">{zh ? "未执行入口与挂载探测" : "Entry/mount probe not run"}</li>}
+			</ul>
+		</div>
+		<div class="ds-l0p-cell">
+			<h3>{zh ? "隔离与写入足迹" : "Isolation & writes"}</h3>
+			<ul>
+				<li>{zh ? "运行环境" : "Sandbox"}：只读 rootfs · 独立 /app · HOME · /tmp · uid 1000</li>
+				<li>{zh ? "共享宿主网络；未做抓包或网络隔离" : "Shared host network; no packet capture / no netns"}</li>
+				{key === "ok" || key === "partial" ? (
+					<li>{zh ? "HOME 新增文件" : "New files in HOME"} <b>{fmt(fp.homeFiles || 0)}</b> <span class="ds-l0p-muted">{zh ? "（排除 npm 缓存与临时 pnpm）" : "(excl. npm cache & pnpm store)"}</span></li>
+				) : null}
+			</ul>
+		</div>
+	</div>
+
+	{attempts.length > 1 && (
+		<details class="ds-l0p-attempts">
+			<summary>{zh ? `安装尝试记录（${attempts.length}）` : `Install attempts (${attempts.length})`}</summary>
+			<ul>
+				{attempts.map((a: any) => (
+					<li>
+						<code>
+							{a.registry}
+							{a.legacyPeerDeps ? " · --legacy-peer-deps" : " · strict"}
+						</code>
+						<span>{a.ok ? (zh ? "成功" : "ok") : zh ? "失败" : "failed"} · {secText(a.ms)}</span>
+						{a.note && !a.ok && <span class="ds-l0p-muted"> — {String(a.note).slice(0, 160)}</span>}
+					</li>
+				))}
+			</ul>
+		</details>
+	)}
+
+	<p class="ds-l0p-foot">
+		{zh
+			? "L0+ 只做隔离沙箱里的安装、入口与 DSH 挂载探测（路线 A，特需补充），不跑真实任务、不做 20 项评分，也不构成安全担保；共享宿主网络、未做抓包；结论只对该包版本与观测时间负责。"
+			: "L0+ only runs install, CLI entry and DSH mount probes inside an isolated sandbox (route A, on-demand supplement). No real tasks, no 20-item score and no security guarantee; shared host network, no packet capture. Facts apply to the probed package version and time."}
+		<a href={methodHref}>{zh ? "L0+ 口径说明" : "L0+ method"}</a>
+		<span aria-hidden="true">·</span>
+		<a href={`${hubHref}?q=${encodeURIComponent(result.slug || "")}`}>{zh ? "全部 L0+ 观测" : "All L0+ probes"}</a>
+		<span aria-hidden="true">·</span>
+		<a href="#l0">{zh ? "看 L0 静态体检" : "See L0 static"}</a>
+	</p>
+</section>
+
+<style>
+	.ds-l0p { border-left: 2px solid rgba(45, 212, 191, 0.65); }
+	.ds-l0p.is-partial { border-left-color: #fbbf24; }
+	.ds-l0p.is-blocked { border-left-color: #ff5c7a; }
+	.ds-l0p.is-unchecked { border-left-color: rgba(255, 255, 255, 0.28); }
+	.ds-l0p-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--color-border); margin-bottom: 0.75rem; }
+	.ds-l0p-head h2 { margin: 0; padding: 0; border: 0; font-size: 0.98rem; font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem; }
+	.ds-l0p-head h2 small { font-size: 0.6rem; font-weight: 400; letter-spacing: 0.12em; color: var(--color-text-muted); }
+	.ds-l0p-verdict { display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.12rem 0.55rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.72rem; font-weight: 700; line-height: 1.55; white-space: nowrap; }
+	.ds-l0p-verdict i { font-style: normal; font-size: 0.68rem; }
+	.ds-l0p-verdict.is-ok { color: #2dd4bf; background: rgba(45, 212, 191, 0.12); }
+	.ds-l0p-verdict.is-partial { color: #fbbf24; background: rgba(251, 191, 36, 0.14); }
+	.ds-l0p-verdict.is-blocked { color: #ff6b81; background: rgba(255, 92, 122, 0.16); }
+	.ds-l0p-verdict.is-unchecked { color: rgba(255, 255, 255, 0.58); background: rgba(255, 255, 255, 0.05); }
+	.ds-l0p-lead { margin: 0 0 0.7rem; font-size: 0.84rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.ds-l0p-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0 0 0.7rem; padding: 0; }
+	.ds-l0p-meta div { display: flex; align-items: baseline; gap: 0.32rem; font-size: 0.72rem; }
+	.ds-l0p-meta dt { color: var(--color-text-muted); }
+	.ds-l0p-meta dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+	.ds-l0p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem 0.9rem; }
+	@media (max-width: 720px) { .ds-l0p-grid { grid-template-columns: 1fr; } }
+	.ds-l0p-cell { padding: 0.5rem 0.6rem; border: 1px solid var(--color-border); border-radius: 0.5rem; background: var(--color-surface-2); }
+	.ds-l0p-cell h3 { margin: 0 0 0.3rem; font-size: 0.74rem; font-weight: 700; }
+	.ds-l0p-cell ul { margin: 0; padding-left: 1rem; display: flex; flex-direction: column; gap: 0.22rem; font-size: 0.74rem; line-height: 1.6; color: var(--color-text-secondary); }
+	.ds-l0p-cell code { font-size: 0.68rem; color: var(--color-text-muted); word-break: break-all; }
+	.ds-l0p-cell b { font-weight: 650; color: var(--color-text); }
+	.ds-l0p-cell b.is-ok { color: #2dd4bf; }
+	.ds-l0p-cell b.is-fail { color: #ff6b81; }
+	.ds-l0p-warn { color: #fbbf24; }
+	.ds-l0p-warn b { color: #fbbf24 !important; }
+	.ds-l0p-muted { color: var(--color-text-muted); }
+	.ds-l0p-note { color: #ff8b9b; word-break: break-word; }
+	.ds-l0p-attempts { margin-top: 0.6rem; font-size: 0.72rem; color: var(--color-text-secondary); }
+	.ds-l0p-attempts summary { cursor: pointer; font-size: 0.7rem; color: var(--color-text-muted); }
+	.ds-l0p-attempts ul { margin: 0.35rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; line-height: 1.55; }
+	.ds-l0p-attempts code { font-size: 0.66rem; color: var(--color-text-muted); margin-right: 0.35rem; }
+	.ds-l0p-foot { margin: 0.7rem 0 0; padding-top: 0.55rem; border-top: 1px dashed var(--color-border); font-size: 0.68rem; line-height: 1.6; color: var(--color-text-muted); }
+	.ds-l0p-foot a { color: var(--color-accent-ink); text-decoration: none; }
+	.ds-l0p-foot a:hover { text-decoration: underline; }
+</style>

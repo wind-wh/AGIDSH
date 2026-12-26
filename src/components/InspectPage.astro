@@ -147,7 +147,7 @@ const issueText = (kind: string) => {
 		<div class="ip-cov">
 			<span class="ip-cov-no">04</span>
 			<h2>{t("What it does not cover", "没覆盖什么")}</h2>
-			<p>{t("Real model calls and plugin runtime (needs credentials / dynamic sandbox); L0 is a separate static screening. Passing here means install & boot path is healthy, not every feature.", "真实模型调用与插件运行时（需要凭据 / 动态沙箱）；L0 是另一条静态体检线。这里通过代表「安装与启动链路健康」，不代表每个功能都验证过。")}</p>
+			<p>{t("Real model calls and plugin runtime (needs credentials / dynamic sandbox); L0 is the site-wide static screen, L0+ is a small on-demand dynamic install/mount probe, and Inspect checks DSH itself and the install/boot path. Passing here means install & boot path is healthy, not every feature.", "真实模型调用与插件运行时（需要凭据 / 动态沙箱）；L0 是全站静态体检线，L0+ 是少量插件按需的动态安装/挂载观测，Inspect 巡检的是 DSH 本体与安装启动链路。这里通过代表「安装与启动链路健康」，不代表每个功能都验证过。")}</p>
 		</div>
 	</section>
 

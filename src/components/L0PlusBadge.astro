@@ -1,0 +1,53 @@
+---
+/** L0+ 动态观测标签：装得上·起得来 / 装得上·起不来 / 装不上 / 未观测（不是评分，不是安全担保） */
+import { L0PLUS_VERDICT, l0plusVerdictLabel } from "../lib/l0plus/labels.js";
+
+interface Props {
+	verdict: string;
+	zh?: boolean;
+	href?: string;
+	compact?: boolean;
+}
+const { verdict, zh = true, href, compact = false } = Astro.props;
+const key = verdict in L0PLUS_VERDICT ? verdict : "unchecked";
+const v = L0PLUS_VERDICT[key];
+const text = compact ? `L0+ ${l0plusVerdictLabel(key, zh)}` : `L0+ 动态观测 · ${l0plusVerdictLabel(key, zh)}`;
+const title = zh ? v.descZh : v.descEn;
+const cls = `l0p-badge is-${key}`;
+---
+{href ? (
+	<a class={cls} href={href} title={title}>{text}</a>
+) : (
+	<span class={cls} title={title}>{text}</span>
+)}
+
+<style>
+	.l0p-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.28rem;
+		padding: 0.14rem 0.5rem;
+		border: 1px solid currentColor;
+		border-radius: 999px;
+		font-size: 0.68rem;
+		font-weight: 700;
+		line-height: 1.5;
+		letter-spacing: 0.02em;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.l0p-badge::before {
+		content: "";
+		width: 0.42rem;
+		height: 0.42rem;
+		border-radius: 2px;
+		background: currentColor;
+		transform: rotate(45deg);
+		flex: none;
+	}
+	.l0p-badge.is-ok { color: #2dd4bf; border-color: rgba(45, 212, 191, 0.55); background: rgba(45, 212, 191, 0.12); }
+	.l0p-badge.is-partial { color: #fbbf24; border-color: rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.12); }
+	.l0p-badge.is-blocked { color: #ff6b81; border-color: rgba(255, 92, 122, 0.65); background: rgba(255, 92, 122, 0.14); }
+	.l0p-badge.is-unchecked { color: rgba(255, 255, 255, 0.58); border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.05); }
+	a.l0p-badge:hover { filter: brightness(1.12); }
+</style>

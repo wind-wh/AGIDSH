@@ -139,13 +139,45 @@ const STARS = [
 		</div>
 		<p class="method-p" style="margin-top:.65rem">
 			{t(
-				"Coverage is labelled separately: full means all eligible text source files were scanned; sampled means the repo exceeded the per-repo quota (80 files / 1.2 MB) and was screened by priority. Findings are pinned to a snapshot (treeSha / pushedAt). L0 does not run npm/pnpm install, does not load the plugin in a DSH sandbox, does not monitor runtime network/file access, and is not a security guarantee.",
-				"覆盖度单独标注：全量 full 表示扫描了全部符合条件的文本源码；抽样 sampled 表示仓库超过单仓配额（80 文件 / 1.2 MB），按清单与入口优先级抽样。判定锁定默认分支快照（treeSha / pushedAt）。L0 不执行 npm/pnpm 安装、不在 DSH 沙箱加载运行、不做动态网络/文件监控，也不构成安全担保。",
+				"Coverage is labelled separately: full means all eligible text source files were scanned; sampled means the repo exceeded the per-repo quota (80 files / 1.2 MB) and was screened by priority. Findings are pinned to a snapshot (treeSha / pushedAt). L0 does not run npm/pnpm install, does not load the plugin in a DSH sandbox, does not monitor runtime network/file access, and is not a security guarantee. Dynamic facts such as whether a package installs and loads are probed separately, on demand, by L0+ (see below).",
+				"覆盖度单独标注：全量 full 表示扫描了全部符合条件的文本源码；抽样 sampled 表示仓库超过单仓配额（80 文件 / 1.2 MB），按清单与入口优先级抽样。判定锁定默认分支快照（treeSha / pushedAt）。L0 不执行 npm/pnpm 安装、不在 DSH 沙箱加载运行、不做动态网络/文件监控，也不构成安全担保；装得上、挂得上这类动态事实另由 L0+ 按需观测（见下文）。",
 			)}
 		</p>
 		<p class="method-p" style="margin-bottom:0">
 			<a href={zh ? "/l0/" : "/l0/"}>{t("Browse all L0 screening results →", "查看全站 L0 体检结果 →")}</a>
 			· <span>{t("L0 screening results are shown on each plugin page; the five-dimension score below is L1.", "L0 体检结果展示在每个插件详情页；下面的五维评分是 L1 评测。")}</span>
+		</p>
+	</section>
+
+	<section class="method-card" id="l0plus">
+		<h2>{t("L0+ dynamic probe · route A (on demand)", "L0+ 动态观测 · 路线 A（特需补充）")}</h2>
+		<p class="method-p">
+			{t(
+				"L0+ sits between L0 and L1 and is not a site-wide baseline: it runs only on plugins the editors pick, when a dynamic fact is actually needed. In an isolated sandbox it installs the npm package for real, profiles the payload, probes the CLI entry and tests one DSH mount. It answers exactly the two questions L0's static screen cannot — does it install and does it load — and stops there: no real task is run, no 20-item L1 score is produced, and it is not a security guarantee.",
+				"L0+ 位于 L0 与 L1 之间，不是全站基线：只对编辑部按需选定的插件运行，用来补一件动态的事。它在隔离沙箱里把 npm 包真的装一遍、刻画载荷、探测 CLI 入口，并试一次 DSH 挂载。它只回答 L0 静态体检回答不了的两个问题——装得上吗、挂得上吗；到此为止：不跑真实任务、不产出 L1 的五维 20 项评分，也不构成安全担保。",
+			)}
+		</p>
+		<div class="method-l0">
+			<div class="method-l0-item is-pass"><b>✓ {t("Installs & loads · ok", "装得上 · 起得来")}</b><span>{t("npm install succeeded, and the package mounted into DSH or exposed a responsive CLI entry.", "npm 安装成功，并且 DSH 挂载探测通过，或至少有一个 CLI 入口有响应。")}</span></div>
+			<div class="method-l0-item is-warn"><b>! {t("Installs, does not load · partial", "装得上 · 起不来")}</b><span>{t("npm install succeeded, but the DSH mount failed and no CLI entry responded.", "npm 安装成功，但 DSH 挂载探测未通过，CLI 入口也没有响应。")}</span></div>
+			<div class="method-l0-item is-risk"><b>✕ {t("Does not install · blocked", "装不上")}</b><span>{t("npm install failed: package not found, peer dependency conflict, install error or timeout.", "npm 安装失败：找不到包、peer 依赖冲突、安装报错或超时。")}</span></div>
+			<div class="method-l0-item is-none"><b>? {t("Not observed · unchecked", "未观测")}</b><span>{t("No npm distribution (for example GitHub-only), or the probe did not run / hit a sandbox error.", "没有 npm 分发包（例如只在 GitHub 分发），或探测未执行、沙箱出错。")}</span></div>
+		</div>
+		<p class="method-p" style="margin-top:.65rem">
+			{t(
+				"Route A, step by step: (1) clean per-job /app, HOME and /tmp on a read-only rootfs, uid 1000, unshare mount/pid/uts/ipc namespaces; (2) npm install from npmmirror, falling back to npmjs, strict first and --legacy-peer-deps on ERESOLVE (recorded as a fact); (3) payload profile — version, license, engines, dependency counts, lifecycle scripts, bin entries, top-level files; (4) CLI entry probe with --help / --version, then one DSH mount attempt (dsh plugin add + --dump-config) with a per-job pnpm@10; (5) write footprint in HOME.",
+				"路线 A 的五步：① 每个任务在只读 rootfs 上使用独立的 /app、HOME、/tmp，uid 1000，unshare 挂载 / PID / UTS / IPC 命名空间；② 先走 npmmirror 再回退 npmjs 执行 npm install，同源先 strict、遇 ERESOLVE 回退 --legacy-peer-deps（如实记入事实）；③ 载荷刻画：版本、许可证、engines、依赖数、生命周期脚本、bin 入口与顶层文件；④ CLI 入口探测（--help / --version），再用每任务安装的 pnpm@10 试一次 DSH 挂载（dsh plugin add + --dump-config）；⑤ 记录 HOME 下的写入足迹。",
+			)}
+		</p>
+		<p class="method-p">
+			{t(
+				"Disclosure: shared host network (no packet capture, no separate netns); only npm distributions are probed; results hold only for that package version and probe time; the current batch is a pilot, not site-wide coverage. L0+ replaces neither L0 nor L1 — read L0 first for static red flags and L1 for the score.",
+				"如实披露：共享宿主网络（不抓包、无独立 netns）；只探测 npm 分发包；结论只对该包版本与观测时间负责；当前是试点批，不是全站覆盖。L0+ 不越位——静态红旗看 L0，评分看 L1。",
+			)}
+		</p>
+		<p class="method-p" style="margin-bottom:0">
+			<a href="/l0plus/">{t("Browse L0+ dynamic probe results →", "查看 L0+ 动态观测结果 →")}</a>
+			· <span>{t("L0+ results appear on each probed plugin page, between L0 and the L1 report.", "L0+ 结论出现在已观测插件详情页，位于 L0 与 L1 报告之间。")}</span>
 		</p>
 	</section>
 
@@ -188,7 +220,7 @@ const STARS = [
 	</section>
 
 	<p class="method-foot">
-		{t("Method version v1.0 · last updated 2026-12-17 · published by AGIDSH (independent personal site, not affiliated with DeepSeek).", "方法版本 v1.0 · 最后更新 2026-12-17 · 由 AGIDSH 编辑部发布（个人独立站点，非 DeepSeek 官方）。")}
+		{t("Method version v1.1 · last updated 2026-12-26 · published by AGIDSH (independent personal site, not affiliated with DeepSeek).", "方法版本 v1.1 · 最后更新 2026-12-26 · 由 AGIDSH 编辑部发布（个人独立站点，非 DeepSeek 官方）。")}
 		<a href={zh ? "/plugins/" : "/plugins/"}>{t("See curated plugins →", "去看插件精选 →")}</a>
 	</p>
 </div>

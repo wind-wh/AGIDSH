@@ -13,11 +13,14 @@ import { normalizePortableMarkdown } from "../utils/portable-markdown";
 import EvalReport from "./EvalReport.astro";
 import EvalState from "./EvalState.astro";
 import L0Panel from "./L0Panel.astro";
+import L0PlusPanel from "./L0PlusPanel.astro";
 import { getPublishedByRef } from "../lib/eval/repo";
 import { englishReport } from "../lib/eval/en";
 import { roundStampSvg } from "../lib/eval/stamp.js";
 import { getL0Result } from "../lib/l0/repo.js";
 import { l0VerdictLabel } from "../lib/l0/labels.js";
+import { getL0PlusResult } from "../lib/l0plus/repo.js";
+import { l0plusVerdictLabel } from "../lib/l0plus/labels.js";
 import PluginFallback from "./PluginFallback.astro";
 import { getCuratedBySlug, getFallbackAlternatives, getSceneCards } from "../utils/curation-data";
 import { SCENE_BY_SLUG, scenePath } from "../data/scenes";
@@ -43,6 +46,7 @@ const stampLabel = stampOk
 	: "";
 // L0 安全体检结论：仅中文详情页展示；缺表/坏数据降级为 null，绝不 500
 const l0 = zh ? getL0Result(slug) : null;
+const l0plus = zh ? getL0PlusResult(slug) : null;
 /** 精选池命中 → 精选详情分支；未命中 → 同路由的未入选兜底页（200 + noindex） */
 const curated = getCuratedBySlug(slug);
 
@@ -195,6 +199,11 @@ const breadcrumbLd = {
 						{l0 && (
 							<a class:list={["ds-pill", "ds-l0-pill", `is-${l0.verdict}`]} href="#l0" title={zh ? "查看 L0 安全体检结论" : "L0 security screening"}>
 								L0 {l0VerdictLabel(l0.verdict, zh)}
+							</a>
+						)}
+						{l0plus && (
+							<a class:list={["ds-pill", "ds-l0p-pill", `is-${l0plus.verdict}`]} href="#l0plus" title={zh ? "查看 L0+ 动态观测结论" : "L0+ dynamic sandbox probe"}>
+								L0+ {l0plusVerdictLabel(l0plus.verdict, zh)}
 							</a>
 						)}
 						{d.language && <span class="ds-pill">{d.language}</span>}
@@ -374,6 +383,9 @@ const breadcrumbLd = {
 
 			{/* ========== L0 安全体检 ========== */}
 			{l0 && <L0Panel result={l0} zh={true} />}
+
+			{/* ========== L0+ 动态观测 ========== */}
+			{l0plus && <L0PlusPanel result={l0plus} zh={true} />}
 
 
 			{/* ========== 正文 ========== */}
@@ -703,6 +715,11 @@ const breadcrumbLd = {
 	.ds-pill.ds-l0-pill.is-warn { color: #ff8a5c; border-color: rgba(255, 107, 53, 0.55); background: rgba(255, 107, 53, 0.14); }
 	.ds-pill.ds-l0-pill.is-risk { color: #ff6b81; border-color: rgba(255, 92, 122, 0.6); background: rgba(255, 92, 122, 0.16); }
 	.ds-pill.ds-l0-pill.is-unchecked { color: rgba(255, 255, 255, 0.6); border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.05); }
+	.ds-pill.ds-l0p-pill { font-weight: 700; }
+	.ds-pill.ds-l0p-pill.is-ok { color: #2dd4bf; border-color: rgba(45, 212, 191, 0.5); background: rgba(45, 212, 191, 0.12); }
+	.ds-pill.ds-l0p-pill.is-partial { color: #fbbf24; border-color: rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.12); }
+	.ds-pill.ds-l0p-pill.is-blocked { color: #ff6b81; border-color: rgba(255, 92, 122, 0.6); background: rgba(255, 92, 122, 0.16); }
+	.ds-pill.ds-l0p-pill.is-unchecked { color: rgba(255, 255, 255, 0.6); border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.05); }
 
 	.ds-hero-card h1 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.22; letter-spacing: -0.02em; font-weight: 750; }
 

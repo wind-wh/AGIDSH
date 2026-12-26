@@ -1,0 +1,15 @@
+{
+  "updatedAt": "2026-12-26",
+  "note": "TRACE-DSH L0+ 动态观测（路线 A）试点目标：只探 npm 分发包，产出动态事实与标签，不产出 L1 评分。",
+  "targets": [
+    { "pluginRef": "tt-a1i-archify", "npm": "@tt-a1i/archify-dsh", "l1Code": "AGIDSH-E-2026-0001", "reason": "L1 满分样本对照组（L0 通过）" },
+    { "pluginRef": "rohitg00-agentmemory", "npm": "@agentmemory/agentmemory", "l1Code": "AGIDSH-E-2026-0007", "reason": "带 CLI 入口与本地记忆存储，验证入口与挂载探测" },
+    { "pluginRef": "ebony-vinyl-dsh-our-free-model", "npm": "@ebony-vinyl/dsh-our-free-model", "l1Code": "AGIDSH-E-2026-0004", "reason": "L0 注意（dynamic_exec）；npm 严格装会 ERESOLVE" },
+    { "pluginRef": "dsh-market-dsh-market", "npm": "dshmarket", "l1Code": "AGIDSH-E-2026-0005", "reason": "L0 注意（sensitive_path）" },
+    { "pluginRef": "tencent-browserskill", "npm": "@wxg-prc-cpg/browser-skill-dsh-plugin", "l1Code": "AGIDSH-E-2026-0006", "reason": "L0 注意（install_script / remote_pipe_shell），带 bin 入口" },
+    { "pluginRef": "roland0511-dsh-marktext", "npm": "dsh-marktext", "l1Code": "AGIDSH-E-2026-0012", "reason": "L0 通过的中体量包（约 6MB）" },
+    { "pluginRef": "openartifactsai-open-artifacts", "npm": "dsh-open-artifacts", "l1Code": "AGIDSH-E-2026-0013", "reason": "L0 通过的大体量包（tgz 43MB / 解包 125MB），验证安装耗时与载荷体量" },
+    { "pluginRef": "zseven-w-openpencil", "npm": "@zseven-w/dsh-openpencil", "l1Code": "AGIDSH-E-2026-0020", "reason": "L0 注意（binary），验证二进制载荷场景" },
+    { "pluginRef": "akira399-dsh-novel-writer", "npm": "", "l1Code": "AGIDSH-E-2026-0019", "reason": "非 npm 分发（仅 GitHub Release tgz），预期 L0+ 记为未观测" }
+  ]
+}
