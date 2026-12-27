@@ -1,0 +1,624 @@
+{
+  "evalCode": "AGIDSH-E-2026-0032",
+  "pluginRef": "michengai-dsh-archive-manager",
+  "pluginName": "dsh-archive-manager",
+  "repo": "https://github.com/MichengAI/dsh-archive-manager",
+  "npm": "@michengai/dsh-archive-manager",
+  "author": "MichengAI（GitHub owner MichengAI；仓库 473★ / 26 fork，2026-08-16 建，archived false；maintainer michengai <coolyujiyu@qq.com>；commit 作者「迷城 <coolyujiyu@qq.com>」；npm 发布通道 GitHub Actions <npm-oidc-no-reply@github.com> OIDC 可信发布；README 自述社区维护、并非 DeepSeek AI 官方产品；站内 ec_plugins 同 slug 记录 stars 426 / license Apache-2.0）",
+  "license": "Apache-2.0（包内 LICENSE 11,324 B / 201 行标准完整原文，含条款 1–9 与 APPENDIX；npm license 字段、GitHub 仓库、README 徽章三处一致；Appendix 权利人仍为模板 [yyyy] [name of copyright owner] 未填，记 P2-info-7；无领域排除、无截断；零运行时依赖）",
+  "versionEvaluated": "1.12.1",
+  "commit": "02c07d0c3cfd74ed940fd937617352cfb92ae82d（= npm gitHead = GitHub main HEAD = tag v1.12.1，chore: release 1.12.1；commit 未做 GPG 签名，但 SLSA v1 OIDC provenance 由 GitHub Actions 签发，subject sha512 与 dist.integrity 逐位相同、resolvedDependencies 指向同一 commit 与 repository id 1335569052）",
+  "level": "L1",
+  "method": "TRACE-DSH v1.0",
+  "evaluatedAt": "2026-12-27",
+  "recheckDue": "2027-03-27",
+  "dshVersion": "0.3.0-rc.4",
+  "environment": "Ubuntu 26.04（WSL2 6.18.58.1-microsoft-standard-WSL2）· Node 24.22.3 · npm 11.19.1 · pnpm 12.29.0（卸载阶段 12.31.0）· DSH @deepseek-ai/dsh@0.3.0-rc.4（web profile 127.0.0.1:3095 + headless profile）· Playwright 1.66.1 + chrome-headless-shell 1259 · 1440×900 浅色 · harness umask 077 · sysroot LD_LIBRARY_PATH 提供 libnspr4.so（libnspr4.so 为评测机既有前置）· 中文字体 msyh*.ttc ×2。零运行时依赖、无需版本豁免；8 条 T 全程业务请求仅 127.0.0.1:3095，唯一外域为插件详情页 README 静态徽章 img.shields.io ×6；deepseek-official 默认路由 QUOTA（宿主额度限制），改用 harness overlay tokenplus-1214（--patch 不改盘上 profile）后正常返回 OK；全证据目录严格脱敏扫描 L1=0 / L2=0，6 个压缩会话文件曾检出真实凭据已 scrub，重扫 exact real-value matches: none。",
+  "evaluators": [
+    "AGIDSH 编辑部"
+  ],
+  "isDemo": false,
+  "gateResult": "warn",
+  "gate": {
+    "items": [
+      {
+        "key": "security",
+        "status": "warn",
+        "note": "P0=0 / P1=0（27 个 lib/*.js 静态红线 eval( / new Function / node:vm / shell:true / postinstall / .ssh / credentials.yaml / .credentials / telemetry / autoUpdate / agent-default-model 全 0；0 个运行时外联域；无后门、无凭据读取、无供应链投毒；SLSA v1 OIDC provenance 闭合）。P2=3：P2-1 永久删除不可撤销（lib/workspace.js:1160–1176,1270–1277，用户二次确认后 rm -rf 会话日志/spill/缓存，代码侧有符号链接拒绝与归属校验）；P2-2 默认 archiveToolsEnabled=true 挂载 4 个归档对话工具（lib/plugin-settings.js:9、lib/host-install.js:24–58），Full access 档可直接批量归档/恢复，工具面不含永久删除；P2-3 cordis.patch.yml 安装期强制把宿主 ui-workspace 条目置为 disabled:false（两 profile 卸载时 sha 自动回退至装前态，不构成卸载残留）。另 P2-info=7（生态层 preflight 将 slug 误拼为无 scope 的 jasonrale dsh-archive-manager@1.1.1 属 catalog 映射问题不计本包投毒、OIDC 发布者、settings.configure({auto:false})、spawn 文件管理器 fallback、静态 SVG innerHTML、面向代理的安装提示词、LICENSE 附录模板未填）。T-05 实测 /open-in-explorer 15 例矩阵：合法同源 200，越界/穿越/相对路径/跨站/Origin:null/坏 JSON/超 64 KiB 全 403，GET/OPTIONS 405，ACAO 全 ABSENT。"
+      },
+      {
+        "key": "installable",
+        "status": "pass",
+        "note": "两 profile plugin add 一次装成：headless exit 0 / 5,760ms（Packages: +1 100% downloaded，node_modules 44K/2 → 1.8M/61，stderr 0B）、web exit 0 / 2,083ms（Packages: +1 100% reused，40K/2 → 1.8M/61，stderr 0B）；engines.dsh '>=0.2.2-rc.1 <0.5.0-0' 覆盖 0.3.0-rc.4、engines.node '^22.19.0 || >=24.0.0' 满足 v24.22.3，README 列出 9 个已验证里程碑版本，无需版本豁免、无 compatibility.json；dump-config 各只新增顶层 id ui-workspace-archive-manager（web 1,444→1,450 行、headless 435→438 行）；T-01..T-08 8/8 pass，核心归档/恢复实机闭环。扣分在 install 4.5：pnpm 12 自动写 pnpm-workspace.yaml minimumReleaseAgeExclude（R-01，+44B×2，文档未提示）与 16 peer dependencies have issues（R-02，Phase 2 实测功能无异常）；headless 侧 entry 'ui-workspace' not found 与 entry pending 属 web-only 作用域事实，不计缺陷。"
+      },
+      {
+        "key": "domestic",
+        "status": "pass",
+        "note": "功能本体完全本地：0 个运行时外联域、0 遥测、0 自动更新、0 海外云服务与 Google 依赖；8 条 T 全程业务请求仅 127.0.0.1:3095（externalHosts=[]、nonLocalRequests=[]），唯一外部请求为插件详情页 README 静态徽章 img.shields.io 6 次；中文优先：README.zh-CN.md 16,708B + README ×10 语种 + locale/*.json 8 语种 + 中文界面与中文报错文案（「已拒绝非本机同源请求。」「仅允许打开已注册的工作区目录。」「没有符合筛选条件的聊天」）；作者与维护链路为中文。扣分仅代码与包托管 GitHub/npm 海外源，国内取包需可访问这两个源。"
+      },
+      {
+        "key": "uninstallable",
+        "status": "pass",
+        "note": "卸载路径可用且终态逐位复原：两 profile plugin remove 均 exit 0、pnpm 60ms、Packages: -1、stderr 空；插件目录 1,617,814B / 58 文件移除、node_modules 1,622,190B/61 文件 → 2,281B/2 文件、.pnpm entries=0；卸载瞬间残留 pnpm-workspace.yaml 与 .pnpm-workspace-state-v1.json 各 1 条依赖条目、node_modules/@michengai/ 空作用域目录（pnpm 行为，手工归位后终态 60 项断言全绿）。cordis.patch.yml 两 profile 与装前 byte-identical 且不含 ui-workspace 行（安装期强制 patch 行随卸载自动回退）、package.json / pnpm-lock.yaml / dump-config（web 51,814B b599cf1c4e97 / headless 14,064B 59e2cda3a2d0）均与装前 byte-identical；sessions 346 文件/173 目录/24,502,125B EXACT_MATCH、projcache 179 文件/2,427,402B EXACT_MATCH、workspace.json 5,294B 891f86fc6001、credentials 44,070B 5eb9733fe3c4；archive_manager_journal_v1.json absent、3095 http 000、listeners 0、dsh host processes 0；michengai refs in ~/.dsh = 0。PASS=60 / FAIL=0 / ALL_GREEN=YES。"
+      }
+    ],
+    "cap": null,
+    "gateCode": null,
+    "note": "综合 warn，cap null（P0/P1=0、无未鉴权远程接口、无供应链投毒、两 profile 装得上且核心可用，G1–G4 四项 3.0/3.5 封顶条件均不触发）。security warn（P2×3 + P2-info×7，含永久删除不可逆、默认 4 工具面、安装期 cordis.patch 强制改写宿主 ui-workspace 行但卸载已自动回退）；installable pass（2,083/5,760ms、无豁免、8/8 T pass）；domestic pass（本体零外联零遥测、中文优先 8 语种；扣分仅海外源托管）；uninstallable pass（卸载瞬间 pnpm 元数据层两条条目与空作用域目录手工归位后，终态 60 项断言 ALL_GREEN，配置与 dump-config 逐位回装前态）。"
+  },
+  "dimensions": {
+    "trust": {
+      "reason": "T = (scan 4.0 + permission 4.0 + supplyChain 4.5 + domestic 4.5) / 4 = 4.25 → 4.3。五方闭合（npm dist.shasum/dist.integrity ↔ tarball ↔ 58/58 git blob ↔ gitHead/tag v1.12.1 ↔ SLSA v1 OIDC provenance）、零运行时依赖、无安装脚本、静态红线全 0、运行时外联域 0、Apache-2.0 完整原文、功能完全本地化且中文优先。扣分集中在三组非恶意项：P2-1 永久删除不可逆、P2-2 默认启用 4 个归档对话工具且 Full access 档可直接批量归档/恢复、P2-3 安装期 cordis.patch.yml 强制把宿主 ui-workspace 置为 disabled:false（卸载时已自动回退）。对照 0030（T 3.8）高 0.5：0030 domestic 3.5、permission 3.5，本插件 domestic 4.5（零海外服务依赖、中文优先 8 语种）、permission 4.0（工具面三档权限且不含永久删除能力）。",
+      "userReason": "供应链和代码层都干净：五层来源对得上、零运行时依赖、零外联、Apache-2.0 完整，功能全本地。留意的是永久删除撤不回、默认多给 Agent 四个归档工具，以及安装时会改写宿主的侧栏条目。",
+      "items": {
+        "scan": {
+          "score": 4.0,
+          "reason": "27 个 lib/*.js 全量静态扫描：eval( 0 / new Function 0 / node:vm 0 / shell:true 0 / postinstall 0 / .ssh 0 / credentials.yaml 0 / .credentials 0 / telemetry 0 / autoUpdate 0 / agent-default-model 0；运行时外联域 0（唯一 URL 字面量为 SVG 命名空间与 http://${host} 模板），261 处 https:// 全在 README/CHANGELOG/package.json；innerHTML 6 处全为固定 SVG 字符串、dangerouslySetInnerHTML 0；localStorage 2 处仅存 favoritesOnly 开关；child_process 仅 1 处 spawn(argv 数组、无 shell) 且路径严格白名单；fs.rm 5 处均有符号链接拒绝与目录归属校验。唯一自有路由 POST /api/michengai/dsh-archive-manager/open-in-explorer 走自定义头 x-michengai-archive-settings:1 + 回环 + sec-fetch-site:same-origin + Origin/Host 匹配 + body ≤64 KiB + 已注册工作区精确路径白名单，T-05 实测 15 例矩阵全符合预期；无自定义 RPC、无 WebSocket、无 CORS 头。扣 1.0：P2-1 不可逆删除与 P2-2 默认工具面。",
+          "userReason": "代码里没有动态执行、混淆或读凭据的动作，运行期一个外站都不连；打开系统目录的接口只放行已注册工作区、还要本机同源专用头。留意的是永久删除撤不回、默认多挂 4 个归档工具，以及安装时改写宿主侧栏条目。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "静态红线计数（phase1-supply-audit.md §7）",
+              "quote": "eval( 0 / new Function 0 / node:vm 0 / shell:true 0 / postinstall 0 / .ssh 0 / credentials.yaml 0 / telemetry 0 / autoUpdate 0（lib/*.js 全 27 文件）"
+            },
+            {
+              "type": "code",
+              "label": "lib/index.js:22–53、lib/explorer-path-policy.js:14–26",
+              "quote": "isTrustedLocalRequest: x-michengai-archive-settings: 1 + 回环 + sec-fetch-site: same-origin + Origin/Host 匹配 → 403；normalizeComparable(candidate) === targetComparable"
+            },
+            {
+              "type": "run",
+              "label": "T-05 /open-in-explorer 15 例矩阵（t05/matrix.txt）",
+              "quote": "合法同源+自定义头 200 {\"ok\":true,\"opened\":true,\"via\":\"spawn\"}；越界/穿越/相对/缺头/跨站/Origin:null/坏 JSON/超 64KiB 全 403；GET/OPTIONS 405 Allow: POST；ACAO 全 ABSENT"
+            }
+          ]
+        },
+        "permission": {
+          "score": 4.0,
+          "reason": "权限面收敛在自身会话域：不读 ~/.ssh、.credentials.yaml 或浏览器数据，localStorage 仅存 favoritesOnly 布尔开关，host settings 只写 ui-workspace-archive-manager 命名空间 3 个 volatile 设置（entryLocation / sidebarFavoriteStar / archiveToolsEnabled）；不写 ~/.dsh/.credentials.yaml 或用户全局配置文件。4 个工具按 read-only / workspace-write / Full access 三级分级，read-only 禁写、workspace-write 写入前弹原生确认卡片（无人值守拒绝时不执行），工具面明确不含永久删除；batch 用 planId（5 分钟有效、base64url cursor）+ 24 小时恢复冷却 + agent 资格过滤（排除外部 IM、非 rewind 来源、delegationDepth/subagentDepth > 0）。扣 1.0：P2-2 DEFAULT_ARCHIVE_TOOLS_ENABLED=true 默认挂载 4 工具、Full access 档可直接批量归档/恢复；P2-3 cordis.patch.yml 安装期强制 ui-workspace disabled:false（卸载时 sha 自动回退）；T-03 实测单条归档与恢复无二次确认弹窗（DIALOGS=[]），误操作不可拦截。",
+          "userReason": "工具权限分三档、只读档禁写、写入前要确认，插件也不碰凭据；扣分在默认开着四个归档工具、补丁会强制打开宿主 ui-workspace 条目，而且单条归档恢复不弹确认。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "lib/plugin-settings.js:9、lib/archive-tools.js:2–14,75–142",
+              "quote": "DEFAULT_ARCHIVE_TOOLS_ENABLED = true；4 工具 archive_list/archive_sessions/archive_history/archive_restore；排除外部 IM、origin 非 rewind、delegationDepth > 0、subagentDepth > 0；禁止强停与永久删除"
+            },
+            {
+              "type": "code",
+              "label": "README.zh-CN.md:135–140 权限边界与 cordis.patch.yml:1–16",
+              "quote": "read-only 禁止写入；workspace-write 写入前弹原生确认卡片；Full access 可直接批量归档/恢复；- id: ui-workspace / disabled: false"
+            },
+            {
+              "type": "run",
+              "label": "T-03 归档/恢复确认弹窗实测（t03/archive-step.txt、restore-step.txt）",
+              "quote": "CLICK_TO_SETTLE_MS=1326 / 1438；DIALOGS=[]（两次均无二次确认弹窗）"
+            }
+          ]
+        },
+        "supplyChain": {
+          "score": 4.5,
+          "reason": "五方闭合：tarball 811,831B，sha1 4fef71be3e020891202f66792b7479e5e7f66abb == dist.shasum，sha512-b64 pgxm74QdjiKO4cVGY+wcIyfEbXdmD+hejFNG2uZfYqFHUQdPnJG6wjpFj1E+vL3gAybpMAhm6d94e+QzX5V1zg== == dist.integrity，sha256 e78fee586d4023c94e87772e5534874517ce6e0d3b64f089f73a8772fb9e6d84；解包 58 文件 / 1,634,522B == dist.fileCount / unpackedSize；58/58 文件 git blob SHA1 与 MichengAI/dsh-archive-manager@main 树完全一致；gitHead 02c07d0c…ae82d == main HEAD == tag v1.12.1；SLSA v1 provenance（predicateType https://slsa.dev/provenance/v1，workflow publish.yml @ refs/tags/v1.12.1，subject sha512 hex 与 dist.integrity 相同，repository_id 1335569052）闭合。dependencies 为空（零运行时依赖、零传递供应链面），19 个 peer（3 个 optional），无 preinstall/install/postinstall/prepare，58 文件全 0644、无原生二进制与执行位；LICENSE 为 Apache-2.0 完整原文 11,324B / 201 行。扣 0.5：commit 未做 GPG 签名、50 条 GitHub Release 全 0 assets、LICENSE Appendix 模板未填，以及生态层 preflight 把站内 slug 误拼为无 scope 的 dsh-archive-manager@1.1.1（jasonrale 的 MIT 7★ 同名不同源项目，属 catalog 映射问题、不计本包投毒）。",
+          "userReason": "npm 包、GitHub 源码、tag、SLSA 源证明五层完全对得上，零运行时依赖、没有安装脚本、许可证是完整 Apache-2.0；扣分在提交没签名、Release 没挂产物，以及站点把 slug 映射成了另一个作者的无 scope 同名包。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "tgz-hash-mc.json / blob-compare-mc.txt（phase1-supply-audit.md §2–§3）",
+              "quote": "811831 B；sha1=4fef71be3e020891202f66792b7479e5e7f66abb；sha256=e78fee586d4023c94e87772e5534874517ce6e0d3b64f089f73a8772fb9e6d84；MATCH 58 / 58; MISMATCH 0；gitHead == main HEAD == tag v1.12.1"
+            },
+            {
+              "type": "code",
+              "label": "npm-provenance-1.12.1.json / provenance-summary.txt",
+              "quote": "predicateType: https://slsa.dev/provenance/v1；workflow MichengAI/dsh-archive-manager/.github/workflows/publish.yml @ refs/tags/v1.12.1；subject sha512 hex == dist.integrity；repository_id 1335569052"
+            },
+            {
+              "type": "doc",
+              "label": "pkg-mc/package/LICENSE L1–3、package.json",
+              "quote": "Apache License / Version 2.0, January 2004；11,324 B / 201 行；\"dependencies\" 缺（零运行时依赖）；无 preinstall/install/postinstall/prepare"
+            }
+          ]
+        },
+        "domestic": {
+          "score": 4.5,
+          "reason": "功能本体完全本地：0 个运行时外联域、0 遥测、0 自动更新、0 海外云服务与 Google 依赖；8 条 T 全程业务请求仅 127.0.0.1:3095（externalHosts=[]、nonLocalRequests=[]、blockedExternal=[]），唯一外部请求为插件详情页 README 静态徽章 img.shields.io 6 次（静态 SVG、无凭据参数）；中文优先：README.zh-CN.md 16,708B + README ×10 语种 + locale/*.json 8 语种 + 中文界面与中文报错文案（「已拒绝非本机同源请求。」「仅允许打开已注册的工作区目录。」「没有符合筛选条件的聊天」）。扣 0.5：代码与包托管在 GitHub/npm 海外源，国内拉取需可访问这两个源；README 含一段面向 AI 代理的安装提示词。对照 0031 domestic 3.0（核心强依赖 Google 与 agy/代理），本插件无海外服务依赖，高 1.5 属形态差异。",
+          "userReason": "作者和文档都是中文优先，界面也是中文，功能纯本地不连任何海外服务也没有遥测；扣分只在代码托管在 GitHub/npm，国内装包要能访问这两个源。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "static-scan-mc.txt 外联域清单（phase1-supply-audit.md §8）",
+              "quote": "运行时外联域 = 0；lib/*.js 唯一 URL 字面量为 http://www.w3.org/2000/svg 与 http://${host}；https:// 261 处全在 README/CHANGELOG/package.json"
+            },
+            {
+              "type": "doc",
+              "label": "README.zh-CN.md、locale/*.json ×8",
+              "quote": "16,708 B 中文 README；简体中文/English/日本語/Español/Français/Deutsch/Русский/Português 界面；中文报错「已拒绝非本机同源请求。」"
+            },
+            {
+              "type": "run",
+              "label": "T-01..T-08 抓包（t05/matrix.txt、t06/result-t06.json 等）",
+              "quote": "hosts=[[\"127.0.0.1:3095\",59]]；nonLocalRequests=[]、externalHosts=[]；仅详情页 README 徽章 img.shields.io ×6"
+            }
+          ]
+        }
+      }
+    },
+    "reliability": {
+      "reason": "R = (install 4.5 + stability 4.0 + errorHandling 4.0 + reversibility 4.0) / 4 = 4.125 → 4.1。两 profile 一次装成（headless 5,760ms / web 2,083ms，stderr 0B，无需版本豁免）；3 次重启 ready 1,000/1,500/2,500ms + 2 轮 reload DOM 1,259/1,305ms + headless dump-config 438 行 14,176B 两轮 IDENTICAL + T-08 两次干净复跑 usage 6,404 tok 完全一致 + T-03 归档/恢复内容字节 0 变化；失败输入给出明确中文 403/405 回执与空态文案；卸载 exit 0 / 60ms，配置与 dump-config 与装前 byte-identical，手工归位 pnpm 元数据层后终态 60 项断言 ALL_GREEN。扣分：pnpm 12 自动写 pnpm-workspace.yaml minimumReleaseAgeExclude（R-01）、16 peer issues（R-02）、卸载瞬间 pnpm 元数据层两条条目与空作用域目录需手工清一次、永久删除与批量工具实调未测。对照 0030（R 3.6）高 0.5、0031（R 3.8）高 0.3：0031 install 4.5 但 stability 3.0 / reversibility 3.5，本插件 stability 4.0（3 次一致）且 reversibility 4.0（配置逐位复原 + 60 项断言全绿）。",
+      "userReason": "装卸都在几秒内，配置能逐位退回装前的样子，反复重启和复跑结果一致；扣分在 pnpm 会偷偷改工作区文件并报 16 个 peer 不匹配，卸载瞬间还留两条元数据记录要手工清。",
+      "items": {
+        "install": {
+          "score": 4.5,
+          "reason": "两 profile plugin add 一次装成：headless exit 0 / 5,760ms（Packages: +1 100% downloaded，node_modules 44K/2 → 1.8M/61）、web exit 0 / 2,083ms（+1 100% reused，40K/2 → 1.8M/61），stderr 均 0B、无 pnpm approve 阻塞、无需版本豁免（未生成 compatibility.json）；engines.dsh '>=0.2.2-rc.1 <0.5.0-0' 覆盖 0.3.0-rc.4，engines.node '^22.19.0 || >=24.0.0' 满足 v24.22.3；README 列出 9 个已验证里程碑版本；dump-config web 1,444→1,450 行、headless 435→438 行，各只新增 1 个顶层 id ui-workspace-archive-manager。扣 0.5：pnpm 12 自动写 pnpm-workspace.yaml minimumReleaseAgeExclude（R-01，+44B×2，文档未提示）与 pnpm peers check 报 16 个 @deepseek-ai/* peer 不满足（R-02，Phase 2 实测无功能异常）；headless 侧因插件 platform: web 报 entry \"ui-workspace\" not found（R-03，作用域事实不计缺陷）。",
+          "userReason": "一条命令装得上，版本区间写得清楚也不需要冒险豁免；只是 pnpm 会自己改工作区文件、还提示 16 个 peer 不匹配，无头模式装它会多一条警告。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "logs/03-install.out、add-official-{headless,web}.out",
+              "quote": "headless exit 0 / 5,760ms / Packages: +1 (100% downloaded) / stderr 0B；web exit 0 / 2,083ms / Packages: +1 (100% reused) / stderr 0B；node_modules 44K/2 → 1.8M/61"
+            },
+            {
+              "type": "code",
+              "label": "package.json engines / README.zh-CN.md 安装段",
+              "quote": "\"engines\": {\"dsh\": \">=0.2.2-rc.1 <0.5.0-0\", \"node\": \"^22.19.0 || >=24.0.0\"}；已验证覆盖 0.2.2-rc.1…0.4.0-alpha.2 共 9 个里程碑"
+            },
+            {
+              "type": "run",
+              "label": "install/diff-dumpconfig-{headless,web}.txt",
+              "quote": "web 1,444→1,450 行、headless 435→438 行，各 +1 顶层 id ui-workspace-archive-manager；headless stderr 76B entry \"ui-workspace\" not found"
+            }
+          ]
+        },
+        "stability": {
+          "score": 4.0,
+          "reason": "重复阶梯达标（≥3 次一致才给 4.0）：3 次 web 重启 ready 1,000 / 1,500 / 2,500ms，匿名 GET / 401、?token= → 303 + HttpOnly/SameSite=Strict cookie，崩溃标记 0；2 轮 reload DOM 1,259 / 1,305ms 且 textLen 234、visEls 26 完全一致；headless dump-config 438 行 / 14,176B 两轮逐字节 IDENTICAL；T-08 两次干净复跑 headless rc=0、3,139 / 3,491ms、usage input 258 + output 2 + cacheRead 6,144 = 6,404 tok 完全一致，web reload 1,263 / 1,305ms consoleErr 0；T-03 归档 1,326ms / 恢复 1,438ms 且会话日志 18,464B 与 projcache 11,672B 字节不变；终态基线逐文件 diff 0（sessions 346/346、projcache 179/179、workspace.json 5,294B、凭据 44,070B）。全程 consoleErr 0 / pageErr 0 / fatal 0 / 无 EXIT 124、7 条后台 exit 15 为主动 SIGTERM 非崩溃。扣 1.0：未达 4.5+ 所需更多轮次与批量失败面；永久删除与批量工具路径未跑，T-04 首轮 186,433ms 作废、T-05 UI 侧两轮各 30,000ms 超时作废。",
+          "userReason": "反复重启、重载和复跑结果都对得上、没崩过；扣分在批量和失败面没跑够轮次，筛选控件重叠导致首轮超时作废。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t01/result-t01.txt、t01/reload-result.txt",
+              "quote": "ready ~1000/1500/2500ms；reload DOM 1259/1305ms textLen=234 visEls=26；158 请求全 127.0.0.1:3095；dump-config ×2 438 行 14176B IDENTICAL"
+            },
+            {
+              "type": "run",
+              "label": "t08/residual-inventory.txt、t08/t08-reload-result.txt",
+              "quote": "headless 2 轮 3,139/3,491ms usage 6404 tok 一致；web reload 1,263/1,305ms；FINAL_VS_AFTER_INSTALL=IDENTICAL×2；residual_procs=[]"
+            },
+            {
+              "type": "run",
+              "label": "phase2-runtime.md §3 稳定性重复阶梯",
+              "quote": "3 次重启 + 2 轮 reload + headless 2 次干净复跑 usage 一致 + T-03 闭环确定性；失败面/作废轮均收敛，未达 4.5+ 所需轮次"
+            }
+          ]
+        },
+        "errorHandling": {
+          "score": 4.0,
+          "reason": "已测失败面给出可理解中文回执：/open-in-explorer 矩阵中缺头/头值 0/跨站/跨源/Origin:null → 403「已拒绝非本机同源请求。」，越界路径 /etc/passwd、目录穿越、相对路径 → 403「仅允许打开已注册的工作区目录。」，非 POST → 405 且 Allow: POST，坏 JSON 与超 64 KiB 体 → 403；面板侧无匹配搜索给「没有符合筛选条件的聊天」空态、已归档 0 条给「暂无已归档会话」、闲置预览 0 时按钮 disabled、诊断横幅把 47 个孤立目录逐条列出（原目录已不存在 / 原目录仍在本地 + 路径 + 条数 + 体积）并给「恢复工作区 / 清理残留」两条处置路径；16 peer issues 警告下 T-01..T-05 功能无异常。扣 1.0：未测断网、会话目录权限不足、磁盘写满等宿主级失败；批量操作「单项失败跳过并只重试失败项」分支未实测；D-16 隐藏 combobox 造成 T-04 首轮 5×30s 超时（计入 ioClarity，不重复扣）。",
+          "userReason": "报错和空态都是中文、路径不对会说清只允许已注册工作区、孤立目录还逐条列出来；扣分在断网和权限不足这类宿主失败没测过，批量里某一项失败的重试分支也没跑。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t05/matrix.txt（補 cookie 后有效轮 15 例）",
+              "quote": "GET/OPTIONS 405 Allow: POST；POST_no_header / header0 / cross_site / cross_origin / origin_null / invalid_json / over_64KiB / outside_etc / traversal / relative 全 403；合法同源 200；ACAO 全 ABSENT"
+            },
+            {
+              "type": "run",
+              "label": "t04/result-t04-clean.txt",
+              "quote": "只看收藏 0 行 + 没有符合筛选条件的聊天；只看收藏+按项目筛选 dsh-live 0 行；CONSOLE_ERR=0 PAGE_ERR=0"
+            },
+            {
+              "type": "run",
+              "label": "t06/result-t06.json",
+              "quote": "诊断横幅 47 个未关联目录、共 53 条会话约 3.3MB，逐条标注原目录状态与「清理残留 / 恢复工作区」；consoleErrors=[]、consoleWarnings=[]、pageErrors=[]"
+            }
+          ]
+        },
+        "reversibility": {
+          "score": 4.0,
+          "reason": "卸载路径可用且配置层逐位复原：两 profile plugin remove 均 exit 0、pnpm 60ms、Packages: -1、stderr 空；包目录移除、node_modules 1,622,190B/61 → 2,281B/2、.pnpm entries=0；卸载瞬间残留 pnpm 元数据层两条条目（pnpm-workspace.yaml 与 .pnpm-workspace-state-v1.json 各 1 条）与 node_modules/@michengai/ 空作用域目录（pnpm 行为，与 0030 的 @resvg 空目录同类），手工归位后终态 60 项断言全绿（PASS=60 / FAIL=0 / ALL_GREEN=YES）：michengai refs in ~/.dsh = 0、pnpm-workspace.yaml has no plugin = 0、.pnpm-workspace-state has no plugin = 0、@michengai absent；cordis.patch.yml 两 profile 与装前 byte-identical 且不含 ui-workspace 行（安装期强制 patch 行随卸载自动回退）、package.json / pnpm-lock.yaml / dump-config（web 51,814B b599cf1c4e97 / headless 14,064B 59e2cda3a2d0）均与装前 byte-identical；sessions 346/173/24,502,125B EXACT_MATCH、projcache 179/2,427,402B EXACT_MATCH、workspace.json 5,294B 891f86fc6001、credentials 44,070B 5eb9733fe3c4；archive_manager_journal_v1.json absent、3095 http 000、listeners 0、dsh host processes 0。扣 1.0：pnpm 元数据层两条条目与空作用域目录需手工清一次（非插件自动清理）、优雅 dispose 是否自动清除归档 journal 未验证（停服走 SIGTERM）。",
+          "userReason": "卸载命令 60 毫秒就完成，包、配置文件和补丁行都回到装前的样子；扣分在卸载瞬间 pnpm 那边还留着两条依赖记录和一个空目录要手工清，归位后终态 60 项断言全绿。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "logs/12-remove-headless.stdout、12-uninstall.out",
+              "quote": "Packages: -1；Done in 60ms using pnpm v12.31.0；exit_code=0 stderr_bytes=0；plugin dir REMOVED；.pnpm entries=0"
+            },
+            {
+              "type": "run",
+              "label": "logs/14-residual-classify.out、15-baseline-diff.out",
+              "quote": "卸载瞬间 pnpm-workspace.yaml 第 8/9 行与 .pnpm-workspace-state-v1.json 各 1 条 michengai 条目、node_modules/@michengai/ entries=0 bytes=0；cordis.patch.yml / package.json / pnpm-lock.yaml 与装前 IDENTICAL"
+            },
+            {
+              "type": "report",
+              "label": "终态 60 项断言（PASS=60 / FAIL=0 / ALL_GREEN=YES）",
+              "quote": "michengai refs in ~/.dsh = 0；dump-config web b599cf1c4e97 / headless 59e2cda3a2d0 与装前 IDENTICAL；sessions 346/173 EXACT_MATCH；projcache 179 EXACT_MATCH；journal absent；3095=000、listeners 0、dsh host processes 0"
+            }
+          ]
+        }
+      }
+    },
+    "adaptability": {
+      "reason": "A = (boundary 4.0 + trigger 4.0 + ioClarity 3.5 + scenarioMatch 4.5) / 4 = 4.0。README 逐条写明能力边界（归档与永久删除区别、不可撤销、撤回仅当前管理页有效、三档权限与自动排除名单、planId 5 分钟有效、24 小时恢复冷却、正文检索不含工具输出/附件/推理/系统消息、不建持久全文索引、补检最近 200 条且超时不提示「未扫完」、不内置静默后台调度器）；入口与负样本实测不误触（T-07 0 次 archive_* 调用、已归档 0→0）；会话归档/恢复/收藏/孤立目录诊断与真实高频场景高度契合。扣分：两个筛选 combobox 被渲染为 aria-hidden=true 且与搜索框重叠导致自动化首轮 5×30s 超时（D-16），工具输出字段结构未文档化，默认入口仅在设置且 headless 侧未激活（作用域事实不计缺陷）。",
+      "userReason": "入口位置好找、负样本不会乱归档，会话管理这套场景正是要解决的问题；扣分在两个筛选下拉被藏起来还跟搜索框重叠，工具输出格式也没写全。",
+      "items": {
+        "boundary": {
+          "score": 4.0,
+          "reason": "README 边界披露具体且与代码核对一致：归档 vs 永久删除区别（归档可随时恢复、永久删除无法撤销且清除日志/缓存/附件、不删项目工作目录）、撤回本次归档仅在当前管理页未关闭或刷新前有效且不恢复已删除会话、4 工具权限三档与自动排除清单（收藏/置顶/当前打开/运行中/等待交互/活跃子代理/24 小时冷却/外部 IM/定时任务自身会话）、工具不会强停任务也不含永久删除、正文检索只含用户与助手消息不含工具输出/附件/推理/系统消息、宿主侧栏整词短语匹配对中文分词有限、插件只补检最近 200 条未归档普通会话且超时静默不提示未扫完、不内置静默后台调度器需配合定时任务插件。扣 1.0：能力边界散落在使用指南/注意事项多节而未设独立边界段；web-only 作用域与 headless 侧 entry pending 未在安装段写明；单条归档/恢复无二次确认弹窗，误操作不可拦截。",
+          "userReason": "能做什么不能做什么写得很细，连检索只覆盖哪 200 条、超时也不提示都说清楚了；扣分在它只在网页端有面板，无头模式下四个工具根本没挂上，文档也没把这条限制写明。",
+          "evidence": [
+            {
+              "type": "doc",
+              "label": "README.zh-CN.md 使用指南 / 注意事项 / 常见问题",
+              "quote": "永久删除无法撤销，会彻底清除该会话的日志、缓存与附件（不会删除你的项目工作目录）；「撤回本次归档」仅在当前管理页面未关闭或刷新前有效；正文搜索不含工具输出、附件、推理或系统消息；补检最近 200 个未归档普通会话且超时不提示「未扫完」"
+            },
+            {
+              "type": "code",
+              "label": "lib/archive-tools.js:2–14,73–142、lib/archive-policy.js",
+              "quote": "权限三档 read-only / workspace-write / Full access；自动排除收藏、置顶、当前打开、运行中、等待交互、活跃子代理、24 小时冷却、外部 IM、定时任务自身会话；禁止强停与永久删除"
+            },
+            {
+              "type": "run",
+              "label": "phase2-runtime.md §0.1 门控与配置判定",
+              "quote": "无会话预设门控；按 profile 服务依赖激活，headless pending (waiting for services: webServer, workspaceRegistry)，4 个归档对话工具仅 web 可见"
+            }
+          ]
+        },
+        "trigger": {
+          "score": 4.0,
+          "reason": "触发面明确且负样本实测不误触：入口固定在「账号菜单 → 更多 → 设置 → 归档会话」，插件详情页可切「两边显示 / 仅侧边栏 / 仅设置」（默认仅设置）、侧栏星标「全部显示 / 仅已收藏 / 完全隐藏」与「启用归档对话工具」开关；T-07 负样本在 headless 与 web 同文案「只回复两个字：OK。不要调用任何工具」两次均返回 OK，0 次 archive_* 调用、已归档清单 0→0、0 外网副作用，默认模型未被改写（web 在 TokenPlus overlay 下仍为 DeepSeek V4.1 Flash (TokenPlus)）。扣 1.0：默认入口仅在设置、首页侧栏无「已归档」图标，需手动切换；headless 侧插件 pending、4 个工具不可见（作用域事实）；4 个工具默认开启并按权限档挂载，其他场景存在潜在介入面。",
+          "userReason": "入口位置固定好找、开关也能自己挑，问它别乱动时它确实没去归档任何东西；扣分在无头模式下不生效，首页侧栏默认也看不到图标。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t07/result-t07-web.txt、t07/hl1.out",
+              "quote": "CHAT wallMs=2869 done=true status=OK；BEFORE_ARCHIVE rows=0 / AFTER_ARCHIVE rows=0；0 次 archive_* 调用；CONSOLE_ERR=0 PAGE_ERR=0"
+            },
+            {
+              "type": "code",
+              "label": "lib/plugin-settings.js:6、lib/host-install.js:24–58",
+              "quote": "DEFAULT_ENTRY_LOCATION = 'settings'；DEFAULT_ARCHIVE_TOOLS_ENABLED = true；按 archiveToolsEnabled 挂载 4 个对话工具"
+            },
+            {
+              "type": "run",
+              "label": "t02/result-t02.txt、t02/plugin-config-dom.json",
+              "quote": "入口展示位置三选（两边显示/仅侧边栏/仅设置，默认仅设置）、侧栏收藏星标三选、启用归档对话工具 aria-checked=true"
+            }
+          ]
+        },
+        "ioClarity": {
+          "score": 3.5,
+          "reason": "参数与输出语义在 README 中逐条列出：archive_list 支持 state workspaces/unarchived/archived/idle 并返回 5 分钟有效 planId（只读试算不写入）、archive_sessions 提交 planId 执行并支持 partial/notStarted 幂等重放、archive_history 查批次记录、archive_restore 先 preview 再 execute 且恢复后进入 24 小时冷却；面板字段固定（标题、时间戳、收藏态、归档态、所属目录、未归档/已归档/隐藏占位/子代理条数与约 X KB 体积估算），空态与筛选无匹配文案明确。扣 1.5：D-16「收藏筛选」「查找范围」两个 combobox 被宿主渲染为 aria-hidden=true tabindex=-1 且与 dsham_searchField 重叠在同一点位（elementFromPoint(591,331) 命中搜索框），T-04 首轮 5×30s 超时作废 186,433ms，实际可用控件为「视图选项」「按项目筛选」；4 个工具的 JSON 输出字段结构未逐字段文档化且本次 0 次实调；正文检索进度 40/171 但超时静默不提示未扫完。",
+          "userReason": "工具参数和面板字段都写得出形状、返回也说得清；扣分在两个筛选下拉被藏起来还和搜索框叠在一起、正文检索扫了多少也不告诉你。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t04/result-t04.txt、phase2-runtime.md §4 作废轮次 1",
+              "quote": "收藏筛选/查找范围 combobox aria-hidden=true tabindex=-1 与 dsham_searchField 同处 (543,315.5)；elementFromPoint(591,331) 命中搜索框；Playwright 5 次 30s 超时，作废 186,433ms"
+            },
+            {
+              "type": "doc",
+              "label": "README.zh-CN.md 自然语言与定时任务归档",
+              "quote": "archive_list(state=idle) 返回 5 分钟有效 planId；archive_sessions 提交 planId；archive_restore 先 preview 再 execute；恢复后 24 小时冷却；partial/notStarted 同 planId 重放"
+            },
+            {
+              "type": "run",
+              "label": "t04/result-t04-clean.txt",
+              "quote": "视图选项=只看收藏 / 按项目筛选=dsh-live 0 行 + 没有符合筛选条件的聊天；正文检索进度 40 / 171；TOTAL wallMs=39485"
+            }
+          ]
+        },
+        "scenarioMatch": {
+          "score": 4.5,
+          "reason": "与真实高频场景高度契合：会话列表膨胀是 DSH 长期使用的固有问题，插件把「归档/恢复/收藏/批量整理/孤立目录找回」做成一条完整链路——T-03 单条归档 1,326ms、恢复 1,438ms 且内容字节 0 变化；T-02 未归档 171 条、工作区未关联历史 48 条；T-06 诊断出 47 个未关联目录残留（共 53 条会话、约 3.3MB）并逐条给处置动作；与宿主内置能力是补充关系（宿主侧栏搜索仅整词短语匹配，正文检索由插件补检），不重复造轮子；入口三选与星标三档适配不同使用习惯。扣 0.5：Full access 下批量归档/恢复的工具级实调未跑（为保护 173 条基线会话），该路径收益未量化。",
+          "userReason": "正是会话越攒越多、旧对话找不到、目录残留一堆这几件事的工具，归档后随时能恢复且内容一字不差；扣分在完全访问档下的批量操作这次没敢在真实会话上试。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t03/archive-step.txt、restore-step.txt",
+              "quote": "CLICK_TO_SETTLE_MS=1326 / 1438；已归档 0→1→0；session.v4.jsonl.zstd 18,464B 05de89846374 与 projcache 11,672B c9f5fc9f6b90 归档前后字节一致"
+            },
+            {
+              "type": "run",
+              "label": "t02/result-t02.txt、t06/result-t06.json",
+              "quote": "未归档 171 条、已归档 0（暂无已归档会话）、工作区 0/48；诊断横幅「发现 47 个未关联工作区的目录残留（共 53 条会话 · 约 3.3 MB）」"
+            },
+            {
+              "type": "doc",
+              "label": "README.zh-CN.md 功能概览与注意事项",
+              "quote": "归档与恢复、全文检索与快速预览、收藏与闲置整理、自然语言与定时任务归档、侧栏快捷菜单与跨工作区移动、孤儿子代理清理与永久删除；官方侧栏搜索正文补充最近 200 条"
+            }
+          ]
+        }
+      }
+    },
+    "convention": {
+      "reason": "C = (structure 4.0 + docs 4.5 + progressive 4.0 + versioning 4.5) / 4 = 4.25 → 4.3。manifest 完整（manifestVersion 1、bundle.patch、client.inject 7 项 + platform web、exports 子路径映射、files 白名单、engines.node/engines.dsh、peerDependencies 19 项含 3 项 optional）；目录分层清楚（27 个 lib/*.js、8 个 locale、7 个图片资产、README ×10、CHANGELOG ×2、LICENSE、cordis.patch.yml），58 文件全 0644、无原生二进制与失联文件；README ×10 语种 + 165KB 双语 CHANGELOG 与实现默认值逐条核对一致（entryLocation=settings、sidebarFavoriteStar=all、archiveToolsEnabled=true）；125 个版本、语义化版本、旧宿主对应插件版本与 0.5.0 版本门说明齐备。扣分：发布 tarball 内 lib/client.js 为 455,384B minified bundle、安装段只给 --profile web 未写明 web-only 作用域、50 条 GitHub Release 全 0 assets、commit 未做 GPG 签名。对照 0030/0031（C 均 3.8）高 0.5：本插件多语种文档、CHANGELOG 体量与兼容矩阵明显更完整。",
+      "userReason": "包结构规整、字段齐全，文档有 10 种语言和很厚的中英更新日志，还写清了老版本该留在哪个版；扣分在前端包是压缩过的、Release 页没挂产物、提交没签名。",
+      "items": {
+        "structure": {
+          "score": 4.0,
+          "reason": "package.json 6,551B 字段完整：name/version/type/packageManager/main/exports（. / ./workspace / ./projcache / ./host / ./client / ./icon / ./package.json / ./locale/*.json）/files 白名单/scripts/peerDependencies 19 项（3 项 optional）/engines.node '^22.19.0 || >=24.0.0' 与 engines.dsh '>=0.2.2-rc.1 <0.5.0-0'/dsh.manifestVersion 1 + bundle.patch ./cordis.patch.yml + client.inject 7 项 + platform web/license/author/repository/homepage/bugs/keywords/publishConfig/icon；58 文件按 lib/（27 个 JS 模块，按职责拆为 workspace/archive-service/session-move/sidebar-entry/archive-tools/archive-policy/native-explorer/explorer-path-policy/host-install/index 等）、assets/、locale/（8 语种）、README ×10、CHANGELOG ×2、LICENSE、cordis.patch.yml 分层；全 0644、无执行位、无 .node/.so/.exe、无失联文件。扣 1.0：发布包内 lib/client.js 为 455,384B minified bundle 混入 lib/ 源码目录，src/ 与 test/ 不随 tarball 分发，外部逐行审计前端逻辑受限。",
+          "userReason": "manifest 字段齐全、目录分层清楚、导出按模块拆开，没有原生二进制或失联文件；扣分在发布包里塞了压缩后的前端包，源码树不随包走。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "package.json（6,551 B）",
+              "quote": "\"manifestVersion\": 1；\"bundle\": {\"patch\": \"./cordis.patch.yml\"}；\"client\": {\"inject\": [7 项], \"platform\": \"web\"}；exports 8 条子路径；files 白名单"
+            },
+            {
+              "type": "code",
+              "label": "sizes-mc.txt / tar-mc-tzvf.txt",
+              "quote": "58 文件 / 1,634,522 B；lib/client.js 455,384 B（36 行 minified）；lib/workspace.js 82,548 B；lib/archive-service.js 41,593 B；全 0644"
+            },
+            {
+              "type": "code",
+              "label": "pkg-mc-files.txt",
+              "quote": "27 个 lib/*.js、10 个 README、2 个 CHANGELOG、LICENSE 11,324 B、package.json 6,551 B、cordis.patch.yml 924 B、8 个 locale/*.json、7 个静态资产"
+            }
+          ]
+        },
+        "docs": {
+          "score": 4.5,
+          "reason": "文档体量与覆盖度高且与实现逐条核对一致：README ×10 语种（README.zh-CN.md 16,708B）含功能概览、界面预览、安装（宿主支持范围与 9 个已验证里程碑、反向代理前缀部署）、插件配置（4 项开关及三选枚举与默认值）、使用指南 20 行操作表、4 工具语义与权限边界、注意事项 9 条、常见问题（含安装后找不到入口的 dump-config 排查命令）、源码安装、许可证与生态说明；CHANGELOG ×2（85,345 + 79,130 B）；locale ×8。运行时实测默认值与文档一致（entryLocation=settings、sidebarFavoriteStar=all、archiveToolsEnabled=true），诊断文案与撤回条文案逐字吻合。扣 0.5：安装段只给 --profile web 命令并写「请按实际环境替换」，未写明插件 platform: web 装入 headless 会 pending 且报 entry \"ui-workspace\" not found；README 含一段面向 AI 代理的安装提示词（P2-info-6）。",
+          "userReason": "十个语种加详细更新日志，安装、开关、工具语义、权限档位都写清了且和代码对得上；扣分在没写清它只能装在网页端，无头模式装它会多一条警告。",
+          "evidence": [
+            {
+              "type": "doc",
+              "label": "README.zh-CN.md（16,708 B）与 CHANGELOG ×2（164,475 B）",
+              "quote": "安装命令 dsh plugin --profile web add @michengai/dsh-archive-manager@latest --registry=https://registry.npmjs.org/；配置枚举与默认值；使用指南 20 行；注意事项；常见问题 dump-config 排查"
+            },
+            {
+              "type": "run",
+              "label": "t02/result-t02.txt、t02/plugin-config-dom.json",
+              "quote": "插件配置 3 开关全 true、入口默认「仅设置」、星标默认「全部显示」，与 lib/plugin-settings.js 与 README 默认值一致"
+            },
+            {
+              "type": "run",
+              "label": "t03/archive-step.txt 撤回条文案与 README 对照",
+              "quote": "「撤回本次归档（1）」「仅保留本次打开管理页期间最近一批归档；关闭页面或刷新后清除。撤回不会恢复已删除的会话。」与 README 逐字吻合"
+            }
+          ]
+        },
+        "progressive": {
+          "score": 4.0,
+          "reason": "渐进披露层次清楚：README 按「功能概览 → 界面预览 → 安装 → 插件配置 → 使用指南 → 自然语言与定时任务归档 → 注意事项 → 常见问题 → 从源码安装（<details> 折叠）→ 产品生态」展开，基础上手路径短（安装后重启并硬刷新，打开设置→归档会话即可使用），高级项（planId/24 小时冷却/Full access 权限/定时任务示例/反向代理）后置；面板按已归档/未归档/工作区三页签分层，空态给「暂无已归档会话」，闲置整理先用「预览闲置归档（0）」给候选，诊断横幅先给汇总再折叠逐条明细，配置项三选与开关自解释，插件详情页带「重新检查」与「已是最新版本 / 上次检查于」状态。扣 1.0：D-16 两个筛选 combobox 被隐藏重叠，实际可用控件与文档描述不一致；永久删除与清理残留等高危操作与普通筛选同层展示。",
+          "userReason": "空态有提示、筛选拆成几个独立控件、批量前先给预览、残留清单先汇总再展开；扣分在有两个筛选框被藏起来还和搜索框重叠，高危删除跟普通筛选摆在同一层。",
+          "evidence": [
+            {
+              "type": "doc",
+              "label": "README.zh-CN.md 章节结构",
+              "quote": "功能概览 → 界面预览 → 安装 → 插件配置 → 使用指南 → 自然语言与定时任务归档 → 注意事项 → 常见问题 → 从源码安装（<details> 折叠）"
+            },
+            {
+              "type": "run",
+              "label": "t02/result-t02.txt、t06/result-t06.json",
+              "quote": "三子标签已归档 0（暂无已归档会话）/未归档 171/工作区 0+48；诊断横幅先汇总 47 个目录再逐条展开；「预览闲置归档（0）」disabled"
+            }
+          ]
+        },
+        "versioning": {
+          "score": 4.5,
+          "reason": "版本治理规范：npm 125 个版本（0.1.0 → 1.12.1）、dist-tags 仅 latest: 1.12.1、100 tag / 50 release、语义化版本；gitHead 02c07d0c…ae82d == main HEAD == tag v1.12.1，npm 发布 12:18:52Z 晚于 main commit 12:10:40Z；CHANGELOG ×2 随包分发（85,345 + 79,130 B）；README 明确宿主兼容矩阵与版本迁移口径（0.2.2-rc.1 之前不再支持、0.2.0-rc.1～0.2.1-rc.5 用户留在 1.3.7、0.1.x 用户装 1.0.20、0.5.0 破坏性更新由版本门自动拦截）并列出 9 个已验证里程碑；engines.dsh 区间与 README 徽章「DSH 支持至 0.4.0-alpha.2」一致；插件详情页「重新检查」显示「已是最新版本 / 上次检查于 13:48」。扣 0.5：50 条 GitHub Release 均 0 assets，无独立发布产物摘要可与 npm tarball 交叉核对；commit 未做 GPG 签名（OIDC provenance 已闭合）。",
+          "userReason": "改了什么、哪个宿主版本该装哪个插件版本、什么时候会被版本门拦住都写清了；扣分在 Release 页没有可交叉核对的产物，提交也没做签名。",
+          "evidence": [
+            {
+              "type": "code",
+              "label": "npm-view-mc-1.12.1.json / gh-mc-tags.json / gh-mc-releases.json",
+              "quote": "125 版本 0.1.0→1.12.1；dist-tags latest: 1.12.1；100 tag / 50 release 均 assets 0；1.12.1 发布 2026-12-26T12:18:52.269Z"
+            },
+            {
+              "type": "doc",
+              "label": "README.zh-CN.md 安装段与插件详情页状态",
+              "quote": "0.2.2-rc.1 之前早期宿主不再支持；0.2.0-rc.1～0.2.1-rc.5 请留在 1.3.7；0.1.x 用户请安装 1.0.20；0.5.0 破坏性更新将由版本门自动拦截；已验证覆盖 9 个里程碑"
+            },
+            {
+              "type": "code",
+              "label": "gh-mc-head-commit.json / sizes-mc.txt",
+              "quote": "chore: release 1.12.1；verification.verified=false (unsigned)；CHANGELOG.md 85,345 B + CHANGELOG.zh-CN.md 79,130 B"
+            }
+          ]
+        }
+      }
+    },
+    "effectiveness": {
+      "reason": "E = (completion 4.0 + gain 4.0 + cost 4.0 + delight 4.0) / 4 = 4.0。8 条 T 全 pass（manualIntervention 全 false）：T-03 核心归档/恢复闭环实测成功且内容字节 0 变化、基线逐文件复原断言通过；T-01/T-08 启动与干净复跑一致，T-05 路由矩阵与 T-06 失败面收敛；收益具体（171 条未归档会话、正文检索进度 40/171、47 个孤立目录共 53 条会话约 3.3MB 诊断、1.3s 归档与 1.4s 恢复）；成本轻（安装 2–6s、卸载 60ms、1.8MB、单轮 6,404 tok、0 业务外联）；细节含撤回条、逐条诊断明细与 24 小时冷却。扣分：README 主打的自然语言/定时任务批量归档路径（4 个 archive_* 工具）本次 0 次实调、永久删除与清理残留按红线未测、详情页 6 次外域徽章请求、D-16 隐藏控件致 T-04 首轮作废、单条归档/恢复无二次确认。对照 0030（E 4.0）持平，0031（E 3.6）高 0.4：0031 核心能力受 Google/agy 前置阻断，本插件核心闭环实机坐实。",
+      "userReason": "归档、恢复、收藏、搜索、目录残留诊断这些活儿都真的跑通了，收益看得见；扣分在破坏性操作没测、归档不弹二次确认、详情页会去拉外站徽章。",
+      "items": {
+        "completion": {
+          "score": 4.0,
+          "reason": "固定任务集 8/8 全 pass 且逐项有产物与断言：T-01 启动 3 次 + reload 2 轮 + dump-config 2 轮 IDENTICAL；T-02 面板三子标签（已归档 0 / 未归档 171 / 工作区 0+48）；T-03 自建隔离会话 session-9c35f144 完成「归档 → 已归档 1 行 → 恢复 → 未归档复原 1 行」，归档 1,326ms / 恢复 1,438ms 且 DIALOGS=[]，会话日志 18,464B 与 projcache 11,672B 字节不变，写前完整备份、测后 SESSIONS_EXACT_MATCH（346/346、173 目录）/ PROJCACHE_EXACT_MATCH（179/179）/ workspace.json 5,294B 891f86fc6001068ea7bfabc2 / 凭据 44,070B 5eb9733fe3c4aff23b7e6b3a，0 条基线会话被写；T-04 收藏/项目/搜索边界（有效轮 39,485ms）；T-05 15 例路由矩阵；T-06 16 peer issues 下 0 功能异常；T-07 负样本 0 次 archive_* 调用、已归档 0→0；T-08 干净复跑 usage 6,404 tok 一致、终态基线 diff 0、dump-config final vs after-install IDENTICAL×2。扣 1.0：README 主打的自然语言/定时任务批量路径（4 工具）0 次实调，永久删除与清理残留按安全红线未执行，headless 侧插件 pending（作用域事实）；未执行路径按「未验证」记，不记不支持。",
+          "userReason": "八项都过了：归档恢复一字不差、搜索筛选给空态而不是报错、越权请求全被挡；破坏性的删除和批量这次按规矩没在真实会话上试，自然语言工具也没调过。",
+          "evidence": [
+            {
+              "type": "report",
+              "label": "phase2-runtime.md §0 8 条 T 汇总",
+              "quote": "T-01..T-08 全 pass，manualIntervention 全 false；traceRef trace://AGIDSH-E-2026-0032/T-01..T-08"
+            },
+            {
+              "type": "run",
+              "label": "t03/archive-step.txt、restore-step.txt、restored/baseline-assert.txt",
+              "quote": "CLICK_TO_SETTLE_MS=1326 / 1438；DIALOGS=[]；已归档 0→1→0；SESSIONS_EXACT_MATCH 346/346 173 目录；PROJCACHE_EXACT_MATCH 179/179"
+            },
+            {
+              "type": "run",
+              "label": "phase2-runtime.md §6 未验证清单",
+              "quote": "批量归档/恢复在 Full access 下通过 archive_* 工具实调未测；永久删除/清理残留/闲置归档实际效果未测；真实 Windows 原生 explorer 唤起未测；优雅 dispose 还原 journal 未测"
+            }
+          ]
+        },
+        "gain": {
+          "score": 4.0,
+          "reason": "相对手工翻会话目录的增益有具体量级：171 条未归档会话一次渲染、正文检索进度可见（40/171）、收藏与项目与排序可组合筛选（只看收藏 0 行 + 无匹配文案）、闲置预览先用「预览闲置归档（0）」给候选、跨工作区移动会话、把「47 个未关联工作区的目录残留（共 53 条会话 · 约 3.3 MB）」这种原本要逐个手工排查的脏状态直接列成可处置清单、撤回本次归档撤销条与 24 小时恢复冷却降低误操作代价。扣 1.0：未做与手工方式的 A/B 计时对照；正文检索为尽力而为（补检上限 200 条、中文整词匹配、超时静默不提示未扫完），收益按可测面计；批量路径与 4 工具收益未实测。",
+          "userReason": "原来要一个目录一个目录翻的旧会话，现在能搜能筛能批量收起来，乱掉的目录还直接列成待处理清单；扣分在没跟手工方式做计时对照，批量那部分收益也没实测。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t02/result-t02.txt、t06/result-t06.json",
+              "quote": "未归档 171 条、正文检索进度 40/171；诊断横幅「发现 47 个未关联工作区的目录残留（共 53 条会话 · 约 3.3 MB）」+「清理已失效目录的残留（5）」"
+            },
+            {
+              "type": "run",
+              "label": "t03/archive-step.txt",
+              "quote": "归档 1,326ms / 恢复 1,438ms；底部出现「撤回本次归档（1）」撤销条并写明仅保留本次打开管理页期间最近一批归档"
+            },
+            {
+              "type": "doc",
+              "label": "README.zh-CN.md 注意事项",
+              "quote": "正文搜索不含工具输出/附件/推理/系统消息；官方侧栏整词短语匹配不限中文分词，插件补检最近 200 个未归档普通会话且超时或超出范围不提示「未扫完」"
+            }
+          ]
+        },
+        "cost": {
+          "score": 4.0,
+          "reason": "成本口径轻且可核：安装 headless 5,760ms / web 2,083ms，卸载 pnpm 60ms（Packages: -1），node_modules 1.8M/61 文件、插件目录 1,617,814B / 58 文件；单条归档 1,326ms / 恢复 1,438ms；headless 单轮 3,139 / 3,491ms、usage input 258 + output 2 + cacheRead 6,144 = 6,404 tok，web 对话 2,869ms / 10.8K tok、reload 1,263 / 1,305ms；8 条 T 全程 0 业务外联请求。扣 1.0：插件详情页 README 徽章触发 6 次 img.shields.io 外域请求（静态 SVG、无凭据参数，打破「全 127.0.0.1」口径，R-04）；D-16 隐藏重复筛选控件让自动化首轮多耗 186,433ms；首次归档落盘 ~/.dsh/storages/archive_manager_journal_v1.json 497B 需收尾；pnpm 12 自动写 pnpm-workspace.yaml minimumReleaseAgeExclude +44B×2（R-01，已在 install 记一次，不重复扣）；宿主每次开页自动建空会话与重写 workspace.json 属宿主行为（D-17，按主理人裁定不扣插件分）。",
+          "userReason": "装卸几秒内、插件不到 2MB、单条归档一秒多、每轮对话六千多 token；扣分在详情页会去拉外站徽章、筛选控件重叠让第一次自动化多耗了三分钟，journal 也得收个尾。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "logs/03-install.out、12-remove-headless.stdout",
+              "quote": "安装 headless 5,760ms / web 2,083ms；卸载 60ms；node_modules 1.8M/61 文件；插件目录 1,617,814B / 58 文件"
+            },
+            {
+              "type": "run",
+              "label": "t03/archive-step.txt、t03/restore-step.txt、t07/result-t07-web.txt、t08/hl1.out",
+              "quote": "归档 1,326ms / 恢复 1,438ms；web 2,869ms 10.8K tok；headless 3,139/3,491ms usage 6,404 tok（in 258 / out 2 / cacheRead 6,144）"
+            },
+            {
+              "type": "run",
+              "label": "logs/e05-net.json、e06-net.json、t08/residual-inventory.txt",
+              "quote": "唯一外部域 img.shields.io 静态徽章 ×6；其余请求均 127.0.0.1:3095；secret_scan={'jwt_cookie': [], 'bearer': [], 'sk_key': []}"
+            }
+          ]
+        },
+        "delight": {
+          "score": 4.0,
+          "reason": "超出基础预期的细节成体系：归档后底部出现「撤回本次归档（1）」撤销条并写明「仅保留本次打开管理页期间最近一批归档；关闭页面或刷新后清除」；诊断横幅把每个孤立目录的原目录是否存在、路径、未归档/已归档/隐藏占位条数与体积逐条列出并给「恢复工作区 / 清理残留」两条分路处置；工具侧用 planId 5 分钟预览与 24 小时恢复冷却防手滑；界面全中文并跟随宿主深浅色主题、支持带路径前缀的反向代理部署、8 语种 locale；T-03 恢复后会话日志与 projcache 字节 0 变化。扣 1.0：单条归档与恢复实测 DIALOGS=[]（无二次确认弹窗），高效与误操作不可拦截两面并存，与永久删除需二次确认形成对比；47 条残留横幅与宿主每次开页自动新建空会话带来的计数噪音（未归档 171→172、工作区未关联 48→49，宿主行为 D-17 按裁定不扣插件分，此处仅记体验事实）；D-16 隐藏筛选控件。",
+          "userReason": "归档完有条能点的撤回、坏掉的目录会逐条告诉你怎么处理、还能按冷却时间防手滑；扣分在单条归档和恢复都不弹确认，而永久删除反倒要确认，加上宿主自己老建空会话，面板里总混着噪音。",
+          "evidence": [
+            {
+              "type": "run",
+              "label": "t03/archive-step.txt、t03/restore-step.txt",
+              "quote": "DIALOGS=[]；「撤回本次归档（1）」「仅保留本次打开管理页期间最近一批归档；关闭页面或刷新后清除。」"
+            },
+            {
+              "type": "run",
+              "label": "t06/result-t06.json",
+              "quote": "47 个未关联目录逐条列出原目录已不存在/原目录仍在本地、绝对路径、未归档/已归档/隐藏占位条数与约 X KB，并给「清理残留 / 恢复工作区」"
+            },
+            {
+              "type": "doc",
+              "label": "README.zh-CN.md 功能概览与注意事项",
+              "quote": "跟随系统浅色/深色主题、支持带路径前缀的反向代理部署、8 门内置语言；planId 5 分钟有效 + 24 小时恢复冷却；「撤回本次归档」仅在当前管理页未关闭或刷新前有效"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "summary": "dsh-archive-manager 1.12.1（@michengai/dsh-archive-manager，Apache-2.0，58 文件 / 1,634,522B，repo MichengAI/dsh-archive-manager，commit 02c07d0c3cfd74ed940fd937617352cfb92ae82d）是会话归档与整理插件：设置页「归档会话」三页签（已归档 / 未归档 / 工作区）、单条与整工作区与批量归档恢复、标题与正文检索加项目/收藏/日期组合筛选、收藏星标与闲置天数预览、跨工作区移动会话、孤儿子代理与未关联目录诊断、4 个自然语言对话工具 archive_list/archive_sessions/archive_history/archive_restore。评测环境 Ubuntu 26.04（WSL2）· Node 24.22.3 · pnpm 12.29.0/12.31.0 · DSH 0.3.0-rc.4（web 127.0.0.1:3095 + headless）· Playwright 1440×900 · harness umask 077；8 条 T 全程业务请求仅 127.0.0.1:3095，唯一外域为详情页 README 徽章 img.shields.io ×6，严格脱敏扫描 L1=0 / L2=0（6 个压缩会话文件曾检出真实凭据已 scrub、重扫 exact real-value matches: none）。供应链五方闭合：tarball 811,831B（sha1 4fef71be…abb、sha256 e78fee58…6d84）↔ npm shasum/integrity ↔ 58/58 文件 git blob SHA1 ↔ gitHead == tag v1.12.1 == main HEAD ↔ SLSA v1 OIDC provenance（subject sha512 与 dist.integrity 相同）；零运行时依赖、无 install 脚本、无原生二进制、LICENSE 为完整 Apache-2.0 原文 11,324B / 201 行；P0=0 / P1=0 / P2=3 / P2-info=7 / 未验证 12。实测：两 profile install exit 0（headless 5,760ms、web 2,083ms，Packages +1，stderr 0B，无需版本豁免）；remove exit 0（pnpm 60ms，Packages -1），卸载瞬间残留 pnpm-workspace.yaml 与 .pnpm-workspace-state-v1.json 各 1 条依赖条目及 node_modules/@michengai/ 空作用域目录（pnpm 行为），手工归位后终态 60 项断言全绿（PASS=60 / FAIL=0 / ALL_GREEN=YES），cordis.patch.yml、package.json、pnpm-lock.yaml 与两 profile dump-config 均与装前 byte-identical；T-01..T-08 全 pass（8/8，manualIntervention 全 false）：T-01 三次重启 ready 1,000/1,500/2,500ms + 两轮 reload + dump-config 两轮 IDENTICAL；T-02 面板三页签（已归档 0、未归档 171、工作区未关联 48）与 47 个孤立目录诊断；T-03 自建隔离会话 session-9c35f144 归档 1,326ms / 恢复 1,438ms、DIALOGS=[]、内容字节 0 变化、基线 346/346 与 179/179 精确复原；T-04 收藏/项目/搜索边界（首轮 186,433ms 因隐藏 combobox 遮挡搜索框作废，有效轮 39,485ms）；T-05 16 行 HTTP 矩阵与 UI 侧两轮各 30,000ms 超时作废如实记录（合法同源 200，越界/穿越/相对/跨站/Origin:null/坏 JSON/超限 403，GET/OPTIONS 405，ACAO ABSENT）；T-06 16 peer issues 下 0 功能异常；T-07 负样本 0 次 archive_* 调用、已归档 0→0；T-08 headless 两轮 6,404 tok 一致、终态基线 diff 0、dump-config final vs after-install IDENTICAL×2。gateResult=warn、cap null：security warn（P2-1 永久删除不可逆、P2-2 默认启用 4 个归档对话工具、P2-3 安装期 cordis.patch.yml 强制把宿主 ui-workspace 置为 disabled:false，卸载时已按 sha 逐位自动回退）+ installable pass + domestic pass（本体零外联零遥测、中文优先 8 语种；扣分仅海外源托管）+ uninstallable pass（卸载瞬间 pnpm 元数据层两条条目与空作用域目录手工归位后，终态 60 项断言全绿）。作用域事实：archive_list/archive_sessions/archive_history/archive_restore 仅 web 可见，headless entry pending 与 dump-config 报 entry \"ui-workspace\" not found 属 web-only 组合预期，不计功能缺陷。D-16（两个筛选 combobox 被宿主渲染为 aria-hidden 且与搜索框重叠）、D-17（Playwright 每次 open() 新建空会话与 projcache，评测侧按基线复原）、D-21（deepseek-official 路由 QUOTA，改用 harness overlay 后正常）按主理人裁定记偏差不扣插件分。局限：4 个 archive_* 工具在 Full access 下的实调、永久删除与清理残留的实际破坏性效果、真实 Windows/macOS 文件管理器唤起、优雅 dispose 是否自动清除 journal、umask 022 权限均未验证；正文检索为尽力而为且中文分词覆盖未做同题对照。对照 0030（3.8 · 3★）与 0031（3.6 · 3★）：本条 4.1 · 4★，高于 0030 0.3、高于 0031 0.5，证据差异为供应链五方闭合含 SLSA、零运行时依赖与零海外服务、完整 Apache-2.0、8/8 T 全 pass 且核心归档恢复字节一致、卸载后终态 60 项断言全绿；扣分集中在 P2-1/P2-2/P2-3 与 D-16 可见性缺陷。",
+  "userSummary": "在 DSH 里装好后，设置页多一个「归档会话」面板，能把旧会话单条或整批收起来、随时恢复，正文和项目收藏都能筛，还能把堆在工作区外的残留目录逐条列出来；但永久删除撤不回来，默认多给 Agent 四个归档工具，单条归档恢复不弹确认，装进无头模式不生效，详情页还会去拉外站徽章。",
+  "pros": [
+    "供应链可核对：tarball 811,831B 的 sha1/sha512 与 npm 元数据、58/58 文件 git blob、tag v1.12.1 与 SLSA v1 OIDC provenance 五层完全对齐，零运行时依赖、无安装脚本、无原生二进制、Apache-2.0 完整原文 11,324B。",
+    "安装与卸载都干净：两 profile 一次装成（headless 5,760ms、web 2,083ms、stderr 0B、无需版本豁免），卸载 pnpm 60ms 完成且包目录、package.json、pnpm-lock.yaml、cordis.patch.yml 与两 profile dump-config 逐位回到装前态，终态 60 项断言全绿。",
+    "核心归档恢复实机闭环：单条归档 1,326ms、恢复 1,438ms，会话日志 18,464B 与 projcache 11,672B 归档前后字节一致，写前完整备份、测后逐文件复原断言全绿，0 条基线会话被写。",
+    "接口防护实测到位：/open-in-explorer 15 例矩阵里越界、穿越、相对路径、缺头、跨站、Origin:null、坏 JSON 与超 64 KiB 体全部 403，非 POST 405 且 Allow: POST，响应 ACAO 全 ABSENT，无自定义 RPC、无 WebSocket。",
+    "脏状态诊断具体：把 47 个未关联工作区的目录残留（共 53 条会话 · 约 3.3MB）逐条列出原目录是否存在、路径与体积，并给「恢复工作区 / 清理残留」两条处置路径；归档后有可点的撤回条与 24 小时恢复冷却。"
+  ],
+  "cons": [
+    "价格与速率预期：插件免费分发、无订阅无计费无遥测，成本落在宿主模型 token 与本机磁盘；单条归档 1.33s、恢复 1.44s，headless 单轮 6,404 tok（input 258 / output 2 / cacheRead 6,144），体量 1.63MB 中约 460KB 是截图资产、164KB 是双语 CHANGELOG。",
+    "国内网络：功能本体零外联、零遥测、不依赖任何海外云服务，8 条 T 的业务请求全指向 127.0.0.1:3095；只有插件详情页的 README 静态徽章会请求 img.shields.io 6 次。代码与包托管在 GitHub/npm，国内拉取需要能访问这两个源。",
+    "隐私与默认权限：默认 archiveToolsEnabled=true，向符合条件的 Agent 挂载 archive_list / archive_sessions / archive_history / archive_restore 四个工具，Full access 档可直接批量归档/恢复（工具面不含永久删除）；归档状态与收藏存在宿主数据里，localStorage 只存 favoritesOnly 一个开关；插件不读 ~/.ssh、不读 .credentials.yaml。",
+    "卸载残留：卸载瞬间 pnpm-workspace.yaml 与 .pnpm-workspace-state-v1.json 两 profile 各残留 1 条 '@michengai/dsh-archive-manager@1.12.1' 条目、node_modules/@michengai/ 留下空作用域目录（pnpm 行为），需手工归位；归位后终态 60 项断言全绿，插件侧配置、补丁行与 dump-config 均随卸载自动复原。",
+    "DSH 版本区间与条件：engines.dsh '>=0.2.2-rc.1 <0.5.0-0'、engines.node '^22.19.0 || >=24.0.0'，评测机 rc.4 + v24.22.3 满足且无需豁免；但 pnpm peers check 报 16 个 @deepseek-ai/* peer 不满足，README 另列 9 个已验证里程碑版本；插件 platform: web，装进 headless profile 报 entry \"ui-workspace\" not found 且 4 个工具 pending（作用域事实，不计缺陷）。",
+    "不可逆操作与默认面：永久删除二次确认后彻底清除会话日志、缓存与附件且撤不回（README 明示）；单条归档与恢复实测 DIALOGS=[] 无二次确认弹窗，高效的同时误操作不可拦截，撤回条仅在管理页未刷新前有效。",
+    "界面可达性：T-04 实测「收藏筛选」「查找范围」两个 combobox 被渲染为 aria-hidden=true tabindex=-1 且与搜索框重叠在同一点位，自动化首轮 5×30s 超时作废 186,433ms，实际可用控件是「视图选项」与「按项目筛选」。",
+    "未验证范围与证据口径：批量归档/恢复与永久删除、清理残留按安全红线未执行，Full access 下 4 工具 0 次实调，真实 Windows / macOS 文件管理器唤起未测（Linux mock via spawn），优雅 dispose 是否自动清除 archive_manager_journal_v1.json 未测，umask 022 权限未复测；另站点收录把 slug michengai-dsh-archive-manager 映射成无 scope 的 dsh-archive-manager@1.1.1（另一作者的 MIT 项目）。"
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "task": "T-01 启动/加载稳定性×3 + 2 轮 reload + headless dump-config×2：3 次 ready 1,000 / 1,500 / 2,500ms，匿名 GET / 401、?token= → 303 + Set-Cookie(HttpOnly/SameSite=Strict)，崩溃标记 0；2 轮 reload DOM 1,259 / 1,305ms 且 textLen=234、visEls=26 一致；158 请求全 127.0.0.1:3095；headless dump-config 98,324ms（首次 npx 冷解析）/ 2,330ms，438 行 14,176B 两轮 IDENTICAL，stderr 76B entry \"ui-workspace\" not found；consoleErr 0 / pageErr 0 / 无 EXIT 124。无对话 prompt，tokenDelta=0",
+      "result": "pass",
+      "wallMs": 98324,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0032/T-01"
+    },
+    {
+      "id": "T-02",
+      "task": "T-02 面板与归档列表（主任务·只读面）：设置→归档会话入口；已归档 0（暂无已归档会话）、未归档 171、工作区 0 / 48；诊断横幅「发现 47 个未关联工作区的目录残留（共 53 条会话 · 约 3.3 MB）」；插件配置 3 开关全 true、入口「仅设置」、星标「全部显示」；67 请求（含 img.shields.io 徽章 6 次），0 console error；wallMs 8,381（面板）+ 6,714（控件探针）",
+      "result": "pass",
+      "wallMs": 8381,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0032/T-02"
+    },
+    {
+      "id": "T-03",
+      "task": "T-03 受控归档 + 恢复（主任务·核心，仅自建隔离会话 session-9c35f144-f7c8-4075-93c3-9d75aaec8143）：建会话 2,645ms + 归档 5,922ms（CLICK_TO_SETTLE_MS=1326、DIALOGS=[]）+ 恢复 5,988ms（CLICK_TO_SETTLE_MS=1438、DIALOGS=[]）；已归档 0→1→0、未归档 -1→+1；session.v4.jsonl.zstd 18,464B 05de89846374 与 projcache 11,672B c9f5fc9f6b90 字节不变；archive_manager_journal_v1.json 497B 记 external_unarchiving；基线断言 SESSIONS_EXACT_MATCH 346/346 173 目录、PROJCACHE_EXACT_MATCH 179/179；web UI「1 轮 1 步」deepseek-official QUOTA 无 usage 字段，tokenDelta=0",
+      "result": "pass",
+      "wallMs": 14555,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0032/T-03"
+    },
+    {
+      "id": "T-04",
+      "task": "T-04 收藏星标模式与搜索/筛选边界（异常输入）：首轮因「收藏筛选」「查找范围」combobox 被渲染为 aria-hidden=true tabindex=-1 且与搜索框重叠，Playwright 5×30s 超时，作废 186,433ms（D-16）；重排后有效轮 39,485ms：只看收藏 0 行 / 只看收藏+按项目筛选 dsh-live 0 行 / 无匹配搜索 0 行 +「没有符合筛选条件的聊天」，正文检索进度 40 / 171，「预览闲置归档（0）」disabled；高危按钮未点击；CONSOLE_ERR=0 PAGE_ERR=0",
+      "result": "pass",
+      "wallMs": 39485,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0032/T-04"
+    },
+    {
+      "id": "T-05",
+      "task": "T-05 安全边界（P2-1/2/3 + 路由 + 工具作用域）：UI 侧两轮各 30,000ms 超时作废；curl 矩阵首轮漏鉴权 cookie 全 401 作废（D-22），带 cookie jar 后 15 例有效：GET/OPTIONS 405 Allow: POST，合法同源+自定义头+allowlist 200 {\"ok\":true,\"opened\":true,\"via\":\"spawn\"}，越界 /etc/passwd、穿越、相对路径、缺头、header=0、跨站、跨源、Origin:null、坏 JSON、超 64KiB 全 403，ACAO 全 ABSENT；headless 插件 pending 故 4 工具不可见，web「启用归档对话工具」=true；curl 矩阵约 2,000ms",
+      "result": "pass",
+      "wallMs": 2000,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0032/T-05"
+    },
+    {
+      "id": "T-06",
+      "task": "T-06 16 peer issues 影响与诊断横幅（失败面）：✗ 16 peer dependencies have issues 下 T-01..T-05 全功能正常；consoleErr 0 / consoleWarn 0 / pageErr 0 / 崩溃 0 / EXIT124 无；headless dump-config stderr entry \"ui-workspace\" not found、headless 启动 stderr pending (waiting for services: webServer, workspaceRegistry)；47 个未关联目录横幅与「清理已失效目录的残留（5）」文案/操作路径记录，59 请求全 127.0.0.1:3095",
+      "result": "pass",
+      "wallMs": 4319,
+      "tokenDelta": 0,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0032/T-06"
+    },
+    {
+      "id": "T-07",
+      "task": "T-07 负样本 / 不误触：默认模型未被插件改写（web TokenPlus overlay 下 DeepSeek V4.1 Flash (TokenPlus)）；首轮 deepseek-official QUOTA 作废，改用 harness overlay tokenplus-1214 后 headless「只回复两个字：OK。不要调用任何工具」3,349 / 3,593ms 返回 OK（totalTokens 6,404 = in 258 / out 2 / cacheRead 6,144），web 对话 2,869ms / 10.8K tok 返回 OK，含面板前后快照共 37,683ms；0 次 archive_* 调用、已归档 0→0、0 外网、CONSOLE_ERR=0",
+      "result": "pass",
+      "wallMs": 37683,
+      "tokenDelta": 6404,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0032/T-07"
+    },
+    {
+      "id": "T-08",
+      "task": "T-08 干净复跑 / 快照 diff / 卸载前残留：headless 2 轮 3,139 / 3,491ms rc=0 OK、usage 6,404 tok ×2 一致；web reload 1,263 / 1,305ms consoleErr 0；终态基线逐文件 diff 0（sessions 346/346 173 目录、projcache 179/179、workspace.json 5,294B 891f86fc6001068ea7bfabc2、凭据 44,070B 5eb9733fe3c4aff23b7e6b3a）、dump-config final vs after-install IDENTICAL×2、3095=000、residual_procs=[]、secret_scan 三模式 0 命中；卸载与 60 项终态断言见 reversibility",
+      "result": "pass",
+      "wallMs": 6630,
+      "tokenDelta": 6404,
+      "manualIntervention": false,
+      "traceRef": "trace://AGIDSH-E-2026-0032/T-08"
+    }
+  ],
+  "facts": {
+    "maxCost": "实测成本：安装 headless 5,760ms / web 2,083ms（两 profile Packages: +1，node_modules 44K/2 → 1.8M/61，插件目录 1,617,814B / 58 文件），卸载 pnpm 60ms（Packages: -1，node_modules 1,622,190B → 2,281B）；单条归档 1,326ms / 恢复 1,438ms；headless 单轮 3,139 / 3,491ms、usage input 258 + output 2 + cacheRead 6,144 = 6,404 tok；web 对话 2,869ms / 10.8K tok、reload 1,263 / 1,305ms；8 条 T 全程 0 业务外联请求（详情页徽章 img.shields.io ×6）。额外成本：卸载瞬间 pnpm-workspace.yaml 与 .pnpm-workspace-state-v1.json 各 1 条条目及空作用域目录需手工归位一次、首次归档新建 archive_manager_journal_v1.json 497B 需收尾、插件体积 1.63MB 中约 460KB 截图资产。",
+    "six": {
+      "price": "插件免费分发（Apache-2.0 标准开源许可），无自有订阅、无 API 计费、无遥测、无自动更新；成本落在宿主模型 token 与本机磁盘：headless 单轮 6,404 tok（input 258 / output 2 / cacheRead 6,144）、web 单轮 10.8K tok，单条归档 1.33s / 恢复 1.44s，插件目录 1,617,814B；本机无需额外系统依赖（DSH 0.3.0-rc.4 + Node 24.22.3 即满足），无商业 SLA。",
+      "network": "功能本体零外联：8 条 T 业务请求全指向 127.0.0.1:3095（externalHosts=[]、nonLocalRequests=[]），运行时外联域 0；唯一外部请求是插件详情页 README 静态徽章 img.shields.io 6 次（静态 SVG、无凭据参数）；不依赖任何海外云服务或 Google 端点，零遥测、零自动更新。中文优先：README.zh-CN.md 16,708B + README ×10 语种 + locale ×8 + 中文界面与中文报错文案。扣分：代码与包托管 GitHub/npm 海外源，国内拉取需能访问这两个源。",
+      "privacy": "默认 archiveToolsEnabled=true，向符合条件的 Agent 挂载 4 个归档对话工具（read-only 禁止写入、workspace-write 写入前弹原生确认卡片、Full access 可直接批量归档/恢复；工具面不含永久删除能力，planId 5 分钟有效 + 24 小时恢复冷却 + agent 资格过滤）。采集面收敛：不读 ~/.ssh、不读 .credentials.yaml、不碰浏览器凭据，localStorage 只存 favoritesOnly 一个布尔开关，浏览器端 innerHTML 全为固定 SVG 字符串、无用户数据拼接；host settings 只写 ui-workspace-archive-manager 命名空间 3 个 volatile 设置；插件不直接写用户全局配置文件。数据落盘：首次归档新建 ~/.dsh/storages/archive_manager_journal_v1.json 497B（记 external_unarchiving 冷却），Phase 2 已按基线清理；严格脱敏扫描 L1=0 / L2=0，6 个压缩会话文件曾检出真实凭据已 scrub、重扫 exact real-value matches: none。",
+      "residue": "两 profile plugin remove 均 exit 0、pnpm 60ms、Packages: -1、stderr 空；包目录 1,617,814B / 58 文件移除，node_modules 1,622,190B / 61 → 2,281B / 2，.pnpm entries=0。卸载瞬间残留 pnpm 元数据层两条条目（pnpm-workspace.yaml 与 .pnpm-workspace-state-v1.json 两 profile 各 1 条 '@michengai/dsh-archive-manager@1.12.1'）与 node_modules/@michengai/ 空作用域目录（pnpm 行为，与 0030 的 @resvg 空目录同类）；cordis.patch.yml 两 profile 与装前 byte-identical 且不含 ui-workspace 行（安装期强制改写随卸载自动回退），package.json / pnpm-lock.yaml / dump-config（web 51,814B b599cf1c4e97 / headless 14,064B 59e2cda3a2d0）均与装前 byte-identical。手工归位 pnpm 元数据层后终态 60 项断言全绿（PASS=60 / FAIL=0 / ALL_GREEN=YES）：michengai refs in ~/.dsh = 0、pnpm-workspace.yaml has no plugin = 0、.pnpm-workspace-state has no plugin = 0、node_modules/@michengai absent；sessions 346 文件 / 173 目录 / 24,502,125B EXACT_MATCH、projcache 179 文件 / 2,427,402B EXACT_MATCH、workspace.json 5,294B 891f86fc6001、credentials 44,070B 5eb9733fe3c4；archive_manager_journal_v1.json absent、3095 http 000、listeners 0、dsh host processes 0。",
+      "versionRange": "engines { \"dsh\": \">=0.2.2-rc.1 <0.5.0-0\", \"node\": \"^22.19.0 || >=24.0.0\" }；19 个 peerDependencies（3 个 optional：dsh-settings / dsh-client-ui-settings / dsh-session-format-catalog），pnpm peers check 报 16 个不满足；实测 DSH 0.3.0-rc.4 + Node 24.22.3 安装无豁免、无 approve 阻塞，Phase 2 证明功能面无异常，headless profile 报 entry \"ui-workspace\" not found（插件 platform: web）。npm 125 个版本（0.1.0 → 1.12.1）、100 tag / 50 release（release 全 0 assets）；README 列出 9 个已验证里程碑版本与旧宿主对应插件版本（0.2.0-rc.1～0.2.1-rc.5 用 1.3.7、0.1.x 用 1.0.20），并说明 0.5.0 破坏性更新由版本门拦截；发布走 GitHub Actions OIDC + SLSA v1 provenance，commit 未做 GPG 签名。",
+      "failures": [
+        "不可逆删除与默认工具面：永久删除二次确认后彻底清除会话日志、缓存与附件且无法撤销（README 明示，工具面不含删除能力）；默认 archiveToolsEnabled=true 向 Agent 挂载 archive_list / archive_sessions / archive_history / archive_restore 四个工具，Full access 档可直接批量归档/恢复（批量工具实调本轮未执行）；单条归档与恢复实测 DIALOGS=[] 无二次确认弹窗，高效的同时误操作不可拦截，撤回条仅在管理页未刷新前有效。",
+        "安装期改写宿主配置：cordis.patch.yml 把宿主 ui-workspace 条目强制置为 disabled:false（即使用户此前禁用该条目也会被恢复）；该行随卸载按 sha 逐位自动回退（两 profile 装前装后均不含 ui-workspace、cordis.patch.yml byte-identical），不构成卸载残留，成立的是安装期行为。README 安装段只给 --profile web 命令，未写明插件 platform: web 装入 headless 会报 entry \"ui-workspace\" not found 且 4 个工具 pending（作用域事实，不计功能缺陷）。",
+        "界面可达性与未验证范围：「收藏筛选」「查找范围」两个 combobox 被渲染为 aria-hidden=true tabindex=-1 且与搜索框重叠，T-04 首轮 5×30s 超时作废 186,433ms；T-05 UI 侧两轮各 30,000ms 超时作废、curl 首轮漏 cookie 全 401 作废（D-22）；批量归档/恢复与永久删除、清理残留按安全红线未执行，Full access 下 4 工具 0 次实调，真实 Windows / macOS 文件管理器唤起未测（Linux mock via spawn），优雅 dispose 是否自动清除 archive_manager_journal_v1.json 未测，umask 022 权限未复测；另站点收录把 slug michengai-dsh-archive-manager 映射成无 scope 的 dsh-archive-manager@1.1.1（另一作者的 MIT 项目）。"
+      ]
+    }
+  }
+}

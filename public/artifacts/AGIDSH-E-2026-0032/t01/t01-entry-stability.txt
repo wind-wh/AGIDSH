@@ -1,0 +1,51 @@
+AGIDSH-E-2026-0032 · @michengai/dsh-archive-manager@1.12.1 · T-01 启动/加载稳定性（3 次启动尝试 + 2 轮 reload DOM + headless dump-config ×2）
+=====================================================================================
+证据源：t01/result-t01.txt、t01/restart-{1,2,3}-wait.txt、t01/reload-result.txt、t01/reload-{1,2}-dom.json、t01/reload-stdout.txt、t01/dumpconfig-{1,2}.{yml,err}、logs/t01-net.json
+归档截图：screenshots/t01-reload2.png（poster）、s03-sidebar-more.png、s04-account-menu.png（均为 1440×900 浅色帧）
+时段：2026-12-27 13:53 – 13:57 (+08:00)
+口径：本条存在一次首轮未就绪与一次首轮 reload 失败，均如实记入；reload 的最终成功帧来自其后一次成功执行
+=====================================================================================
+
+1. 启动尝试与逐轮回执（3 次）
+| 轮 | 启动时刻（web 日志） | 就绪 | 存活回执 | 文件 mtime |
+|---|---|---|---|---|
+| 1 | 13:53:13 | 30 s 等待窗内未出现监听（ss = no listener） | restart-1-wait.txt | 13:53:43 |
+| 2 | 13:53:44 | 30 s 等待窗内未出现监听（ss = no listener） | restart-2-wait.txt | 13:54:15 |
+| 3 | 13:57:06 | ready 约 2,500 ms，http=401，ss = LISTEN 127.0.0.1:3095（MainThread pid=8714） | restart-3-wait.txt | 13:57:15 |
+- 三轮 crash markers 均为 0；第 1、2 轮的 web 日志仅 115 B，未进入 token 阶段
+- 第 3 轮 GET /?token=<MASKED> → HTTP 303 + Set-Cookie（HttpOnly / SameSite=Strict），登录跳转链路正常
+
+2. reload 环节的一次失败与一次成功
+- 首轮 reload 失败：t01/reload-stdout.txt 保留失败回执 —— pw-common.mjs 抛出 "Error: no token in web log"（readToken 在 r/pw-common.mjs:19），进程以 Node.js v24.22.3 异常退出，文件 mtime 13:54:47
+- 失败原因与上表第 1、2 轮同源：那两轮 web 未进入 token 阶段，日志中取不到登录 token
+- 后续一次 reload 成功：reload-1-dom.json（mtime 13:56:53）、reload-2-dom.json（13:56:54）、reload-result.txt（13:56:54）、截图 t01-reload2.png 均产出于此次执行
+- 汇总行 result-t01.txt 另记 13:56:40（约 1,000 ms）与 13:56:59（约 1,500 ms）两次启动就绪；这两轮对应的 restart wait 回执未留存（现存的 restart-{1,2}-wait.txt 属上表更早的未就绪尝试），因此这两项时序仅有汇总行、无逐轮回执可交叉核对
+
+3. 成功轮的两页 reload DOM 与网络面（1440×900 浅色）
+| 轮 | wallMs | url | title | textLen | els 总数 / 可见且有文本 | consoleErr / consoleWarn / pageErr |
+|---|---|---|---|---|---|---|
+| reload-1 | 1,259 | / | DeepSeek Harness | 234 | 51 / 26 | 0 / 0 / 0 |
+| reload-2 | 1,305 | / | DeepSeek Harness | 234 | 51 / 26 | 0 / 0 / 0 |
+- 两轮 DOM 文本与元素计数完全一致；页面标题稳定为 DeepSeek Harness，首页可见「新会话 / 插件 / 自动化任务 / 更多 / 工作区 dsh-live / 创造模式」等入口
+- 网络为两轮累计：第 1 轮 106 请求、第 2 轮累计 158 请求，全部 127.0.0.1:3095（最终 200×157、303×1）
+- logs/t01-net.json 汇总一致：hosts = {"127.0.0.1:3095": 158}，console 错误 0 条、pageErrors []、failed []、popups 仅 1 条 about:blank（Playwright 新建页，非外域跳转）
+
+4. headless dump-config 双次一致性
+- 第 1 次 rc=0 / 98,324 ms（首次 npx 冷解析），第 2 次 rc=0 / 2,330 ms
+- 两份输出均 438 行 / 14,176 B，diff = IDENTICAL
+- stderr 两轮均 76 B：dsh: [@michengai/dsh-archive-manager] patch: entry "ui-workspace" not found（首轮 stderr 另含 npm 的 node-domexception 弃用提示 1 行）
+- 该告警与 Phase 1 R-03 / Phase 2 D-08 / D-18 同型：插件自带 cordis.patch.yml 强制插入 ui-workspace 条目，headless profile 无该宿主条目，属 web-only 入口的预期告警，不影响 web 侧功能
+
+5. 宿主副作用与还原
+- sessions 346 → 348（新增 1 个空会话 session-9c35f144-f7c8-4075-93c3-9d75aaec8143，session.v4.jsonl.zstd 317 B）
+- projcache 179 → 180（新增 session-9c35f144….json 3,457 B）
+- workspace.json 5,294 B → 5,004 B（基线值被宿主改写）
+- 上述差异属宿主每次 web 打开即新建空会话的行为（D-17 / R-08 / D-09 同型），本轮结束时按装前备份逐项还原
+
+6. 判定与边界
+- 判定：pass（含 1 次首轮未就绪与 1 次首轮 reload 失败）—— 最终一次启动就绪、两轮 reload DOM 完全一致、两次 dump-config 逐字节一致，无崩溃、无超时、无 console/page 错误
+- 边界：① 首轮 2 次启动在 30 s 等待窗内未出现监听、首轮 reload 因取不到登录 token 失败，两处均如实记录，未补跑第二轮去覆盖；② 汇总行所述 13:56:40 / 13:56:59 两次就绪无逐轮 wait 回执可交叉核对；③ 本条只覆盖面板加载与配置导出稳定性，不覆盖归档/恢复等写操作（见 T-03），也不覆盖 headless 侧插件激活（headless entry 为 pending，见 T-06）
+- 脱敏：启动日志与响应头中的登录凭据全部为 <MASKED> 占位，真凭据未进入本证据目录；全程未改被测插件源码
+
+=====================================================================================
+AGIDSH-E-2026-0032 · T-01 证据结束 · 原始回执见 t01/result-t01.txt（1,098 B / 9 行）、t01/restart-{1,2,3}-wait.txt、t01/reload-stdout.txt、t01/reload-result.txt

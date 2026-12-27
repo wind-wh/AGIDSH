@@ -1,0 +1,54 @@
+AGIDSH-E-2026-0032 · @michengai/dsh-archive-manager@1.12.1 · T-03 受控归档 + 恢复（核心，仅自建隔离会话）
+=====================================================================================
+证据源：t03/create-session.json、t03/archive-step.txt、t03/restore-step.txt、t03/after-archive/manifest.txt、t03/after-restore/manifest.txt、t03/restored/baseline-assert.txt、t03/archive_manager_journal_v1.json、t03/isolated-ws/README.txt
+归档截图：screenshots/t03-03-before-archive.png（poster）、t03-01-prompt.png、t03-02-response.png、t03-04-after-archive.png、t03-05-archived-tab.png、t03-06-before-restore.png、t03-07-after-restore.png、t03-08-unarchived-restored.png（均为 1440×900 浅色帧）
+时段：2026-12-27 13:58 – 14:00 (+08:00)；建会话 2,645 ms + 归档 5,922 ms + 恢复 5,988 ms = 14,555 ms
+安全边界：仅对自建隔离测试会话 session-9c35f144-f7c8-4075-93c3-9d75aaec8143 执行归档/恢复；0 条基线会话被归档、恢复或删除；未点击「清理残留」「清理已失效目录的残留」「永久删除」「分组级归档」
+=====================================================================================
+
+1. 写前完整备份（backup-before-write/）
+- sessions/ 348 文件 24,502,522 B；projcache/ 180 文件 2,430,858 B
+- workspace.json 5,004 B sha 80426305aa6a1455aa483b0d
+- web-cordis.patch.yml 959 B sha 3165e5b59f6789c22ba4fd87；headless-cordis.patch.yml 1,066 B sha 8bbf2a67dbd4058c9961fa29
+- 凭据沿用 .credentials.yaml.bak-0032（44,070 B / 1,101 行 / sha 5eb9733fe3c4）；凭据内容未复制进证据目录
+
+2. 隔离会话构造
+- 复用宿主自建的空会话 session-9c35f144-f7c8-4075-93c3-9d75aaec8143（非 173 个基线目录之一），发送无害 prompt「0032T03隔离测试：只回复两个字：OK，不要调用任何工具」
+- wallMs 2,645（sendToDone 2,056，done=true），生成 session.v4.jsonl.zstd 18,464 B（sha12 05de89846374）
+- 本轮对话返回宿主侧「本轮运行失败 / 当前请求的额度已用尽 / QUOTA」（deepseek-official 默认路由额度限制，D-21），无 usage 字段；会话内容本身完整，足够支撑归档/恢复验证
+- 网络 56 请求全 127.0.0.1:3095（200×55、303×1），consoleErr 0、pageErr 0、externalHosts []
+
+3. 归档动作（未归档页签 → 已归档页签）
+- 定位：按精确标题「0032T03隔离测试：只回复两个字」在未归档页签匹配唯一 .dsham_settingsRow，MATCH_ROWS_BEFORE = 1
+- 触发：点击该行 aria-label="归档" 按钮；CLICK_TO_SETTLE_MS = 1,326
+- 二次确认：DIALOGS = [] —— 归档过程未弹出任何二次确认对话框
+- 归档后：未归档页签匹配数 = 0（行消失）；已归档页签出现 1 行（ARCHIVED_MATCH_ROWS = 1），该行操作区含「恢复」与「更多操作」两个按钮；页面底部出现撤销条「撤回本次归档（1）」并附说明「仅保留本次打开管理页期间最近一批归档；关闭页面或刷新后清除。撤回不会恢复已删除的会话。」
+- 计数变化：已归档 0 → 1 → （恢复后）0；未归档相应 -1 → +1
+- 内容字节：session.v4.jsonl.zstd 归档前后均 18,464 B / 05de89846374；projcache 11,672 B / c9f5fc9f6b90，均未变化
+
+4. 恢复动作（已归档页签 → 未归档页签）
+- 触发：已归档页签同标题行点 aria-label="恢复"；CLICK_TO_SETTLE_MS = 1,438
+- 二次确认：DIALOGS = [] —— 恢复过程同样未弹出二次确认对话框
+- 恢复后：已归档页签回到「暂无已归档会话」（AFTER_MATCHES_IN_CURRENT_TAB = []），未归档页签重新出现该会话（UNARCHIVED_MATCH_ROWS_AFTER = 1）
+- 内容字节：session.v4.jsonl.zstd 仍 18,464 B / 05de89846374；projcache 仍 11,672 B / c9f5fc9f6b90
+
+5. 插件落盘 journal（D-19）
+- 首次归档在 ~/.dsh/storages/ 下新建 archive_manager_journal_v1.json（497 B，24 行）
+- 结构：unit.name = archive_manager_journal_v1 / version 1；global.schemaVersion 1、nextGen 1、monitoringPausedUntil 0、historyEvicted false、batches 空、claims 空、generations 空
+- 恢复后 global.cooldowns 留下 1 条：sessionId = session-9c35f144-f7c8-4075-93c3-9d75aaec8143，until 1798437626893，reason = external_unarchiving，recordedAt 1798351226893
+- 该文件按基线清理（见第 6 步），插件未留下自建数据目录
+
+6. 基线精确复原断言（停止 3095 后逐文件比对，全部通过）
+- sessions：baseline_lines=346 / now_lines=346 / now_dirs=173 → SESSIONS_EXACT_MATCH
+- projcache：baseline_lines=179 / now_lines=179 → PROJCACHE_EXACT_MATCH
+- workspace.json：5,294 B / 0600 / 2026-12-27 13:14:43 +0800 / sha 891f86fc6001068ea7bfabc2
+- .credentials.yaml：44,070 B / 0600 / 2026-12-27 03:24:55 +0800 / sha 5eb9733fe3c4aff23b7e6b3a
+- 两 cordis.patch.yml 未变（web 3165e5b59f67 / headless 8bbf2a67dbd4）
+
+7. 判定与边界
+- 判定：pass（核心事实坐实）—— 单条归档 1,326 ms、恢复 1,438 ms，内容字节 0 变化，已归档计数 0 → 1 → 0 闭环，基线逐文件复原 0 差异
+- 边界：① 批量归档/恢复与 archive_* 工具实调未执行（为保护 173 条基线会话）；② 永久删除 / 清理残留 / 闲置归档的实际破坏性效果未执行（安全红线禁止）；③ 单条归档与恢复均无二次确认弹窗这一事实只在本隔离会话上成立，批量路径未验证；④ 优雅 dispose 是否自动还原 journal 未测（停服走 SIGTERM，journal 由测试侧按基线清理）
+- 脱敏：全程未打印凭据；会话内容为无害测试文案
+
+=====================================================================================
+AGIDSH-E-2026-0032 · T-03 证据结束 · 原始回执见 t03/archive-step.txt、t03/restore-step.txt、t03/restored/baseline-assert.txt

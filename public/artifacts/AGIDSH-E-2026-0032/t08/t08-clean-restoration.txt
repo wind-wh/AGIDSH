@@ -1,0 +1,68 @@
+AGIDSH-E-2026-0032 · @michengai/dsh-archive-manager@1.12.1 · T-08 干净复跑 / 快照 diff / 卸载残留
+=====================================================================================
+证据源：t08/hl1.{out,rc,ms,err,started}、t08/hl2.{out,rc,ms,err,started}、t08/reload-{1,2}-dom.json、t08/t08-reload-result.txt、t08/residual-inventory.txt（2,826 B / 59 行）、t08/restored/baseline-assert.txt、t08/dumpconfig-final-{web,headless}.{yml,err}
+归档截图：screenshots/t08-reload2.png（poster，1440×900 浅色帧）
+时段：2026-12-27 14:13 – 14:15 (+08:00)；headless 3,139 / 3,491 ms；web reload 1,263 / 1,305 ms
+=====================================================================================
+
+1. headless 干净复跑（两轮 rc=0，usage 完全一致）
+| 轮 | rc | wallMs | final text | usage |
+|---|---|---|---|---|
+| hl1 | 0 | 3,139 | OK | input 258 + output 2 + cacheRead 6,144 = 6,404 |
+| hl2 | 0 | 3,491 | OK | input 258 + output 2 + cacheRead 6,144 = 6,404 |
+- 两轮 stdout 均 619 B / 7 行结构化事件，事件序列一致（session → turn_start → step_start → text → step_end → turn_end → final）
+- 两轮 stderr 均 163 B，内容为 headless 插件 entry pending（waiting for services: webServer, workspaceRegistry），属作用域事实
+- 与 T-07 的两轮用量逐项相同，跨轮次结果稳定
+
+2. web reload DOM（2 轮）
+| 轮 | wallMs | title | textLen | visEls | consoleErr / consoleWarn / pageErr |
+|---|---|---|---|---|---|
+| reload-1 | 1,263 | DeepSeek Harness | 231 | 26 | 0 / 0 / 0 |
+| reload-2 | 1,305 | DeepSeek Harness | 231 | 26 | 0 / 0 / 0 |
+- 两轮 DOM 文本与可见元素数完全一致；页面可见模型为 DeepSeek V4.1 Flash (TokenPlus)
+- 网络 157 请求全 127.0.0.1:3095（200×156、303×1），externalHosts=[]、apiNon2xx=[]、failed=[]
+
+3. 终态基线逐文件 diff（全部通过）
+- sessions：baseline_lines=346 / now_lines=346 / now_dirs=173 → SESSIONS_EXACT_MATCH
+- projcache：baseline_lines=179 / now_lines=179 → PROJCACHE_EXACT_MATCH
+- workspace.json：5,294 B sha 891f86fc6001068ea7bfabc2
+- .credentials.yaml：44,070 B sha 5eb9733fe3c4aff23b7e6b3a
+- cordis.patch.yml：web 3165e5b59f6789c22ba4fd87、headless 8bbf2a67dbd4058c9961fa29（与装前备份一致）
+- journal_exists = no（插件自建的 archive_manager_journal_v1.json 已按基线清除）
+- 逐文件 diff = 0 差异
+
+4. dump-config 终态与装后基线对比
+- headless：rc=0，438 行 14,176 B，stderr 76 B（entry "ui-workspace" not found）；FINAL_VS_AFTER_INSTALL = IDENTICAL
+- web：rc=0，1,450 行 52,047 B，stderr 0 B；FINAL_VS_AFTER_INSTALL = IDENTICAL
+- 说明：residual-inventory.txt 中初次打印的 DIFFERS 是脚本首轮使用了错误基线路径（install/baseline/dumpconfig-after-*.yml，该文件不存在），按正确路径 install/dumpconfig-after-*.yml 重算后两 profile 均为 IDENTICAL；此处如实记录该脚本路径修正
+
+5. 停服与残留进程
+- 停止 3095：killing pid 25160 / 25185，端口 1 s 内关闭，3095_final = 000
+- 残留 DSH 进程：residual_procs = []（空数组，无残留进程）
+- 停服脚本 r/stop-3095.sh 走 kill（SIGTERM）。本轮评测期间多次后台 web 进程以此方式结束，后台任务回执中的 exit 15 即 SIGTERM 的正常退出码，不代表进程崩溃；崩溃标记在 web-3095.log 中为 0，残留进程列表为空
+
+6. 卸载前残留清点（t08/residual-inventory.txt）
+- 两 profile 插件文件均 58 文件 1,617,814 B（安装态保留，Phase 2 未执行卸载）
+- pnpm-workspace.yaml：headless 178 B sha 5baf476b22c6773d44797e11；web 152 B sha d01657fe6ba1149f0fc6321f
+- ~/.dsh 顶层 15 个子项、20 个目录条目；storages 下插件自建 journal 已清除
+
+7. 卸载与残留（安装工程师实测，主理人复核）
+- 卸载路径可用：两 profile 经 DSH 自带卸载路径移除，Packages: -1，60 ms 完成，stderr 空
+- 卸载后包目录已移除；两 profile 的 .pnpm entries = 0；package.json / pnpm-lock.yaml / .modules.yaml / cordis.yml 的 michengai 命中均为 0
+- cordis.patch.yml 已自动回退：headless 现 8bbf2a67dbd4058c… 与 web 现 3165e5b59f6789c2… 均等于装前备份 sha，且两份装前备份都不含 ui-workspace 行
+- 判读更正：Phase 1 记为 P2 的「cordis.patch.yml 强制 ui-workspace: disabled:false」成立的事实是安装期会强制改写该行，卸载时已正确回滚，不属于卸载侧缺陷
+- 残留集中在 pnpm 元数据层，需手工清理：profiles/{web,headless}/pnpm-workspace.yaml 各 1 条 '@michengai/dsh-archive-manager@1.12.1' 依赖条目（web 152 B 第 8 行 / headless 178 B 第 9 行）；profiles/{web,headless}/node_modules/.pnpm-workspace-state-v1.json 各 1 处命中（web 1,721 B / headless 1,765 B）
+- profiles/{web,headless}/node_modules/@michengai/ 为 entries=0、bytes=0 的空作用域目录，属 pnpm 行为，与 0030 的 @resvg 空目录同类，不计插件缺陷
+- 插件自建数据目录与归档 journal 已在 Phase 2 按基线清理，插件未留下自建数据目录
+
+8. 脱敏与凭据扫描
+- secret_scan = {'jwt_cookie': [], 'bearer': [], 'sk_key': []} —— 三类模式对全证据目录扫描均 0 命中
+- 真 key 值 0 输出；凭据仅记字节数与 sha，内容未进入证据目录
+
+9. 判定与边界
+- 判定：pass —— 干净复跑两轮 rc=0 且 usage 逐项一致，web 两轮 reload DOM 一致，终态基线逐文件 diff 0、dump-config 终态与装后基线 IDENTICAL，停服后无残留进程
+- 边界：① 卸载后的 pnpm 元数据残留（pnpm-workspace.yaml 与 .pnpm-workspace-state-v1.json 各 1 条）需手工清理，不计插件功能缺陷但属可逆性缺口；② 优雅 dispose 还原 journal 的路径未测（停服走 SIGTERM）；③ 真实 Windows 原生 explorer 唤起未测；④ 终态断言逐项结果与 phase2-restore.md 的完整脱敏扫描仍在整理，本条按已复核数据落盘
+- 脱敏：secret_scan 三模式 0 命中；全程未改被测插件源码
+
+=====================================================================================
+AGIDSH-E-2026-0032 · T-08 证据结束 · 原始回执见 t08/residual-inventory.txt 与 t08/restored/baseline-assert.txt

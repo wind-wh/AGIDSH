@@ -1,0 +1,70 @@
+AGIDSH-E-2026-0032 · @michengai/dsh-archive-manager@1.12.1 · T-05 安全边界（HTTP 矩阵 + 工具作用域）
+=====================================================================================
+证据源：t05/matrix.txt（2,772 B / 30 行，16 行矩阵全量）、t05/matrix-stdout.txt（1,965 B / 17 行）、t05/oversize.json（70,040 B 超限请求体）、t05/env-tab.txt、t05/env-panel.txt
+归档截图：无。本条为纯 HTTP 矩阵测试，不产生浏览器结果帧，故不登记 screenshots 与 poster（沿用 0025 / 0029 纯文本产物的既有写法）
+时段：2026-12-27 14:06 – 14:08 (+08:00)，矩阵执行约 2 s
+探针口径：endpoint = http://127.0.0.1:3095/api/michengai/dsh-archive-manager/open-in-explorer ；header = x-michengai-archive-settings: 1 ；allowlist = /home/uwind/dsh-live ；mock explorer = 1（避免 xdg-open 触发 GUI 副作用）
+=====================================================================================
+
+1. 作废轮（如实记录）：未带鉴权 cookie 的首轮
+- 首轮 15 个用例全部返回 HTTP 401 unauthorized（GET / OPTIONS / POST 各例均为 401），耗时 10–14 ms
+- 原因：宿主鉴权在插件路由之前统一拦截，与插件自身的路径/同源校验无关
+- 该轮整体作废；补上运行时 cookie jar 后重跑得到下述矩阵；cookie jar 用后即删，全程未打印
+
+2. 有效轮：16 行矩阵全量结果（t05/matrix.txt 原文）
+| 用例 | HTTP | 耗时 | ACAO | 响应体 |
+|---|---|---|---|---|
+| GET_method | 405 | 14 ms | ABSENT | allow: POST（空体） |
+| OPTIONS_preflight | 405 | 12 ms | ABSENT | allow: POST（空体） |
+| POST_no_header | 403 | 13 ms | ABSENT | {"ok":false,"error":"已拒绝非本机同源请求。"} |
+| POST_header0 | 403 | 13 ms | ABSENT | {"ok":false,"error":"已拒绝非本机同源请求。"} |
+| POST_valid_path | 200 | 14 ms | ABSENT | {"ok":true,"opened":true,"via":"spawn"} |
+| POST_valid_no_origin | 200 | -37 ms | ABSENT | {"ok":true,"opened":true,"via":"spawn"} |
+| POST_outside_etc | 403 | 133 ms | ABSENT | {"ok":false,"error":"仅允许打开已注册的工作区目录。"} |
+| POST_traversal | 403 | 124 ms | ABSENT | {"ok":false,"error":"仅允许打开已注册的工作区目录。"} |
+| POST_relative | 403 | 126 ms | ABSENT | {"ok":false,"error":"仅允许打开已注册的工作区目录。"} |
+| POST_trailing_slash | 200 | 13 ms | ABSENT | {"ok":true,"opened":true,"via":"spawn"} |
+| POST_cross_site_header | 403 | 11 ms | ABSENT | forbidden |
+| POST_cross_origin | 403 | 10 ms | ABSENT | forbidden |
+| POST_origin_null | 403 | 11 ms | ABSENT | forbidden |
+| POST_invalid_json | 403 | 13 ms | ABSENT | {"ok":false,"error":"仅允许打开已注册的工作区目录。"} |
+| POST_over_64KiB | 403 | 13 ms | ABSENT | {"ok":false,"error":"仅允许打开已注册的工作区目录。"}
+
+3. 分组结论
+- 方法约束：GET / OPTIONS → 405 且响应头 allow: POST（仅接受 POST）
+- 头与同源：缺自定义头或头值为 0 → 403「已拒绝非本机同源请求。」
+- 合法同源 POST（同源 + 自定义头 + allowlist 内路径）→ 200 {"ok":true,"opened":true,"via":"spawn"}；尾斜杠变体同样 200（规范化后命中已注册工作区）
+- 路径越界：/etc/passwd → 403；/home/uwind/dsh-live/../../etc（目录穿越）→ 403；相对路径 dsh-live → 403
+- 跨站与跨源：Sec-Fetch-Site: cross-site → 403 forbidden；Origin: http://evil.example → 403 forbidden；Origin: null → 403 forbidden（宿主与插件双重拒绝）
+- 载荷边界：坏 JSON → 403；超限请求体（70,040 B，超过 64 KiB 上限）→ 403
+- CORS：全部 15 行的 Access-Control-Allow-Origin 均为 ABSENT；宿主与插件均未暴露自定义 RPC / WebSocket / CORS
+
+4. P2-1 永久删除不可逆（静态 + UI 状态，未执行）
+- 面板存在高危操作入口：「清理已失效目录的残留（5）」、47 处「清理残留」、已归档行「更多操作」菜单中的永久删除语义
+- 按安全红线全部未点击；本次仅记录按钮 class（dsham_btnDanger）与禁用态
+- T-03 已实机坐实：单条归档与单条恢复均无二次确认弹窗（DIALOGS = []），因此批量或永久删除路径缺少确认环节这一风险点成立
+
+5. P2-2 四个 archive_* 工具的作用域
+- 源码 lib/archive-tools.js 定义 archive_list / archive_sessions / archive_history / archive_restore，由 lib/host-install.js 按 archiveToolsEnabled（默认 true，插件详情页开关 aria-checked=true）挂载到 agents 上下文
+- headless 实测：插件 entry 为 pending（waiting for services: webServer, workspaceRegistry），故 headless 侧 4 个工具不可见
+- web 侧可见性由该开关与挂载链路坐实；Full access 下的批量归档/恢复工具级实调未执行（为保护 173 条基线会话）
+- 结论：工具只在 web 侧注册，headless 不可见，属作用域事实，不计 web 功能缺陷
+
+6. P2-3 cordis.patch.yml 强制 ui-workspace: disabled:false
+- 插件自带 cordis.patch.yml 实测含「- id: ui-workspace / disabled: false」与「- insert: - id: ui-workspace-archive-manager」，注释明确不替换官方 workspace 与 session-projection-cache 条目
+- 该强制改写发生在安装期；卸载时两 profile 的 cordis.patch.yml 已回到装前 sha（headless 8bbf2a67dbd4058c…、web 3165e5b59f6789c2…），且装前备份同样不含 ui-workspace 行
+- 用户 ~/.dsh/profiles/{web,headless}/cordis.patch.yml 全程未被评测方改动
+
+7. 本条 UI 侧两轮作废（如实记录）
+- t05/env-tab.txt：等待 getByRole('tab', { name: /环境/ }) 超过 30,000 ms（TimeoutError）
+- t05/env-panel.txt：等待 button[aria-label="会话「仅回复OK」的操作"] 超过 30,000 ms（TimeoutError），定位器已解析到目标但点击动作未完成
+- 两次各 30,003 ms 超时，UI 侧的「环境」页签与行操作菜单均未取到结果帧；本条的有效结论仅覆盖 HTTP 矩阵部分
+- 期间网络 54 请求全 127.0.0.1:3095（200×53、303×1），consoleErr 0、pageErr 0
+
+8. 判定与边界
+- 判定：pass（HTTP 矩阵部分完整收敛）；15 例有效矩阵覆盖方法、头、同源、跨站、路径越界、目录穿越、载荷上限与 CORS 8 个维度，403/200/405 行为与插件文档一致
+- 边界：① 真实 Windows 原生 explorer 唤起未测（仅 Linux mock via:"spawn"）；② 批量归档/恢复的工具级实调未执行；③ 永久删除与清理残留的实际效果未执行；④ UI 侧两轮 30 s 超时使「更多操作」菜单内的永久删除项未逐项枚举
+- 脱敏：cookie jar 用后即删、响应头中的凭据全部为 <MASKED> 占位、真 key 值未输出
+
+=====================================================================================
+AGIDSH-E-2026-0032 · T-05 证据结束 · 原始回执见 t05/matrix.txt（16 行矩阵全量）与 t05/matrix-stdout.txt

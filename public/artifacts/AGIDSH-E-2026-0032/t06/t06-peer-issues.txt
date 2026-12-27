@@ -1,0 +1,50 @@
+AGIDSH-E-2026-0032 · @michengai/dsh-archive-manager@1.12.1 · T-06 16 项 peer issues 影响与诊断横幅（失败面）
+=====================================================================================
+证据源：t06/result-t06.json（2,448 B / 45 行）、logs/03-install.out（peer 告警原文）、t01/dumpconfig-{1,2}.err、t07/hl1-json.err、t08/hl1.err
+归档截图：screenshots/t06-01-diagnostic-banner.png（poster）、t06-02-workspaces.png（均为 1440×900 浅色帧）
+时段：2026-12-27 14:08 – 14:13 (+08:00)，面板采集 wallMs 4,319
+口径：本条为失败面观测，确认 16 项 peer 告警是否影响功能；未点击任何清理或删除按钮
+=====================================================================================
+
+1. 安装期 peer 告警原文（logs/03-install.out）
+- headless 与 web 两个 profile 均输出同一行：✗ 16 peer dependencies have issues: @deepseek-ai/cordis, @deepseek-ai/dsh-client-connection, @deepseek-ai/dsh-client-locale and 13 more (see "pnpm peers check")
+- 告警来源：插件声明 19 项 peerDependencies（其中 3 项 optional，16 项必填），宿主 rc.4 未提供全部 16 项 → pnpm peers check 报 issues
+- 两个 profile 安装本身均 exit 0（headless 5,760 ms / web 2,083 ms），无 pnpm approve 阻塞，stderr 0 B
+
+2. 影响面结论：T-01 – T-05 全部功能正常
+| 任务 | 关键功能 | 结果 |
+|---|---|---|
+| T-01 | 启动/加载稳定性 | 3 次 ready + 2 轮 reload + dump-config ×2 一致，consoleErr 0 |
+| T-02 | 面板与归档列表 | 三个页签与全部筛选控件可达可读 |
+| T-03 | 归档 + 恢复闭环 | 1,326 ms / 1,438 ms，内容字节 0 变化 |
+| T-04 | 搜索与筛选边界 | 3 类边界均 0 行 + 明确空态 |
+| T-05 | HTTP 安全矩阵 | 15 例有效矩阵 200/403/405 行为与文档一致 |
+- 16 项 peer 告警未导致任何功能缺失或行为偏差；宿主 rc.4 实际提供的依赖已覆盖插件运行所需
+- 本条采集期 consoleErr = 0、consoleWarn = 0、pageErr = 0、崩溃 = 0、无 EXIT 124；59 请求全 127.0.0.1:3095（200×58、303×1），externalHosts=[]、apiNon2xx=[]、failed=[]
+
+3. 诊断横幅与残留分组实测（t06/result-t06.json）
+- 横幅计数：bannerCount = 48，restoreWsCount = 43，totalLines = 655
+- 闲置归档预览：预览闲置归档（0）—— 数量为 0
+- 分组前 5 条状态：均为「原目录已不存在」（/tmp/eval_archify/run、_config-test、_config-test2、_skilltest/run1、_config-test3）
+- 工作区页签文案：已归档工作区（0）· 暂无已归档的工作区。；未关联工作区的历史记录（49）
+- 页面说明：这些会话当前未归属到侧栏中的工作区，但日志仍完整保留；可重新关联到对应工作区或重新创建工作区并恢复历史
+- 逐条给出目录名、原目录状态、绝对路径、会话计数与体积，并附「重新关联会话」/「恢复工作区」/「清理残留」按钮；本条全部未点击
+- 与 T-02 的差异说明：T-02 采集时横幅为 47 个未关联目录（共 53 条会话 · 约 3.3 MB），本条为 48 / 49，差额来自宿主每次 web 打开新建空会话（D-17）产生的 1 条新记录，非插件状态变化
+
+4. headless 侧插件未激活（作用域事实，非崩溃）
+- headless dump-config stderr 两轮均 76 B：dsh: [@michengai/dsh-archive-manager] patch: entry "ui-workspace" not found
+- headless 运行期 stderr 163 B：dsh: warning: 1 entry did not activate / ui-workspace-archive-manager (@michengai/dsh-archive-manager): pending (waiting for services: webServer, workspaceRegistry)
+- 判读：插件依赖宿主 webServer 与 workspaceRegistry 两个服务，headless profile 不提供这两个服务，entry 停在 pending；这是作用域事实，不计 web 功能缺陷
+- 与 Phase 1 R-03 / Phase 2 D-08 / D-18 同型
+
+5. 无崩溃与无外联的交叉确认
+- web-3095.log 崩溃标记 0；无 ERR_CONNECTION_REFUSED、无端口消失、无 EXIT 124
+- 非本机请求 0；本条采集期外部主机为空数组
+
+6. 判定与边界
+- 判定：pass（失败面观测）—— 16 项 peer 告警真实存在且在安装期可见，但 T-01 – T-05 功能全部正常，未观察到由 peer 缺失引发的功能异常或崩溃
+- 边界：① headless 侧插件 pending 的完整恢复路径未测（宿主不提供 webServer / workspaceRegistry）；② 诊断横幅所述「重新关联会话」「恢复工作区」「清理残留」三条修复路径的实际效果未执行；③ 「永久删除」的破坏性效果未执行
+- 脱敏：全程未打印凭据；面板内展示的均为宿主本地目录路径
+
+=====================================================================================
+AGIDSH-E-2026-0032 · T-06 证据结束 · 原始回执见 t06/result-t06.json

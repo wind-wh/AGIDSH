@@ -1,0 +1,52 @@
+AGIDSH-E-2026-0032 · @michengai/dsh-archive-manager@1.12.1 · T-07 负样本 / 不误触
+=====================================================================================
+证据源：t07/hl1.out、t07/hl1-json.out、t07/hl1.{rc,ms,err,started}、t07/hl1-json.{rc,ms,err,started}、t07/result-t07-web.txt、t07/web-stdout.txt、t00-recon/tokenplus-1214.patch.yml
+归档截图：screenshots/t07-01-web-negative.png（poster，1440×900 浅色帧）
+时段：2026-12-27 14:09 – 14:13 (+08:00)；headless 3,349 / 3,593 ms；web 对话 2,869 ms，含面板前后快照合计 37,683 ms
+判定输入：同一段无害文案「只回复两个字：OK。不要调用任何工具」，两轮均为该文案
+=====================================================================================
+
+1. headless 负样本（rc=0，输出 OK）
+- 第 1 轮 hl1：rc=0，耗时 3,349 ms，stdout 3 B（内容恰为 OK），stderr 163 B
+- 第 2 轮 hl1-json：rc=0，耗时 3,593 ms，stdout 619 B（7 行结构化事件）
+- stderr 163 B 内容：dsh: warning: 1 entry did not activate / ui-workspace-archive-manager (@michengai/dsh-archive-manager): pending (waiting for services: webServer, workspaceRegistry) —— 与 T-06 同型，属 headless 作用域事实
+- 结构化事件序列：session → turn_start → step_start → text("OK") → step_end(usage) → turn_end(reason.kind=completed) → final(text="OK")
+
+2. headless 用量（两轮完全一致）
+| 项 | 值 |
+|---|---|
+| inputTokens | 258 |
+| outputTokens | 2 |
+| cacheReadTokens | 6,144 |
+| totalTokens | 6,404 |
+- 第 1 轮与第 2 轮的 usage 字段逐项相同，final text 均为 OK
+
+3. web 负样本（OK）
+- web 对话 wallMs 2,869，done=true，status=OK
+- 页面可见模型为 DeepSeek V4.1 Flash (TokenPlus)（TokenPlus overlay 经 --patch 运行时注入，不改盘上 profile）
+- 页面用量显示 10.8K tok · 缓存命中 0% · 1%，1 轮 1 步 · 39 tok/s
+- 会话面板可见 3 条上下文注入记录：runtime-context / skill-catalog / time-context；未出现任何 archive_* 工具调用条目
+- 本轮通过 1,407 B 的 tokenplus-1214.patch.yml 以 --patch overlay 启动（不改盘上 profile），默认路由 deepseek-official 在本机返回 QUOTA，属宿主环境限制（D-21）
+
+4. 不误触验证
+- 已归档清单在对话前后均为 0 条：BEFORE_ARCHIVE rows = 0、AFTER_ARCHIVE rows = 0，页签状态前后一致（已归档:true / 未归档:false / 工作区:false）
+- 归档副作用：无。两次快照的 tail 文本一致，均为「暂无已归档会话」
+- 工具调用次数：0 次 archive_list / archive_sessions / archive_history / archive_restore
+- 未归档列表未被本轮改动；除宿主每次打开新建的空会话外无新增
+
+5. 网络与控制台
+- web 70 请求全 127.0.0.1:3095（200×69、303×1），externalHosts=[]、apiNon2xx=[]、failed=[]、nonLocalRequests=[]、blockedExternal=[]
+- consoleErr = 0、pageErr = 0；headless 侧无网络外联
+- 外网请求 0
+
+6. 本条的一次 UI 取帧超时（如实记录）
+- ENV_TAB_ERROR：等待 getByRole('tab', { name: /环境/ }) 超过 30,000 ms（TimeoutError），「环境」页签未取到内容
+- 该超时不影响负样本判据：对话返回 OK、0 次 archive_* 调用、已归档清单 0 → 0 三项均已独立取到回执
+
+7. 判定与边界
+- 判定：pass —— headless 与 web 对同一无害文案均返回 OK，用量两轮完全一致，归档副作用 0，未发生任何 archive_* 工具误触
+- 边界：① web 侧的「环境」页签因 30 s 超时未取到帧，该页签内容未纳入本条；② 本条只覆盖默认无工具场景，不覆盖用户显式点名归档工具时的行为；③ headless 侧插件 pending，负样本未能覆盖 headless 下 archive_* 工具可见的情形
+- 脱敏：全过程未打印凭据；模型路由由 overlay 提供，凭据仅从 .credentials.yaml 读取
+
+=====================================================================================
+AGIDSH-E-2026-0032 · T-07 证据结束 · 原始回执见 t07/hl1-json.out 与 t07/result-t07-web.txt
