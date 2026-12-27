@@ -1,0 +1,26 @@
+{
+  "@context": [
+    "http://www.w3.org/ns/odrl.jsonld",
+    "http://www.w3.org/ns/tdmrep.jsonld"
+  ],
+  "@type": "Offer",
+  "profile": "http://www.w3.org/ns/tdmrep",
+  "uid": "https://www.agidsh.com/tdm-policy.json",
+  "assigner": {
+    "uid": "https://www.agidsh.com/",
+    "vcard:fn": "AGIDSH",
+    "vcard:hasEmail": "mailto:wind7342@agent.qq.com",
+    "vcard:hasURL": "https://www.agidsh.com/"
+  },
+  "permission": [
+    {
+      "target": "https://www.agidsh.com/",
+      "action": "tdm:mine",
+      "duty": [
+        {
+          "action": "obtainConsent"
+        }
+      ]
+    }
+  ]
+}

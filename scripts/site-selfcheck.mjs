@@ -127,6 +127,20 @@ async function main() {
 	// robots.txt 是静态文件，Sitemap 行写死正式域名（生产 = https://www.agidsh.com）
 	check("robots.txt 包含 Sitemap 指向", robots.text.includes(`Sitemap: ${siteUrl("/sitemap.xml")}`), siteUrl("/sitemap.xml"));
 	check("robots.txt 保留 Allow: / 与 Disallow: /_emdash/", /Allow:\s*\//.test(robots.text) && robots.text.includes("Disallow: /_emdash/"));
+	// V1.49.0 爬虫申明（原创 / 禁止搬运 / 仅允许索引）：robots 显式禁止 AI 训练与数据抓取器，配套 ai.txt、TDMRep 文件与响应头
+	check("robots.txt 显式禁止 GPTBot / ClaudeBot / CCBot", /User-agent:\s*GPTBot/i.test(robots.text) && /User-agent:\s*ClaudeBot/i.test(robots.text) && /User-agent:\s*CCBot/i.test(robots.text));
+	const aiTxt = await fetchText(`${BASE}/ai.txt`);
+	check("ai.txt 返回 200 且声明禁止 AI 训练", aiTxt.status === 200 && /User-Agent:\s*\*/i.test(aiTxt.text) && /Disallow:\s*\//i.test(aiTxt.text), `${aiTxt.status}`);
+	const tdmRep = await fetchText(`${BASE}/.well-known/tdmrep.json`);
+	check("tdmrep.json 返回 200 且 tdm-reservation=1", tdmRep.status === 200 && /"tdm-reservation"\s*:\s*1/.test(tdmRep.text), `${tdmRep.status}`);
+	const tdmPolicy = await fetchText(`${BASE}/tdm-policy.json`);
+	check("tdm-policy.json 返回 200 且为 ODRL Offer（tdm:mine）", tdmPolicy.status === 200 && tdmPolicy.text.includes('"@type": "Offer"') && tdmPolicy.text.includes("tdm:mine"), `${tdmPolicy.status}`);
+	// 响应头由生产 nginx 统一加（所有 location 显式写全，含缓存），本地/直连 Node 端口不带，故仅在正式域名下断言
+	if (new URL(BASE).host === "www.agidsh.com") {
+		const headRes = await fetch(`${BASE}/`, { headers: { "user-agent": UA } });
+		check("首页响应头 tdm-reservation: 1", headRes.headers.get("tdm-reservation") === "1", headRes.headers.get("tdm-reservation") || "缺");
+		check("首页响应头 tdm-policy 指向政策文件", (headRes.headers.get("tdm-policy") || "").endsWith("/tdm-policy.json"), headRes.headers.get("tdm-policy") || "缺");
+	}
 
 	const sm = await fetchText(`${BASE}/sitemap.xml`);
 	const locs = [...sm.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());

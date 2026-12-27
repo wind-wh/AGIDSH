@@ -1,7 +1,59 @@
+# AGIDSH robots.txt — https://www.agidsh.com
+# 本站内容均为 AGIDSH 原创，版权归本站所有，保留所有权利。
+# 对爬虫的约定：允许搜索引擎索引并引导用户访问原文；禁止搬运、镜像、批量抓取、
+# 二次分发，以及任何形式的 AI 模型训练或语料挖掘。
+#
+# 机器可读的权利声明（与本文件配套）：
+#   - TDM 权利保留（W3C TDMRep）：https://www.agidsh.com/.well-known/tdmrep.json
+#   - TDM 授权政策：https://www.agidsh.com/tdm-policy.json
+#   - 响应头：tdm-reservation: 1 / tdm-policy
+#   - AI 使用声明：https://www.agidsh.com/ai.txt
+
+# 默认允许搜索引擎索引（百度、必应、谷歌、搜狗、360、神马、华为等均按本组规则）；
+# 后台与接口除外
 User-agent: *
 Allow: /
-
-# Disallow admin and API routes
 Disallow: /_emdash/
+Disallow: /api/
+
+# --- 生成式 AI 模型训练 / 语料抓取 / AI 摘要搬运：禁止 ---
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Applebot-Extended
+User-agent: Amazonbot
+User-agent: meta-externalagent
+User-agent: FacebookBot
+User-agent: PerplexityBot
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: Diffbot
+User-agent: Omgilibot
+User-agent: ImagesiftBot
+User-agent: YouBot
+User-agent: ai2bot
+User-agent: Ai2Bot-Dolma
+User-agent: PanguBot
+User-agent: Kangaroo Bot
+User-agent: Falcon
+User-agent: Scrapy
+Disallow: /
+
+# --- 商业 SEO / 数据抓取器（非搜索索引）：禁止 ---
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: DataForSeoBot
+User-agent: BLEXBot
+Disallow: /
 
 Sitemap: https://www.agidsh.com/sitemap.xml
