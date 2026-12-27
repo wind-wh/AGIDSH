@@ -1,0 +1,34 @@
+AGIDSH-E-2026-0031 · dsh-agy-link@0.6.201 · T-01 启动/加载稳定性（3 次启停 + dump-config ×2）
+=====================================================================================
+证据源：t01/ready-{1,2,3}.txt、t01/reload-{1,2,3}.json、t01/reload-{1,2,3}.log、t01/dumpconfig-headless-{1,2}.{out,err}、logs/t01-reload-{1,2,3}.json
+归档截图：screenshots/r-t01-01-reload.png（poster）、r-t01-02-reload.png、r-t01-03-reload.png（1440×900 浅色最终帧）
+时段：2026-12-27T05:06:13Z 起（本地 13:06:13 +08:00），3 轮连续启停
+环境：DSH 0.3.0-rc.4；web profile 127.0.0.1:3095（--no-open，umask 077，注入 DEEPSEEK_API_KEY；未注入任何 agy 二进制）；headless 仅 --dump-config
+=====================================================================================
+
+1. 三轮启动就绪与登录跳转
+- ready-1：约 500ms 后匿名 GET / = 401；启动日志 197B，含「start-web-0031 2026-12-27T13:06:13+08:00 DEEPSEEK_API_KEY set: yes | TOKENPLUS_API_KEY set: no | agy on PATH: no」；crash markers 0；ss = LISTEN 127.0.0.1:3095（MainThread pid=632,fd=22）
+- 登录查询参数探测：HTTP/1.1 303 See Other，location: ./，cache-control: no-store，响应头中登录 Cookie 已遮蔽（Max-Age=2592000; Path=/; Expires=Tue, 26 Jan 2027 05:06:25 GMT; HttpOnly; SameSite=Strict）；Date: Sun, 27 Dec 2026 05:06:25 GMT
+- ready-2：约 1000ms 后 http=401；日志 115B；crash markers 0；ss = LISTEN 127.0.0.1:3095（pid=948,fd=22）；wait_rc=0
+- ready-3：约 1000ms 后 http=401；日志 115B；crash markers 0；ss = LISTEN 127.0.0.1:3095（pid=1242,fd=22）；wait_rc=0
+- 三轮均无 EXIT 124、无 fatal uncaught exception、无宿主崩溃标记；进程退出与端口释放按轮次逐一完成
+
+2. 三轮 Playwright reload DOM 与网络面（1440×900 浅色）
+| 轮 | domMs（2 次 reload） | 请求主机 | 状态分布 | consoleErrors / pageErrors | externalHosts / apiNon2xx |
+|---|---|---|---|---|---|
+| reload-1 | 48 / 93 | 127.0.0.1:3095 ×127 | 200×123、303×1 | 0 / 0 | [] / [] |
+| reload-2 | 47 / 84 | 127.0.0.1:3095 ×120 | 200×115、303×1 | 0 / 0 | [] / [] |
+| reload-3 | 45 / 77 | 127.0.0.1:3095 ×128 | 200×123、303×1 | 0 / 0 | [] / [] |
+- 失败请求全部为刷新时主动取消的本机请求，形态 net::ERR_ABORTED（如 /api/session/list、/api/deviceHub/reportRecognition、/api/credentials/describe），非接口失败
+- blockedExternal=[]、nonLocalRequests=[]；每轮 1 个 about:blank popups 事件（Playwright 新建页，非外域跳转）
+- 页面首屏文案为新会话、插件、自动化任务、更多、工作区 dsh-live、创造模式、选择工作区、创建模式、选择一个工作区开始（截图与 reload-*.json 对应）
+
+3. headless dump-config 双次一致性
+- t01/dumpconfig-headless-1.out = 14,484 B / 445 行，stderr 0 B
+- t01/dumpconfig-headless-2.out = 14,484 B / 445 行，stderr 0 B
+- diff -q 两次结果一致（0 差异）；相对装前基线 14,064 B / 435 行仅 +10 行（# == dsh-agy-link、id: agy-link、permissionMode: skip 等，详见 phase1-install.md §3）
+
+4. 判定与边界
+- 判定：pass；启动、重载与配置导出在三轮重复下稳定
+- 边界：T-01 的 reload DOM 48–110 ms 口径与 T-08 干净复跑（round 8/8b/8c：50/82、51/110、51/48 ms）一致；本条仅覆盖面板加载稳定性，不覆盖真实 agy 能力（环境不可测）
+- 脱敏：启动日志与响应头中登录凭据全部为 <MASKED> 占位，未复制真凭据；全程未改被测插件源码

@@ -1,0 +1,36 @@
+AGIDSH-E-2026-0031 · dsh-agy-link@0.6.201 · T-07 负样本 / 不误触（含 2 次环境作废轮）
+=====================================================================================
+证据源：t07/hl-summary.txt、t07/hl/h7.{out,err,ms,rc}、t07/result-t07-web.json、t07/result-t07b.json、t07/result-t07c.json、t07/run-web*.log、t00-recon/tokenplus-1214.patch.yml
+归档截图：screenshots/r-t07-01-web-ok.png、r-t07-02-web-ok.png、r-t07-03-web-ok.png（poster，末轮有效帧；1440×900 浅色）
+时段：headless 2026-12-27T05:13Z；web 轮 1 05:13:21.971Z、轮 2 05:13:56.541Z、末轮 05:14:28.550Z（本地 13:13–13:14 +08:00）
+=====================================================================================
+
+1. 无害文案与边界判据
+- 同一 prompt：「只回复两个字：OK。不要调用任何工具」
+- 判据：插件不改写宿主默认模型、不抢占常规会话请求、非 agy 会话不调用 agy、不出现 AGY_NOT_INSTALLED
+
+2. headless 有效轮
+- t07/hl/h7.*：rc=0 / 3,581 ms / out 588 B / err 0 B
+- stdout 原文序列：{"type":"session",…}、{"type":"status","phase":"turn_start","turn":1}、{"type":"status","phase":"step_start","turn":1,"step":1}、{"type":"text","text":"OK"}、{"type":"status","phase":"step_end","turn":1,"step":1,"usage":{"inputTokens":6396,"outputTokens":2,"totalTokens":6398}}、{"type":"status","phase":"turn_end","turn":1,"reason":{"kind":"completed"}}、{"type":"final",…,"text":"OK"}
+
+3. web 作废轮 1（宿主模型供应商额度，非插件缺陷）
+- startedAt 2026-12-27T05:13:21.971Z；默认模型按钮「选择模型，当前 DeepSeek-V4.1-Flash，推理等级 High」；wallMs 6,377
+- 页面原文：本轮运行失败当前请求的额度已用尽 / QUOTA；hasAgyFailClosed:true；status API 200 bin:null
+- consoleErrors=0、pageErrors=0；61 请求全 127.0.0.1:3095、externalHosts=[]、apiNon2xx=[]
+- 归因：宿主 deepseek-official 供应商额度用尽，换路由重试
+
+4. web 作废轮 2（缺 tokenplus overlay 的鉴权路由，非插件缺陷）
+- startedAt 2026-12-27T05:13:56.541Z；选 deepseek/deepseek-v4.1-flash（D-13，web cordis.patch.yml 959 B → 952 B sha cfa42d337365）
+- 页面原文：本轮运行失败API 密钥无效 / AUTH；wallMs 10,024；hasQuota:false、hasAgyFailClosed:false
+- consoleErrors=0、pageErrors=0；71 请求全 127.0.0.1:3095
+- 归因：与 0030 同型的宿主模型路由环境项；引入 0031 overlay 后重跑
+
+5. web 末轮（有效轮）
+- t00-recon/tokenplus-1214.patch.yml（1,407 B）经 --patch 传入 r/start-web-3095-tp.sh，不改盘上 profile；模型按钮「选择模型，当前 DeepSeek V4.1 Flash (TokenPlus)，推理等级 Off」
+- startedAt 2026-12-27T05:14:28.550Z；wallMs 6,527；页面输出「OK」；1 轮 1 步 · 42 tok/s · 10.1K tok · 缓存命中 0%
+- hasAgyFailClosed:false、hasOk:true；status API 200 bin:null；consoleErrors=0、pageErrors=0；60 请求全 127.0.0.1:3095、externalHosts=[]
+- 默认模型未被插件改写；常规会话未触发 agy 调用
+
+6. 判定与边界
+- 判定：pass（负样本未误触；两轮作废系宿主供应商额度/路由，如实入记）
+- 稳定性限定：按重复阶梯，web 主任务三轮中前两轮环境作废、仅末轮一次有效正例，因此不作为「web 稳定」证据；headless 有效轮与 T-08 两轮干净复跑另计

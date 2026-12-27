@@ -1,0 +1,34 @@
+AGIDSH-E-2026-0031 · dsh-agy-link@0.6.201 · T-02 面板/模型目录/默认权限模式
+=====================================================================================
+证据源：t02/result-t02.json、t02/transcript.txt、t02/tab-{quota,models,features,runtime}.txt、logs/t02-net.json；面板文案按 phase2-runtime.md §T-02 校对
+归档截图：screenshots/r-t02-01-quota.png（poster）、r-t02-02-models.png、r-t02-03-features.png、r-t02-04-runtime.png、r-t02-05-slash-agy.png（1440×900 浅色）
+时段：2026-12-27T05:08:25.877Z（本地 13:08:25 +08:00）；wallMs 16,694
+路径：插件 → Antigravity 桥接 → .agy-console → 返回主页枚举 /agy 与模型选择器
+=====================================================================================
+
+1. 4 个控制台页签（tabsFound，逐字）
+- 「账号与配额 1」：账号池 (1)、#1 主账号（系统登录）、同步、预热、Gemini 当前使用、5 小时额度、周额度；调度与预热、凭证调度顺序（快过期优先 / 手动顺次）、默认启用 AI Credits、低额度自动预冷却、7 天周配额自动预热；tab-quota.txt 504 字符
+- 「模型与编排 7/7」：模型目录与可见性、号池全量模型并集、模型显示（已选 7 / 7）；7 个模型依次为 Gemini 4 Neon、Gemini 4 Carbon、Gemini Helium、Gemini 4 Hydrogen、Orchestrator、Claude Opus 5.5、Claude Sonnet 5.5；思考强度与编排器（auto/low/medium/high/extra，Planner 默认 Gemini 4 Neon high、Executor 默认 Gemini 4 Hydrogen high）；tab-models.txt 679 字符
+- 「功能与界面」：人话翻译、单条翻译按钮、译文显示方式、启用 /tsl 指令、AI 生图、对话内生图工具 (agy_image)、/atw 旁路提问、快捷斜杠命令 (/a*)、会话状态徽标、编排视图与编排模型、AGY 原生子代理、Gemini App 桌面端通道、媒体生成工具 (agy_media)；tab-features.txt 1,415 字符
+- 「运行与生态」：执行与安全、执行权限模式、终端沙箱 (--sandbox)、执行传输通道（CLI (-p) / ACP 常驻（默认），0 进程 · 0 会话）、上下文自动压缩阈值、跨回合后台自动唤醒、反向 MCP 桥（实验性）、MCP Schema 自动修复、仅使用内置媒体预览、增强本地媒体链接、默认自定义 Agent (--agent)、附加工作区目录 (--add-dir)、多账号定制同步（默认开启）、Antigravity 定制生态（插件 0 / MCP 服务 0 / 自定义 Agent 0 / Skills 1 / Rules 0）；tab-runtime.txt 1,146 字符
+
+2. /agy 斜杠命令与模型选择器
+- /agy 菜单 1 条原文：agy — Antigravity (agy CLI) bridge: status, login, models, mode, diagnostics, goal
+- 模型选择器 7 项与「模型与编排 7/7」一致；未出现非 Antigravity 路由的抢占项
+
+3. 默认权限模式（P2-3 界面口径）
+- 「运行与生态」页「执行权限模式」说明原文：控制 agy CLI 工具执行审批策略（auto 仅高危询问，skip 全自动免审）
+- 默认选中「跳过审批 (skip)」；并列选项为「智能审查 (auto)」「自动改文件」「仅规划 (plan)」
+- 该默认值与静态审查 P2-3（permissionMode: 'skip' → 给 agy 传 --dangerously-skip-permissions）及 T-06 桩 argv 实测闭合
+
+4. 网络与稳定性
+- wallMs 16,694；consoleErr=0、pageErr=0
+- logs/t02-net.json：116 个请求全为 127.0.0.1:3095；externalHosts=[]、nonLocalRequests=[]、apiNon2xx=[]、blockedExternal=[]
+- 2 条 net::ERR_ABORTED 系刷新时主动取消的本机 API 请求，不计失败
+
+5. 作废轮如实记录
+- T-02 首跑：locator.click 等待 composer 超时 8,000ms（插件详情页无 composer），且 consoleText() 上溯过高把 21,276 B README 当作页签文本，4 页签文本相同
+- 处理：修正 r/ui31.mjs 仅取 .agy-console 容器，并返回主页后再枚举 /agy 与模型选择器；重跑通过，以上数字均取自有效轮
+
+6. 边界
+- 面板与目录为可测面；真实 Google 账号配额、真实 agy 模型调用属环境不可测（无 agy CLI、无 Google 账号、无代理），不记插件 fail

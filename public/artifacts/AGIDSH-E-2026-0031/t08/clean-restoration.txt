@@ -1,0 +1,34 @@
+AGIDSH-E-2026-0031 · dsh-agy-link@0.6.201 · T-08 干净复跑 / 快照 diff / 还原前残留清点
+=====================================================================================
+证据源：t08/hl1/h8a.*、t08/hl2/h8b.*、t08/{before,after,before2,after2,diff,diff2}.txt、t08/reload-{1,2,3}.log、t08/residual-inventory.txt、t08/final-cleanup.txt、t07/hl-summary.txt
+归档截图：screenshots/r-t01-08-reload.png、r-t01-08b-reload.png、r-t01-08c-reload.png（poster；1440×900 浅色 round 8/8b/8c 加载最终帧）
+时段：2026-12-27T05:14Z 起（本地 13:14 +08:00）；残留清点 2026-12-27T05:14:51Z
+=====================================================================================
+
+1. headless 两次干净复跑
+- 第 1 次 t08/hl1/h8a.*：rc=0 / 3,188 ms / out 589 B / err 0 B；usage {"inputTokens":6398,"outputTokens":2,"totalTokens":6400}；final text "OK"
+- 第 2 次 t08/hl2/h8b.*：rc=0 / 3,853 ms / out 611 B / err 0 B；usage {"inputTokens":510,"outputTokens":2,"totalTokens":6400,"cacheReadTokens":5888}；final text "OK"
+- 两次与 T-07 headless（3,581 ms / 6,398 tok）用量口径一致，cacheRead 命中差异如实保留
+
+2. web reload 与快照 diff
+- 3 组×2 轮 reload DOM：50/82 ms（reload-1）、51/110 ms（reload-2）、51/48 ms（reload-3）；consoleErr=0、pageErr=0
+- 首轮快照 t08/diff.txt = 404 B，唯一差异为 sessions count 181 → 182（T-07c prompt 产生宿主会话目录，属受污染观察，如实保留不抹除）
+- 干净复测：t08/before2.txt → 2 轮 reload → t08/after2.txt，t08/diff2.txt = 0 B（diff 空）
+
+3. 卸载前全量残留清点（t08/residual-inventory.txt，05:14:51Z）
+- 两 profile cordis.patch.yml：web 959 B / 600 / sha 3165e5b59f6789c2…；headless 1,066 B / 644 / sha 8bbf2a67dbd4058c…，与装前备份一致
+- ~/.dsh/.credentials.yaml 45,276 B / 0600 / sha 02f5cb53d922…；备份 .bak-0031 44,070 B / 0600 / sha 5eb9733fe3c4aff2…；内容未复制进证据目录
+- ~/.dsh/agy-link/：agy-version-cache.json 147 B 0600（df8416db13900477…）、diagnostics/doctor-20261227050911.md 8,278 B 0600（1c93dcb1e7e1b60e…）；5 个子目录 aux-cwd / context-transfer / diagnostics / logs / media 均 700（空）
+- ~/.dsh/agy-accounts/：.link-endpoint.json 161 B 0600（本地 64 字符租约凭据，D-16 重生）、pool.json 与 pool.json.last-good 各 541 B 0600（e87ec8e130cd7c87…）；目录 700
+- ~/.gemini/config/hooks.json 403 B 0600（端口 key 随启动重写，D-15）
+- ~/dsh-live 顶层无新增文件；sessions 182、projcache 0
+
+4. 终态还原与移交（t08/final-cleanup.txt）
+- 停 3095：killing pid 4193 / 4218，1 s 内 curl=000、无 dsh/web 进程与监听（/proc/4217/cmdline 竞态提示无害）
+- 按备份还原 web/headless cordis.patch.yml、hooks.json（0f8503a40c87f69913…）、.credentials.yaml（5eb9733fe3c4aff2…）、agy-accounts/.link-endpoint.json（19fc4e77bf4f…）
+- web 日志就地脱敏为 logs/web-3095.redacted.log（302 B，仅遮蔽占位），raw 原件已删；证据目录严格脱敏正则 0 命中
+- 保留 ~/.dsh/agy-link/ 供 install-engineer 执行卸载残留实测（无凭据内容）
+
+5. 判定与后续移交
+- 判定：pass；干净复跑 diff 0 B，残留逐项清点并移交收尾阶段
+- 卸载后实测结论（两 profile remove exit 0 / Packages -30、dump-config diff 0 行，但 ~/.dsh/agy-link/ 2 文件 8,425 B、~/.dsh/agy-accounts/ 3 文件 1,243 B、插件创建的 ~/.gemini/config/hooks.json 403 B、pnpm-workspace.yaml +25 B×2 等未清理，终态 installable pass / uninstallable warn / reversibility 3.5）见 phase2-restore.md 与过程记实收尾步骤

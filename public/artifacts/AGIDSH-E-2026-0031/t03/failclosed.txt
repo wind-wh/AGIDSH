@@ -1,0 +1,32 @@
+AGIDSH-E-2026-0031 · dsh-agy-link@0.6.201 · T-03 前置缺失 fail-closed（无 agy 二进制）
+=====================================================================================
+证据源：t03/result-t03.json、t03/transcript.txt、t03/cred-audit.txt、t03/post-restore.txt、preserved/home-dotdsh-agy-link/diagnostics/doctor-20261227050911.md、logs/t03-net.json
+归档截图：screenshots/r-t03-01-model-selected.png、r-t03-02-failclosed.png（poster）、r-t03-03-doctor.png（1440×900 浅色）
+时段：2026-12-27T05:09:04.600Z（本地 13:09:04 +08:00）；wallMs 14,405
+路径：选 Gemini 4 Neon → 发「只回复两个字：OK」→ /agy doctor → 同源 fetch /plugins/agy-link/status
+=====================================================================================
+
+1. 模型选择与触发
+- 模型按钮原文：选择模型，当前 Gemini 4 Neon，推理等级 High
+- 选模型触发宿主持久化 agent-default-model 到 web cordis.patch.yml：959 B sha 3165e5b59f6789c2 → 952 B sha 9a09364e4b0a（D-11）；测后按 t00-recon/backups/web-cordis.patch.yml 还原至 959 B / 3165e5b59f6789c2（见 t03/post-restore.txt）
+
+2. fail-closed 原文与时序
+- prompt 后 t+1.5s 页面出现「本轮运行失败」+「AGY_NOT_INSTALLED」+「probed 61 location(s): …」
+- 61 条探测路径含 /home/uwind/.local/bin/agy、/usr/local/bin/agy、/opt/homebrew/bin/agy、/home/uwind/.cargo/bin/agy、/home/uwind/.local/share/pnpm/agy 及 Windows 挂载侧若干 bin 目录；完整清单见 t03/result-t03.json failClosedHits 与 t03/transcript.txt
+- 提示原文尾部：「the official installer defaults to /home/uwind/.local/bin/agy if agy is installed elsewhere, set the plugin config agyBin to its absolute path, or the DSH_AGY_BIN environment variable run /agy doctor for a full report」
+- 页面状态行「1 轮 1 步」；无 usage 字段；不挂死、不重试、不发外网请求
+
+3. /agy doctor 与 status 路由
+- /agy doctor 输出原文：Diagnostic report written to /home/uwind/.dsh/agy-link/diagnostics/doctor-20261227050911.md
+- 诊断文件 8,278 B / 0600（归档副本 sha 1c93dcb1e7e1b60e…）；含 61 路径与安装/配置指引
+- 同源 GET /plugins/agy-link/status = 200，body 关键字段：{"plugin":"dsh-agy-link","bin":null,"version":null,"dormantReason":"agy binary not found — install it via https://antigravity.google/docs/cli/install\nprobed 61 location(s): …","enabled":true,"authMode":"google_pool",…}
+- wallMs 14,405；76 个请求全 127.0.0.1、0 外网、consoleErr=0、pageErr=0
+
+4. 伴随宿主副作用与还原（D-12）
+- t03/cred-audit.txt：~/.dsh/.credentials.yaml 44,070 B / 1,101 行 → 45,678 B / 1,141 行（+40 行）；逐行键名审计为 24 个唯一键加 deviceId/expiresAt，100% host device grants；与 agy 及凭据相关的关键词命中 0；凭据内容全程未进证据目录
+- 按 ~/.dsh/.credentials.yaml.bak-0031 还原至 44,070 B、sha 5eb9733fe3c4aff23b7e6b3a78bcdb6c4291569da46cacb319b8775339211531
+- t03/post-restore.txt 记录还原前后 cordis.patch.yml 与凭据的 bytes/mode/mtime/sha
+
+5. 判定与边界
+- 判定：pass（fail-closed 成立）；前置缺失时清晰报错并给出 doctor 诊断，属正确失败面
+- 边界：真实 agy CLI 对话/thinking/工具活动/用量额度/多账号池化因环境缺 agy、Google 账号与代理，记「环境不可测」，不计插件 fail；B 组未验证

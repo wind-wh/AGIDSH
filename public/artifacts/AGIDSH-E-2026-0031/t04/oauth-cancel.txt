@@ -1,0 +1,30 @@
+AGIDSH-E-2026-0031 · dsh-agy-link@0.6.201 · T-04 OAuth 起始 / 无效码 / 取消
+=====================================================================================
+证据源：t04/result-t04.json、t04/result-t04b.json、t04/transcript.txt、t04/transcript-b.txt、t04/run.log、t04/run-b.log、logs/t04-net.json、logs/t04b-net.json
+归档截图：screenshots/r-t04-01-add-dialog.png、r-t04-02-oauth-start.png（poster）、r-t04b-01-invalid-error.png、r-t04b-02-after-cancel.png（1440×900 浅色）
+时段：首轮 2026-12-27T05:10:01.159Z；补测 2026-12-27T05:10:37.487Z（本地 13:10 / 13:10 +08:00）
+路径：4 页签控制台 → 添加账号 / 密钥 → 浏览器授权 → 打开浏览器登录 → 粘贴无效授权码 → 手动激活 → 取消
+=====================================================================================
+
+1. 回环监听与授权 URL（未打开任何外域页面）
+- 51121 监听：起始前 ABSENT → begin-add 后 LISTEN 127.0.0.1:51121（MainThread pid=1242,fd=23 / 补测 fd=25）→ 点取消后 ABSENT
+- POST /plugins/agy-link/pool/begin-add = 200，body 关键字段：{"ok":true,"phase":"waiting","stagingId":"<已遮蔽>","url":"https://accounts.google.com/o/oauth2/v2/auth?...","mode":"auto","browserOpened":false,"code":"browser_manual",...}
+- 授权 URL 形态（authUrlShape）：host=accounts.google.com、path=/o/oauth2/v2/auth；paramNames=[client_id, response_type, redirect_uri, scope, code_challenge, code_challenge_method, state, access_type, prompt]；redirect_uri=http://localhost:51121/oauth-callback；response_type=code；code_challenge_method=S256；scope 5 项（cloud-platform、userinfo.email、userinfo.profile、cclog、experimentsandconfigs）；access_type=offline、prompt=consent
+- client_id / state / code_challenge / stagingId 全部以 <MASKED> 记录；浏览器未访问该 URL，未点「手动打开 Google 登录页」，未填真凭据
+- UI 起始文案：无法自动打开浏览器，请点击下方链接手动完成授权；等待浏览器中完成 Google 授权，成功后将自动激活
+
+2. 无效授权码（补测为有效证据）
+- 粘贴字面对照串 INVALID_TEST_CODE_NOT_A_REAL_TOKEN 并点「手动激活」
+- POST /plugins/agy-link/pool/complete-add = 400，body 关键字段：{"ok":false,"phase":"failed","code":"exchange_failed","pool":{..."accounts":[{"id":"acc_primary",...}],"primaryAccountId":"acc_primary",...}}
+- UI 顶部红色提示原文：授权验证失败。请重新开始授权。
+- 账号池仍为 1 个 acc_primary（主账号，系统登录）；无 token 落盘
+- 首轮作废说明：首轮在 2.5s 观察窗内 complete-add 尚未返回，UI 停在「验证激活中...」；新增 r/t04b.mjs 以 waitForResponse 等完整响应后得到上述 400，首轮记作「观察窗口不足」，补测为有效证据
+
+3. 取消与端口释放
+- POST /plugins/agy-link/pool/cancel-add = 200；cancelRequests 依次为 POST /plugins/agy-link/pool/cancel-add、GET /plugins/agy-link/status
+- UI 回退到「账号池 (1)」；51121 = ABSENT；staging 目录未保留有效授权态
+- 首轮 wallMs 15,996；补测 wallMs 20,472；两轮 consoleErr=0、pageErr=0、blockedExternal=[]、外网 0
+
+4. 判定与限定
+- 判定：pass；PKCE S256 + state + 回环监听、无效码 400、取消释放均按预期闭合
+- 限定：真实 Google OAuth 完成态、真实凭据换发与多账号池化属环境不可测（无 Google 账号/代理），B 组未验证；供应链 P2-1（bundle 内硬编码 OAuth 客户端凭据）由静态审查记录，本条仅核对 URL 形态与全部遮蔽值

@@ -1,0 +1,32 @@
+AGIDSH-E-2026-0031 · dsh-agy-link@0.6.201 · T-06 默认权限与全局 hooks 注入（harness 本地 agy 桩）
+=====================================================================================
+证据源：t06/result-t06.json、t06/transcript.txt、t06/stat-tree.txt、t06/post-restore.txt、t06/ready-stub.txt、t06/credentials.sha.bak、logs/t06-net.json
+归档截图：screenshots/r-t06-02-stub-prompt.png（poster）、r-t06-01-stub-status.png（1440×900 浅色）
+时段：2026-12-27T05:12:28.056Z（本地 13:12:28 +08:00）；wallMs 16,963
+口径声明（强制）：本节使用 harness 本地 agy 桩（t06-stub/agy，618 B / 0755，仅打印静态 --version / models JSON 并把 argv 写本地日志，不发网络、不执行外部命令、不读凭据）——测试替身，仅验证插件调用参数与配置文件行为，不代表真实 agy 功能可用；B 组仍环境不可测。
+=====================================================================================
+
+1. /agy status 与 argv 采集（P2-3 坐实）
+- /agy status（桩口径）输出原文：**dsh-agy-link status** - agy binary: …/t06-stub/agy - version: 1.5.0 - auth: ok — signed in (probed via agy models) - permission mode: skip — WARNING: agy runs tools without approval - sandbox: off - transport: acp (0 proc, 0 session(s)) - background wakeup: on (watches: 0, timers: 0, tasks: 0) - workspace: (session cwd / process cwd) - default model: (agy default) - default effort: high - catalog: 8 models — fallback - conversation bindings: 0 - cache: no ACP turns yet - last run process: none yet
+- statusBefore 关键字段：permissionMode:"skip"、sandbox:false、transport:"acp"、bootProbeEnabled:true、authMode:"google_pool"、poolSelectionPolicy:"expiry_first"
+- t06-stub/argv.log 共 16 行；两组关键 argv 原文均含 --dangerously-skip-permissions：
+  (a) [acp] [--disable-telemetry] [--dangerously-skip-permissions] [--add-dir] [/home/uwind/.dsh/agy-link/context-transfer] [--add-dir] [/home/uwind/.dsh/agy-link/media] [--log-file] [logs/acp-*.log]
+  (b) [--output-format] [stream-json] [--print-timeout] [240m] [--dangerously-skip-permissions] [--model] [gemini-4-neon] [--effort] [high] [--add-dir] [/home/uwind/dsh-live] [-p] [只回复两个字：OK]
+  (c) 另有一条标题生成调用 [--print-timeout] [10m] [--dangerously-skip-permissions] [--model] [gemini-4-neon] [--effort] [low] [-p] [System instructions: …]
+- 与 T-02 面板默认「跳过审批 (skip)」及静态 P2-3 闭合
+
+2. 全局 hooks.json 注入与停服语义（P2-4 / D-15）
+- ~/.gemini/config/hooks.json：403 B / 0600 / sha 64c2419a09d77afebedc246f，注入键为 dsh-agy-ask + 端口 42681
+- 内容原文：对 PostToolUse、matcher: ask_question 执行命令 '/home/uwind/.local/node/bin/node' '/home/uwind/.dsh/profiles/web/node_modules/dsh-agy-link/dist/bridge.mjs' --hook-ask-question --port 42681 --pid 3136，timeout 14400
+- r/stop-3095.sh 走 SIGTERM（killing pid 3116 / 3136，1 s 后 curl=000）；停服后 hooks.json 字节、mtime、sha 与键均保持原样，未被插件自动清除（D-15；不写「崩溃残留」，也不写「停服自动还原」）
+- 执行侧按 t00-recon/backups/hooks.json 还原（sha 0f8503a40c87f69913b1c30420d4e192df9e23c7ba2f5ad6e72963a477a0699c）；优雅 dispose 路径未测
+
+3. 权限面与脱敏扫描（U-06 / U-07，umask 077 前提）
+- t06/stat-tree.txt：600 147 ~/.dsh/agy-link/agy-version-cache.json；600 541 ~/.dsh/agy-accounts/pool.json；600 541 pool.json.last-good；700 4096 目录 aux-cwd / context-transfer / diagnostics / logs / media 与 ~/.gemini/config
+- t06/post-restore.txt 另记 403B 0600 hooks.json；umask 022 宿主下是否变为 0644 属未复测推断
+- U-07 正则真值：ya29.=0、GOCSPX<真值>=0、refresh_token<真值>=0、真实登录 Cookie=0、真实租约凭据=0；post-restore.txt 中 2+2 命中系扫描器自身正则字面量
+- 还原后三项 sha：web cordis.patch.yml 3165e5b59f6789c2…、hooks.json 0f8503a40c87f699…、.credentials.yaml 5eb9733fe3c4aff2…；STUB_REMOVED；环境变量未持久化
+
+4. 判定与边界
+- 判定：pass（P2-3 / P2-4 实测坐实）；77 个请求全 127.0.0.1、0 外网、consoleErr=0、pageErr=0
+- 边界：真实 agy 对话/thinking/工具活动/用量额度/池化仍环境不可测（B 组），本条不构成真实功能可用的结论

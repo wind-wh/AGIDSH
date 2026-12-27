@@ -1,0 +1,33 @@
+AGIDSH-E-2026-0031 · dsh-agy-link@0.6.201 · T-05 同源鉴权面与 P2-5 实证
+=====================================================================================
+证据源：t05/result-t05.txt、t05/runtime-overrides.before-remove.json、r/t05-auth.sh、phase1-supply-audit.md §12 / P2-5
+归档截图：screenshots/s06b-agy-console-quota-fullpage.png（poster）、s06b-agy-console-fullpage.png（1440×900 浅色「同源面板上下文帧」）
+时段：2026-12-27T05:11:51Z（本地 13:11:51 +08:00）；单次 curl 序列约 2 s
+截图口径说明：T-05 为 curl 同源探针，无独立结果帧；附 2 张同一 3095 控制台的同源面板上下文帧，仅用于展示被探测页面环境，不作为探针返回结果的截图。
+=====================================================================================
+
+1. 探针矩阵（登录 Cookie 由运行时 web log 读入 cookie jar，不打印凭据）
+| 探针 | HTTP | ACAO | 关键返回 |
+|---|---|---|---|
+| GET /plugins/agy-link/status（同源 cookie） | 200 | ABSENT | {"plugin":"dsh-agy-link","bin":null,…} |
+| GET status + Origin: https://evil.example + Sec-Fetch-Site: cross-site | 403 | ABSENT | forbidden |
+| GET status + Origin: null | 403 | ABSENT | forbidden |
+| POST /config + 跨站头 | 403 | ABSENT | forbidden |
+| GET /lease、POST /lease/acquire、POST /lease/renew、POST /lease/release（无本地租约凭据） | 401 ×4 | ABSENT | {"ok":false,"code":"unauthorized",…}，提示从 .link-endpoint.json 取本地租约凭据置于鉴权头 |
+| GET status + 无效假租约凭据 | 200 | ABSENT | status 路由不校验租约凭据（正常） |
+- 全部 Access-Control-Allow-Origin 头 ABSENT；跨站请求头仅用于验证 403，未向 Google 或任何外域发起带凭据请求
+
+2. P2-5 同源写入坐实（由静态预判升级为实测）
+- 基线 ~/.dsh/agy-link/runtime-overrides.json = ABSENT
+- 同源 POST /plugins/agy-link/config，body {"key":"cloudCodeUrl","value":"http://127.0.0.1:9/noop"} → 200，返回 {"ok":true,"key":"cloudCodeUrl","value":"http://127.0.0.1:9/noop"}
+- 落盘核对：EXISTS | 47 B | 0600 | 2026-12-27 13:11:52.398800589 +08:00，内容为 {"cloudCodeUrl": "http://127.0.0.1:9/noop"}
+- 源码面：phase1-supply-audit.md P2-5 记录 oX() 仅校验字符串且无控制字符，无协议/主机白名单；该值可经 CLOUD_CODE_URL 注入子进程环境
+- 写入判据：需同源 cookie（sJ），且无 CORS；跨站 POST /config 已实测 403
+
+3. 还原与终态
+- 同源 POST /plugins/agy-link/config {"key":"cloudCodeUrl","value":""} → 200；删除 runtime-overrides.json（测前副本见 t05/runtime-overrides.before-remove.json，内容为 {"cloudCodeUrl": ""}）；复核 FINAL_ABSENT，与基线一致
+- 未触发任何对外请求；未用真实租约凭据；未改被测插件源码
+
+4. 判定与边界
+- 判定：pass（鉴权边界成立，P2-5 实测坐实）
+- 边界：本条不覆盖真实 Google OAuth 换发与真实 agy 行为；P2-5 的「携带 OAuth 凭据被导向自定义地址」在真实 OAuth 完成态下的后果未实测（环境不可测）
