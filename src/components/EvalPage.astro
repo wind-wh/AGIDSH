@@ -13,8 +13,8 @@ interface Props {
 const { report, lang = "zh-CN" } = Astro.props;
 const en = lang === "en";
 const title = en
-	? `${report.pluginName} Evaluation Report · TRACE-DSH | AGIDSH`
-	: `${report.pluginName} 评测报告 · TRACE-DSH | AGIDSH`;
+	? `${report.pluginName} Evaluation · TRACE-DSH`
+	: `${report.pluginName} 评测报告 · TRACE-DSH`;
 const desc = en
 	? `Independent TRACE-DSH evaluation of ${report.pluginName}: ${(report.userSummary || "").slice(0, 90)}`
 	: `TRACE-DSH 对 ${report.pluginName} 的独立评测：${(report.userSummary || "").slice(0, 90)}`;

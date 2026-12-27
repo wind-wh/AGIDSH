@@ -37,7 +37,17 @@ const titleIncludesSiteName =
 	title === siteTitle ||
 	title.endsWith(` | ${siteTitle}`) ||
 	title.endsWith(` — ${siteTitle}`);
-const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`;
+/** 搜索结果标题建议 ≤ 70 字符（Bing 网站扫描「标题太长」告警，2026-12-27）。
+ *  超出时截断并补省略号：未带站名的标题优先保住站名后缀，只截主标题部分。 */
+const TITLE_MAX = 70;
+const clampChars = (s: string, max: number) => {
+	const cs = Array.from(s);
+	return cs.length <= max ? s : cs.slice(0, Math.max(1, max - 1)).join("").trimEnd() + "…";
+};
+const siteSuffix = ` — ${siteTitle}`;
+const fullTitle = titleIncludesSiteName
+	? clampChars(title, TITLE_MAX)
+	: `${clampChars(title, TITLE_MAX - Array.from(siteSuffix).length)}${siteSuffix}`;
 const pageDescription = description ?? siteTagline;
 
 // 中文单语站（2026-12-24 起）：无 hreflang 交替、无语言切换。
@@ -126,8 +136,9 @@ const NAV = [
 							<img src={siteLogo.url} alt={siteLogo.alt || siteTitle} />
 						) : (
 							<>
-							<img class="ds-brand-mark ds-brand-mark-bp" src="/brand/agidsh-mark-blueprint.svg" alt="" aria-hidden="true" />
-							<img class="ds-brand-mark ds-brand-mark-pl" src="/brand/agidsh-mark-playful.svg" alt="" aria-hidden="true" style="display:none" />
+							{/* 装饰性品牌标：仍保留 aria-hidden，但给非空 alt —— 空 alt 会被 Bing 网站扫描记为「缺少图像的 Alt 属性」（全站每页 2 个） */}
+							<img class="ds-brand-mark ds-brand-mark-bp" src="/brand/agidsh-mark-blueprint.svg" alt={siteTitle} aria-hidden="true" />
+							<img class="ds-brand-mark ds-brand-mark-pl" src="/brand/agidsh-mark-playful.svg" alt={siteTitle} aria-hidden="true" style="display:none" />
 							<span>{siteTitle}</span>
 							</>
 						)

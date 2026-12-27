@@ -23,7 +23,9 @@ const pageHeading = chronicle
 	: primary
 		? `实测产物：${primary.title}`
 		: `评测过程记实：${r.pluginName}`;
-const title = `${chronicle ? `评测过程记实：${chronicle.title}` : primary?.title ?? r.pluginName} · ${r.pluginName} · TRACE-DSH | AGIDSH`;
+/** 标题只留「评测过程记实：{过程记实/产物标题}」——原先再拼「· {pluginName} · TRACE-DSH | AGIDSH」动辄 100–200 字符，
+ *  被 Bing 网站扫描记为「标题太长」；总长由 Base 的 70 字符上限兜底截断。 */
+const title = `评测过程记实：${chronicle ? chronicle.title : primary?.title ?? r.pluginName}`;
 const desc = (
 	chronicle?.summary ??
 	`${r.pluginName} 在 TRACE-DSH L1 评测任务 ${primary?.taskId ?? ""} 中实测生成的产物：${primary?.summary ?? ""}`

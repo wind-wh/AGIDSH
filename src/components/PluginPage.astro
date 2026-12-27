@@ -456,7 +456,7 @@ const breadcrumbLd = {
 								data-px-props={JSON.stringify({ slug: c.slug, scene: c.scene, pos: 0, src: "related" })}
 							>
 								{c.preview && (
-									<span class="ds-card-media"><img src={c.preview} alt="" loading="lazy" decoding="async" /></span>
+									<span class="ds-card-media"><img src={c.preview} alt={`${zh ? c.title : c.titleEn || c.title} 预览图`} loading="lazy" decoding="async" /></span>
 								)}
 								<span class="ds-card-body">
 									<span class="ds-card-title">{zh ? c.title : c.titleEn || c.title}</span>
