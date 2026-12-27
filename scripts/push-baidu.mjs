@@ -9,7 +9,7 @@
  *   node scripts/push-baidu.mjs --all            # 推全部（按 priority 从高到低）
  *   node scripts/push-baidu.mjs                   # 增量：只推从未成功推过的 URL（sitemap lastmod 是构建日，不用于判变）
  * 参数：--site（站点源，默认 https://www.agidsh.com 或 env BAIDU_PUSH_SITE）/ --push-site（推送参数域名，默认从 site 去协议）
- *       --token（或 env BAIDU_PUSH_TOKEN）/ --sitemap / --state（默认 data/baidu-push-state.json）/ --limit（默认 2000）
+ *       --token（或 env BAIDU_PUSH_TOKEN）/ --sitemap（URL 或本地文件路径，默认 `${SITE}/sitemap.xml`）/ --state（默认 data/baidu-push-state.json）/ --limit（默认 2000）
  *       --max-batches（默认 5：一次运行最多连推几批，遇配额耗尽自动停，下轮增量继续）/ --dry-run
  */
 import fs from "node:fs";
@@ -45,9 +45,18 @@ async function fetchText(url, opts = {}, timeoutMs = 60000) {
 	return { status: r.status, text: await r.text() };
 }
 
-const sm = await fetchText(SITEMAP);
+const sm = /^https?:\/\//i.test(SITEMAP)
+	? await fetchText(SITEMAP)
+	: (() => {
+			// 本地文件路径（如 --sitemap=/opt/emdash/data/baidu-priority-sitemap.xml）：直接读盘，不走网络
+			try {
+				return { status: 200, text: fs.readFileSync(SITEMAP, "utf8") };
+			} catch (e) {
+				return { status: 0, text: "", err: e };
+			}
+		})();
 if (sm.status !== 200) {
-	console.error(`ERROR: sitemap 拉取失败 status=${sm.status}`);
+	console.error(`ERROR: sitemap 拉取失败 status=${sm.status}${sm.err ? " " + sm.err.message : ""}`);
 	process.exit(1);
 }
 const entries = [];
