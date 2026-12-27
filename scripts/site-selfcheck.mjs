@@ -134,7 +134,7 @@ async function main() {
 	const tdmRep = await fetchText(`${BASE}/.well-known/tdmrep.json`);
 	check("tdmrep.json 返回 200 且 tdm-reservation=1", tdmRep.status === 200 && /"tdm-reservation"\s*:\s*1/.test(tdmRep.text), `${tdmRep.status}`);
 	const tdmPolicy = await fetchText(`${BASE}/tdm-policy.json`);
-	check("tdm-policy.json 返回 200 且为 ODRL Offer（tdm:mine）", tdmPolicy.status === 200 && tdmPolicy.text.includes('"@type": "Offer"') && tdmPolicy.text.includes("tdm:mine"), `${tdmPolicy.status}`);
+	check("tdm-policy.json 返回 200 且为 ODRL Offer（tdm:mine + 联系邮箱）", tdmPolicy.status === 200 && tdmPolicy.text.includes('"@type": "Offer"') && tdmPolicy.text.includes("tdm:mine") && tdmPolicy.text.includes('"vcard:hasEmail": "mailto:sand-li@foxmail.com"'), `${tdmPolicy.status}`);
 	// 响应头由生产 nginx 统一加（所有 location 显式写全，含缓存），本地/直连 Node 端口不带，故仅在正式域名下断言
 	if (new URL(BASE).host === "www.agidsh.com") {
 		const headRes = await fetch(`${BASE}/`, { headers: { "user-agent": UA } });

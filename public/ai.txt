@@ -3,7 +3,7 @@
 # 禁止将本站任何内容用于 AI 模型训练、语料挖掘、摘要搬运、镜像或再分发。
 # 搜索引擎索引规则见 https://www.agidsh.com/robots.txt
 # TDM 权利保留声明见 https://www.agidsh.com/.well-known/tdmrep.json
-# 授权联系：mailto:wind7342@agent.qq.com
+# 授权联系：mailto:sand-li@foxmail.com
 
 User-Agent: *
 Disallow: /
