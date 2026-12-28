@@ -73,9 +73,9 @@ const pageCtx = createPublicPageContext({
 	siteName: siteTitle,
 });
 
-/** 结构骨架固定为 Blueprint（提供全部网格与响应式布局）；data-skin 提供双皮肤切换（blueprint 默认 / playful 俏皮野兽派）。 */
+/** 网格与响应式底座沿用 blueprint 基础类；皮肤自 V1.52.0 起固定为俏皮野兽派（playful），不再提供切换。 */
 const theme = "blueprint";
-/** SSR 默认皮肤：俏皮野兽派（可切回 blueprint，localStorage 记住选择）。 */
+/** SSR 唯一皮肤：俏皮野兽派（锁死 playful，忽略并清理旧 localStorage 皮肤偏好）。 */
 
 /** 站内链接，统一带尾斜杠 */
 const L = (path: string) => {
@@ -117,13 +117,10 @@ const NAV = [
 		<meta name="copyright" content="本站原创内容版权归 AGIDSH 所有；仅允许搜索引擎索引并引导访问原文，禁止搬运与 AI 训练。" />
 		<script is:inline>
 			(function () {
-				try {
-					var s = localStorage.getItem("agidsh:skin");
-					if (s !== "playful" && s !== "blueprint") s = "playful";
-					document.documentElement.setAttribute("data-skin", s);
-					var m = document.querySelector('meta[name="theme-color"]');
-					if (m) m.setAttribute("content", s === "playful" ? "#ffe66d" : "#1e3a5f");
-				} catch (e) {}
+				try { localStorage.removeItem("agidsh:skin"); } catch (e) {}
+				document.documentElement.setAttribute("data-skin", "playful");
+				var m = document.querySelector('meta[name="theme-color"]');
+				if (m) m.setAttribute("content", "#ffe66d");
 			})();
 		</script>
 		<EmDashHead page={pageCtx} />
@@ -164,17 +161,6 @@ const NAV = [
 							);
 						})
 					}
-				</div>
-
-				<div class="ds-skin-switch" role="group" aria-label="网站皮肤切换">
-					<button type="button" class="ds-skin-btn" data-set-skin="blueprint" aria-pressed="false" title="切换到工程蓝图皮肤">
-						<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
-						<span>蓝图</span>
-					</button>
-					<button type="button" class="ds-skin-btn" data-set-skin="playful" aria-pressed="true" title="切换到俏皮野兽派皮肤">
-						<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="miter" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.4l-5.9 3.1 1.3-6.5-4.9-4.6 6.6-.8z"/></svg>
-						<span>俏皮</span>
-					</button>
 				</div>
 
 				<div class="ds-nav-actions">
@@ -276,35 +262,15 @@ const NAV = [
 	</script>
 	<!-- 第一方埋点（无 cookie / 无第三方） -->
 	<script is:inline defer src="/assets/agidsh-px.js"></script>
-	<!-- 双皮肤切换：localStorage["agidsh:skin"] 持久化，跨标签页同步，不改 DOM 结构 -->
+	<!-- 单皮肤锁定（V1.52.0）：俏皮野兽派为唯一皮肤，清理旧版蓝图偏好残留 -->
 	<script is:inline>
 		(function () {
-			var KEY = "agidsh:skin";
-			function normalize(v) { return v === "blueprint" ? "blueprint" : "playful"; }
-			function sync(skin) {
-				var s = normalize(skin);
-				document.documentElement.setAttribute("data-skin", s);
-				var btns = document.querySelectorAll("[data-set-skin]");
-				for (var i = 0; i < btns.length; i++) {
-					btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-set-skin") === s ? "true" : "false");
-				}
-				var metas = document.querySelectorAll('meta[name="theme-color"]');
-				for (var j = 0; j < metas.length; j++) metas[j].setAttribute("content", s === "playful" ? "#ffe66d" : "#1e3a5f");
+			try { localStorage.removeItem("agidsh:skin"); } catch (e) {}
+			if (document.documentElement.getAttribute("data-skin") !== "playful") {
+				document.documentElement.setAttribute("data-skin", "playful");
 			}
-			function apply(skin, persist) {
-				var s = normalize(skin);
-				sync(s);
-				if (persist) { try { localStorage.setItem(KEY, s); } catch (e) {} }
-				try { window.dispatchEvent(new CustomEvent("agidsh:skin-change", { detail: { skin: s } })); } catch (e) {}
-			}
-			sync(document.documentElement.getAttribute("data-skin"));
-			document.addEventListener("click", function (e) {
-				var t = e.target && e.target.closest ? e.target.closest("[data-set-skin]") : null;
-				if (t) apply(t.getAttribute("data-set-skin"), true);
-			});
-			window.addEventListener("storage", function (e) {
-				if (e.key === KEY && e.newValue) sync(e.newValue);
-			});
+			var metas = document.querySelectorAll('meta[name="theme-color"]');
+			for (var j = 0; j < metas.length; j++) metas[j].setAttribute("content", "#ffe66d");
 		})();
 	</script>
 
