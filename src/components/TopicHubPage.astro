@@ -5,7 +5,7 @@
  */
 import Base from "../layouts/Base.astro";
 import GeoIcon from "./GeoIcon.astro";
-import { COLUMNS, COLUMN_MAP, isColumnSlug } from "../data/columns";
+import { COLUMN_MAP, TRACE_SPECIAL_COLUMN, isColumnSlug } from "../data/columns";
 import { TOPIC_MAP, type TopicDef, type EvidenceLinkKind } from "../data/topics";
 import { PLAYS } from "../data/plays";
 import { loadFeedItems, itemsForTopic } from "../utils/topic-data";
@@ -44,6 +44,7 @@ const relatedTopics = topic.relatedTopics
 	.filter((t) => t && t.status !== "draft");
 
 const cols = topic.columns.filter(isColumnSlug);
+const inTraceColumn = (TRACE_SPECIAL_COLUMN.topicSlugs as readonly string[]).includes(topic.slug);
 const origin = Astro.url.origin;
 const canonical = `${origin}/topics/${topic.slug}/`;
 
@@ -94,8 +95,9 @@ const linkAttrs = (href: string) => /^https?:\/\//i.test(href)
 				<span>证据入口 {topic.evidenceLinks.length} 个</span>
 				{topic.status === "archived" && <span>本专题已归档，内容停留在核对日期</span>}
 			</div>
-			{cols.length > 0 && (
+			{(cols.length > 0 || inTraceColumn) && (
 				<div class="th-col-chips">
+					{inTraceColumn && <a class="th-chip" href={`/blog/#${TRACE_SPECIAL_COLUMN.anchorId}`}>进入 TRACE-DSH 专栏 <GeoIcon name="arrow-right" /></a>}
 					{cols.map((c) => COLUMN_MAP[c] ? <a class="th-chip" href={`/blog/?column=${c}`}>{COLUMN_MAP[c].name} · 查看该栏目 <GeoIcon name="arrow-right" /></a> : null)}
 				</div>
 			)}

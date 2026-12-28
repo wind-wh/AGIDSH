@@ -85,13 +85,15 @@ async function findActiveRow(db, collection, slug) {
 		.executeTakeFirst();
 }
 
-export async function importTopicPosts({ appDir, dbPath, dryRun = false }) {
+export async function importTopicPosts({ appDir, dbPath, dryRun = false, onlySlug = "" }) {
 	const { ContentRepository, createDialect, Kysely, normalizePortableMarkdown } = await loadDeps(appDir);
 	const db = new Kysely({ dialect: createDialect({ url: `file:${path.resolve(dbPath)}` }) });
 	const repo = new ContentRepository(db);
 	const results = [];
+	const items = onlySlug ? TOPIC_POSTS.filter((x) => x.slug === onlySlug) : TOPIC_POSTS;
+	if (onlySlug && items.length === 0 && onlySlug !== QUOTE_BACKFILL.slug) throw new Error(`未知文章 slug：${onlySlug}`);
 	try {
-		for (const item of TOPIC_POSTS) {
+		for (const item of items) {
 			const data = {
 				title: item.title,
 				excerpt: item.excerpt,
@@ -127,7 +129,8 @@ export async function importTopicPosts({ appDir, dbPath, dryRun = false }) {
 			results.push(`${item.slug}: ${existing ? "updated" : "created"} id=${id}`);
 		}
 
-		// 语录字段回填（不动正文/标题/原发布日期）
+		// 语录字段回填（不动正文/标题/原发布日期）；--only 指定其它文章时跳过
+		if (onlySlug && onlySlug !== QUOTE_BACKFILL.slug) return results;
 		const qRow = await findActiveRow(db, QUOTE_BACKFILL.collection, QUOTE_BACKFILL.slug);
 		if (!qRow) throw new Error("未找到语录文章 liang-wenfeng-quotes（zh-CN）");
 		if (!dryRun) {
@@ -156,6 +159,7 @@ if (isMain) {
 	const appDir = path.resolve(argVal("--app-dir", process.cwd()));
 	const dbPath = path.resolve(appDir, argVal("--db", process.env.EMDASH_DB_PATH || "data.db"));
 	const dryRun = process.argv.includes("--dry-run");
-	const out = await importTopicPosts({ appDir, dbPath, dryRun });
+	const onlySlug = argVal("--only", "");
+	const out = await importTopicPosts({ appDir, dbPath, dryRun, onlySlug });
 	console.log(out.join("\n"));
 }

@@ -1,8 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
 import GeoIcon from "../../components/GeoIcon.astro";
+import TraceColumnSection from "../../components/TraceColumnSection.astro";
 import { LIVE_TOPICS, TOPICS } from "../../data/topics";
-import { COLUMNS } from "../../data/columns";
+import { COLUMNS, TRACE_SPECIAL_COLUMN } from "../../data/columns";
 import { loadFeedItems, itemsForTopic } from "../../utils/topic-data";
 
 export const prerender = false;
@@ -13,6 +14,7 @@ const setCache = (hint: unknown) => {
 const all = await loadFeedItems(setCache);
 const origin = Astro.url.origin;
 const archived = TOPICS.filter((t) => t.status === "archived");
+const matrixTopics = LIVE_TOPICS.filter((t) => !(TRACE_SPECIAL_COLUMN.topicSlugs as readonly string[]).includes(t.slug));
 
 const breadcrumbLd = {
 	"@context": "https://schema.org",
@@ -46,7 +48,7 @@ const breadcrumbLd = {
 		</header>
 
 		<div class="th-card-grid">
-			{LIVE_TOPICS.map((t) => {
+			{matrixTopics.map((t) => {
 				const count = itemsForTopic(t.slug, all).length;
 				return (
 					<article class="th-topic-card">
@@ -61,6 +63,8 @@ const breadcrumbLd = {
 				);
 			})}
 		</div>
+
+		<TraceColumnSection all={all} />
 
 		{archived.length > 0 && (
 			<section class="th-section">

@@ -6061,3 +6061,20 @@ html[data-theme="blueprint"] .th-ev-link:hover { color: #ff6b35; }
 html[data-theme="blueprint"] .th-play-card, html[data-theme="blueprint"] .th-rel-card { border: 1px solid rgba(160,196,232,0.32); background: rgba(30,58,95,0.55); color: #ffffff; }
 html[data-theme="blueprint"] .th-bottom-nav a { color: #a0c4e8; }
 html[data-theme="blueprint"] .th-page > p, html[data-theme="blueprint"] .th-hub > section > p { color: rgba(255,255,255,0.85); }
+
+/* TRACE-DSH 专栏（blueprint 皮肤；playful 由 theme-playful.css 高优先级规则覆盖） */
+html[data-theme="blueprint"] .tp-trace-panel { border: 1px solid rgba(74,144,217,0.45); background: rgba(30,58,95,0.5); color: #ffffff; }
+html[data-theme="blueprint"] .tp-trace-kicker { border: 1px solid rgba(160,196,232,0.45); background: rgba(74,144,217,0.2); color: #a0c4e8; }
+html[data-theme="blueprint"] .tp-trace-head h2, html[data-theme="blueprint"] .tp-trace-sub, html[data-theme="blueprint"] .tp-trace-posts { color: #ffffff; }
+html[data-theme="blueprint"] .tp-trace-sub { color: rgba(255,255,255,0.82); }
+html[data-theme="blueprint"] .tp-trace-btn { border: 1px solid #ff6b35; background: #ff6b35; color: #1e3a5f; }
+html[data-theme="blueprint"] .tp-trace-text-link, html[data-theme="blueprint"] .tp-trace-posts a { color: #a0c4e8; }
+html[data-theme="blueprint"] .tp-trace-guide { border: 1px solid rgba(160,196,232,0.35); border-left: 6px solid #ff6b35; background: rgba(30,58,95,0.7); color: #ffffff; }
+html[data-theme="blueprint"] .tp-trace-guide h3 a { color: #ffffff; }
+html[data-theme="blueprint"] .tp-trace-guide p, html[data-theme="blueprint"] .tp-trace-guide-meta { color: rgba(255,255,255,0.85); }
+html[data-theme="blueprint"] .tp-trace-guide-badge { border: 1px solid #ff6b35; background: rgba(255,107,53,0.2); color: #ffbfa6; }
+html[data-theme="blueprint"] .tp-trace-dims li { border: 1px solid rgba(160,196,232,0.32); background: rgba(30,58,95,0.6); color: #ffffff; }
+html[data-theme="blueprint"] .tp-trace-dims b, html[data-theme="blueprint"] .tp-trace-dims span { color: #ffffff; }
+html[data-theme="blueprint"] .tp-trace-dims small { color: #a0c4e8; }
+html[data-theme="blueprint"] .tp-trace-guide-cta, html[data-theme="blueprint"] .tp-l0-card-cta { color: #ff6b35; }
+html[data-theme="blueprint"] .tp-trace-grid .tp-l0-card { border-color: rgba(74,144,217,0.6); background: rgba(30,58,95,0.72); }

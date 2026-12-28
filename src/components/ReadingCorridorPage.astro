@@ -6,7 +6,8 @@
  */
 import Base from "../layouts/Base.astro";
 import GeoIcon from "./GeoIcon.astro";
-import { COLUMNS, COLUMN_MAP, isColumnSlug, type ColumnSlug } from "../data/columns";
+import TraceColumnSection from "./TraceColumnSection.astro";
+import { COLUMNS, COLUMN_MAP, TRACE_SPECIAL_COLUMN, isColumnSlug, type ColumnSlug } from "../data/columns";
 import { LIVE_TOPICS } from "../data/topics";
 import { loadFeedItems, itemsForTopic, columnCount, type FeedItem } from "../utils/topic-data";
 
@@ -25,6 +26,7 @@ const lead: FeedItem | null = activeCol
 	: (featuredPool.find((it) => it.featuredOrder === 1) ?? featuredPool[0] ?? null);
 const stream = lead ? filtered.filter((it) => it.key !== lead.key) : filtered;
 
+const matrixTopics = LIVE_TOPICS.filter((t) => !(TRACE_SPECIAL_COLUMN.topicSlugs as readonly string[]).includes(t.slug));
 const postCount = all.filter((it) => it.source !== "play").length;
 const playCount = all.filter((it) => it.source === "play").length;
 const latestVerified = all.map((it) => it.verifiedAt).filter(Boolean).sort().slice(-1)[0] ?? "";
@@ -77,7 +79,7 @@ const directLinks = [
 				<a href="/topics/">全部专题索引 <GeoIcon name="arrow-right" /></a>
 			</div>
 			<div class="tp-matrix-grid">
-				{LIVE_TOPICS.map((t) => {
+				{matrixTopics.map((t) => {
 					const count = itemsForTopic(t.slug, all).length;
 					return (
 						<article class="tp-tcard">
@@ -94,19 +96,10 @@ const directLinks = [
 						</article>
 					);
 				})}
-				<article class="tp-l0-bar" data-px-view="topic_evidence_click">
-					<div class="tp-l0-main">
-						<span class="tp-l0-tag">工具底座 · L0</span>
-						<h3><a href="/l0/">L0 静态体检</a></h3>
-						<p>安装前先看包结构、权限声明与依赖边界，不执行 npm 安装。输入插件名或包地址即可查询初筛结论。</p>
-					</div>
-					<div class="tp-l0-side">
-						<a class="tp-l0-cta" href="/l0/" data-px="topic_evidence_click">进入 L0 体检 <GeoIcon name="arrow-right" /></a>
-						<span class="tp-l0-note">只读静态分析 · 结果可在插件页同步查看</span>
-					</div>
-				</article>
 			</div>
 		</section>
+
+		<TraceColumnSection all={all} />
 
 		<div class="tp-body-grid">
 			<div class="tp-main">
@@ -199,7 +192,7 @@ const directLinks = [
 	.tp-sec-head h2 { margin: 0; font-size: 1.25rem; }
 	.tp-sec-head a { font-size: 0.82rem; text-decoration: none; }
 	.tp-matrix { margin-bottom: 2.5rem; }
-	.tp-matrix-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.95rem; }
+	.tp-matrix-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95rem; }
 	.tp-tcard { padding: 1.05rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
 	.tp-tcard-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
 	.tp-tno { font-size: 0.78rem; font-weight: 800; padding: 0.08rem 0.45rem; }
@@ -237,15 +230,6 @@ const directLinks = [
 	.tp-direct-list strong { font-size: 0.86rem; }
 	.tp-direct-list span { font-size: 0.76rem; }
 	.tp-empty { padding: 1rem 0; }
-	.tp-l0-bar { grid-column: 1 / -1; padding: 1.05rem 1.2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.5rem; }
-	.tp-l0-main { display: grid; gap: 0.35rem; min-width: 0; flex: 1 1 26rem; }
-	.tp-l0-main h3 { margin: 0; font-size: 1.12rem; line-height: 1.35; }
-	.tp-l0-main h3 a { text-decoration: none; }
-	.tp-l0-main p { margin: 0; font-size: 0.84rem; line-height: 1.65; }
-	.tp-l0-tag { justify-self: start; font-size: 0.7rem; font-weight: 800; padding: 0.08rem 0.45rem; letter-spacing: 0.04em; }
-	.tp-l0-side { display: flex; flex-direction: column; align-items: flex-start; gap: 0.45rem; flex-shrink: 0; }
-	.tp-l0-cta { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.48rem 0.95rem; font-size: 0.88rem; font-weight: 800; text-decoration: none; }
-	.tp-l0-note { font-size: 0.72rem; }
 	@media (max-width: 1040px) {
 		.tp-matrix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 		.tp-body-grid { grid-template-columns: minmax(0, 1fr); }

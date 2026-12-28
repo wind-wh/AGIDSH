@@ -37,6 +37,7 @@ const compPaths = [
 	"src/components/BlogPage.astro",
 	"src/components/ReadingCorridorPage.astro",
 	"src/components/TopicHubPage.astro",
+	"src/components/TraceColumnSection.astro",
 	"src/components/ArticleBlock.astro",
 	"src/pages/topics/index.astro",
 ];

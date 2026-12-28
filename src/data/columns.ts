@@ -78,3 +78,17 @@ export const EVIDENCE_LEVELS = {
 } as const;
 
 export type EvidenceLevel = keyof typeof EVIDENCE_LEVELS;
+
+/**
+ * TRACE-DSH 专栏（策展专区配置，独立于常驻栏目 ColumnSlug 与专题 Hub）。
+ * 口径：L0 只以「工具卡」身份归入本专栏，不占常驻栏目席位，也不注册为专题 Hub。
+ */
+export const TRACE_SPECIAL_COLUMN = {
+	slug: "trace-dsh",
+	name: "TRACE-DSH",
+	label: "TRACE-DSH 专栏",
+	anchorId: "trace-dsh-col",
+	topicSlugs: ["plugin-security-and-residue", "trace-dsh-lab-notes"],
+	explainerSlug: "trace-dsh-five-dimensions-20-items",
+	methodHref: "/evaluation/",
+} as const;

@@ -1,0 +1,138 @@
+---
+/**
+ * TRACE-DSH 专栏共享版块（/blog/ 与 /topics/ 复用）。
+ * 收纳：五维 20 项解释长文大卡 + T2/T3 两个专题 Hub 卡 + L0 只读初筛工具卡（同为卡格成员，非独立栏目/专题）。
+ */
+import GeoIcon from "./GeoIcon.astro";
+import { TRACE_SPECIAL_COLUMN } from "../data/columns";
+import { LIVE_TOPICS } from "../data/topics";
+import { itemsForTopic, type FeedItem } from "../utils/topic-data";
+
+interface Props { all: FeedItem[] }
+const { all } = Astro.props;
+
+const traceTopics = TRACE_SPECIAL_COLUMN.topicSlugs
+	.map((s) => LIVE_TOPICS.find((t) => t.slug === s))
+	.filter((t): t is NonNullable<typeof t> => Boolean(t));
+
+const explainerHref = `/blog/${TRACE_SPECIAL_COLUMN.explainerSlug}/`;
+const explainer = all.find((it) => it.source === "post" && it.slug === TRACE_SPECIAL_COLUMN.explainerSlug) ?? null;
+const relatedArticles = all.filter((it) =>
+	it.source !== "play"
+	&& it.slug !== TRACE_SPECIAL_COLUMN.explainerSlug
+	&& it.topicSlugs.some((s) => (TRACE_SPECIAL_COLUMN.topicSlugs as readonly string[]).includes(s)),
+);
+
+const dims = [
+	{ k: "T", name: "可信任度", q: "能不能放心用" },
+	{ k: "R", name: "可靠性", q: "能不能稳定用" },
+	{ k: "A", name: "适用性", q: "边界与场景核对" },
+	{ k: "C", name: "规范性", q: "能否理解与维护" },
+	{ k: "E", name: "有效性", q: "问题是否真解决" },
+];
+---
+
+<section class="tp-trace-sec" id={TRACE_SPECIAL_COLUMN.anchorId} aria-labelledby="tp-trace-h">
+	<div class="tp-trace-panel">
+		<div class="tp-trace-head">
+			<div>
+				<span class="tp-trace-kicker">TRACE-DSH COLUMN · 评测专栏</span>
+				<h2 id="tp-trace-h">{TRACE_SPECIAL_COLUMN.label}</h2>
+				<p class="tp-trace-sub">把五维 20 项计分口径、L1 实测记实、插件安全与卸载残留证据，连同只读的 L0 初筛工具收在一处。L0 在这里只作专栏内的工具入口，不单独占专题席位。</p>
+			</div>
+			<div class="tp-trace-head-links">
+				<a class="tp-trace-btn" href={TRACE_SPECIAL_COLUMN.methodHref}>查看评测方法 <GeoIcon name="arrow-right" /></a>
+				<a class="tp-trace-text-link" href="/l0plus/">L0+ 动态观测记录 <GeoIcon name="arrow-right" /></a>
+			</div>
+		</div>
+
+		<article class="tp-trace-guide">
+			<div class="tp-trace-guide-top">
+				<span class="tp-trace-guide-badge">口径解释 · 五维 20 项</span>
+				<span class="tp-trace-guide-meta">{explainer?.verifiedLabel ? `核对 ${explainer.verifiedLabel}` : "逐项子项说明"}</span>
+			</div>
+			<h3><a href={explainerHref}>{explainer?.title ?? "TRACE-DSH 五维 20 项逐项解释：分数怎么算、门槛怎么卡、证据怎么看"}</a></h3>
+			<p>{explainer?.excerpt ?? "按 T 可信任度、R 可靠性、A 适用性、C 规范性、E 有效性五个维度逐项拆解 20 个子项，说明计分舍入、硬门槛封顶、星级映射与证据规则。"}</p>
+			<ul class="tp-trace-dims" aria-label="五个评测维度">
+				{dims.map((d) => (
+					<li><b>{d.k}</b><span>{d.name}</span><small>{d.q}</small></li>
+				))}
+			</ul>
+			<a class="tp-trace-guide-cta" href={explainerHref}>阅读五维 20 项逐项解释 <GeoIcon name="arrow-right" /></a>
+		</article>
+
+		<div class="tp-trace-grid">
+			{traceTopics.map((t) => {
+				const count = itemsForTopic(t.slug, all).length;
+				return (
+					<article class="tp-tcard">
+						<div class="tp-tcard-top">
+							<span class="tp-tno">{t.no}</span>
+							<span class="tp-tmeta">专题 Hub · 核对 {t.verifiedAt} · {count} 条</span>
+						</div>
+						<h3><a href={`/topics/${t.slug}/`}>{t.name}</a></h3>
+						<p>{t.keyPoints[0]?.text ?? t.scope}</p>
+						<div class="tp-tfoot"><span class="tp-mini-tag">TRACE-DSH 专栏专题</span></div>
+						<a class="tp-tcard-link" href={`/topics/${t.slug}/`}>进入专题 Hub <GeoIcon name="arrow-right" /></a>
+					</article>
+				);
+			})}
+			<article class="tp-tcard tp-l0-card" data-px-view="topic_evidence_click">
+				<div class="tp-tcard-top">
+					<span class="tp-tno">L0</span>
+					<span class="tp-tmeta">工具入口 · 只读静态初筛</span>
+				</div>
+				<h3><a href="/l0/">L0 静态体检</a></h3>
+				<p>基于仓库元数据、文件树与源码抽样做只读初筛，不执行 npm 安装，不做五维打分。输入插件名或包地址查询包结构、权限声明与依赖边界。</p>
+				<div class="tp-tfoot"><span class="tp-mini-tag">专栏内工具 · 不打分</span></div>
+				<a class="tp-l0-card-cta" href="/l0/" data-px="topic_evidence_click">进入 L0 体检 <GeoIcon name="arrow-right" /></a>
+			</article>
+		</div>
+
+		{relatedArticles.length > 0 && (
+			<div class="tp-trace-posts">
+				<span class="tp-trace-posts-h">专栏深读</span>
+				<ul>
+					{relatedArticles.map((it) => <li><a href={it.url}>{it.title} <GeoIcon name="arrow-right" /></a></li>)}
+				</ul>
+			</div>
+		)}
+	</div>
+</section>
+
+<style>
+	.tp-trace-sec { margin-bottom: 2.5rem; scroll-margin-top: 5rem; }
+	.tp-trace-panel { padding: 1.4rem 1.45rem; display: grid; gap: 1.2rem; }
+	.tp-trace-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 1.5rem; }
+	.tp-trace-kicker { display: inline-block; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 0.55rem; padding: 0.12rem 0.5rem; }
+	.tp-trace-head h2 { margin: 0 0 0.45rem; font-size: 1.6rem; line-height: 1.2; }
+	.tp-trace-sub { margin: 0; font-size: 0.88rem; line-height: 1.75; max-width: 48rem; }
+	.tp-trace-head-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem; flex-shrink: 0; }
+	.tp-trace-btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.95rem; font-size: 0.88rem; font-weight: 800; text-decoration: none; }
+	.tp-trace-text-link { font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem; }
+	.tp-trace-guide { padding: 1.2rem 1.3rem; display: grid; gap: 0.65rem; }
+	.tp-trace-guide-top { display: flex; flex-wrap: wrap; gap: 0.5rem 0.85rem; align-items: center; }
+	.tp-trace-guide-badge { font-size: 0.74rem; font-weight: 800; padding: 0.12rem 0.55rem; justify-self: start; }
+	.tp-trace-guide-meta { font-size: 0.76rem; }
+	.tp-trace-guide h3 { margin: 0; font-size: 1.25rem; line-height: 1.38; }
+	.tp-trace-guide h3 a { text-decoration: none; }
+	.tp-trace-guide p { margin: 0; font-size: 0.88rem; line-height: 1.75; }
+	.tp-trace-dims { list-style: none; margin: 0.25rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0.55rem; }
+	.tp-trace-dims li { padding: 0.5rem 0.6rem; display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.4rem; align-items: center; }
+	.tp-trace-dims b { font-size: 0.95rem; }
+	.tp-trace-dims span { font-size: 0.8rem; font-weight: 700; }
+	.tp-trace-dims small { grid-column: 1 / -1; font-size: 0.7rem; }
+	.tp-trace-guide-cta { justify-self: start; display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 800; text-decoration: none; margin-top: 0.2rem; }
+	.tp-trace-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.95rem; }
+	.tp-trace-grid .tp-tcard { gap: 0.75rem; }
+	.tp-trace-grid .tp-tcard-top { column-gap: 0.9rem; }
+	.tp-l0-card-cta { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; text-decoration: none; }
+	.tp-trace-posts { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: baseline; padding-top: 0.2rem; }
+	.tp-trace-posts-h { font-size: 0.82rem; font-weight: 800; flex-shrink: 0; }
+	.tp-trace-posts ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+	.tp-trace-posts a { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.84rem; font-weight: 700; text-decoration: none; }
+	@media (max-width: 960px) {
+		.tp-trace-grid { grid-template-columns: 1fr; }
+		.tp-trace-head-links { flex-direction: row; flex-wrap: wrap; align-items: center; }
+	}
+</style>

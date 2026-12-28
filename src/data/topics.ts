@@ -105,7 +105,7 @@ export const TOPICS: TopicDef[] = [
 		columns: ["evidence"],
 		verifiedAt: "2026-12-28",
 		keyPoints: [
-			{ text: "TRACE-DSH 采用五维 20 项（T 可信任度 / R 可靠性 / A 适用性 / C 规范性 / E 有效性），每项 4 个子项。", href: "/evaluation/" },
+			{ text: "TRACE-DSH 采用五维 20 项（T 可信任度 / R 可靠性 / A 适用性 / C 规范性 / E 有效性），每项 4 个子项；逐项口径与算分示例见五维解释文。", href: "/blog/trace-dsh-five-dimensions-20-items/" },
 			{ text: "32 份已发布报告的编号测试任务数为 1–9 条不等：5 条占 9 份、6 条占 7 份、8 条占 6 份，其余按被测形态为 1、3、4、7、9 条。", href: "/evaluation/" },
 			{ text: "每条测试记录 id、task、result（pass / partial / fail）、wallMs、tokenDelta、manualIntervention 与 traceRef。", href: "/evaluation/" },
 			{ text: "0030 号报告 8 条 T 任务全部 pass，综合分为 3.8：任务通过数不直接等同五维 20 项总分，安全与权限子项同样计入评分。", href: "/eval/AGIDSH-E-2026-0030/" },

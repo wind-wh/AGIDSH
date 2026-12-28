@@ -6782,3 +6782,95 @@ html[data-theme="blueprint"][data-skin="playful"] .tp-l0-cta:active {
 	box-shadow: 0 0 0 transparent;
 }
 html[data-theme="blueprint"][data-skin="playful"] .tp-l0-note { color: #000000; }
+
+/* === V1.51.2 TRACE-DSH 专栏（T2/T3 专题卡 + L0 工具卡同格收纳，附五维口径解释长文大卡） === */
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-panel {
+	border: 4px solid #000000;
+	background: #f7f3ff;
+	box-shadow: 8px 8px 0 #4ecdc4;
+	color: #000000;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-kicker {
+	background: #4ecdc4;
+	color: #000000;
+	border: 2px solid #000000;
+	box-shadow: 3px 3px 0 #000000;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-head h2,
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-sub,
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-posts,
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-posts a {
+	color: #000000;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-btn {
+	background: #ffffff;
+	color: #000000;
+	border: 3px solid #000000;
+	box-shadow: 4px 4px 0 #000000;
+	transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms ease;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-btn:hover {
+	background: #ffe66d;
+	transform: translate(-1px, -2px) rotate(-2deg);
+	box-shadow: 6px 6px 0 #4ecdc4;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-btn:active {
+	transform: translate(4px, 4px) scale(0.95);
+	box-shadow: 0 0 0 transparent;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-text-link { color: #000000; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-text-link:hover { color: #ff6b6b; }
+
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-guide {
+	border: 4px solid #000000;
+	background: #ffe66d;
+	box-shadow: 6px 6px 0 #ff6b6b;
+	color: #000000;
+	transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-guide:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: 9px 9px 0 #4ecdc4;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-guide h3 a,
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-guide p,
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-guide-meta {
+	color: #000000;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-guide-badge {
+	border: 2px solid #000000;
+	background: #ff6b6b;
+	color: #000000;
+	display: inline-block;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-dims li {
+	border: 2px solid #000000;
+	background: #ffffff;
+	color: #000000;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-dims b,
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-dims span { color: #000000; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-dims small { color: #222222; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-dims li:nth-child(3n+1) b { color: #d93838; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-dims li:nth-child(3n+2) b { color: #0e7c73; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-guide-cta { color: #000000; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-guide-cta:hover { color: #d93838; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-guide-cta:active,
+html[data-theme="blueprint"][data-skin="playful"] .tp-l0-card-cta:active,
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-text-link:active {
+	display: inline-block;
+	transform: translate(2px, 2px) scale(0.95);
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-posts ul li { margin: 0; }
+
+/* L0 工具卡在专栏三格内与 T2/T3 等大，用薄荷青区分工具身份 */
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-grid .tp-l0-card { background: #95e1d3; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-grid .tp-l0-card h3 a,
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-grid .tp-l0-card p,
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-grid .tp-l0-card .tp-tmeta,
+html[data-theme="blueprint"][data-skin="playful"] .tp-trace-grid .tp-l0-card .tp-l0-card-cta { color: #000000; }
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-theme="blueprint"][data-skin="playful"] .tp-trace-guide,
+	html[data-theme="blueprint"][data-skin="playful"] .tp-trace-btn { transition: none; transform: none; }
+}
