@@ -6,7 +6,6 @@
  */
 import Base from "../layouts/Base.astro";
 import GeoIcon from "./GeoIcon.astro";
-import TraceColumnSection from "./TraceColumnSection.astro";
 import { COLUMNS, COLUMN_MAP, TRACE_SPECIAL_COLUMN, isColumnSlug, type ColumnSlug } from "../data/columns";
 import { LIVE_TOPICS, topicHref } from "../data/topics";
 import { loadFeedItems, itemsForTopic, columnCount, type FeedItem } from "../utils/topic-data";
@@ -76,7 +75,7 @@ const directLinks = [
 		<section class="tp-matrix" aria-labelledby="tp-matrix-h">
 			<div class="tp-sec-head">
 				<h2 id="tp-matrix-h">专题矩阵</h2>
-				<a href="#trace-dsh-col">查看 TRACE-DSH 专栏 <GeoIcon name="arrow-right" /></a>
+				<a href="/trace/">进入 TRACE五维测评 <GeoIcon name="arrow-right" /></a>
 			</div>
 			<div class="tp-matrix-grid">
 				{matrixTopics.map((t) => {
@@ -99,8 +98,6 @@ const directLinks = [
 				})}
 			</div>
 		</section>
-
-		<TraceColumnSection all={all} />
 
 		<div class="tp-body-grid">
 			<div class="tp-main">

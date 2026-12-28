@@ -417,6 +417,7 @@ async function main() {
 		"/play/",
 		"/dsharness-guide/",
 		"/blog/",
+		"/trace/",
 	];
 	for (const re of [/\/eval\/AGIDSH-E-2026-0002\/$/, /\/blog\/[^/]+\/$/, /\/ai-news\/[^/]+\/$/, /\/play\/[^/]+\/$/]) {
 		const u = firstOf(re);
@@ -496,8 +497,8 @@ async function main() {
 		const legacyTopics = [
 			["/topics/", "/blog/#tp-matrix"],
 			["/topics/dsh-0-4-and-desktop/", "/releases/"],
-			["/topics/plugin-security-and-residue/", "/blog/#trace-dsh-col"],
-			["/topics/trace-dsh-lab-notes/", "/blog/#trace-dsh-col"],
+			["/topics/plugin-security-and-residue/", "/trace/"],
+			["/topics/trace-dsh-lab-notes/", "/trace/"],
 			["/topics/remote-use-and-cua/", "/play/"],
 		];
 		const bad301 = [];

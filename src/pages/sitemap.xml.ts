@@ -24,6 +24,7 @@ export const GET: APIRoute = async () => {
 		["/plugins/", "0.8"],
 		["/dsh-plugin-index/", "0.7"],
 		["/blog/", "0.7"],
+		["/trace/", "0.7"],
 		["/start/", "0.8"],
 		["/troubleshooting/", "0.7"],
 		["/releases/", "0.7"],

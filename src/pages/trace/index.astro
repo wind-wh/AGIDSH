@@ -1,0 +1,29 @@
+---
+/**
+ * TRACE五维测评（/trace/）：V1.56.0 独立导航 Tab。
+ * 承接原 /blog/#trace-dsh-col 整块内容：五维 20 项海报门面、五维立柱、T2/T3/L0 卡片、
+ * T2/T3 核心要点与证据入口归并块、继续深挖尾条。
+ */
+import Base from "../../layouts/Base.astro";
+import TraceColumnSection from "../../components/TraceColumnSection.astro";
+import { loadFeedItems } from "../../utils/topic-data";
+
+export const prerender = false;
+
+const setCache = (hint: unknown) => {
+	if (Astro.cache?.enabled && hint) Astro.cache.set(hint as any);
+};
+const all = await loadFeedItems(setCache);
+const canonical = new URL("/trace/", Astro.url.origin).href;
+---
+
+<Base
+	title="TRACE五维测评：五维 20 项给插件做全身体检 | AGIDSH"
+	description="TRACE-DSH 五维 20 项评测口径：可信任度、可靠性、适用性、规范性、有效性，每项 4 个子项，附两个专题方向的核心要点与可核对证据入口。"
+	canonical={canonical}
+>
+	<div class="tp-page" data-px-view="trace_page_view">
+		<nav class="tp-crumb" aria-label="面包屑"><a href="/">首页</a><span>/</span><span>TRACE五维测评</span></nav>
+		<TraceColumnSection all={all} />
+	</div>
+</Base>
