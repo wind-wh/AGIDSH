@@ -1,9 +1,10 @@
 ---
 /**
  * 专题 Hub 详情页（/topics/{slug}/）。
- * 结构：Hero → 30 秒看懂 → 时间线（可选）→ 收录条目动态流 → 证据矩阵 → 相关玩法与相关专题。
+ * 结构：Hero / 30 秒看懂 / 时间线（可选）/ 收录条目动态流 / 证据矩阵 / 相关玩法与相关专题。
  */
 import Base from "../layouts/Base.astro";
+import GeoIcon from "./GeoIcon.astro";
 import { COLUMNS, COLUMN_MAP, isColumnSlug } from "../data/columns";
 import { TOPIC_MAP, type TopicDef, type EvidenceLinkKind } from "../data/topics";
 import { PLAYS } from "../data/plays";
@@ -95,7 +96,7 @@ const linkAttrs = (href: string) => /^https?:\/\//i.test(href)
 			</div>
 			{cols.length > 0 && (
 				<div class="th-col-chips">
-					{cols.map((c) => COLUMN_MAP[c] ? <a class="th-chip" href={`/blog/?column=${c}`}>{COLUMN_MAP[c].name} · 查看该栏目 →</a> : null)}
+					{cols.map((c) => COLUMN_MAP[c] ? <a class="th-chip" href={`/blog/?column=${c}`}>{COLUMN_MAP[c].name} · 查看该栏目 <GeoIcon name="arrow-right" /></a> : null)}
 				</div>
 			)}
 		</header>
@@ -106,7 +107,7 @@ const linkAttrs = (href: string) => /^https?:\/\//i.test(href)
 				{topic.keyPoints.map((kp) => (
 					<li>
 						<span>{kp.text}</span>
-						<a href={kp.href} {...linkAttrs(kp.href)} data-px="topic_evidence_click" class="th-inline-link">核对原文 ↗</a>
+						<a href={kp.href} {...linkAttrs(kp.href)} data-px="topic_evidence_click" class="th-inline-link">核对原文 <GeoIcon name="arrow-up-right" /></a>
 					</li>
 				))}
 			</ul>
@@ -143,7 +144,7 @@ const linkAttrs = (href: string) => /^https?:\/\//i.test(href)
 							{it.excerpt && <p>{it.excerpt}</p>}
 							<div class="th-feed-foot">
 								{it.verifiedLabel && <span>核对 {it.verifiedLabel}</span>}
-								<a href={it.url}>阅读 →</a>
+								<a href={it.url}>阅读 <GeoIcon name="arrow-right" /></a>
 							</div>
 						</article>
 					))}
@@ -208,8 +209,8 @@ const linkAttrs = (href: string) => /^https?:\/\//i.test(href)
 		)}
 
 		<div class="th-bottom-nav">
-			<a href="/blog/">← 返回 DSH 专题首页</a>
-			<a href="/topics/">查看全部专题 →</a>
+			<a href="/blog/"><GeoIcon name="arrow-left" /> 返回 DSH 专题首页</a>
+			<a href="/topics/">查看全部专题 <GeoIcon name="arrow-right" /></a>
 		</div>
 	</div>
 </Base>

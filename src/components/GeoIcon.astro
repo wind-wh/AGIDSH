@@ -1,0 +1,28 @@
+---
+/**
+ * 纯几何 SVG 图标（StyleKit Neo-Brutalist Playful：禁止 emoji 与 Unicode 装饰符号，只用 SVG 图标）。
+ * 硬边方形线帽 stroke-linecap="square"，随文字 currentColor 着色。
+ */
+interface Props {
+	name: "arrow-right" | "arrow-left" | "arrow-up-right";
+	class?: string;
+}
+const { name, class: cls = "" } = Astro.props;
+---
+<svg
+	class={`geo-icon ${cls}`.trim()}
+	viewBox="0 0 24 24"
+	width="1em"
+	height="1em"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="3"
+	stroke-linecap="square"
+	stroke-linejoin="miter"
+	aria-hidden="true"
+	focusable="false"
+>
+	{name === "arrow-right" && <path d="M3 12h17M14 5l7 7-7 7" />}
+	{name === "arrow-left" && <path d="M21 12H4M10 5l-7 7 7 7" />}
+	{name === "arrow-up-right" && <path d="M6 18L18 6M7 6h11v11" />}
+</svg>

@@ -2015,7 +2015,7 @@ html[data-skin="playful"] .ds-header .emdash-live-search-input {
   box-shadow: none !important;
 }
 html[data-skin="playful"] .emdash-live-search-input::placeholder {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .emdash-live-search-results {
   background: #ffffff !important;
@@ -2403,7 +2403,7 @@ html[data-skin="playful"] textarea {
 }
 html[data-skin="playful"] input::placeholder,
 html[data-skin="playful"] textarea::placeholder {
-  color: #444444 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] input:not([type="checkbox"]):not([type="radio"]):focus,
 html[data-skin="playful"] select:focus,
@@ -2582,7 +2582,7 @@ html[data-skin="playful"] .gh-table-wrap {
   box-shadow: 6px 6px 0 #4ecdc4 !important;
 }
 html[data-skin="playful"] .gh-pending {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .gh-card h3 a:hover,
 html[data-skin="playful"] .go-path-card h3 a:hover {
@@ -2664,7 +2664,7 @@ html[data-skin="playful"] .hp-hero-main::after {
   background: #ff6b6b;
   border: 3px solid #000000;
   box-shadow: 26px 6px 0 #ffe66d, -22px 12px 0 #4ecdc4;
-  transform: rotate(6deg);
+  transform: rotate(2.5deg);
   pointer-events: none;
 }
 html[data-skin="playful"] .hp-status-line {
@@ -2747,7 +2747,7 @@ html[data-skin="playful"] .hp-search-form input {
   font-weight: 700 !important;
 }
 html[data-skin="playful"] .hp-search-form input::placeholder {
-  color: #444444 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .hp-search-submit {
   transform: none !important;
@@ -2979,7 +2979,7 @@ html[data-skin="playful"] .hp-toc-links a.is-current {
   border-color: #000000 !important;
 }
 html[data-skin="playful"] .hp-toc-meta {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 
 /* Section headings */
@@ -3026,7 +3026,7 @@ html[data-skin="playful"] .hp-box-headline {
 }
 html[data-skin="playful"] .hp-box-headline > span,
 html[data-skin="playful"] .hp-side-note {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 
 /* Troubleshooting on home */
@@ -3086,10 +3086,10 @@ html[data-skin="playful"] .hp-tr-id {
 html[data-skin="playful"] .hp-tr-body code {
   background: transparent !important;
   border: 0 !important;
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .hp-tr-meta small {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .hp-tr-arrow {
   color: #000000 !important;
@@ -3126,7 +3126,7 @@ html[data-skin="playful"] .hp-branch-list a > span {
   padding: 0 3px;
 }
 html[data-skin="playful"] .hp-branch-list code {
-  color: #333333 !important;
+  color: #111111 !important;
   background: transparent !important;
   border: 0 !important;
 }
@@ -3161,7 +3161,7 @@ html[data-skin="playful"] .hp-sc-picks {
   border-top: 2px dashed #000000 !important;
 }
 html[data-skin="playful"] .hp-sc-picks a em {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .hp-ev-dot {
   width: 9px !important;
@@ -3181,7 +3181,7 @@ html[data-skin="playful"] .hp-ev-legend i {
 }
 html[data-skin="playful"] .hp-ev-legend span,
 html[data-skin="playful"] .hp-scene-footnote {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 
 /* Weekly / eval */
@@ -3190,7 +3190,7 @@ html[data-skin="playful"] .hp-eval-sum {
   color: #111111 !important;
 }
 html[data-skin="playful"] .hp-week-foot {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .hp-eval-score {
   background: #ffe66d;
@@ -3205,7 +3205,7 @@ html[data-skin="playful"] .hp-eval-score small {
 }
 html[data-skin="playful"] .hp-eval-meta {
   border-top: 2px dashed #000000 !important;
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .hp-dim-list > li > b {
   background: #4ecdc4 !important;
@@ -3215,7 +3215,7 @@ html[data-skin="playful"] .hp-dim-list > li > b {
   font-weight: 900 !important;
 }
 html[data-skin="playful"] .hp-dim-list span {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .hp-drift-grid div {
   background: #ffffff !important;
@@ -3226,7 +3226,7 @@ html[data-skin="playful"] .hp-drift-grid b {
   color: #000000 !important;
 }
 html[data-skin="playful"] .hp-drift-grid span {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .hp-l0-list li {
   border-left: 4px solid #000000 !important;
@@ -3243,7 +3243,7 @@ html[data-skin="playful"] .hp-l0-list li.is-risk b {
   color: #000000 !important;
 }
 html[data-skin="playful"] .hp-l0-list li span {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 
 /* Play / Guide cards */
@@ -3328,7 +3328,7 @@ html[data-skin="playful"] .hp-cover-fallback b {
 html[data-skin="playful"] .hp-post-meta,
 html[data-skin="playful"] .hp-post-meta span,
 html[data-skin="playful"] .hp-post-body p {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .hp-news-head {
   background: #ffe66d !important;
@@ -3345,7 +3345,7 @@ html[data-skin="playful"] .hp-news-idx,
 html[data-skin="playful"] .hp-news-meta,
 html[data-skin="playful"] .hp-news-meta span,
 html[data-skin="playful"] .hp-news-panel li p {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .hp-news-meta span {
   background: #4ecdc4;
@@ -3511,11 +3511,11 @@ html[data-skin="playful"] .pt-kicker,
 html[data-skin="playful"] .pt-crumb,
 html[data-skin="playful"] .pt-sec-note,
 html[data-skin="playful"] .pt-sub {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 html[data-skin="playful"] .pt-allcard-kicker,
 html[data-skin="playful"] .pt-allcard-sub {
-  color: #333333 !important;
+  color: #111111 !important;
 }
 
 /* --- Blog / corridor / plugin detail generic ds-* text --- */
@@ -4425,7 +4425,7 @@ html[data-skin="playful"] body .hp-home .hp-hero-main::before {
   background: #ff6b6b !important;
   border: 3px solid #000000 !important;
   box-shadow: none !important;
-  transform: rotate(14deg) !important;
+  transform: rotate(3deg) !important;
   pointer-events: none !important;
 }
 html[data-skin="playful"] body .hp-home .hp-hero-main::after {
@@ -4440,7 +4440,7 @@ html[data-skin="playful"] body .hp-home .hp-hero-main::after {
   background: #ffe66d !important;
   border: 3px solid #000000 !important;
   box-shadow: none !important;
-  transform: rotate(-8deg) !important;
+  transform: rotate(-3deg) !important;
   pointer-events: none !important;
 }
 html[data-skin="playful"] body .hp-home .hp-status-line {
@@ -4914,13 +4914,13 @@ html[data-skin="playful"] body .hp-home .hp-sec-no {
   box-shadow: 5px 5px 0 #000000 !important;
   font-size: 1.35rem !important;
   font-weight: 900 !important;
-  transform: rotate(-5deg) !important;
+  transform: rotate(-2deg) !important;
   margin-right: 1.15rem !important;
   margin-left: 0.25rem !important;
   transition: transform var(--pl-spring), box-shadow var(--pl-spring), background-color 180ms ease !important;
 }
 html[data-skin="playful"] body .hp-home .hp-sec-title:hover .hp-sec-no {
-  transform: rotate(4deg) scale(1.05) !important;
+  transform: rotate(2deg) scale(1.05) !important;
   background: #ff6b6b !important;
   box-shadow: 6px 6px 0 #4ecdc4 !important;
 }
@@ -5784,7 +5784,7 @@ html[data-skin="playful"] body .go-page .go-path-card h3 a:hover {
   text-underline-offset: 3px;
 }
 html[data-skin="playful"] body .go-page .go-path-sub {
-  color: #333333 !important;
+  color: #111111 !important;
   font-size: .78rem !important;
   font-weight: 600 !important;
 }
@@ -5806,14 +5806,14 @@ html[data-skin="playful"] body .go-page .go-leaf-list a:hover {
   color: #000000 !important;
 }
 html[data-skin="playful"] body .go-page .go-leaf-no {
-  color: #6b6b6b !important;
+  color: #111111 !important;
   font-weight: 800 !important;
 }
 html[data-skin="playful"] body .go-page .go-leaf-list a:hover .go-leaf-no,
 html[data-skin="playful"] body .go-page .go-leaf-list a:hover .go-leaf-arrow {
   color: #000000 !important;
 }
-html[data-skin="playful"] body .go-page .go-leaf-arrow { color: #6b6b6b !important; }
+html[data-skin="playful"] body .go-page .go-leaf-arrow { color: #111111 !important; }
 
 /* 卡片页脚 */
 html[data-skin="playful"] body .go-page .go-path-foot {
@@ -5833,7 +5833,7 @@ html[data-skin="playful"] body .go-page .go-path-open:hover {
   background: var(--go-sunny);
 }
 html[data-skin="playful"] body .go-page .go-path-count {
-  color: #333333 !important;
+  color: #111111 !important;
   font-weight: 700 !important;
   font-size: .72rem !important;
 }
@@ -6430,7 +6430,7 @@ html[data-theme="blueprint"][data-skin="playful"] .bp-panel-h {
 	color: #000000;
 	border-bottom: 2px solid #000000;
 }
-html[data-theme="blueprint"][data-skin="playful"] .bp-panel-sub { color: #333333; }
+html[data-theme="blueprint"][data-skin="playful"] .bp-panel-sub { color: #111111; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-notice {
 	border: 2px solid #000000;
 	background: #ffe66d;
@@ -6444,17 +6444,17 @@ html[data-theme="blueprint"][data-skin="playful"] .bp-plugin-grid { display: gri
 html[data-theme="blueprint"][data-skin="playful"] .bp-plugin-card { padding: 0.8rem 0.9rem; border: 2px solid #000000; background: #fffdf5; display: grid; gap: 0.5rem; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-plugin-link { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-l1-pill { border: 1.5px solid #000000; background: #4ecdc4; color: #000000; }
-html[data-theme="blueprint"][data-skin="playful"] .bp-l1-none { color: #444444; }
+html[data-theme="blueprint"][data-skin="playful"] .bp-l1-none { color: #111111; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-topic-row { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-chip { border: 2px solid #000000; background: #ffffff; color: #000000; box-shadow: 3px 3px 0 #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-chip:hover { background: #ffe66d; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-source-list a { color: #000000; }
-html[data-theme="blueprint"][data-skin="playful"] .bp-src-meta { color: #444444; }
+html[data-theme="blueprint"][data-skin="playful"] .bp-src-meta { color: #111111; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-related { border-top: 3px solid #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-related-head h2 { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-related-head a { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .bp-related-card { border: 2px solid #000000; background: #ffffff; color: #000000; box-shadow: 4px 4px 0 #4ecdc4; }
-html[data-theme="blueprint"][data-skin="playful"] .bp-related-meta, html[data-theme="blueprint"][data-skin="playful"] .bp-related-ev { color: #333333; }
+html[data-theme="blueprint"][data-skin="playful"] .bp-related-meta, html[data-theme="blueprint"][data-skin="playful"] .bp-related-ev { color: #111111; }
 html[data-theme="blueprint"][data-skin="playful"] .ds-article-toc {
 	border: 2px solid #000000;
 	border-left-width: 10px;
@@ -6477,7 +6477,7 @@ html[data-theme="blueprint"][data-skin="playful"] .tp-stat:nth-child(3) { backgr
 html[data-theme="blueprint"][data-skin="playful"] .tp-stat strong { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-stat span { color: #111111; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-chip { border: 2px solid #000000; background: #ffffff; color: #000000; box-shadow: 3px 3px 0 #000000; }
-html[data-theme="blueprint"][data-skin="playful"] .tp-chip em { color: #333333; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-chip em { color: #111111; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-chip.is-active { background: #ffe66d; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-sec-head h2, html[data-theme="blueprint"][data-skin="playful"] .th-h2 { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-sec-head a { color: #000000; }
@@ -6489,7 +6489,7 @@ html[data-theme="blueprint"][data-skin="playful"] .tp-tcard:nth-child(4) { backg
 html[data-theme="blueprint"][data-skin="playful"] .tp-tcard h3 a { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-tcard p { color: #222222; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-tno { background: #ffe66d; border: 1.5px solid #000000; color: #000000; }
-html[data-theme="blueprint"][data-skin="playful"] .tp-tmeta { color: #333333; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-tmeta { color: #111111; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-mini-tag { border: 1.5px solid #000000; color: #000000; background: #ffffff; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-tcard-link { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-lead { border: 3px solid #000000; background: #ffe66d; box-shadow: 6px 6px 0 #000000; color: #000000; }
@@ -6510,7 +6510,7 @@ html[data-theme="blueprint"][data-skin="playful"] .tp-col-spec-h { color: #00000
 html[data-theme="blueprint"][data-skin="playful"] .tp-col-spec-h span, html[data-theme="blueprint"][data-skin="playful"] .tp-col-spec p { color: #222222; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-col-spec a { color: #000000; font-weight: 700; }
 html[data-theme="blueprint"][data-skin="playful"] .tp-direct-list a { border-top: 2px solid #000000; color: #000000; }
-html[data-theme="blueprint"][data-skin="playful"] .tp-direct-list span { color: #333333; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-direct-list span { color: #111111; }
 
 /* 专题索引与 Hub th-*（playful） */
 html[data-theme="blueprint"][data-skin="playful"] .th-topic-card { border: 2px solid #000000; background: #ffffff; box-shadow: 5px 5px 0 #000000; color: #000000; }
@@ -6530,7 +6530,7 @@ html[data-theme="blueprint"][data-skin="playful"] .th-hub .th-chip { border: 2px
 html[data-theme="blueprint"][data-skin="playful"] .th-kp-box { border: 3px solid #000000; background: #ffe66d; box-shadow: 6px 6px 0 #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .th-kp-list li { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .th-inline-link { color: #000000; }
-html[data-theme="blueprint"][data-skin="playful"] .th-section-sub { color: #333333; }
+html[data-theme="blueprint"][data-skin="playful"] .th-section-sub { color: #111111; }
 html[data-theme="blueprint"][data-skin="playful"] .th-tl-item { border: 2px solid #000000; background: #ffffff; box-shadow: 3px 3px 0 #4ecdc4; }
 html[data-theme="blueprint"][data-skin="playful"] .th-tl-date { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .th-tl-body a { color: #000000; }
@@ -6542,8 +6542,243 @@ html[data-theme="blueprint"][data-skin="playful"] .th-badge-ev { border: 1.5px s
 html[data-theme="blueprint"][data-skin="playful"] .th-badge-ev.is-warn { background: #ff6b6b; color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .th-feed-foot a { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .th-ev-head h3 { color: #000000; }
-html[data-theme="blueprint"][data-skin="playful"] .th-ev-head p, html[data-theme="blueprint"][data-skin="playful"] .th-ev-note { color: #333333; }
+html[data-theme="blueprint"][data-skin="playful"] .th-ev-head p, html[data-theme="blueprint"][data-skin="playful"] .th-ev-note { color: #111111; }
 html[data-theme="blueprint"][data-skin="playful"] .th-ev-link { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .th-play-card, html[data-theme="blueprint"][data-skin="playful"] .th-rel-card { border: 2px solid #000000; background: #ffffff; box-shadow: 4px 4px 0 #ffe66d; color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .th-bottom-nav a { color: #000000; }
 html[data-theme="blueprint"][data-skin="playful"] .th-page > p, html[data-theme="blueprint"][data-skin="playful"] .th-hub > section > p { color: #222222; }
+
+/* === V1.51.1 StyleKit Neo-Brutalist Playful showcase 对齐 === */
+/* 作用域：仅 playful 皮肤（默认蓝图皮肤完全不受影响）。组件 <style> 只写布局，本段统一接管视觉与交互。 */
+html[data-theme="blueprint"][data-skin="playful"] .geo-icon {
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	vertical-align: -0.15em;
+	flex-shrink: 0;
+}
+
+/* ① 硬边缘结构：主卡片/面板外框 4px 纯黑，按钮/chip 3px，微型内联标签 2px（防结构感消失） */
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard,
+html[data-theme="blueprint"][data-skin="playful"] .tp-item,
+html[data-theme="blueprint"][data-skin="playful"] .tp-lead,
+html[data-theme="blueprint"][data-skin="playful"] .tp-stat,
+html[data-theme="blueprint"][data-skin="playful"] .tp-side-box,
+html[data-theme="blueprint"][data-skin="playful"] .th-topic-card,
+html[data-theme="blueprint"][data-skin="playful"] .th-col-box,
+html[data-theme="blueprint"][data-skin="playful"] .th-kp-box,
+html[data-theme="blueprint"][data-skin="playful"] .th-tl-item,
+html[data-theme="blueprint"][data-skin="playful"] .th-feed-card,
+html[data-theme="blueprint"][data-skin="playful"] .th-ev-group,
+html[data-theme="blueprint"][data-skin="playful"] .th-play-card,
+html[data-theme="blueprint"][data-skin="playful"] .th-rel-card,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-panel,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-facts,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-notice,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .ds-article-toc {
+	border: 4px solid #000000;
+}
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .ds-article-toc { border-left-width: 12px; }
+html[data-theme="blueprint"][data-skin="playful"] .bp-plugin-card,
+html[data-theme="blueprint"][data-skin="playful"] .bp-related-card {
+	border: 3px solid #000000;
+	background: #ffffff;
+}
+
+/* ② Rule 1 Toy Spring：所有过渡统一 300ms cubic-bezier(0.34,1.56,0.64,1) */
+html[data-theme="blueprint"][data-skin="playful"] .tp-chip,
+html[data-theme="blueprint"][data-skin="playful"] .th-chip,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-chip,
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard,
+html[data-theme="blueprint"][data-skin="playful"] .tp-item,
+html[data-theme="blueprint"][data-skin="playful"] .th-topic-card,
+html[data-theme="blueprint"][data-skin="playful"] .th-feed-card,
+html[data-theme="blueprint"][data-skin="playful"] .th-ev-group,
+html[data-theme="blueprint"][data-skin="playful"] .th-play-card,
+html[data-theme="blueprint"][data-skin="playful"] .th-rel-card,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-plugin-card,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-related-card,
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard-link,
+html[data-theme="blueprint"][data-skin="playful"] .tp-read-more,
+html[data-theme="blueprint"][data-skin="playful"] .th-card-cta,
+html[data-theme="blueprint"][data-skin="playful"] .th-ev-link {
+	transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms ease;
+}
+
+/* ③ Rule 3 Color Ping-Pong：彩色硬阴影 红 -> 青 -> 黄 循环，hover 切到下一种颜色 */
+/* 列表型卡片组按 3n 分配初始彩色阴影 */
+html[data-theme="blueprint"][data-skin="playful"] .tp-item:nth-child(3n+1),
+html[data-theme="blueprint"][data-skin="playful"] .th-feed-card:nth-child(3n+1) { box-shadow: 5px 5px 0 #ff6b6b; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-item:nth-child(3n+2),
+html[data-theme="blueprint"][data-skin="playful"] .th-feed-card:nth-child(3n+2) { box-shadow: 5px 5px 0 #4ecdc4; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-item:nth-child(3n),
+html[data-theme="blueprint"][data-skin="playful"] .th-feed-card:nth-child(3n) { box-shadow: 5px 5px 0 #ffe66d; }
+
+html[data-theme="blueprint"][data-skin="playful"] .tp-item:hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-feed-card:hover {
+	transform: translate(-2px, -2px);
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-item:nth-child(3n+1):hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-feed-card:nth-child(3n+1):hover { box-shadow: 8px 8px 0 #4ecdc4; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-item:nth-child(3n+2):hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-feed-card:nth-child(3n+2):hover { box-shadow: 8px 8px 0 #ffe66d; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-item:nth-child(3n):hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-feed-card:nth-child(3n):hover { box-shadow: 8px 8px 0 #ff6b6b; }
+
+/* 矩阵/专题/侧栏/证据卡：初始黑或青，hover 依次跳入彩色阴影 */
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard,
+html[data-theme="blueprint"][data-skin="playful"] .th-topic-card,
+html[data-theme="blueprint"][data-skin="playful"] .tp-side-box { box-shadow: 5px 5px 0 #000000; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard:nth-child(3n+1):hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-topic-card:nth-child(3n+1):hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #ff6b6b; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard:nth-child(3n+2):hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-topic-card:nth-child(3n+2):hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #4ecdc4; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard:nth-child(3n):hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-topic-card:nth-child(3n):hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #ffe66d; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-side-box:hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-ev-group:hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-rel-card:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: 7px 7px 0 #4ecdc4;
+}
+html[data-theme="blueprint"][data-skin="playful"] .th-play-card:hover,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-related-card:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: 6px 6px 0 #ff6b6b;
+}
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-plugin-card:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: 6px 6px 0 #ffe66d;
+}
+/* 黄底大卡（头条/30秒看懂）配青/红彩色阴影，避免黄黄相融 */
+html[data-theme="blueprint"][data-skin="playful"] .tp-lead { box-shadow: 6px 6px 0 #4ecdc4; }
+html[data-theme="blueprint"][data-skin="playful"] .th-kp-box { box-shadow: 6px 6px 0 #ff6b6b; }
+
+/* ④ Rule 2 Tilt Exaggeration：徽章/chip 初始微倾 ±1~2deg，hover 反向且绝不超过 ±3deg */
+html[data-theme="blueprint"][data-skin="playful"] .tp-chip,
+html[data-theme="blueprint"][data-skin="playful"] .th-chip,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-chip {
+	border: 3px solid #000000;
+	box-shadow: 4px 4px 0 #000000;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-chip:nth-child(odd),
+html[data-theme="blueprint"][data-skin="playful"] .th-chip:nth-child(odd),
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-chip:nth-child(odd) { transform: rotate(-1deg); }
+html[data-theme="blueprint"][data-skin="playful"] .tp-chip:nth-child(even),
+html[data-theme="blueprint"][data-skin="playful"] .th-chip:nth-child(even),
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-chip:nth-child(even) { transform: rotate(1deg); }
+html[data-theme="blueprint"][data-skin="playful"] .tp-chip:nth-child(odd):hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-chip:nth-child(odd):hover,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-chip:nth-child(odd):hover { transform: translate(-1px, -2px) rotate(2deg); box-shadow: 5px 5px 0 #4ecdc4; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-chip:nth-child(even):hover,
+html[data-theme="blueprint"][data-skin="playful"] .th-chip:nth-child(even):hover,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-chip:nth-child(even):hover { transform: translate(-1px, -2px) rotate(-2deg); box-shadow: 5px 5px 0 #ff6b6b; }
+
+html[data-theme="blueprint"][data-skin="playful"] .tp-kicker,
+html[data-theme="blueprint"][data-skin="playful"] .th-kicker,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-badge {
+	border: 2px solid #000000;
+	box-shadow: 3px 3px 0 #000000;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-tno,
+html[data-theme="blueprint"][data-skin="playful"] .th-no {
+	border: 2px solid #000000;
+	transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard:nth-child(odd) .tp-tno,
+html[data-theme="blueprint"][data-skin="playful"] .th-topic-card:nth-child(odd) .th-no { transform: rotate(-2deg); }
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard:nth-child(even) .tp-tno,
+html[data-theme="blueprint"][data-skin="playful"] .th-topic-card:nth-child(even) .th-no { transform: rotate(2deg); }
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard:hover .tp-tno,
+html[data-theme="blueprint"][data-skin="playful"] .th-topic-card:hover .th-no { transform: rotate(0deg) scale(1.05); }
+
+/* ⑤ Rule 4 Joyful Press：:active 阴影归零 + 等距位移 + scale 压扁，松开弹簧回弹 */
+html[data-theme="blueprint"][data-skin="playful"] .tp-chip:active,
+html[data-theme="blueprint"][data-skin="playful"] .th-chip:active,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-chip:active {
+	transform: translate(4px, 4px) scale(0.95);
+	box-shadow: 0 0 0 transparent;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard:active,
+html[data-theme="blueprint"][data-skin="playful"] .tp-item:active,
+html[data-theme="blueprint"][data-skin="playful"] .th-topic-card:active,
+html[data-theme="blueprint"][data-skin="playful"] .th-feed-card:active,
+html[data-theme="blueprint"][data-skin="playful"] .th-play-card:active,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-plugin-card:active,
+html[data-theme="blueprint"][data-skin="playful"] .ds-article-wrap .bp-related-card:active {
+	box-shadow: 0 0 0 transparent;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-tcard-link:active,
+html[data-theme="blueprint"][data-skin="playful"] .tp-read-more:active,
+html[data-theme="blueprint"][data-skin="playful"] .th-card-cta:active,
+html[data-theme="blueprint"][data-skin="playful"] .th-ev-link:active {
+	display: inline-block;
+	transform: translate(2px, 2px) scale(0.95);
+}
+
+/* ⑥ 几何装饰：Hero 右上角 SVG 方块 + 三角（0 渐变、0 圆角、硬描边，pointer-events 不挡点击） */
+html[data-theme="blueprint"][data-skin="playful"] .tp-hero,
+html[data-theme="blueprint"][data-skin="playful"] .th-hero {
+	position: relative;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-hero::after,
+html[data-theme="blueprint"][data-skin="playful"] .th-hero::after {
+	content: "";
+	position: absolute;
+	top: -6px;
+	right: 8px;
+	width: 76px;
+	height: 64px;
+	pointer-events: none;
+	background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='64' viewBox='0 0 76 64'%3E%3Crect x='6' y='14' width='32' height='32' fill='%23ff6b6b' stroke='%23000000' stroke-width='4' transform='rotate(2 22 30)'/%3E%3Cpolygon points='52,8 72,42 34,42' fill='%234ecdc4' stroke='%23000000' stroke-width='4' stroke-linejoin='miter'/%3E%3C/svg%3E") no-repeat right top / contain;
+}
+@media (max-width: 900px) {
+	html[data-theme="blueprint"][data-skin="playful"] .tp-hero::after,
+	html[data-theme="blueprint"][data-skin="playful"] .th-hero::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-theme="blueprint"][data-skin="playful"] .tp-chip,
+	html[data-theme="blueprint"][data-skin="playful"] .th-chip,
+	html[data-theme="blueprint"][data-skin="playful"] .tp-tcard,
+	html[data-theme="blueprint"][data-skin="playful"] .tp-item,
+	html[data-theme="blueprint"][data-skin="playful"] .th-topic-card,
+	html[data-theme="blueprint"][data-skin="playful"] .th-feed-card { transition: none; transform: none; }
+}
+
+/* L0 体检工具卡（移入专题矩阵的横贯工具底座） */
+html[data-theme="blueprint"][data-skin="playful"] .tp-l0-bar {
+	border: 4px solid #000000;
+	background: #95e1d3;
+	color: #000000;
+	box-shadow: 6px 6px 0 #ff6b6b;
+	transition: box-shadow 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-l0-bar:hover {
+	box-shadow: 8px 8px 0 #4ecdc4;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-l0-main h3 a { color: #000000; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-l0-main p { color: #000000; }
+html[data-theme="blueprint"][data-skin="playful"] .tp-l0-tag {
+	border: 2px solid #000000;
+	background: #ffe66d;
+	color: #000000;
+	display: inline-block;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-l0-cta {
+	border: 3px solid #000000;
+	background: #ffffff;
+	color: #000000;
+	box-shadow: 4px 4px 0 #000000;
+	transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 300ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms ease;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-l0-cta:hover {
+	background: #ffe66d;
+	transform: translate(-1px, -2px) rotate(-2deg);
+	box-shadow: 6px 6px 0 #4ecdc4;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-l0-cta:active {
+	transform: translate(4px, 4px) scale(0.95);
+	box-shadow: 0 0 0 transparent;
+}
+html[data-theme="blueprint"][data-skin="playful"] .tp-l0-note { color: #000000; }

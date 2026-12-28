@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import GeoIcon from "../../components/GeoIcon.astro";
 import { LIVE_TOPICS, TOPICS } from "../../data/topics";
 import { COLUMNS } from "../../data/columns";
 import { loadFeedItems, itemsForTopic } from "../../utils/topic-data";
@@ -55,7 +56,7 @@ const breadcrumbLd = {
 						<ul class="th-mini-points">
 							{t.keyPoints.slice(0, 2).map((kp) => <li>{kp.text}</li>)}
 						</ul>
-						<a class="th-card-cta" href={`/topics/${t.slug}/`}>进入专题 Hub →</a>
+						<a class="th-card-cta" href={`/topics/${t.slug}/`}>进入专题 Hub <GeoIcon name="arrow-right" /></a>
 					</article>
 				);
 			})}

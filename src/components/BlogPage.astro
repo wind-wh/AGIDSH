@@ -9,6 +9,7 @@
 import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
 import { PortableText, Image } from "emdash/ui";
 import Base from "../layouts/Base.astro";
+import GeoIcon from "./GeoIcon.astro";
 import ArticleBlock from "./ArticleBlock.astro";
 import ArticleLinkMark from "./ArticleLinkMark.astro";
 import L0Badge from "./L0Badge.astro";
@@ -274,12 +275,12 @@ const breadcrumbLd = {
 						<ul class="bp-source-list">
 							{sourceItems.map((s) => (
 								<li>
-									<a href={s.url} target="_blank" rel="noopener nofollow" data-px="topic_evidence_click">{s.label} ↗</a>
+									<a href={s.url} target="_blank" rel="noopener nofollow" data-px="topic_evidence_click">{s.label} <GeoIcon name="arrow-up-right" /></a>
 									{(s.level || s.date) && <span class="bp-src-meta">{[s.level, s.date].filter(Boolean).join(" · ")}</span>}
 								</li>
 							))}
 							{fallbackSourceUrl && !sourceItems.some((s) => s.url === fallbackSourceUrl) && (
-								<li><a href={fallbackSourceUrl} target="_blank" rel="noopener nofollow" data-px="topic_evidence_click">{fallbackSourceUrl} ↗</a></li>
+								<li><a href={fallbackSourceUrl} target="_blank" rel="noopener nofollow" data-px="topic_evidence_click">{fallbackSourceUrl} <GeoIcon name="arrow-up-right" /></a></li>
 							)}
 						</ul>
 					</section>
@@ -296,8 +297,8 @@ const breadcrumbLd = {
 				</div>
 			</div>
 			<div class="ds-article-actions">
-				<a href="/blog/">← 返回 DSH 专题</a>
-				{primaryTopic && <a href={`/topics/${primaryTopic.slug}/`} data-px="topic_related_click">进入专题 Hub →</a>}
+				<a href="/blog/"><GeoIcon name="arrow-left" /> 返回 DSH 专题</a>
+				{primaryTopic && <a href={`/topics/${primaryTopic.slug}/`} data-px="topic_related_click">进入专题 Hub <GeoIcon name="arrow-right" /></a>}
 			</div>
 		</footer>
 
@@ -305,7 +306,7 @@ const breadcrumbLd = {
 			<section class="bp-related" aria-labelledby="bp-related-h">
 				<div class="bp-related-head">
 					<h2 id="bp-related-h">继续阅读</h2>
-					<a href="/blog/">全部 DSH 专题内容 →</a>
+					<a href="/blog/">全部 DSH 专题内容 <GeoIcon name="arrow-right" /></a>
 				</div>
 				<div class="bp-related-grid">
 					{relatedItems.map((it) => (

@@ -27,6 +27,7 @@
     "validate:facts": "node scripts/validate-facts.mjs",
     "validate:copy": "node scripts/validate-copy.mjs",
     "validate:posts": "node scripts/validate-posts.mjs",
+    "validate:playful-ui": "node scripts/validate-playful-ui.mjs",
     "validate:publiccopy": "node scripts/validate-public-copy.mjs",
     "validate:start": "node scripts/validate-start.mjs",
     "validate:trouble": "node scripts/validate-troubleshooting.mjs",

@@ -92,11 +92,10 @@ const isActive = (href: string) => {
 	return a === "/blog" && (curPath.startsWith("/blog") || curPath.includes("/ai-news") || curPath.startsWith("/topics"));
 };
 
-/** DSH 专题：博客与快讯合并为一个入口。 */
+/** DSH 专题：博客与快讯合并为一个入口；L0 体检移入专题矩阵与侧栏直达。 */
 const NAV = [
 	{ path: "", label: "首页" },
 	{ path: "plugins", label: "插件" },
-	{ path: "l0", label: "L0 体检" },
 	{ path: "blog", label: "DSH 专题" },
 	{ path: "dsharness-guide", label: "DeepSeek Harness 36节课" },
 ];
