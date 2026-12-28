@@ -1,0 +1,249 @@
+---
+/** 二级类目可索引落地页（P1-B / D4-B，21 个 L2 + other 共 22 页）。
+ *  独占事实模块：类目客观定义、真实 SQL 统计与 L0 分布、评测记录块、在库插件分页列表。
+ *  分类为标签命中，同一插件可属多个类目，各项数字不相加；只列事实，不做选型结论。 */
+import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
+import { TAXONOMY_FALLBACK, l2Label, isL2Slug } from "../data/taxonomy";
+import { CATEGORY_DEFINITIONS } from "../data/category-definitions";
+import { getCategoryFacts } from "../utils/category-stats";
+import { listDirectory, DIR_PAGE_SIZE } from "../utils/library-directory";
+import { catLabel, kindLabel } from "../utils/categories";
+
+interface Props {
+	slug: string;
+}
+const { slug } = Astro.props;
+const isOther = slug === TAXONOMY_FALLBACK.slug;
+if (!isL2Slug(slug) && !isOther) return Astro.rewrite("/404");
+
+const locale = Astro.currentLocale ?? "zh-CN";
+const catZh = isOther ? "其他" : l2Label(slug, locale);
+const definition = CATEGORY_DEFINITIONS[slug] ?? "";
+const params = Astro.url.searchParams;
+const pageNum = Math.max(1, Math.floor(Number(params.get("page")) || 1));
+const facts = getCategoryFacts(slug);
+const res = listDirectory({ cat: slug, sort: "stars", page: pageNum });
+const fmt = (n: number) => Number(n || 0).toLocaleString("en-US");
+const basePath = `/plugins/category/${encodeURIComponent(slug)}/`;
+const canonical = new URL(pageNum > 1 ? `${basePath}?page=${pageNum}` : basePath, SITE_ORIGIN).href;
+const title = isOther ? "其他类 DSH 插件归档目录" : `${catZh}类 DSH 插件目录`;
+const description = isOther
+	? `其他类 DSH 插件归档目录按星标列出尚未归入二级类目的在库插件，附 npm 包名、GitHub 仓库与 L0 静态体检结论；标签计数可重叠，各项数字不相加。`
+	: `${catZh}类 DSH 插件目录按星标列出该分类下的在库插件，附 npm 包名、GitHub 仓库、L0 静态体检结论与导读详情入口；标签计数可重叠，各项数字不相加。`;
+
+const l0Label = (v: string) => (v === "pass" ? "L0 通过" : v === "warn" ? "L0 注意" : v === "risk" ? "L0 风险" : "L0 未检");
+const l0Class = (v: string) => (v === "pass" || v === "warn" || v === "risk" ? v : "unchecked");
+const fmtDate = (iso: string) => (iso ? iso.slice(0, 10) : "");
+const pageHref = (n: number) => (n > 1 ? `${basePath}?page=${n}` : basePath);
+
+const pageNums: (number | "gap")[] = (() => {
+	if (res.pages <= 1) return [];
+	const keep = new Set<number>();
+	for (const n of [1, res.page - 2, res.page - 1, res.page, res.page + 1, res.page + 2, res.pages]) {
+		if (n >= 1 && n <= res.pages) keep.add(n);
+	}
+	const sorted = [...keep].sort((a, b) => a - b);
+	const out: (number | "gap")[] = [];
+	let prev = 0;
+	for (const n of sorted) {
+		if (prev && n - prev > 1) out.push("gap");
+		out.push(n);
+		prev = n;
+	}
+	return out;
+})();
+
+const safeJsonLd = (obj: unknown) => JSON.stringify(obj).replace(/</g, "\\u003c");
+const collectionLd = {
+	"@context": "https://schema.org",
+	"@type": "CollectionPage",
+	name: `${title} — AGIDSH`,
+	description,
+	url: new URL(basePath, SITE_ORIGIN).href,
+	numberOfItems: facts.count,
+	inLanguage: "zh-CN",
+};
+const itemListLd = {
+	"@context": "https://schema.org",
+	"@type": "ItemList",
+	numberOfItems: res.rows.length,
+	itemListElement: res.rows.map((r, i) => ({
+		"@type": "ListItem",
+		position: i + 1,
+		name: r.title,
+		url: `${SITE_ORIGIN}/plugins/${encodeURIComponent(r.slug)}/`,
+	})),
+};
+const breadcrumbLd = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: [
+		{ "@type": "ListItem", position: 1, name: "首页", item: `${SITE_ORIGIN}/` },
+		{ "@type": "ListItem", position: 2, name: "插件库", item: `${SITE_ORIGIN}/plugins/` },
+		{ "@type": "ListItem", position: 3, name: `${catZh}类插件`, item: new URL(basePath, SITE_ORIGIN).href },
+	],
+};
+---
+
+<Base title={title} description={description} canonical={canonical}>
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={safeJsonLd(collectionLd)} />
+		<script type="application/ld+json" set:html={safeJsonLd(itemListLd)} />
+		<script type="application/ld+json" set:html={safeJsonLd(breadcrumbLd)} />
+	</Fragment>
+
+	<div class="cp-page">
+		<nav class="cp-crumb" aria-label="面包屑">
+			<a href="/">首页</a>
+			<span aria-hidden="true">›</span>
+			<a href="/plugins/">插件库</a>
+			<span aria-hidden="true">›</span>
+			<span aria-current="page">{catZh}类插件</span>
+		</nav>
+
+		<header class="cp-head">
+			<span class="cp-kicker">DSH PLUGIN CATEGORY · {slug}</span>
+			<h1>{title}</h1>
+			<p class="cp-def">{definition}</p>
+		</header>
+
+		<section class="cp-panel" aria-label="分类统计">
+			<h2>类目统计</h2>
+			<dl class="cp-stats">
+				<div><dt>在库条目</dt><dd>{fmt(facts.count)}</dd></div>
+				<div><dt>有完整导读的详情页</dt><dd>{fmt(facts.guideCount)}</dd></div>
+				<div><dt>L0 通过</dt><dd>{fmt(facts.l0.pass)}</dd></div>
+				<div><dt>L0 注意</dt><dd>{fmt(facts.l0.warn)}</dd></div>
+				<div><dt>L0 风险</dt><dd>{fmt(facts.l0.risk)}</dd></div>
+				<div><dt>L0 未检</dt><dd>{fmt(facts.l0.unchecked)}</dd></div>
+				<div><dt>L0+ 动态观测记录</dt><dd>{fmt(facts.l0plusCount)}</dd></div>
+				<div><dt>L1 真机评测报告</dt><dd>{fmt(facts.l1Reports.length)}</dd></div>
+			</dl>
+			<p class="cp-note">标签计数可重叠：同一插件可带多个二级类目标签，会同时出现在多个类目，各项数字不相加。L0 为只读静态体检，非安全审计。</p>
+		</section>
+
+		{(facts.l1Reports.length > 0 || facts.l0plusCount > 0) && (
+			<section class="cp-panel" aria-label="评测与体检记录">
+				<h2>该类目的评测与体检记录</h2>
+				{facts.l1Reports.length > 0 && (
+					<ul class="cp-evals">
+						{facts.l1Reports.slice(0, 12).map((r) => (
+							<li><a href={r.url}>TRACE-DSH 评测报告 {r.code}：{r.name}</a></li>
+						))}
+					</ul>
+				)}
+				<p class="cp-eval-links">
+					<a href="/l0/">L0 静态体检总览</a>
+					<a href="/l0plus/">L0+ 动态观测总览</a>
+					<a href="/evaluation/">TRACE-DSH 评测方法</a>
+				</p>
+			</section>
+		)}
+
+		<section class="cp-panel" aria-label="在库插件列表">
+			<h2>该类目在库插件</h2>
+			<div class="cp-meta">
+				<span>共 <b>{fmt(res.total)}</b> 条 · 第 {res.page} / {res.pages} 页 · 每页 {DIR_PAGE_SIZE} 条</span>
+				<a href="/plugins/all/">查看全库目录</a>
+			</div>
+			{res.rows.length > 0 ? (
+				<ul class="cp-list">
+					{res.rows.map((r) => (
+						<li>
+							<a class="cp-row" href={`/plugins/${r.slug}/`}>
+								<span class="cp-body">
+									<span class="cp-title-row">
+										<span class="cp-title">{r.title}</span>
+										{r.kind !== "plugin" && <span class="cp-chip">{kindLabel(r.kind, locale)}</span>}
+									</span>
+									{r.description && <span class="cp-desc">{r.description}</span>}
+									<span class="cp-line">
+										<span class="cp-repo">{r.owner} / {r.repo}</span>
+										<span aria-hidden="true">·</span>
+										<span>★ {fmt(r.stars)}</span>
+										{fmtDate(r.lastPush) && <><span aria-hidden="true">·</span><span>更新 {fmtDate(r.lastPush)}</span></>}
+									</span>
+									<span class="cp-tags">
+										{r.categories.filter((c) => isL2Slug(c)).slice(0, 3).map((c) => (
+											<span>{catLabel(c, locale)}</span>
+										))}
+									</span>
+								</span>
+								<span class={`cp-l0 is-${l0Class(r.l0)}`}>{l0Label(r.l0)}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			) : (
+				<p class="cp-empty">该分类当前没有可陈列的在库条目。</p>
+			)}
+			{res.pages > 1 && (
+				<nav class="cp-pager" aria-label="分页">
+					{res.page > 1 ? <a href={pageHref(res.page - 1)} rel="prev">上一页</a> : <span class="is-off">上一页</span>}
+					{pageNums.map((n) =>
+						n === "gap" ? (
+							<span class="cp-gap" aria-hidden="true">…</span>
+						) : n === res.page ? (
+							<span class="is-on" aria-current="page">{n}</span>
+						) : (
+							<a href={pageHref(n)}>{n}</a>
+						),
+					)}
+					{res.page < res.pages ? <a href={pageHref(res.page + 1)} rel="next">下一页</a> : <span class="is-off">下一页</span>}
+				</nav>
+			)}
+		</section>
+	</div>
+</Base>
+
+<style>
+	.cp-page { max-width: 1120px; margin: 0 auto; padding: 1rem 1.1rem 3.2rem; }
+	.cp-crumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.76rem; color: var(--color-text-muted); }
+	.cp-crumb a { color: inherit; text-decoration: none; }
+	.cp-crumb a:hover { text-decoration: underline; }
+	.cp-head { margin: 0.55rem 0 1rem; }
+	.cp-kicker { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.cp-head h1 { margin: 0.25rem 0 0.45rem; font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 800; line-height: 1.25; }
+	.cp-def { margin: 0; max-width: 56rem; font-size: 0.88rem; line-height: 1.75; color: var(--color-text-secondary); }
+	.cp-panel { margin: 0 0 1rem; padding: 0.9rem 1rem; border: 2px solid var(--color-border); background: var(--color-surface); }
+	.cp-panel h2 { margin: 0 0 0.7rem; font-size: 1rem; font-weight: 800; }
+	.cp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem; margin: 0; }
+	.cp-stats div { border: 1px solid var(--color-border); padding: 0.55rem 0.65rem; background: var(--color-surface-2); }
+	.cp-stats dt { font-size: 0.7rem; color: var(--color-text-muted); }
+	.cp-stats dd { margin: 0.15rem 0 0; font-size: 1.15rem; font-weight: 800; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+	.cp-note { margin: 0.7rem 0 0; font-size: 0.72rem; line-height: 1.65; color: var(--color-text-muted); }
+	.cp-evals { margin: 0; padding-left: 1.1rem; font-size: 0.82rem; line-height: 1.8; }
+	.cp-evals a, .cp-eval-links a, .cp-meta a { color: var(--color-accent-ink); }
+	.cp-tags span { padding: 0.05rem 0.32rem; border: 1px solid var(--color-border); color: var(--color-text-muted); }
+	.cp-eval-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin: 0.6rem 0 0; font-size: 0.78rem; }
+	.cp-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 0.8rem; margin-bottom: 0.6rem; font-size: 0.76rem; color: var(--color-text-muted); }
+	.cp-meta b { color: var(--color-text); }
+	.cp-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); }
+	.cp-list li + li { border-top: 1px solid var(--color-border); }
+	.cp-row { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.6rem 0.75rem; color: inherit; text-decoration: none; }
+	.cp-row:hover { background: var(--color-surface-2); }
+	.cp-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+	.cp-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+	.cp-title { font-size: 0.88rem; font-weight: 700; overflow-wrap: anywhere; }
+	.cp-chip { font-size: 0.6rem; padding: 0.05rem 0.34rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); }
+	.cp-desc { font-size: 0.78rem; line-height: 1.55; color: var(--color-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+	.cp-line { display: flex; flex-wrap: wrap; gap: 0.1rem 0.35rem; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.66rem; color: var(--color-text-muted); }
+	.cp-repo { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.cp-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; font-size: 0.66rem; }
+	.cp-l0 { flex: none; font-size: 0.64rem; padding: 0.08rem 0.38rem; border: 1px solid var(--color-border); white-space: nowrap; }
+	.cp-l0.is-pass { color: #4ade80; border-color: rgba(74, 222, 128, 0.45); }
+	.cp-l0.is-warn { color: #ff8b5c; border-color: rgba(255, 139, 92, 0.45); }
+	.cp-l0.is-risk { color: #ff6b81; border-color: rgba(255, 107, 129, 0.5); }
+	.cp-l0.is-unchecked { color: var(--color-text-muted); border-style: dashed; }
+	.cp-empty { padding: 1rem; border: 1px dashed var(--color-border); font-size: 0.84rem; color: var(--color-text-secondary); }
+	.cp-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 1rem; font-size: 0.78rem; }
+	.cp-pager a, .cp-pager span { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 0.5rem; border: 1px solid var(--color-border); text-decoration: none; color: var(--color-text-secondary); }
+	.cp-pager .is-on { border-color: var(--color-accent); background: var(--color-accent); color: #fff; font-weight: 700; }
+	.cp-pager .is-off { opacity: 0.45; }
+	.cp-pager .cp-gap { border-color: transparent; min-width: 1.2rem; }
+	@media (max-width: 640px) {
+		.cp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.cp-panel { padding: 0.75rem; }
+	}
+</style>

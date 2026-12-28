@@ -83,7 +83,7 @@ const catLinks = TAXONOMY_L2.map((l) => ({
 })).sort((a, b) => b.count - a.count);
 
 const allHref = L("plugins/all");
-const catHref = (slug: string) => `${allHref}?cat=${slug}`;
+const catHref = (slug: string) => L(`plugins/category/${slug}`);
 const sceneHref = (slug: string) => L(scenePath(slug as any));
 const troubleHref = L("troubleshooting");
 const evalHref = L("evaluation");

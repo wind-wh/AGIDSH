@@ -291,8 +291,8 @@ async function main() {
 		["/picks/", "/plugins/"],
 		["/decisions", "/dsharness-guide/"],
 		["/about.html", "/about/"],
-		// V1.42.0：一级类目退场，旧二级标签 301 到 /plugins/all/?cat=<l2>
-		["/category/memory-knowledge", "/plugins/all/?cat=memory-knowledge"],
+		// V1.42.0 一级类目退场；2026-12-29 D4-B 拍板后旧二级标签单跳到可索引类目落地页
+		["/category/memory-knowledge", "/plugins/category/memory-knowledge/"],
 		["http://www.agidsh.com/", "/"],
 		["http://agidsh.com/", "/"],
 		["https://agidsh.com/", "/"],

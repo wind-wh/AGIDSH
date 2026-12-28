@@ -61,14 +61,14 @@ const portalHref = linkTo("plugins");
 	<ul class="ds-side-list">
 		{TAXONOMY_L2.map((c) => (
 			<li>
-				<a class="ds-side-item" href={`${linkTo("plugins/all")}?cat=${c.slug}`} aria-current={activeSlug === c.slug ? "page" : undefined}>
+				<a class="ds-side-item" href={linkTo(`plugins/category/${c.slug}`)} aria-current={activeSlug === c.slug ? "page" : undefined}>
 					<span>{l2Label(c.slug, locale)}</span>
 					<span class="ds-side-count">{(tstats.l2Counts[c.slug] ?? siteStats.catCounts[c.slug] ?? 0).toLocaleString("en-US")}</span>
 				</a>
 			</li>
 		))}
 		<li>
-			<a class="ds-side-item" href={`${linkTo("plugins/all")}?cat=${TAXONOMY_FALLBACK.slug}`} aria-current={activeSlug === TAXONOMY_FALLBACK.slug ? "page" : undefined}>
+			<a class="ds-side-item" href={linkTo(`plugins/category/${TAXONOMY_FALLBACK.slug}`)} aria-current={activeSlug === TAXONOMY_FALLBACK.slug ? "page" : undefined}>
 				<span>{zh ? TAXONOMY_FALLBACK.zh : TAXONOMY_FALLBACK.en}</span>
 				<span class="ds-side-count">{(siteStats.catCounts[TAXONOMY_FALLBACK.slug] ?? 0).toLocaleString("en-US")}</span>
 			</a>

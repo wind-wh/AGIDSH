@@ -1,9 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
 import L0PlusHubPage from "../components/L0PlusHubPage.astro";
 export const prerender = false;
+const sp = Astro.url.searchParams;
+const hasFilter = ["q", "verdict", "category", "sort", "status"].some((k) => sp.get(k));
+const page = Math.max(1, Math.floor(Number(sp.get("page")) || 1));
+const canonical = new URL(Astro.url.pathname + (!hasFilter && page > 1 ? `?page=${page}` : ""), SITE_ORIGIN).href;
 ---
 <Base
+	canonical={canonical}
 	title="L0+ 动态观测：沙箱安装与挂载探测"
 	description="L0+ 动态观测在隔离沙箱中安装插件 npm 包并探测 CLI 入口与 DSH 挂载，输出装得上·起得来、装得上·起不来、装不上、未观测四种状态，记录测试环境信息。"
 >

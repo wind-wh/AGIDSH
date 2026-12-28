@@ -1,0 +1,20 @@
+---
+/** 二级类目落地页路由（21 个 TAXONOMY_L2 + other 共 22 页，其余真 404）。 */
+import { TAXONOMY_FALLBACK, isL2Slug } from "../../../data/taxonomy";
+import CategoryLandingPage from "../../../components/CategoryLandingPage.astro";
+export const prerender = false;
+
+const raw = Astro.params.slug ?? "";
+let slug = "";
+try {
+	slug = decodeURIComponent(raw);
+} catch {
+	slug = "";
+}
+if (!isL2Slug(slug) && slug !== TAXONOMY_FALLBACK.slug) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
+---
+
+<CategoryLandingPage slug={slug} />

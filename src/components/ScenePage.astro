@@ -30,7 +30,7 @@ const portalHref = L("plugins");
 const homeHref = L("");
 const detailHref = (s: string) => L(`plugins/${s}`);
 const sceneHref = (s: string) => L(scenePath(s as SceneSlug));
-const catHref = (l2: string) => `${L("plugins/all")}?cat=${l2}`;
+const catHref = (l2: string) => L(`plugins/category/${l2}`);
 const troubleHref = L("troubleshooting");
 const evalHref = L("evaluation");
 
@@ -115,9 +115,9 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 			<nav class="sp-l1" aria-label={t("Full library categories", "全库目录相关二级类目")}>
 				<span>{t("Browse full library by category", "想按类目翻全库")}</span>
 				{zoneL2.map((s) => (
-					<a href={catHref(s)}>{l2Label(s, locale)} →</a>
+					<a href={catHref(s)}>{l2Label(s, locale)}</a>
 				))}
-				<a href={L("plugins/all")}>{t("Full directory", "全库目录")} →</a>
+				<a href={L("plugins/all")}>{t("Full directory", "全库目录")}</a>
 			</nav>
 		</header>
 

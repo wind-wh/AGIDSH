@@ -5,9 +5,10 @@
  * 位于 /zh-CN 通用跳转之前，避免旧地址先 301 到新前缀再被误判。
  *
  * 分类体系 v1.3 + V1.41.1 + V1.42.0（2026-12-26）重定向：
- * - /category/<22 个旧标签>/ → /plugins/all/?cat=<二级 slug>（other → /plugins/all/?cat=other）
- * - /plugins/?c= / ?type=（二级 slug 或 other）→ /plugins/all/?cat=<slug>；旧一级类目 slug → /plugins/all/
- * - 一级类目页已下线（V1.42.0）：/plugins/c/* → /plugins/all/（带合法 ?l2=<二级 slug> 时保留为 ?cat=）
+ * - /category/<22 个旧标签>/ → /plugins/category/<二级 slug>/（other 同路径，单跳 301）
+ * - /plugins/all/?cat=<slug> → /plugins/category/<slug>/（单跳 301，参数页不再可索引）
+ * - /plugins/?c= / ?type=（二级 slug 或 other）→ /plugins/category/<slug>/；旧一级类目 slug → /plugins/all/
+ * - 一级类目页已下线（V1.42.0）：/plugins/c/* → /plugins/all/（带合法 ?l2=<二级 slug> 时单跳到类目页）
  * - 7 个撤并 / 并入的旧场景：/plugins/scene/{coding,office,memory,model,safety,learn}/ → /plugins/all/
  *   /plugins/scene/image/ → /plugins/scene/visual/；6 个保留专区与 7 个专区 slug 原样放行
  * - 旧 ?cat= / ?page= 兼容
@@ -19,6 +20,7 @@
  * 3. 静态数据页：/kinds.html 等 -> 对应列表页
  */
 import { defineMiddleware } from "astro:middleware";
+import { hasActiveArticle } from "./utils/active-articles";
 import { warmupXsl } from "./lib/xsl/engine";
 import {
 	LEGACY_SCENE_DISPOSITIONS,
@@ -43,6 +45,10 @@ const STATIC_MAP: Record<string, string> = {
 	"/ai-news/index/": "/blog/",
 };
 
+function missingArticleHtml(): string {
+	return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>页面不存在（404） — AGIDSH</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"></head><body style="background:#ffe66d;color:#111;font-family:system-ui,sans-serif;line-height:1.7;padding:3rem 1.5rem;max-width:720px;margin:0 auto;border:4px solid #111;box-shadow:8px 8px 0 #111"><h1>页面不存在</h1><p>该地址对应的内容不在站内，请从 <a style="color:#111" href="/blog/">DSH 专题</a> 或 <a style="color:#111" href="/">首页</a> 查找。</p></body></html>`;
+}
+
 function gonePageHtml(): string {
 	return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>页面已迁移 | AGIDSH</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,follow"></head><body style="background:#1e3a5f;color:#fff;font-family:system-ui,sans-serif;line-height:1.7;padding:3rem 1.5rem;max-width:720px;margin:0 auto"><h1>这个页面已迁移到新位置</h1><p>这里的课程内容已经整理进 DeepSeek Harness 大讲堂，请从总览进入查找你要的章节。</p><p><a style="color:#9ec5ff" href="/dsharness-guide/">返回 DeepSeek Harness 大讲堂总览</a></p></body></html>`;
 }
@@ -58,8 +64,8 @@ function legacySceneTarget(slug: string): string | null {
 
 /** 旧 ?cat= 参数 → 新 URL；未识别返回 null */
 function legacyCatTarget(raw: string): string | null {
-	if (isL2Slug(raw)) return `/plugins/all/?cat=${encodeURIComponent(raw)}`;
-	if (raw === TAXONOMY_FALLBACK.slug) return `/plugins/all/?cat=${TAXONOMY_FALLBACK.slug}`;
+	if (isL2Slug(raw)) return `/plugins/category/${encodeURIComponent(raw)}/`;
+	if (raw === TAXONOMY_FALLBACK.slug) return `/plugins/category/${TAXONOMY_FALLBACK.slug}/`;
 	if (isL1Slug(raw)) return "/plugins/all/";
 	if (raw in LEGACY_SCENE_DISPOSITIONS) return legacySceneTarget(raw);
 	return null;
@@ -97,10 +103,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		return context.redirect(staticTo + context.url.search, 301);
 	}
 
-	// 2) 文章 .html -> 目录形式
-	const article = path.match(/^\/(blog|ai-news)\/[^/]+\.html$/);
+	// 2) 文章 .html：仅当确有活跃文章时 301 到目录形式；否则放行给 [slug] 路由预检返回真 404
+	const article = path.match(/^\/(blog|ai-news)\/([^/]+)\.html$/);
 	if (article) {
-		return context.redirect(`/${article[1]}/${path.split("/").pop()!.replace(/\.html$/, "")}/`, 301);
+		const [, segment, rawSlug] = article;
+		const slug = decodeURIComponent(rawSlug);
+		const collection = segment === "blog" ? "blog_posts" : "ai_news";
+		const exists = hasActiveArticle(collection, slug);
+		if (exists) return context.redirect(`/${segment}/${encodeURIComponent(slug)}/`, 301);
+		return new Response(missingArticleHtml(), {
+			status: 404,
+			headers: {
+				"Content-Type": "text/html; charset=utf-8",
+				"X-Robots-Tag": "noindex, follow",
+			},
+		});
 	}
 
 	// 主题参数：?theme=neo 立即写入 cookie，便于分享与预览
@@ -126,12 +143,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		if (clean === "/picks") return context.redirect(portal, 301);
 		if (clean === "/decisions") return context.redirect("/dsharness-guide/", 301);
 
-		// 22 个旧 /category/<slug>/ → 全库目录二级类目标签筛选（other → other 筛选）
+		// 22 个旧 /category/<slug>/ → 二级类目落地页（单跳）
 		const cat = clean.match(/^\/category\/([^/]+)$/);
 		if (cat) {
 			const slug = decodeURIComponent(cat[1]);
-			if (isL2Slug(slug)) return context.redirect(`/plugins/all/?cat=${encodeURIComponent(slug)}`, 301);
-			if (slug === TAXONOMY_FALLBACK.slug) return context.redirect(`/plugins/all/?cat=${TAXONOMY_FALLBACK.slug}`, 301);
+			if (isL2Slug(slug)) return context.redirect(`/plugins/category/${encodeURIComponent(slug)}/`, 301);
+			if (slug === TAXONOMY_FALLBACK.slug) return context.redirect(`/plugins/category/${TAXONOMY_FALLBACK.slug}/`, 301);
 			return context.redirect(portal, 301);
 		}
 
@@ -147,8 +164,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const l1 = clean.match(/^\/plugins\/c(?:\/.*)?$/);
 		if (l1) {
 			const l2p = context.url.searchParams.get("l2") ?? "";
-			if (isL2Slug(l2p)) return context.redirect(`/plugins/all/?cat=${encodeURIComponent(l2p)}`, 301);
+			if (isL2Slug(l2p) || l2p === TAXONOMY_FALLBACK.slug) return context.redirect(`/plugins/category/${encodeURIComponent(l2p)}/`, 301);
 			return context.redirect("/plugins/all/", 301);
+		}
+
+		if (clean === "/plugins/all") {
+			const catParam = context.url.searchParams.get("cat");
+			if (catParam) {
+				const target = legacyCatTarget(catParam);
+				if (target && target.startsWith("/plugins/category/")) return context.redirect(target, 301);
+				return context.redirect("/plugins/all/", 301);
+			}
 		}
 
 		if (clean === "/plugins") {
@@ -163,7 +189,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				const val = (sp.get(key) ?? "").trim();
 				if (!val) continue;
 				if (isL2Slug(val) || val === TAXONOMY_FALLBACK.slug) {
-					return context.redirect(`/plugins/all/?cat=${encodeURIComponent(val)}`, 301);
+					return context.redirect(`/plugins/category/${encodeURIComponent(val)}/`, 301);
 				}
 				if (isL1Slug(val)) return context.redirect("/plugins/all/", 301);
 				return context.redirect(portal, 301);
@@ -172,9 +198,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	}
 
 	// 3) 旧插件三段路径 /plugins/{owner}/{name}/ -> /plugins/{owner}-{name}/
-	//    注意排除 /plugins/scene/{slug}/（路由前缀，非 owner）；/plugins/c/* 已在上面 301 到全库目录
+	//    注意排除 /plugins/scene/{slug}/ 与 /plugins/category/{slug}/（路由前缀，非 owner）；/plugins/c/* 已在上面 301 到全库目录
 	const plugin = path.match(/^\/plugins\/([^/]+)\/([^/]+)\/?$/);
-	if (plugin && plugin[1] !== "scene" && plugin[1] !== "c") {
+	if (plugin && plugin[1] !== "scene" && plugin[1] !== "c" && plugin[1] !== "category") {
 		return context.redirect(`/plugins/${plugin[1]}-${plugin[2]}/`, 301);
 	}
 

@@ -92,7 +92,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 				<a href={L("evaluation")}>{t("Evaluation method", "评测方法")}</a><span>›</span>
 				<span>{t("L0 screening", "L0 安全体检")}</span>
 			</nav>
-			<span class="l0-kicker">TRACE-DSH · L0 AUTOMATED SCREENING · {generatedDate}{lastUpdateDate && lastUpdateDate !== generatedDate ? ` → ${lastUpdateDate}` : ""}</span>
+			<span class="l0-kicker">TRACE-DSH · L0 AUTOMATED SCREENING · {generatedDate}{lastUpdateDate && lastUpdateDate !== generatedDate ? ` / ${lastUpdateDate}` : ""}</span>
 			<h1>
 				{zh ? "L0 安全体检：全站插件初筛" : "L0 security screening: every plugin"}
 			</h1>
@@ -116,7 +116,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 				<span class="l0-stat-s">{t("22 tags · deduped by repo", "22 个标签 · 按仓库去重")}</span>
 			</a>
 			{VERDICTS.map((v) => (
-				<a class:list={["l0-stat", `is-${v}`]} href={buildHref({ verdict: v })} aria-current={verdict === v ? "true" : undefined}>
+				<a class:list={["l0-stat", `is-${v}`]} href={buildHref({ verdict: v })} rel="nofollow" aria-current={verdict === v ? "true" : undefined}>
 					<span class="l0-stat-n">{fmt(fc[v] || 0)}</span>
 					<span class="l0-stat-l">
 						<i aria-hidden="true">{L0_VERDICT[v].icon}</i>
@@ -137,8 +137,8 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 			<a href="#reasons">{t("Why caution", "注意项频次")}</a>
 			<a href="#risks">{t("Risk list", "高危风险清单")}</a>
 			<a href="#results">{t("All results", "全部结果")}</a>
-			<a href={zh ? "/evaluation/#l0" : "/evaluation/#l0"}>{t("What L0 means", "L0 口径说明")} →</a>
-			<a href="/l0plus/">{t("L0+ dynamic probe", "L0+ 动态观测")} →</a>
+			<a href={zh ? "/evaluation/#l0" : "/evaluation/#l0"}>{t("What L0 means", "L0 口径说明")}</a>
+			<a href="/l0plus/">{t("L0+ dynamic probe", "L0+ 动态观测")}</a>
 		</nav>
 
 		<div class="l0-cols">
@@ -167,7 +167,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 								return (
 									<tr>
 										<td>
-											<a href={buildHref({ category: c.key })}>{catLabel(c.key, locale)}</a>
+											<a href={buildHref({ category: c.key })} rel="nofollow">{catLabel(c.key, locale)}</a>
 											<span class="l0-cat-key">{c.key}</span>
 										</td>
 										<td class="num">{fmt(c.total)}</td>
@@ -244,7 +244,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 										{curatedSlugs.has(p.slug) ? (
 										<a href={pluginHref(p.slug)}><b>{p.title || p.slug}</b></a>
 									) : (
-										<><b>{p.title || p.slug}</b> <a class="l0-small" href={`https://github.com/${p.repo}`} target="_blank" rel="nofollow noopener noreferrer">GitHub ↗</a></>
+										<><b>{p.title || p.slug}</b> <a class="l0-small" href={`https://github.com/${p.repo}`} target="_blank" rel="nofollow noopener noreferrer">GitHub</a></>
 									)}
 										<div class="l0-small">{p.repo} · <L0Badge verdict="risk" zh={zh} compact /></div>
 									</td>
@@ -320,7 +320,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 										{curatedSlugs.has(p.slug) ? (
 										<a href={pluginHref(p.slug)}><b>{p.title || p.slug}</b></a>
 									) : (
-										<><b>{p.title || p.slug}</b> <a class="l0-small" href={`https://github.com/${p.repo}`} target="_blank" rel="nofollow noopener noreferrer">GitHub ↗</a></>
+										<><b>{p.title || p.slug}</b> <a class="l0-small" href={`https://github.com/${p.repo}`} target="_blank" rel="nofollow noopener noreferrer">GitHub</a></>
 									)}
 										<div class="l0-small">{p.repo}</div>
 									</td>
@@ -349,9 +349,9 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 
 			{res.pages > 1 && (
 				<nav class="l0-pager" aria-label={t("Pagination", "分页")}>
-					{res.page > 1 ? <a href={pageHref(res.page - 1)}>{t("← Previous", "← 上一页")}</a> : <span class="is-off">{t("← Previous", "← 上一页")}</span>}
+					{res.page > 1 ? <a href={pageHref(res.page - 1)}>{t("Previous", "上一页")}</a> : <span class="is-off">{t("Previous", "上一页")}</span>}
 					<span class="l0-pageinfo">{t(`Page ${res.page} / ${res.pages}`, `第 ${res.page} / ${res.pages} 页`)}</span>
-					{res.page < res.pages ? <a href={pageHref(res.page + 1)}>{t("Next →", "下一页 →")}</a> : <span class="is-off">{t("Next →", "下一页 →")}</span>}
+					{res.page < res.pages ? <a href={pageHref(res.page + 1)}>{t("Next", "下一页")}</a> : <span class="is-off">{t("Next", "下一页")}</span>}
 				</nav>
 			)}
 		</section>
@@ -374,7 +374,7 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 				<div>
 					<b>{t("Snapshot & re-check", "快照与复评")}</b>
 					<p>{zh ? `全量基线结论锁定 ${generatedDate} 的默认分支快照（treeSha / pushedAt）；每日新增插件按当天快照补检（最近更新 ${lastUpdateDate || generatedDate}）。仓库更新后结论可能变化；发现误报或作者申诉可邮件联系编辑部。` : `Baseline verdicts pinned to the default-branch snapshot on ${generatedDate} (treeSha / pushedAt); new plugins are screened daily on the day's snapshot (latest ${lastUpdateDate || generatedDate}). Findings may change after repo updates; report false positives or appeal by email.`}</p>
-					<p><a href={zh ? "/evaluation/#l0" : "/evaluation/#l0"}>{t("Full method & limitations →", "完整口径与局限 →")}</a> · <a href="/l0plus/">{t("L0+ dynamic probe →", "L0+ 动态观测 →")}</a> · <a href="mailto:sand-li@foxmail.com?subject=L0%20feedback">{t("Feedback / appeal", "申诉与反馈")}</a></p>
+					<p><a href={zh ? "/evaluation/#l0" : "/evaluation/#l0"}>{t("Full method & limitations", "完整口径与局限")}</a> · <a href="/l0plus/">{t("L0+ dynamic probe", "L0+ 动态观测")}</a> · <a href="mailto:sand-li@foxmail.com?subject=L0%20feedback">{t("Feedback / appeal", "申诉与反馈")}</a></p>
 				</div>
 			</div>
 		</section>

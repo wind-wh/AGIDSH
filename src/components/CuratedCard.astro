@@ -23,7 +23,7 @@ interface Props {
 const { card, zh, locale, src, pos = 0, compact = false, pxEvent = "curated_card_click", pxExtra } = Astro.props;
 const scene = card.scene ? SCENE_BY_SLUG[card.scene] : null;
 const portalBase = getRelativeLocaleUrl(locale, "plugins", { normalizeLocale: false }).replace(/\/?$/, "/");
-const l2Href = `${portalBase}all/?cat=${card.l2}`;
+const l2Href = `${portalBase}category/${card.l2}/`;
 const href = getRelativeLocaleUrl(locale, `plugins/${card.slug}`, { normalizeLocale: false }).replace(/\/?$/, "/");
 const installCmd = `dsh plugin add github:${card.repo}`;
 const name = zh ? card.title : card.titleEn || card.title;

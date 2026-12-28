@@ -1,9 +1,15 @@
 ---
 import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
 import L0HubPage from "../components/L0HubPage.astro";
 export const prerender = false;
+const sp = Astro.url.searchParams;
+const hasFilter = ["q", "verdict", "category", "sort"].some((k) => sp.get(k));
+const page = Math.max(1, Math.floor(Number(sp.get("page")) || 1));
+const canonical = new URL(Astro.url.pathname + (!hasFilter && page > 1 ? `?page=${page}` : ""), SITE_ORIGIN).href;
 ---
 <Base
+	canonical={canonical}
 	title="L0 静态安全体检：全站 DSH 插件初筛"
 	description="全站 DeepSeek Harness 插件的 L0 只读静态安全体检（全量基线 + 每日新增自动补检）：通过 / 注意 / 风险 / 未检，覆盖度、命中证据与 AI 复核意见。"
 >

@@ -1,8 +1,9 @@
 ---
 /** 全库插件目录（/plugins/all/）：在库全部插件的信息陈列页（分页 48/页）。
  *  只列事实（名称/仓库/简介/星标/分类/L0 静态体检结论/更新时间），不做选型判断；
- *  noindex,follow、不进 sitemap；条目统一链到 /plugins/<slug>/（全库共用完整详情页；详情页按「有无完整解读」决定是否可索引）。
- *  V1.42.0：左栏 = 全部 → 21 个二级类目（?cat=，按数量倒序）+ 其他（一级类目层已退场，前台不再出现）；
+ *  默认页与 ?page=N 为 index,follow 并进 sitemap；?q= / ?sort= 视图为 noindex,follow 且 canonical 回本页。
+ *  条目统一链到 /plugins/<slug>/（详情页按「有无完整解读」决定是否可索引）。
+ *  左栏 = 全部 → 21 个二级类目独立落地页（按数量倒序）+ 其他（一级类目层已退场，前台不再出现）；
  *  计数 = 标签筛选命中数（同一插件可带多个标签，可同时出现在多个类目，各项数字不相加）。 */
 import Base from "../layouts/Base.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
@@ -34,10 +35,15 @@ const l2Options = TAXONOMY_L2.map((l) => ({
 })).sort((a, b) => b.count - a.count);
 const otherCount = stats.catCounts[TAXONOMY_FALLBACK.slug] ?? 0;
 
-const canonical = new URL("/plugins/all/", SITE_ORIGIN).href;
-const title = `全库插件目录 · ${totalText} 条在库 DSH 插件`;
+const hasFilter = Boolean(q || sort !== "stars");
+const canonical = new URL(
+	pageNum > 1 && !hasFilter ? `/plugins/all/?page=${pageNum}` : "/plugins/all/",
+	SITE_ORIGIN,
+).href;
+const robots = hasFilter ? "noindex,follow" : "index,follow";
+const title = `全库插件目录：${totalText} 条在库 DSH 插件`;
 const description =
-	`站内已收录的全部 ${totalText} 条可安装 DeepSeek Harness（DSH）插件目录：按星标排序，可按 ${TAXONOMY_L2.length} 个二级类目筛选、按关键词查找；只陈列基础信息与 L0 静态体检结论，不做选型判断。`;
+	`全库插件目录陈列站内 ${totalText} 条 DeepSeek Harness（DSH）插件的短名、仓库、L0 静态体检结论与二级类目，支持按类目浏览和关键词检索；${TAXONOMY_L2.length} 个二级类目可单独按分类查看。`;
 
 const l0Label = (v: string) => (v === "pass" ? "L0 通过" : v === "warn" ? "L0 注意" : v === "risk" ? "L0 风险" : "L0 未检");
 const l0Class = (v: string) => (v === "pass" || v === "warn" || v === "risk" ? v : "unchecked");
@@ -46,7 +52,6 @@ const fmtDate = (iso: string) => (iso ? iso.slice(0, 10) : "");
 const pageHref = (n: number) => {
 	const sp = new URLSearchParams();
 	if (q) sp.set("q", q);
-	if (cat) sp.set("cat", cat);
 	if (sort !== "stars") sp.set("sort", sort);
 	if (n > 1) sp.set("page", String(n));
 	const s = sp.toString();
@@ -70,23 +75,13 @@ const pageNums: (number | "gap")[] = (() => {
 	return out;
 })();
 
-const filterNote = [cat ? `二级类目「${l2Label(cat, locale)}」` : "", q ? `关键词「${q}」` : ""].filter(Boolean).join(" · ");
+const filterNote = q ? `关键词「${q}」` : "";
 
-/** 左侧分类栏链接：保留当前搜索词与排序，只换分类 */
-const catHref = (slug: string) => {
-	const sp = new URLSearchParams();
-	if (q) sp.set("q", q);
-	if (slug) sp.set("cat", slug);
-	if (sort !== "stars") sp.set("sort", sort);
-	const s = sp.toString();
-	return `/plugins/all/${s ? `?${s}` : ""}`;
-};
+/** 左侧分类栏链接：直达 22 个可索引二级类目落地页，杜绝 ?cat= 参数重复页 */
+const catHref = (slug: string) => (slug ? `/plugins/category/${encodeURIComponent(slug)}/` : "/plugins/all/");
 ---
 
-<Base title={title} description={description} canonical={canonical}>
-	<Fragment slot="head">
-		<meta name="robots" content="noindex,follow" />
-	</Fragment>
+<Base title={title} description={description} canonical={canonical} robots={robots}>
 
 	<div class="ap-page">
 		<nav class="ap-crumb" aria-label="面包屑">
@@ -138,7 +133,7 @@ const catHref = (slug: string) => {
 			<div class="ap-main">
 		<form class="ap-filter" method="get" action="/plugins/all/" role="search">
 			<input type="search" name="q" value={q} placeholder="搜插件名、仓库、作者或简介…" aria-label="搜索全库插件" />
-			{cat && <input type="hidden" name="cat" value={cat} />}
+
 			<select name="sort" aria-label="排序方式">
 				<option value="stars" selected={sort === "stars"}>星标降序</option>
 				<option value="updated" selected={sort === "updated"}>最近更新</option>
@@ -197,7 +192,7 @@ const catHref = (slug: string) => {
 			</ul>
 		) : (
 			<div class="ap-empty">
-				<p>没有匹配「{q || catLabel(cat, locale)}」的在库条目。</p>
+				<p>没有匹配「{q}」的在库条目。</p>
 				<p><a href="/plugins/all/">查看全库全部 {totalText} 条</a> · 或者去 <a href="/plugins/">插件门户</a> 按 7 个场景专区找精选。</p>
 			</div>
 		)}

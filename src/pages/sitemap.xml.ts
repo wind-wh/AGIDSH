@@ -10,10 +10,11 @@ import { chronicleForCode } from "../data/eval-chronicles";
 import { PLAYS } from "../data/plays";
 import { LEGACY_GUIDE_ALL_PATHS } from "../data/guide/legacy-redirects";
 import { ONLINE_NEW_URLS } from "../data/guide/registry";
+import { TAXONOMY_L2, TAXONOMY_FALLBACK } from "../data/taxonomy";
 
 export const prerender = false;
 
-/** V1.57.0：9864 条 URL 动态生成一次约 0.8-1.5s，进程内缓存 5 分钟（跨天自动失效），/nginx 侧再缓存 5 分钟。 */
+/** 动态条数（当前约 1.1 万条）生成一次约 0.8-1.5s，进程内缓存 5 分钟（跨天自动失效），nginx 侧再缓存 5 分钟。 */
 const CACHE_TTL_MS = 5 * 60 * 1000;
 let cache: { at: number; day: string; body: string } | null = null;
 const XML_HEADERS = { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" };
@@ -26,7 +27,7 @@ export const GET: APIRoute = async () => {
 	if (cache && cache.day === today && now - cache.at < CACHE_TTL_MS) {
 		return new Response(cache.body, { headers: XML_HEADERS });
 	}
-	const urls: { loc: string; priority: string }[] = [];
+	const urls: { loc: string; priority: string; lastmod?: string }[] = [];
 
 	const statics = [
 		["/", "1.0"],
@@ -43,9 +44,12 @@ export const GET: APIRoute = async () => {
 		["/about/", "0.4"],
 		["/l0/", "0.7"],
 		["/l0plus/", "0.6"],
-		["/sitemap.xml", "0.5"],
+		["/plugins/all/", "0.8"],
 	];
 	for (const [p, priority] of statics) urls.push({ loc: SITE_ORIGIN + p, priority });
+	// D4-B：21 个二级类目 + other 共 22 个可索引落地页（priority 0.7）
+	for (const l of TAXONOMY_L2) urls.push({ loc: `${SITE_ORIGIN}/plugins/category/${l.slug}/`, priority: "0.7" });
+	urls.push({ loc: `${SITE_ORIGIN}/plugins/category/${TAXONOMY_FALLBACK.slug}/`, priority: "0.7" });
 	for (const play of PLAYS) {
 		urls.push({ loc: `${SITE_ORIGIN}/play/${play.slug}/`, priority: "0.6" });
 	}
@@ -56,8 +60,13 @@ export const GET: APIRoute = async () => {
 	]);
 	// 作者页不进 sitemap（华哥定）：作者档案是聚合视图，插件详情页才是内容主体。
 	// 作者页另带 noindex,follow，避免移出 sitemap 后仍被搜索引擎索引。
-	for (const e of posts.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/blog/${(e as any).slug}/`, priority: "0.6" });
-	for (const e of news.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/ai-news/${(e as any).slug}/`, priority: "0.5" });
+	const realDate = (e: any) => {
+		const raw = e?.data?.dateModified || e?.data?.datePublished || e?.publishedAt || e?.updatedAt;
+		const d = raw ? new Date(raw) : null;
+		return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : undefined;
+	};
+	for (const e of posts.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/blog/${(e as any).slug}/`, priority: "0.6", lastmod: realDate(e) });
+	for (const e of news.entries ?? []) urls.push({ loc: `${SITE_ORIGIN}/ai-news/${(e as any).slug}/`, priority: "0.5", lastmod: realDate(e) });
 	// 插件详情页：收录全部「有完整 AI 导读」的已发布插件（≥2 个导读小节标题）。
 	// 判定口径与详情页 robots 完全一致（src/utils/guide-index.ts），凡入表者页面必可索引。
 	for (const slug of getGuidePluginSlugs()) {
@@ -69,7 +78,7 @@ export const GET: APIRoute = async () => {
 		urls.push({ loc: `${SITE_ORIGIN}${u}`, priority: u === "/dsharness-guide/" ? "0.8" : "0.7" });
 	}
 
-	// 一级类目页已于 V1.42.0 下线（301 到 /plugins/all/），不入 sitemap
+	// 一级类目页已于 V1.42.0 下线（301 到 /plugins/all/），不入 sitemap；二级类目落地页见上方静态表
 	// 专区页（7 个上线专区：6 个保留改版 + 1 个新建 OPC；撤并旧场景 URL 不入表）
 	for (const s of SCENES) {
 		urls.push({ loc: `${SITE_ORIGIN}/plugins/scene/${s.slug}/`, priority: "0.7" });
@@ -101,7 +110,7 @@ export const GET: APIRoute = async () => {
 
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${dedup.map((u) => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`).join("\n")}
+${dedup.map((u) => `  <url>\n    <loc>${esc(u.loc)}</loc>${u.lastmod ? `\n    <lastmod>${u.lastmod}</lastmod>` : ""}\n    <priority>${u.priority}</priority>\n  </url>`).join("\n")}
 </urlset>
 `;
 	cache = { at: now, day: today, body: xml };

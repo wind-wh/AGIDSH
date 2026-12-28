@@ -24,6 +24,7 @@ import { getL0PlusResult } from "../lib/l0plus/repo.js";
 import { l0plusVerdictLabel } from "../lib/l0plus/labels.js";
 import { getCuratedBySlug, getFallbackAlternatives, getSceneCards, getTagCards } from "../utils/curation-data";
 import { hasGuideContent } from "../utils/guide-index";
+import { getCategoryNeighbors } from "../utils/related-plugins";
 import { SCENE_BY_SLUG, scenePath } from "../data/scenes";
 import { l2Label, primaryL2Slug } from "../data/taxonomy";
 import { CURATION_META } from "../data/curation";
@@ -103,8 +104,7 @@ const homeHref = getRelativeLocaleUrl(locale, "", { normalizeLocale: false });
 const canonicalPath = `${logicalPath.replace(/\/+$/, "")}/`;
 const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).href;
 const primaryL2 = primaryL2Slug(cats);
-const allHref = getRelativeLocaleUrl(locale, "plugins/all", { normalizeLocale: false }).replace(/\/?$/, "/");
-const l2HrefOf = (slug: string) => `${allHref}?cat=${slug}`;
+const l2HrefOf = (slug: string) => `/plugins/category/${encodeURIComponent(slug)}/`;
 const catHref = l2HrefOf(primaryL2);
 const sceneDef = curated?.scene ? SCENE_BY_SLUG[curated.scene] : null;
 const sceneHref = sceneDef && curated?.scene
@@ -123,6 +123,7 @@ const relatedLabel = curated
 		? "看该类目"
 		: "Category";
 const fallbackAlts = curated ? { cards: [], inferred: false } : getFallbackAlternatives(cats);
+const neighbors = getCategoryNeighbors(slug);
 
 // P1-A：确定性 Title / Description / OG，输出不带全站口号与上游极限词
 const previewKey = (() => {
@@ -468,12 +469,27 @@ const breadcrumbLd = {
 				</ul>
 			</section>
 
+			{/* ========== 同二级类目稳定邻居（P1-B：双向互链，链接图跨请求稳定） ========== */}
+			{neighbors.length > 0 && (
+				<section class="ds-related">
+					<div class="ds-section-head">
+						<h2>{zh ? "同二级类目插件" : "Plugins in this category"}</h2>
+						<a href={catHref}>{l2Label(primaryL2, locale)}</a>
+					</div>
+					<ul class="ds-neighbors">
+						{neighbors.map((n) => (
+							<li><a href={`/plugins/${encodeURIComponent(n.slug)}/`}>{n.title}</a></li>
+						))}
+					</ul>
+				</section>
+			)}
+
 			{/* ========== 同场景其他精选（只从精选池取；未精选按旧分类推断） ========== */}
 			{related.length > 0 && (
 				<section class="ds-related">
 					<div class="ds-section-head">
 						<h2>{curated ? (sceneDef ? (zh ? "同专区的其他精选" : "More in this zone") : (zh ? "同二级类目的其他精选" : "More in this category")) : (zh ? "同二级类目的其他精选" : "More in this category")}{!curated && fallbackAlts.inferred && <small class="ds-section-note">{zh ? "按主分类推断，可能不准" : "inferred from primary category"}</small>}</h2>
-						<a href={relatedHref}>{relatedLabel} →</a>
+						<a href={relatedHref}>{relatedLabel}</a>
 					</div>
 					<div class="ds-cards">
 						{related.map((c: any) => (
@@ -844,6 +860,10 @@ const breadcrumbLd = {
 	.ds-related h2 { font-size: 1.02rem; font-weight: 700; }
 	.ds-related h2 .ds-section-note { margin-left: 0.4rem; font-size: 0.72rem; font-weight: 500; color: var(--color-text-muted); }
 	.ds-related .ds-section-head a { font-size: 0.8rem; color: var(--color-accent-ink); text-decoration: none; }
+	.ds-neighbors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.45rem; }
+	.ds-neighbors li { min-width: 0; border: 2px solid var(--color-border); background: var(--color-surface); }
+	.ds-neighbors a { display: block; padding: 0.5rem 0.6rem; font-size: 0.78rem; font-weight: 600; color: var(--color-text); text-decoration: none; overflow-wrap: anywhere; }
+	.ds-neighbors a:hover { background: var(--color-surface-2); color: var(--color-accent-ink); }
 
 	/* 同类插件：紧凑横向卡片 —— 小缩略图 + 文字，不再是大图墙 */
 	.ds-related .ds-cards {
