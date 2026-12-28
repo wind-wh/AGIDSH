@@ -46,8 +46,9 @@ const rawDate = d.source_date ? String(d.source_date) : "";
 const dateLabel = dotDate(rawDate) || rawDate.slice(0, 10);
 const modifiedIso = String(post.updatedAt ?? post.updated_at ?? rawDate ?? "") || null;
 
-/** 服务端 TOC：给每个 h2 预分配 ds-sec-N，h2 文本原样保留 */
+/** 服务端 TOC：给每个 h2 预分配 ds-sec-N，h2 文本原样保留；h3 预分配 ds-sub-N 供专栏维度卡直达子项小节 */
 let secN = 0;
+let subN = 0;
 const toc: { id: string; text: string }[] = [];
 const blocks = normalizePortableMarkdown(d.content).map((b) => {
 	if (b && b._type === "block" && b.style === "h2") {
@@ -57,6 +58,9 @@ const blocks = normalizePortableMarkdown(d.content).map((b) => {
 			toc.push({ id, text });
 			return { ...b, _anchorId: id };
 		}
+	}
+	if (b && b._type === "block" && b.style === "h3") {
+		return { ...b, _anchorId: `ds-sub-${++subN}` };
 	}
 	return b;
 });

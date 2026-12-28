@@ -19,7 +19,7 @@ const cls = alignMap[String(node?.textAlign ?? "")] || undefined;
 	) : style === "h2" ? (
 		<h2 id={typeof node._anchorId === "string" ? node._anchorId : undefined} class={cls}><slot /></h2>
 	) : style === "h3" ? (
-		<h3 class={cls}><slot /></h3>
+		<h3 id={typeof node._anchorId === "string" ? node._anchorId : undefined} class={cls}><slot /></h3>
 	) : style === "h4" ? (
 		<h4 class={cls}><slot /></h4>
 	) : style === "h5" ? (
@@ -34,7 +34,10 @@ const cls = alignMap[String(node?.textAlign ?? "")] || undefined;
 }
 
 <style>
-	h1, h2, h3, h4, h5, h6 { scroll-margin-top: 88px; }
+	h1, h2, h3, h4, h5, h6 { scroll-margin-top: 108px; }
+	@media (max-width: 859px) {
+		h1, h2, h3, h4, h5, h6 { scroll-margin-top: 138px; }
+	}
 	.ds-align-center { text-align: center; }
 	.ds-align-right { text-align: right; }
 	.ds-align-justify { text-align: justify; }

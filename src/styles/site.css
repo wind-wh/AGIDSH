@@ -907,17 +907,27 @@ body {
 	}
 }
 @media (max-width: 859px) {
+	/* V1.53.0：两行手机头部（第一行品牌 + 搜索，第二行横向胶囊导航） */
+	html[data-theme="blueprint"] body .ds-header .ds-nav {
+		flex-wrap: wrap;
+		height: auto !important;
+		min-height: 0;
+		row-gap: 0.5rem;
+		padding-top: 0.55rem;
+		padding-bottom: 0.65rem;
+	}
 	html[data-theme="blueprint"] body .ds-header .ds-nav-actions {
 		order: 2;
-		flex: 1 1 100% !important;
-		max-width: none !important;
+		flex: 1 1 0 !important;
+		max-width: 100% !important;
 		min-width: 0 !important;
 		margin-left: 0 !important;
-		justify-content: stretch !important;
+		justify-content: flex-end !important;
 	}
 	html[data-theme="blueprint"] body .ds-header .ds-nav-actions .emdash-live-search {
 		flex: 1 1 auto !important;
-		max-width: none !important;
+		max-width: 100% !important;
+		min-width: 0 !important;
 	}
 	html[data-theme="blueprint"] body .ds-header .ds-nav-actions .emdash-live-search-input {
 		width: 100% !important;
