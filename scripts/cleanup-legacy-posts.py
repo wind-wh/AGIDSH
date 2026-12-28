@@ -153,9 +153,11 @@ def main():
         if referenced:
             raise RuntimeError(f"Abort: {referenced} revisions still referenced by kept entries")
 
-        deleted["revisions:blog_posts+ai_news"] = conn.execute("DELETE FROM revisions WHERE id IN (SELECT id FROM _del_revs)").rowcount
+        # 顺序关键：ec_blog_posts / ec_ai_news 的 live_revision_id/draft_revision_id 外键引用 revisions(id)（NO ACTION），
+        # 必须先删主表文章行解除引用，再删 revisions 子表记录，否则 FK IMMEDIATE 检查会拒绝删 revisions。
         deleted["ec_blog_posts"] = conn.execute("DELETE FROM ec_blog_posts WHERE deleted_at IS NOT NULL").rowcount
         deleted["ec_ai_news"] = conn.execute("DELETE FROM ec_ai_news WHERE deleted_at IS NOT NULL").rowcount
+        deleted["revisions:blog_posts+ai_news"] = conn.execute("DELETE FROM revisions WHERE id IN (SELECT id FROM _del_revs)").rowcount
 
         # 终态断言
         after = collect_plan(conn.cursor())
