@@ -1,6 +1,6 @@
 /**
  * DSH 专题三源聚合层（blog_posts + ai_news + 代码态 PLAYS）。
- * 门户 /blog/、专题索引 /topics/、专题 Hub /topics/{slug}/、首页第 05 块共用这一层。
+ * 门户 /blog/、首页第 05 块与文章页共用这一层；V1.55.0 起不再有独立专题 Hub 页面。
  */
 import { getEmDashCollection } from "emdash";
 import { fetchAllEntries } from "./list-query";

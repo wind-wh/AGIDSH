@@ -417,9 +417,8 @@ async function main() {
 		"/play/",
 		"/dsharness-guide/",
 		"/blog/",
-		"/topics/",
 	];
-	for (const re of [/\/eval\/AGIDSH-E-2026-0002\/$/, /\/blog\/[^/]+\/$/, /\/topics\/[^/]+\/$/, /\/ai-news\/[^/]+\/$/, /\/play\/[^/]+\/$/]) {
+	for (const re of [/\/eval\/AGIDSH-E-2026-0002\/$/, /\/blog\/[^/]+\/$/, /\/ai-news\/[^/]+\/$/, /\/play\/[^/]+\/$/]) {
 		const u = firstOf(re);
 		if (u) keyPages.push(pathOf(u));
 	}
@@ -494,9 +493,24 @@ async function main() {
 			}
 		}
 		check("不存在文章/作者/专题 URL 返回完整 404（无坏流）", bad404.length === 0, bad404.join(" · "));
+		const legacyTopics = [
+			["/topics/", "/blog/#tp-matrix"],
+			["/topics/dsh-0-4-and-desktop/", "/releases/"],
+			["/topics/plugin-security-and-residue/", "/blog/#trace-dsh-col"],
+			["/topics/trace-dsh-lab-notes/", "/blog/#trace-dsh-col"],
+			["/topics/remote-use-and-cua/", "/play/"],
+		];
+		const bad301 = [];
+		for (const [from, to] of legacyTopics) {
+			const r = await fetchText(BASE + from, { redirect: "manual", timeout: 15000, tries: 1 });
+			const loc = r.headers.get("location") || "";
+			if (r.status !== 301 || !loc.endsWith(to)) bad301.push(`${from} → ${r.status} ${loc}`);
+		}
+		check("旧 /topics/ 与四个专题 Hub 地址 301 至归并栏目/专栏", bad301.length === 0, bad301.join(" · "));
 		const sitemapTxt = (await fetchText(BASE + "/sitemap.xml", { timeout: 30000, tries: 1 })).text;
 		const aiNewsListInMap = /<loc>[^<]*\/ai-news\/<\/loc>/.test(sitemapTxt);
-		check("sitemap 不含 /ai-news/ 列表且含 /topics/", !aiNewsListInMap && sitemapTxt.includes("/topics/"), aiNewsListInMap ? "仍含 /ai-news/" : "");
+		const topicsInMap = /<loc>[^<]*\/topics\//.test(sitemapTxt);
+		check("sitemap 不含 /ai-news/ 列表与 /topics/ 旧专题地址", !aiNewsListInMap && !topicsInMap, aiNewsListInMap ? "仍含 /ai-news/" : topicsInMap ? "仍含 /topics/" : "");
 	}
 
 	/* ---------- 汇总 ---------- */

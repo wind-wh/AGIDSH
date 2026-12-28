@@ -6,7 +6,7 @@
  */
 import { getSiteSettings } from "emdash";
 import { loadFeedItems } from "../utils/topic-data";
-import { LIVE_TOPICS } from "../data/topics";
+import { LIVE_TOPICS, topicHref } from "../data/topics";
 import { Image } from "emdash/ui";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
@@ -708,7 +708,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 
 			<div class="hp-topic-chips">
 				{LIVE_TOPICS.map((t) => (
-					<a class="hp-topic-chip" href={`/topics/${t.slug}/`}><b>{t.no}</b> {t.name} →</a>
+					<a class="hp-topic-chip" href={topicHref(t.slug)}><b>{t.no}</b> {t.name} →</a>
 				))}
 			</div>
 			<div class="hp-reading-layout">

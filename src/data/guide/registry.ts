@@ -125,7 +125,6 @@ const STATIC_200_INTERNAL = new Set([
 	"/inspect/",
 	"/play/",
 	"/blog/",
-	"/topics/",
 	"/dsh-plugin-index/",
 	"/index.json",
 	"/top-rank.json",

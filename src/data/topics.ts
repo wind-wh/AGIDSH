@@ -1,6 +1,8 @@
 /**
- * DSH 专题 Hub 注册表（SSOT）。
- * 本文件保持自包含（不 import 本地运行时模块），便于 Node 脚本直接加载校验开栏门槛。
+ * DSH 专题分类注册表（SSOT，V1.55.0 起不再生成独立专题 Hub 页）。
+ * 专题要点、时间线与证据矩阵已并入对应栏目页（/releases/、/play/）与 TRACE-DSH 专栏（/blog/#trace-dsh-col）；
+ * 本表继续承担文章 topic_slugs 归类与首页/门户专题卡的数据源。
+ * 本文件保持自包含（不 import 本地运行时模块），便于 Node 脚本直接加载校验。
  * 公开文案约束：只做信息整理，不含人群标签与选型结论词（validate:copy 自动扫描）。
  */
 
@@ -162,3 +164,12 @@ export const LIVE_TOPICS = TOPICS.filter((t) => t.status === "live");
 export function isKnownTopicSlug(slug: string): boolean {
 	return Object.prototype.hasOwnProperty.call(TOPIC_MAP, slug);
 }
+
+/** 专题归并落地页：T1/T4 并入栏目页，T2/T3 并入 TRACE-DSH 专栏，旧 /topics/ URL 301 到此 */
+export const TOPIC_LANDING: Record<string, string> = {
+	"dsh-0-4-and-desktop": "/releases/",
+	"plugin-security-and-residue": "/blog/#trace-dsh-col",
+	"trace-dsh-lab-notes": "/blog/#trace-dsh-col",
+	"remote-use-and-cua": "/play/",
+};
+export const topicHref = (slug: string): string => TOPIC_LANDING[slug] ?? "/blog/";

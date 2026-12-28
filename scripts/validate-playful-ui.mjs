@@ -36,10 +36,10 @@ css.split("\n").forEach((ln, i) => {
 const compPaths = [
 	"src/components/BlogPage.astro",
 	"src/components/ReadingCorridorPage.astro",
-	"src/components/TopicHubPage.astro",
 	"src/components/TraceColumnSection.astro",
+	"src/components/TopicDigestBlock.astro",
 	"src/components/ArticleBlock.astro",
-	"src/pages/topics/index.astro",
+	"src/pages/topics/[slug].astro",
 ];
 const SYMBOL_RE = /[\u2190-\u21FF\u25A0-\u25FF\u2600-\u27BF\u2700-\u27BF\u2726-\u277F\u{1F300}-\u{1FAFF}]/u;
 for (const rel of compPaths) {

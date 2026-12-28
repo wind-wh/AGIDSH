@@ -16,7 +16,7 @@ import L0Badge from "./L0Badge.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { normalizePortableMarkdown } from "../utils/portable-markdown";
 import { COLUMN_MAP, EVIDENCE_LEVELS, isColumnSlug } from "../data/columns";
-import { TOPIC_MAP } from "../data/topics";
+import { TOPIC_MAP, topicHref } from "../data/topics";
 import { parseJsonArray, parseKeyFacts, parseSourceItems, dotDate, loadFeedItems } from "../utils/topic-data";
 import { getL0ForRefs } from "../lib/l0/repo.js";
 import { getLatestForRefs } from "../lib/eval/repo.js";
@@ -121,10 +121,13 @@ try {
 } catch {}
 
 const canonicalPath = `/${collection === "ai_news" ? "ai-news" : "blog"}/${slug}/`;
+const digestHref = (t: { slug: string; no: string }) => {
+	const base = topicHref(t.slug);
+	return base.includes("#") ? base : `${base}#tdg-h-${t.no}`;
+};
 const breadcrumbs = [
 	{ name: "首页", url: "/" },
 	{ name: "DSH 专题", url: "/blog/" },
-	...(primaryTopic ? [{ name: primaryTopic.name, url: `/topics/${primaryTopic.slug}/` }] : []),
 	{ name: String(d.title ?? slug), url: canonicalPath },
 ];
 const breadcrumbLd = {
@@ -159,12 +162,6 @@ const breadcrumbLd = {
 				<a href="/">首页</a>
 				<span aria-hidden="true">/</span>
 				<a href="/blog/">DSH 专题</a>
-				{primaryTopic && (
-					<>
-						<span aria-hidden="true">/</span>
-						<a href={`/topics/${primaryTopic.slug}/`}>{primaryTopic.name}</a>
-					</>
-				)}
 				<span aria-hidden="true">/</span>
 				<span aria-current="page">正文</span>
 			</nav>
@@ -246,7 +243,7 @@ const breadcrumbLd = {
 					<div class="bp-topic-row" aria-label="所属专题">
 						<span class="bp-inline-label">所属专题</span>
 						{postTopics.map((t) => (
-							<a class="bp-chip" href={`/topics/${t.slug}/`} data-px="topic_related_click">{t.no} · {t.name}</a>
+							<a class="bp-chip" href={digestHref(t)} data-px="topic_related_click">{t.no} · {t.name}</a>
 						))}
 					</div>
 				)}
@@ -302,7 +299,7 @@ const breadcrumbLd = {
 			</div>
 			<div class="ds-article-actions">
 				<a href="/blog/"><GeoIcon name="arrow-left" /> 返回 DSH 专题</a>
-				{primaryTopic && <a href={`/topics/${primaryTopic.slug}/`} data-px="topic_related_click">进入专题 Hub <GeoIcon name="arrow-right" /></a>}
+				{primaryTopic && <a href={digestHref(primaryTopic)} data-px="topic_related_click">查看专题归并内容 <GeoIcon name="arrow-right" /></a>}
 			</div>
 		</footer>
 

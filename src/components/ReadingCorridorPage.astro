@@ -8,7 +8,7 @@ import Base from "../layouts/Base.astro";
 import GeoIcon from "./GeoIcon.astro";
 import TraceColumnSection from "./TraceColumnSection.astro";
 import { COLUMNS, COLUMN_MAP, TRACE_SPECIAL_COLUMN, isColumnSlug, type ColumnSlug } from "../data/columns";
-import { LIVE_TOPICS } from "../data/topics";
+import { LIVE_TOPICS, topicHref } from "../data/topics";
 import { loadFeedItems, itemsForTopic, columnCount, type FeedItem } from "../utils/topic-data";
 
 const setCache = (hint: unknown) => {
@@ -58,7 +58,7 @@ const directLinks = [
 				</div>
 				<div class="tp-stats" aria-label="专题读数">
 					<div class="tp-stat"><strong>{postCount}</strong><span>原创文章与资料</span></div>
-					<div class="tp-stat"><strong>{LIVE_TOPICS.length}</strong><span>长期专题 Hub</span></div>
+					<div class="tp-stat"><strong>{LIVE_TOPICS.length}</strong><span>长期专题归并</span></div>
 					<div class="tp-stat"><strong>{playCount}</strong><span>玩法路线</span></div>
 					<div class="tp-stat"><strong class="tp-stat-date">{latestVerified.slice(5).replace("-", ".") || "—"}</strong><span>最近核对</span></div>
 				</div>
@@ -76,23 +76,24 @@ const directLinks = [
 		<section class="tp-matrix" aria-labelledby="tp-matrix-h">
 			<div class="tp-sec-head">
 				<h2 id="tp-matrix-h">专题矩阵</h2>
-				<a href="/topics/">全部专题索引 <GeoIcon name="arrow-right" /></a>
+				<a href="#trace-dsh-col">查看 TRACE-DSH 专栏 <GeoIcon name="arrow-right" /></a>
 			</div>
 			<div class="tp-matrix-grid">
 				{matrixTopics.map((t) => {
 					const count = itemsForTopic(t.slug, all).length;
+					const digestHref = `${topicHref(t.slug).split("#")[0]}#tdg-h-${t.no}`;
 					return (
 						<article class="tp-tcard">
 							<div class="tp-tcard-top">
 								<span class="tp-tno">{t.no}</span>
 								<span class="tp-tmeta">核对 {t.verifiedAt} · {count} 条</span>
 							</div>
-							<h3><a href={`/topics/${t.slug}/`}>{t.name}</a></h3>
+							<h3><a href={digestHref}>{t.name}</a></h3>
 							<p>{t.keyPoints[0]?.text ?? t.scope}</p>
 							<div class="tp-tfoot">
 								{t.columns.map((col) => COLUMN_MAP[col] ? <span class="tp-mini-tag">{COLUMN_MAP[col].name}</span> : null)}
 							</div>
-							<a class="tp-tcard-link" href={`/topics/${t.slug}/`}>进入专题 Hub <GeoIcon name="arrow-right" /></a>
+							<a class="tp-tcard-link" href={digestHref}>看要点与证据 <GeoIcon name="arrow-right" /></a>
 						</article>
 					);
 				})}

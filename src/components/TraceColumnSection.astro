@@ -1,13 +1,15 @@
 ---
 /**
- * TRACE-DSH 专栏共享版块（/blog/ 与 /topics/ 复用）。
+ * TRACE-DSH 专栏门面（/blog/）。
  * V1.53.0 海报级门面：巨型字标 + 五色五维立柱（直达解释文各维度 H3 小节）+ T2/T3/L0 三张等大同格卡 + 黑场深读尾条。
- * L0 在专栏内始终只是工具卡，不是独立栏目、不是专题 Hub，不参与五维打分。
+ * V1.55.0 撤掉独立专题 Hub 后，T2/T3 的核心要点与证据入口直接以归并块承载在本专栏内。
+ * L0 在专栏内始终只是工具卡，不是独立栏目，不参与五维打分。
  */
 import GeoIcon from "./GeoIcon.astro";
 import { TRACE_SPECIAL_COLUMN } from "../data/columns";
 import { LIVE_TOPICS } from "../data/topics";
 import { itemsForTopic, type FeedItem } from "../utils/topic-data";
+import TopicDigestBlock from "./TopicDigestBlock.astro";
 
 interface Props { all: FeedItem[] }
 const { all } = Astro.props;
@@ -81,7 +83,7 @@ const dims = [
 		</ul>
 
 		<div class="tp-trace-subbar">
-			<span class="tp-trace-sub-left"><span class="tp-trace-no">02</span><h3 class="tp-trace-subtitle">两个专题 Hub 与一件初筛工具</h3></span>
+			<span class="tp-trace-sub-left"><span class="tp-trace-no">02</span><h3 class="tp-trace-subtitle">两个专题方向与一件初筛工具</h3></span>
 			<span class="tp-trace-subhint">L0 只做只读静态初筛，不执行 npm 安装，也不做五维打分</span>
 		</div>
 
@@ -92,12 +94,12 @@ const dims = [
 					<article class="tp-tcard">
 						<div class="tp-tcard-top">
 							<span class="tp-tno">{t.no}</span>
-							<span class="tp-tmeta">专题 Hub · 核对 {t.verifiedAt} · {count} 条</span>
+							<span class="tp-tmeta">专栏专题 · 核对 {t.verifiedAt} · {count} 条</span>
 						</div>
-						<h3><a href={`/topics/${t.slug}/`}>{t.name}</a></h3>
+						<h3><a href={`#tdg-h-${t.no}`}>{t.name}</a></h3>
 						<p>{t.keyPoints[0]?.text ?? t.scope}</p>
 						<div class="tp-tfoot"><span class="tp-mini-tag">TRACE-DSH 专栏专题</span></div>
-						<a class="tp-tcard-link" href={`/topics/${t.slug}/`}>进入专题 Hub <GeoIcon name="arrow-right" /></a>
+						<a class="tp-tcard-link" href={`#tdg-h-${t.no}`}>看要点与证据 <GeoIcon name="arrow-right" /></a>
 					</article>
 				);
 			})}
@@ -112,6 +114,10 @@ const dims = [
 				<a class="tp-l0-card-cta" href="/l0/" data-px="topic_evidence_click">进入 L0 体检 <GeoIcon name="arrow-right" /></a>
 			</article>
 		</div>
+
+		{traceTopics.map((t) => (
+			<TopicDigestBlock topic={t} label="TRACE-DSH 专栏 · 长期专题归并" />
+		))}
 
 		<div class="tp-trace-posts">
 			<span class="tp-trace-posts-h">继续深挖</span>

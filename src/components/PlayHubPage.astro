@@ -1,6 +1,8 @@
 ---
 /** /play 与 /play：玩法专栏「原来还能这么玩」总览（双周 1 篇）。 */
 import { PLAYS, PLAY_COUNT } from "../data/plays";
+import { TOPIC_MAP } from "../data/topics";
+import TopicDigestBlock from "./TopicDigestBlock.astro";
 
 const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
@@ -24,6 +26,10 @@ const dateText = (d: string) => d.slice(0, 10);
 		</p>
 		<p class="pb-meta"><span>{t("Issues live", "已上线")} {PLAY_COUNT}</span><span>{t("New issue", "更新节奏")} {t("biweekly", "双周 1 篇")}</span><span>{t("Source labels", "来源标注")} [官方] [实测] [经验]</span></p>
 	</header>
+
+	{zh && TOPIC_MAP["remote-use-and-cua"] && (
+		<TopicDigestBlock topic={TOPIC_MAP["remote-use-and-cua"]} label="玩法实验栏目 · 长期专题归并" />
+	)}
 
 	{featured && (
 		<section class="pb-feature" aria-labelledby="pb-feature-title" data-play-feature={featured.slug}>

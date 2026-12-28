@@ -2,6 +2,8 @@
 /** /releases 与 /releases：DSH 版本动态（Release Radar）——官方 Release 自动同步 + 编辑部影响解读。 */
 import { getReleases } from "../lib/releases/repo";
 import { getLatestInspect } from "../lib/inspect/repo";
+import { TOPIC_MAP } from "../data/topics";
+import TopicDigestBlock from "./TopicDigestBlock.astro";
 import {
 	RELEASE_CATS,
 	RELEASE_NOTES,
@@ -85,6 +87,10 @@ const inspect = getLatestInspect();
 			{latestFetched && <span>{t("Synced", "同步于")} {fmtSync(latestFetched)}</span>}
 		</p>
 	</header>
+
+	{zh && TOPIC_MAP["dsh-0-4-and-desktop"] && (
+		<TopicDigestBlock topic={TOPIC_MAP["dsh-0-4-and-desktop"]} label="版本与升级栏目 · 长期专题归并" />
+	)}
 
 	{latest && latestNote && latestCounts ? (
 		<section class="rl-spot" aria-labelledby="rl-latest-title" data-rl-latest={latest.version}>
