@@ -10,7 +10,7 @@ import {
 
 const canonicalUrl = SITE_ORIGIN + GUIDE_ROOT.href;
 const description =
-	"DeepSeek Harness 大讲堂按安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语六条学习路径整理：6 张导学速查表与 36 节互动主题课（含互动课件与完整文档两种读法），所有结论标注对应版本与核对日期。";
+	"DeepSeek Harness 大讲堂按安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语六条路径整理：6 张导学速查表与 36 节互动主题课，结论标注版本与核对日期。";
 
 const statsAsOf = OFFICIAL_DESKTOP.verifiedAt;
 
@@ -57,7 +57,7 @@ const jsonLd = JSON.stringify({
 }).replace(/</g, "\\u003c");
 ---
 
-	<Base title="DeepSeek Harness 大讲堂：六条学习路径与桌面课件 | AGIDSH" description={description} canonical={canonicalUrl}>
+	<Base title="DeepSeek Harness 大讲堂：36 节互动课件与导学" description={description} canonical={canonicalUrl}>
 	<Fragment slot="head">
 		<script type="application/ld+json" is:inline set:html={jsonLd}></script>
 	</Fragment>

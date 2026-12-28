@@ -5,6 +5,7 @@
  * /ai-news/ 列表已 301 至此，详情 URL 保留。
  */
 import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
 import GeoIcon from "./GeoIcon.astro";
 import { COLUMNS, COLUMN_MAP, TRACE_SPECIAL_COLUMN, isColumnSlug, type ColumnSlug } from "../data/columns";
 import { LIVE_TOPICS, topicHref } from "../data/topics";
@@ -29,7 +30,7 @@ const matrixTopics = LIVE_TOPICS.filter((t) => !(TRACE_SPECIAL_COLUMN.topicSlugs
 const postCount = all.filter((it) => it.source !== "play").length;
 const playCount = all.filter((it) => it.source === "play").length;
 const latestVerified = all.map((it) => it.verifiedAt).filter(Boolean).sort().slice(-1)[0] ?? "";
-const canonical = new URL("/blog/", Astro.url.origin).href;
+const canonical = new URL("/blog/", SITE_ORIGIN).href;
 
 const directLinks = [
 	{ href: "/releases/", name: "版本动态库", desc: "官方 Release 原文条目与版本对比" },
@@ -42,7 +43,7 @@ const directLinks = [
 ---
 
 <Base
-	title="DSH 专题"
+	title="DSH 专题：实测证据、版本变动与排错现场"
 	description="围绕 DeepSeek Harness 的版本与升级、实测与证据、排错现场、玩法实验与资料编年五个栏目，按专题持续追踪官方变动与实跑记录。"
 	canonical={canonical}
 >

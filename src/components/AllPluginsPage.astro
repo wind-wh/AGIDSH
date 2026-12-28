@@ -5,6 +5,7 @@
  *  V1.42.0：左栏 = 全部 → 21 个二级类目（?cat=，按数量倒序）+ 其他（一级类目层已退场，前台不再出现）；
  *  计数 = 标签筛选命中数（同一插件可带多个标签，可同时出现在多个类目，各项数字不相加）。 */
 import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
 import { TAXONOMY_L2, TAXONOMY_FALLBACK, isL2Slug, l2Label } from "../data/taxonomy";
 import { catLabel, kindLabel } from "../utils/categories";
 import { getSiteStats } from "../utils/site-stats";
@@ -33,7 +34,7 @@ const l2Options = TAXONOMY_L2.map((l) => ({
 })).sort((a, b) => b.count - a.count);
 const otherCount = stats.catCounts[TAXONOMY_FALLBACK.slug] ?? 0;
 
-const canonical = new URL("/plugins/all/", Astro.url.origin).href;
+const canonical = new URL("/plugins/all/", SITE_ORIGIN).href;
 const title = `全库插件目录 · ${totalText} 条在库 DSH 插件`;
 const description =
 	`站内已收录的全部 ${totalText} 条可安装 DeepSeek Harness（DSH）插件目录：按星标排序，可按 ${TAXONOMY_L2.length} 个二级类目筛选、按关键词查找；只陈列基础信息与 L0 静态体检结论，不做选型判断。`;

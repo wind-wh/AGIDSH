@@ -5,6 +5,7 @@ import { createPublicPageContext } from "emdash/page";
 import LiveSearch from "emdash/ui/search";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { SITE_ORIGIN } from "../utils/site-data";
+import { buildSeoTitle } from "../utils/seo-title";
 import "../styles/site.css";
 import "../styles/theme-blueprint.css";
 import "../styles/theme-playful.css";
@@ -20,10 +21,18 @@ interface Props {
 	breadcrumbs?: { name: string; url: string }[];
 	/** Pass content reference for plugin page contributions on content pages */
 	content?: { collection: string; id: string; slug?: string | null };
+	shortTitle?: string;
+	robots?: string | null;
+	noindex?: boolean;
+	keepSelfCanonical?: boolean;
+	omitSiteSchema?: boolean;
+	exactTitle?: boolean;
 }
 
-const { title, pageTitle, description, image, canonical, pageType, articleMeta, breadcrumbs, content } =
-	Astro.props;
+const {
+	title, pageTitle, description, image, canonical, pageType, articleMeta, breadcrumbs, content,
+	shortTitle, robots, noindex = false, keepSelfCanonical = false, omitSiteSchema = false, exactTitle = false,
+} = Astro.props;
 const [settingsResult, menuResult] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
 	getMenuWithCacheHint("primary"),
@@ -36,41 +45,33 @@ if (Astro.cache?.enabled) {
 const { siteTitle, siteTagline, siteLogo } = resolveStarterSiteIdentity(
 	settingsResult.data,
 );
-const titleIncludesSiteName =
-	title === siteTitle ||
-	title.endsWith(` | ${siteTitle}`) ||
-	title.endsWith(` — ${siteTitle}`);
-/** 搜索结果标题建议 ≤ 70 字符（Bing 网站扫描「标题太长」告警，2026-12-27）。
- *  超出时截断并补省略号：未带站名的标题优先保住站名后缀，只截主标题部分。 */
-const TITLE_MAX = 70;
-const clampChars = (s: string, max: number) => {
-	const cs = Array.from(s);
-	return cs.length <= max ? s : cs.slice(0, Math.max(1, max - 1)).join("").trimEnd() + "…";
-};
-const siteSuffix = ` — ${siteTitle}`;
-const fullTitle = titleIncludesSiteName
-	? clampChars(title, TITLE_MAX)
-	: `${clampChars(title, TITLE_MAX - Array.from(siteSuffix).length)}${siteSuffix}`;
+/** 中文 SERP 视觉宽度 + 统一单品牌后缀（P1-A）；模板不再手写品牌尾 */
+const fullTitle = buildSeoTitle({ title, siteTitle, shortTitle, exactTitle });
 const pageDescription = description ?? siteTagline;
 
 // 中文单语站（2026-12-24 起）：无 hreflang 交替、无语言切换。
-// 默认 canonical / og:url：去查询串的规范路径（显式传入时以传入为准）；依赖 Astro.url.origin（由 security.allowedDomains 解析真实域名）
+// canonical / og:url 固定以 SITE_ORIGIN 构造，避免反代 Host 偏差；404 页不带 canonical。
 const canonicalHref =
-	canonical ?? new URL(Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`, Astro.url.origin).href;
+	canonical ?? new URL(Astro.url.pathname.endsWith("/") ? Astro.url.pathname : `${Astro.url.pathname}/`, SITE_ORIGIN).href;
+const finalCanonical = noindex && !keepSelfCanonical ? null : canonicalHref;
+// 优先 EmDash Site Settings 的 seo.defaultOgImage；未配置时回落到仓库自带品牌分享图
+const siteDefaultOgImage = (settingsResult.data as any)?.seo?.defaultOgImage?.url;
+const finalImage = image ?? (siteDefaultOgImage ? undefined : `${SITE_ORIGIN}/og/default-1200x630.png`);
 
 const pageCtx = createPublicPageContext({
 	Astro,
 	kind: content ? "content" : "custom",
 	pageType: pageType ?? "website",
 	title: fullTitle,
-	pageTitle: pageTitle ?? title,
+	pageTitle: buildSeoTitle({ title: pageTitle ?? title, siteTitle, shortTitle, exactTitle }),
 	description: pageDescription,
-	canonical: canonicalHref,
-	image,
+	canonical: finalCanonical,
+	image: finalImage,
 	content,
 	...(articleMeta ? { articleMeta } : {}),
-	...(breadcrumbs ? { breadcrumbs, siteUrl: Astro.url.origin } : {}),
-	siteName: siteTitle,
+	...(breadcrumbs ? { breadcrumbs, siteUrl: SITE_ORIGIN } : {}),
+	siteName: noindex && omitSiteSchema ? undefined : siteTitle,
+	seo: robots || noindex ? { robots: robots ?? "noindex,follow" } : undefined,
 });
 
 /** 网格与响应式底座沿用 blueprint 基础类；皮肤自 V1.52.0 起固定为俏皮野兽派（playful），不再提供切换。 */
@@ -126,6 +127,7 @@ const NAV = [
 				if (m) m.setAttribute("content", "#ffe66d");
 			})();
 		</script>
+		<meta property="og:locale" content="zh_CN" />
 		<EmDashHead page={pageCtx} />
 		<slot name="head" />
 	</head>

@@ -25,21 +25,19 @@ const pageHeading = chronicle
 		: `评测过程记实：${r.pluginName}`;
 /** 标题只留「评测过程记实：{过程记实/产物标题}」——原先再拼「· {pluginName} · TRACE-DSH | AGIDSH」动辄 100–200 字符，
  *  被 Bing 网站扫描记为「标题太长」；总长由 Base 的 70 字符上限兜底截断。 */
-const title = `评测过程记实：${chronicle ? chronicle.title : primary?.title ?? r.pluginName}`;
+const shortCode = String(r.evalCode || "").slice(-4);
+const title = `评测过程：${shortCode} ${r.pluginName}`;
 const desc = (
 	chronicle?.summary ??
 	`${r.pluginName} 在 TRACE-DSH L1 评测任务 ${primary?.taskId ?? ""} 中实测生成的产物：${primary?.summary ?? ""}`
-).slice(0, 150);
+).slice(0, 98);
 const ogImage = primary?.poster ? `${SITE_ORIGIN}${primary.poster}` : null;
 const reportHref = `/plugins/${r.pluginRef}/?tab=evaluation#evaluation`;
 const standaloneHref = `/eval/${r.evalCode}/`;
 const appealHref = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent(`评测过程纠错：${r.pluginName}（${r.evalCode}）`)}`;
 ---
 
-<Base title={title} description={desc} image={ogImage}>
-	<Fragment slot="head">
-		{r.isDemo && <meta name="robots" content="noindex,follow" />}
-	</Fragment>
+<Base title={title} description={desc} image={ogImage} noindex={!!r.isDemo} keepSelfCanonical>
 
 	<div class="ea-page">
 		<nav class="ea-crumb" aria-label="面包屑">

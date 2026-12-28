@@ -1,11 +1,10 @@
 ---
 /** 作者详情页共享组件（原生 i18n：语言由 Astro.currentLocale 决定）。
  *  档案来自 authors 集合；插件墙由 where:{owner} 实时聚合，永不过期。 */
-import { getEmDashEntry, getEmDashCollection, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { getEmDashEntry, getEmDashCollection, getSeoMeta, decodeSlug } from "emdash";
 import { Image } from "emdash/ui";
 import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
 import Base from "../layouts/Base.astro";
-import { resolveStarterSiteIdentity } from "../utils/site-identity";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return new Response("Not Found", { status: 404 });
@@ -26,10 +25,9 @@ const { entries: plugins } = await getEmDashCollection("plugins", {
 	orderBy: { stars: "desc" },
 });
 
-const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
 const rawPath = Astro.url.pathname.replace(/\/$/, "");
 const path = pathHasLocale(rawPath) ? rawPath.replace(/^\/[^/]+/, "") || "/" : rawPath;
-const seo = getSeoMeta(author, { siteTitle, siteUrl: Astro.url.origin, path });
+const seo = getSeoMeta(author, { siteUrl: Astro.url.origin, path });
 
 // 插件详情链接带语言前缀
 const pluginHref = (s: string) => getRelativeLocaleUrl(locale, `plugins/${s}`, { normalizeLocale: false });
@@ -46,10 +44,9 @@ const short = (n: number) => n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n)
 	description={seo.description}
 	image={seo.ogImage}
 	content={{ collection: "authors", id: author.data.id, slug }}
+	noindex
+	keepSelfCanonical
 >
-	<Fragment slot="head">
-		<meta name="robots" content="noindex,follow" />
-	</Fragment>
 	<article>
 
 		<header class="author-profile">

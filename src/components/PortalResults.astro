@@ -2,6 +2,7 @@
 /** 门户搜索结果视图（?q=）：精选命中 + 全库基础行 + 零结果三出口。
  *  noindex,follow；canonical → /plugins/；单条精选命中由 PluginPortal 先行 302。 */
 import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
 import CuratedCard from "./CuratedCard.astro";
 import CuratedCopyScript from "./CuratedCopyScript.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
@@ -25,7 +26,7 @@ const L = (p: string) => {
 };
 const portalHref = L("plugins");
 const detailHref = (slug: string) => L(`plugins/${slug}`);
-const canonical = new URL(portalHref, Astro.url.origin).href;
+const canonical = new URL(portalHref, SITE_ORIGIN).href;
 const term = q;
 const zero = curatedHits.length === 0 && lib.total === 0;
 const l0Text = (v: string) =>

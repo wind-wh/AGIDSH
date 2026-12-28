@@ -7,10 +7,10 @@ export const prerender = false;
 const article = getPlay(Astro.params.slug || "");
 if (!article) Astro.response.status = 404;
 const title = article
-	? `${article.title.zh} · 原来还能这么玩 #${article.number} | AGIDSH`
-	: "玩法专栏 | AGIDSH";
+	? `${article.title.zh} · 原来还能这么玩 #${article.number}`
+	: "页面不存在（404）";
 const desc = article ? article.subtitle.zh : "";
 ---
-<Base title={title} description={desc}>
+<Base title={title} description={desc} noindex={!article} omitSiteSchema={!article}>
 	<PlayArticlePage />
 </Base>

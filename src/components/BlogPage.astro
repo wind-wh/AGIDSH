@@ -6,14 +6,14 @@
  * - SEO 使用 Base 的 article pageType / articleMeta / breadcrumbs（BlogPosting + BreadcrumbList JSON-LD）。
  * - 组件内 <style> 只写纯布局，视觉与双皮肤配色统一放 theme-blueprint.css / theme-playful.css。
  */
-import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { getEmDashEntry, getSeoMeta, decodeSlug } from "emdash";
 import { PortableText, Image } from "emdash/ui";
 import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
 import GeoIcon from "./GeoIcon.astro";
 import ArticleBlock from "./ArticleBlock.astro";
 import ArticleLinkMark from "./ArticleLinkMark.astro";
 import L0Badge from "./L0Badge.astro";
-import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { normalizePortableMarkdown } from "../utils/portable-markdown";
 import { COLUMN_MAP, EVIDENCE_LEVELS, isColumnSlug } from "../data/columns";
 import { TOPIC_MAP, topicHref } from "../data/topics";
@@ -38,9 +38,8 @@ if (!post) return new Response("Not Found", { status: 404 });
 
 const slug = String(post.slug ?? decodeSlug(Astro.params.slug) ?? "");
 const d = post.data as any;
-const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
 const rawPath = Astro.url.pathname.replace(/\/$/, "");
-const seo = getSeoMeta(post, { siteTitle, siteUrl: Astro.url.origin, path: rawPath });
+const seo = getSeoMeta(post, { siteUrl: Astro.url.origin, path: rawPath });
 
 const rawDate = d.source_date ? String(d.source_date) : "";
 const dateLabel = dotDate(rawDate) || rawDate.slice(0, 10);
@@ -147,7 +146,7 @@ const breadcrumbLd = {
 	pageTitle={seo.ogTitle}
 	description={seo.description}
 	image={seo.ogImage}
-	canonical={new URL(canonicalPath, Astro.url.origin).href}
+	canonical={new URL(canonicalPath, SITE_ORIGIN).href}
 	content={{ collection, id: String(post.id ?? d.id ?? slug), slug }}
 	pageType="article"
 	articleMeta={{ publishedTime: rawDate || null, modifiedTime: modifiedIso, author: byline }}

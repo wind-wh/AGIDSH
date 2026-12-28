@@ -103,7 +103,7 @@ const isGlossary = meta.unitId === "reference/glossary";
 const headExtras = `<script type="application/ld+json">${jsonLd}</script><script>(function(){${earlyModeJs}})();</script>`;
 ---
 
-<Base title={`${meta.title} | AGIDSH`} description={txt(meta.description)} canonical={canonicalUrl}>
+<Base title={meta.title} description={txt(meta.description)} canonical={canonicalUrl}>
 	<Fragment slot="head" set:html={headExtras} />
 	<Fragment set:html={`<style>\n${courseCss}\n</style>`} />
 

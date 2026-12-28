@@ -19,7 +19,7 @@ const { sectionKey } = Astro.props;
 const section = GUIDE_SECTIONS.find((s) => s.key === sectionKey)!;
 const seo = HUB_SEO[sectionKey] ?? { description: `${section.titleZh}导学速查`, lead: "" };
 const canonicalUrl = SITE_ORIGIN + section.hubHref;
-const title = `${section.titleZh}导学速查 | AGIDSH`;
+const title = `${section.titleZh}导学速查`;
 
 let tv: StatTokenValues | null = null;
 try {

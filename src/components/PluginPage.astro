@@ -3,11 +3,12 @@
  *  设计依据：migration-samples/BENCHMARK-DETAIL-PAGE.md（7 个同类站尽调）
  *  模块顺序：面包屑 → Hero → Stats → 安装 → 元数据 → 正文 → Topics → Sources → 相关推荐
  */
-import { getEmDashEntry, getEmDashCollection, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { getEmDashEntry, getEmDashCollection, getSeoMeta, decodeSlug } from "emdash";
 import { Image, PortableText } from "emdash/ui";
 import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
 import Base from "../layouts/Base.astro";
-import { resolveStarterSiteIdentity } from "../utils/site-identity";
+import { SITE_ORIGIN } from "../utils/site-data";
+import { buildPluginMeta } from "../utils/plugin-meta";
 import { kindLabel, platformLabel } from "../utils/categories";
 import { normalizePortableMarkdown } from "../utils/portable-markdown";
 import EvalReport from "./EvalReport.astro";
@@ -56,10 +57,8 @@ if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 if (!plugin) return Astro.rewrite("/404");
 
-const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
 const rawPath = Astro.url.pathname.replace(/\/$/, "");
 const logicalPath = pathHasLocale(rawPath) ? rawPath.replace(/^\/[^/]+/, "") || "/" : rawPath;
-const seo = getSeoMeta(plugin, { siteTitle, siteUrl: Astro.url.origin, path: logicalPath });
 
 
 const d = plugin.data as any;
@@ -101,9 +100,9 @@ const listed = fmtDate(d.source_date || plugin.publishedAt || plugin.createdAt);
 
 const pluginsHref = getRelativeLocaleUrl(locale, "plugins", { normalizeLocale: false });
 const homeHref = getRelativeLocaleUrl(locale, "", { normalizeLocale: false });
-const canonical = Astro.url.href.replace(/\/?$/, "/");
+const canonicalPath = `${logicalPath.replace(/\/+$/, "")}/`;
+const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).href;
 const primaryL2 = primaryL2Slug(cats);
-const primaryLabel = l2Label(primaryL2, locale);
 const allHref = getRelativeLocaleUrl(locale, "plugins/all", { normalizeLocale: false }).replace(/\/?$/, "/");
 const l2HrefOf = (slug: string) => `${allHref}?cat=${slug}`;
 const catHref = l2HrefOf(primaryL2);
@@ -125,6 +124,35 @@ const relatedLabel = curated
 		: "Category";
 const fallbackAlts = curated ? { cards: [], inferred: false } : getFallbackAlternatives(cats);
 
+// P1-A：确定性 Title / Description / OG，输出不带全站口号与上游极限词
+const previewKey = (() => {
+	try {
+		const p = typeof d.preview === "string" ? JSON.parse(d.preview) : d.preview;
+		return typeof p?.meta?.storageKey === "string" ? p.meta.storageKey : null;
+	} catch { return null; }
+})();
+const pluginMeta = buildPluginMeta({
+	slug,
+	title: d.title,
+	description: d.description,
+	repo: d.repo,
+	sourceUrl: d.source_url,
+	catZh: l2Label(primaryL2, "zh-CN"),
+	previewStorageKey: zh ? previewKey : null,
+	oneLinerZh: zh ? curated?.oneLinerZh : null,
+	hasL1: !!baseEvalReport,
+	l0Label: zh && l0 ? l0VerdictLabel(l0.verdict, true) : null,
+	siteOrigin: SITE_ORIGIN,
+});
+const seo = getSeoMeta(plugin, {
+	siteUrl: SITE_ORIGIN,
+	path: canonicalPath,
+	defaultTitle: pluginMeta.title,
+	defaultDescription: pluginMeta.description,
+	defaultOgImage: pluginMeta.ogImage ?? undefined,
+});
+const safeJsonLd = (obj: unknown) => JSON.stringify(obj).replace(/</g, "\\u003c");
+
 // 安装命令（真实可用：dsh 支持 github: 前缀；intro 里已出现该写法）
 const installCmd = `dsh plugin add github:${d.repo}`;
 const cloneCmd = `git clone https://github.com/${d.repo}.git`;
@@ -145,25 +173,26 @@ const softwareLd: Record<string, unknown> = {
 	"@context": "https://schema.org",
 	"@type": "SoftwareApplication",
 	name: d.title,
-	description: (d.description || "").slice(0, 500),
+	description: pluginMeta.description,
 	applicationCategory: "DeveloperApplication",
 	operatingSystem: "DeepSeek Harness",
-	url: canonical,
+	url: canonicalUrl,
+	runtimePlatform: "DeepSeek Harness",
 	codeRepository: d.source_url || `https://github.com/${d.repo}`,
 	author: { "@type": "Person", name: d.owner || "unknown" },
 	offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 if (d.license) softwareLd.license = d.license;
 if (lastPush) softwareLd.dateModified = lastPush;
+if (seo.ogImage) softwareLd.image = seo.ogImage;
 
 const breadcrumbLd = {
 	"@context": "https://schema.org",
 	"@type": "BreadcrumbList",
 	itemListElement: [
-		{ "@type": "ListItem", position: 1, name: zh ? "首页" : "Home", item: new URL(homeHref, canonical).href },
-		{ "@type": "ListItem", position: 2, name: zh ? "插件" : "Plugins", item: new URL(pluginsHref, canonical).href },
-		{ "@type": "ListItem", position: 3, name: primaryLabel, item: new URL(catHref, canonical).href },
-		{ "@type": "ListItem", position: 4, name: d.title, item: canonical },
+		{ "@type": "ListItem", position: 1, name: zh ? "首页" : "Home", item: new URL(homeHref, canonicalUrl).href },
+		{ "@type": "ListItem", position: 2, name: zh ? "插件" : "Plugins", item: new URL(pluginsHref, canonicalUrl).href },
+		{ "@type": "ListItem", position: 3, name: d.title, item: canonicalUrl },
 	],
 };
 
@@ -174,12 +203,13 @@ const breadcrumbLd = {
 	pageTitle={seo.ogTitle}
 	description={seo.description}
 	image={seo.ogImage}
+	canonical={canonicalUrl}
+	robots={seo.robots ?? (!indexable ? "noindex,follow" : undefined)}
 	content={{ collection: "plugins", id: plugin.data.id, slug }}
 >
 	<Fragment slot="head">
-		{!indexable && <meta name="robots" content="noindex,follow" />}
-		<script type="application/ld+json" set:html={JSON.stringify(softwareLd)} />
-		<script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+		<script type="application/ld+json" set:html={safeJsonLd(softwareLd)} />
+		<script type="application/ld+json" set:html={safeJsonLd(breadcrumbLd)} />
 	</Fragment>
 
 	<div class:list={["ds-detail", hasEvalSplit && "is-eval-split"]}>
@@ -187,8 +217,6 @@ const breadcrumbLd = {
 			<a href={homeHref}>{zh ? "首页" : "Home"}</a>
 			<span aria-hidden="true">›</span>
 			<a href={pluginsHref}>{zh ? "插件" : "Plugins"}</a>
-			<span aria-hidden="true">›</span>
-			<a href={catHref}>{primaryLabel}</a>
 			<span aria-hidden="true">›</span>
 			<span aria-current="page">{d.title}</span>
 		</nav>

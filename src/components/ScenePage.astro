@@ -4,6 +4,7 @@
  *        → 99 星精选池规则说明 → 场景包 → 相关页面 → 上/下一个专区。
  *  硬规定 12：不做选型判断；旗舰专区 OPC 按五段工作流（找选题 / 做内容 / 找客户 / 交付 / 合规与账）分组。 */
 import Base from "../layouts/Base.astro";
+import { SITE_ORIGIN } from "../utils/site-data";
 import CuratedCard from "./CuratedCard.astro";
 import CuratedCopyScript from "./CuratedCopyScript.astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
@@ -63,7 +64,7 @@ const title = zh ? `${name}：场景专区与精选插件` : `${name}: plugin zo
 const description = zh
 	? `${tagline}（${desc}已精选 ${cards.length} 条，编辑筛选 + L0 静态体检；相关二级类目：${zoneL2.map((s) => l2Label(s, "zh-CN")).join("、")}）`
 	: `${desc} (${cards.length} curated, editorial selection + L0 screening)`;
-const origin = Astro.url.origin;
+const origin = SITE_ORIGIN;
 const canonical = new URL(sceneHref(slug), origin).href;
 
 const breadcrumbLd = {

@@ -2,7 +2,12 @@
 import Base from "../layouts/Base.astro";
 ---
 
-<Base title="404 · 迷路了？ | AGIDSH" description="页面不存在。让小鱼带你回到 AGIDSH，或者从 3 分钟跑起来 / 排错手册重新出发。">
+<Base
+	title="页面不存在（404）"
+	description="页面不存在。可返回 AGIDSH 首页，或从 3 分钟跑起来、排错手册、插件精选重新查找所需内容。"
+	noindex
+	omitSiteSchema
+>
 	<div class="nf">
 		<span class="nf-kicker">404 · PAGE NOT FOUND</span>
 		<h1>迷路了？让小鱼带你回去。</h1>
