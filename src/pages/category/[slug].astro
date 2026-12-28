@@ -1,4 +1,13 @@
 ---
+/** 分类列表页 · 中文入口。未知分类在路由层判 404（子组件内 rewrite 会因流式输出已启动而失败）。 */
 import CategoryPage from "../../components/CategoryPage.astro";
+import { CATEGORY_LABELS } from "../../utils/categories";
+
+export const prerender = false;
+const slug = Astro.params.slug ?? "";
+if (!CATEGORY_LABELS[slug]) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
 ---
 <CategoryPage />

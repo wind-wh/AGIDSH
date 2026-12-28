@@ -1,6 +1,20 @@
 ---
-/** 作者详情页 · 中文入口。 */
+/** 作者详情页 · 中文入口。未知作者必须在路由层判 404（同 plugins/[slug].astro）。 */
 import AuthorPage from "../../components/AuthorPage.astro";
+import { getEmDashEntry, decodeSlug } from "emdash";
+
+export const prerender = false;
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
+const { entry, error } = await getEmDashEntry("authors", slug, { locale: Astro.currentLocale ?? "zh-CN" });
+if (error) throw error;
+if (!entry) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
 ---
 
 <AuthorPage />

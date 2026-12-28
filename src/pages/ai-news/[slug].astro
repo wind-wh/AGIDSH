@@ -1,4 +1,19 @@
 ---
+/** 快讯详情页 · 中文入口。未知/已删除 slug 必须在路由层判 404（同 plugins/[slug].astro）。 */
 import BlogPage from "../../components/BlogPage.astro";
+import { getEmDashEntry, decodeSlug } from "emdash";
+
+export const prerender = false;
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
+const { entry, error } = await getEmDashEntry("ai_news", slug, { locale: Astro.currentLocale ?? "zh-CN" });
+if (error) throw error;
+if (!entry) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
 ---
 <BlogPage collection="ai_news" />

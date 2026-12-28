@@ -1,6 +1,21 @@
 ---
-/** 博客详情页 · 中文入口。 */
+/** 博客详情页 · 中文入口。
+ *  未知/已删除 slug 必须在路由层判 404：子组件里 Astro.rewrite("/404") 会在流式输出开始后失败（200 + Internal server error）。 */
 import BlogPage from "../../components/BlogPage.astro";
+import { getEmDashEntry, decodeSlug } from "emdash";
+
+export const prerender = false;
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
+const { entry, error } = await getEmDashEntry("blog_posts", slug, { locale: Astro.currentLocale ?? "zh-CN" });
+if (error) throw error;
+if (!entry) {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
 ---
 
 <BlogPage collection="blog_posts" />
