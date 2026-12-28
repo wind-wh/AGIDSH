@@ -13,10 +13,19 @@ import { ONLINE_NEW_URLS } from "../data/guide/registry";
 
 export const prerender = false;
 
+/** V1.57.0：9864 条 URL 动态生成一次约 0.8-1.5s，进程内缓存 5 分钟（跨天自动失效），/nginx 侧再缓存 5 分钟。 */
+const CACHE_TTL_MS = 5 * 60 * 1000;
+let cache: { at: number; day: string; body: string } | null = null;
+const XML_HEADERS = { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" };
+
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export const GET: APIRoute = async () => {
 	const today = new Date().toISOString().slice(0, 10);
+	const now = Date.now();
+	if (cache && cache.day === today && now - cache.at < CACHE_TTL_MS) {
+		return new Response(cache.body, { headers: XML_HEADERS });
+	}
 	const urls: { loc: string; priority: string }[] = [];
 
 	const statics = [
@@ -95,7 +104,6 @@ export const GET: APIRoute = async () => {
 ${dedup.map((u) => `  <url>\n    <loc>${esc(u.loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`).join("\n")}
 </urlset>
 `;
-	return new Response(xml, {
-		headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
-	});
+	cache = { at: now, day: today, body: xml };
+	return new Response(xml, { headers: XML_HEADERS });
 };
