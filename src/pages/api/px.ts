@@ -38,6 +38,10 @@ const ALLOWED = new Set([
 	"trouble_resolved",
 	"trouble_entry_expand",
 	"fish_exit_click",
+	// DSH 专题门户 / 专题 Hub / 文章证据点击（V1.51.0）
+	"topic_page_view",
+	"topic_evidence_click",
+	"topic_related_click",
 ]);
 const BOT_RE = /bot|crawler|spider|slurp|bingpreview|lighthouse|headless|python-requests|curl\//i;
 const FORBIDDEN_KEYS = new Set(["q", "text", "message", "email", "prompt", "content"]);

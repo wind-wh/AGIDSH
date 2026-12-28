@@ -8,7 +8,7 @@ import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 
 const slug = decodeSlug(Astro.params.slug);
-if (!slug) return Astro.rewrite("/404");
+if (!slug) return new Response("Not Found", { status: 404 });
 
 const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
@@ -16,7 +16,7 @@ const zh = locale === "zh-CN";
 const { entry: author, error, cacheHint } = await getEmDashEntry("authors", slug, { locale });
 if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
-if (!author) return Astro.rewrite("/404");
+if (!author) return new Response("Not Found", { status: 404 });
 
 // 插件墙：按 owner 实时聚合（owner 是真实列，where 精确过滤）
 // 不传 locale —— 由 i18n 请求上下文（Astro.currentLocale）自动按当前语言过滤

@@ -1,0 +1,41 @@
+---
+/**
+ * 文章正文 PortableText block 渲染器：与 emdash Block.astro 分支一致，
+ * 额外把服务端预算好的 `_anchorId` 直接渲染为 h2 的 id（不依赖客户端脚本补 id）。
+ */
+const { node } = Astro.props as { node: Record<string, any> };
+const style = String(node?.style ?? "normal");
+const alignMap: Record<string, string> = {
+	center: "ds-align-center",
+	right: "ds-align-right",
+	justify: "ds-align-justify",
+};
+const cls = alignMap[String(node?.textAlign ?? "")] || undefined;
+---
+
+{
+	style === "h1" ? (
+		<h1 class={cls}><slot /></h1>
+	) : style === "h2" ? (
+		<h2 id={typeof node._anchorId === "string" ? node._anchorId : undefined} class={cls}><slot /></h2>
+	) : style === "h3" ? (
+		<h3 class={cls}><slot /></h3>
+	) : style === "h4" ? (
+		<h4 class={cls}><slot /></h4>
+	) : style === "h5" ? (
+		<h5 class={cls}><slot /></h5>
+	) : style === "h6" ? (
+		<h6 class={cls}><slot /></h6>
+	) : style === "blockquote" ? (
+		<blockquote class={cls}><slot /></blockquote>
+	) : (
+		<p class={cls}><slot /></p>
+	)
+}
+
+<style>
+	h1, h2, h3, h4, h5, h6 { scroll-margin-top: 88px; }
+	.ds-align-center { text-align: center; }
+	.ds-align-right { text-align: right; }
+	.ds-align-justify { text-align: justify; }
+</style>

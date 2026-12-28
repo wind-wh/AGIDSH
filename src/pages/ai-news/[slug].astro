@@ -16,4 +16,5 @@ if (!entry) {
 	return Astro.rewrite("/404");
 }
 ---
-<BlogPage collection="ai_news" />
+
+<BlogPage collection="ai_news" entry={entry} />

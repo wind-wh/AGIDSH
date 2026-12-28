@@ -32,18 +32,23 @@ function localToday() {
 	return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
-/** 解析 validate-copy.mjs 中 const ZH = [...] 数组，复用单一规则源 */
-export function loadHardRule12Words(root) {
-	const file = path.join(root, "scripts/validate-copy.mjs");
-	const src = fs.readFileSync(file, "utf8");
-	const start = src.indexOf("const ZH = [");
-	if (start === -1) throw new Error("无法从 validate-copy.mjs 读取 ZH 禁词表");
+/** 解析 scripts/copy-rules.mjs 的 ZH 与 ZH_PHRASES（单一规则源），供课件门禁复用 */
+function parseArrayLiteral(src, marker, label) {
+	const start = src.indexOf(marker);
+	if (start === -1) throw new Error(`无法从 copy-rules.mjs 读取 ${label}`);
 	let depth = 0, end = -1;
 	for (let i = src.indexOf("[", start); i < src.length; i++) {
 		if (src[i] === "[") depth++;
 		else if (src[i] === "]") { depth--; if (depth === 0) { end = i + 1; break; } }
 	}
-	return JSON.parse(src.slice(src.indexOf("[", start), end).replace(/,\s*]/g, "]"));
+	const raw = src.slice(src.indexOf("[", start), end).replace(/\/\/[^\n]*/g, "");
+	return JSON.parse(raw.replace(/,\s*]/g, "]"));
+}
+
+export function loadHardRule12Words(root) {
+	const file = path.join(root, "scripts/copy-rules.mjs");
+	const src = fs.readFileSync(file, "utf8");
+	return [...parseArrayLiteral(src, "const ZH = [", "ZH"), ...parseArrayLiteral(src, "const ZH_PHRASES = [", "ZH_PHRASES")];
 }
 
 export function loadStatTokenNames(root) {

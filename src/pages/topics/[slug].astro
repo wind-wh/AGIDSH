@@ -1,0 +1,16 @@
+---
+/** 专题 Hub 详情：draft 或未知 slug 在路由层直接 404，避免流式 rewrite 断流。 */
+import TopicHubPage from "../../components/TopicHubPage.astro";
+import { TOPIC_MAP } from "../../data/topics";
+
+export const prerender = false;
+
+const slug = String(Astro.params.slug ?? "").trim();
+const topic = TOPIC_MAP[slug];
+if (!topic || topic.status === "draft") {
+	Astro.response.status = 404;
+	return Astro.rewrite("/404");
+}
+---
+
+<TopicHubPage topic={topic} />

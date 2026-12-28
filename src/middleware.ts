@@ -37,10 +37,10 @@ const STATIC_MAP: Record<string, string> = {
 	"/rankings.html": "/plugins/",
 	"/dsh-plugin-index.html": "/plugins/",
 	"/blog/index.html": "/blog/",
-	"/ai-news/index.html": "/ai-news/",
+	"/ai-news/index.html": "/blog/",
 	"/index.html": "/",
 	"/blog/index/": "/blog/",
-	"/ai-news/index/": "/ai-news/",
+	"/ai-news/index/": "/blog/",
 };
 
 function gonePageHtml(): string {
@@ -88,7 +88,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		return context.redirect(rest + context.url.search, 301);
 	}
 
-	// 1) 静态页映射
+	// 1) 静态页映射（/ai-news/ 列表入口已收口到 /blog/，详情页 /ai-news/{slug}/ 不受影响）
+	if (path === "/ai-news" || path === "/ai-news/") {
+		return context.redirect("/blog/" + context.url.search, 301);
+	}
 	const staticTo = STATIC_MAP[path];
 	if (staticTo) {
 		return context.redirect(staticTo + context.url.search, 301);

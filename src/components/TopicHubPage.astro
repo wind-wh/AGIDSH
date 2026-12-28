@@ -1,0 +1,260 @@
+---
+/**
+ * 专题 Hub 详情页（/topics/{slug}/）。
+ * 结构：Hero → 30 秒看懂 → 时间线（可选）→ 收录条目动态流 → 证据矩阵 → 相关玩法与相关专题。
+ */
+import Base from "../layouts/Base.astro";
+import { COLUMNS, COLUMN_MAP, isColumnSlug } from "../data/columns";
+import { TOPIC_MAP, type TopicDef, type EvidenceLinkKind } from "../data/topics";
+import { PLAYS } from "../data/plays";
+import { loadFeedItems, itemsForTopic } from "../utils/topic-data";
+
+interface Props { topic: TopicDef }
+const { topic } = Astro.props;
+
+const setCache = (hint: unknown) => {
+	if (Astro.cache?.enabled && hint) Astro.cache.set(hint as any);
+};
+const all = await loadFeedItems(setCache);
+const items = itemsForTopic(topic.slug, all);
+
+const KIND_META: Record<EvidenceLinkKind, { title: string; desc: string }> = {
+	release: { title: "官方版本条目", desc: "GitHub Release 原文与站内版本库对照" },
+	eval: { title: "L1 实跑报告", desc: "TRACE-DSH 五维评分与测试任务明细" },
+	artifact: { title: "实测验收产物", desc: "截图、日志与报告产物归档" },
+	guide: { title: "系统课件与指南", desc: "对应机制说明与操作步骤课件" },
+	trouble: { title: "排错锚点", desc: "具体报错指纹与排查链" },
+	l0: { title: "L0 初筛口径", desc: "静态规则与初筛边界说明" },
+	scene: { title: "场景专区", desc: "按使用场景组织的插件集合" },
+	play: { title: "玩法路线", desc: "具体场景的组合工作流" },
+	plugins: { title: "插件索引", desc: "插件目录与检索入口" },
+};
+
+const groups = (Object.keys(KIND_META) as EvidenceLinkKind[])
+	.map((kind) => ({ kind, ...KIND_META[kind], links: topic.evidenceLinks.filter((l) => l.kind === kind) }))
+	.filter((g) => g.links.length > 0);
+
+const relatedPlays = (topic.playSlugs ?? [])
+	.map((s) => PLAYS.find((p: any) => p.slug === s))
+	.filter(Boolean) as any[];
+
+const relatedTopics = topic.relatedTopics
+	.map((s) => TOPIC_MAP[s])
+	.filter((t) => t && t.status !== "draft");
+
+const cols = topic.columns.filter(isColumnSlug);
+const origin = Astro.url.origin;
+const canonical = `${origin}/topics/${topic.slug}/`;
+
+const jsonLd = [
+	{
+		"@context": "https://schema.org",
+		"@type": "CollectionPage",
+		name: topic.name,
+		description: topic.scope,
+		url: canonical,
+		dateModified: topic.verifiedAt,
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		itemListElement: [
+			{ "@type": "ListItem", position: 1, name: "首页", item: `${origin}/` },
+			{ "@type": "ListItem", position: 2, name: "DSH 专题", item: `${origin}/blog/` },
+			{ "@type": "ListItem", position: 3, name: "专题矩阵", item: `${origin}/topics/` },
+			{ "@type": "ListItem", position: 4, name: topic.name, item: canonical },
+		],
+	},
+];
+
+const linkAttrs = (href: string) => /^https?:\/\//i.test(href)
+	? { target: "_blank", rel: "noopener nofollow" }
+	: {};
+---
+
+<Base title={`${topic.name} · 专题`} description={topic.scope.slice(0, 150)} canonical={canonical}>
+	<Fragment slot="head">
+		<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd[0])} />
+		<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd[1])} />
+	</Fragment>
+
+	<div class="th-page th-hub" data-px-view="topic_page_view" data-topic={topic.slug}>
+		<header class="th-hero">
+			<nav class="th-crumb" aria-label="面包屑"><a href="/">首页</a><span>/</span><a href="/blog/">DSH 专题</a><span>/</span><a href="/topics/">专题矩阵</a><span>/</span><span>{topic.no}</span></nav>
+			<div class="th-hub-title-row">
+				<span class="th-no">{topic.no}</span>
+				<span class="th-kicker">TOPIC HUB · 长期专题</span>
+			</div>
+			<h1>{topic.name}</h1>
+			<p class="th-sub">{topic.scope}</p>
+			<div class="th-hero-meta">
+				<span>资料核对 {topic.verifiedAt}</span>
+				<span>收录条目 {items.length} 条</span>
+				<span>证据入口 {topic.evidenceLinks.length} 个</span>
+				{topic.status === "archived" && <span>本专题已归档，内容停留在核对日期</span>}
+			</div>
+			{cols.length > 0 && (
+				<div class="th-col-chips">
+					{cols.map((c) => COLUMN_MAP[c] ? <a class="th-chip" href={`/blog/?column=${c}`}>{COLUMN_MAP[c].name} · 查看该栏目 →</a> : null)}
+				</div>
+			)}
+		</header>
+
+		<section class="th-kp-box" aria-labelledby="th-kp-h">
+			<h2 id="th-kp-h" class="th-h2">30 秒看懂</h2>
+			<ul class="th-kp-list">
+				{topic.keyPoints.map((kp) => (
+					<li>
+						<span>{kp.text}</span>
+						<a href={kp.href} {...linkAttrs(kp.href)} data-px="topic_evidence_click" class="th-inline-link">核对原文 ↗</a>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		{topic.timeline && topic.timeline.length > 0 && (
+			<section class="th-section" aria-labelledby="th-tl-h">
+				<h2 id="th-tl-h" class="th-h2">版本与事件时间线</h2>
+				<ol class="th-timeline">
+					{topic.timeline.map((tl) => (
+						<li class="th-tl-item">
+							<time class="th-tl-date">{tl.date}</time>
+							<div class="th-tl-body">
+								<a href={tl.href} {...linkAttrs(tl.href)} data-px="topic_evidence_click">{tl.label}</a>
+							</div>
+						</li>
+					))}
+				</ol>
+			</section>
+		)}
+
+		<section class="th-section" aria-labelledby="th-feed-h">
+			<h2 id="th-feed-h" class="th-h2">专题收录条目（{items.length}）</h2>
+			{items.length > 0 ? (
+				<div class="th-feed-grid">
+					{items.map((it) => (
+						<article class="th-feed-card">
+							<div class="th-feed-meta">
+								<span class="th-badge-col">{it.columnName}</span>
+								<span class={`th-badge-ev ${it.isUnrunWarning ? "is-warn" : ""}`}>{it.evidenceLabel}</span>
+								<time>{it.dateLabel}</time>
+							</div>
+							<h3><a href={it.url}>{it.title}</a></h3>
+							{it.excerpt && <p>{it.excerpt}</p>}
+							<div class="th-feed-foot">
+								{it.verifiedLabel && <span>核对 {it.verifiedLabel}</span>}
+								<a href={it.url}>阅读 →</a>
+							</div>
+						</article>
+					))}
+				</div>
+			) : (
+				<p>本专题暂未收录文章条目，可先查看下方证据矩阵中的官方条目与课件。</p>
+			)}
+		</section>
+
+		<section class="th-section" aria-labelledby="th-ev-h">
+			<h2 id="th-ev-h" class="th-h2">证据矩阵</h2>
+			<p class="th-section-sub">每条证据标明了它是官方说明、实跑报告、课件还是排错锚点；跳转外链前请留意版本发布日期。</p>
+			<div class="th-ev-groups">
+				{groups.map((g) => (
+					<section class="th-ev-group" aria-label={g.title}>
+						<div class="th-ev-head">
+							<h3>{g.title}</h3>
+							<p>{g.desc}</p>
+						</div>
+						<ul class="th-ev-list">
+							{g.links.map((l) => (
+								<li class="th-ev-item">
+									<a class="th-ev-link" href={l.href} {...linkAttrs(l.href)} data-px="topic_evidence_click">{l.label}</a>
+									{l.note && <p class="th-ev-note">{l.note}</p>}
+								</li>
+							))}
+						</ul>
+					</section>
+				))}
+			</div>
+		</section>
+
+		{relatedPlays.length > 0 && (
+			<section class="th-section" aria-labelledby="th-play-h">
+				<h2 id="th-play-h" class="th-h2">相关玩法路线</h2>
+				<div class="th-play-grid">
+					{relatedPlays.map((p) => (
+						<a class="th-play-card" href={`/play/${p.slug}/`}>
+							<div class="th-play-badges">
+								<span class={`th-badge-ev ${p.e2eTested ? "" : "is-warn"}`}>{p.e2eTested ? "已实机端到端跑通" : "路线方案 · 未实机端到端绑定"}</span>
+							</div>
+							<strong>{p.title?.zh ?? p.slug}</strong>
+							<span class="th-ev-note">{p.subtitle?.zh ?? ""}</span>
+						</a>
+					))}
+				</div>
+			</section>
+		)}
+
+		{relatedTopics.length > 0 && (
+			<section class="th-section" aria-labelledby="th-rel-h">
+				<h2 id="th-rel-h" class="th-h2">相关专题</h2>
+				<div class="th-rel-grid">
+					{relatedTopics.map((t) => (
+						<a class="th-rel-card" href={`/topics/${t.slug}/`} data-px="topic_related_click">
+							<span class="th-meta">{t.no} · 核对 {t.verifiedAt}</span>
+							<strong>{t.name}</strong>
+						</a>
+					))}
+				</div>
+			</section>
+		)}
+
+		<div class="th-bottom-nav">
+			<a href="/blog/">← 返回 DSH 专题首页</a>
+			<a href="/topics/">查看全部专题 →</a>
+		</div>
+	</div>
+</Base>
+
+<style>
+	.th-hub { max-width: 1180px; }
+	.th-hub-title-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; }
+	.th-hub-title-row .th-kicker { margin-bottom: 0; }
+	.th-col-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.1rem; }
+	.th-chip { font-size: 0.8rem; padding: 0.32rem 0.75rem; text-decoration: none; }
+	.th-kp-box { padding: 1.3rem 1.4rem; margin-bottom: 2rem; }
+	.th-kp-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.85rem; }
+	.th-kp-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 1rem; font-size: 0.9rem; line-height: 1.75; }
+	.th-kp-list li > span { flex: 1 1 24rem; min-width: 0; }
+	.th-inline-link { font-size: 0.8rem; white-space: nowrap; }
+	.th-section { margin-top: 2.25rem; }
+	.th-section-sub { font-size: 0.86rem; margin: -0.4rem 0 1rem; }
+	.th-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+	.th-tl-item { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 0.85rem; padding: 0.7rem 0.95rem; align-items: baseline; }
+	.th-tl-date { font-size: 0.84rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+	.th-tl-body a { font-size: 0.88rem; line-height: 1.6; text-decoration: none; }
+	.th-feed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.95rem; }
+	.th-feed-card { padding: 1.05rem 1.15rem; display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+	.th-feed-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; font-size: 0.74rem; }
+	.th-badge-col, .th-badge-ev { font-size: 0.72rem; padding: 0.1rem 0.5rem; font-weight: 700; }
+	.th-feed-card h3 { margin: 0; font-size: 1.05rem; line-height: 1.45; }
+	.th-feed-card h3 a { text-decoration: none; }
+	.th-feed-card p { margin: 0; font-size: 0.84rem; line-height: 1.7; }
+	.th-feed-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; font-size: 0.78rem; padding-top: 0.2rem; }
+	.th-feed-foot a { font-weight: 700; text-decoration: none; }
+	.th-ev-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+	.th-ev-group { padding: 1.1rem 1.15rem; min-width: 0; }
+	.th-ev-head h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+	.th-ev-head p { margin: 0 0 0.85rem; font-size: 0.78rem; }
+	.th-ev-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
+	.th-ev-item { display: grid; gap: 0.25rem; }
+	.th-ev-link { font-size: 0.88rem; font-weight: 700; text-decoration: none; line-height: 1.5; overflow-wrap: anywhere; }
+	.th-ev-note { margin: 0; font-size: 0.78rem; line-height: 1.65; }
+	.th-play-grid, .th-rel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; }
+	.th-play-card, .th-rel-card { display: grid; gap: 0.4rem; padding: 1rem 1.1rem; text-decoration: none; min-width: 0; }
+	.th-play-card strong, .th-rel-card strong { font-size: 0.95rem; line-height: 1.45; }
+	.th-bottom-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; margin-top: 2.5rem; padding-top: 1.25rem; font-size: 0.88rem; font-weight: 700; }
+	.th-bottom-nav a { text-decoration: none; }
+	@media (max-width: 860px) {
+		.th-feed-grid, .th-ev-groups { grid-template-columns: 1fr; }
+		.th-tl-item { grid-template-columns: 1fr; gap: 0.25rem; }
+	}
+</style>

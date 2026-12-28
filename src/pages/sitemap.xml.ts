@@ -10,6 +10,7 @@ import { chronicleForCode } from "../data/eval-chronicles";
 import { PLAYS } from "../data/plays";
 import { LEGACY_GUIDE_ALL_PATHS } from "../data/guide/legacy-redirects";
 import { ONLINE_NEW_URLS } from "../data/guide/registry";
+import { TOPICS } from "../data/topics";
 
 export const prerender = false;
 
@@ -23,8 +24,8 @@ export const GET: APIRoute = async () => {
 		["/", "1.0"],
 		["/plugins/", "0.8"],
 		["/dsh-plugin-index/", "0.7"],
-		["/blog/", "0.6"],
-		["/ai-news/", "0.6"],
+		["/blog/", "0.7"],
+		["/topics/", "0.7"],
 		["/start/", "0.8"],
 		["/troubleshooting/", "0.7"],
 		["/releases/", "0.7"],
@@ -39,6 +40,11 @@ export const GET: APIRoute = async () => {
 	for (const [p, priority] of statics) urls.push({ loc: SITE_ORIGIN + p, priority });
 	for (const play of PLAYS) {
 		urls.push({ loc: `${SITE_ORIGIN}/play/${play.slug}/`, priority: "0.6" });
+	}
+	for (const t of TOPICS) {
+		if (t.status === "live" || t.status === "archived") {
+			urls.push({ loc: `${SITE_ORIGIN}/topics/${t.slug}/`, priority: "0.7" });
+		}
 	}
 
 	const [, posts, news] = await Promise.all([

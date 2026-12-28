@@ -140,6 +140,69 @@
           "slug": "cover",
           "label": "Cover",
           "type": "image"
+        },
+        {
+          "slug": "column",
+          "label": "常驻栏目",
+          "type": "string",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "topic_slugs",
+          "label": "归属专题 slug（JSON 数组）",
+          "type": "text",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "evidence_level",
+          "label": "证据级别",
+          "type": "string",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "tested_version",
+          "label": "实测版本",
+          "type": "string",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "verified_at",
+          "label": "事实核对日期",
+          "type": "datetime",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "key_facts",
+          "label": "事实速览（每行一条）",
+          "type": "text",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "related_plugins",
+          "label": "关联插件 slug（JSON 数组）",
+          "type": "text",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "source_items",
+          "label": "出处列表（JSON 数组）",
+          "type": "text",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "featured_order",
+          "label": "专题排序权重（小者优先）",
+          "type": "integer",
+          "required": false,
+          "searchable": false
         }
       ]
     },
@@ -196,6 +259,69 @@
           "slug": "cover",
           "label": "Cover",
           "type": "image"
+        },
+        {
+          "slug": "column",
+          "label": "常驻栏目",
+          "type": "string",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "topic_slugs",
+          "label": "归属专题 slug（JSON 数组）",
+          "type": "text",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "evidence_level",
+          "label": "证据级别",
+          "type": "string",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "tested_version",
+          "label": "实测版本",
+          "type": "string",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "verified_at",
+          "label": "事实核对日期",
+          "type": "datetime",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "key_facts",
+          "label": "事实速览（每行一条）",
+          "type": "text",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "related_plugins",
+          "label": "关联插件 slug（JSON 数组）",
+          "type": "text",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "source_items",
+          "label": "出处列表（JSON 数组）",
+          "type": "text",
+          "required": false,
+          "searchable": false
+        },
+        {
+          "slug": "featured_order",
+          "label": "专题排序权重（小者优先）",
+          "type": "integer",
+          "required": false,
+          "searchable": false
         }
       ]
     },

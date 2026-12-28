@@ -21,7 +21,7 @@ const L = (p: string) => {
 };
 
 
-if (!CATEGORY_LABELS[slug]) return Astro.rewrite("/404");
+if (!CATEGORY_LABELS[slug]) return new Response("Not Found", { status: 404 });
 
 const sort = resolveSort("plugins", Astro.url.searchParams.get("sort"));
 

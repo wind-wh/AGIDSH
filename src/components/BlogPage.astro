@@ -1,82 +1,137 @@
 ---
 /**
- * 博客 / 快讯详情页共享组件（原生 i18n：语言由 Astro.currentLocale 决定）。
- *
- * 版式参考线上站文章页：面包屑 → 标题/摘要/元信息 → 封面 → 目录 + 正文 → 作者/返回。
- * 关键约束：整页收进一条居中的阅读栏，宽屏不铺满（宽度规则见两套皮肤样式里的文章段）。
+ * DSH 专题文章详情（blog_posts 与 ai_news 详情共用）。
+ * - 路由层已完成 404 预检并传入 entry，组件内不做 Astro.rewrite（防流式 200 + Internal server error）。
+ * - TOC 与 h2 id 在服务端生成，TOC 链接不额外加数字 span，杜绝「01 01」重号。
+ * - SEO 使用 Base 的 article pageType / articleMeta / breadcrumbs（BlogPosting + BreadcrumbList JSON-LD）。
+ * - 组件内 <style> 只写纯布局，视觉与双皮肤配色统一放 theme-blueprint.css / theme-playful.css。
  */
 import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
 import { PortableText, Image } from "emdash/ui";
-import { getRelativeLocaleUrl, pathHasLocale } from "astro:i18n";
 import Base from "../layouts/Base.astro";
+import ArticleBlock from "./ArticleBlock.astro";
+import ArticleLinkMark from "./ArticleLinkMark.astro";
+import L0Badge from "./L0Badge.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
 import { normalizePortableMarkdown } from "../utils/portable-markdown";
+import { COLUMN_MAP, EVIDENCE_LEVELS, isColumnSlug } from "../data/columns";
+import { TOPIC_MAP } from "../data/topics";
+import { parseJsonArray, parseKeyFacts, parseSourceItems, dotDate, loadFeedItems } from "../utils/topic-data";
+import { getL0ForRefs } from "../lib/l0/repo.js";
+import { getLatestForRefs } from "../lib/eval/repo.js";
 
-const { collection = "blog_posts" } = Astro.props as { collection?: string };
-const slug = decodeSlug(Astro.params.slug);
-if (!slug) return Astro.rewrite("/404");
-
+const { collection = "blog_posts", entry: entryProp } = Astro.props as { collection?: string; entry?: any };
 const locale = Astro.currentLocale ?? "zh-CN";
-const zh = locale === "zh-CN";
-const t = (en: string, cn: string) => (zh ? cn : en);
+let post = entryProp ?? null;
+if (!post) {
+	const slugParam = decodeSlug(Astro.params.slug);
+	if (slugParam) {
+		const r = await getEmDashEntry(collection as any, slugParam, { locale });
+		if (!r.error && r.entry) {
+			post = r.entry;
+			if (Astro.cache?.enabled && r.cacheHint) Astro.cache.set(r.cacheHint);
+		}
+	}
+}
+if (!post) return new Response("Not Found", { status: 404 });
 
-const { entry: post, error, cacheHint } = await getEmDashEntry(collection as any, slug, { locale });
-if (error) throw error;
-if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
-if (!post) return Astro.rewrite("/404");
-
+const slug = String(post.slug ?? decodeSlug(Astro.params.slug) ?? "");
+const d = post.data as any;
 const { siteTitle } = resolveStarterSiteIdentity(await getSiteSettings());
 const rawPath = Astro.url.pathname.replace(/\/$/, "");
-const path = pathHasLocale(rawPath) ? rawPath.replace(/^\/[^/]+/, "") || "/" : rawPath;
-const seo = getSeoMeta(post, { siteTitle, siteUrl: Astro.url.origin, path });
+const seo = getSeoMeta(post, { siteTitle, siteUrl: Astro.url.origin, path: rawPath });
 
-/** 语言感知链接，统一带尾斜杠 */
-const L = (p: string) => {
-	const clean = p.replace(/^\/+|\/+$/g, "");
-	const u = getRelativeLocaleUrl(locale, clean, { normalizeLocale: false });
-	return u.endsWith("/") ? u : u + "/";
-};
+const rawDate = d.source_date ? String(d.source_date) : "";
+const dateLabel = dotDate(rawDate) || rawDate.slice(0, 10);
+const modifiedIso = String(post.updatedAt ?? post.updated_at ?? rawDate ?? "") || null;
 
+/** 服务端 TOC：给每个 h2 预分配 ds-sec-N，h2 文本原样保留 */
+let secN = 0;
+const toc: { id: string; text: string }[] = [];
+const blocks = normalizePortableMarkdown(d.content).map((b) => {
+	if (b && b._type === "block" && b.style === "h2") {
+		const text = (b.children ?? []).map((c: any) => c.text ?? "").join("").trim();
+		if (text) {
+			const id = `ds-sec-${++secN}`;
+			toc.push({ id, text });
+			return { ...b, _anchorId: id };
+		}
+	}
+	return b;
+});
 
-const d = post.data as any;
-const blocks: any[] = normalizePortableMarkdown(d.content);
-
-/** 章节目录：只取 PortableText 里的 h2，顺序与正文渲染顺序严格一致。 */
-const toc = blocks
-	.filter((b) => b && b._type === "block" && b.style === "h2")
-	.map((b) => (b.children ?? []).map((c: any) => c.text ?? "").join("").trim())
-	.filter(Boolean);
-
-/** 阅读时长：中文按字、英文按词粗估，给个诚实的近似值。 */
 const plain = blocks
-	.map((b) => (b.children ?? []).map((c: any) => c.text ?? "").join(""))
+	.map((b) => (Array.isArray(b.children) ? b.children.map((c: any) => c.text ?? "").join("") : b.code ?? ""))
 	.join("");
 const cjk = (plain.match(/[\u3400-\u9fff]/g) ?? []).length;
 const words = (plain.match(/[A-Za-z0-9]+/g) ?? []).length;
 const minutes = Math.max(1, Math.round(cjk / 400 + words / 220));
 
-const rawDate = d.source_date ? String(d.source_date) : "";
-const dateObj = rawDate ? new Date(rawDate) : null;
-const dateLabel =
-	dateObj && !Number.isNaN(dateObj.getTime())
-		? dateObj.toLocaleDateString(zh ? "zh-CN" : "en-US", {
-				year: "numeric",
-				month: "long",
-				day: "numeric",
-				timeZone: "UTC",
-			})
-		: rawDate.slice(0, 10);
-
 const authorRaw = d.author ? String(d.author) : "";
 const authorMatch = authorRaw.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
-const byline = authorMatch
-	? (zh ? authorMatch[1] : authorMatch[2])
-	: (authorRaw || t("Editorial", "编辑部"));
+const byline = authorMatch ? authorMatch[1] : authorRaw || "AGIDSH 编辑部";
 
-/** 两类文章统一回到 DSH 专题。 */
-const laneLabel = collection === "ai_news" ? t("FLASH / DISPATCH", "专题快讯") : t("DEPTH / REVIEW", "专题深读");
-const listLabel = t("DeepSeek Harness Topics", "DSH 专题");
-const listHref = L("blog");
+const colSlug = isColumnSlug(d.column) ? d.column : "archive";
+const columnName = COLUMN_MAP[colSlug].name;
+const level = (typeof d.evidence_level === "string" && d.evidence_level in EVIDENCE_LEVELS
+	? d.evidence_level
+	: "official") as keyof typeof EVIDENCE_LEVELS;
+const evMeta = EVIDENCE_LEVELS[level];
+const testedVersion = String(d.tested_version ?? "").trim();
+const verifiedLabel = dotDate(d.verified_at);
+const keyFacts = parseKeyFacts(d.key_facts);
+const sourceItems = parseSourceItems(d.source_items);
+const fallbackSourceUrl = typeof d.source_url === "string" && /^https?:\/\//i.test(d.source_url) ? d.source_url : "";
+const topicSlugs = parseJsonArray(d.topic_slugs).filter((s) => TOPIC_MAP[s]?.status === "live").slice(0, 2);
+const postTopics = topicSlugs.map((s) => TOPIC_MAP[s]);
+const primaryTopic = postTopics[0] ?? null;
+
+/** 关联插件 L0/L1 状态（评测表缺失或无分数时优雅降级，不让卡片报错） */
+const relatedSlugs = parseJsonArray(d.related_plugins).slice(0, 6);
+let l0Map = new Map<string, any>();
+let l1Map = new Map<string, any>();
+if (relatedSlugs.length) {
+	try { l0Map = getL0ForRefs(relatedSlugs) || l0Map; } catch {}
+	try { l1Map = getLatestForRefs(relatedSlugs) || l1Map; } catch {}
+}
+const pluginCards = relatedSlugs.map((s) => {
+	const l0 = l0Map.get(s);
+	const l1 = l1Map.get(s);
+	return {
+		slug: s,
+		href: `/plugins/${s}/`,
+		verdict: l0?.verdict ?? "unchecked",
+		l1: l1 && typeof l1.total === "number" ? l1 : null,
+	};
+});
+
+/** 相关阅读（同专题或同栏目的其他文章） */
+const setCache = (hint: unknown) => { if (Astro.cache?.enabled && hint) Astro.cache.set(hint as any); };
+let relatedItems: any[] = [];
+try {
+	const all = await loadFeedItems(setCache);
+	const pool = all.filter((it) => it.source === "post" && it.slug !== slug);
+	const shared = pool.filter((it) => it.topicSlugs.some((t) => topicSlugs.includes(t)) || it.column === colSlug);
+	relatedItems = (shared.length ? shared : pool).slice(0, 4);
+} catch {}
+
+const canonicalPath = `/${collection === "ai_news" ? "ai-news" : "blog"}/${slug}/`;
+const breadcrumbs = [
+	{ name: "首页", url: "/" },
+	{ name: "DSH 专题", url: "/blog/" },
+	...(primaryTopic ? [{ name: primaryTopic.name, url: `/topics/${primaryTopic.slug}/` }] : []),
+	{ name: String(d.title ?? slug), url: canonicalPath },
+];
+const breadcrumbLd = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: breadcrumbs.map((b, i) => ({
+		"@type": "ListItem",
+		position: i + 1,
+		name: b.name,
+		item: new URL(b.url, Astro.url.origin).href,
+	})),
+};
 ---
 
 <Base
@@ -84,61 +139,151 @@ const listHref = L("blog");
 	pageTitle={seo.ogTitle}
 	description={seo.description}
 	image={seo.ogImage}
-	content={{ collection, id: post.data.id, slug }}
+	canonical={new URL(canonicalPath, Astro.url.origin).href}
+	content={{ collection, id: String(post.id ?? d.id ?? slug), slug }}
+	pageType="article"
+	articleMeta={{ publishedTime: rawDate || null, modifiedTime: modifiedIso, author: byline }}
+	breadcrumbs={breadcrumbs}
 >
-	<div class="ds-article-wrap">
+	<Fragment slot="head">
+		<script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbLd)} />
+	</Fragment>
+	<div class="ds-article-wrap" data-px-view="topic_page_view">
 		<div class="ds-article-topbar">
-			<nav class="ds-crumb" aria-label={t("Breadcrumb", "面包屑")}>
-				<a href={L("")}>{t("Home", "首页")}</a>
+			<nav class="ds-crumb" aria-label="面包屑">
+				<a href="/">首页</a>
 				<span aria-hidden="true">/</span>
-				<a href={listHref}>{listLabel}</a>
+				<a href="/blog/">DSH 专题</a>
+				{primaryTopic && (
+					<>
+						<span aria-hidden="true">/</span>
+						<a href={`/topics/${primaryTopic.slug}/`}>{primaryTopic.name}</a>
+					</>
+				)}
 				<span aria-hidden="true">/</span>
-				<span aria-current="page">{t("Article", "文章")}</span>
+				<span aria-current="page">正文</span>
 			</nav>
 		</div>
 
 		<header class="ds-article-head">
 			<div class="ds-article-badges">
-				<span class="ds-article-badge is-pink">{laneLabel}</span>
+				<span class="ds-article-badge is-pink">{columnName}</span>
+				<span class="ds-article-badge">{evMeta.label}</span>
 				<span class="ds-article-badge is-lime">{dateLabel}</span>
-				<span class="ds-article-badge">{minutes} {t("MIN READ", "分钟阅读")}</span>
+				<span class="ds-article-badge">{minutes} 分钟阅读</span>
 			</div>
-			<h1 {...post.edit.title}>{d.title}</h1>
-			{d.excerpt && (
-				<p class="ds-article-standfirst" {...post.edit.excerpt}>{d.excerpt}</p>
-			)}
+			<h1 {...(post.edit?.title ?? {})}>{d.title}</h1>
+			{d.excerpt && <p class="ds-article-standfirst" {...(post.edit?.excerpt ?? {})}>{d.excerpt}</p>}
 			<div class="ds-article-meta">
 				<span class="ds-article-av" aria-hidden="true">{byline.slice(0, 1)}</span>
 				<strong>{byline}</strong>
 				<span class="ds-dot" aria-hidden="true">·</span>
 				<time datetime={rawDate}>{dateLabel}</time>
+				{verifiedLabel && (
+					<>
+						<span class="ds-dot" aria-hidden="true">·</span>
+						<span>事实核对 {verifiedLabel}</span>
+					</>
+				)}
 				<span class="ds-dot" aria-hidden="true">·</span>
-				<span>{minutes} {t("min read", "分钟阅读")}</span>
+				<span>{minutes} 分钟阅读</span>
 			</div>
+			{testedVersion && <p class="bp-meta-ver">实测口径版本：{testedVersion}</p>}
 		</header>
+
+		{evMeta.isWarning && (
+			<aside class="bp-notice" role="note">
+				<strong class="bp-notice-tag">汇编整理 · 非本站实机产物</strong>
+				<p>
+					{colSlug === "archive"
+						? "本文为公开访谈与媒体报道的汇编整理，非本站实机测试产物；各条引语的可信等级已在正文标注，请以文末出处的原文为准。"
+						: "本文为官方说明或公开路线的汇编整理，非本站端到端实机测试产物；涉及版本兼容与实跑结论的部分，请以已标注的实跑记录和官方原文核对。"}
+				</p>
+			</aside>
+		)}
 
 		<div class="ds-article-layout">
 			{toc.length > 1 && (
-				<nav class="ds-article-toc" aria-label={t("On this page", "本页目录")}>
-					<div class="ds-toc-h">{t("ON THIS PAGE", "本页目录")}</div>
+				<nav class="ds-article-toc" aria-label="本页目录">
+					<div class="ds-toc-h">本页目录</div>
 					<ol>
-						{toc.map((h, i) => (
-							<li>
-								<a href={`#ds-sec-${i + 1}`} data-sec={i + 1}>
-									<span>{String(i + 1).padStart(2, "0")}</span>{h}
-								</a>
-							</li>
+						{toc.map((h) => (
+							<li><a href={`#${h.id}`} data-sec={h.id}>{h.text}</a></li>
 						))}
 					</ol>
 				</nav>
 			)}
+
 			<div class="ds-article-body ds-prose portable-text">
+				{keyFacts.length > 0 && (
+					<aside class="bp-facts" aria-label="事实速览">
+						<div class="bp-panel-h">事实速览</div>
+						<ul>
+							{keyFacts.map((f) => <li>{f}</li>)}
+						</ul>
+					</aside>
+				)}
+
 				{d.cover && (
 					<figure class="ds-article-figure">
-						<Image image={d.cover} alt={d.title ?? slug} width={320} height={180} />
+						<Image image={d.cover} alt={d.title ?? slug} width={960} height={540} />
 					</figure>
 				)}
-				{blocks.length > 0 && <PortableText value={blocks} />}
+
+				{blocks.length > 0 && (
+					<PortableText
+						value={blocks}
+						components={{ block: ArticleBlock, mark: { link: ArticleLinkMark } }}
+					/>
+				)}
+
+				{postTopics.length > 0 && (
+					<div class="bp-topic-row" aria-label="所属专题">
+						<span class="bp-inline-label">所属专题</span>
+						{postTopics.map((t) => (
+							<a class="bp-chip" href={`/topics/${t.slug}/`} data-px="topic_related_click">{t.no} · {t.name}</a>
+						))}
+					</div>
+				)}
+
+				{pluginCards.length > 0 && (
+					<section class="bp-panel bp-plugins" aria-labelledby="bp-plugins-h">
+						<div class="bp-panel-h" id="bp-plugins-h">关联插件与评测状态</div>
+						<p class="bp-panel-sub">徽章取插件当前 L0 静态初筛与已发布 L1 综合分；未发布 L1 的条目只链向插件详情页。</p>
+						<div class="bp-plugin-grid">
+							{pluginCards.map((pc) => (
+								<div class="bp-plugin-card">
+									<a class="bp-plugin-link" href={pc.href}>{pc.slug}</a>
+									<div class="bp-plugin-badges">
+										<L0Badge verdict={pc.verdict} zh={true} compact={true} />
+										{pc.l1 ? (
+											<a class="bp-l1-pill" href={`/eval/${pc.l1.evalCode}/`}>L1 {Number(pc.l1.total).toFixed(1)}</a>
+										) : (
+											<span class="bp-l1-none">未关联已发布 L1 分</span>
+										)}
+									</div>
+								</div>
+							))}
+						</div>
+					</section>
+				)}
+
+				{(sourceItems.length > 0 || fallbackSourceUrl) && (
+					<section class="bp-panel bp-sources" aria-labelledby="bp-sources-h">
+						<div class="bp-panel-h" id="bp-sources-h">出处</div>
+						<ul class="bp-source-list">
+							{sourceItems.map((s) => (
+								<li>
+									<a href={s.url} target="_blank" rel="noopener nofollow" data-px="topic_evidence_click">{s.label} ↗</a>
+									{(s.level || s.date) && <span class="bp-src-meta">{[s.level, s.date].filter(Boolean).join(" · ")}</span>}
+								</li>
+							))}
+							{fallbackSourceUrl && !sourceItems.some((s) => s.url === fallbackSourceUrl) && (
+								<li><a href={fallbackSourceUrl} target="_blank" rel="noopener nofollow" data-px="topic_evidence_click">{fallbackSourceUrl} ↗</a></li>
+							)}
+						</ul>
+					</section>
+				)}
 			</div>
 		</div>
 
@@ -147,60 +292,95 @@ const listHref = L("blog");
 				<span class="ds-article-av" aria-hidden="true">{byline.slice(0, 1)}</span>
 				<div>
 					<strong>{byline}</strong>
-					<p>{t("Editorial · AGI DSH", "编辑部 · AGI DSH")}</p>
+					<p>AGIDSH · 只做信息整理</p>
 				</div>
 			</div>
 			<div class="ds-article-actions">
-				<a href={listHref}>← {t("Back to", "返回")} {listLabel}</a>
-				{d.source_url && (
-					<a href={d.source_url} rel="noopener">{t("Source", "原文")} ↗</a>
-				)}
+				<a href="/blog/">← 返回 DSH 专题</a>
+				{primaryTopic && <a href={`/topics/${primaryTopic.slug}/`} data-px="topic_related_click">进入专题 Hub →</a>}
 			</div>
 		</footer>
+
+		{relatedItems.length > 0 && (
+			<section class="bp-related" aria-labelledby="bp-related-h">
+				<div class="bp-related-head">
+					<h2 id="bp-related-h">继续阅读</h2>
+					<a href="/blog/">全部 DSH 专题内容 →</a>
+				</div>
+				<div class="bp-related-grid">
+					{relatedItems.map((it) => (
+						<a class="bp-related-card" href={it.url} data-px="topic_related_click">
+							<span class="bp-related-meta">{it.columnName} · {it.dateLabel}</span>
+							<strong>{it.title}</strong>
+							<span class="bp-related-ev">{it.evidenceLabel}</span>
+						</a>
+					))}
+				</div>
+			</section>
+		)}
 	</div>
 
 	<script is:inline>
 		(function () {
 			function init() {
-				var body = document.querySelector(".ds-article-body");
-				if (!body) return;
-				var heads = body.querySelectorAll("h2");
-				for (var i = 0; i < heads.length; i++) {
-					heads[i].id = "ds-sec-" + (i + 1);
-					heads[i].style.scrollMarginTop = "88px";
-				}
-				/* 章节 id 由脚本生成，浏览器初次解析带 hash 的链接时还找不到目标，
-				   补一次定位，让外部分享的 #ds-sec-N 链接也能直达对应章节。 */
-				if (location.hash.indexOf("#ds-sec-") === 0) {
-					var target = document.getElementById(location.hash.slice(1));
-					if (target) target.scrollIntoView();
-				}
 				var toc = document.querySelector(".ds-article-toc");
 				if (!toc || !("IntersectionObserver" in window)) return;
-				var links = toc.querySelectorAll("a[data-sec]");
-				var map = {};
-				for (var j = 0; j < links.length; j++) {
-					map[links[j].getAttribute("data-sec")] = links[j];
-				}
-				var seen = {};
+				var links = Array.prototype.slice.call(toc.querySelectorAll("a[data-sec]"));
+				if (!links.length) return;
+				var targets = links.map(function (a) { return document.getElementById(a.getAttribute("data-sec")); }).filter(Boolean);
+				var visible = {};
 				var io = new IntersectionObserver(function (entries) {
-					entries.forEach(function (e) {
-						seen[e.target.id.replace("ds-sec-", "")] = e.isIntersecting;
-					});
-					var active = null;
-					for (var k = 1; k <= heads.length; k++) {
-						if (seen[k]) { active = k; break; }
+					entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+					var activeId = null;
+					for (var i = 0; i < targets.length; i++) { if (visible[targets[i].id]) { activeId = targets[i].id; break; } }
+					links.forEach(function (l) { l.removeAttribute("aria-current"); });
+					if (activeId) {
+						var cur = links.filter(function (l) { return l.getAttribute("data-sec") === activeId; })[0];
+						if (cur) cur.setAttribute("aria-current", "true");
 					}
-					for (var m = 0; m < links.length; m++) links[m].removeAttribute("aria-current");
-					if (active && map[active]) map[active].setAttribute("aria-current", "true");
 				}, { rootMargin: "-88px 0px -70% 0px" });
-				for (var n = 0; n < heads.length; n++) io.observe(heads[n]);
+				targets.forEach(function (t) { io.observe(t); });
 			}
-			if (document.readyState === "loading") {
-				document.addEventListener("DOMContentLoaded", init);
-			} else {
-				init();
-			}
+			if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+			else init();
 		})();
 	</script>
 </Base>
+
+<style>
+	.bp-meta-ver { margin: 0.85rem 0 0; font-size: 0.8rem; line-height: 1.6; overflow-wrap: anywhere; }
+	.bp-notice { margin: 0 0 1.5rem; padding: 1rem 1.15rem; display: grid; gap: 0.4rem; }
+	.bp-notice p { margin: 0; font-size: 0.85rem; line-height: 1.7; }
+	.bp-facts { margin: 0 0 1.75rem; padding: 1.05rem 1.2rem; }
+	.bp-facts ul { margin: 0.5rem 0 0; padding-left: 1.15rem; }
+	.bp-facts li { margin: 0.3rem 0; font-size: 0.9rem; line-height: 1.65; }
+	.bp-panel-h { font-size: 0.98rem; margin: 0 0 0.55rem; line-height: 1.4; }
+	.bp-topic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin: 2rem 0 0; }
+	.bp-chip { display: inline-block; padding: 0.25rem 0.6rem; text-decoration: none; font-size: 0.8rem; }
+	.bp-panel { margin: 2.25rem 0 0; padding: 1.15rem 1.2rem; clear: both; }
+	.bp-panel-sub { margin: 0 0 0.85rem; font-size: 0.78rem; line-height: 1.6; }
+	.bp-plugin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.7rem; }
+	.bp-plugin-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.7rem 0.8rem; min-width: 0; }
+	.bp-plugin-link { font-size: 0.84rem; overflow-wrap: anywhere; text-decoration: none; }
+	.bp-plugin-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+	.bp-l1-pill { display: inline-block; padding: 0.12rem 0.5rem; text-decoration: none; font-size: 0.74rem; }
+	.bp-l1-none { font-size: 0.74rem; }
+	.bp-source-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+	.bp-source-list li { display: grid; gap: 0.15rem; }
+	.bp-source-list a { font-size: 0.88rem; line-height: 1.5; overflow-wrap: anywhere; }
+	.bp-src-meta { font-size: 0.72rem; }
+	.ds-article-body :global(code:not(pre code)) { overflow-wrap: anywhere; }
+	.ds-article-toc ol { list-style: none; margin: 0; padding: 0; }
+	.bp-related { margin: 2.75rem 0 0; padding-top: 1.25rem; }
+	.bp-related-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+	.bp-related-head h2 { margin: 0; font-size: 1.2rem; }
+	.bp-related-head a { font-size: 0.8rem; text-decoration: none; }
+	.bp-related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+	.bp-related-card { display: grid; gap: 0.35rem; padding: 0.95rem 1rem; text-decoration: none; min-width: 0; }
+	.bp-related-card strong { font-size: 0.94rem; line-height: 1.45; overflow-wrap: anywhere; }
+	.bp-related-meta, .bp-related-ev { font-size: 0.72rem; }
+	@media (max-width: 760px) {
+		.bp-related-grid, .bp-plugin-grid { grid-template-columns: 1fr; }
+		.bp-panel, .bp-facts { padding: 0.9rem; }
+	}
+</style>

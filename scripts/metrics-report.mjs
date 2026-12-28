@@ -66,6 +66,9 @@ const KNOWN_EVENTS = [
 	"trouble_resolved",
 	"trouble_entry_expand",
 	"fish_exit_click",
+	"topic_page_view",
+	"topic_evidence_click",
+	"topic_related_click",
 ];
 const KNOWN = new Set(KNOWN_EVENTS);
 const BOT_RE = /bot|crawler|spider|slurp|bingpreview|lighthouse|headless|python-requests|curl\//i;

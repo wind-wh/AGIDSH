@@ -4,7 +4,9 @@
  * 设计原则：Blueprint 工程蓝图（零圆角 / 无阴影 / 无装饰渐变）；内容按任务与证据组织。
  * 口径：硬规定 12（只做信息整理，不做选型顾问）；不放目录总规模统计数字。
  */
-import { getEmDashCollection, getSiteSettings } from "emdash";
+import { getSiteSettings } from "emdash";
+import { loadFeedItems } from "../utils/topic-data";
+import { LIVE_TOPICS } from "../data/topics";
 import { Image } from "emdash/ui";
 import Base from "../layouts/Base.astro";
 import { resolveStarterSiteIdentity } from "../utils/site-identity";
@@ -31,38 +33,12 @@ const L = (p: string) => {
 
 const { siteTitle, siteTagline } = resolveStarterSiteIdentity(await getSiteSettings());
 
-// 轻量读取中文文章与快讯（显式 locale，避免中英配对条目混排）
-const orderBy = { source_date: "desc" } as const;
-const [postRes, newsRes] = await Promise.all([
-	getEmDashCollection("blog_posts", { locale: "zh-CN", orderBy, limit: 14 }),
-	getEmDashCollection("ai_news", { locale: "zh-CN", orderBy, limit: 12 }),
-]);
-for (const h of [postRes.cacheHint, newsRes.cacheHint]) {
-	if (h && Astro.cache?.enabled) Astro.cache.set(h);
-}
-
-const toPost = (entry: any, kind: "blog" | "ai-news") => {
-	const d = entry?.data ?? {};
-	const title = String(d.title || entry?.slug || "");
-	const excerpt = String(d.excerpt || "");
-	const raw = String(d.source_date || "");
-	const dt = new Date(raw);
-	const date = Number.isNaN(dt.getTime())
-		? raw.slice(0, 10)
-		: `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
-	return {
-		slug: String(entry?.slug || ""),
-		title,
-		excerpt,
-		cover: d.cover || null,
-		date,
-		doorLabel: kind === "blog" ? "专题深读" : "专题快讯",
-	};
-};
-
-const allPosts = postRes.entries.map((e: any) => toPost(e, "blog")).filter((p: any) => p.title && p.slug);
-const pluginPosts = allPosts.filter((p: any) => /dsh|plugin|插件|deepseek/i.test(`${p.title} ${p.excerpt}`));
-const featuredPosts = (pluginPosts.length >= 4 ? pluginPosts : allPosts).slice(0, 4);
+// DSH 专题聚合（blog_posts + ai_news + 代码态 PLAYS），与 /blog/ 共用同一数据层
+const feedItems = await loadFeedItems((h) => {
+	if (Astro.cache?.enabled && h) Astro.cache.set(h as any);
+});
+const postOnly = feedItems.filter((it) => it.source !== "play");
+const featuredPosts = (postOnly.length >= 4 ? postOnly : [...postOnly, ...feedItems.filter((it) => it.source === "play")]).slice(0, 4);
 
 const dshLinks = [
 	{ no: "01", title: "36 节互动主题课", desc: "安装、使用、插件与开发，按路径学", href: "/dsharness-guide/" },
@@ -730,20 +706,25 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 				</div>
 			</div>
 
+			<div class="hp-topic-chips">
+				{LIVE_TOPICS.map((t) => (
+					<a class="hp-topic-chip" href={`/topics/${t.slug}/`}><b>{t.no}</b> {t.name} →</a>
+				))}
+			</div>
 			<div class="hp-reading-layout">
 				<div class="hp-post-grid">
 					{featuredPosts.map((p: any, i: number) => (
 						<article class="hp-post-card">
-							<a href={L(`blog/${p.slug}`)} class="hp-post-media-link">
+							<a href={p.url} class="hp-post-media-link">
 								{p.cover ? (
 									<div class="hp-cover"><Image image={p.cover} alt={p.title} width={640} height={360} loading={i === 0 ? "eager" : "lazy"} /></div>
 								) : (
-									<div class="hp-cover-fallback" aria-hidden="true"><span>AGIDSH</span><b>{p.doorLabel}</b></div>
+									<div class="hp-cover-fallback" aria-hidden="true"><span>AGIDSH</span><b>{p.columnName}</b></div>
 								)}
 							</a>
 							<div class="hp-post-body">
-								<div class="hp-post-meta"><span>{p.doorLabel}</span><time>{p.date}</time></div>
-								<h3><a href={L(`blog/${p.slug}`)}>{p.title}</a></h3>
+								<div class="hp-post-meta"><span>{p.columnName}</span><time>{p.dateLabel}</time></div>
+								<h3><a href={p.url}>{p.title}</a></h3>
 								<p>{clip(p.excerpt, i === 0 ? 112 : 86)}</p>
 							</div>
 						</article>
@@ -1379,6 +1360,9 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 	.hp-guide-card li a:hover { color: var(--hp-orange-hi); }
 
 	/* 05 DSH TOPIC */
+	.hp-topic-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 0.9rem; }
+	.hp-topic-chip { font-size: 0.78rem; padding: 0.32rem 0.7rem; border: 1px solid var(--hp-line); text-decoration: none; }
+	.hp-topic-chip b { margin-right: 0.25rem; }
 	.hp-reading-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(310px, 1fr); gap: 0.85rem; align-items: stretch; }
 	.hp-post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
 	.hp-post-grid:has(.hp-post-card:only-child) { grid-template-columns: 1fr; }

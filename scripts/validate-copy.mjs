@@ -12,21 +12,9 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { ZH, ZH_PHRASES, EN, LEGACY_KEYS, SKIP_PATH, matchBannedWords } from "./copy-rules.mjs";
 
 const root = process.cwd();
-const ZH = [
-	"适合谁", "不适合谁", "适合", "不适合", "推荐", "首选", "最佳", "建议选择", "建议", "值得", "替代", "必装", "别装",
-	"闭眼入", "看情况", "新手", "老手", "小白", "重度用户", "轻量用户", "放心", "神器", "不划算", "划算", "总的来说",
-	"总之", "对口", "章法", "惊艳", "惊喜", "优秀", "出色", "漂亮", "好用", "顺手", "省心", "靠谱", "完美", "偏重",
-	"偏贵", "性价比", "省事", "不错", "挺好", "很好", "够用", "太重", "太慢", "值得一试", "值得一看", "最值得",
-];
-const EN = [
-	"suitable for", "who it's for", "who it is for", "good fit", "not a fit", "not for", "recommend", "top pick",
-	"best for", "ideal for", "must-have", "worth it", "for teams", "beginners", "why it matters", "editor's pick",
-	"editor's verdict", "we suggest", "you should know",
-];
-const LEGACY_KEYS = ["fitFor", "notFitFor", "advice", "alternatives", "conclusion", "verdict", "verdicts", "fitForZh", "notFitForZh", "mustHave", "verdictZh", "upgradeZh", "impacts"];
-const SKIP_PATH = /\.(quote|label|task|evalCode|pluginRef|pluginName|repo|npm|author|license|versionEvaluated|commit|environment|evaluators|dshVersion|evaluatedAt|recheckDue|source|sourceZh|sourceEn|url|href|link|slug|primaryScene|secondaryScenes|key|code)$/;
 const WHITELIST_FILES = new Set([
 	"src/data/releases-fallback.json",
 	"src/data/eval-en.ts",
@@ -36,15 +24,8 @@ const errors = [];
 const add = (file, line, text, words) => errors.push(`${file}:${line} [${words.join("|")}] ${String(text).replace(/\s+/g, " ").slice(0, 120)}`);
 
 function scanText(file, line, text, isEn = false) {
-	const hits = [];
-	// 允许的边界原文引述：SKILL.md 原文「Not for dashboards」属能力边界证据
-	const clean = text.replace(/Not for dashboards/g, "");
-	for (const w of ZH) if (clean.includes(w)) hits.push(w);
-	if (isEn) {
-		const low = clean.toLowerCase();
-		for (const w of EN) if (low.includes(w)) hits.push(w);
-	}
-	if (hits.length) add(file, line, text, [...new Set(hits)].slice(0, 4));
+	const hits = matchBannedWords(text, isEn);
+	if (hits.length) add(file, line, text, hits.slice(0, 4));
 	return hits.length > 0;
 }
 
@@ -153,4 +134,4 @@ if (errors.length) {
 	console.log(`\nvalidate-copy: ${errors.length} hit(s) — 硬规定 12：只做信息整理，不做选型顾问`);
 	process.exit(1);
 }
-console.log("  ✓ validate-copy: 0 hits（全站公开文案无选型/人群/评价类禁用词；无废止字段）");
+console.log("  ✓ validate-copy: 0 hits（全站公开文案无选型/人群标签短语与元话语标签；无废止字段）");

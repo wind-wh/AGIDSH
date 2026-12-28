@@ -1,0 +1,18 @@
+---
+/** 文章正文 link mark：站内链接直接跳转，外链自动加 target="_blank" 与 rel="noopener nofollow"。 */
+const { node } = Astro.props as { node: { markDef?: { href?: string; title?: string } } };
+const raw = String(node?.markDef?.href ?? "").trim();
+const isExternal = /^https?:\/\//i.test(raw);
+const isInternalOrAnchor = raw.startsWith("/") || raw.startsWith("#") || /^mailto:/i.test(raw);
+const href = isExternal || isInternalOrAnchor ? raw : "";
+const title = typeof node?.markDef?.title === "string" ? node.markDef.title : undefined;
+---
+
+{href ? (
+	<a
+		href={href}
+		target={isExternal ? "_blank" : undefined}
+		rel={isExternal ? "noopener nofollow" : undefined}
+		title={title}
+	><slot /></a>
+) : <span><slot /></span>}

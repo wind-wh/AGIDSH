@@ -1,5 +1,5 @@
 ---
-/** 旧快讯入口：同样呈现 DSH 专题，保证旧地址仍可访问。 */
-import ReadingCorridorPage from "../../components/ReadingCorridorPage.astro";
+/** /ai-news/ 列表已并入 /blog/（middleware 301 为主，此处兜底）。详情页 /ai-news/{slug}/ 保留不变。 */
+export const prerender = false;
+return Astro.redirect(`/blog/${Astro.url.search}`, 301);
 ---
-<ReadingCorridorPage />

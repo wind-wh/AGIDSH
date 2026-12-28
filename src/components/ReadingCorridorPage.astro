@@ -1,356 +1,235 @@
 ---
 /**
- * DSH 专题 —— 围绕 DeepSeek Harness 的资讯与观察。
- *
- * 一套版面服务 /blog/ 与 /ai-news/ 两个入口（都返回 200）：
- * 专题头（大字 + 读数 + 学习直达）+ 本期头条 + 按时间倒序的专题资讯 + 学习入口。
- * 后续新增 DSH 相关稿件时，只要写入 blog_posts / ai_news，本页自动收录，无需改版面。
+ * DSH 专题门户（/blog/）。
+ * 聚合 blog_posts + ai_news + 代码态 PLAYS 三源；支持 ?column= 筛选（筛选态 canonical 指向 /blog/）。
+ * /ai-news/ 列表已 301 至此，详情 URL 保留。
  */
-import { getEmDashCollection } from "emdash";
-import { Image } from "emdash/ui";
-import { getRelativeLocaleUrl } from "astro:i18n";
 import Base from "../layouts/Base.astro";
-import { fetchAllEntries } from "../utils/list-query";
-
-const locale = Astro.currentLocale ?? "zh-CN";
-const zh = locale === "zh-CN";
-const t = (en: string, cn: string) => (zh ? cn : en);
+import { COLUMNS, COLUMN_MAP, isColumnSlug, type ColumnSlug } from "../data/columns";
+import { LIVE_TOPICS } from "../data/topics";
+import { loadFeedItems, itemsForTopic, columnCount, type FeedItem } from "../utils/topic-data";
 
 const setCache = (hint: unknown) => {
 	if (Astro.cache?.enabled && hint) Astro.cache.set(hint as any);
 };
-const orderBy = { source_date: "desc" } as Record<string, "asc" | "desc">;
-const [deepRows, flashRows] = await Promise.all([
-	fetchAllEntries(getEmDashCollection as any, "blog_posts", orderBy, setCache, { locale }),
-	fetchAllEntries(getEmDashCollection as any, "ai_news", orderBy, setCache, { locale }),
-]);
+const all = await loadFeedItems(setCache);
 
-type Kind = "deep" | "flash";
-type Item = {
-	kind: Kind;
-	url: string;
-	title: string;
-	excerpt: string;
-	cover: any;
-	stamp: number;
-	dateLabel: string;
-};
+const rawCol = Astro.url.searchParams.get("column") ?? "";
+const activeCol: ColumnSlug | "" = isColumnSlug(rawCol) ? rawCol : "";
+const filtered = activeCol ? all.filter((it) => it.column === activeCol) : all;
 
-const toItem = (e: any, kind: Kind): Item => {
-	const d = e?.data ?? {};
-	const raw = d.source_date ? String(d.source_date) : "";
-	const parsed = raw ? new Date(raw) : null;
-	const dt = parsed && !Number.isNaN(parsed.getTime()) ? parsed : new Date(0);
-	const y = dt.getUTCFullYear();
-	const m = dt.getUTCMonth();
-	const day = dt.getUTCDate();
-	const u = getRelativeLocaleUrl(
-		locale,
-		`${kind === "deep" ? "blog" : "ai-news"}/${e.slug}`,
-		{ normalizeLocale: false },
-	);
-	return {
-		kind,
-		url: u.endsWith("/") ? u : u + "/",
-		title: String(d.title ?? e.slug ?? ""),
-		excerpt: String(d.excerpt ?? ""),
-		cover: d.cover ?? null,
-		stamp: dt.getTime(),
-		dateLabel: `${y}.${String(m + 1).padStart(2, "0")}.${String(day).padStart(2, "0")}`,
-	};
-};
+const featuredPool = all.filter((it) => it.source !== "play");
+const lead: FeedItem | null = activeCol
+	? (filtered.find((it) => it.source !== "play") ?? filtered[0] ?? null)
+	: (featuredPool.find((it) => it.featuredOrder === 1) ?? featuredPool[0] ?? null);
+const stream = lead ? filtered.filter((it) => it.key !== lead.key) : filtered;
 
-const all: Item[] = [
-	...(deepRows as any[]).map((e) => toItem(e, "deep")),
-	...(flashRows as any[]).map((e) => toItem(e, "flash")),
-]
-	.filter((x) => x.title)
-	.sort((a, b) => b.stamp - a.stamp);
+const postCount = all.filter((it) => it.source !== "play").length;
+const playCount = all.filter((it) => it.source === "play").length;
+const latestVerified = all.map((it) => it.verifiedAt).filter(Boolean).sort().slice(-1)[0] ?? "";
+const canonical = new URL("/blog/", Astro.url.origin).href;
 
-const leadItem = all[0] ?? null;
-const moreItems = all.slice(1);
-const kindLabel = (item: Item) =>
-	item.kind === "deep" ? t("FEATURE", "专题深读") : t("BRIEF", "专题快讯");
-
-const quickLinks = [
-	{ href: "/dsharness-guide/", no: "01", zh: "36 节互动主题课", en: "36 Interactive Lessons" },
-	{ href: "/releases/", no: "02", zh: "版本动态", en: "Release Notes" },
-	{ href: "/plugins/", no: "03", zh: "插件精选", en: "Plugin Picks" },
-	{ href: "/evaluation/", no: "04", zh: "TRACE-DSH 评测", en: "TRACE-DSH Evaluations" },
+const directLinks = [
+	{ href: "/releases/", name: "版本动态库", desc: "官方 Release 原文条目与版本对比" },
+	{ href: "/evaluation/", name: "TRACE-DSH 评测方法", desc: "五维评分口径、闸门规则与已发布报告" },
+	{ href: "/l0/", name: "L0 静态体检", desc: "包结构与权限初筛结论查询" },
+	{ href: "/troubleshooting/", name: "排错手册", desc: "按报错指纹检索定位与处置步骤" },
+	{ href: "/play/", name: "玩法专栏", desc: "双周拆一个工作流场景，标明实跑状态" },
+	{ href: "/dsharness-guide/", name: "36 节系统课件", desc: "从安装配置到 Cordis 插件机制" },
 ];
-
-const studyEntries = [
-	{
-		href: "/dsharness-guide/",
-		tag: t("COURSES", "课件"),
-		zh: "从安装到开发，36 节课按路径学",
-		en: "36 lessons from setup to plugin development",
-		descZh: "安装、使用、插件、开发、运行机制与速查，六条路径循序渐进。",
-		descEn: "Six learning paths: install, use, plugins, development, internals and reference.",
-	},
-	{
-		href: "/releases/",
-		tag: t("RELEASES", "版本"),
-		zh: "每个版本更新了什么",
-		en: "What changed in each release",
-		descZh: "官方 Release 的中文速读与影响卡，便于对照自己用的版本。",
-		descEn: "Chinese briefs and impact cards for official releases.",
-	},
-	{
-		href: "/evaluation/",
-		tag: t("EVALUATION", "评测"),
-		zh: "实机跑出来的评测报告",
-		en: "Hands-on evaluation reports",
-		descZh: "五维 20 项实机评测，每份报告锁定被测版本、环境与证据。",
-		descEn: "Five-dimension hands-on reports pinned to version, environment and evidence.",
-	},
-];
-
-const pageTitle = t("DeepSeek Harness Topics", "DSH 专题");
-const pageDesc = t(
-	"News, observations and plugin notes on DeepSeek Harness.",
-	"围绕 DeepSeek Harness 的资讯、实操观察与插件评测，持续收录。",
-);
 ---
 
-<Base title={pageTitle} pageTitle={pageTitle} description={pageDesc}>
-	<div class="cr-page">
-		<header class="cr-hero">
-			<div class="cr-hero-inner">
-				<div class="cr-hero-grid">
-					<div class="cr-hero-main">
-						<p class="cr-kicker"><span>DSH TOPIC</span><span class="cr-kicker-cn">{t("DSH Topics", "DSH 专题")}</span></p>
-						<h1>DeepSeek Harness</h1>
-						<p class="cr-lead">
-							{t(
-								"Notes, release briefs and plugin observations on DeepSeek Harness, collected as they happen.",
-								"围绕 DeepSeek Harness 的实操观察、版本动态与插件评测，持续收录。",
-							)}
-						</p>
-						<div class="cr-gauge">
-							<span><strong>{String(all.length).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}</strong>{t("stories", "篇专题资讯")}</span>
-							<span><strong>{all[0]?.dateLabel ?? "—"}</strong>{t("last update", "最近更新")}</span>
-							<span><strong>{t("Ongoing", "持续更新")}</strong></span>
-						</div>
-					</div>
-					<nav class="cr-hero-index" aria-label={t("Continue learning", "继续学习 DSH")}>
-						<p class="cr-index-title">{t("Continue learning", "继续学习 DSH")}</p>
-						<ul class="cr-index-list">
-							{quickLinks.map((q) => (
-								<li>
-									<a class="cr-index-item tone-ink" href={q.href}>
-										<span class="cr-index-no">{q.no}</span>
-										<span class="cr-index-name">{zh ? q.zh : q.en}</span>
-									</a>
-								</li>
-							))}
-						</ul>
-					</nav>
+<Base
+	title="DSH 专题"
+	description="围绕 DeepSeek Harness 的版本与升级、实测与证据、排错现场、玩法实验与资料编年五个栏目，按专题持续追踪官方变动与实跑记录。"
+	canonical={canonical}
+>
+	<div class="tp-page" data-px-view="topic_page_view">
+		<header class="tp-hero">
+			<nav class="tp-crumb" aria-label="面包屑"><a href="/">首页</a><span>/</span><span>DSH 专题</span></nav>
+			<div class="tp-hero-grid">
+				<div>
+					<span class="tp-kicker">DSH TOPICS · 信息整理</span>
+					<h1>DeepSeek Harness 的变动、实测与现场。</h1>
+					<p class="tp-sub">把官方 Release 条目、插件安全初筛、L1 实跑记实、排错手册和课件放进同一个索引。每篇标清证据级别、核对日期与出处。</p>
 				</div>
+				<div class="tp-stats" aria-label="专题读数">
+					<div class="tp-stat"><strong>{postCount}</strong><span>原创文章与资料</span></div>
+					<div class="tp-stat"><strong>{LIVE_TOPICS.length}</strong><span>长期专题 Hub</span></div>
+					<div class="tp-stat"><strong>{playCount}</strong><span>玩法路线</span></div>
+					<div class="tp-stat"><strong class="tp-stat-date">{latestVerified.slice(5).replace("-", ".") || "—"}</strong><span>最近核对</span></div>
+				</div>
+			</div>
+			<div class="tp-col-chips" role="navigation" aria-label="按栏目筛选">
+				<a class={`tp-chip ${activeCol === "" ? "is-active" : ""}`} href="/blog/" aria-current={activeCol === "" ? "page" : undefined}>全部 <em>{all.length}</em></a>
+				{COLUMNS.map((c) => (
+					<a class={`tp-chip ${activeCol === c.slug ? "is-active" : ""}`} href={`/blog/?column=${c.slug}`} aria-current={activeCol === c.slug ? "page" : undefined}>
+						{c.name} <em>{columnCount(all, c.slug)}</em>
+					</a>
+				))}
 			</div>
 		</header>
 
-		<main class="cr-body">
-			{leadItem ? (
-				<section class="cr-section" aria-labelledby="dsh-feature-title">
-					<div class="cr-sec-head">
-						<h2 id="dsh-feature-title">{t("Featured story", "本期头条")}</h2>
-						<span>{t("From the DSH topic shelf", "DSH 专题收录")}</span>
-					</div>
-					<a class="dsh-feature" href={leadItem.url}>
-						<div class="dsh-feature-body">
-							<div class="cr-latest-top">
-								<span class="cr-kind">{kindLabel(leadItem)}</span>
-								<span class="cr-date">{leadItem.dateLabel}</span>
+		<section class="tp-matrix" aria-labelledby="tp-matrix-h">
+			<div class="tp-sec-head">
+				<h2 id="tp-matrix-h">专题矩阵</h2>
+				<a href="/topics/">全部专题索引 →</a>
+			</div>
+			<div class="tp-matrix-grid">
+				{LIVE_TOPICS.map((t) => {
+					const count = itemsForTopic(t.slug, all).length;
+					return (
+						<article class="tp-tcard">
+							<div class="tp-tcard-top">
+								<span class="tp-tno">{t.no}</span>
+								<span class="tp-tmeta">核对 {t.verifiedAt} · {count} 条</span>
 							</div>
-							<h3>{leadItem.title}</h3>
-							{leadItem.excerpt && <p>{leadItem.excerpt}</p>}
-							<span class="dsh-feature-go">{t("Read the story", "阅读全文")} →</span>
-						</div>
-						{leadItem.cover && (
-							<figure class="dsh-feature-cover">
-								<Image image={leadItem.cover} alt={leadItem.title} width={560} height={315} />
-							</figure>
-						)}
-					</a>
-				</section>
-			) : (
-				<section class="cr-section">
-					<p class="dsh-empty">
-						{t(
-							"DeepSeek Harness stories will appear here as they are published.",
-							"DeepSeek Harness 相关资讯会陆续收录到这里。",
-						)}
-					</p>
-				</section>
-			)}
+							<h3><a href={`/topics/${t.slug}/`}>{t.name}</a></h3>
+							<p>{t.keyPoints[0]?.text ?? t.scope}</p>
+							<div class="tp-tfoot">
+								{t.columns.map((col) => COLUMN_MAP[col] ? <span class="tp-mini-tag">{COLUMN_MAP[col].name}</span> : null)}
+							</div>
+							<a class="tp-tcard-link" href={`/topics/${t.slug}/`}>进入专题 Hub →</a>
+						</article>
+					);
+				})}
+			</div>
+		</section>
 
-			{moreItems.length > 0 && (
-				<section class="cr-section" aria-labelledby="dsh-more-title">
-					<div class="cr-sec-head">
-						<h2 id="dsh-more-title">{t("More stories", "更多专题资讯")}</h2>
-						<span>{t("Newest first", "按时间倒序")}</span>
-					</div>
-					<ol class="cr-latest">
-						{moreItems.map((item) => (
-							<li class={`cr-latest-item kind-${item.kind}`}>
-								<a class="cr-latest-link" href={item.url}>
-									<span class="cr-latest-top">
-										<span class="cr-kind">{kindLabel(item)}</span>
-										<span class="cr-date">{item.dateLabel}</span>
-									</span>
-									<span class="cr-latest-title">{item.title}</span>
-									{item.excerpt && <span class="cr-latest-excerpt">{item.excerpt.slice(0, 90)}</span>}
-								</a>
+		<div class="tp-body-grid">
+			<div class="tp-main">
+				<div class="tp-sec-head">
+					<h2>{activeCol ? `${COLUMN_MAP[activeCol].name} · 条目流` : "最新与头条"}</h2>
+					{activeCol && <a href="/blog/">清除筛选 ×</a>}
+				</div>
+
+				{lead && (
+					<article class="tp-lead">
+						<div class="tp-lead-meta">
+							<span class="tp-badge-col">{lead.columnName}</span>
+							<span class={`tp-badge-ev ${lead.isUnrunWarning ? "is-warn" : ""}`}>{lead.evidenceLabel}</span>
+							<time>{lead.dateLabel}</time>
+						</div>
+						<h3><a href={lead.url}>{lead.title}</a></h3>
+						{lead.excerpt && <p>{lead.excerpt}</p>}
+						<div class="tp-item-foot">
+							{lead.verifiedLabel && <span>核对 {lead.verifiedLabel}</span>}
+							<a href={lead.url} class="tp-read-more">阅读全文 →</a>
+						</div>
+					</article>
+				)}
+
+				<div class="tp-list">
+					{stream.map((it) => (
+						<article class="tp-item">
+							<div class="tp-item-meta">
+								<span class="tp-badge-col">{it.columnName}</span>
+								<span class={`tp-badge-ev ${it.isUnrunWarning ? "is-warn" : ""}`}>{it.evidenceLabel}</span>
+								<time>{it.dateLabel}</time>
+							</div>
+							<h3><a href={it.url}>{it.title}</a></h3>
+							{it.excerpt && <p>{it.excerpt}</p>}
+							<div class="tp-item-foot">
+								{it.verifiedLabel && <span>核对 {it.verifiedLabel}</span>}
+								<a href={it.url} class="tp-read-more">{it.source === "play" ? "查看玩法 →" : "阅读全文 →"}</a>
+							</div>
+						</article>
+					))}
+					{!lead && stream.length === 0 && <p class="tp-empty">该栏目暂未收录条目。</p>}
+				</div>
+			</div>
+
+			<aside class="tp-side">
+				<section class="tp-side-box">
+					<h2 class="tp-side-h">五个栏目各收什么</h2>
+					<ul class="tp-col-spec">
+						{COLUMNS.map((c) => (
+							<li>
+								<div class="tp-col-spec-h"><strong>{c.name}</strong><span>{c.cadence}</span></div>
+								<p>{c.scope}</p>
+								<a href={c.hubHref}>{c.hubLabel} →</a>
 							</li>
 						))}
-					</ol>
+					</ul>
 				</section>
-			)}
 
-			<section class="cr-section" aria-labelledby="dsh-study-title">
-				<div class="cr-sec-head">
-					<h2 id="dsh-study-title">{t("Explore DeepSeek Harness", "继续深入 DSH")}</h2>
-					<span>{t("Courses, releases and hands-on evaluations", "课件、版本与实机评测")}</span>
-				</div>
-				<div class="dsh-entries">
-					{studyEntries.map((e) => (
-						<a class="dsh-entry" href={e.href}>
-							<span class="dsh-entry-tag">{e.tag}</span>
-							<h3>{zh ? e.zh : e.en}</h3>
-							<p>{zh ? e.descZh : e.descEn}</p>
-							<span class="dsh-entry-go" aria-hidden="true">→</span>
-						</a>
-					))}
-				</div>
-			</section>
-
-			<p class="cr-end">
-				<span aria-hidden="true">◆</span>
-				{t("The topic keeps growing. Come back for the next story.", "专题持续收录，欢迎随时回来看看新内容。")}
-			</p>
-		</main>
+				<section class="tp-side-box">
+					<h2 class="tp-side-h">资料与工具直达</h2>
+					<ul class="tp-direct-list">
+						{directLinks.map((d) => (
+							<li><a href={d.href}><strong>{d.name}</strong><span>{d.desc}</span></a></li>
+						))}
+					</ul>
+				</section>
+			</aside>
+		</div>
 	</div>
 </Base>
 
-<style is:global>
-	/* DSH 专题主卡与学习入口：两套皮肤骨架共用，底色走护眼纸色 */
-	html[data-theme="blueprint"] .dsh-feature {
-		display: grid;
-		grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.75fr);
-		gap: 1.25rem;
-		align-items: center;
-		padding: 1.3rem 1.4rem;
-		border: var(--neo-line-thick);
-		background: var(--neo-paper);
-		color: #ffffff;
-		text-decoration: none;
-		transition: var(--neo-snap);
+<style>
+	.tp-page { max-width: 1220px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+	.tp-crumb { display: flex; gap: 0.5rem; font-size: 0.8rem; margin-bottom: 1.1rem; }
+	.tp-crumb a { text-decoration: none; }
+	.tp-hero { margin-bottom: 2.25rem; }
+	.tp-hero-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 1.75rem; align-items: end; }
+	.tp-kicker { display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 0.6rem; }
+	.tp-hero h1 { margin: 0 0 0.8rem; font-size: clamp(1.85rem, 4.4vw, 3rem); line-height: 1.16; letter-spacing: -0.02em; }
+	.tp-sub { margin: 0; font-size: 0.96rem; line-height: 1.8; max-width: 42rem; }
+	.tp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+	.tp-stat { padding: 0.8rem 0.95rem; display: flex; flex-direction: column; gap: 0.2rem; }
+	.tp-stat strong { font-size: 1.45rem; line-height: 1.2; }
+	.tp-stat .tp-stat-date { font-size: 1.2rem; }
+	.tp-stat span { font-size: 0.75rem; }
+	.tp-col-chips { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.5rem; }
+	.tp-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.38rem 0.8rem; font-size: 0.84rem; font-weight: 600; text-decoration: none; }
+	.tp-chip em { font-style: normal; font-size: 0.76rem; }
+	.tp-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+	.tp-sec-head h2 { margin: 0; font-size: 1.25rem; }
+	.tp-sec-head a { font-size: 0.82rem; text-decoration: none; }
+	.tp-matrix { margin-bottom: 2.5rem; }
+	.tp-matrix-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.95rem; }
+	.tp-tcard { padding: 1.05rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+	.tp-tcard-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+	.tp-tno { font-size: 0.78rem; font-weight: 800; padding: 0.08rem 0.45rem; }
+	.tp-tmeta { font-size: 0.72rem; }
+	.tp-tcard h3 { margin: 0; font-size: 1.05rem; line-height: 1.4; }
+	.tp-tcard h3 a { text-decoration: none; }
+	.tp-tcard p { margin: 0; font-size: 0.82rem; line-height: 1.65; }
+	.tp-tfoot { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto; }
+	.tp-mini-tag { font-size: 0.7rem; padding: 0.08rem 0.45rem; }
+	.tp-tcard-link { font-size: 0.8rem; font-weight: 700; text-decoration: none; }
+	.tp-body-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2rem; align-items: start; }
+	.tp-lead { padding: 1.35rem 1.45rem; margin-bottom: 1.25rem; display: grid; gap: 0.6rem; }
+	.tp-lead h3 { margin: 0; font-size: 1.35rem; line-height: 1.4; }
+	.tp-lead p { margin: 0; font-size: 0.9rem; line-height: 1.75; }
+	.tp-list { display: grid; gap: 0.95rem; }
+	.tp-item { padding: 1.1rem 1.25rem; display: grid; gap: 0.45rem; }
+	.tp-item h3 { margin: 0; font-size: 1.08rem; line-height: 1.45; }
+	.tp-item h3 a { text-decoration: none; }
+	.tp-item p { margin: 0; font-size: 0.86rem; line-height: 1.7; }
+	.tp-lead-meta, .tp-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.65rem; font-size: 0.74rem; }
+	.tp-badge-col, .tp-badge-ev { font-size: 0.72rem; padding: 0.1rem 0.5rem; font-weight: 700; }
+	.tp-item-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.78rem; padding-top: 0.2rem; }
+	.tp-read-more { font-weight: 700; text-decoration: none; }
+	.tp-side { display: grid; gap: 1.1rem; min-width: 0; }
+	.tp-side-box { padding: 1.1rem 1.15rem; }
+	.tp-side-h { margin: 0 0 0.85rem; font-size: 1rem; }
+	.tp-col-spec { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+	.tp-col-spec li { display: grid; gap: 0.3rem; }
+	.tp-col-spec-h { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.86rem; }
+	.tp-col-spec-h span { font-size: 0.72rem; }
+	.tp-col-spec p { margin: 0; font-size: 0.8rem; line-height: 1.65; }
+	.tp-col-spec a { font-size: 0.78rem; text-decoration: none; }
+	.tp-direct-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+	.tp-direct-list a { display: grid; gap: 0.15rem; padding: 0.45rem 0; text-decoration: none; }
+	.tp-direct-list strong { font-size: 0.86rem; }
+	.tp-direct-list span { font-size: 0.76rem; }
+	.tp-empty { padding: 1rem 0; }
+	@media (max-width: 1040px) {
+		.tp-matrix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.tp-body-grid { grid-template-columns: minmax(0, 1fr); }
 	}
-	html[data-theme="blueprint"] .dsh-feature:hover { transform: translate(-2px, -3px); }
-	html[data-theme="blueprint"] .dsh-feature h3 {
-		margin: 0.6rem 0 0.5rem;
-		font-family: var(--ds-font-display);
-		font-size: clamp(1.3rem, 2.4vw, 1.75rem);
-		line-height: 1.25;
-		color: #ffffff;
-	}
-	html[data-theme="blueprint"] .dsh-feature p { margin: 0 0 0.7rem; color: var(--neo-mute); line-height: 1.65; }
-	html[data-theme="blueprint"] .dsh-feature-go { font-size: 0.76rem; font-weight: 900; color: #ff6b35; }
-	html[data-theme="blueprint"] .dsh-feature-cover { margin: 0; overflow: hidden; border: var(--neo-line); }
-	html[data-theme="blueprint"] .dsh-feature-cover img { display: block; width: 100%; height: auto; }
-	html[data-theme="blueprint"] .dsh-empty { color: var(--neo-mute); font-size: 0.9rem; }
-	html[data-theme="blueprint"] .dsh-entries {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.9rem;
-	}
-	html[data-theme="blueprint"] .dsh-entry {
-		position: relative;
-		display: block;
-		padding: 1rem 1.05rem 1.1rem;
-		border: var(--neo-line);
-		background: var(--neo-paper);
-		color: #ffffff;
-		text-decoration: none;
-		transition: var(--neo-snap);
-	}
-	html[data-theme="blueprint"] .dsh-entry:hover { transform: translate(-2px, -3px); }
-	html[data-theme="blueprint"] .dsh-entry-tag {
-		display: inline-block;
-		padding: 0.15rem 0.45rem;
-		border: 1px solid var(--neo-cyan);
-		color: var(--neo-cyan);
-		font-size: 0.62rem;
-		font-weight: 900;
-		letter-spacing: 0.12em;
-	}
-	html[data-theme="blueprint"] .dsh-entry h3 { margin: 0.65rem 0 0.4rem; font-size: 0.95rem; line-height: 1.4; color: #ffffff; }
-	html[data-theme="blueprint"] .dsh-entry p { margin: 0; font-size: 0.78rem; line-height: 1.6; color: var(--neo-mute); }
-	html[data-theme="blueprint"] .dsh-entry-go { position: absolute; right: 0.9rem; bottom: 0.8rem; color: #ff6b35; font-weight: 900; }
-
-	html[data-skin="playful"] body .dsh-feature {
-		display: grid;
-		grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.75fr);
-		gap: 1.25rem;
-		align-items: center;
-		padding: 1.3rem 1.4rem;
-		border: 3px solid #000000 !important;
-		box-shadow: 6px 6px 0 #000000 !important;
-		background: var(--eye-paper-2) !important;
-		color: #000000 !important;
-		text-decoration: none;
-		transition: transform 0.14s ease;
-	}
-	html[data-skin="playful"] body .dsh-feature:hover { transform: translate(-2px, -2px); }
-	html[data-skin="playful"] body .dsh-feature h3 {
-		margin: 0.6rem 0 0.5rem;
-		font-family: var(--ds-font-display);
-		font-size: clamp(1.3rem, 2.4vw, 1.75rem);
-		line-height: 1.25;
-		color: #000000 !important;
-	}
-	html[data-skin="playful"] body .dsh-feature p { margin: 0 0 0.7rem; color: #1a1a1a !important; line-height: 1.65; }
-	html[data-skin="playful"] body .dsh-feature .cr-kind { color: #000000 !important; }
-	html[data-skin="playful"] body .dsh-feature .cr-date { color: #1a1a1a !important; }
-	html[data-skin="playful"] body .dsh-feature-go { font-size: 0.76rem; font-weight: 900; color: #000000 !important; }
-	html[data-skin="playful"] body .dsh-feature-cover { margin: 0; border: 2px solid #000000; overflow: hidden; }
-	html[data-skin="playful"] body .dsh-feature-cover img { display: block; width: 100%; height: auto; }
-	html[data-skin="playful"] body .dsh-empty { color: #1a1a1a !important; background: var(--eye-paper-2) !important; border: 2px solid #000000; padding: 1rem; }
-	html[data-skin="playful"] body .dsh-entries {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1rem;
-	}
-	html[data-skin="playful"] body .dsh-entry {
-		position: relative;
-		display: block;
-		padding: 1rem 1.05rem 1.1rem;
-		border: 3px solid #000000 !important;
-		box-shadow: 5px 5px 0 #000000 !important;
-		background: var(--eye-paper-2) !important;
-		color: #000000 !important;
-		text-decoration: none;
-		transition: transform 0.14s ease;
-	}
-	html[data-skin="playful"] body .dsh-entry:hover { transform: translate(-2px, -2px); }
-	html[data-skin="playful"] body .dsh-entry-tag {
-		display: inline-block;
-		padding: 0.15rem 0.45rem;
-		border: 2px solid #000000;
-		background: #ffe66d !important;
-		color: #000000 !important;
-		font-size: 0.62rem;
-		font-weight: 900;
-		letter-spacing: 0.12em;
-	}
-	html[data-skin="playful"] body .dsh-entry h3 { margin: 0.65rem 0 0.4rem; font-size: 0.95rem; line-height: 1.4; color: #000000 !important; }
-	html[data-skin="playful"] body .dsh-entry p { margin: 0 0 1.2rem; font-size: 0.78rem; line-height: 1.6; color: #1a1a1a !important; }
-	html[data-skin="playful"] body .dsh-entry-go { position: absolute; right: 0.9rem; bottom: 0.7rem; color: #000000 !important; font-weight: 900; }
-
-	@media (max-width: 760px) {
-		.dsh-feature { grid-template-columns: 1fr !important; }
-		.dsh-feature-cover { max-width: 100%; }
-		.dsh-entries { grid-template-columns: 1fr !important; }
+	@media (max-width: 720px) {
+		.tp-hero-grid, .tp-matrix-grid { grid-template-columns: 1fr; }
 	}
 </style>

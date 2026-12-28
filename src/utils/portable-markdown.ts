@@ -8,14 +8,21 @@
  * 渲染前做两件事：
  *   1. 围栏代码块 → emdash 原生 `_type: "code"` 块（带 language，由内置 Code 组件渲染）
  *   2. `**x**` → strong mark，`` `x` `` → code mark
+ *   3. `[文字](url)` → PortableText `link` mark（写入 block.markDefs，仅 http(s) / 站内路径 / 锚点链接）
  *
- * 已经是规范 PortableText 的内容原样透传；未闭合的围栏/标记保持原文。
+ * 已经是规范 PortableText 的内容原样透传（已存在的 link markDef 保留）；未闭合的围栏/标记保持原文。
  */
 
 type AnyBlock = Record<string, any>;
 
 const OPEN_FENCE = /^`{3,}([^\n`]*)$/;
 const CLOSE_FENCE = /^`{3,}$/;
+const LINK_RE = /^\[([^\]\n]{1,200})\]\(([^)\s]{1,500})\)/;
+
+function isSafeLinkHref(href: string): boolean {
+	if (/^https?:\/\//i.test(href)) return true;
+	return href.startsWith("/") || href.startsWith("#");
+}
 
 function blockText(block: AnyBlock | undefined): string {
 	if (!block || !Array.isArray(block.children)) return "";
@@ -26,8 +33,8 @@ function isPlainBlock(block: AnyBlock | undefined): boolean {
 	return !!block && block._type === "block" && Array.isArray(block.children);
 }
 
-/** 行内 Markdown → spans（`**x**`、`` `x` ``）；未闭合的标记保持原文。 */
-function splitInline(text: string, baseMarks: string[], keyBase: string, seq: { n: number }): AnyBlock[] {
+/** 行内 Markdown → spans（`**x**`、`` `x` ``、`[文字](url)`）；未闭合的标记保持原文。 */
+function splitInline(text: string, baseMarks: string[], keyBase: string, seq: { n: number }, markDefs: AnyBlock[], markKeyByHref: Map<string, string>): AnyBlock[] {
 	const out: AnyBlock[] = [];
 	let buf = "";
 
@@ -43,6 +50,21 @@ function splitInline(text: string, baseMarks: string[], keyBase: string, seq: { 
 
 	let i = 0;
 	while (i < text.length) {
+		if (text[i] === "[") {
+			const m = LINK_RE.exec(text.slice(i));
+			if (m && isSafeLinkHref(m[2])) {
+				flush();
+				let mk = markKeyByHref.get(m[2]);
+				if (!mk) {
+					mk = `${keyBase}-m${markDefs.length}`;
+					markDefs.push({ _type: "link", _key: mk, href: m[2] });
+					markKeyByHref.set(m[2], mk);
+				}
+				pushMarked(m[1], [...baseMarks, mk]);
+				i += m[0].length;
+				continue;
+			}
+		}
 		if (text.startsWith("**", i)) {
 			const end = text.indexOf("**", i + 2);
 			if (end > i + 2) {
@@ -109,16 +131,23 @@ export function normalizePortableMarkdown(value: unknown): any[] {
 		if (isPlainBlock(block)) {
 			const seq = { n: 0 };
 			const keyBase = typeof block._key === "string" ? block._key : `b${i}`;
+			const markDefs: AnyBlock[] = Array.isArray(block.markDefs) ? [...block.markDefs] : [];
+			const markKeyByHref = new Map<string, string>();
+			for (const md of markDefs) if (md?._type === "link" && typeof md.href === "string") markKeyByHref.set(md.href, md._key);
 			const children: AnyBlock[] = [];
 			for (const child of block.children) {
 				if (child && typeof child.text === "string") {
 					const marks = Array.isArray(child.marks) ? child.marks : [];
-					children.push(...splitInline(child.text, marks, keyBase, seq));
+					if (marks.length > 0 && !child.text.includes("](") && !child.text.includes("**") && !child.text.includes("`")) {
+						children.push({ ...child, marks });
+					} else {
+						children.push(...splitInline(child.text, marks, keyBase, seq, markDefs, markKeyByHref));
+					}
 				} else if (child) {
 					children.push(child);
 				}
 			}
-			out.push({ ...block, children });
+			out.push({ ...block, children, ...(markDefs.length ? { markDefs } : {}) });
 		} else {
 			out.push(block);
 		}

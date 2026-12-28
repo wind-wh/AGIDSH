@@ -417,9 +417,9 @@ async function main() {
 		"/play/",
 		"/dsharness-guide/",
 		"/blog/",
-		"/ai-news/",
+		"/topics/",
 	];
-	for (const re of [/\/eval\/AGIDSH-E-2026-0002\/$/, /\/blog\/[^/]+\/$/, /\/ai-news\/[^/]+\/$/, /\/play\/[^/]+\/$/]) {
+	for (const re of [/\/eval\/AGIDSH-E-2026-0002\/$/, /\/blog\/[^/]+\/$/, /\/topics\/[^/]+\/$/, /\/ai-news\/[^/]+\/$/, /\/play\/[^/]+\/$/]) {
 		const u = firstOf(re);
 		if (u) keyPages.push(pathOf(u));
 	}
@@ -475,6 +475,28 @@ async function main() {
 	check("关键页站内链全部 200", non200.length === 0, `检查 ${tgtList.length} 个去重内链目标（${((Date.now() - t0) / 1000).toFixed(1)}s）${non200.length ? ` · ${non200.length} 条异常` : ""}`);
 	if (non200.length) {
 		for (const x of non200.slice(0, 30)) console.log("    - " + x);
+	}
+
+	/* ---------- 6.5) 专题路由与 404 坏流回归（独立检查，不进入站内链 200 池） ---------- */
+	{
+		const rNews = await fetchText(BASE + "/ai-news/", { redirect: "manual", timeout: 15000, tries: 1 });
+		const loc = rNews.headers.get("location") || "";
+		check("/ai-news/ 列表入口 301 至 /blog/", rNews.status === 301 && /\/blog\/?$/.test(loc), `/ai-news/ → ${rNews.status} ${loc}`);
+		const bad404 = [];
+		for (const p of ["/blog/nonexistent-topic-selfcheck-0001/", "/ai-news/nonexistent-topic-selfcheck-0001/", "/authors/nonexistent-topic-selfcheck-0001/", "/topics/nonexistent-topic-selfcheck-0001/"]) {
+			try {
+				const r = await fetchText(BASE + p, { redirect: "manual", timeout: 15000, tries: 1 });
+				if (r.status !== 404 || r.text.length < 1000 || r.text.includes("Internal server error")) {
+					bad404.push(`${p} → ${r.status} (${r.text.length}B)`);
+				}
+			} catch (e) {
+				bad404.push(`${p} → ERR ${e.message || e}`);
+			}
+		}
+		check("不存在文章/作者/专题 URL 返回完整 404（无坏流）", bad404.length === 0, bad404.join(" · "));
+		const sitemapTxt = (await fetchText(BASE + "/sitemap.xml", { timeout: 30000, tries: 1 })).text;
+		const aiNewsListInMap = /<loc>[^<]*\/ai-news\/<\/loc>/.test(sitemapTxt);
+		check("sitemap 不含 /ai-news/ 列表且含 /topics/", !aiNewsListInMap && sitemapTxt.includes("/topics/"), aiNewsListInMap ? "仍含 /ai-news/" : "");
 	}
 
 	/* ---------- 汇总 ---------- */

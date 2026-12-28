@@ -1,5 +1,5 @@
 ---
-/** /play 与 /play：玩法专栏「原来还能这么玩」总览（每周 1 篇）。 */
+/** /play 与 /play：玩法专栏「原来还能这么玩」总览（双周 1 篇）。 */
 import { PLAYS, PLAY_COUNT } from "../data/plays";
 
 const locale = Astro.currentLocale ?? "zh-CN";
@@ -15,14 +15,14 @@ const dateText = (d: string) => d.slice(0, 10);
 	<header class="pb-hero">
 		<nav class="pb-crumb"><a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Playbook", "玩法专栏")}</span></nav>
 		<span class="pb-kicker">PLAYBOOK · {zh ? "原来还能这么玩" : "Wait, it can do that?"}</span>
-		<h1>{t("DSH can do that? One playbook a week, ready to try.", "DSH 还能这么玩？每周拆一个，照着就能试。")}</h1>
+		<h1>{t("DSH can do that? One playbook every two weeks, ready to try.", "DSH 还能这么玩？双周拆一个，照着就能试。")}</h1>
 		<p class="pb-sub">
 			{t(
 				"Not another feature list. Each issue takes one concrete scene, picks the route that fits, writes down the steps and the safety edge — and labels what is official, what we tested and what is still a plan.",
 				"不是功能罗列。每期只讲一个具体场景：选哪条路、怎么开玩、边界在哪；并且把「官方」「实测」「经验 / 方案」标清楚。",
 			)}
 		</p>
-		<p class="pb-meta"><span>{t("Issues live", "已上线")} {PLAY_COUNT}</span><span>{t("New issue", "更新节奏")} {t("weekly", "每周 1 篇")}</span><span>{t("Source labels", "来源标注")} [官方] [实测] [经验]</span></p>
+		<p class="pb-meta"><span>{t("Issues live", "已上线")} {PLAY_COUNT}</span><span>{t("New issue", "更新节奏")} {t("biweekly", "双周 1 篇")}</span><span>{t("Source labels", "来源标注")} [官方] [实测] [经验]</span></p>
 	</header>
 
 	{featured && (

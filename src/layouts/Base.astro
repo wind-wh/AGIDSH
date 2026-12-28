@@ -15,11 +15,14 @@ interface Props {
 	description?: string | null;
 	image?: string | null;
 	canonical?: string | null;
+	pageType?: string;
+	articleMeta?: { publishedTime?: string | null; modifiedTime?: string | null; author?: string | null };
+	breadcrumbs?: { name: string; url: string }[];
 	/** Pass content reference for plugin page contributions on content pages */
 	content?: { collection: string; id: string; slug?: string | null };
 }
 
-const { title, pageTitle, description, image, canonical, content } =
+const { title, pageTitle, description, image, canonical, pageType, articleMeta, breadcrumbs, content } =
 	Astro.props;
 const [settingsResult, menuResult] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
@@ -58,13 +61,15 @@ const canonicalHref =
 const pageCtx = createPublicPageContext({
 	Astro,
 	kind: content ? "content" : "custom",
-	pageType: "website",
+	pageType: pageType ?? "website",
 	title: fullTitle,
 	pageTitle: pageTitle ?? title,
 	description: pageDescription,
 	canonical: canonicalHref,
 	image,
 	content,
+	...(articleMeta ? { articleMeta } : {}),
+	...(breadcrumbs ? { breadcrumbs, siteUrl: Astro.url.origin } : {}),
 	siteName: siteTitle,
 });
 
@@ -84,7 +89,7 @@ const isActive = (href: string) => {
 	const a = href.replace(/\/$/, "") || "/";
 	if (curPath === a) return true;
 	// DSH 专题包含博客 / 快讯两类内容，列表与详情都点亮同一个入口
-	return a === "/blog" && (curPath.startsWith("/blog/") || curPath.includes("/ai-news"));
+	return a === "/blog" && (curPath.startsWith("/blog") || curPath.includes("/ai-news") || curPath.startsWith("/topics"));
 };
 
 /** DSH 专题：博客与快讯合并为一个入口。 */
