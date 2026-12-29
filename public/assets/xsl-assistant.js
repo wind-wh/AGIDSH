@@ -18,7 +18,7 @@
   var script = document.currentScript;
   var ROLLOUT = Number((script && script.dataset.rollout) || 100);
   var ASSETS = '/assets/xiaoshenlan/';
-  var ASSET_V = '?v=20261229-thinkgif';
+  var ASSET_V = '?v=20261229-allgif';
   var STORE_SESSIONS = 'xsl.sessions.v1';
   var STORE_TIP = 'xsl.tip.v1';
   var STORE_CLIENT = 'xsl.client.v1';
@@ -327,7 +327,7 @@
   var HTML = '<h2 class="sr">AI 助手小深蓝</h2>'
     + '<button type="button" class="tip" hidden></button>'
     + '<button type="button" class="launch" aria-expanded="false" aria-controls="xsl-panel" aria-label="打开 AI 助手小深蓝">'
-    + '<img src="' + ASSETS + 'idle.webp' + ASSET_V + '" alt="" width="84" height="96" decoding="async" onerror="this.parentNode.classList.add(\'noimg\')">'
+    + '<img src="' + ASSETS + 'idle.gif' + ASSET_V + '" alt="" width="84" height="96" decoding="async" onerror="this.parentNode.classList.add(\'noimg\')">'
     + '<span class="dot" hidden></span><span class="busy" hidden></span></button>'
     + '<section class="p panel" id="xsl-panel" role="dialog" aria-label="小深蓝 · 社区插件助手（非官方）" hidden>'
     + '<header class="head"><span class="ava"><img src="' + ASSETS + 'avatar.webp" alt="" width="40" height="40" decoding="async"></span>'
@@ -354,9 +354,7 @@
     launchImg = $('.launch img');
 
   function setMood(name) {
-    var mood = name || 'idle';
-    var ext = mood === 'thinking' ? 'gif' : 'webp';
-    var src = ASSETS + mood + '.' + ext + ASSET_V;
+    var src = ASSETS + (name || 'idle') + '.gif' + ASSET_V;
     if (launchImg && launchImg.getAttribute('src') !== src) launchImg.setAttribute('src', src);
   }
 
@@ -437,7 +435,7 @@
     return '<span class="ava"><img src="' + ASSETS + 'avatar.webp" alt="" width="28" height="28" decoding="async"></span><div class="bd">' + inner + '</div>';
   }
   function renderEmpty() {
-    thread.innerHTML = '<li class="empty"><img src="' + ASSETS + 'idle.webp' + ASSET_V + '" alt="" width="105" height="120" loading="lazy" decoding="async">'
+    thread.innerHTML = '<li class="empty"><img src="' + ASSETS + 'idle.gif' + ASSET_V + '" alt="" width="105" height="120" loading="lazy" decoding="async">'
       + '<p class="hi">' + bi('嗨呀，我是小深蓝，社区养的一条蓝色大肥鱼', 'Hi, I’m 小深蓝 — a little blue fish raised by this community') + '</p>'
       + '<p class="sub">' + bi('想找插件、问用法，或者让我帮你挑一个？我边吃白饭边按目录里的真实收录来答', 'Looking for a plugin, asking how something works, or want a pick? I’ll fish it out from the real catalog') + '</p>'
       + '<div class="chips">' + SUGGESTIONS.map(function (s) {
