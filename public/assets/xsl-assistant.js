@@ -704,6 +704,12 @@
   }
 
   var lastFocus = null;
+  var historyLoaded = false;
+  function ensureServerHistory() {
+    if (historyLoaded) return;
+    historyLoaded = true;
+    loadServerSessions();
+  }
   function open() {
     if (panel.classList.contains('on')) return;
     lastFocus = document.activeElement;
@@ -715,6 +721,7 @@
     launch.setAttribute('aria-expanded', 'true');
     requestAnimationFrame(function () { panel.classList.add('on'); });
     track('xsl_panel_open', {});
+    ensureServerHistory();
     input.focus({ preventScroll: true });
   }
   function close(restoreFocus) {
@@ -906,7 +913,7 @@
     setStatus('idle');
     setBusy(false);
     renderSession();
-    loadServerSessions();
+    // V1.60.0 D6：/api/chat-history 延迟到用户首次打开助手面板时再请求，避免每次页面访问（含蜘蛛）触发无效会话查询。
     fitViewport();
     startQuoteCycle();
     window.__xslOpen = open;

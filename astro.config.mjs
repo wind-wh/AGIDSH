@@ -39,7 +39,7 @@ export default defineConfig({
 				directory: "./uploads",
 				baseUrl: "/_emdash/api/media/file",
 			}),
-			plugins: [analyticsHub()],
+			plugins: [analyticsHub(), { id: "agidsh-seo-schema", format: "native", entrypoint: new URL("./src/plugins/agidsh-seo-schema.ts", import.meta.url).pathname }],
 		}),
 	],
 	devToolbar: { enabled: false },

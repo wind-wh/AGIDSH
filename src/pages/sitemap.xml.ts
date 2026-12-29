@@ -61,7 +61,9 @@ export const GET: APIRoute = async () => {
 	// 作者页不进 sitemap（华哥定）：作者档案是聚合视图，插件详情页才是内容主体。
 	// 作者页另带 noindex,follow，避免移出 sitemap 后仍被搜索引擎索引。
 	const realDate = (e: any) => {
-		const raw = e?.data?.dateModified || e?.data?.datePublished || e?.publishedAt || e?.updatedAt;
+		// V1.60.0：emdash 内容条目的真实发布日落在 e.data.publishedAt；e.data.updatedAt 为批量导入时间，不代表页面修订，故不采用。
+		const d0 = e?.data || e || {};
+		const raw = d0.dateModified || d0.datePublished || d0.publishedAt || e?.publishedAt;
 		const d = raw ? new Date(raw) : null;
 		return d && !Number.isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : undefined;
 	};

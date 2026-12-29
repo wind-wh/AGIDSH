@@ -4,7 +4,7 @@
  * 前提：站点根目录已托管 key 文件（`<key>.txt`，内容就是 key），脚本提交前会先自检该 URL 返回的 key 一致。
  * 用法：
  *   node scripts/indexnow-push.mjs --all          # 提交 sitemap 全部 URL（按 priority 排序，分批 ≤10000）
- *   node scripts/indexnow-push.mjs                 # 增量：只提交从未成功提交过的 URL（state 记录）
+ *   node scripts/indexnow-push.mjs                 # 增量：从未推过的 URL + lastmod 晚于上次推送时间的 URL（V1.60.0 水位）
  * 参数：--site（默认 https://www.agidsh.com 或 env INDEXNOW_SITE）/ --key（或 env INDEXNOW_KEY）
  *       --host（默认取 --site 的域名部分）/ --key-location / --sitemap / --state / --limit（默认 10000，单次提交条数）/ --endpoint / --dry-run
  */
@@ -74,8 +74,25 @@ let state = {};
 try {
 	state = JSON.parse(fs.readFileSync(STATE, "utf8"));
 } catch {}
-const todo = ALL ? ordered : ordered.filter((u) => !state[u]);
-console.log(`sitemap=${entries.length} 待提交=${todo.length} mode=${ALL ? "all" : "incremental"} endpoint=${ENDPOINT}${DRY ? " (dry-run)" : ""}`);
+// V1.60.0：state 记录推送时间；sitemap 提供真实 lastmod 的页面若在上次推送后发生修订，应重推一次。
+// 兼容旧 state 的字符串时间戳，也兼容 { pushedAt, lastmod } 对象形态。
+const lastmodByUrl = new Map(entries.filter((e) => e.lastmod).map((e) => [e.loc, e.lastmod]));
+const pushedAtOf = (v) => {
+	const raw = typeof v === "object" && v !== null ? v.pushedAt : v;
+	const t = Date.parse(raw || "");
+	return Number.isFinite(t) ? t : 0;
+};
+const isUpdated = (u) => {
+	const lm = lastmodByUrl.get(u);
+	const lt = Date.parse(lm || "");
+	if (!Number.isFinite(lt)) return false;
+	return lt > pushedAtOf(state[u]);
+};
+const todoSet = ALL
+	? new Set(ordered)
+	: new Set(ordered.filter((u) => !state[u] || isUpdated(u)));
+const todo = ordered.filter((u) => todoSet.has(u));
+console.log(`sitemap=${entries.length} 待提交=${todo.length} 修订重推=${ALL ? 0 : todo.filter(isUpdated).length} mode=${ALL ? "all" : "incremental"} endpoint=${ENDPOINT}${DRY ? " (dry-run)" : ""}`);
 if (!todo.length) {
 	console.log("nothing to submit");
 	process.exit(0);

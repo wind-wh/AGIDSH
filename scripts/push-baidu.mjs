@@ -7,10 +7,11 @@
  *   3) 单次批量超过当日剩余配额时，脚本会自动折半重试（按 remain 自适应）。
  * 用法：
  *   node scripts/push-baidu.mjs --all            # 推全部（按 priority 从高到低）
- *   node scripts/push-baidu.mjs                   # 增量：只推从未成功推过的 URL（sitemap lastmod 是构建日，不用于判变）
+ *   node scripts/push-baidu.mjs                   # 增量：未推过的 URL + lastmod 晚于上次推送时间的 URL
+ *   node scripts/push-baidu.mjs --dynamic         # V1.60.0 动态优先级队列：核心页 1.0 / 22 类目页 0.95 / 评测报告 0.9，7 天冷却
  * 参数：--site（站点源，默认 https://www.agidsh.com 或 env BAIDU_PUSH_SITE）/ --push-site（推送参数域名，默认从 site 去协议）
  *       --token（或 env BAIDU_PUSH_TOKEN）/ --sitemap（URL 或本地文件路径，默认 `${SITE}/sitemap.xml`）/ --state（默认 data/baidu-push-state.json）/ --limit（默认 2000）
- *       --max-batches（默认 5：一次运行最多连推几批，遇配额耗尽自动停，下轮增量继续）/ --dry-run
+ *       --max-batches（默认 5：一次运行最多连推几批，遇配额耗尽自动停，下轮增量继续）/ --dynamic / --cooldown-days（默认 7）/ --dry-run
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +33,8 @@ const STATE = val("state", path.join(process.cwd(), "data", "baidu-push-state.js
 // V1.44.0：sitemap 扩到 1.1 万条，默认 50 条/次要推 230 次 → 默认放大到 2000 条/批，并支持连续多批。
 const LIMIT = Math.max(1, Number(val("limit", "2000")) || 2000);
 const MAX_BATCHES = Math.max(1, Number(val("max-batches", "5")) || 5);
+const DYNAMIC = has("dynamic");
+const COOLDOWN_DAYS = Math.max(0, Number(val("cooldown-days", "7")) || 0);
 const ALL = has("all");
 const DRY = has("dry-run");
 
@@ -63,20 +66,49 @@ const entries = [];
 const re = /<url>\s*<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?(?:\s*<priority>([^<]+)<\/priority>)?/g;
 let m;
 while ((m = re.exec(sm.text))) {
-	entries.push({ loc: m[1].trim(), priority: Number(m[3] || "0.5") || 0 });
+	entries.push({ loc: m[1].trim(), lastmod: (m[2] || "").trim(), priority: Number(m[3] || "0.5") || 0 });
 }
-// 高优先级优先；同级保持 sitemap 原顺序（稳定排序）
+// V1.60.0 动态优先级：核心页 1.0 / 22 个可索引类目落地页 0.95 / L1 评测报告 0.9，其余沿用 sitemap priority。
+// 同级保持 sitemap 原顺序（稳定排序），保证新增 23 条 URL 在 10 条/天配额下优先进入队列。
+const CORE_PATHS = new Set([
+	"/", "/plugins/", "/plugins/all/", "/blog/", "/trace/", "/dsharness-guide/", "/evaluation/", "/l0/", "/start/",
+]);
+const effectivePriority = (e) => {
+	if (!DYNAMIC) return e.priority;
+	let path = "";
+	try { path = new URL(e.loc).pathname; } catch { return e.priority; }
+	if (CORE_PATHS.has(path)) return 1.0;
+	if (/^\/plugins\/category\/[^/]+\/$/.test(path)) return 0.95;
+	if (/^\/eval\/[^/]+\/$/.test(path)) return 0.9;
+	return e.priority;
+};
 const ordered = entries
-	.map((e, i) => ({ ...e, i }))
-	.sort((a, b) => (b.priority - a.priority) || (a.i - b.i))
+	.map((e, i) => ({ ...e, i, p: effectivePriority(e) }))
+	.sort((a, b) => (b.p - a.p) || (a.i - b.i))
 	.map(({ loc }) => loc);
+const lastmodByUrl = new Map(entries.filter((e) => e.lastmod).map((e) => [e.loc, e.lastmod]));
 
 let state = {};
 try {
 	state = JSON.parse(fs.readFileSync(STATE, "utf8"));
 } catch {}
-const todo = ALL ? ordered : ordered.filter((u) => !state[u]);
-console.log(`sitemap=${entries.length} 待推=${todo.length} mode=${ALL ? "all" : "incremental"} push-site=${PUSH_SITE} limit=${LIMIT} max-batches=${MAX_BATCHES}${DRY ? " (dry-run)" : ""}`);
+const pushedAtOf = (v) => {
+	const raw = typeof v === "object" && v !== null ? v.pushedAt : v;
+	const t = Date.parse(raw || "");
+	return Number.isFinite(t) ? t : 0;
+};
+const isUpdated = (u) => {
+	const lt = Date.parse(lastmodByUrl.get(u) || "");
+	return Number.isFinite(lt) && lt > pushedAtOf(state[u]);
+};
+const cooldownMs = COOLDOWN_DAYS * 86400e3;
+const todo = ALL ? ordered : ordered.filter((u) => {
+	const prev = state[u];
+	if (!prev) return true;
+	if (isUpdated(u)) return true;
+	return !(DYNAMIC && cooldownMs > 0 && Date.now() - pushedAtOf(prev) < cooldownMs);
+});
+console.log(`sitemap=${entries.length} 待推=${todo.length} mode=${ALL ? "all" : DYNAMIC ? "dynamic" : "incremental"} cooldownDays=${DYNAMIC ? COOLDOWN_DAYS : 0} push-site=${PUSH_SITE} limit=${LIMIT} max-batches=${MAX_BATCHES}${DRY ? " (dry-run)" : ""}`);
 
 if (!todo.length) {
 	console.log("nothing to push");
