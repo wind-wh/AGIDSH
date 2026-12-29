@@ -1,25 +1,28 @@
 /**
- * 小深蓝 · 检索后端（旧站 stats/server.js 的 /api/search 移植 + 向量混合检索升级）
+ * 小深蓝 · 检索后端（全能助手 P0：统一多源语料 + BM25 + 向量 + RRF + 精排）
+ *
+ * 语料：data/xsl-corpus.json.gz（scripts/build-xsl-corpus.mjs 离线生成，11k 篇）
+ *   plugin / article / report / trouble / release / category
+ * 向量：data/xsl-embeddings.bin + json（scripts/embed-xsl-corpus.mjs 离线生成，BAAI/bge-m3 1024 维）
  *
  * 链路：
- *   1) BM25 检索层（retrieval.js，语料来自新站 SQLite 的 ec_plugins 中文条目）
- *   2) 向量检索层（离线 bge-m3 向量 data/xsl-embeddings.bin，查询时 SiliconFlow 现算问题向量）
- *   3) RRF 融合两路召回 → 硅基流动 BAAI/bge-reranker-v2-m3 精排 → 12 条
- *   4) 任一外部依赖失败自动降级（向量失败退化为纯 BM25；精排失败按融合顺序展示）
- *   5) 5 分钟查询缓存 + 三层防刷
+ *   1) BM25 检索层（retrieval.js，全量语料）
+ *   2) 向量检索层（离线 bge-m3 向量，查询时 SiliconFlow 现算问题向量）
+ *   3) RRF 融合 → 硅基流动 BAAI/bge-reranker-v2-m3 精排 → 按源配额输出
+ *   4) 任一外部依赖失败自动降级（向量失败退化为纯 BM25；精排失败按融合顺序）
+ *   5) 兼容旧 /api/search：retrievePlugins() = retrieveCorpus(sources=["plugin"])
  */
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 // @ts-ignore 旧站预处理 JS，已改为 ESM 导出
 import { BM25Index } from "./retrieval.js";
-import { catLabel, kindLabel } from "../../utils/categories";
 
-const RECALL_TOPN = 20;
-const RERANK_TOPN = 24;
+const RECALL_TOPN = 120;
+const RERANK_CANDIDATES = 32;
 const FINAL_TOPN = 12;
 const RRF_K = 60;
-const INTRO_CHARS = 400;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const RERANK_TIMEOUT_MS = parseInt(process.env.RERANK_TIMEOUT_MS || "6000", 10);
 const RERANK_BASE = process.env.RERANK_BASE || "https://api.siliconflow.cn/v1";
@@ -27,10 +30,21 @@ const RERANK_MODEL = process.env.RERANK_MODEL || "BAAI/bge-reranker-v2-m3";
 const EMBED_BASE = process.env.EMBED_BASE || RERANK_BASE;
 const EMBED_MODEL = process.env.EMBED_MODEL || "BAAI/bge-m3";
 const EMBED_TIMEOUT_MS = parseInt(process.env.EMBED_TIMEOUT_MS || "5000", 10);
-const EMBED_CACHE_MAX = 500;
+const EMBED_CACHE_MAX = 2000;
 
-const catLabelOf = (c: string) => catLabel(c, "zh-CN");
-const kindLabelOf = (k: string) => kindLabel(k, "zh-CN");
+export type CorpusSource = "plugin" | "article" | "report" | "trouble" | "release" | "category";
+
+export type CorpusDoc = {
+	id: string;
+	source: CorpusSource;
+	slug: string;
+	title: string;
+	text: string;
+	url: string;
+	meta: any;
+};
+
+export type CorpusHit = CorpusDoc & { ai_score?: number | null; ai_reason?: string };
 
 export type Candidate = {
 	slug: string;
@@ -47,20 +61,21 @@ export type Candidate = {
 	ai_reason?: string;
 };
 
-type VectorIndex = {
+type VectorStore = {
 	model: string;
 	dim: number;
 	count: number;
 	data: Float32Array;
-	bySlug: Map<string, number>;
+	byId: Map<string, number>;
 };
 
 type RateEntry = { burst: number[]; minute: number[]; day: number[] };
 
 type XslState = {
-	retriever: { index: any; docs: Candidate[] } | null;
-	retrieverPromise: Promise<{ index: any; docs: Candidate[] }> | null;
-	vectors: VectorIndex | null;
+	corpus: CorpusDoc[] | null;
+	bm25: any | null;
+	corpusPromise: Promise<CorpusDoc[]> | null;
+	vectors: VectorStore | null;
 	vectorsTried: boolean;
 	embedCache: Map<string, { ts: number; vec: Float32Array }>;
 	cache: Map<string, { ts: number; data: any }>;
@@ -73,8 +88,9 @@ const G = globalThis as any;
 const state: XslState =
 	G.__agidshXslState ||
 	(G.__agidshXslState = {
-		retriever: null,
-		retrieverPromise: null,
+		corpus: null,
+		bm25: null,
+		corpusPromise: null,
 		vectors: null,
 		vectorsTried: false,
 		embedCache: new Map(),
@@ -113,93 +129,89 @@ export function loadCredential(name: string): string {
 	return "";
 }
 
-function contentToPlain(raw: any): string {
-	if (!raw) return "";
+/* ---------------- 多源语料加载（离线产物） ---------------- */
+function corpusDir(): string {
+	return process.env.XSL_DATA_DIR || path.join(process.cwd(), "data");
+}
+
+function loadCorpusDocs(): CorpusDoc[] {
+	const dir = corpusDir();
+	const gz = path.join(dir, "xsl-corpus.json.gz");
+	const plain = path.join(dir, "xsl-corpus.json");
+	let raw = "";
 	try {
-		const blocks = typeof raw === "string" ? JSON.parse(raw) : raw;
-		if (!Array.isArray(blocks)) return "";
-		const parts: string[] = [];
-		for (const b of blocks) {
-			if (!b || !Array.isArray(b.children)) continue;
-			const t = b.children.map((c: any) => (c && typeof c.text === "string" ? c.text : "")).join("");
-			if (t.trim()) parts.push(t.trim());
-		}
-		return parts.join(" ").replace(/\s+/g, " ").trim();
-	} catch {
-		return "";
+		if (fs.existsSync(gz)) raw = zlib.gunzipSync(fs.readFileSync(gz)).toString("utf8");
+		else if (fs.existsSync(plain)) raw = fs.readFileSync(plain, "utf8");
+	} catch (e: any) {
+		console.warn("[xsl-search] 语料读取失败:", e && e.message ? e.message : e);
+	}
+	if (!raw) {
+		console.warn("[xsl-search] 语料不存在（data/xsl-corpus.json.gz），检索将为空");
+		return [];
+	}
+	try {
+		const j = JSON.parse(raw);
+		const docs = Array.isArray(j.docs) ? j.docs : [];
+		return docs.filter((d: any) => d && d.id && d.text);
+	} catch (e: any) {
+		console.warn("[xsl-search] 语料解析失败:", e && e.message ? e.message : e);
+		return [];
 	}
 }
 
-function buildRetriever(): { index: any; docs: Candidate[] } {
-	const t0 = Date.now();
-	const db = new DatabaseSync(findDbPath());
-	let rows: any[] = [];
-	try {
-		rows = db
-			.prepare(
-				"SELECT slug, repo, title, description, content, stars, categories, plugin_kind FROM ec_plugins WHERE locale = 'zh-CN' AND status = 'published' AND deleted_at IS NULL",
-			)
-			.all() as any[];
-	} finally {
-		try {
-			db.close();
-		} catch {}
-	}
-	const docs: Candidate[] = rows.map((r) => {
-		let cats: string[] = [];
-		try {
-			const parsed = JSON.parse(r.categories || "[]");
-			if (Array.isArray(parsed)) cats = parsed.map(String);
-		} catch {}
-		const catText = cats
-			.map((cc) => `${cc} ${catLabel(cc, "zh-CN")} ${catLabel(cc, "en")}`.toLowerCase())
-			.join(" ");
-		const full = contentToPlain(r.content);
-		return {
-			slug: String(r.slug || ""),
-			repo: String(r.repo || ""),
-			name: String(r.title || ""),
-			kind: String(r.plugin_kind || "plugin"),
-			stars: Number(r.stars) || 0,
-			description: String(r.description || ""),
-			categories: cats,
-			catText,
-			intro: full.slice(0, 400),
-			pluginClass: r.plugin_kind === "plugin" || r.plugin_kind === "skin" ? "native" : "other",
-		};
-	});
-	const index = new BM25Index(docs);
-	state.buildMs = Date.now() - t0;
-	try {
-		const s = index.stats();
-		console.log(`[xsl-search] BM25 built docs=${s.docs} terms=${s.terms} postings=${s.postings} build=${s.buildMs}ms`);
-	} catch {}
-	return { index, docs };
+function toBm25Doc(d: CorpusDoc) {
+	const m = d.meta || {};
+	return {
+		id: d.id,
+		name: d.title,
+		intro: d.text,
+		description: String(m.description || m.excerpt || ""),
+		repo: d.id + " " + String(m.repo || d.slug || ""),
+		catText: `${d.source} ${d.source === "plugin" ? "插件 工具" : d.source === "article" ? "文章 博客" : d.source === "report" ? "评测 报告 打分" : d.source === "trouble" ? "报错 排错 故障 手册" : d.source === "release" ? "版本 更新 发布" : "类目 分类"}` + " " + String(m.catText || ""),
+	};
 }
 
-function getRetriever(): Promise<{ index: any; docs: Candidate[] }> {
-	if (state.retriever) return Promise.resolve(state.retriever);
-	if (!state.retrieverPromise) {
-		state.retrieverPromise = Promise.resolve()
-			.then(() => buildRetriever())
-			.then((r) => {
-				state.retriever = r;
-				return r;
+function loadCorpus(): Promise<CorpusDoc[]> {
+	if (state.corpus && state.bm25) return Promise.resolve(state.corpus);
+	if (!state.corpusPromise) {
+		state.corpusPromise = Promise.resolve()
+			.then(() => {
+				const t0 = Date.now();
+				const docs = loadCorpusDocs();
+				const bm25Docs = docs.map(toBm25Doc);
+				state.bm25 = new BM25Index(bm25Docs);
+				state.corpus = docs;
+				state.buildMs = Date.now() - t0;
+				try {
+					const s = state.bm25.stats();
+					console.log(`[xsl-search] corpus loaded docs=${docs.length} terms=${s.terms} postings=${s.postings} build=${state.buildMs}ms`);
+				} catch {}
+				return docs;
 			})
 			.catch((e) => {
-				state.retrieverPromise = null;
+				state.corpusPromise = null;
 				throw e;
 			});
 	}
-	return state.retrieverPromise;
+	return state.corpusPromise;
+}
+
+/** 工具层/对话层可同步读取已加载的语料（未 warmup 时返回空数组）。 */
+export function getCorpus(): CorpusDoc[] {
+	return state.corpus || [];
+}
+
+/** 确保语料与 BM25 已加载（工具层使用）。 */
+export async function ensureCorpusReady(): Promise<void> {
+	await loadCorpus();
 }
 
 /* ---------------- 向量索引（离线矩阵 + 查询时现算） ---------------- */
-function loadVectors(): VectorIndex | null {
+function loadVectors(): VectorStore | null {
 	if (state.vectors) return state.vectors;
 	if (state.vectorsTried) return null;
 	state.vectorsTried = true;
-	const dir = process.env.XSL_EMBED_DIR || path.join(process.cwd(), "data");
+	const dir = corpusDir();
 	const metaPath = path.join(dir, "xsl-embeddings.json");
 	const binPath = path.join(dir, "xsl-embeddings.bin");
 	try {
@@ -209,17 +221,19 @@ function loadVectors(): VectorIndex | null {
 		}
 		const meta = JSON.parse(fs.readFileSync(metaPath, "utf8"));
 		const dim = Number(meta.dim) || 0;
+		const ids: string[] = Array.isArray(meta.ids) ? meta.ids : [];
 		const slugs: string[] = Array.isArray(meta.slugs) ? meta.slugs : [];
-		const count = slugs.length;
+		const count = ids.length || slugs.length;
 		const buf = fs.readFileSync(binPath);
 		if (!dim || !count || buf.length !== count * dim * 4) {
 			console.warn(`[xsl-search] 向量索引尺寸不符 count=${count} dim=${dim} bytes=${buf.length}`);
 			return null;
 		}
 		const data = new Float32Array(buf.buffer, buf.byteOffset, count * dim);
-		const bySlug = new Map<string, number>();
-		slugs.forEach((s, i) => bySlug.set(s, i));
-		const vi: VectorIndex = { model: String(meta.model || EMBED_MODEL), dim, count, data, bySlug };
+		const byId = new Map<string, number>();
+		if (ids.length) ids.forEach((s, i) => byId.set(s, i));
+		else slugs.forEach((s, i) => byId.set("plugin:" + s, i));
+		const vi: VectorStore = { model: String(meta.model || EMBED_MODEL), dim, count, data, byId };
 		state.vectors = vi;
 		console.log(`[xsl-search] vectors loaded count=${count} dim=${dim} model=${vi.model} bytes=${buf.length}`);
 		return vi;
@@ -272,7 +286,12 @@ async function embedQuery(query: string, apiKey: string): Promise<{ vec: Float32
 	}
 }
 
-async function vectorRecall(query: string, docs: Candidate[], apiKey: string): Promise<{ hits: { idx: number; score: number }[]; used: boolean; error?: string }> {
+async function vectorRecall(
+	query: string,
+	docs: CorpusDoc[],
+	apiKey: string,
+	limit: number,
+): Promise<{ hits: { idx: number; score: number }[]; used: boolean; error?: string }> {
 	const vi = loadVectors();
 	if (!vi) return { hits: [], used: false, error: "no-index" };
 	if (!apiKey) return { hits: [], used: false, error: "no-key" };
@@ -280,10 +299,10 @@ async function vectorRecall(query: string, docs: Candidate[], apiKey: string): P
 	if (!er.vec) return { hits: [], used: false, error: er.error || "embed-failed" };
 	const q = er.vec;
 	if (q.length !== vi.dim) return { hits: [], used: false, error: `dim mismatch ${q.length} vs ${vi.dim}` };
-	const { data, dim, bySlug } = vi;
+	const { data, dim, byId } = vi;
 	const scored: { idx: number; score: number }[] = [];
 	for (let i = 0; i < docs.length; i++) {
-		const row = bySlug.get(docs[i].slug);
+		const row = byId.get(docs[i].id);
 		if (row === undefined) continue;
 		const off = row * dim;
 		let dot = 0;
@@ -291,22 +310,14 @@ async function vectorRecall(query: string, docs: Candidate[], apiKey: string): P
 		scored.push({ idx: i, score: dot });
 	}
 	scored.sort((a, b) => b.score - a.score);
-	return { hits: scored.slice(0, RECALL_TOPN), used: true };
+	return { hits: scored.slice(0, limit), used: true };
 }
 
-function clipIntro(text: string, max: number): string {
-	const s = String(text || "").trim();
-	if (s.length <= max) return s;
-	const cut = s.slice(0, max);
-	const m = cut.match(/[\s\S]*[。！？!?；;]/);
-	if (m && m[0].length >= max * 0.5) return m[0].trim();
-	return cut.trim();
-}
-
+/* ---------------- 插件兼容视图 ---------------- */
 export function candidateDoc(p: Candidate, i: number): string {
-	const catsZh = (p.categories || []).map(catLabelOf).join("/");
-	const base = `${i + 1}. ${p.repo} (⭐${p.stars}, ${kindLabelOf(p.kind)}, [${catsZh}]): ${(p.description || "").slice(0, 80)}`;
-	return p.intro ? `${base}\n   介绍: ${clipIntro(p.intro, INTRO_CHARS)}` : base;
+	const catsZh = (p.categories || []).join("/");
+	const base = `${i + 1}. ${p.repo} (⭐${p.stars}, ${p.kind}, [${catsZh}]): ${(p.description || "").slice(0, 80)}`;
+	return p.intro ? `${base}\n   介绍: ${p.intro.slice(0, 400)}` : base;
 }
 
 export function toPluginCard(p: Candidate) {
@@ -324,9 +335,26 @@ export function toPluginCard(p: Candidate) {
 	};
 }
 
-async function rerankCandidates(query: string, candidates: Candidate[], apiKey: string, topN: number = FINAL_TOPN) {
-	if (!candidates.length) return { list: [] as Candidate[], degraded: false, error: "" };
-	const documents = candidates.map((p, i) => candidateDoc(p, i));
+function candidateFromCorpusDoc(d: CorpusDoc): Candidate {
+	const m = d.meta || {};
+	return {
+		slug: d.slug,
+		repo: String(m.repo || ""),
+		name: d.title,
+		kind: String(m.kind || "plugin"),
+		stars: Number(m.stars) || 0,
+		description: String(m.description || ""),
+		categories: Array.isArray(m.categories) ? m.categories.map(String) : [],
+		catText: String(m.catText || ""),
+		intro: String(m.intro || ""),
+		pluginClass: String(m.pluginClass || "other"),
+	};
+}
+
+/* ---------------- 精排（通用：任意语料文档） ---------------- */
+async function rerankDocs(query: string, docs: CorpusDoc[], apiKey: string, topN: number): Promise<{ list: CorpusHit[]; degraded: boolean; error: string }> {
+	if (!docs.length) return { list: [], degraded: false, error: "" };
+	const documents = docs.map((d) => `${d.title}: ${String(d.text || "").slice(0, 700)}`);
 	const url = String(RERANK_BASE).replace(/\/+$/, "") + "/rerank";
 	const ctrl = new AbortController();
 	const timer = setTimeout(() => ctrl.abort(), RERANK_TIMEOUT_MS);
@@ -342,15 +370,15 @@ async function rerankCandidates(query: string, candidates: Candidate[], apiKey: 
 		const j = JSON.parse(text);
 		const results = Array.isArray(j.results) ? j.results : [];
 		if (!results.length) throw new Error("空结果");
-		const out: Candidate[] = [];
+		const out: CorpusHit[] = [];
 		const seen = new Set<string>();
 		for (const r of results) {
 			const idx = Number(r.index);
-			const p = candidates[idx];
-			if (!p || seen.has(p.slug)) continue;
-			seen.add(p.slug);
+			const d = docs[idx];
+			if (!d || seen.has(d.id)) continue;
+			seen.add(d.id);
 			const sc = Number(r.relevance_score);
-			out.push({ ...p, ai_score: Number.isFinite(sc) ? sc : null, ai_reason: "" });
+			out.push({ ...d, ai_score: Number.isFinite(sc) ? sc : null, ai_reason: "" });
 			if (out.length >= topN) break;
 		}
 		if (!out.length) throw new Error("结果里没有可识别的候选");
@@ -358,12 +386,158 @@ async function rerankCandidates(query: string, candidates: Candidate[], apiKey: 
 	} catch (e: any) {
 		const msg = String((e && e.message) || e);
 		console.warn("[xsl-search] rerank 失败:", msg);
-		return { list: candidates.slice(0, topN), degraded: true, error: msg };
+		return { list: docs.slice(0, topN).map((d) => ({ ...d, ai_score: null })), degraded: true, error: msg };
 	} finally {
 		clearTimeout(timer);
 	}
 }
 
+const DEFAULT_FINAL_CAPS: Record<string, number> = { plugin: 4, article: 2, report: 2, trouble: 2, release: 2, category: 2 };
+
+export type RetrieveCorpusOptions = {
+	sources?: CorpusSource[];
+	finalTopN?: number;
+	useVector?: boolean;
+	useRerank?: boolean;
+	perSource?: Partial<Record<CorpusSource, number>>;
+};
+
+export interface RetrieveCorpusOutcome {
+	list: CorpusHit[];
+	degraded: boolean;
+	meta: {
+		bm25: number;
+		vector: number;
+		vector_ok: boolean;
+		vector_error?: string;
+		candidates: number;
+		rerank_degraded: boolean;
+		rerank_error?: string;
+		model: string;
+		elapsed_ms: number;
+	};
+}
+
+/** 多源检索：BM25 + 向量 RRF → 精排 → 按源配额。 */
+export async function retrieveCorpus(query: string, opts: RetrieveCorpusOptions = {}): Promise<RetrieveCorpusOutcome> {
+	const t0 = Date.now();
+	const docs = await loadCorpus();
+	const q = String(query || "").trim();
+	const finalTopN = Math.max(1, Math.min(20, opts.finalTopN || 8));
+	const sourceFilter = opts.sources && opts.sources.length ? new Set<CorpusSource>(opts.sources) : null;
+	const apiKey = loadCredential("SILICONFLOW_API_KEY");
+
+	let bmHits: { idx: number; score: number }[] = [];
+	if (state.bm25 && q) {
+		bmHits = state.bm25.search(q, RECALL_TOPN) as { idx: number; score: number }[];
+		if (sourceFilter) bmHits = bmHits.filter((h) => docs[h.idx] && sourceFilter.has(docs[h.idx].source));
+	}
+
+	let vecHits: { idx: number; score: number }[] = [];
+	let vecOk = false;
+	let vecErr = "";
+	if (opts.useVector !== false && q) {
+		const vr = await vectorRecall(q, docs, apiKey, RECALL_TOPN);
+		vecOk = vr.used;
+		if (!vr.used) vecErr = vr.error || "unavailable";
+		vecHits = vr.hits;
+		if (sourceFilter) vecHits = vecHits.filter((h) => docs[h.idx] && sourceFilter.has(docs[h.idx].source));
+	}
+
+	// RRF 融合
+	const fused = new Map<number, number>();
+	const addList = (hits: { idx: number }[]) => {
+		hits.forEach((h, rank) => {
+			if (h.idx < 0 || h.idx >= docs.length) return;
+			fused.set(h.idx, (fused.get(h.idx) || 0) + 1 / (RRF_K + rank + 1));
+		});
+	};
+	addList(bmHits);
+	if (vecOk) addList(vecHits);
+
+	let rankedIdx = [...fused.entries()].sort((a, b) => b[1] - a[1]).map(([idx]) => idx);
+	if (!rankedIdx.length && bmHits.length) rankedIdx = bmHits.map((h) => h.idx);
+
+	// 候选池：按每源预配额（最终配额 × 3）截 RERANK_CANDIDATES
+	const caps: Record<string, number> = { ...DEFAULT_FINAL_CAPS, ...(opts.perSource || {}) };
+	const singleSource = sourceFilter && sourceFilter.size === 1;
+	const preCaps: Record<string, number> = {};
+	for (const k of Object.keys(caps)) preCaps[k] = singleSource ? RERANK_CANDIDATES : Math.max(4, caps[k] * 3);
+	const preCnt: Record<string, number> = {};
+	let candIdx: number[] = [];
+	for (const idx of rankedIdx) {
+		const d = docs[idx];
+		if (!d) continue;
+		const cap = preCaps[d.source] ?? 4;
+		if ((preCnt[d.source] || 0) >= cap) continue;
+		preCnt[d.source] = (preCnt[d.source] || 0) + 1;
+		candIdx.push(idx);
+		if (candIdx.length >= RERANK_CANDIDATES) break;
+	}
+	const candidates = candIdx.map((i) => docs[i]).filter(Boolean);
+
+	let list: CorpusHit[] = [];
+	let degraded = false;
+	let rerankErr = "";
+	if (candidates.length && opts.useRerank !== false) {
+		if (!apiKey) {
+			degraded = true;
+			rerankErr = "重排序未配置";
+			list = candidates.map((d) => ({ ...d, ai_score: null }));
+		} else {
+			const rr = await rerankDocs(q, candidates, apiKey, RERANK_CANDIDATES);
+			list = rr.list;
+			degraded = rr.degraded;
+			rerankErr = rr.error;
+		}
+	} else if (candidates.length && opts.useRerank === false) {
+		degraded = true;
+		list = candidates.map((d) => ({ ...d, ai_score: null }));
+	}
+
+	if (singleSource) {
+		list = list.slice(0, finalTopN);
+	} else {
+		// 保证多样性：按源配额挑选
+		const picked: CorpusHit[] = [];
+		const cnt: Record<string, number> = {};
+		for (const item of list) {
+			const cap = caps[item.source] ?? 2;
+			if ((cnt[item.source] || 0) >= cap) continue;
+			picked.push(item);
+			cnt[item.source] = (cnt[item.source] || 0) + 1;
+			if (picked.length >= finalTopN) break;
+		}
+		// 配额限制导致不足时，按原序补足
+		if (picked.length < finalTopN) {
+			const seen = new Set(picked.map((x) => x.id));
+			for (const item of list) {
+				if (seen.has(item.id)) continue;
+				picked.push(item);
+				if (picked.length >= finalTopN) break;
+			}
+		}
+		list = picked;
+	}
+
+	return {
+		list,
+		degraded,
+		meta: {
+			bm25: bmHits.length,
+			vector: vecHits.length,
+			vector_ok: vecOk,
+			vector_error: vecErr || undefined,
+			candidates: candidates.length,
+			rerank_degraded: degraded,
+			rerank_error: rerankErr || undefined,
+			model: RERANK_MODEL,
+			elapsed_ms: Date.now() - t0,
+		},
+	};
+}
+
+/* ---------------- 旧接口兼容：插件专用检索 ---------------- */
 export interface RetrieveOutcome {
 	list: Candidate[];
 	degraded: boolean;
@@ -380,76 +554,19 @@ export interface RetrieveOutcome {
 	};
 }
 
-/** 混合召回 + 精排，供 /api/search 与对话接口共用。 */
+/** 旧 /api/search 与对话旧链路用：只查 plugin 源，返回 Candidate 形态。 */
 export async function retrievePlugins(
 	query: string,
 	opts: { finalTopN?: number; useVector?: boolean; useRerank?: boolean } = {},
 ): Promise<RetrieveOutcome> {
-	const t0 = Date.now();
-	const finalTopN = Math.max(1, Math.min(20, opts.finalTopN || FINAL_TOPN));
-	const apiKey = loadCredential("SILICONFLOW_API_KEY");
-	const { index, docs } = await getRetriever();
-	const bm = index.search(query, RECALL_TOPN) as { idx: number; score: number }[];
-
-	let vectorHits: { idx: number; score: number }[] = [];
-	let vectorOk = false;
-	let vectorErr = "";
-	if (opts.useVector !== false) {
-		const vr = await vectorRecall(query, docs, apiKey);
-		vectorHits = vr.hits;
-		vectorOk = vr.used;
-		if (!vr.used) vectorErr = vr.error || "unavailable";
-	}
-
-	// RRF 融合：BM25 召回 + 向量召回各自排名折损相加
-	const fused = new Map<number, number>();
-	const addList = (hits: { idx: number }[]) => {
-		hits.forEach((h, rank) => {
-			if (h.idx < 0 || h.idx >= docs.length) return;
-			fused.set(h.idx, (fused.get(h.idx) || 0) + 1 / (RRF_K + rank + 1));
-		});
-	};
-	addList(bm);
-	if (vectorOk) addList(vectorHits);
-	let candidates = [...fused.entries()]
-		.sort((a, b) => b[1] - a[1])
-		.slice(0, RERANK_TOPN)
-		.map(([idx]) => docs[idx])
-		.filter(Boolean);
-	if (!candidates.length && bm.length) candidates = bm.map((h) => docs[h.idx]).filter(Boolean).slice(0, RERANK_TOPN);
-
-	let list: Candidate[] = candidates.slice(0, finalTopN);
-	let degraded = false;
-	let rerankErr = "";
-	if (candidates.length && opts.useRerank !== false) {
-		if (!apiKey) {
-			degraded = true;
-			rerankErr = "重排序未配置";
-		} else {
-			const rr = await rerankCandidates(query, candidates, apiKey, finalTopN);
-			list = rr.list;
-			degraded = rr.degraded;
-			rerankErr = rr.error;
-		}
-	} else if (candidates.length && opts.useRerank === false) {
-		degraded = true;
-	}
-
-	return {
-		list,
-		degraded,
-		meta: {
-			bm25: bm.length,
-			vector: vectorHits.length,
-			vector_ok: vectorOk,
-			vector_error: vectorErr || undefined,
-			candidates: candidates.length,
-			rerank_degraded: degraded,
-			rerank_error: rerankErr || undefined,
-			model: RERANK_MODEL,
-			elapsed_ms: Date.now() - t0,
-		},
-	};
+	const out = await retrieveCorpus(query, {
+		sources: ["plugin"],
+		finalTopN: opts.finalTopN || FINAL_TOPN,
+		useVector: opts.useVector,
+		useRerank: opts.useRerank,
+	});
+	const list: Candidate[] = out.list.map((h) => ({ ...candidateFromCorpusDoc(h), ai_score: h.ai_score ?? null, ai_reason: "" }));
+	return { list, degraded: out.degraded, meta: out.meta };
 }
 
 /* ---------------- 防刷（沿用旧站阈值，进程内计数） ---------------- */
@@ -558,12 +675,12 @@ export async function handleXslSearch(rawQuery: any, ip: string): Promise<XslRes
 	return { status: 200, body: data };
 }
 
-/** 启动预热：进程启动后由 middleware 首次页面请求触发一次，提前把 BM25 索引与向量矩阵读好。 */
+/** 启动预热：提前把语料 BM25 索引与向量矩阵读好（不在请求路径重建）。 */
 export function warmupXsl(): void {
 	if (G.__agidshXslWarmed) return;
 	G.__agidshXslWarmed = true;
 	const t0 = Date.now();
-	getRetriever()
+	loadCorpus()
 		.then(() => {
 			loadVectors();
 			console.log(`[xsl-search] warmup done in ${Date.now() - t0}ms`);

@@ -75,14 +75,17 @@
   }
 
   var SUGGESTIONS = [
-    ['桌面客户端', 'Desktop app', 'I want a desktop app for DSH'],
-    ['浏览器自动化', 'Browser automation', 'I want DSH to drive my browser for me'],
-    ['代码审查', 'Code review', 'I want DSH to review my code'],
-    ['视觉能力', 'Vision', 'Give DSH vision and image understanding']
+    ['找插件：桌面客户端', 'Plugin: desktop app', 'I want a desktop app for DSH'],
+    ['读评测：TRACE 怎么打分', 'Reports: TRACE scoring', 'TRACE 的分数是怎么算的？'],
+    ['查报错：npx 启动卡住', 'Troubleshoot: npx hangs', 'npx 启动卡住、下载很慢怎么办？'],
+    ['看版本：最近更新了什么', 'Releases: latest changes', '最近 DSH 更新了什么版本？'],
+    ['新手入门：从哪看起', 'Guide: where to start', '新手该从哪看起？'],
+    ['插件类目：有哪些分类', 'Categories: what are they', '站内有哪些插件类目？']
   ];
   var THINKING = [
     ['竖起鱼鳍听你说话…', 'Perking up my fins to listen…'],
     ['在插件池里游两圈…', 'Swimming a couple laps through the plugin pond…'],
+    ['翻翻评测报告，核对一下日期…', 'Checking the evaluation reports and dates…'],
     ['咽下两口白饭，认真核对细节…', 'Chewing two bites of rice while checking the details…']
   ];
 
@@ -321,6 +324,11 @@
     '.hist button{background:#ffffff!important;border:2px solid #000000!important;box-shadow:2px 2px 0 #000000!important;color:#000000!important;font-weight:800!important}',
     '.hist button:hover{background:#ffe66d!important}',
     '@media (max-width:575px){.launch{width:72px!important;height:82px!important;box-shadow:none!important;filter:drop-shadow(3px 3px 0 #ff6b6b)!important}.panel{left:0;right:0;bottom:0;width:100%;height:min(calc(var(--xsl-vh,100vh) * .72),560px);border-radius:0!important;border-width:3px 0 0 0!important;box-shadow:0 -4px 0 #ff6b6b!important}}',
+    '.ai-tag{display:inline-block;margin:0 0 6px;padding:1px 6px;border:2px solid #000000!important;background:#ffe66d!important;color:#000000!important;font-size:11px!important;font-weight:900!important;box-shadow:2px 2px 0 #000000!important;line-height:1.5!important;letter-spacing:.02em}',
+    '.src-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}',
+    '.src-chips a{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:2px solid #000000!important;background:#ffffff!important;color:#000000!important;font-size:12px!important;font-weight:800!important;text-decoration:none!important;box-shadow:2px 2px 0 #4ecdc4!important;max-width:100%}',
+    '.src-chips a:hover{background:#ffe66d!important;box-shadow:3px 3px 0 #ff6b6b!important}',
+    '.src-chips .src-k{font-size:10px!important;font-weight:900!important;background:#4ecdc4!important;border:1px solid #000000!important;padding:0 4px!important;flex:none}',
     '@media (prefers-reduced-motion:reduce){.launch,.p button,.panel{transition:none!important}.launch:hover,.p button:hover{transform:none!important}.empty img{animation:none}}'
   ].join('');
 
@@ -437,7 +445,7 @@
   function renderEmpty() {
     thread.innerHTML = '<li class="empty"><img src="' + ASSETS + 'idle.gif' + ASSET_V + '" alt="" width="105" height="120" loading="lazy" decoding="async">'
       + '<p class="hi">' + bi('嗨呀，我是小深蓝，社区养的一条蓝色大肥鱼', 'Hi, I’m 小深蓝 — a little blue fish raised by this community') + '</p>'
-      + '<p class="sub">' + bi('想找插件、问用法，或者让我帮你挑一个？我边吃白饭边按目录里的真实收录来答', 'Looking for a plugin, asking how something works, or want a pick? I’ll fish it out from the real catalog') + '</p>'
+      + '<p class="sub">' + bi('找插件、读评测、查报错、看版本、逛类目——我边吃白饭边按站内的真实收录来答', 'Find plugins, read reports, troubleshoot errors, check releases — all from real site content') + '</p>'
       + '<div class="chips">' + SUGGESTIONS.map(function (s) {
         return '<button type="button" data-q="' + esc(s[2]) + '">' + esc(pick(s[0], s[1])) + '</button>';
       }).join('') + '</div></li>';
@@ -471,12 +479,25 @@
   function msgBodyHtml(m, idx, streaming) {
     var text = m && m.text;
     if (text && typeof text === 'object') text = lang() === 'zh' ? (text.zh || '') : (text.en || '');
-    var html = '<div class="ans' + (streaming ? ' streaming' : '') + '"' + (idx >= 0 ? ' data-idx="' + idx + '"' : '') + '>' + mdHtml(text) + '</div>';
+    var html = (streaming ? '' : '<span class="ai-tag">' + bi('AI 生成', 'AI-generated') + '</span>')
+      + '<div class="ans' + (streaming ? ' streaming' : '') + '"' + (idx >= 0 ? ' data-idx="' + idx + '"' : '') + '>' + mdHtml(text) + '</div>';
     if (streaming) return html;
     var results = (m && m.results) || [];
     if (results.length) {
       var ranked = rankResults(results.slice());
       html += '<ol class="rows">' + ranked.map(function (r, i) { return card(r, i); }).join('') + '</ol>';
+    }
+    var srcs = (m && m.sources) || [];
+    if (srcs.length) {
+      var sLabel = { plugin: '插件', article: '文章', report: '评测', trouble: '报错', release: '版本', category: '类目' };
+      var sLabelEn = { plugin: 'Plugin', article: 'Blog', report: 'Report', trouble: 'Troubleshoot', release: 'Release', category: 'Category' };
+      html += '<div class="src-chips">' + srcs.map(function (s) {
+        var u = String(s.url || '');
+        if (u.charAt(0) !== '/') return '';
+        var t = String(s.title || '');
+        if (t.length > 22) t = t.slice(0, 22) + '\u2026';
+        return '<a href="' + esc(u) + '"><span class="src-k">' + esc(pick(sLabel[s.source] || '来源', sLabelEn[s.source] || 'Source')) + '</span>' + esc(t) + '</a>';
+      }).join('') + '</div>';
     }
     if (m && m.degraded) html += '<div class="note">' + bi('AI 精排暂时不可用，已按相关度展示', 'AI ranking is unavailable — showing results by relevance') + '</div>';
     if (m && m.msgid) html += feedbackHtml(m);
@@ -518,7 +539,7 @@
           if (m.role === 'user') return { role: 'usr', text: m.content };
           var meta = m.meta || {};
           return {
-            role: 'xsl', text: m.content, results: m.results || [], degraded: !!meta.degraded,
+            role: 'xsl', text: m.content, results: m.results || [], sources: meta.sources || [], intent: meta.intent || '', degraded: !!meta.degraded,
             msgid: m.id, rating: 0, fallback: !!meta.fallback
           };
         });
@@ -665,7 +686,7 @@
     } else {
       var results = res.results || [];
       var msg = {
-        role: 'xsl', text: res.text, results: results, degraded: !!res.degraded,
+        role: 'xsl', text: res.text, results: results, sources: res.sources || [], intent: res.intent || '', degraded: !!res.degraded,
         msgid: res.msgid || 0, rating: 0, fallback: !!res.fallback
       };
       cur.items.push(msg);
@@ -732,6 +753,8 @@
             scrollDown();
           } else if (ev.type === 'done') {
             res.results = ev.results || [];
+            res.sources = ev.sources || [];
+            res.intent = ev.intent || '';
             res.degraded = !!ev.degraded;
             res.msgid = ev.message_id || 0;
             res.fallback = !!ev.fallback;
