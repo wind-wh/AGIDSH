@@ -18,7 +18,7 @@
   var script = document.currentScript;
   var ROLLOUT = Number((script && script.dataset.rollout) || 100);
   var ASSETS = '/assets/xiaoshenlan/';
-  var ASSET_V = '?v=20261229-anim';
+  var ASSET_V = '?v=20261229-legsfix';
   var STORE_SESSIONS = 'xsl.sessions.v1';
   var STORE_TIP = 'xsl.tip.v1';
   var STORE_CLIENT = 'xsl.client.v1';
