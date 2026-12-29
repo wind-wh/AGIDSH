@@ -1,7 +1,7 @@
 {
-  "name": "emdash-trial",
-  "version": "0.0.3",
-  "private": true,
+  "name": "agidsh",
+  "version": "1.62.0",
+  "private": false,
   "type": "module",
   "emdash": {
     "label": "Starter",
@@ -23,6 +23,7 @@
     "validate:taxonomy": "node scripts/validate-taxonomy.mjs",
     "validate:starpool": "node scripts/validate-starpool.mjs",
     "validate:curation": "node scripts/validate-curation.mjs",
+    "validate:market-index": "node scripts/validate-market-index.mjs",
     "validate:evidence": "node scripts/validate-evidence.mjs",
     "validate:facts": "node scripts/validate-facts.mjs",
     "validate:copy": "node scripts/validate-copy.mjs",
@@ -50,5 +51,46 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10"
-  }
+  },
+  "description": "AGIDSH - 面向 DeepSeek Harness 的中文插件评测与导航站点源码",
+  "license": "SEE LICENSE IN LICENSES.md",
+  "homepage": "https://www.agidsh.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wind-wh/AGIDSH.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wind-wh/AGIDSH/issues"
+  },
+  "keywords": [
+    "agidsh",
+    "deepseek-harness",
+    "dsh",
+    "astro",
+    "emdash",
+    "plugin",
+    "evaluation"
+  ],
+  "author": {
+    "name": "AGIDSH 编辑部",
+    "email": "sand-li@foxmail.com"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "files": [
+    "src",
+    "scripts",
+    "public",
+    "seed",
+    "astro.config.mjs",
+    "emdash-env.d.ts",
+    "tsconfig.json",
+    "pnpm-workspace.yaml",
+    "LICENSE",
+    "LICENSES.md",
+    "NOTICE",
+    "LICENSE-CC-BY-NC-ND-4.0.txt"
+  ]
 }
