@@ -111,6 +111,143 @@ export function findDbPath(): string {
 	return path.join(process.cwd(), "data.db");
 }
 
+/* ---------------- 版本动态实时读取（dsh_releases，60s 缓存；避免助手引用过期版本） ---------------- */
+type LiveReleaseRow = {
+	version?: string;
+	tag?: string;
+	name?: string;
+	html_url?: string;
+	published_at?: string;
+	publishedAt?: string;
+	prerelease?: number | boolean;
+	intro_zh?: string;
+	introZh?: string;
+	sections_zh_json?: any;
+	sectionsZh?: any;
+};
+
+const LR: { at: number; rows: LiveReleaseRow[] } = ((globalThis as any).__agidshLiveReleases ||= { at: 0, rows: [] });
+
+function shanghaiDate(iso: any): string {
+	try {
+		return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(String(iso || "")));
+	} catch {
+		return String(iso || "").slice(0, 10);
+	}
+}
+
+function liveReleaseRows(): LiveReleaseRow[] {
+	if (LR.rows.length && Date.now() - LR.at < 60_000) return LR.rows;
+	let db: any = null;
+	try {
+		db = new DatabaseSync(findDbPath(), { readOnly: true });
+		let rows: LiveReleaseRow[] = [];
+		try {
+			rows = db
+				.prepare(
+					"SELECT version, tag, name, html_url, published_at, prerelease, intro_zh, sections_zh_json FROM dsh_releases ORDER BY published_at DESC, tag DESC LIMIT 50",
+				)
+				.all() as LiveReleaseRow[];
+		} catch {
+			rows = [];
+		}
+		if (!rows.length) {
+			try {
+				const fb = JSON.parse(fs.readFileSync(path.join(process.cwd(), "src", "data", "releases-fallback.json"), "utf8"));
+				const list = Array.isArray(fb?.releases) ? fb.releases : [];
+				rows = list.map((r: any) => ({
+					version: r.version,
+					tag: r.tag,
+					name: r.name,
+					html_url: r.htmlUrl || r.html_url,
+					published_at: r.publishedAt || r.published_at,
+					prerelease: r.prerelease ? 1 : 0,
+					intro_zh: r.introZh || r.intro_zh,
+					sections_zh_json: r.sectionsZh || r.sections_zh || [],
+				}));
+			} catch {}
+		}
+		LR.rows = rows;
+		LR.at = Date.now();
+		return rows;
+	} catch {
+		return LR.rows || [];
+	} finally {
+		try {
+			if (db) db.close();
+		} catch {}
+	}
+}
+
+function liveReleaseSections(raw: any): string {
+	try {
+		const secs = typeof raw === "string" ? JSON.parse(raw || "[]") : raw;
+		if (!Array.isArray(secs)) return "";
+		return secs
+			.map((s: any) => {
+				const items = Array.isArray(s?.items)
+					? s.items
+							.map((it: any) => (typeof it?.text === "string" ? it.text.trim() : ""))
+							.filter(Boolean)
+							.join("；")
+					: "";
+				return items ? `${s.title || s.key || "变更"}：${items}` : "";
+			})
+			.filter(Boolean)
+			.join(" ");
+	} catch {
+		return "";
+	}
+}
+
+/**
+ * 实时版本记录检索：直接读 dsh_releases（按发布日期倒序），不依赖离线语料。
+ * 问「最近/最新更新」→ 返回最新 limit 条；问具体版本号 → 该版本 + 最新 3 条（去重，仍按日期倒序）。
+ */
+export async function retrieveLiveReleases(query: string, limit = 10, _lang: "zh" | "en" = "zh"): Promise<CorpusHit[]> {
+	const rows = liveReleaseRows();
+	if (!rows.length) return [];
+	const items = rows.map((r): CorpusHit => {
+		const v = String(r.version || String(r.tag || "").replace(/^dsh-v?/i, "")).trim();
+		const rawPublished = String(r.published_at || r.publishedAt || "");
+		const date = shanghaiDate(rawPublished);
+		const pre = r.prerelease === true || Number(r.prerelease) === 1;
+		const intro = String(r.intro_zh || r.introZh || "").replace(/\s+/g, " ").trim();
+		const secs = liveReleaseSections(r.sections_zh_json ?? r.sectionsZh);
+		const text = [`版本 ${v}`, `发布日期 ${date}`, pre ? "预发布（prerelease）" : "正式版", intro, secs].filter(Boolean).join(" · ");
+		return {
+			id: "release:" + v,
+			source: "release",
+			slug: v,
+			title: `DSH ${v} 版本动态`,
+			text: text.slice(0, 900),
+			url: `/releases/#rel-${v.replace(/[^a-z0-9.-]/gi, "-")}`,
+			meta: { version: v, date, publishedAt: rawPublished, prerelease: pre },
+		};
+	});
+	const toks = Array.from(String(query || "").matchAll(/\d+\.\d+(?:\.\d+)?(?:-[a-z0-9.]+)?/gi)).map((m) => m[0].toLowerCase().replace(/^v/, ""));
+	if (toks.length) {
+		const matched = new Set<number>();
+		items.forEach((it, i) => {
+			const v = String(it.slug).toLowerCase();
+			if (toks.some((t) => v === t || v.startsWith(t + "-") || v.startsWith(t + "."))) matched.add(i);
+		});
+		if (matched.size) {
+			const picked: CorpusHit[] = [];
+			for (let i = 0; i < items.length && picked.length < limit; i++) {
+				if (matched.has(i) || picked.length < 3) picked.push(items[i]);
+			}
+			for (const i of matched) {
+				if (picked.length >= limit) break;
+				if (!picked.includes(items[i])) picked.push(items[i]);
+			}
+			picked.sort((a, b) => String(b.meta?.publishedAt || "").localeCompare(String(a.meta?.publishedAt || "")));
+			return picked.slice(0, limit);
+		}
+	}
+	return items.slice(0, limit);
+}
+
 export function loadCredential(name: string): string {
 	if (process.env[name]) return String(process.env[name]).trim();
 	const home = process.env.HOME || process.env.USERPROFILE || "";

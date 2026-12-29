@@ -27,6 +27,7 @@ const arg = (name, def) => {
 };
 const DB = arg("--db", process.env.EMDASH_DB_PATH || path.join(ROOT, "data.db"));
 const PLUGINS_JSON = arg("--plugins-json", "");
+const RELEASES_JSON = arg("--releases-json", "");
 const OUT = arg("--out", path.join(ROOT, "data", "xsl-corpus.json.gz"));
 
 function contentToPlain(raw) {
@@ -276,27 +277,48 @@ stats.plugin = pluginRows.length;
 /* ---------------- release ---------------- */
 {
 	let list = [];
-	const db = new DatabaseSync(DB, { readOnly: true });
-	try {
-		list = db
-			.prepare(
-				"SELECT tag, version, name, intro_zh, sections_zh_json, published_at, prerelease FROM dsh_releases ORDER BY published_at DESC, tag DESC LIMIT 15",
-			)
-			.all();
-	} catch {
-		list = [];
-	} finally {
+	if (RELEASES_JSON) {
 		try {
-			db.close();
-		} catch {}
+			const j = JSON.parse(fs.readFileSync(RELEASES_JSON, "utf8"));
+			list = Array.isArray(j) ? j : Array.isArray(j.rows) ? j.rows : [];
+		} catch {
+			list = [];
+		}
+	}
+	if (!list.length) {
+		const db = new DatabaseSync(DB, { readOnly: true });
+		try {
+			list = db
+				.prepare(
+					"SELECT tag, version, name, intro_zh, sections_zh_json, published_at, prerelease FROM dsh_releases ORDER BY published_at DESC, tag DESC LIMIT 50",
+				)
+				.all();
+		} catch {
+			list = [];
+		} finally {
+			try {
+				db.close();
+			} catch {}
+		}
 	}
 	if (!list.length) {
 		const fb = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/releases-fallback.json"), "utf8"));
-		list = (fb.releases || []).slice(0, 15);
+		list = (fb.releases || []).slice(0, 50);
 	}
+	list.sort((a, b) => String(b.published_at || b.publishedAt || "").localeCompare(String(a.published_at || a.publishedAt || "")));
+	const shDate = (iso) => {
+		try {
+			return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(String(iso || "")));
+		} catch {
+			return String(iso || "").slice(0, 10);
+		}
+	};
 	const { RELEASE_NOTES } = await import(pathToFileURL(path.join(ROOT, "src/data/release-notes.ts")).href);
 	for (const r of list) {
-		const version = String(r.version || "");
+		const version = String(r.version || String(r.tag || "").replace(/^dsh-v?/i, ""));
+		const rawPublished = String(r.published_at || r.publishedAt || "");
+		const date = shDate(rawPublished);
+		const pre = r.prerelease === true || Number(r.prerelease) === 1;
 		const note = RELEASE_NOTES[version] || null;
 		let sectionsText = "";
 		try {
@@ -311,7 +333,9 @@ stats.plugin = pluginRows.length;
 			}
 		} catch {}
 		const text = [
-			`DSH ${version}`,
+			`版本 ${version}`,
+			`发布日期 ${date}`,
+			pre ? "预发布（prerelease）" : "正式版",
 			r.name || "",
 			note ? note.headlineZh : "",
 			note && Array.isArray(note.factsZh) ? note.factsZh.join("；") : "",
@@ -330,8 +354,9 @@ stats.plugin = pluginRows.length;
 			meta: {
 				version,
 				tag: r.tag || "",
-				publishedAt: r.published_at || r.publishedAt || "",
-				prerelease: r.prerelease ? 1 : 0,
+				date,
+				publishedAt: rawPublished,
+				prerelease: pre ? 1 : 0,
 				headlineZh: note ? note.headlineZh : "",
 				factsZh: note && Array.isArray(note.factsZh) ? note.factsZh.slice(0, 6) : [],
 			},
