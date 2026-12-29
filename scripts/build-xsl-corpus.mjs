@@ -9,6 +9,7 @@
  *   trouble  src/data/troubleshooting.ts   TROUBLES
  *   release  dsh_releases（或 releases-fallback.json）前 15 条 + RELEASE_NOTES
  *   category src/data/taxonomy.ts          TAXONOMY_L2 + other
+ *   guide    src/data/guide/registry.ts      ONLINE_UNITS（36 个互动主题课：每单元 1 篇概览 + 每条 fact 1 篇）
  *
  * 用法：
  *   node scripts/build-xsl-corpus.mjs [--db data.db] [--plugins-json file] [--out data/xsl-corpus.json]
@@ -400,6 +401,101 @@ stats.plugin = pluginRows.length;
 		});
 	}
 	stats.category = cats.length;
+}
+
+/* ---------------- guide（指南互动课：每单元 1 篇概览 + 每条 fact 1 篇可引用事实） ---------------- */
+{
+	// registry.ts 用无扩展名的相对导入（./guide-ia），node 直接加载会 ERR_MODULE_NOT_FOUND；
+	// 单元文件本身只含 type-only 导入，可逐个直接加载。units/ 目录里的 36 个文件即全部在线单元。
+	const UNITS_DIR = path.join(ROOT, "src/data/guide/units");
+	const unitFiles = fs.readdirSync(UNITS_DIR).filter((f) => f.endsWith(".ts")).sort();
+	for (const f of unitFiles) {
+		const mod = await import(pathToFileURL(path.join(UNITS_DIR, f)).href);
+		const u = mod.UNIT;
+		if (!u || !u.meta) continue;
+		const m = u.meta || {};
+		const unitId = String(m.unitId || "");
+		if (!unitId) continue;
+		const canonical = String(m.canonical || "/dsharness-guide/");
+		const secTitle = String(m.sectionTitleZh || "");
+		const facts = Array.isArray(u.facts) ? u.facts : [];
+		const secText = (Array.isArray(u.doc) ? u.doc : [])
+			.map((d) =>
+				[d.heading, d.conclusionZh, d.appliesLine, (d.steps || []).join(" "), (d.commands || []).join(" "), (d.boundaries || []).join(" ")].filter(Boolean).join(" ")
+			)
+			.join(" · ");
+		const qaText = (Array.isArray(u.faq) ? u.faq : []).concat(Array.isArray(u.quiz) ? u.quiz : [])
+			.map((f) => [f.question, f.answer].filter(Boolean).join(" "))
+			.join(" · ");
+		const overview = [
+			m.title,
+			m.titleTag,
+			m.description,
+			secTitle,
+			(Array.isArray(u.quickFacts) ? u.quickFacts : []).map((q) => String(q.label || "") + " " + String(q.value || "")).join(" "),
+			secText,
+			qaText,
+		]
+			.filter(Boolean)
+			.join(" · ");
+		docs.push({
+			id: "guide:" + unitId,
+			source: "guide",
+			slug: unitId,
+			title: String(m.title || unitId),
+			text: overview,
+			url: canonical,
+			meta: {
+				description: String(m.description || "").slice(0, 160),
+				unitId,
+				section: m.section || "",
+				level: m.level || "",
+				canonical,
+				sectionTitleZh: secTitle,
+				factCount: facts.length,
+				baselineKeys: m.baselineKeys || [],
+			},
+		});
+		for (const f of facts) {
+			const fid = String(f.id || "");
+			if (!fid) continue;
+			docs.push({
+				id: "guide:" + unitId + "#" + fid,
+				source: "guide",
+				slug: unitId,
+				title: String(m.title || unitId) + " · " + fid,
+				text: [
+					m.title,
+					secTitle,
+					f.text,
+					"适用 " + (f.surface || "cross"),
+					"版本 " + (f.version || ""),
+					"核对日期 " + (f.verifiedAt || ""),
+					"证据类型 " + (f.evidenceType || ""),
+					"系统 " + (f.os || []).join("/"),
+				]
+					.filter(Boolean)
+					.join(" · "),
+				url: canonical + "#fact-" + fid,
+				meta: {
+					description: String(f.text || "").slice(0, 160),
+					unitId,
+					factId: fid,
+					section: m.section || "",
+					level: m.level || "",
+					canonical,
+					sourceUrl: f.sourceUrl || "",
+					sourcePath: f.sourcePath || "",
+					version: f.version || "",
+					verifiedAt: f.verifiedAt || "",
+					evidenceType: f.evidenceType || "",
+					surface: f.surface || "",
+					os: f.os || [],
+				},
+			});
+		}
+	}
+	stats.guide = docs.filter((d) => d.source === "guide").length;
 }
 
 /* ---------------- 写出 ---------------- */

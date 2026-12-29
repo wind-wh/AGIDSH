@@ -29,3 +29,10 @@ data.db*
 # Runtime artifacts (V1.34.0)
 pnpm-lock.yaml
 data/metrics/
+
+# 小深蓝语料与向量索引：派生产物，由服务器 pipeline/rebuild_corpus.sh 生成，不入库
+data/xsl-corpus.json
+data/xsl-corpus.json.gz
+data/xsl-embeddings.bin
+data/xsl-embeddings.json
+data/.xsl-embed-partial.*

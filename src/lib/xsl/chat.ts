@@ -45,14 +45,15 @@ const INTENT_SOURCES: Record<Intent, CorpusSource[] | null> = {
 	trouble: ["trouble"],
 	release: ["release"],
 	category: ["category"],
-	article: ["article"],
-	guide: ["article", "category", "release", "trouble", "plugin"],
+	article: ["article", "guide"],
+	guide: ["guide", "article", "category", "release", "trouble", "plugin"],
 };
 
 /** 多源意图的最终配额（未列出的源用 engine 默认值） */
 const INTENT_CAPS: Partial<Record<Intent, Partial<Record<CorpusSource, number>>>> = {
 	report: { report: 4, article: 3, plugin: 1 },
-	guide: { article: 3, category: 2, trouble: 2, release: 2, plugin: 1 },
+	article: { article: 3, guide: 3 },
+	guide: { guide: 4, article: 2, category: 1, trouble: 1, release: 1, plugin: 1 },
 };
 
 const REWRITE_HINT = /(它|他|她|这个|那个|这些|那些|上面|刚才|还有|然后|那么?|呢[?？]?$|\bit\b|\bthat\b|\bthis\b|\bthose\b|\bthem\b|\balso\b|what about)/i;
@@ -154,6 +155,7 @@ function keywordIntent(q: string): Intent {
 	if (/评测|trace|评分|得分|打分|实测|报告|evaluation|score|grade/i.test(t)) return "report";
 	if (/类目|分类|category|categories/i.test(t)) return "category";
 	if (/对比|区别|比较|\bvs\b|versus|compare/i.test(t)) return "compare";
+	if (/配置|怎么设置|如何设置|怎么安装|如何安装|怎么接入|如何接入|步骤|流程|机制|原理|术语|速查|命令|参数|字段|权限|定时|记忆|\bmcp\b|导入|插件开发|开发插件|seam|轮次/i.test(t)) return "guide";
 	if (/新手|入门|怎么开始|从哪里开始|从哪看起|怎么用这个站|getting started|beginner|\bstart\b/i.test(t)) return "guide";
 	if (/教程|文章|博客|专栏|专题|怎么看|讲解|原理|为什么|blog|article|guide/i.test(t)) return "article";
 	return "plugin";
@@ -230,6 +232,8 @@ function buildSystemPrompt(lang: "zh" | "en", hits: CorpusHit[], intent: Intent)
 							? "报错速查"
 							: s === "release"
 								? "版本记录"
+								: s === "guide"
+									? "指南课程"
 								: "类目页"
 			: s === "plugin"
 				? "Plugin catalog"
@@ -241,6 +245,8 @@ function buildSystemPrompt(lang: "zh" | "en", hits: CorpusHit[], intent: Intent)
 							? "Troubleshooting"
 							: s === "release"
 								? "Release note"
+								: s === "guide"
+									? "Guide lesson"
 								: "Category page";
 	const isRel = intent === "release";
 	const lines = hits.map((h, i) => {

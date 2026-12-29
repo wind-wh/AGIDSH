@@ -53,6 +53,38 @@ function readCorpus(p) {
 const corpus = readCorpus(CORPUS_PATH);
 let docs = corpus.docs || [];
 if (LIMIT > 0) docs = docs.slice(0, LIMIT);
+
+/* 增量模式：复用已有向量，只嵌入新增文档。
+ * 语料增量更新（新增指南单元 / 新评测 / 新文章）时不必整库重嵌。 */
+const INCREMENTAL = argv.includes("--incremental");
+let baseIds = null;
+let baseBuf = null;
+let baseDim = 0;
+if (INCREMENTAL && fs.existsSync(OUT_META) && fs.existsSync(OUT_BIN)) {
+	try {
+		const bm = JSON.parse(fs.readFileSync(OUT_META, "utf8"));
+		const bd = Number(bm.dim) || 0;
+		const bb = fs.readFileSync(OUT_BIN);
+		if (bm.model === MODEL && bd > 0 && Array.isArray(bm.ids) && bm.ids.length && bb.length === bm.ids.length * bd * 4) {
+			baseIds = bm.ids;
+			baseBuf = bb;
+			baseDim = bd;
+			console.log("[embed] 增量模式：复用已有 " + baseIds.length + " 条向量（dim=" + baseDim + "）");
+		}
+	} catch (e) {
+		console.warn("[embed] 增量模式读取旧索引失败，改为全量嵌入:", String(e && e.message ? e.message : e).slice(0, 120));
+	}
+}
+if (baseIds) {
+	const have = new Set(baseIds);
+	const before = docs.length;
+	docs = docs.filter((d) => !have.has(d.id));
+	console.log("[embed] 语料 " + before + " 条，其中新增待嵌 " + docs.length + " 条");
+}
+if (baseIds && docs.length === 0) {
+	dim = baseDim;
+	buf = Buffer.alloc(0);
+}
 const total = docs.length;
 console.log(`[embed] corpus docs=${total} model=${MODEL} batch=${BATCH}`);
 
@@ -163,19 +195,20 @@ while (i < total) {
 }
 
 /* 完成：写最终索引 */
-const ids = docs.map((d) => d.id);
+const ids = baseIds ? baseIds.concat(docs.map((d) => d.id)) : docs.map((d) => d.id);
+const finalBuf = baseBuf ? Buffer.concat([baseBuf, buf]) : buf;
 const meta = {
 	model: MODEL,
 	dim,
-	count: total,
+	count: ids.length,
 	built_at: new Date().toISOString(),
 	ids,
 	sources: corpus.sources || {},
 };
-fs.writeFileSync(OUT_BIN, buf);
+fs.writeFileSync(OUT_BIN, finalBuf);
 fs.writeFileSync(OUT_META, JSON.stringify(meta));
 try {
 	fs.unlinkSync(PARTIAL_META);
 	fs.unlinkSync(PARTIAL_BIN);
 } catch {}
-console.log(`[embed] done count=${total} dim=${dim} bin=${fs.statSync(OUT_BIN).size} bytes in ${Math.round((Date.now() - t0) / 1000)}s`);
+console.log(`[embed] done count=${ids.length} dim=${dim} bin=${fs.statSync(OUT_BIN).size} bytes in ${Math.round((Date.now() - t0) / 1000)}s`);

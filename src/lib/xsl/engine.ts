@@ -32,7 +32,7 @@ const EMBED_MODEL = process.env.EMBED_MODEL || "BAAI/bge-m3";
 const EMBED_TIMEOUT_MS = parseInt(process.env.EMBED_TIMEOUT_MS || "5000", 10);
 const EMBED_CACHE_MAX = 2000;
 
-export type CorpusSource = "plugin" | "article" | "report" | "trouble" | "release" | "category";
+export type CorpusSource = "plugin" | "article" | "report" | "trouble" | "release" | "category" | "guide";
 
 export type CorpusDoc = {
 	id: string;
