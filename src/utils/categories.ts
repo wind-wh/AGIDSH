@@ -44,37 +44,37 @@ export function platformLabel(p: string, lang: string): string {
 	return lang === "zh-CN" ? hit.zh : hit.en;
 }
 
-/** 兜底快照：已收录插件总数（2026-12-22 生产 9,997；实时值走 utils/site-stats.ts）。 */
-export const PLUGIN_TOTAL = 9997;
+/** 兜底快照：已收录插件总数（2026-12-30 生产 10,977；实时值走 utils/site-stats.ts）。 */
+export const PLUGIN_TOTAL = 10977;
 
-/** 兜底快照：已收录作者数（实时值走 utils/site-stats.ts）。 */
+/** 兜底快照：已收录作者数（zh-CN 口径；实时值走 utils/site-stats.ts）。 */
 export const AUTHOR_TOTAL = 373;
 
-/** 兜底快照：全部插件 Star 总和（实时值走 utils/site-stats.ts）。 */
-export const STAR_TOTAL = 1910623;
+/** 兜底快照：全部插件 Star 总和（2026-12-30 生产 2,066,851；实时值走 utils/site-stats.ts）。 */
+export const STAR_TOTAL = 2066851;
 
 /** 兜底分类计数（DB 不可用时的静态快照；实时值走 utils/site-stats.ts › catCounts）。 */
 export const PLUGIN_CATEGORIES: { slug: string; count: number }[] = [
-	{ slug: "session-context", count: 2257 },
-	{ slug: "dev-workflow", count: 2205 },
-	{ slug: "preset-prompt", count: 1477 },
-	{ slug: "client-launcher", count: 1276 },
-	{ slug: "vision-media", count: 1147 },
-	{ slug: "model-routing", count: 1116 },
-	{ slug: "ui-theme", count: 1094 },
-	{ slug: "notify-remote", count: 1022 },
-	{ slug: "approval-security", count: 983 },
-	{ slug: "memory-knowledge", count: 878 },
-	{ slug: "productivity", count: 811 },
-	{ slug: "subagent-multi", count: 766 },
-	{ slug: "docs-writing", count: 760 },
-	{ slug: "search-web", count: 699 },
-	{ slug: "data-analysis", count: 576 },
-	{ slug: "usage-cost", count: 520 },
-	{ slug: "market-collection", count: 426 },
-	{ slug: "runtime-inject", count: 413 },
-	{ slug: "pet-fun", count: 339 },
-	{ slug: "migrate-compat", count: 230 },
-	{ slug: "learn-tutorial", count: 76 },
-	{ slug: "other", count: 7 },
+	{ slug: "session-context", count: 2657 },
+	{ slug: "dev-workflow", count: 2549 },
+	{ slug: "preset-prompt", count: 1756 },
+	{ slug: "client-launcher", count: 1366 },
+	{ slug: "vision-media", count: 1326 },
+	{ slug: "model-routing", count: 1280 },
+	{ slug: "ui-theme", count: 1221 },
+	{ slug: "notify-remote", count: 1128 },
+	{ slug: "approval-security", count: 1101 },
+	{ slug: "memory-knowledge", count: 987 },
+	{ slug: "productivity", count: 943 },
+	{ slug: "docs-writing", count: 920 },
+	{ slug: "subagent-multi", count: 847 },
+	{ slug: "search-web", count: 727 },
+	{ slug: "data-analysis", count: 701 },
+	{ slug: "usage-cost", count: 583 },
+	{ slug: "runtime-inject", count: 443 },
+	{ slug: "market-collection", count: 438 },
+	{ slug: "pet-fun", count: 373 },
+	{ slug: "migrate-compat", count: 237 },
+	{ slug: "learn-tutorial", count: 78 },
+	{ slug: "other", count: 1 },
 ];

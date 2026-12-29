@@ -91,7 +91,7 @@ Not a chat window wrapped around a model — **in-site Q&A with retrieval and so
 | Plugins indexed | 10,977 |
 | Authors | 746 |
 | Taxonomy | 21 secondary categories + 7 scenario zones |
-| Published reviews | 33 hands-on L1 evaluations, with process chronicles and artifact archives |
+| Published reviews | 32 hands-on L1 evaluations, with process chronicles and artifact archives |
 | Chinese guides | 6 learning paths · 36 interactive lessons |
 | Troubleshooting entries | 26 field-tested records |
 | On-site corpus | 11,085 documents (vector index kept in sync) |
