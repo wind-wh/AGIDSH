@@ -77,7 +77,8 @@ Review conclusions expire, so two automated tracks keep them honest:
 
 Not a chat window wrapped around a model — **in-site Q&A with retrieval and sources**:
 
-- 11,085 multi-source corpus documents + vector index (reviews, guides, field notes, upstream docs)
+- 11,633 multi-source corpus documents + vector index (reviews, guides, field notes, upstream docs)
+- All 36 interactive lessons are indexed: 547 documents (1 overview per lesson + 511 citable facts with official sources and verification dates)
 - Three free-model conversation pools, routed by availability on the front end
 - A tool layer that calls site interfaces directly (look up a release, an index entry, a fix)
 - Every answer carries source chips and an AI badge, traceable back to the source text
@@ -94,7 +95,7 @@ Not a chat window wrapped around a model — **in-site Q&A with retrieval and so
 | Published reviews | 32 hands-on L1 evaluations, with process chronicles and artifact archives |
 | Chinese guides | 6 learning paths · 36 interactive lessons |
 | Troubleshooting entries | 26 field-tested records |
-| On-site corpus | 11,085 documents (vector index kept in sync) |
+| On-site corpus | 11,633 documents (vector index kept in sync) |
 
 ## Tech stack
 
