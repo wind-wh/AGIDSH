@@ -125,6 +125,11 @@ Open <http://localhost:4321>. Development mode: `npm run dev`.
 > `em-analytics-hub@0.3.0` declares `emdash@^0.1.0` as a peer, while this project uses `emdash@1.8.0`, so npm's strict resolver fails with ERESOLVE.
 > The project patches the contract differences against 1.8.0 in `postinstall` (`scripts/patch-em-analytics-hub.mjs`) and localizes the plugin admin UI there — but postinstall runs *after* resolution, so the install has to use lenient peer resolution.
 
+> **About pnpm**
+> The repo keeps a `pnpm-workspace.yaml` (supply-chain hardening such as `minimumReleaseAge` and `allowBuilds`),
+> but the real lockfile is npm's `package-lock.json`; `pnpm-lock.yaml` is not committed,
+> so those fields have no effect under npm — the npm commands above are the supported path.
+
 **Credentials** (none are committed):
 
 ```bash

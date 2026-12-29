@@ -126,6 +126,11 @@ PORT=4321 node ./dist/server/entry.mjs
 > 项目靠 `postinstall` 的 `scripts/patch-em-analytics-hub.mjs` 补齐 1.8.0 的契约差异（并汉化插件后台），
 > 而 postinstall 在解析之后才跑，所以只能用宽松 peer 模式安装。
 
+> **关于 pnpm**
+> 仓库里留着一份 `pnpm-workspace.yaml`（含 `minimumReleaseAge`、`allowBuilds` 等供应链加固项），
+> 但实际锁文件是 npm 的 `package-lock.json`，`pnpm-lock.yaml` 不入库，
+> 那些字段在 npm 下不生效 —— 上面按 npm 走即可。
+
 **需要的凭据**（均不入库）：
 
 ```bash
