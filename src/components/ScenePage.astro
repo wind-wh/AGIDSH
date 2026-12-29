@@ -1,4 +1,5 @@
 ---
+import { CORE_DESCRIPTIONS } from "../data/seo-descriptions";
 /** 场景专区页（/plugins/scene/{slug}/，7 个上线专区各 1 页：6 个旧场景保留改版 + OPC·一人公司）。
  *  结构：面包屑 → 专区头（编号 + 专区类型 + H1 + 副题 + 相关二级类目）→ 精选卡（8–12 条，带二级类目徽标）
  *        → 99 星精选池规则说明 → 场景包 → 相关页面 → 上/下一个专区。
@@ -62,7 +63,9 @@ const next = navIdx >= 0 ? NAV_SCENES[(navIdx + 1) % NAV_SCENES.length] : null;
 const reviewedAt = cards.reduce((m, c) => (c.curatedAt > m ? c.curatedAt : m), CURATION_META.reviewedAt);
 const title = zh ? `${name}：场景专区与精选插件` : `${name}: plugin zone`;
 const description = zh
-	? `${tagline}（${desc}已精选 ${cards.length} 条，编辑筛选 + L0 静态体检；相关二级类目：${zoneL2.map((s) => l2Label(s, "zh-CN")).join("、")}）`
+	? (slug === "opc-one-person"
+		? CORE_DESCRIPTIONS["/plugins/scene/opc-one-person/"]
+		: `${tagline}（${desc}已精选 ${cards.length} 条，编辑筛选 + L0 静态体检；相关二级类目：${zoneL2.map((s) => l2Label(s, "zh-CN")).join("、")}）`)
 	: `${desc} (${cards.length} curated, editorial selection + L0 screening)`;
 const origin = SITE_ORIGIN;
 const canonical = new URL(sceneHref(slug), origin).href;

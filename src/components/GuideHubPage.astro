@@ -10,6 +10,7 @@ import {
 	isDirect200Href,
 	type GuideSectionKey,
 } from "../data/guide/registry";
+import { GUIDE_DESCRIPTION_OVERRIDES } from "../data/seo-descriptions";
 
 interface Props {
 	sectionKey: GuideSectionKey;
@@ -18,6 +19,7 @@ interface Props {
 const { sectionKey } = Astro.props;
 const section = GUIDE_SECTIONS.find((s) => s.key === sectionKey)!;
 const seo = HUB_SEO[sectionKey] ?? { description: `${section.titleZh}导学速查`, lead: "" };
+const pageDescription = GUIDE_DESCRIPTION_OVERRIDES[sectionKey] ?? seo.description;
 const canonicalUrl = SITE_ORIGIN + section.hubHref;
 const title = `${section.titleZh}导学速查`;
 
@@ -67,7 +69,7 @@ const jsonLd = JSON.stringify({
 
 ---
 
-<Base title={title} description={seo.description} canonical={canonicalUrl}>
+<Base title={title} description={pageDescription} canonical={canonicalUrl}>
 	<Fragment slot="head">
 		<script type="application/ld+json" is:inline set:html={jsonLd}></script>
 	</Fragment>

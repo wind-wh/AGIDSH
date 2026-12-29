@@ -9,7 +9,7 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/use/github-review/",
     "title": "GitHub 评审会话配置与运行方式",
     "titleTag": "GitHub 评审会话配置与运行方式 - AGIDSH",
-    "description": "依据官方评审回调文档与固定版本源码，说明签名密钥生成、实验插件安装、隔离监听端点、拉取请求状态匹配规则、只读评审会话预设与响应语义边界。",
+    "description": "依据官方评审回调文档与固定版本源码，说明签名密钥生成、实验插件安装、隔离监听端点、拉取请求状态匹配规则、只读评审会话预设与响应语义边界，并列出核对版本与来源。",
     "level": "B",
     "sectionTitleZh": "日常使用与外部工具",
     "baselineKeys": [

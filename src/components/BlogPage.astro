@@ -1,4 +1,5 @@
 ---
+import { BLOG_DESCRIPTION_OVERRIDES } from "../data/seo-descriptions";
 /**
  * DSH 专题文章详情（blog_posts 与 ai_news 详情共用）。
  * - 路由层已完成 404 预检并传入 entry，组件内不做 Astro.rewrite（防流式 200 + Internal server error）。
@@ -144,7 +145,7 @@ const breadcrumbLd = {
 <Base
 	title={seo.title}
 	pageTitle={seo.ogTitle}
-	description={seo.description}
+	description={BLOG_DESCRIPTION_OVERRIDES[slug] ?? seo.description}
 	image={seo.ogImage}
 	canonical={new URL(canonicalPath, SITE_ORIGIN).href}
 	content={{ collection, id: String(post.id ?? d.id ?? slug), slug }}

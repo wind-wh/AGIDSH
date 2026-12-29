@@ -1,4 +1,5 @@
 ---
+import { CORE_DESCRIPTIONS } from "../data/seo-descriptions";
 /** 本站 DSH 客户端「发现」专用市场索引说明 + 网页目录 JSON 接口说明（2026-12-25 实机验证后更新） */
 import Base from "../layouts/Base.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
@@ -12,7 +13,7 @@ const curatedLen = CURATED.length;
 
 <Base
 	title="DSH 插件索引源：客户端导入与目录 JSON 说明"
-	description="说明可导入 DeepSeek Harness 客户端「发现」页的 AGIDSH 市场索引地址、添加步骤与加载核对结果，并介绍网页目录 index.json 和排行数据接口的字段结构。"
+	description={CORE_DESCRIPTIONS["/dsh-plugin-index/"]}
 >
 	<article class="ds-guide">
 		<h1>把 AGIDSH 插件索引加进客户端「发现」页</h1>

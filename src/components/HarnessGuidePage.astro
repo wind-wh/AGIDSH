@@ -1,4 +1,5 @@
 ---
+import { CORE_DESCRIPTIONS } from "../data/seo-descriptions";
 import Base from "../layouts/Base.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
 import { OFFICIAL_DESKTOP } from "../data/official-desktop";
@@ -9,8 +10,7 @@ import {
 } from "../data/guide/registry";
 
 const canonicalUrl = SITE_ORIGIN + GUIDE_ROOT.href;
-const description =
-	"DeepSeek Harness 大讲堂按安装与配置、日常使用、插件与索引、插件开发、运行机制与架构、速查与术语六条路径整理：6 张导学速查表与 36 节互动主题课，结论标注版本与核对日期。";
+const description = CORE_DESCRIPTIONS["/dsharness-guide/"];
 
 const statsAsOf = OFFICIAL_DESKTOP.verifiedAt;
 

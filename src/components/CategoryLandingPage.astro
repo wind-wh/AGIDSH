@@ -1,4 +1,5 @@
 ---
+import { buildCategoryDescription } from "../data/seo-descriptions";
 /** 二级类目可索引落地页（P1-B / D4-B，21 个 L2 + other 共 22 页）。
  *  独占事实模块：类目客观定义、真实 SQL 统计与 L0 分布、评测记录块、在库插件分页列表。
  *  分类为标签命中，同一插件可属多个类目，各项数字不相加；只列事实，不做选型结论。 */
@@ -28,9 +29,7 @@ const fmt = (n: number) => Number(n || 0).toLocaleString("en-US");
 const basePath = `/plugins/category/${encodeURIComponent(slug)}/`;
 const canonical = new URL(pageNum > 1 ? `${basePath}?page=${pageNum}` : basePath, SITE_ORIGIN).href;
 const title = isOther ? "其他类 DSH 插件归档目录" : `${catZh}类 DSH 插件目录`;
-const description = isOther
-	? `其他类 DSH 插件归档目录按星标列出尚未归入二级类目的在库插件，附 npm 包名、GitHub 仓库与 L0 静态体检结论；标签计数可重叠，各项数字不相加。`
-	: `${catZh}类 DSH 插件目录按星标列出该分类下的在库插件，附 npm 包名、GitHub 仓库、L0 静态体检结论与导读详情入口；标签计数可重叠，各项数字不相加。`;
+const description = buildCategoryDescription(catZh, facts, isOther);
 
 const l0Label = (v: string) => (v === "pass" ? "L0 通过" : v === "warn" ? "L0 注意" : v === "risk" ? "L0 风险" : "L0 未检");
 const l0Class = (v: string) => (v === "pass" || v === "warn" || v === "risk" ? v : "unchecked");

@@ -1,4 +1,5 @@
 ---
+import { buildEvalDescription } from "../data/seo-descriptions";
 /** 独立评测页（/eval/{code}/ 与 /eval/{code}/）：示例数据只允许走这里，红条 + noindex。 */
 import Base from "../layouts/Base.astro";
 import EvalReport from "./EvalReport.astro";
@@ -15,9 +16,7 @@ const en = lang === "en";
 const title = en
 	? `${report.pluginName} Evaluation：TRACE-DSH`
 	: `${report.pluginName} 评测报告：TRACE-DSH`;
-const desc = en
-	? `Independent TRACE-DSH evaluation of ${report.pluginName}: ${(report.userSummary || "").slice(0, 58)}`
-	: `TRACE-DSH 对 ${report.pluginName} 的独立评测：${(report.userSummary || "").slice(0, 58)}`;
+const desc = buildEvalDescription(report, en);
 const hasArtifacts = en && (artifactsForCode(report.evalCode).length > 0 || !!chronicleForCode(report.evalCode));
 const scene = getEvalScene(report.evalCode);
 const sceneHref = scene ? (en ? `/plugins/scene/${scene.slug}/` : `/plugins/scene/${scene.slug}/`) : "";

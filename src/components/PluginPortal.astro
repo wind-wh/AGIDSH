@@ -1,4 +1,5 @@
 ---
+import { CORE_DESCRIPTIONS } from "../data/seo-descriptions";
 /** 插件门户（/plugins/）：以 7 个场景专区为主入口的编辑精选页，不是全量目录。
  *  结构：① H1 + 搜索 + 全库目录卡 + 披露 → ② 7 张专区卡 → ③ 本周新收录 → ④ 全库目录入口（21 个二级类目文字链 + 官方桌面端说明）→ ⑤ 页脚出口
  *  全库目录的 21 个二级类目只在「全库目录」里做筛选视图，不在门户重复陈列（一级类目层 V1.42.0 已退场）。
@@ -92,7 +93,7 @@ const correctionMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponen
 const nominationMailto = `mailto:sand-li@foxmail.com?subject=${encodeURIComponent("[提名] 插件精选")}&body=${encodeURIComponent(zh ? "我想提名的插件（名字或 GitHub 仓库）：\n能做什么 / 证据链接：\n" : "Plugin to nominate (name or GitHub repo):\nWhat it does / evidence links:\n")}`;
 const title = zh ? "插件精选：按 7 个场景专区整理" : "Curated plugins: organized by 7 zones";
 const description = zh
-	? `精选 ${cards.length} 个 DeepSeek Harness 插件：编辑筛选 + L0 静态体检，按 ${NAV_SCENES.length} 个场景专区整理；全库 ${totalIndexed.toLocaleString("en-US")} 条可按类目浏览或搜索。`
+	? CORE_DESCRIPTIONS["/plugins/"]
 	: `${cards.length} curated DeepSeek Harness plugins organized by ${NAV_SCENES.length} zones — editorial selection + L0 static screening; all ${totalIndexed} indexed plugins stay searchable in the full library.`;
 ---
 

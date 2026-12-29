@@ -1,4 +1,5 @@
 ---
+import { composeSeoDesc } from "../data/seo-descriptions";
 /** 全库插件目录（/plugins/all/）：在库全部插件的信息陈列页（分页 48/页）。
  *  只列事实（名称/仓库/简介/星标/分类/L0 静态体检结论/更新时间），不做选型判断；
  *  默认页与 ?page=N 为 index,follow 并进 sitemap；?q= / ?sort= 视图为 noindex,follow 且 canonical 回本页。
@@ -42,8 +43,10 @@ const canonical = new URL(
 ).href;
 const robots = hasFilter ? "noindex,follow" : "index,follow";
 const title = `全库插件目录：${totalText} 条在库 DSH 插件`;
-const description =
-	`全库插件目录陈列站内 ${totalText} 条 DeepSeek Harness（DSH）插件的短名、仓库、L0 静态体检结论与二级类目，支持按类目浏览和关键词检索；${TAXONOMY_L2.length} 个二级类目可单独按分类查看。`;
+const description = composeSeoDesc(
+	`全库插件目录陈列站内 ${totalText} 条 DeepSeek Harness（DSH）插件的短名、仓库、L0 静态体检结论与二级类目，支持按类目浏览和关键词检索`,
+	[`${TAXONOMY_L2.length} 个二级类目可单独按分类查看`, "另附 22 个二级类目独立落地页与评测入口", "分类为标签命中，各项数字可重叠不相加"],
+);
 
 const l0Label = (v: string) => (v === "pass" ? "L0 通过" : v === "warn" ? "L0 注意" : v === "risk" ? "L0 风险" : "L0 未检");
 const l0Class = (v: string) => (v === "pass" || v === "warn" || v === "risk" ? v : "unchecked");

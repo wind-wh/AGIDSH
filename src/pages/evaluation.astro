@@ -1,4 +1,5 @@
 ---
+import { CORE_DESCRIPTIONS } from "../data/seo-descriptions";
 import Base from "../layouts/Base.astro";
 import MethodPage from "../components/MethodPage.astro";
 
@@ -6,7 +7,7 @@ export const prerender = false;
 ---
 <Base
 	title="TRACE-DSH 评测方法：五维 20 项与证据规则"
-	description="TRACE-DSH 评测体系：五维 20 项、硬门槛封顶、证据规则、申诉与复评。社区独立评测，非 DeepSeek 官方。"
+	description={CORE_DESCRIPTIONS["/evaluation/"]}
 >
 	<MethodPage />
 </Base>

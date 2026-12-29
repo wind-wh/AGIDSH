@@ -13,6 +13,29 @@ export const BANNED_COPY: readonly string[] = [
 const BANNED_COPY_RE = new RegExp(BANNED_COPY.join("|"));
 const brandless = (s: string) => s.replace(/DeepSeek|Harness|AGIDSH|DSH/gi, "").replace(/\s+/g, "");
 
+/** 中文 SERP 半角宽 150 ≈ 视觉宽度 vw 75（CJK=1、ASCII=0.55） */
+function descVw(s: string): number {
+	return [...s].reduce((a, c) => a + (/[　-鿿＀-￯]/.test(c) ? 1 : /[\s._/-]/.test(c) ? 0.4 : 0.55), 0);
+}
+
+/** 未闭合括号残段裁切：上游 README 简介被截断时常见「由 Genca（缙嘉集团」 */
+function trimDanglingParen(text: string): string {
+	let open = -1, depth = 0;
+	for (let i = 0; i < text.length; i++) {
+		const c = text[i];
+		if (c === "（" || c === "(") {
+			if (depth === 0) open = i;
+			depth++;
+		} else if (c === "）" || c === ")") {
+			depth = Math.max(0, depth - 1);
+			if (depth === 0) open = -1;
+		}
+	}
+	if (open < 0) return text;
+	const comma = text.lastIndexOf("，", open);
+	return (comma > 20 ? text.slice(0, comma) : text.slice(0, open)).replace(/[，、\s]+$/, "");
+}
+
 function lcsLen(a: string, b: string): number {
 	let best = 0;
 	const dp = new Array(b.length + 1).fill(0);
@@ -52,7 +75,7 @@ export function cleanSourceDesc(raw: string | null | undefined, maxLen = 76): st
 		if (!dup) kept.push(piece);
 	}
 	const joined = kept.join("，");
-	if ([...joined].length <= maxLen) return joined;
+	if ([...joined].length <= maxLen) return trimDanglingParen(joined);
 
 	let paren = 0, bestCut = -1;
 	const limit = Math.min(joined.length, maxLen);
@@ -67,8 +90,8 @@ export function cleanSourceDesc(raw: string | null | undefined, maxLen = 76): st
 		if (i - prevStart < 6) continue;
 		bestCut = i;
 	}
-	if (bestCut >= 30) return joined.slice(0, bestCut).replace(/[，、\s]+$/, "");
-	return kept[0] || "";
+	if (bestCut >= 30) return trimDanglingParen(joined.slice(0, bestCut).replace(/[，、\s]+$/, ""));
+	return trimDanglingParen(kept[0] || "");
 }
 
 const hashMod3 = (s: string) => {
@@ -79,13 +102,13 @@ const hashMod3 = (s: string) => {
 
 /** 105 码点封顶：优先在句号/逗号边界收尾，不硬切单词或括号。 */
 function clampDesc(s: string, max = 105): string {
-	if ([...s].length <= max) return s;
+	if ([...s].length <= max) return trimDanglingParen(s);
 	const cs = [...s].slice(0, max - 1);
 	let cut = -1;
 	for (let i = cs.length - 1; i >= 40; i--) {
 		if (cs[i] === "。" || cs[i] === "；" || cs[i] === "，") { cut = i + (cs[i] === "，" ? 0 : 1); break; }
 	}
-	let out = cut > 0 ? cs.slice(0, cut).join("") : cs.join("");
+	let out = trimDanglingParen(cut > 0 ? cs.slice(0, cut).join("") : cs.join(""));
 	out = out.replace(/[，、；,;\s]+$/, "");
 	return out.endsWith("。") || out.endsWith("；") ? out : `${out}。`;
 }
@@ -145,9 +168,23 @@ export function buildPluginMeta(input: PluginMetaInput): {
 	} else {
 		desc = `${pkgName} 的 DeepSeek Harness 插件档案，整理${catZh || "插件"}分类信息、源码仓库、安装说明与静态体检记录${factSuffix ? `，${factSuffix}` : ""}。`;
 	}
-	// 主区间 70–105 字：不足 70 字时补真实仓库事实（不编造、不重复）
-	if ([...desc].length < 70 && repoShort && !desc.includes(repoShort)) {
-		desc = desc.replace(/。$/, `，源码仓库 ${repoShort}。`);
+	// V1.61.0：目标 SERP 半角宽 150 ≈ vw 75，按真实事实逐项补足（不编造、不重复、≤105 码点）
+	if (descVw(desc) < 75) {
+		const extra: string[] = [
+			repoShort && !desc.includes(repoShort) ? `源码仓库 ${repoShort}` : "",
+			catZh && !desc.includes(catZh) ? `归入${catZh}分类` : "",
+			input.hasL1 && !desc.includes("真机评测报告") ? "附站内真机评测报告与过程记实" : "",
+			input.l0Label && !desc.includes(input.l0Label) ? `L0 静态体检标签为${input.l0Label}` : "",
+			"分类为标签命中，各项数字不相加",
+		].filter(Boolean) as string[];
+		for (const piece of extra) {
+			if (descVw(desc) >= 75) break;
+			if ([...desc].length + [...piece].length + 2 > 105) break;
+			const lastDot = desc.lastIndexOf("。");
+			const head = lastDot >= 0 ? desc.slice(0, lastDot) : desc;
+			const tail = lastDot >= 0 ? "。" : "";
+			desc = `${head.replace(/[，、；]+$/, "")}，${piece}${tail}`;
+		}
 	}
 	desc = clampDesc(desc);
 

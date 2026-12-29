@@ -1,4 +1,5 @@
 ---
+import { CORE_DESCRIPTIONS } from "../data/seo-descriptions";
 import Base from "../layouts/Base.astro";
 import ReleasesPage from "../components/ReleasesPage.astro";
 
@@ -6,7 +7,7 @@ export const prerender = false;
 ---
 <Base
 	title="DSH 版本动态：更新内容与兼容性事实"
-	description="DeepSeek Harness 版本动态：GitHub Releases 官方中英文更新自动同步，拆成新增 / 优化 / 修复，并附每个版本的事实要点。"
+	description={CORE_DESCRIPTIONS["/releases/"]}
 >
 	<ReleasesPage />
 </Base>

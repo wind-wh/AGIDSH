@@ -1,4 +1,5 @@
 ---
+import { CORE_DESCRIPTIONS } from "../../data/seo-descriptions";
 import Base from "../../layouts/Base.astro";
 import InspectPage from "../../components/InspectPage.astro";
 
@@ -6,7 +7,7 @@ export const prerender = false;
 ---
 <Base
 	title="DSH 自动巡检 CI：每日沙箱安装与启动验证"
-	description="AGIDSH 自动巡检每天在隔离沙箱中从 npm 安装最新版 DeepSeek Harness，执行 CLI 检查并启动 Web 验证首屏，记录每日结果、对应版本与失败日志。"
+	description={CORE_DESCRIPTIONS["/inspect/"]}
 >
 	<InspectPage />
 </Base>

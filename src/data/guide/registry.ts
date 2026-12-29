@@ -296,7 +296,7 @@ export const HUB_SEO: Partial<Record<GuideSectionKey, { description: string; lea
 	},
 	develop: {
 		description:
-			"插件开发导学：汇总官方 develop/basic、config、tools、service、events、cordis-tutorial、practice、publish 与 testing 文档的可核对事实，配合 0.3.0-rc.5 本地插件加载、配置校验、工具注册、服务事件与打包安装日志，逐项标注验证结论与边界。",
+			"插件开发导学：按目录入口、配置 Schema、工具注册、服务与事件、Cordis 基础、打包安装与测试命令整理官方开发文档与本地核对日志，逐项标注版本、实跑结论与边界。",
 		lead:
 			"本页按插件工程的实际顺序整理目录入口、配置 Schema、工具注册、服务与事件、Cordis 基础、进阶模式、打包安装与测试命令的速查参数。表格链接指向开发主题页或固定 commit 官方原文，其余条目以速查参数说明呈现。",
 	},
@@ -308,7 +308,7 @@ export const HUB_SEO: Partial<Record<GuideSectionKey, { description: string; lea
 	},
 	reference: {
 		description:
-			"速查与术语导学：提供 40 条核心术语全表、命令行与配置字段速查、官方定位与边界，以及三方机制的事实对照。",
+			"速查与术语导学：提供 40 条核心术语全表、命令行与配置字段速查、官方定位与边界，以及 DSH、Claude Code 与 Codex 三方机制的事实对照。",
 		lead:
 			"本页是速查手册：术语与硬参数速查表、命令行与配置字段速查、官方定位与边界，以及三方机制的事实对照。",
 	},

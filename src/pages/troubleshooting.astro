@@ -1,4 +1,5 @@
 ---
+import { CORE_DESCRIPTIONS } from "../data/seo-descriptions";
 import Base from "../layouts/Base.astro";
 import TroubleshootingPage from "../components/TroubleshootingPage.astro";
 
@@ -6,7 +7,7 @@ export const prerender = false;
 ---
 <Base
 	title="DSH 排错手册：安装、启动与插件报错处理"
-	description="DeepSeek Harness 排错手册 v2：26 条带版本号的终端/Web 报错处理，另附官方桌面端专题（关窗后台运行、卸载数据保留、凭据重置、插件恢复、更新超时与诊断报告）。"
+	description={CORE_DESCRIPTIONS["/troubleshooting/"]}
 >
 	<TroubleshootingPage />
 </Base>

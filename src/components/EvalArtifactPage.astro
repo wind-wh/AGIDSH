@@ -1,4 +1,5 @@
 ---
+import { buildArtifactDescription } from "../data/seo-descriptions";
 /**
  * 评测过程记实页（/eval/{code}/artifact/）：
  * 以一次评测的完整时间线（供应链审查 → 安装 → 主任务 → 异常/重跑 → 卸载 → 评分上线）为主线，
@@ -27,10 +28,7 @@ const pageHeading = chronicle
  *  被 Bing 网站扫描记为「标题太长」；总长由 Base 的 70 字符上限兜底截断。 */
 const shortCode = String(r.evalCode || "").slice(-4);
 const title = `评测过程：${shortCode} ${r.pluginName}`;
-const desc = (
-	chronicle?.summary ??
-	`${r.pluginName} 在 TRACE-DSH L1 评测任务 ${primary?.taskId ?? ""} 中实测生成的产物：${primary?.summary ?? ""}`
-).slice(0, 98);
+const desc = buildArtifactDescription(r, chronicle, primary, artifacts.length);
 const ogImage = primary?.poster ? `${SITE_ORIGIN}${primary.poster}` : null;
 const reportHref = `/plugins/${r.pluginRef}/?tab=evaluation#evaluation`;
 const standaloneHref = `/eval/${r.evalCode}/`;

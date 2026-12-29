@@ -1,4 +1,5 @@
 ---
+import { CORE_DESCRIPTIONS } from "../data/seo-descriptions";
 /**
  * 首页 v2（2026-12-24）：DSH 中文信息与玩法总览台。
  * 设计原则：Blueprint 工程蓝图（零圆角 / 无阴影 / 无装饰渐变）；内容按任务与证据组织。
@@ -200,7 +201,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 
 <Base
 	title="DeepSeek Harness 中文指南与 DSH 插件评测"
-	description="AGIDSH 整理 DeepSeek Harness 中文指南、36 节互动课件、全库插件目录与 TRACE-DSH 五维 20 项实测记录，附 L0 静态体检、L0+ 沙箱动态观测、排错手册与版本动态。"
+	description={CORE_DESCRIPTIONS["/"]}
 >
 	<div class="ds-main hp-home">
 		<!-- HERO：左信息定位与检索，右可切换系统启动终端 -->
