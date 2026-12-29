@@ -529,7 +529,7 @@ async function rerankDocs(query: string, docs: CorpusDoc[], apiKey: string, topN
 	}
 }
 
-const DEFAULT_FINAL_CAPS: Record<string, number> = { plugin: 4, article: 2, report: 2, trouble: 2, release: 2, category: 2 };
+const DEFAULT_FINAL_CAPS: Record<string, number> = { plugin: 4, article: 2, report: 2, trouble: 2, release: 2, category: 2, guide: 3 };
 
 export type RetrieveCorpusOptions = {
 	sources?: CorpusSource[];
