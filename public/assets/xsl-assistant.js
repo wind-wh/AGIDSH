@@ -18,7 +18,7 @@
   var script = document.currentScript;
   var ROLLOUT = Number((script && script.dataset.rollout) || 100);
   var ASSETS = '/assets/xiaoshenlan/';
-  var ASSET_V = '?v=20261229-legsfix';
+  var ASSET_V = '?v=20261229-thinkgif';
   var STORE_SESSIONS = 'xsl.sessions.v1';
   var STORE_TIP = 'xsl.tip.v1';
   var STORE_CLIENT = 'xsl.client.v1';
@@ -354,7 +354,9 @@
     launchImg = $('.launch img');
 
   function setMood(name) {
-    var src = ASSETS + (name || 'idle') + '.webp' + ASSET_V;
+    var mood = name || 'idle';
+    var ext = mood === 'thinking' ? 'gif' : 'webp';
+    var src = ASSETS + mood + '.' + ext + ASSET_V;
     if (launchImg && launchImg.getAttribute('src') !== src) launchImg.setAttribute('src', src);
   }
 
