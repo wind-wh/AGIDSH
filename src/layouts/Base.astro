@@ -151,21 +151,36 @@ const NAV = [
 					}
 				</a>
 
-				<div class="ds-nav-links">
-					{
-						NAV.map((item) => {
-							const href = L(item.path);
-							return (
-								<a
-									href={href}
-									class="ds-nav-link"
-									aria-current={isActive(href) ? "page" : undefined}
-								>
-									{item.label}
-								</a>
-							);
-						})
-					}
+				<div class="ds-nav-bar">
+					<div class="ds-nav-links" role="group" aria-label="主导航">
+						{
+							NAV.map((item) => {
+								const href = L(item.path);
+								return (
+									<a
+										href={href}
+										class="ds-nav-link"
+										aria-current={isActive(href) ? "page" : undefined}
+									>
+										{item.label}
+									</a>
+								);
+							})
+						}
+					</div>
+					<div class="ds-nav-more" hidden>
+						<button
+							class="ds-nav-more-btn"
+							type="button"
+							aria-expanded="false"
+							aria-controls="ds-nav-more-menu"
+							aria-label="更多导航"
+						>
+							<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 5h18v3H3zM3 10.5h18v3H3zM3 16h18v3H3z" /></svg>
+							<span>更多</span>
+						</button>
+						<div class="ds-nav-more-menu" id="ds-nav-more-menu" hidden></div>
+					</div>
 				</div>
 
 				<div class="ds-nav-actions">
@@ -198,6 +213,70 @@ const NAV = [
 				</div>
 			</nav>
 		</header>
+		<script is:inline>
+			(function () {
+				var bar = document.querySelector(".ds-nav-links");
+				var more = document.querySelector(".ds-nav-more");
+				var btn = document.querySelector(".ds-nav-more-btn");
+				var menu = document.querySelector(".ds-nav-more-menu");
+				if (!bar || !more || !btn || !menu) return;
+				var items = Array.prototype.slice.call(bar.querySelectorAll(".ds-nav-link"));
+				if (!items.length) return;
+
+				function closeMenu() {
+					btn.setAttribute("aria-expanded", "false");
+					menu.hidden = true;
+				}
+				btn.addEventListener("click", function (e) {
+					e.stopPropagation();
+					var open = btn.getAttribute("aria-expanded") !== "true";
+					btn.setAttribute("aria-expanded", open ? "true" : "false");
+					menu.hidden = !open;
+				});
+				document.addEventListener("click", function (e) {
+					if (!more.contains(e.target)) closeMenu();
+				});
+				document.addEventListener("keydown", function (e) {
+					if (e.key === "Escape") closeMenu();
+				});
+				menu.addEventListener("click", function (e) {
+					if (e.target.closest("a")) closeMenu();
+				});
+
+				function layout() {
+					var mobile = window.matchMedia("(max-width: 859px)").matches;
+					if (!mobile) {
+						document.documentElement.classList.remove("ds-nav-overflow-on");
+						more.hidden = true;
+						closeMenu();
+						items.forEach(function (el) { if (el.parentNode !== bar) bar.appendChild(el); });
+						return;
+					}
+					items.forEach(function (el) { if (el.parentNode !== bar) bar.appendChild(el); });
+					more.hidden = false;
+					document.documentElement.classList.add("ds-nav-overflow-on");
+					var st = getComputedStyle(bar);
+					var gap = parseFloat(st.columnGap || st.gap) || 7;
+					var available = bar.clientWidth - 4;
+					var used = 0;
+					var overflow = [];
+					items.forEach(function (el) {
+						var w = el.getBoundingClientRect().width;
+						if (used + w <= available) used += w + gap;
+						else overflow.push(el);
+					});
+					overflow.forEach(function (el) { menu.appendChild(el); });
+					if (!overflow.length) more.hidden = true;
+				}
+
+				var timer;
+				window.addEventListener("resize", function () {
+					clearTimeout(timer);
+					timer = setTimeout(layout, 80);
+				});
+				layout();
+			})();
+		</script>
 
 		<main>
 			<slot />
