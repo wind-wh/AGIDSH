@@ -51,6 +51,26 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 				</article>
 			))}
 		</div>
+		<table class="offdesk-req-table">
+			<caption>官方桌面客户端系统要求（按 {OFFICIAL_DESKTOP.verifiedAt} 官网下载页与安装包 HTTP 响应头核对）</caption>
+			<thead>
+				<tr><th scope="col">平台</th><th scope="col">安装包形态</th><th scope="col">运行环境说明</th></tr>
+			</thead>
+			<tbody>
+				{OFFICIAL_DESKTOP.installers.map((ins) => (
+					<tr>
+						<th scope="row">{ins.labelZh}</th>
+						<td><code>{ins.fileName}</code> · {ins.sizeLabel}</td>
+						<td>{ins.requirementZh}；内置 Electron / Node / pnpm 运行时，无需另装 Node.js。</td>
+					</tr>
+				))}
+				<tr>
+					<th scope="row">Intel 芯片 Mac / Windows ARM64 / Linux</th>
+					<td>官网下载页未提供对应安装包入口</td>
+					<td>Intel Mac 官网标注暂不支持；其余平台见下方「明确限制与数据边界」与 0.4.0-alpha.1 日志。</td>
+				</tr>
+			</tbody>
+		</table>
 		<div class="offdesk-grid">
 			<div>
 				<h3>安装到跑通 3 步（按官方文档）</h3>
@@ -371,6 +391,14 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 	.offdesk-req { margin: 0; font-size: 0.78rem; color: var(--color-text-secondary); }
 	.offdesk-facts { list-style: none; margin: 0.2rem 0 0; padding: 0; font-size: 0.72rem; line-height: 1.6; color: var(--color-text-muted); }
 	.offdesk-facts code { word-break: break-all; }
+	.offdesk-req-table { width: calc(100% - 2.3rem); margin: 0.6rem 1.15rem 0; border-collapse: collapse; font-size: 0.78rem; text-align: left; }
+	.offdesk-req-table caption { margin-bottom: 0.3rem; text-align: left; font-size: 0.7rem; color: var(--color-text-muted); }
+	.offdesk-req-table th, .offdesk-req-table td { padding: 0.35rem 0.5rem; border: 1px solid var(--color-border); line-height: 1.6; vertical-align: top; }
+	.offdesk-req-table thead th { background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface)); font-size: 0.7rem; }
+	.offdesk-req-table tbody th { width: 11rem; font-weight: 700; color: var(--color-text); }
+	.offdesk-req-table td { color: var(--color-text-secondary); }
+	.offdesk-req-table code { font-family: var(--font-mono, monospace); font-size: 0.72rem; overflow-wrap: anywhere; }
+	@media (max-width: 760px) { .offdesk-req-table { width: calc(100% - 1.6rem); margin-left: 0.8rem; margin-right: 0.8rem; } .offdesk-req-table tbody th { width: 7rem; } }
 	.offdesk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0.7rem 1.15rem 0.2rem; }
 	.offdesk-grid h3 { margin: 0 0 0.45rem; font-size: 0.92rem; }
 	.offdesk-steps, .offdesk-limits { margin: 0; padding-left: 1.2rem; font-size: 0.8rem; line-height: 1.65; color: var(--color-text-secondary); }

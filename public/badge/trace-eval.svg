@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="28" viewBox="0 0 228 28" role="img" aria-label="AGIDSH TRACE-DSH evaluation badge">
+  <rect x="1" y="1" width="226" height="26" fill="#ffe66d" stroke="#111111" stroke-width="2"/>
+  <rect x="1" y="1" width="74" height="26" fill="#111111"/>
+  <text x="38" y="18" text-anchor="middle" fill="#ffe66d" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="800" letter-spacing="0.4">AGIDSH</text>
+  <line x1="75" y1="1" x2="75" y2="27" stroke="#111111" stroke-width="2"/>
+  <text x="151" y="18" text-anchor="middle" fill="#111111" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="700">TRACE-DSH 实机评测</text>
+</svg>

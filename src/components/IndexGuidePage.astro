@@ -146,5 +146,13 @@ const curatedLen = CURATED.length;
 			</div>
 			<p style="margin-top:20px;">进一步阅读：<a href="/dsharness-guide/plugins/index-source/">插件索引源添加方法与格式课件（含交互练习与报错对照）→</a></p>
 		</section>
+
+		<section class="ds-guide-sec">
+			<h2>徽章引用格式</h2>
+			<p>展示 AGIDSH 收录卡片或评测档案的静态徽章资源位于 <code>/badge/</code>；图片点击直达对应插件详情页与评测报告页，不跳首页。把下方 Markdown 中的 <code>REPLACE_SLUG</code> 与 <code>REPLACE_CODE</code> 换成实际条目即可。</p>
+			<div class="ds-index-url"><code>[![AGIDSH 中文解读与体检档案](https://www.agidsh.com/badge/guide-cn.svg)](https://www.agidsh.com/plugins/REPLACE_SLUG/)</code></div>
+			<div class="ds-index-url"><code>[![AGIDSH TRACE-DSH 实机评测](https://www.agidsh.com/badge/trace-eval.svg)](https://www.agidsh.com/eval/REPLACE_CODE/)</code></div>
+			<p>已上线示例：<a href="/plugins/michengai-dsh-archive-manager/">dsh-archive-manager 目录页</a> · <a href="/eval/AGIDSH-E-2026-0032/">AGIDSH-E-2026-0032 评测报告</a>。</p>
+		</section>
 	</article>
 </Base>

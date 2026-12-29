@@ -1,5 +1,5 @@
 ---
-/** /troubleshooting 与 /troubleshooting：版本化「报错 → 处理」手册 v2.0（26 条 · 错误指纹 → 3 步 → 怎么知道好了）。 */
+/** /troubleshooting 与 /troubleshooting：版本化「报错 → 处理」手册 v2.0（条数随数据动态，错误指纹 → 3 步 → 怎么知道好了）。 */
 import VerifyStamp from "./VerifyStamp.astro";
 import StaleBanner from "./StaleBanner.astro";
 import TrustLabel from "./TrustLabel.astro";
@@ -37,6 +37,15 @@ const searchText = (e: (typeof entries)[number]) =>
 		.join(" ")
 		.toLowerCase();
 const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).length : entries.length);
+/** 固定锚点：只由 TROUBLES.id 推导，增删条目不漂移（方案 8.5 / 10.3）。 */
+const anchorOf = (id: string) => `tr-${id.toLowerCase()}`;
+/** 未复现条目如实标注来源，绝不写成实机验证。 */
+const versionLine = (e: (typeof entries)[number]) => {
+	const label = e.versionValidated === "未复现"
+		? (zh ? `未复现（来源：${e.sourceZh || e.sourceEn || "官方文档 / 已知记录"}）` : `Not reproduced (source: ${e.sourceEn || e.sourceZh || "official docs / known notes"})`)
+		: e.versionValidated;
+	return `${t("Applies to", "适用")} dsh ${e.appliesTo} · ${t("Validated", "实跑版本")} ${label}`;
+};
 ---
 
 <div class="tr-page">
@@ -54,6 +63,24 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 		<StaleBanner version={TROUBLE_META.version} zh={zh} />
 		<p class="tr-desk-jump">使用官网下载的图形桌面客户端？<a href="#desktop-official">直接看「官方桌面端专题」 →</a></p>
 	</header>
+
+	<nav class="tr-index" aria-labelledby="tr-index-title">
+		<div class="tr-index-head">
+			<h2 id="tr-index-title">{t("Quick error index", "报错速查目录")}</h2>
+			<p>{t("Fixed anchors by entry id; jump straight to the error fingerprint and 3 steps.", "按条目编号固定锚点，直达错误指纹与 3 步处理。")}</p>
+		</div>
+		<ol class="tr-index-list">
+			{entries.map((e) => (
+				<li>
+					<a href={`#${anchorOf(e.id)}`}>
+						<span class="tr-index-id">{e.id}</span>
+						<span class="tr-index-title">{zh ? e.titleZh : e.titleEn}</span>
+						<code class="tr-index-fp">{e.fingerprints[0]}</code>
+					</a>
+				</li>
+			))}
+		</ol>
+	</nav>
 
 	<section class="tr-flow" aria-label={t("Rescue in three steps", "救砖三步")}>
 		<div class="tr-flow-step"><b>01</b><h2>{t("Grab the fingerprints", "抓错误指纹")}</h2><p>{t("Copy the exact error text, code or symptom — don't paraphrase.", "抄下错误原文、错误码或现象，别凭感觉转述。")}</p></div>
@@ -77,7 +104,7 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 
 	<div class="tr-list" data-tr-list>
 		{entries.map((e, i) => (
-			<details class="tr-item" id={e.id.toLowerCase()} data-tr-item data-tr-id={e.id} data-cat={e.cat} data-search={searchText(e)} open={i === 0}>
+			<details class="tr-item" id={anchorOf(e.id)} data-tr-item data-tr-id={e.id} data-cat={e.cat} data-search={searchText(e)} open={i === 0}>
 				<summary class="tr-sum">
 					<span class="tr-id">{e.id}</span>
 					<span class="tr-title">{zh ? e.titleZh : e.titleEn}</span>
@@ -86,11 +113,17 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 						<span class="tr-ver">dsh {e.appliesTo}</span>
 					</span>
 				</summary>
-				<div class="tr-body">
-					<p class="tr-fp">
-						<b>{t("Fingerprints", "错误指纹")}</b>
-						<span class="tr-fp-list">{e.fingerprints.map((f) => <code>{f}</code>)}</span>
+				<article class="tr-body" aria-labelledby={`${anchorOf(e.id)}-title`}>
+					<h3 id={`${anchorOf(e.id)}-title`} class="tr-item-h3">{zh ? e.titleZh : e.titleEn}</h3>
+					<p class="tr-fact">
+						<b>{t("Version & check", "版本与核对状态")}</b>
+						<span>{versionLine(e)} · {t("Last verified", "最后核对")} {e.verifiedAt}</span>
+						{(e.sourceZh || e.sourceEn) && <span class="tr-fact-src">{t("Source", "来源")}：{zh ? e.sourceZh : e.sourceEn}</span>}
 					</p>
+					<div class="tr-fp">
+						<b>{t("Fingerprints", "错误指纹")}</b>
+						<pre class="tr-fp-pre"><code>{e.fingerprints.join("\n")}</code></pre>
+					</div>
 					<p class="tr-symptom"><b>{t("Symptom", "症状")}</b><span set:html={fmt(zh ? e.symptomZh : e.symptomEn)} /></p>
 					{e.err && (
 						<pre class="tr-err" aria-label={t("Error excerpt", "错误原文")}><code>{e.err}</code></pre>
@@ -130,7 +163,7 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 						<button type="button" class="tr-fb-btn is-no" data-px="trouble_resolved" data-px-props={JSON.stringify({ id: e.id, cat: e.cat, resolved: false })}>{t("Not yet", "没解决")}</button>
 						<span class="tr-fb-done" hidden>{t("Recorded. Thanks.", "已记录")}</span>
 					</div>
-				</div>
+				</article>
 			</details>
 		))}
 		<p class="tr-empty" data-tr-empty hidden>{t("No matching entry. Try another keyword, or ask the fish directly.", "没有匹配的条目。换个关键词，或者直接问小鱼。")}</p>
@@ -288,6 +321,17 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 	.tr-hero h1 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
 	.tr-sub { margin: 0; max-width: 52rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
 
+	.tr-index { margin: 0.9rem 1rem 0; padding: 0.65rem 0.75rem; border: 2px solid var(--color-border); background: var(--color-surface); }
+	.tr-index-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.7rem; margin-bottom: 0.45rem; }
+	.tr-index-head h2 { margin: 0; font-size: 0.92rem; font-weight: 800; }
+	.tr-index-head p { margin: 0; font-size: 0.72rem; color: var(--color-text-muted); }
+	.tr-index-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 0.25rem 0.5rem; }
+	.tr-index-list a { display: flex; align-items: baseline; gap: 0.35rem; padding: 0.22rem 0.35rem; border: 1px solid transparent; text-decoration: none; font-size: 0.76rem; line-height: 1.5; color: var(--color-text-secondary); min-width: 0; }
+	.tr-index-list a:hover { border-color: var(--color-accent); color: var(--color-text); }
+	.tr-index-id { flex: none; font-size: 0.66rem; font-weight: 800; color: var(--color-accent); font-variant-numeric: tabular-nums; }
+	.tr-index-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.tr-index-fp { flex: none; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.64rem; color: var(--color-text-muted); font-family: var(--font-mono, monospace); }
+
 	.tr-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; padding: 0 1rem; margin-top: 1rem; }
 	@media (max-width: 760px) { .tr-flow { grid-template-columns: 1fr; } }
 	.tr-flow-step { padding: 0.7rem 0.8rem; border: 1px solid var(--color-border); border-radius: 0.25rem; background: var(--color-surface); }
@@ -320,7 +364,14 @@ const catCount = (key: string) => (key ? entries.filter((e) => e.cat === key).le
 
 	.tr-body { padding: 0.1rem 0.85rem 0.8rem 2.35rem; display: flex; flex-direction: column; gap: 0.5rem; }
 	@media (max-width: 620px) { .tr-body { padding-left: 0.85rem; } }
+	.tr-item-h3 { margin: 0.3rem 0 0; font-size: 0.94rem; font-weight: 800; line-height: 1.45; color: var(--color-text); }
+	.tr-fact { display: flex; flex-wrap: wrap; gap: 0.2rem 0.5rem; margin: 0; padding: 0.32rem 0.5rem; border-left: 3px solid var(--color-accent); background: color-mix(in srgb, var(--color-accent) 7%, transparent); font-size: 0.73rem; line-height: 1.6; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+	.tr-fact b { flex: none; font-size: 0.66rem; letter-spacing: 0.04em; color: var(--color-accent); }
+	.tr-fact-src { flex: 1 1 100%; color: var(--color-text-muted); }
 	.tr-fp, .tr-symptom, .tr-cause, .tr-source { margin: 0; font-size: 0.82rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.tr-fp { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.2rem 0.5rem; }
+	.tr-fp-pre { flex: 1 1 260px; min-width: 0; margin: 0; padding: 0.35rem 0.5rem; border: 1px dashed var(--color-border); background: var(--color-surface-2, rgba(255,255,255,0.05)); overflow-x: auto; font-size: 0.74rem; line-height: 1.55; }
+	.tr-fp-pre code { font-family: var(--font-mono, monospace); white-space: pre-wrap; word-break: break-word; color: #cfe1f4; }
 	.tr-fp b, .tr-symptom b, .tr-cause b, .tr-source b { display: inline-block; min-width: 4.6rem; margin-right: 0.5rem; font-size: 0.68rem; letter-spacing: 0.04em; color: var(--color-text-muted); font-weight: 700; }
 	.tr-source { font-size: 0.76rem; }
 	.tr-fp-list { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }

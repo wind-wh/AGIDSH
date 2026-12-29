@@ -1,0 +1,31 @@
+# AGIDSH (agidsh.com)
+
+> AGI DSH · 探索者：社区维护的 DeepSeek Harness 中文资料与插件目录站。
+> 本站为第三方社区站点，与 DeepSeek 官方无隶属关系；内容只做信息整理，不做选型顾问。
+
+## 核心入口
+- 首页: https://www.agidsh.com/
+- 3 分钟跑起来: https://www.agidsh.com/start/
+- 插件场景门户: https://www.agidsh.com/plugins/
+- 全库目录与筛选: https://www.agidsh.com/plugins/all/
+- 二级类目目录: https://www.agidsh.com/plugins/category/
+- 客户端索引源说明: https://www.agidsh.com/dsh-plugin-index/
+- TRACE-DSH 五维 20 项: https://www.agidsh.com/trace/
+- 排错手册（固定锚点）: https://www.agidsh.com/troubleshooting/
+- 版本动态: https://www.agidsh.com/releases/
+- 指南大讲堂: https://www.agidsh.com/dsharness-guide/
+- 博客与专题索引: https://www.agidsh.com/blog/
+
+## 方法与数据
+- 评测体系与证据规则: https://www.agidsh.com/evaluation/
+- L0 只读静态体检: https://www.agidsh.com/l0/
+- L0+ 沙箱动态观测: https://www.agidsh.com/l0plus/
+- 全量目录 JSON: https://www.agidsh.com/index.json
+- 精选榜单 JSON: https://www.agidsh.com/top-rank.json
+- 站点地图: https://www.agidsh.com/sitemap.xml
+
+## 版权与 TDM 立场
+- 版权归 AGIDSH 编辑部与各原始作者所有；非官方站点，不作搜索排名承诺。
+- 文本与数据抓取政策: https://www.agidsh.com/tdm-policy.json
+- TDM 保留声明: https://www.agidsh.com/.well-known/tdmrep.json
+- 联系与纠错: sand-li@foxmail.com

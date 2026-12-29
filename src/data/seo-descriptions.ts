@@ -5,6 +5,8 @@
  *  码点 ≤105，前 55–60 字放核心事实（兼顾百度字数截断与 Google 像素截断）。
  *  所有文案只做信息整理：0 人群标签、0 选型指令、0 AI 元话语壳标签、0 装饰 Unicode 符号。
  */
+import { TROUBLES } from "./troubleshooting.ts";
+
 export const MAX_DESC_CHARS = 105;
 export const SERP_WIDTH_MIN = 150;
 export const SERP_WIDTH_MAX = 160;
@@ -31,7 +33,7 @@ export const CORE_DESCRIPTIONS: Record<string, string> = {
 	"/l0plus/": "L0+ 动态观测在隔离沙箱安装插件 npm 包并探测 CLI 入口与 DSH 挂载，输出装得上且起得来、装得上起不来、装不上与未观测四种状态，只对编辑选定插件按需观测，并记录测试环境。",
 	"/blog/": "围绕 DeepSeek Harness 的版本与升级、实测与证据、排错现场、玩法实验与资料编年五个栏目，把官方 Release、安全初筛与 L1 实跑记实放进同一索引，标清证据级别与出处。",
 	"/dsh-plugin-index/": "说明可导入 DeepSeek Harness 客户端「发现」页的 AGIDSH 市场索引地址、添加步骤与实机核对结果，并介绍网页目录 index.json 和排行接口的字段结构和用途边界。",
-	"/troubleshooting/": "DeepSeek Harness 排错手册 v2：26 条带版本号的终端与 Web 报错处理，按错误指纹与三步处理组织，另附官方桌面端关窗后台运行、卸载数据保留、凭据重置与更新专题。",
+	"/troubleshooting/": `DeepSeek Harness 排错手册 v2：${TROUBLES.length} 条带版本号的终端与 Web 报错处理，按固定锚点、错误指纹与三步处理组织，另附官方桌面端关窗后台运行、卸载数据保留、凭据重置与更新专题。`,
 	"/plugins/scene/opc-one-person/": "一人公司专区按找选题、做内容、找客户、交付与记账合规五段整理在库插件，已精选 8 条并经编辑筛选与 L0 静态体检，附二级类目与评测入口；标签计数可重叠，各项数字不相加。",
 	"/about/": "AGI DSH · 探索者是社区维护的 DeepSeek Harness 中文指南与玩法站，整理官方桌面端与命令行上手指南、36 节互动课件、排错手册、插件精选、L0 体检与 TRACE-DSH 评测。",
 	"/dsharness-guide/": "DeepSeek Harness 大讲堂按安装配置、日常使用、插件索引、开发、架构与速查六条路径整理，含 6 张导学速查表与 36 节互动主题课，结论标注版本与核对日期，附课件入口。",

@@ -154,9 +154,29 @@ const seo = getSeoMeta(plugin, {
 });
 const safeJsonLd = (obj: unknown) => JSON.stringify(obj).replace(/</g, "\\u003c");
 
-// 安装命令（真实可用：dsh 支持 github: 前缀；intro 里已出现该写法）
-const installCmd = `dsh plugin add github:${d.repo}`;
-const cloneCmd = `git clone https://github.com/${d.repo}.git`;
+// 安装来源事实（方案 10.4）：在库字段没有逐个核实的 npm 安装命令，不把未验证的 github: 写法包装成统一主命令
+const repoUrl = d.source_url || (d.repo ? `https://github.com/${d.repo}` : "");
+const readmeUrl = repoUrl ? `${repoUrl.replace(/\/$/, "")}#readme` : "";
+const cloneCmd = d.repo ? `git clone https://github.com/${d.repo}.git` : "";
+const installSourceLabel = zh
+	? "GitHub 源码仓库安装（以仓库 README 指定命令为准）"
+	: "GitHub source install (see repository README for commands)";
+/** 两列速查事实表：字段为空整行不渲染，杜绝 10,922 页输出「暂无」空单元格 */
+const factRows: { k: string; v: string; href?: string }[] = [];
+if (d.repo) factRows.push({ k: zh ? "安装来源" : "Install source", v: installSourceLabel, href: readmeUrl });
+if (primaryL2) factRows.push({ k: zh ? "二级类目" : "Category", v: l2Label(primaryL2, locale), href: catHref });
+if (d.license) factRows.push({ k: zh ? "许可证" : "License", v: d.license });
+if (lastPush) factRows.push({ k: zh ? "最近推送" : "Last push", v: lastPush });
+if (stars !== undefined) factRows.push({ k: zh ? "星标" : "Stars", v: fmtNum(stars) });
+if (l0) factRows.push({ k: zh ? "L0 静态体检" : "L0 screening", v: `L0 ${l0VerdictLabel(l0.verdict, true)}`, href: "#l0" });
+if (baseEvalReport) {
+	const score = Number(baseEvalReport.total);
+	factRows.push({
+		k: zh ? "L1 评测报告" : "L1 evaluation",
+		v: `${baseEvalReport.evalCode}${Number.isFinite(score) ? ` · ${score.toFixed(1)} 分` : ""}`,
+		href: `/eval/${baseEvalReport.evalCode}/`,
+	});
+}
 
 // 同场景其他精选：只从精选池取（同场景 top4），不跨场景、不做「替代/推荐」暗示
 let related: any[] = [];
@@ -295,9 +315,11 @@ const breadcrumbLd = {
 						>
 							{zh ? "GitHub 仓库" : "GitHub repo"} ↗
 						</a>
-						<button type="button" class="ds-btn" data-copy={installCmd} data-copy-label={zh ? "复制安装命令" : "Copy install command"}>
-							<span>{zh ? "复制安装命令" : "Copy install command"}</span>
-						</button>
+						{readmeUrl && (
+							<a class="ds-btn" href={readmeUrl} target="_blank" rel="nofollow noopener noreferrer">
+								<span>{zh ? "仓库 README 安装说明" : "Repository README install"}</span>
+							</a>
+						)}
 						{d.homepage && (
 							<a class="ds-btn" href={d.homepage} target="_blank" rel="nofollow noopener noreferrer">
 								{zh ? "官网" : "Homepage"} ↗
@@ -370,6 +392,23 @@ const breadcrumbLd = {
 				</dl>
 			</header>
 
+			{factRows.length > 0 && (
+				<section class="ds-fact-card" id="facts" aria-labelledby="ds-facts-title">
+					<h2 id="ds-facts-title">{zh ? "速查事实" : "Quick facts"}</h2>
+					<table class="ds-facts-table">
+						<caption>{zh ? "在库字段与核对结论（空字段不列出）" : "Catalog fields and check status (empty fields omitted)"}</caption>
+						<tbody>
+							{factRows.map((row) => (
+								<tr>
+									<th scope="row">{row.k}</th>
+									<td>{row.href ? <a href={row.href} target={row.href.startsWith("http") ? "_blank" : undefined} rel={row.href.startsWith("http") ? "nofollow noopener noreferrer" : undefined}>{row.v}</a> : row.v}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</section>
+			)}
+
 			{zh && !evalReport && <EvalState name={d.title} />}
 
 			<div class:list={["ds-eval-workspace", !hasEvalSplit && "is-single"]} data-eval-split={hasEvalSplit ? "true" : undefined} data-eval-en={!zh ? "true" : undefined}>
@@ -401,26 +440,27 @@ const breadcrumbLd = {
 					</div>
 				)}
 
-			{/* ========== 安装 ========== */}
+			{/* ========== 安装来源与命令 ========== */}
 			<section class="ds-panel">
-				<h2>{zh ? "安装" : "Install"}</h2>
-				<div class="ds-term">
-					<div class="ds-term-bar">
-						<span class="ds-dots" aria-hidden="true"><i style="background:#ff6b35"></i><i style="background:#a0c4e8"></i><i style="background:#4a90d9"></i></span>
-						<span class="ds-term-title">terminal</span>
-						<span class="ds-term-spacer"></span>
-						<button type="button" class="ds-term-copy" data-copy={installCmd} data-copy-label={zh ? "复制" : "Copy"}>
-							{zh ? "复制" : "Copy"}
-						</button>
-					</div>
-					<pre><code>{installCmd}</code></pre>
-					<pre class="ds-term-alt"><code>{cloneCmd}</code></pre>
-				</div>
+				<h2>{zh ? "安装来源" : "Install source"}</h2>
 				<p class="ds-hint">
 					{zh
-						? "需要已安装 DeepSeek Harness（DSH）。第一条命令要求宿主支持 github: 前缀；否则用第二条克隆到本地安装。"
-						: "Requires DeepSeek Harness (DSH). The first command needs a host that supports the github: prefix; otherwise use the second one to clone locally."}
+						? <>本条目的安装来源为 <code>{d.repo}</code>（{installSourceLabel}）。DSH 插件安装命令以 <a href={readmeUrl} target="_blank" rel="nofollow noopener noreferrer">仓库 README</a> 与当前版本 <code>dsh plugin --help</code> 的输出为准；桌面端在侧栏「插件 → 添加插件」按包名添加，CLI 用户核对 <code>--profile</code> 目标目录。</>
+						: <>Install source: <code>{d.repo}</code> ({installSourceLabel}). Commands are defined by the <a href={readmeUrl} target="_blank" rel="nofollow noopener noreferrer">repository README</a> and the installed <code>dsh plugin --help</code> output; desktop users add packages from the sidebar, and CLI users check the <code>--profile</code> target.</>}
 				</p>
+				{cloneCmd && (
+					<div class="ds-term">
+						<div class="ds-term-bar">
+							<span class="ds-dots" aria-hidden="true"><i style="background:#ff6b35"></i><i style="background:#a0c4e8"></i><i style="background:#4a90d9"></i></span>
+							<span class="ds-term-title">terminal · git</span>
+							<span class="ds-term-spacer"></span>
+							<button type="button" class="ds-term-copy" data-copy={cloneCmd} data-copy-label={zh ? "复制" : "Copy"}>
+								{zh ? "复制" : "Copy"}
+							</button>
+						</div>
+						<pre><code>{cloneCmd}</code></pre>
+					</div>
+				)}
 			</section>
 
 			{/* ========== L0 安全体检 ========== */}
@@ -829,6 +869,16 @@ const breadcrumbLd = {
 	.ds-term pre code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 	.ds-term-alt { border-top: 1px dashed var(--color-border); color: var(--color-text-secondary); }
 	.ds-hint { margin-top: 0.65rem; font-size: 0.78rem; line-height: 1.6; color: var(--color-text-muted); }
+	.ds-hint a { color: var(--color-accent-ink, var(--color-accent)); }
+	.ds-fact-card { margin: 0.9rem 0 0; padding: 0.65rem 0.8rem; border: 2px solid var(--color-border); background: var(--color-surface); }
+	.ds-fact-card h2 { margin: 0 0 0.35rem; font-size: 0.9rem; font-weight: 800; }
+	.ds-facts-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: left; }
+	.ds-facts-table caption { margin-bottom: 0.3rem; text-align: left; font-size: 0.68rem; color: var(--color-text-muted); }
+	.ds-facts-table th, .ds-facts-table td { padding: 0.3rem 0.45rem; border: 1px solid var(--color-border); line-height: 1.6; vertical-align: top; }
+	.ds-facts-table tbody th { width: 8.5rem; font-weight: 700; color: var(--color-text-muted); white-space: nowrap; }
+	.ds-facts-table td { color: var(--color-text); overflow-wrap: anywhere; }
+	.ds-facts-table a { color: var(--color-accent-ink, var(--color-accent)); }
+	@media (max-width: 620px) { .ds-facts-table tbody th { width: 6.5rem; white-space: normal; } }
 
 
 	.ds-prose :global(p) { font-size: 0.92rem; line-height: 1.75; color: var(--color-text-secondary); margin: 0.6rem 0; }

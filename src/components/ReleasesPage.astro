@@ -11,13 +11,14 @@ import {
 	sectionsOf,
 	countsOf,
 	dateInShanghai,
+	type ReleaseRec,
 } from "../data/release-notes";
 
 const locale = Astro.currentLocale ?? "zh-CN";
 const zh = locale === "zh-CN";
 const t = (en: string, cn: string) => (zh ? cn : en);
 
-const releases = getReleases().slice(0, 15);
+const releases: ReleaseRec[] = (getReleases() as ReleaseRec[]).slice(0, 15);
 const latest = releases[0] || null;
 const latestNote = latest ? noteFor(latest.version) : null;
 const latestCounts = latest ? countsOf(latest, zh) : null;
@@ -61,6 +62,8 @@ const prereleaseCount = releases.filter((r) => r.prerelease).length;
 const fallbackNoteCount = Object.keys(RELEASE_NOTES).length;
 const latestFetched = latest?.fetchedAt || "";
 const inspect = getLatestInspect();
+/** 版本锚点只由版本号归一化推导，不受排序与增删影响（方案 10.3）。 */
+const anchorOf = (version: string) => `rel-${version.replace(/[^a-z0-9.-]/gi, "-")}`;
 ---
 
 <div class="rl-page">
@@ -92,6 +95,17 @@ const inspect = getLatestInspect();
 		<TopicDigestBlock topic={TOPIC_MAP["dsh-0-4-and-desktop"]} label="版本与升级栏目 · 长期专题归并" />
 	)}
 
+	{releases.length > 0 && (
+		<nav class="rl-jump" aria-label={t("Version quick jump", "版本快速直达")}>
+			<span class="rl-jump-label">{t("Jump to version", "版本直达")}</span>
+			<div class="rl-jump-chips">
+				{releases.map((r) => (
+					<a href={`#${anchorOf(r.version)}`}>v{r.version}</a>
+				))}
+			</div>
+		</nav>
+	)}
+
 	{latest && latestNote && latestCounts ? (
 		<section class="rl-spot" aria-labelledby="rl-latest-title" data-rl-latest={latest.version}>
 			<div class="rl-spot-meta">
@@ -117,11 +131,14 @@ const inspect = getLatestInspect();
 			<div class="rl-spot-main">
 				<h2 id="rl-latest-title">{zh ? latestNote.headlineZh : latestNote.headlineEn}</h2>
 				{(zh ? latestNote.factsZh : latestNote.factsEn).length > 0 && (
-					<ul class="rl-facts">
-						{(zh ? latestNote.factsZh : latestNote.factsEn).map((f) => (
-							<li set:html={md(f)} />
-						))}
-					</ul>
+					<>
+						<h4 class="rl-facts-label">{t("Key changes in this release", "本版核心变更")}（{(zh ? latestNote.factsZh : latestNote.factsEn).length}）</h4>
+						<ul class="rl-facts">
+							{(zh ? latestNote.factsZh : latestNote.factsEn).map((f) => (
+								<li set:html={md(f)} />
+							))}
+						</ul>
+					</>
 				)}
 			</div>
 		</section>
@@ -169,25 +186,44 @@ const inspect = getLatestInspect();
 			const counts = countsOf(rel, zh);
 			const intro = (zh ? rel.introZh : rel.introEn) || (zh ? "" : rel.introZh);
 			return (
-				<article class="rl-rel" id={`v${rel.version}`} data-release={rel.version} data-items={counts.total}>
+				<article class="rl-rel" id={anchorOf(rel.version)} data-release={rel.version} data-items={counts.total}>
 					<header class="rl-rel-head">
 						<span class="rl-ver">v{rel.version}</span>
 						<time datetime={rel.publishedAt}>{dateInShanghai(rel.publishedAt)}</time>
 						{rel.prerelease && <span class="rl-tag is-pre">{t("Pre-release", "预发布")}</span>}
 						{i === 0 && <span class="rl-tag is-latest">{t("Latest", "最新")}</span>}
 						<span class="rl-rel-count">{t(`${counts.total} items`, `${counts.total} 条`)}</span>
+						{rel.fetchedAt && <span class="rl-rel-check">{t("Synced", "核对")} {fmtSync(rel.fetchedAt).slice(0, 10)}</span>}
 						<a class="rl-gh" href={rel.htmlUrl} target="_blank" rel="noopener">{t("GitHub ↗", "GitHub 原文 ↗")}</a>
 					</header>
 
 					<h3 class="rl-rel-title">{zh ? note.headlineZh : note.headlineEn}</h3>
 
 					{(zh ? note.factsZh : note.factsEn).length > 0 && (
-						<ul class="rl-facts">
-							{(zh ? note.factsZh : note.factsEn).map((f) => (
-								<li set:html={md(f)} />
-							))}
-						</ul>
+						<>
+							<h4 class="rl-facts-label">{t("Key changes in this release", "本版核心变更")}（{(zh ? note.factsZh : note.factsEn).length}）</h4>
+							<ul class="rl-facts">
+								{(zh ? note.factsZh : note.factsEn).map((f) => (
+									<li set:html={md(f)} />
+								))}
+							</ul>
+						</>
 					)}
+
+					{(() => {
+						const breaking = secs.find((s) => s.key === "breaking");
+						return breaking ? (
+							<table class="rl-compat">
+								<caption>{t("Compatibility / breaking changes", "兼容性 / 破坏性变更")}</caption>
+								<thead><tr><th scope="col">{t("Category", "类别")}</th><th scope="col">{t("Official item", "官方条目")}</th></tr></thead>
+								<tbody>
+									{breaking.items.map((it) => (
+										<tr><th scope="row">{catLabel(breaking)}</th><td><span set:html={md(it.text)} /></td></tr>
+									))}
+								</tbody>
+							</table>
+						) : null;
+					})()}
 
 					<details class="rl-details" open={i < 2}>
 						<summary>
@@ -288,7 +324,21 @@ const inspect = getLatestInspect();
 	.rl-verdict span { flex: 1 1 220px; min-width: 0; }
 	.rl-upgrade { flex: none; font-style: normal; font-size: 0.66rem; font-weight: 800; padding: 0.08rem 0.42rem; border: 1px solid color-mix(in srgb, var(--color-accent) 60%, var(--color-border)); border-radius: 0.15rem; color: #ffd2bd; }
 
-	.rl-facts { margin: 0.35rem 0 0; padding-left: 1.1rem; font-size: 0.82rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.rl-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.65rem; margin: 0.9rem 1rem 0; padding: 0.5rem 0.65rem; border: 2px solid var(--color-border); background: var(--color-surface); }
+	.rl-jump-label { flex: none; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; color: var(--color-accent); }
+	.rl-jump-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+	.rl-jump-chips a { padding: 0.14rem 0.42rem; border: 1px solid var(--color-border); font-family: var(--font-mono, monospace); font-size: 0.68rem; color: var(--color-text-secondary); text-decoration: none; }
+	.rl-jump-chips a:hover { border-color: var(--color-accent); color: var(--color-text); }
+	.rl-rel-check { font-size: 0.64rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.rl-facts-label { margin: 0.4rem 0 0; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.04em; color: var(--color-accent); }
+	.rl-compat { width: 100%; margin: 0.55rem 0 0; border-collapse: collapse; font-size: 0.76rem; text-align: left; }
+	.rl-compat caption { margin-bottom: 0.28rem; text-align: left; font-size: 0.7rem; font-weight: 800; color: var(--color-accent); }
+	.rl-compat th, .rl-compat td { padding: 0.35rem 0.45rem; border: 1px solid var(--color-border); vertical-align: top; line-height: 1.6; }
+	.rl-compat thead th { background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface)); font-size: 0.68rem; }
+	.rl-compat tbody th { width: 8rem; font-weight: 700; color: var(--color-text); }
+	.rl-compat td { color: var(--color-text-secondary); }
+
+	.rl-facts { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.82rem; line-height: 1.7; color: var(--color-text-secondary); }
 	.rl-facts li { margin: 0.15rem 0; }
 	.rl-impacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 0.45rem; margin-top: 0.55rem; }
 	.rl-impact { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.55rem 0.62rem; border: 1px solid var(--color-border); border-radius: 0.2rem; background: color-mix(in srgb, #0c1b2e 35%, transparent); }
