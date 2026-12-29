@@ -11,7 +11,7 @@
  *   3) 候选 + 最近对话拼进提示词，Qwen3-8B 流式生成，SSE 逐字推给前端
  *   4) 失败熔断：非流式重试一次 → 仍失败降级「搜索摘要 + 卡片」（零模型依赖）
  */
-import { loadCredential, retrieveCorpus, retrieveLiveReleases, type CorpusHit, type CorpusSource, type XslResult } from "./engine";
+import { loadCredential, retrieveCorpus, retrieveLiveReleases, corpusStamp, type CorpusHit, type CorpusSource, type XslResult } from "./engine";
 import { addMessage, ensureSession, getHistory, touchSession } from "./store";
 
 const LLM_BASE = (process.env.SILICONFLOW_BASE || "https://api.siliconflow.cn/v1").replace(/\/+$/, "");
@@ -530,7 +530,7 @@ export async function handleXslChat(raw: any, ip: string, clientSignal?: AbortSi
 					let assistantText = "";
 					let usedModel = "";
 					const llmMeta: { usage?: any; finish?: string } = {};
-					const cacheKey = history.length === 0 && plan.intent !== "chat" && plan.intent !== "release" ? `${lang}|${q.trim().toLowerCase()}` : "";
+					const cacheKey = history.length === 0 && plan.intent !== "chat" && plan.intent !== "release" ? `${lang}|${corpusStamp()}|${q.trim().toLowerCase()}` : "";
 					const finishSuccess = (text: string, fromRetry: boolean) => {
 						if (cacheKey && text && history.length === 0) {
 							answerCacheSet(cacheKey, { ts: Date.now(), text, hits, cards, sources, intent: plan.intent, meta: retrievalMeta, degraded: retrievalDegraded });

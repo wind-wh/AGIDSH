@@ -271,6 +271,13 @@ function corpusDir(): string {
 	return process.env.XSL_DATA_DIR || path.join(process.cwd(), "data");
 }
 
+/** 语料构建时间戳：用于答案缓存键，语料一更新旧答案立即失效。 */
+let corpusBuiltAt = "";
+
+export function corpusStamp(): string {
+	return corpusBuiltAt;
+}
+
 function loadCorpusDocs(): CorpusDoc[] {
 	const dir = corpusDir();
 	const gz = path.join(dir, "xsl-corpus.json.gz");
@@ -288,6 +295,7 @@ function loadCorpusDocs(): CorpusDoc[] {
 	}
 	try {
 		const j = JSON.parse(raw);
+		corpusBuiltAt = String(j.built_at || "");
 		const docs = Array.isArray(j.docs) ? j.docs : [];
 		return docs.filter((d: any) => d && d.id && d.text);
 	} catch (e: any) {
