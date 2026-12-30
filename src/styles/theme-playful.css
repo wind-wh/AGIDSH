@@ -5164,10 +5164,10 @@ html[data-skin="playful"] body .hp-home > .hp-fish-band a:hover {
 
 /* ---------- 6. Non-home pages: playful color-ping-pong cards & slabs ---------- */
 html[data-skin="playful"] body .pt-page .pt-hero {
-  background: var(--pl-b-ffe66d) !important;
+  background: var(--pl-b-4ecdc4) !important;
   border: 4px solid var(--pl-l-000000) !important;
   border-radius: 0 !important;
-  box-shadow: 10px 10px 0 var(--pl-s-4ecdc4) !important;
+  box-shadow: 10px 10px 0 var(--pl-s-ffe66d) !important;
   padding: 1.8rem 2rem !important;
   transform: none !important;
 }
@@ -7783,4 +7783,33 @@ html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .tp-sta
 }
 html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .tp-stat strong {
   color: #F3F3F6 !important;
+}
+
+/* Plugins portal hero: mint #4ecdc4 in both light and dark, black ink on candy */
+html[data-skin="playful"] body .pt-page .pt-hero {
+  background: #4ecdc4 !important;
+}
+html[data-skin="playful"] body .pt-page .pt-hero,
+html[data-skin="playful"] body .pt-page .pt-hero :is(h1, h1 *, .pt-crumb, .pt-crumb *, .pt-kicker, .pt-sub, .pt-search button, .pt-disclosure, .pt-criteria) {
+  color: #000000 !important;
+}
+html[data-skin="playful"] body .pt-page .pt-hero h1 .pl-big-l2 {
+  text-shadow: 3px 3px 0 #FFFFFF !important;
+  -webkit-text-stroke: 0 !important;
+}
+html[data-mode="dark"][data-skin="playful"] body .pt-page .pt-hero {
+  background: #4ecdc4 !important;
+  box-shadow: 10px 10px 0 #C9CDD3 !important;
+}
+html[data-mode="dark"][data-skin="playful"] body .pt-page .pt-hero h1 .pl-big-l2 {
+  text-shadow: 3px 3px 0 #C9CDD3 !important;
+  -webkit-text-stroke: 0 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .pt-page .cc-ev.is-l1 {
+  color: #000000 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .pt-page .pt-lib-link.is-all,
+html[data-mode="dark"][data-skin="playful"] .pt-page .pt-official-links a,
+html[data-mode="dark"][data-skin="playful"] .pt-page .pt-foot a {
+  color: #C8CDD4 !important;
 }
