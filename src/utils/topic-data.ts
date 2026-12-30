@@ -162,10 +162,11 @@ export async function loadFeedItems(setCache?: (hint: unknown) => void): Promise
 		...PLAYS.map(playToFeedItem),
 	];
 	return items.sort((a, b) => {
+		// 日期优先：新文章始终排在前；featuredOrder 仅作同日内的策展次序
+		if (b.stamp !== a.stamp) return b.stamp - a.stamp;
 		const fa = a.featuredOrder ?? Number.MAX_SAFE_INTEGER;
 		const fb = b.featuredOrder ?? Number.MAX_SAFE_INTEGER;
-		if (fa !== fb) return fa - fb;
-		return b.stamp - a.stamp;
+		return fa - fb;
 	});
 }
 

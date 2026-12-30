@@ -22,9 +22,10 @@ const activeCol: ColumnSlug | "" = isColumnSlug(rawCol) ? rawCol : "";
 const filtered = activeCol ? all.filter((it) => it.column === activeCol) : all;
 
 const featuredPool = all.filter((it) => it.source !== "play");
+// 与 loadFeedItems 的日期优先排序一致：头条即最新一篇（同日按 featuredOrder）
 const lead: FeedItem | null = activeCol
 	? (filtered.find((it) => it.source !== "play") ?? filtered[0] ?? null)
-	: (featuredPool.find((it) => it.featuredOrder === 1) ?? featuredPool[0] ?? null);
+	: (featuredPool[0] ?? null);
 const stream = lead ? filtered.filter((it) => it.key !== lead.key) : filtered;
 
 const matrixTopics = LIVE_TOPICS.filter((t) => !(TRACE_SPECIAL_COLUMN.topicSlugs as readonly string[]).includes(t.slug));
