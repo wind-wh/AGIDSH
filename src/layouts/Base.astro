@@ -122,9 +122,16 @@ const NAV = [
 		<script is:inline>
 			(function () {
 				try { localStorage.removeItem("agidsh:skin"); } catch (e) {}
-				document.documentElement.setAttribute("data-skin", "playful");
+				var root = document.documentElement;
+				root.setAttribute("data-skin", "playful");
+				var saved = null;
+				try { saved = localStorage.getItem("agidsh:mode"); } catch (e) {}
+				var mode = saved === "dark" || saved === "light"
+					? saved
+					: (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+				root.setAttribute("data-mode", mode);
 				var m = document.querySelector('meta[name="theme-color"]');
-				if (m) m.setAttribute("content", "#ffe66d");
+				if (m) m.setAttribute("content", mode === "dark" ? "#212429" : "#ffe66d");
 			})();
 		</script>
 		<meta property="og:locale" content="zh_CN" />
@@ -188,6 +195,16 @@ const NAV = [
 						placeholder="搜索…"
 						collections={["plugins", "blog_posts", "ai_news", "authors"]}
 					/>
+					<button
+						class="ds-mode-toggle"
+						type="button"
+						aria-pressed="false"
+						aria-label="切换深色模式"
+						title="切换深色模式"
+					>
+						<svg class="ds-mode-moon" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" /></svg>
+						<svg class="ds-mode-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" /><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M20 4l-2 2M6 18l-2 2" /></svg>
+					</button>
 					<div class="ds-repo-links" role="group" aria-label="开源仓库">
 						<a
 							class="ds-repo-link ds-repo-link-gh"
@@ -376,7 +393,60 @@ const NAV = [
 				document.documentElement.setAttribute("data-skin", "playful");
 			}
 			var metas = document.querySelectorAll('meta[name="theme-color"]');
-			for (var j = 0; j < metas.length; j++) metas[j].setAttribute("content", "#ffe66d");
+			var tc = document.documentElement.getAttribute("data-mode") === "dark" ? "#212429" : "#ffe66d";
+			for (var j = 0; j < metas.length; j++) metas[j].setAttribute("content", tc);
+		})();
+	</script>
+
+	<!-- 关灯按钮：默认跟随系统，手动切换写入 localStorage，跨标签页同步 -->
+	<script is:inline>
+		(function () {
+			var root = document.documentElement;
+			var btn = document.querySelector(".ds-mode-toggle");
+			var STORE = "agidsh:mode";
+			var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+			function syncMeta(mode) {
+				var color = mode === "dark" ? "#212429" : "#ffe66d";
+				var metas = document.querySelectorAll('meta[name="theme-color"]');
+				for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", color);
+			}
+			function apply(mode, save) {
+				root.setAttribute("data-mode", mode);
+				if (btn) {
+					var label = mode === "dark" ? "切换浅色模式" : "切换深色模式";
+					btn.setAttribute("aria-pressed", mode === "dark" ? "true" : "false");
+					btn.setAttribute("aria-label", label);
+					btn.setAttribute("title", label);
+				}
+				syncMeta(mode);
+				if (save) { try { localStorage.setItem(STORE, mode); } catch (e) {} }
+			}
+			function savedMode() {
+				try {
+					var v = localStorage.getItem(STORE);
+					return v === "dark" || v === "light" ? v : null;
+				} catch (e) { return null; }
+			}
+			apply(root.getAttribute("data-mode") === "dark" ? "dark" : "light", false);
+			if (btn) {
+				btn.addEventListener("click", function () {
+					apply(root.getAttribute("data-mode") === "dark" ? "light" : "dark", true);
+				});
+			}
+			if (mq) {
+				function onSystem(e) {
+					if (!savedMode()) apply(e.matches ? "dark" : "light", false);
+				}
+				if (mq.addEventListener) mq.addEventListener("change", onSystem);
+				else if (mq.addListener) mq.addListener(onSystem);
+			}
+			window.addEventListener("storage", function (e) {
+				if (e.key === STORE) {
+					if (e.newValue === "dark" || e.newValue === "light") apply(e.newValue, false);
+					else if (!savedMode() && mq) apply(mq.matches ? "dark" : "light", false);
+				}
+			});
 		})();
 	</script>
 
