@@ -7410,7 +7410,7 @@ html[data-mode="dark"][data-skin="playful"] {
   min-height: 100vh;
   background-color: #212429;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cg stroke='%23000000' stroke-linecap='butt' fill='none'%3E%3Cpath d='M-120 180 L1560 -290' stroke-width='16'/%3E%3Cpath d='M-120 202 L1560 -268' stroke-width='3'/%3E%3Cpath d='M-120 540 L1560 70' stroke-width='22'/%3E%3Cpath d='M-120 568 L1560 98' stroke-width='4'/%3E%3Cpath d='M-120 910 L1560 440' stroke-width='11'/%3E%3Cpath d='M220 1000 L1620 650' stroke-width='6'/%3E%3Cpath d='M-120 1170 L1560 700' stroke-width='18'/%3E%3Cpath d='M-120 1194 L1560 724' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cg stroke='%23000000' stroke-linecap='butt' fill='none'%3E%3Cpath d='M-120 170 L1560 -270' stroke-width='24'/%3E%3Cpath d='M-120 198 L1560 -242' stroke-width='3'/%3E%3Cpath d='M180 470 L1560 150' stroke-width='13'/%3E%3Cpath d='M-120 560 L1560 120' stroke-width='30'/%3E%3Cpath d='M-120 594 L1560 154' stroke-width='4'/%3E%3Cpath d='M920 20 L1480 980' stroke-width='9'/%3E%3Cpath d='M-120 930 L1560 490' stroke-width='11'/%3E%3Cpath d='M220 1040 L1620 680' stroke-width='20'/%3E%3Cpath d='M-120 1180 L1560 740' stroke-width='7'/%3E%3Cpath d='M-120 1202 L1560 762' stroke-width='3'/%3E%3Cpath d='M60 90 L460 900' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E"),
     linear-gradient(160deg, #212429 0%, #2A2E34 50%, #1E2125 100%) !important;
   background-repeat: repeat, no-repeat;
   background-size: 1440px 900px, cover;
@@ -7493,7 +7493,7 @@ html[data-mode="dark"][data-skin="playful"] .hp-home > .hp-fish-band,
 html[data-mode="dark"][data-skin="playful"] .hp-home > section,
 html[data-mode="dark"][data-skin="playful"] .hp-hero,
 html[data-mode="dark"][data-skin="playful"] .wb-page .wb-shell {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cg stroke='%23000000' stroke-linecap='butt' fill='none'%3E%3Cpath d='M-120 180 L1560 -290' stroke-width='16'/%3E%3Cpath d='M-120 202 L1560 -268' stroke-width='3'/%3E%3Cpath d='M-120 540 L1560 70' stroke-width='22'/%3E%3Cpath d='M-120 568 L1560 98' stroke-width='4'/%3E%3Cpath d='M-120 910 L1560 440' stroke-width='11'/%3E%3Cpath d='M220 1000 L1620 650' stroke-width='6'/%3E%3Cpath d='M-120 1170 L1560 700' stroke-width='18'/%3E%3Cpath d='M-120 1194 L1560 724' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'%3E%3Cg stroke='%23000000' stroke-linecap='butt' fill='none'%3E%3Cpath d='M-120 170 L1560 -270' stroke-width='24'/%3E%3Cpath d='M-120 198 L1560 -242' stroke-width='3'/%3E%3Cpath d='M180 470 L1560 150' stroke-width='13'/%3E%3Cpath d='M-120 560 L1560 120' stroke-width='30'/%3E%3Cpath d='M-120 594 L1560 154' stroke-width='4'/%3E%3Cpath d='M920 20 L1480 980' stroke-width='9'/%3E%3Cpath d='M-120 930 L1560 490' stroke-width='11'/%3E%3Cpath d='M220 1040 L1620 680' stroke-width='20'/%3E%3Cpath d='M-120 1180 L1560 740' stroke-width='7'/%3E%3Cpath d='M-120 1202 L1560 762' stroke-width='3'/%3E%3Cpath d='M60 90 L460 900' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E") !important;
   background-repeat: repeat !important;
   background-size: 1440px 900px !important;
   background-attachment: fixed !important;
@@ -7503,6 +7503,72 @@ html[data-mode="dark"][data-skin="playful"] body .pl-big-done .pl-big-l2 {
 }
 html[data-mode="dark"][data-skin="playful"] .ds-footer {
   background: var(--pl-b-000000) !important;
+}
+
+/* Workbench contrast: lift inherited light-mode dark greys, keep label ink black on candy */
+html[data-mode="dark"][data-skin="playful"] .wb-page .p-chip.kind,
+html[data-mode="dark"][data-skin="playful"] .wb-page .m-star,
+html[data-mode="dark"][data-skin="playful"] .wb-page .pc-desc,
+html[data-mode="dark"][data-skin="playful"] .wb-page .pc-repo,
+html[data-mode="dark"][data-skin="playful"] .wb-page .im-label,
+html[data-mode="dark"][data-skin="playful"] .wb-page .m-en,
+html[data-mode="dark"][data-skin="playful"] .wb-page .m-idx,
+html[data-mode="dark"][data-skin="playful"] .wb-page .p-cat-more,
+html[data-mode="dark"][data-skin="playful"] .wb-page .cat-count,
+html[data-mode="dark"][data-skin="playful"] .wb-page .f-chip,
+html[data-mode="dark"][data-skin="playful"] .wb-page .kbd-hint,
+html[data-mode="dark"][data-skin="playful"] .wb-page .insp-desc,
+html[data-mode="dark"][data-skin="playful"] .wb-page .p-desc,
+html[data-mode="dark"][data-skin="playful"] .wb-page .p-owner,
+html[data-mode="dark"][data-skin="playful"] .wb-page .dock-quick,
+html[data-mode="dark"][data-skin="playful"] .wb-page .col-head {
+  color: #C8CDD4 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .wb-page .stat-chip.is-sunny,
+html[data-mode="dark"][data-skin="playful"] .wb-page .stat-chip.is-mint,
+html[data-mode="dark"][data-skin="playful"] .wb-page .stat-chip.is-coral,
+html[data-mode="dark"][data-skin="playful"] .wb-page .l0-pill.pass,
+html[data-mode="dark"][data-skin="playful"] .wb-page .l0-pill.warn,
+html[data-mode="dark"][data-skin="playful"] .wb-page .p-chip.cur,
+html[data-mode="dark"][data-skin="playful"] .wb-page .ava-letter,
+html[data-mode="dark"][data-skin="playful"] .wb-page .dock-badge,
+html[data-mode="dark"][data-skin="playful"] .wb-page .dock-kicker,
+html[data-mode="dark"][data-skin="playful"] .wb-page .count-pill,
+html[data-mode="dark"][data-skin="playful"] .wb-page .cat-rank,
+html[data-mode="dark"][data-skin="playful"] .wb-page .m-rank,
+html[data-mode="dark"][data-skin="playful"] .wb-page .m-count,
+html[data-mode="dark"][data-skin="playful"] .wb-page .pg-btn.is-on,
+html[data-mode="dark"][data-skin="playful"] .wb-page .seg-btn.is-on,
+html[data-mode="dark"][data-skin="playful"] .wb-page .view-tab.is-on,
+html[data-mode="dark"][data-skin="playful"] .wb-page .all-cat-btn.is-on,
+html[data-mode="dark"][data-skin="playful"] .wb-page .btn-primary,
+html[data-mode="dark"][data-skin="playful"] .wb-page .cat-item.is-active .cat-rank,
+html[data-mode="dark"][data-skin="playful"] .wb-page .cat-item.is-active .cat-count,
+html[data-mode="dark"][data-skin="playful"] .wb-page .dock-head,
+html[data-mode="dark"][data-skin="playful"] .wb-page .dock-head .dock-title,
+html[data-mode="dark"][data-skin="playful"] .wb-page .dock-head .dock-kicker,
+html[data-mode="dark"][data-skin="playful"] .wb-page .stat-chip.is-sunny b,
+html[data-mode="dark"][data-skin="playful"] .wb-page .stat-chip.is-mint b,
+html[data-mode="dark"][data-skin="playful"] .wb-page .stat-chip.is-coral b {
+  color: #000000 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .wb-page .insp-head {
+  background: #000000 !important;
+  color: #E5CB63 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .wb-page .insp-head-title small {
+  color: #C8CDD4 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .wb-page .insp-close {
+  border-color: #E5CB63 !important;
+  color: #E5CB63 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .wb-page .crumb a,
+html[data-mode="dark"][data-skin="playful"] .wb-page .stat-chip:not(.is-sunny):not(.is-mint):not(.is-coral),
+html[data-mode="dark"][data-skin="playful"] .wb-page .p-title,
+html[data-mode="dark"][data-skin="playful"] .wb-page .m-name,
+html[data-mode="dark"][data-skin="playful"] .wb-page .insp-title {
+  color: #F3F3F6 !important;
 }
 
 /* === V1.65.2 导航关灯按钮（与仓库徽章同款，0 圆角 / 硬影 / 无装饰字符） === */
@@ -7572,19 +7638,149 @@ html[data-mode="dark"][data-skin="playful"] .wb-page .wb-tag {
   background: #000000 !important;
   color: #E5CB63 !important;
 }
-html[data-mode="dark"][data-skin="playful"] .wb-page .crumb a,
-html[data-mode="dark"][data-skin="playful"] .wb-page .stat-chip,
-html[data-mode="dark"][data-skin="playful"] .wb-page .p-title,
-html[data-mode="dark"][data-skin="playful"] .wb-page .m-name,
-html[data-mode="dark"][data-skin="playful"] .wb-page .dock-title,
-html[data-mode="dark"][data-skin="playful"] .wb-page .insp-title {
+
+/* Workbench in dark mode: drop all hard shadows to keep dense wireframe calm */
+html[data-mode="dark"][data-skin="playful"] .wb-page,
+html[data-mode="dark"][data-skin="playful"] .wb-page * {
+  box-shadow: none !important;
+}
+html[data-mode="dark"][data-skin="playful"] .wb-page .sep {
+  color: #C8CDD4 !important;
+}
+
+/* White paper strips that come from page-level stylesheets invert to dark slate */
+html[data-mode="dark"][data-skin="playful"] .tdg-block,
+html[data-mode="dark"][data-skin="playful"] .tdg-head,
+html[data-mode="dark"][data-skin="playful"] .tdg-part,
+html[data-mode="dark"][data-skin="playful"] .tdg-part-h {
+  background-color: #25282D !important;
   color: #F3F3F6 !important;
 }
-html[data-mode="dark"][data-skin="playful"] .wb-page .crumb .sep,
-html[data-mode="dark"][data-skin="playful"] .wb-page .cat-count,
-html[data-mode="dark"][data-skin="playful"] .wb-page .f-chip,
-html[data-mode="dark"][data-skin="playful"] .wb-page .dock-kicker,
-html[data-mode="dark"][data-skin="playful"] .wb-page .insp-desc,
-html[data-mode="dark"][data-skin="playful"] .wb-page .kbd-hint {
+
+/* Dark-surface links must never stay black */
+html[data-mode="dark"][data-skin="playful"] .rl-page a,
+html[data-mode="dark"][data-skin="playful"] .hp-home a,
+html[data-mode="dark"][data-skin="playful"] .tp-page a {
   color: #C8CDD4 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .rl-page a:hover,
+html[data-mode="dark"][data-skin="playful"] .hp-home a:hover,
+html[data-mode="dark"][data-skin="playful"] .tp-page a:hover {
+  color: #E5CB63 !important;
+}
+
+/* Full-site dark readability: dark surfaces carry light ink, candy labels keep black ink */
+html[data-mode="dark"][data-skin="playful"] .hp-home *,
+html[data-mode="dark"][data-skin="playful"] .tp-page *,
+html[data-mode="dark"][data-skin="playful"] .tp-trace-panel *,
+html[data-mode="dark"][data-skin="playful"] .tdg-block *,
+html[data-mode="dark"][data-skin="playful"] .rl-page *,
+html[data-mode="dark"][data-skin="playful"] .nf * {
+  color: #C8CDD4 !important;
+}
+html[data-mode="dark"][data-skin="playful"] :is(.hp-home, .tp-page, .tp-trace-panel, .tdg-block, .rl-page, .nf) :is(h1, h2, h3, h4, strong, b) {
+  color: #F3F3F6 !important;
+}
+
+/* Light paper strips from page-level stylesheets invert to dark slate */
+html[data-mode="dark"][data-skin="playful"] .tdg-block,
+html[data-mode="dark"][data-skin="playful"] .tdg-head,
+html[data-mode="dark"][data-skin="playful"] .tdg-part,
+html[data-mode="dark"][data-skin="playful"] .tdg-part-h,
+html[data-mode="dark"][data-skin="playful"] .tdg-kp-grid,
+html[data-mode="dark"][data-skin="playful"] .tdg-kp,
+html[data-mode="dark"][data-skin="playful"] .tdg-tl,
+html[data-mode="dark"][data-skin="playful"] .tdg-tl-item,
+html[data-mode="dark"][data-skin="playful"] .tdg-tl-date,
+html[data-mode="dark"][data-skin="playful"] .tdg-ev-grid,
+html[data-mode="dark"][data-skin="playful"] .tdg-ev {
+  background-color: #25282D !important;
+  color: #C8CDD4 !important;
+}
+
+/* Candy labels always carry black ink (high specificity to beat page-level stylesheets) */
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body :is(
+  .hp-search-all, .hp-hot-row span, .hp-terminal-head, .hp-terminal-head .hp-kicker, .hp-terminal-head h2,
+  .hp-dl-btn, .hp-toc-label, .hp-cat-btn.is-active, .hp-tr-id,
+  .hp-tr-meta em, .hp-branch-list li a span,
+  .hp-play-main, .hp-play-steps, .hp-play-tag,
+  .hp-week-cost, .hp-eval-score, .hp-cover-fallback,
+  .hp-ev-pill, .hp-topic-chip, .hp-pre-tag, .hp-news-head, .hp-run-badge,
+  .hp-rel-counts, .hp-rel-items b, .hp-index-url button,
+  .nf-btn.is-fish, .nf-btn.is-primary,
+  .tp-kicker, .th-kicker, .tp-chip.is-active, .tp-tno, .tp-lead,
+  .tp-badge-col, .tp-badge-ev.is-warn, .tp-trace-posts-h,
+  .tp-l0-card .tp-tcard-top, .tp-l0-card h3, .tp-l0-card p, .tp-l0-card .tp-l0-card-cta,
+  .tp-trace-sticker, .tp-wm-main, .tp-trace-hero-title,
+  .th-no, .th-badge-col,
+  .tdg-no, .tdg-chip,
+  .rl-insp.is-pass, .rl-tag, .rl-btn.is-primary
+),
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body :is(
+  .hp-search-all, .hp-hot-row span, .hp-terminal-head, .hp-terminal-head .hp-kicker, .hp-terminal-head h2,
+  .hp-dl-btn, .hp-toc-label, .hp-cat-btn.is-active, .hp-tr-id,
+  .hp-tr-meta em, .hp-branch-list li a span,
+  .hp-play-main, .hp-play-steps, .hp-play-tag,
+  .hp-week-cost, .hp-eval-score, .hp-cover-fallback,
+  .hp-ev-pill, .hp-topic-chip, .hp-pre-tag, .hp-news-head, .hp-run-badge,
+  .hp-rel-counts, .hp-rel-items b, .hp-index-url button,
+  .nf-btn.is-fish, .nf-btn.is-primary,
+  .tp-kicker, .th-kicker, .tp-chip.is-active, .tp-tno, .tp-lead,
+  .tp-badge-col, .tp-badge-ev.is-warn, .tp-trace-posts-h,
+  .tp-l0-card .tp-tcard-top, .tp-l0-card h3, .tp-l0-card p, .tp-l0-card .tp-l0-card-cta,
+  .tp-trace-sticker, .tp-wm-main, .tp-trace-hero-title,
+  .th-no, .th-badge-col,
+  .tdg-no, .tdg-chip,
+  .rl-insp.is-pass, .rl-tag, .rl-btn.is-primary
+) * {
+  color: #000000 !important;
+}
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .tp-badge-ev:not(.is-warn),
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .tp-mini-tag,
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-sec-head .hp-kicker,
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-side-box .hp-kicker,
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-index-box .hp-kicker {
+  color: #C8CDD4 !important;
+}
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body :is(.hp-sec-title, .hp-subhead, .hp-ver-tag),
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body :is(.hp-sec-title, .hp-subhead, .hp-ver-tag) * {
+  background-color: #30343A !important;
+  color: #F3F3F6 !important;
+}
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-terminal-head .hp-ver-tag {
+  color: #C8CDD4 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .rl-tag,
+html[data-mode="dark"][data-skin="playful"] .rl-tag.is-latest {
+  background-color: #E5CB63 !important;
+  color: #000000 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .tp-trace-dim-tag {
+  background-color: #30343A !important;
+  color: #C8CDD4 !important;
+}
+
+/* Final dark readability sweep: ID-level specificity beats page-level #guide/#scenes
+   candy rules; play steps keep black ink, section numbers invert to slate */
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-home > #guide :is(.hp-play-main, .hp-play-steps, .hp-play-routes > .hp-kicker),
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-home > #guide :is(.hp-play-main, .hp-play-steps, .hp-play-routes > .hp-kicker) * {
+  color: #000000 !important;
+}
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-home > #guide .hp-sec-no,
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-home > #scenes .hp-sec-no,
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-home > #evidence .hp-sec-no,
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-home > #reading .hp-sec-no,
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-home > #releases .hp-sec-no,
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-home > #quickstart .hp-sec-no,
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .hp-home > #trouble .hp-sec-no {
+  background: #30343A !important;
+  color: #C8CDD4 !important;
+}
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .tp-stat,
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .tp-stat * {
+  background: #30343A !important;
+  color: #C8CDD4 !important;
+}
+html[data-theme="blueprint"][data-skin="playful"][data-mode="dark"] body .tp-stat strong {
+  color: #F3F3F6 !important;
 }
