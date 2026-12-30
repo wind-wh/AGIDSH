@@ -7,7 +7,7 @@
 
 <br>
 
-**中文 DeepSeek Harness 上手与决策站** —— 装得上、跑得通、踩坑有解、选型有据、评测有证、开发有路
+**中文 DeepSeek Harness 上手指南站** —— 教程、装得上、跑得通、踩坑有解、选型有据、评测有证、开发有路
 
 [![AGIDSH](https://img.shields.io/badge/site-agidsh.com-ff6b6b?style=flat-square)](https://www.agidsh.com)
 [![code](https://img.shields.io/badge/code-MIT-4ecdc4?style=flat-square)](LICENSE)
