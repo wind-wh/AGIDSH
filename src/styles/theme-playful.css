@@ -7813,3 +7813,43 @@ html[data-mode="dark"][data-skin="playful"] .pt-page .pt-official-links a,
 html[data-mode="dark"][data-skin="playful"] .pt-page .pt-foot a {
   color: #C8CDD4 !important;
 }
+
+/* Workbench dark mode: press all bright card edges down to calm dark grey */
+html[data-mode="dark"][data-skin="playful"] .wb-page,
+html[data-mode="dark"][data-skin="playful"] .wb-page * {
+  border-color: #4A5058 !important;
+}
+html[data-mode="dark"][data-skin="playful"] .wb-page .insp-close {
+  border-color: #4A5058 !important;
+}
+
+/* Course unit pages dark mode: invert cream/white paper, candy labels keep black ink */
+html[data-mode="dark"][data-skin="playful"] body {
+  --eye-paper: #25282D;
+  --eye-paper-2: #30343A;
+  --eye-paper-3: #30343A;
+}
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .qf-card,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .q-block,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .t4-sc,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .doc-toc a,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .t3-item,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .metric-cell,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .ctrl-select,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .ev-official-doc,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .ev-official-release {
+  background-color: #30343A !important;
+  color: #C8CDD4 !important;
+}
+html[data-mode="dark"][data-skin="playful"] body .cu-scope :is(
+  .pill, .pill-dark, .q-tag, .fact-chip, .mode-tab[aria-selected="true"],
+  .stab[aria-selected="true"], .doc-applies, .ev-tag.ev-local-run,
+  .ev-tag.ev-screenshot, th, .btn-primary, .hotspot[aria-pressed="true"]
+),
+html[data-mode="dark"][data-skin="playful"] body .cu-scope :is(
+  .pill, .pill-dark, .q-tag, .fact-chip, .mode-tab[aria-selected="true"],
+  .stab[aria-selected="true"], .doc-applies, .ev-tag.ev-local-run,
+  .ev-tag.ev-screenshot, th, .btn-primary, .hotspot[aria-pressed="true"]
+) * {
+  color: #000000 !important;
+}
