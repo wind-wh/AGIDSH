@@ -349,11 +349,14 @@ const breadcrumbLd = {
 					<div class="ds-hero-stat ds-hero-stat-author">
 						{authorHref ? (
 							<a class="ds-hero-author" href={authorHref} aria-label={zh ? `查看作者 ${authorName} 的主页` : `View author profile of ${authorName}`}>
-								<span class="ds-hero-author-avatar">
+								<span class="ds-hero-author-avatar" style="position:relative">
 									{authorAvatar ? (
 										<Image image={authorAvatar} width={64} height={64} alt={authorName} />
 									) : (
-										<span class="ds-hero-author-initial" aria-hidden="true">{String(authorName || "?").slice(0, 1).toUpperCase()}</span>
+										<>
+											<span class="ds-hero-author-initial" aria-hidden="true">{String(authorName || "?").slice(0, 1).toUpperCase()}</span>
+											{d.owner && <img src={`https://avatars.githubusercontent.com/${encodeURIComponent(d.owner)}?size=64`} alt={authorName} loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()" />}
+										</>
 									)}
 								</span>
 								<span class="ds-hero-author-body">
@@ -363,8 +366,9 @@ const breadcrumbLd = {
 							</a>
 						) : (
 							<a class="ds-hero-author is-ext" href={`https://github.com/${d.owner}`} target="_blank" rel="nofollow noopener noreferrer">
-								<span class="ds-hero-author-avatar">
+								<span class="ds-hero-author-avatar" style="position:relative">
 									<span class="ds-hero-author-initial" aria-hidden="true">{String(authorName || "?").slice(0, 1).toUpperCase()}</span>
+									{d.owner && <img src={`https://avatars.githubusercontent.com/${encodeURIComponent(d.owner)}?size=64`} alt={authorName} loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()" />}
 								</span>
 								<span class="ds-hero-author-body">
 									<span class="ds-hero-author-name">{authorName}</span>

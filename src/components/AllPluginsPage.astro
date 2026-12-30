@@ -1,42 +1,117 @@
 ---
 import { composeSeoDesc } from "../data/seo-descriptions";
-/** 全库插件目录（/plugins/all/）：在库全部插件的信息陈列页（分页 48/页）。
- *  只列事实（名称/仓库/简介/星标/分类/L0 静态体检结论/更新时间），不做选型判断；
- *  默认页与 ?page=N 为 index,follow 并进 sitemap；?q= / ?sort= 视图为 noindex,follow 且 canonical 回本页。
- *  条目统一链到 /plugins/<slug>/（详情页按「有无完整解读」决定是否可索引）。
- *  左栏 = 全部 → 21 个二级类目独立落地页（按数量倒序）+ 其他（一级类目层已退场，前台不再出现）；
- *  计数 = 标签筛选命中数（同一插件可带多个标签，可同时出现在多个类目，各项数字不相加）。 */
+/** 全库插件目录工作台（/plugins/all/）：
+ *  - 默认「网格 + 作者头像」视图；左栏直接铺开全部 21 个二级类目（链向独立类目落地页，JS 拦截左键原地筛选）；
+ *  - 顶栏可切「列表 / 网格 / Top 10 矩阵」，右侧为「条目速览舱」；
+ *  - SEO 口径与线上门禁保持一致：默认页与 ?page=N 为 index,follow（自指 canonical）；
+ *    ?q= / ?sort= / ?l0= / ?kind= 为 noindex,follow 且 canonical 回本页；页面内不出现 ?cat= 链接。
+ *  只陈列事实字段，不做选型判断。 */
 import Base from "../layouts/Base.astro";
 import { SITE_ORIGIN } from "../utils/site-data";
-import { TAXONOMY_L2, TAXONOMY_FALLBACK, isL2Slug, l2Label } from "../data/taxonomy";
-import { catLabel, kindLabel } from "../utils/categories";
+import { TAXONOMY_L2, isL2Slug } from "../data/taxonomy";
 import { getSiteStats } from "../utils/site-stats";
 import { getTaxonomyStats } from "../utils/taxonomy-data";
 import { getCuratedCards } from "../utils/curation-data";
-import { listDirectory, DIR_PAGE_SIZE, type DirSort } from "../utils/library-directory";
+import { listDirectory, listCategoryTop, type DirSort } from "../utils/library-directory";
+
+interface DirViewRow {
+	slug: string;
+	href: string;
+	title: string;
+	owner: string;
+	repo: string;
+	desc: string;
+	stars: number;
+	cats: string[];
+	l0: string;
+	kind: string;
+	lastPush: string;
+	avatarUrl: string;
+	avatarFallback: string;
+	authorSlug: string;
+	curated: boolean;
+}
 
 const locale = Astro.currentLocale ?? "zh-CN";
 const params = Astro.url.searchParams;
 const q = (params.get("q") ?? "").trim().slice(0, 80);
 const catRaw = (params.get("cat") ?? "").trim();
-const cat = isL2Slug(catRaw) || catRaw === TAXONOMY_FALLBACK.slug ? catRaw : "";
+const cat = isL2Slug(catRaw) ? catRaw : "";
 const sortRaw = (params.get("sort") ?? "").trim();
 const sort: DirSort = sortRaw === "updated" || sortRaw === "name" ? sortRaw : "stars";
+const l0Raw = (params.get("l0") ?? "").trim();
+const l0Param = l0Raw === "pass" || l0Raw === "warn" || l0Raw === "risk" || l0Raw === "unchecked" ? l0Raw : "all";
+const kindRaw = (params.get("kind") ?? "").trim();
+const kindParam = /^[a-z]{2,20}$/.test(kindRaw) && kindRaw !== "all" ? kindRaw : "all";
 const pageNum = Math.max(1, Math.floor(Number(params.get("page")) || 1));
 
 const stats = getSiteStats();
 const tstats = getTaxonomyStats();
-const res = listDirectory({ q, cat, sort, page: pageNum });
-const curated = new Set(getCuratedCards().map((c) => c.slug));
-const totalText = stats.plugins.toLocaleString("en-US");
-const l2Options = TAXONOMY_L2.map((l) => ({
+const res = listDirectory({
+	q,
+	cat: cat || undefined,
+	sort,
+	l0: l0Param === "all" ? undefined : l0Param,
+	kind: kindParam === "all" ? undefined : kindParam,
+	page: pageNum,
+});
+const curatedSet = new Set(getCuratedCards().map((c) => c.slug));
+const KIND_ZH: Record<string, string> = {
+	plugin: "插件", client: "客户端", bundle: "套件", collection: "合集", skin: "皮肤", resource: "资源",
+};
+const L0_TEXT: Record<string, string> = { pass: "L0 通过", warn: "L0 注意", risk: "L0 风险", unchecked: "L0 未检" };
+const l0Class = (v: string) => (v === "pass" || v === "warn" || v === "risk" ? v : "unchecked");
+const fmt = (n: number) => n.toLocaleString("en-US");
+const fmtCompact = (n: number) =>
+	n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}m`
+		: n >= 1_000 ? `${(n / 1_000).toFixed(n >= 10_000 ? 0 : 1).replace(/\.0$/, "")}k`
+		: String(n);
+const toneOf = (s: string) => {
+	let acc = 0;
+	for (let i = 0; i < s.length; i++) acc = (acc + s.charCodeAt(i) * (i + 1)) % 997;
+	return acc % 4;
+};
+const firstLetter = (s: string) => {
+	const ch = (s || "?").trim().charAt(0);
+	return /[a-zA-Z]/.test(ch) ? ch.toUpperCase() : ch || "#";
+};
+const catLabel = (slug: string) => l2LabelMap[slug] || slug;
+const safeHref = (r: DirViewRow) => `/plugins/${encodeURIComponent(r.slug)}/`;
+
+const l2LabelMap: Record<string, string> = Object.fromEntries(TAXONOMY_L2.map((l) => [l.slug, l.zh]));
+const toView = (r: any): DirViewRow => ({
+	slug: r.slug,
+	href: `/plugins/${encodeURIComponent(r.slug)}/`,
+	title: r.title,
+	owner: r.owner,
+	repo: r.repo,
+	desc: r.description,
+	stars: r.stars,
+	cats: r.categories,
+	l0: l0Class(r.l0),
+	kind: r.kind,
+	lastPush: r.lastPush ? String(r.lastPush).slice(0, 10) : "",
+	avatarUrl: r.avatarUrl,
+	avatarFallback: r.avatarFallback,
+	authorSlug: r.authorSlug,
+	curated: curatedSet.has(r.slug) && r.kind !== "client",
+});
+
+const rows = res.rows.map(toView);
+const selectedRow = rows[0] || null;
+
+const l2Sorted = TAXONOMY_L2.map((l) => ({
 	slug: l.slug,
-	label: l2Label(l.slug, locale),
+	label: l.zh,
+	en: l.en,
 	count: tstats.l2Counts[l.slug] ?? stats.catCounts[l.slug] ?? 0,
 })).sort((a, b) => b.count - a.count);
-const otherCount = stats.catCounts[TAXONOMY_FALLBACK.slug] ?? 0;
+const l2Options = l2Sorted.map((c, i) => ({ ...c, rank: i + 1 }));
+const l0Text = (k: string) => L0_TEXT[l0Class(k)];
+const kindZh = (k: string) => KIND_ZH[k] || k;
 
-const hasFilter = Boolean(q || sort !== "stars");
+const totalText = stats.plugins.toLocaleString("en-US");
+const hasFilter = Boolean(q || sort !== "stars" || l0Param !== "all" || kindParam !== "all" || cat);
 const canonical = new URL(
 	pageNum > 1 && !hasFilter ? `/plugins/all/?page=${pageNum}` : "/plugins/all/",
 	SITE_ORIGIN,
@@ -45,32 +120,31 @@ const robots = hasFilter ? "noindex,follow" : "index,follow";
 const title = `全库插件目录：${totalText} 条在库 DSH 插件`;
 const description = composeSeoDesc(
 	`全库插件目录陈列站内 ${totalText} 条 DeepSeek Harness（DSH）插件的短名、仓库、L0 静态体检结论与二级类目，支持按类目浏览和关键词检索`,
-	[`${TAXONOMY_L2.length} 个二级类目可单独按分类查看`, "另附 22 个二级类目独立落地页与评测入口"],
+	["21 个二级类目可单独按分类查看", "Top 10 类目矩阵与网格列表双视图"],
 );
-
-const l0Label = (v: string) => (v === "pass" ? "L0 通过" : v === "warn" ? "L0 注意" : v === "risk" ? "L0 风险" : "L0 未检");
-const l0Class = (v: string) => (v === "pass" || v === "warn" || v === "risk" ? v : "unchecked");
-const fmtDate = (iso: string) => (iso ? iso.slice(0, 10) : "");
 
 const pageHref = (n: number) => {
 	const sp = new URLSearchParams();
 	if (q) sp.set("q", q);
 	if (sort !== "stars") sp.set("sort", sort);
+	if (l0Param !== "all") sp.set("l0", l0Param);
+	if (kindParam !== "all") sp.set("kind", kindParam);
 	if (n > 1) sp.set("page", String(n));
 	const s = sp.toString();
 	return `/plugins/all/${s ? `?${s}` : ""}`;
 };
 
-const pageNums: (number | "gap")[] = (() => {
+const pagerItems: (number | "gap")[] = (() => {
 	if (res.pages <= 1) return [];
-	const keep = new Set<number>();
-	for (const n of [1, res.page - 2, res.page - 1, res.page, res.page + 1, res.page + 2, res.pages]) {
-		if (n >= 1 && n <= res.pages) keep.add(n);
-	}
-	const sorted = [...keep].sort((a, b) => a - b);
 	const out: (number | "gap")[] = [];
+	if (res.pages <= 7) {
+		for (let i = 1; i <= res.pages; i++) out.push(i);
+		return out;
+	}
+	const keep = new Set([1, res.page - 1, res.page, res.page + 1, res.pages]);
+	const arr = [...keep].filter((n) => n >= 1 && n <= res.pages).sort((a, b) => a - b);
 	let prev = 0;
-	for (const n of sorted) {
+	for (const n of arr) {
 		if (prev && n - prev > 1) out.push("gap");
 		out.push(n);
 		prev = n;
@@ -78,220 +152,329 @@ const pageNums: (number | "gap")[] = (() => {
 	return out;
 })();
 
-const filterNote = q ? `关键词「${q}」` : "";
+// Top 10 类目矩阵 SSR（首屏默认网格隐藏，切换零请求即刻展示；链接全部真实可达）
+const top10Cats = l2Options.slice(0, 10);
+const matrixRaw = listCategoryTop(top10Cats.map((c) => c.slug), 10);
+const matrixCards = top10Cats.map((c, i) => ({
+	...c,
+	rows: (matrixRaw[c.slug] || []).map(toView),
+	idx: i,
+}));
+const relatedForSelected = selectedRow
+	? rows.filter((x) => x.slug !== selectedRow.slug).sort((a, b) => {
+		const sa = a.cats.some((c) => selectedRow.cats.includes(c)) ? 1 : 0;
+		const sb = b.cats.some((c) => selectedRow.cats.includes(c)) ? 1 : 0;
+		return sb - sa || b.stars - a.stars;
+	}).slice(0, 3)
+	: [];
 
-/** 左侧分类栏链接：直达 22 个可索引二级类目落地页，杜绝 ?cat= 参数重复页 */
-const catHref = (slug: string) => (slug ? `/plugins/category/${encodeURIComponent(slug)}/` : "/plugins/all/");
+const wbCss = ".wb-page, .wb-page * {\nbox-sizing: border-box; border-radius: 0 !important;\n}\n.wb-page [hidden] {\ndisplay: none !important;\n}\n.wb-page button, .wb-page input, .wb-page select {\nfont: inherit; color: inherit;\n}\n.wb-page button {\ncursor: pointer;\n}\n.wb-page a {\ncolor: inherit;\n}\n.wb-page svg {\ndisplay: block; flex: none;\n}\n.wb-page ::selection {\nbackground: var(--sunny); color: var(--ink);\n}\n.wb-page :focus-visible {\noutline: 3px solid var(--coral); outline-offset: 2px;\n}\n.wb-page .ds-top-actions {\ndisplay: flex; align-items: center; gap: 10px;\n}\n.wb-page .wb-shell {\nheight: calc(100vh - 70px); min-height: 650px;\n  padding: 12px 16px 14px;\n  display: flex; flex-direction: column; gap: 10px;\n  background-color: var(--canvas);\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M28 0H0V28' fill='none' stroke='%23e3e8e1' stroke-width='1'/%3E%3C/svg%3E\");\n}\n.wb-page .cmd-deck {\nbackground: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);\n  padding: 9px 13px 11px; display: flex; flex-direction: column; gap: 9px; flex: none;\n}\n.wb-page .cmd-top {\ndisplay: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;\n}\n.wb-page .title-cluster {\ndisplay: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0;\n}\n.wb-page h1.page-h1 {\nmargin: 0; font-size: 23px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.1;\n}\n.wb-page .wb-tag {\ndisplay: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 900; letter-spacing: 0.08em;\n  background: var(--ink); color: var(--sunny); padding: 3px 7px; border: 2px solid var(--ink);\n  transform: rotate(-1.5deg); box-shadow: 3px 3px 0 var(--coral);\n}\n.wb-page .crumb {\ndisplay: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-left: 4px;\n}\n.wb-page .crumb a {\ntext-decoration: none; color: #222; font-weight: 700;\n}\n.wb-page .crumb a:hover {\ntext-decoration: underline;\n}\n.wb-page .crumb .sep {\nfont-family: var(--mono); color: #666;\n}\n.wb-page .stat-strip {\ndisplay: flex; align-items: stretch; gap: 8px; flex-wrap: wrap;\n}\n.wb-page .stat-chip {\ndisplay: inline-flex; align-items: baseline; gap: 6px; padding: 4px 9px;\n  background: var(--paper); border: 2px solid var(--ink); font-size: 11px; font-weight: 700; color: #222;\n}\n.wb-page .stat-chip b {\nfont-family: var(--mono); font-size: 14px; font-weight: 900; color: var(--ink);\n}\n.wb-page .stat-chip.is-sunny {\nbackground: var(--sunny);\n}\n.wb-page .stat-chip.is-mint {\nbackground: var(--mint);\n}\n.wb-page .stat-links {\ndisplay: inline-flex; align-items: center; gap: 4px;\n}\n.wb-page .mini-link {\ndisplay: inline-flex; align-items: center; gap: 4px; padding: 5px 8px; text-decoration: none;\n  font-size: 11px; font-weight: 900; border: 2px solid transparent;\n}\n.wb-page .mini-link:hover {\nborder-color: var(--ink); background: var(--paper); box-shadow: 2px 2px 0 var(--ink);\n}\n.wb-page .cmd-controls {\ndisplay: flex; align-items: stretch; gap: 9px; flex-wrap: nowrap;\n}\n.wb-page .search-box {\nflex: 1 1 260px; min-width: 180px; height: 40px; display: flex; align-items: center; gap: 8px;\n  background: var(--paper); border: 3px solid var(--ink); padding: 0 9px; box-shadow: 3px 3px 0 var(--mint);\n  transition: box-shadow 160ms ease;\n}\n.wb-page .search-box:focus-within {\nbox-shadow: 4px 4px 0 var(--coral);\n}\n.wb-page .search-box input {\nflex: 1; min-width: 0; border: 0; outline: none; font-size: 13px; font-weight: 700; background: transparent;\n}\n.wb-page .search-box input::placeholder {\ncolor: #555; font-weight: 700;\n}\n.wb-page .kbd-hint {\nfont-family: var(--mono); font-size: 10px; font-weight: 900; border: 1.5px solid var(--ink); background: var(--canvas); padding: 0 5px; line-height: 17px;\n}\n.wb-page .clear-q {\nborder: 0; background: transparent; padding: 3px; display: none; align-items: center; justify-content: center;\n}\n.wb-page .clear-q.is-on {\ndisplay: inline-flex;\n}\n.wb-page .seg-group {\ndisplay: flex; align-items: stretch; border: 3px solid var(--ink); background: var(--paper); flex: none; height: 40px;\n}\n.wb-page .seg-btn {\nborder: 0; border-right: 2px solid var(--ink); background: var(--paper); padding: 0 10px;\n  display: inline-flex; align-items: center; justify-content: center; gap: 5px;\n  font-size: 12px; font-weight: 800; white-space: nowrap; transition: background-color 150ms ease;\n}\n.wb-page .seg-btn:last-child {\nborder-right: 0;\n}\n.wb-page .seg-btn:hover {\nbackground: var(--soft);\n}\n.wb-page .seg-btn.is-on {\nbackground: var(--ink); color: var(--sunny);\n}\n.wb-page .sq-dot {\nwidth: 9px; height: 9px; border: 1.5px solid var(--ink); display: inline-block;\n}\n.wb-page .sq-dot.pass {\nbackground: var(--mint);\n}\n.wb-page .sq-dot.warn {\nbackground: var(--sunny);\n}\n.wb-page .sq-dot.risk {\nbackground: var(--coral);\n}\n.wb-page .sel-wrap {\nposition: relative; flex: none;\n}\n.wb-page .sel-wrap select {\nappearance: none; height: 40px; padding: 0 30px 0 11px; background: var(--paper);\n  border: 3px solid var(--ink); font-size: 12px; font-weight: 800; cursor: pointer;\n}\n.wb-page .sel-wrap::after {\ncontent: \"\"; position: absolute; right: 11px; top: 15px; width: 7px; height: 7px;\n  border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg); pointer-events: none;\n}\n.wb-page .btn-reset {\nheight: 40px; padding: 0 13px; background: var(--paper); border: 3px solid var(--ink);\n  font-size: 12px; font-weight: 900; white-space: nowrap; box-shadow: 2px 2px 0 var(--ink); flex: none;\n}\n.wb-page .btn-reset:hover {\nbackground: var(--sunny); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink);\n}\n.wb-page .wb-body {\nflex: 1; min-height: 0;\n  display: grid; grid-template-columns: 256px minmax(0, 1fr) 304px; gap: 12px;\n  transition: grid-template-columns 220ms ease;\n}\n.wb-page .wb-body.no-inspector {\ngrid-template-columns: 256px minmax(0, 1fr);\n}\n.wb-page .wb-body.no-inspector .wb-inspector {\ndisplay: none;\n}\n.wb-page .wb-body.matrix-mode {\ngrid-template-columns: minmax(0, 1fr);\n}\n.wb-page .wb-body.matrix-mode .wb-dock, .wb-page .wb-body.matrix-mode .wb-inspector {\ndisplay: none;\n}\n.wb-page .wb-dock {\nbackground: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--mint);\n  display: flex; flex-direction: column; min-height: 0; overflow: hidden;\n}\n.wb-page .dock-head {\nbackground: var(--sunny); border-bottom: 3px solid var(--ink); padding: 8px 11px;\n  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none;\n}\n.wb-page .dock-title {\nfont-size: 14px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.2;\n}\n.wb-page .dock-kicker {\nfont-family: var(--mono); font-size: 9.5px; font-weight: 700; color: #222; letter-spacing: 0.06em; margin-top: 2px;\n}\n.wb-page .dock-badge {\nbackground: var(--ink); color: var(--sunny); font-family: var(--mono); font-size: 11px; font-weight: 900; padding: 3px 6px;\n}\n.wb-page .all-cat-btn {\nmargin: 8px 8px 0; height: 36px; flex: none; padding: 0 10px;\n  display: flex; align-items: center; justify-content: space-between; gap: 8px;\n  background: var(--paper); border: 2px solid var(--ink); font-size: 12.5px; font-weight: 900;\n}\n.wb-page .all-cat-btn b {\nfont-family: var(--mono); font-size: 11.5px;\n}\n.wb-page .all-cat-btn:hover {\nbackground: var(--soft);\n}\n.wb-page .all-cat-btn.is-on {\nbackground: var(--ink); color: var(--sunny); box-shadow: 3px 3px 0 var(--coral);\n}\n.wb-page .cat-list {\nflex: 1; min-height: 0; margin: 6px 8px 6px; padding-right: 1px; overflow-y: auto;\n  display: grid; grid-template-rows: repeat(21, minmax(21px, 1fr)); gap: 2px;\n  scrollbar-width: thin; scrollbar-color: var(--ink) transparent;\n}\n.wb-page .cat-list::-webkit-scrollbar {\nwidth: 5px;\n}\n.wb-page .cat-list::-webkit-scrollbar-thumb {\nbackground: var(--ink);\n}\n.wb-page .cat-list::-webkit-scrollbar-track {\nbackground: var(--soft);\n}\n.wb-page .cat-item {\nwidth: 100%; min-height: 0; padding: 1px 6px; background: var(--paper); border: 1.5px solid var(--ink);\n  display: flex; align-items: center; gap: 6px; text-align: left;\n  transition: transform 200ms var(--spring), box-shadow 200ms var(--spring), background-color 140ms ease;\n}\n.wb-page .cat-item:hover {\nbackground: var(--soft); box-shadow: 2px 2px 0 var(--ink);\n}\n.wb-page .cat-item.is-on {\nbackground: var(--mint); box-shadow: 2px 2px 0 var(--ink);\n}\n.wb-page .cat-rank {\nwidth: 17px; height: 17px; flex: none; display: grid; place-items: center;\n  background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 9.5px; font-weight: 900; line-height: 1;\n}\n.wb-page .cat-item[data-rank=\"1\"] .cat-rank {\nbackground: var(--coral); color: var(--ink); border: 1px solid var(--ink);\n}\n.wb-page .cat-item[data-rank=\"2\"] .cat-rank, .wb-page .cat-item[data-rank=\"3\"] .cat-rank {\nbackground: var(--sunny); color: var(--ink); border: 1px solid var(--ink);\n}\n.wb-page .cat-name {\nflex: 1; min-width: 0; font-size: 11.5px; font-weight: 800; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;\n}\n.wb-page .cat-count {\nfont-family: var(--mono); font-size: 10px; font-weight: 900; flex: none;\n}\n.wb-page .dock-foot {\nflex: none; border-top: 3px solid var(--ink); padding: 7px 8px 8px; display: flex; flex-direction: column; gap: 7px; background: var(--paper);\n}\n.wb-page .dock-quick {\ndisplay: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 2px;\n}\n.wb-page .dock-quick a {\ndisplay: inline-flex; align-items: center; gap: 3px; text-decoration: none; font-size: 11px; font-weight: 800;\n}\n.wb-page .dock-quick a:hover {\ntext-decoration: underline;\n}\n.wb-page .wb-stage {\nbackground: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);\n  display: flex; flex-direction: column; min-height: 0; overflow: hidden;\n}\n.wb-page .stage-head {\nflex: none; padding: 8px 11px; border-bottom: 3px solid var(--ink); background: var(--paper);\n  display: flex; align-items: center; justify-content: space-between; gap: 10px;\n}\n.wb-page .stage-title-wrap {\ndisplay: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap;\n}\n.wb-page .stage-title {\nfont-size: 16px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px;\n}\n.wb-page .count-pill {\nbackground: var(--sunny); border: 2px solid var(--ink); font-family: var(--mono); font-size: 11.5px; font-weight: 900; padding: 1px 6px;\n}\n.wb-page .landing-link {\ndisplay: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; text-decoration: none; border-bottom: 2px solid var(--ink);\n}\n.wb-page .landing-link:hover {\nbackground: var(--sunny);\n}\n.wb-page .stage-head-actions {\ndisplay: flex; align-items: center; gap: 8px; flex: none;\n}\n.wb-page .view-tabs {\ndisplay: flex; border: 2px solid var(--ink); background: var(--paper);\n}\n.wb-page .view-tab {\nborder: 0; border-right: 2px solid var(--ink); background: var(--paper); height: 30px; padding: 0 9px;\n  display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 900;\n}\n.wb-page .view-tab:last-child {\nborder-right: 0;\n}\n.wb-page .view-tab:hover {\nbackground: var(--soft);\n}\n.wb-page .view-tab.is-on {\nbackground: var(--ink); color: var(--sunny);\n}\n.wb-page .insp-toggle {\nwidth: 34px; height: 34px; border: 2px solid var(--ink); background: var(--paper);\n  display: grid; place-items: center; box-shadow: 2px 2px 0 var(--ink);\n}\n.wb-page .insp-toggle[aria-pressed=\"true\"] {\nbackground: var(--mint);\n}\n.wb-page .col-head {\nflex: none; background: var(--canvas); border-bottom: 2px solid var(--ink);\n  padding: 6px 12px; font-size: 10.5px; font-weight: 900; color: #222; letter-spacing: 0.04em;\n}\n.wb-page .col-head.list-cols {\ndisplay: grid; grid-template-columns: minmax(0, 1fr) 148px 82px 88px 76px; gap: 10px;\n}\n.wb-page .col-head.plain-bar {\ndisplay: flex; align-items: center; justify-content: space-between; gap: 10px; letter-spacing: 0; font-size: 11px;\n}\n.wb-page .active-chips {\ndisplay: flex; align-items: center; gap: 6px; flex-wrap: wrap;\n}\n.wb-page .f-chip {\ndisplay: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--ink); background: var(--paper);\n  font-size: 10.5px; font-weight: 800; padding: 2px 6px;\n}\n.wb-page button.f-chip:hover {\nbackground: var(--sunny);\n}\n.wb-page .stage-scroll {\nflex: 1; min-height: 0; overflow-y: auto; padding: 9px 10px 10px; scrollbar-color: var(--ink) #ecefe9; scrollbar-width: auto;\n}\n.wb-page .stage-scroll::-webkit-scrollbar, .wb-page .insp-body::-webkit-scrollbar, .wb-page .matrix-wrap::-webkit-scrollbar {\nwidth: 10px; height: 10px;\n}\n.wb-page .stage-scroll::-webkit-scrollbar-track, .wb-page .insp-body::-webkit-scrollbar-track {\nbackground: #ecefe9; border-left: 2px solid var(--ink);\n}\n.wb-page .stage-scroll::-webkit-scrollbar-thumb, .wb-page .insp-body::-webkit-scrollbar-thumb {\nbackground: var(--ink); border: 2px solid #ecefe9;\n}\n.wb-page .p-list {\ndisplay: flex; flex-direction: column; gap: 6px;\n}\n.wb-page .p-row {\ndisplay: grid; grid-template-columns: minmax(0, 1fr) 148px 82px 88px 76px; gap: 10px; align-items: center;\n  padding: 7px 10px; border: 2px solid var(--ink); background: var(--paper); cursor: pointer;\n  transition: background-color 120ms ease, box-shadow 160ms ease, transform 160ms ease;\n}\n.wb-page .p-row:hover {\nbackground: var(--soft); transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink);\n}\n.wb-page .p-row.is-selected {\nbackground: var(--soft); box-shadow: inset 6px 0 0 var(--coral), 3px 3px 0 var(--ink);\n}\n.wb-page .p-main {\ndisplay: flex; align-items: center; gap: 9px; min-width: 0;\n}\n.wb-page .p-ava {\nposition: relative; overflow: hidden;\n  width: 34px; height: 34px; flex: none; border: 2px solid var(--ink); background: var(--sunny);\n  display: grid; place-items: center; font-weight: 900; font-size: 14px; font-family: var(--sans);\n}\n.wb-page .p-ava.tone-0 {\nbackground: var(--sunny);\n}\n.wb-page .p-ava.tone-1 {\nbackground: var(--mint);\n}\n.wb-page .p-ava.tone-2 {\nbackground: var(--coral);\n}\n.wb-page .p-ava.tone-3 {\nbackground: var(--seafoam);\n}\n.wb-page .ava-letter {\nposition: relative; z-index: 0; line-height: 1;\n}\n.wb-page .ava-img {\nposition: absolute; inset: 0; z-index: 1; width: 100%; height: 100%;\n  object-fit: cover; display: block; background: var(--paper);\n}\n.wb-page .p-text {\nmin-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px;\n}\n.wb-page .p-line1 {\ndisplay: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden;\n}\n.wb-page .p-title {\nfont-size: 13.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; max-width: 62%;\n}\n.wb-page .p-chip {\nfont-size: 10px; font-weight: 900; padding: 0 4px; line-height: 16px; border: 1.5px solid var(--ink); background: var(--paper); white-space: nowrap; flex: none;\n}\n.wb-page .p-chip.cur {\nbackground: var(--sunny);\n}\n.wb-page .p-chip.kind {\nbackground: var(--paper); color: #222;\n}\n.wb-page .p-repo {\nfont-family: var(--mono); font-size: 10.5px; color: #444; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; margin-left: 2px;\n}\n.wb-page .p-desc {\nfont-size: 11.5px; color: #222; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;\n}\n.wb-page .p-cats {\ndisplay: flex; align-items: center; flex-wrap: wrap; gap: 3px; min-width: 0;\n}\n.wb-page .mini-cat {\nborder: 1.5px solid var(--ink); background: var(--paper); padding: 1px 5px; font-size: 10px; font-weight: 800;\n  white-space: nowrap; line-height: 1.4; cursor: pointer;\n}\n.wb-page .mini-cat:hover {\nbackground: var(--sunny);\n}\n.wb-page .p-cat-more {\nfont-family: var(--mono); font-size: 10px; font-weight: 800; color: #111; background: var(--canvas); border: 1.5px solid var(--ink); padding: 1px 4px; line-height: 1.4;\n}\n.wb-page .p-stars {\ndisplay: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 11.5px; font-weight: 900; white-space: nowrap;\n}\n.wb-page .p-date {\nfont-family: var(--mono); font-size: 11px; font-weight: 700; white-space: nowrap; color: #222;\n}\n.wb-page .l0-pill {\ndisplay: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--ink); font-size: 10.5px; font-weight: 900; padding: 2px 5px; white-space: nowrap; width: fit-content;\n}\n.wb-page .l0-pill.pass {\nbackground: var(--mint); color: var(--ink);\n}\n.wb-page .l0-pill.warn {\nbackground: var(--sunny); color: var(--ink);\n}\n.wb-page .l0-pill.risk {\nbackground: var(--coral); color: var(--ink);\n}\n.wb-page .l0-pill.unchecked {\nbackground: var(--paper); color: #333; border-style: dashed;\n}\n.wb-page .p-grid {\ndisplay: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 11px;\n}\n.wb-page .p-card {\nborder: 3px solid var(--ink); background: var(--paper); box-shadow: 4px 4px 0 var(--ink); padding: 11px;\n  display: flex; flex-direction: column; gap: 8px; cursor: pointer; transition: transform 180ms var(--spring), box-shadow 180ms var(--spring);\n}\n.wb-page .p-card:hover, .wb-page .p-card.is-selected {\ntransform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--mint);\n}\n.wb-page .p-card.is-selected {\nbackground: var(--soft);\n}\n.wb-page .pc-top {\ndisplay: flex; align-items: flex-start; justify-content: space-between; gap: 8px;\n}\n.wb-page .pc-head-l {\ndisplay: flex; flex: 1; align-items: center; gap: 8px; min-width: 0;\n}\n.wb-page .pc-head-txt {\nmin-width: 0; flex: 1;\n}\n.wb-page .pc-title {\nfont-size: 14.5px; font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;\n}\n.wb-page .pc-repo {\nfont-family: var(--mono); font-size: 10.5px; color: #444; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;\n}\n.wb-page .pc-desc {\nfont-size: 12px; line-height: 1.55; color: #111; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 55px; margin: 0;\n}\n.wb-page .pc-tags {\ndisplay: flex; flex-wrap: wrap; gap: 4px;\n}\n.wb-page .pc-foot {\nmargin-top: auto; padding-top: 8px; border-top: 2px solid var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 8px;\n}\n.wb-page .matrix-wrap {\ndisplay: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; align-content: start;\n}\n.wb-page .m-card {\nborder: 3px solid var(--ink); background: var(--paper); box-shadow: 4px 4px 0 var(--ink); display: flex; flex-direction: column; min-width: 0;\n}\n.wb-page .m-head {\npadding: 8px 9px 7px; background: var(--paper); display: flex; align-items: center; justify-content: space-between; gap: 7px;\n}\n.wb-page .m-head-l {\ndisplay: flex; align-items: center; gap: 7px; min-width: 0;\n}\n.wb-page .m-rank {\nwidth: 25px; height: 28px; background: var(--ink); color: var(--sunny); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 900; flex: none;\n}\n.wb-page .m-title {\nfont-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;\n}\n.wb-page .m-en {\nfont-family: var(--mono); font-size: 8.5px; font-weight: 700; color: #444; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;\n}\n.wb-page .m-count {\nfont-family: var(--mono); font-size: 11.5px; font-weight: 900; background: var(--sunny); border: 1.5px solid var(--ink); padding: 2px 5px; flex: none;\n}\n.wb-page .m-stripe {\nheight: 5px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); flex: none;\n}\n.wb-page .m-stripe.s0 {\nbackground: var(--coral);\n}\n.wb-page .m-stripe.s1 {\nbackground: var(--mint);\n}\n.wb-page .m-stripe.s2 {\nbackground: var(--sunny);\n}\n.wb-page .m-list {\npadding: 4px 7px; display: flex; flex-direction: column;\n}\n.wb-page .m-row {\nheight: 26px; width: 100%; border: 0; border-bottom: 1px solid #d7ddd8; background: var(--paper);\n  display: flex; align-items: center; gap: 6px; padding: 0 3px; text-align: left; min-width: 0;\n}\n.wb-page .m-row:last-child {\nborder-bottom: 0;\n}\n.wb-page .m-row:hover {\nbackground: var(--sunny);\n}\n.wb-page .m-idx {\nwidth: 16px; font-family: var(--mono); font-size: 10px; font-weight: 900; color: #444; flex: none;\n}\n.wb-page .m-row:nth-child(-n+3) .m-idx {\ncolor: var(--ink);\n}\n.wb-page .m-name {\nflex: 1; min-width: 0; font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;\n}\n.wb-page .m-star {\nfont-family: var(--mono); font-size: 9.5px; font-weight: 700; color: #333; flex: none;\n}\n.wb-page .m-l0 {\nwidth: 8px; height: 8px; border: 1.5px solid var(--ink); flex: none;\n}\n.wb-page .m-l0.pass {\nbackground: var(--mint);\n}\n.wb-page .m-l0.warn {\nbackground: var(--sunny);\n}\n.wb-page .m-l0.risk {\nbackground: var(--coral);\n}\n.wb-page .m-l0.unchecked {\nbackground: var(--paper);\n}\n.wb-page .m-foot {\nmargin-top: auto; border-top: 2px solid var(--ink); padding: 5px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--canvas);\n}\n.wb-page .m-open-btn {\nborder: 0; background: transparent; padding: 0; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; gap: 4px;\n}\n.wb-page .m-open-btn:hover {\ntext-decoration: underline;\n}\n.wb-page .m-cat-link {\nfont-size: 10.5px; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;\n}\n.wb-page .m-cat-link:hover {\ntext-decoration: underline;\n}\n.wb-page .empty-state {\nborder: 3px dashed var(--ink); background: var(--canvas); padding: 28px 20px; text-align: center;\n}\n.wb-page .empty-state h3 {\nmargin: 0 0 8px; font-size: 17px; font-weight: 900;\n}\n.wb-page .empty-state p {\nmargin: 0 0 14px; font-size: 13px; color: #333;\n}\n.wb-page .stage-foot {\nflex: none; border-top: 3px solid var(--ink); background: var(--paper); padding: 6px 11px;\n  display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11.5px; font-weight: 700;\n}\n.wb-page .pager {\ndisplay: flex; align-items: center; gap: 4px; flex-wrap: wrap;\n}\n.wb-page .pg-btn {\nmin-width: 27px; height: 27px; padding: 0 7px; border: 2px solid var(--ink); background: var(--paper);\n  display: inline-flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 11px; font-weight: 900;\n}\n.wb-page .pg-btn:hover:not(:disabled) {\nbackground: var(--sunny);\n}\n.wb-page .pg-btn.is-on {\nbackground: var(--ink); color: var(--sunny);\n}\n.wb-page .pg-btn:disabled {\nopacity: 0.4; cursor: not-allowed;\n}\n.wb-page .pg-gap {\nfont-family: var(--mono); font-weight: 900; padding: 0 2px;\n}\n.wb-page .wb-inspector {\nbackground: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--coral);\n  display: flex; flex-direction: column; min-height: 0; overflow: hidden;\n}\n.wb-page .insp-head {\nbackground: var(--ink); color: var(--sunny); padding: 8px 11px; flex: none;\n  display: flex; align-items: center; justify-content: space-between; gap: 8px;\n}\n.wb-page .insp-head-title {\nfont-size: 13px; font-weight: 900; letter-spacing: 0.02em; display: flex; align-items: baseline; gap: 7px;\n}\n.wb-page .insp-head-title small {\nfont-family: var(--mono); font-size: 9px; color: var(--paper); font-weight: 700; letter-spacing: 0.08em;\n}\n.wb-page .insp-close {\nwidth: 26px; height: 26px; border: 2px solid var(--sunny); background: transparent; color: var(--sunny); display: grid; place-items: center;\n}\n.wb-page .insp-close:hover {\nbackground: var(--coral); color: var(--ink); border-color: var(--coral);\n}\n.wb-page .insp-accent {\nheight: 7px; background: var(--mint); border-bottom: 3px solid var(--ink); flex: none;\n}\n.wb-page .insp-accent.warn {\nbackground: var(--sunny);\n}\n.wb-page .insp-accent.risk {\nbackground: var(--coral);\n}\n.wb-page .insp-body {\nflex: 1; min-height: 0; overflow-y: auto; padding: 12px 12px 10px; scrollbar-color: var(--ink) #ecefe9;\n}\n.wb-page .insp-hero {\ndisplay: flex; align-items: flex-start; gap: 10px;\n}\n.wb-page .insp-ava {\nposition: relative; overflow: hidden;\n  width: 50px; height: 50px; flex: none; border: 3px solid var(--ink); background: var(--sunny);\n  box-shadow: 4px 4px 0 var(--ink); transform: rotate(-2deg); display: grid; place-items: center;\n  font-size: 22px; font-weight: 900;\n}\n.wb-page .insp-hero-r {\nflex: 1; min-width: 0;\n}\n.wb-page .insp-title {\nmargin: 0 0 6px; font-size: 19px; font-weight: 900; line-height: 1.18; overflow-wrap: anywhere; letter-spacing: -0.02em;\n}\n.wb-page .insp-chips {\ndisplay: flex; flex-wrap: wrap; gap: 5px;\n}\n.wb-page .insp-repo {\nmargin-top: 12px; border: 2px solid var(--ink); background: var(--canvas); padding: 5px 6px 5px 8px;\n  display: flex; align-items: center; justify-content: space-between; gap: 6px;\n}\n.wb-page .insp-repo span {\nfont-family: var(--mono); font-size: 11px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n}\n.wb-page .copy-btn {\nwidth: 27px; height: 27px; flex: none; border: 2px solid var(--ink); background: var(--paper); display: grid; place-items: center;\n}\n.wb-page .copy-btn:hover {\nbackground: var(--sunny);\n}\n.wb-page .insp-metrics {\nmargin-top: 10px; border: 2px solid var(--ink); display: grid; grid-template-columns: 1fr 1fr;\n}\n.wb-page .im-cell {\npadding: 6px 8px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); min-width: 0;\n}\n.wb-page .im-cell:nth-child(2n) {\nborder-right: 0;\n}\n.wb-page .im-cell:nth-child(n+3) {\nborder-bottom: 0;\n}\n.wb-page .im-label {\nfont-size: 10px; font-weight: 700; color: #333;\n}\n.wb-page .im-val {\nfont-family: var(--mono); font-size: 13px; font-weight: 900; margin-top: 3px; display: flex; align-items: center; gap: 5px;\n}\n.wb-page .insp-sec {\nmargin-top: 13px;\n}\n.wb-page .insp-sec-title {\nfont-size: 11px; font-weight: 900; letter-spacing: 0.04em; border-left: 5px solid var(--ink); padding-left: 6px; line-height: 1.2;\n}\n.wb-page .insp-desc {\nmargin: 7px 0 0; font-size: 12.5px; line-height: 1.62; color: #111; overflow-wrap: anywhere;\n}\n.wb-page .insp-cats {\nmargin-top: 7px; display: flex; flex-wrap: wrap; gap: 5px;\n}\n.wb-page .insp-cat-btn {\nborder: 2px solid var(--ink); background: var(--paper); padding: 3px 8px; font-size: 11px; font-weight: 800;\n}\n.wb-page .insp-cat-btn:hover {\nbackground: var(--sunny);\n}\n.wb-page .insp-cat-btn.is-active {\nbackground: var(--mint);\n}\n.wb-page .rel-list {\nmargin-top: 7px; display: flex; flex-direction: column; gap: 5px;\n}\n.wb-page .rel-item {\nwidth: 100%; border: 2px solid var(--ink); background: var(--paper); padding: 6px 8px;\n  display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;\n}\n.wb-page .rel-item:hover {\nbackground: var(--soft); box-shadow: 2px 2px 0 var(--ink); transform: translate(-1px, -1px);\n}\n.wb-page .rel-name {\nfont-size: 12px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;\n}\n.wb-page .rel-star {\nfont-family: var(--mono); font-size: 10.5px; font-weight: 900; flex: none; display: inline-flex; align-items: center; gap: 3px;\n}\n.wb-page .insp-foot {\nflex: none; border-top: 3px solid var(--ink); background: var(--paper); padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 7px;\n}\n.wb-page .btn-primary {\nheight: 38px; background: var(--ink); color: var(--sunny); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--mint);\n  display: flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; font-size: 13px; font-weight: 900;\n  transition: transform 160ms var(--spring), background-color 150ms ease;\n}\n.wb-page .btn-primary:hover {\nbackground: var(--coral); color: var(--ink); transform: translate(-1px, -1px);\n}\n.wb-page .btn-secondary {\nheight: 33px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink);\n  display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-size: 12px; font-weight: 900;\n}\n.wb-page .btn-secondary:hover {\nbackground: var(--sunny);\n}\n.wb-page .insp-shade {\nposition: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,0.45); display: none;\n}\n.wb-page .toast {\nposition: fixed; right: 22px; bottom: 22px; z-index: 200; background: var(--ink); color: var(--sunny);\n  border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--mint); padding: 10px 15px;\n  font-size: 12.5px; font-weight: 900; display: none;\n}\n.wb-page .toast.is-on {\ndisplay: block;\n}\n@media (max-width: 1360px) {\n.wb-page .col-head.list-cols, .wb-page .p-row {\ngrid-template-columns: minmax(0, 1fr) 118px 76px 82px 72px; gap: 8px;\n}\n.wb-page .wb-body {\ngrid-template-columns: 236px minmax(0, 1fr) 280px; gap: 10px;\n}\n.wb-page .wb-body.no-inspector {\ngrid-template-columns: 236px minmax(0, 1fr);\n}\n.wb-page .p-repo {\ndisplay: none;\n}\n.wb-page .matrix-wrap {\ngrid-template-columns: repeat(4, minmax(0, 1fr));\n}\n}\n@media (max-width: 1140px) {\n.wb-page .wb-body, .wb-page .wb-body.no-inspector {\ngrid-template-columns: 236px minmax(0, 1fr);\n}\n.wb-page .wb-inspector {\ndisplay: flex !important; position: fixed; top: 80px; right: 14px; bottom: 14px; width: 320px; max-width: calc(100vw - 28px); z-index: 90;\n}\n.wb-page .wb-body.insp-hidden .wb-inspector {\ndisplay: none !important;\n}\n.wb-page .matrix-wrap {\ngrid-template-columns: repeat(3, minmax(0, 1fr));\n}\n}\n@media (max-width: 860px) {\n.wb-page .wb-shell {\nheight: auto; min-height: 0; padding: 10px;\n}\n.wb-page .cmd-controls {\nflex-wrap: wrap;\n}\n.wb-page .search-box {\nflex: 1 1 100%;\n}\n.wb-page .wb-body, .wb-page .wb-body.no-inspector, .wb-page .wb-body.matrix-mode {\ndisplay: flex; flex-direction: column;\n}\n.wb-page .wb-dock {\nflex: none;\n}\n.wb-page .cat-list {\ndisplay: flex; gap: 5px; overflow-x: auto; overflow-y: hidden; margin: 6px 8px; padding-bottom: 4px;\n}\n.wb-page .cat-item {\nflex: 0 0 172px; width: auto; height: 32px;\n}\n.wb-page .dock-foot {\npadding: 5px 8px;\n}\n.wb-page .crumb {\ndisplay: none;\n}\n.wb-page .cmd-top {\ngap: 8px;\n}\n.wb-page .stat-strip {\nwidth: 100%; gap: 5px;\n}\n.wb-page .stat-chip {\npadding: 3px 6px; font-size: 10.5px;\n}\n.wb-page .stat-chip b {\nfont-size: 12px;\n}\n.wb-page #l0Group {\nflex: 1 1 100%; width: 100%; display: flex;\n}\n.wb-page #l0Group .seg-btn {\nflex: 1 1 0; min-width: 0; padding: 0 3px; font-size: 10.5px; gap: 3px;\n}\n.wb-page #l0Group .sq-dot {\nwidth: 7px; height: 7px;\n}\n.wb-page .cat-list {\nscrollbar-width: thin; scrollbar-color: var(--ink) transparent;\n}\n.wb-page .wb-stage {\nmin-height: 560px;\n}\n.wb-page .col-head.list-cols {\ndisplay: none;\n}\n.wb-page .p-row {\ngrid-template-columns: minmax(0, 1fr) 78px;\n}\n.wb-page .p-cats, .wb-page .p-date, .wb-page .col-head {\ndisplay: none;\n}\n.wb-page .p-l0-wrap {\njustify-self: end;\n}\n.wb-page .p-stars {\ngrid-column: 2;\n}\n.wb-page .p-row {\ngrid-template-areas: \"main l0\" \"main stars\";\n}\n.wb-page .p-main {\ngrid-area: main;\n}\n.wb-page .p-l0-wrap {\ngrid-area: l0;\n}\n.wb-page .p-stars {\ngrid-area: stars;\n}\n.wb-page .p-cats, .wb-page .p-date {\ndisplay: none;\n}\n.wb-page .matrix-wrap {\ngrid-template-columns: repeat(2, minmax(0, 1fr));\n}\n.wb-page .wb-inspector {\ntop: 10px; bottom: 10px; right: 10px; width: min(320px, calc(100vw - 40px));\n}\n.wb-page .insp-shade.is-on {\ndisplay: block;\n}\n}\n@media (max-width: 560px) {\n.wb-page .matrix-wrap {\ngrid-template-columns: 1fr;\n}\n.wb-page .view-tab {\npadding: 0 7px; font-size: 10.5px;\n}\n}\n\n/* Live Base.astro integration overrides */\nhtml[data-skin=\"playful\"] body main .wb-page .search-box input[type=\"search\"][name] {\n  border: 0 !important; background: transparent !important; box-shadow: none !important;\n  height: auto !important; padding: 0 !important; margin: 0 !important;\n  font-size: 13px !important; line-height: 1.2 !important;\n}\nhtml[data-skin=\"playful\"] body main .wb-page h1.page-h1 {\n  font-size: 23px !important; line-height: 1.1 !important; letter-spacing: -0.03em !important;\n  margin: 0 !important; padding: 0 !important; white-space: nowrap; transform: none !important;\n}\n.wb-page { line-height: 1.25; }\n.wb-page .cat-item { line-height: 1.1; }\n.wb-page .cat-name { display: block; flex: 1 1 auto; min-width: 0; }\n.wb-page .cat-list { grid-template-rows: repeat(21, minmax(20px, 1fr)); gap: 2px; margin-top: 5px; margin-bottom: 5px; }\n\n.wb-page {\n  --ink: #000000; --paper: #ffffff; --canvas: #f3f5f0; --soft: #eafaf7;\n  --coral: #ff6b6b; --mint: #4ecdc4; --sunny: #ffe66d; --seafoam: #95e1d3; --muted: #333333;\n  --mono: ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace;\n  --sans: \"Inter\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans SC\", system-ui, sans-serif;\n  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);\n  background-color: var(--canvas);\n  color: var(--ink);\n  font-family: var(--sans);\n  width: 100%;\n  padding: 0;\n}\n.wb-page .wb-shell {\n  height: calc(100vh - var(--wb-head-h, 90px));\n  min-height: 660px;\n  padding: 10px 14px 12px;\n}\n.wb-page .cat-item, .wb-page .all-cat-btn { text-decoration: none; color: var(--ink); }\n.wb-page .cat-item.is-on, .wb-page .all-cat-btn.is-on { color: var(--ink); }\n.wb-page .all-cat-btn.is-on { color: var(--sunny); }\n.wb-page .pg-btn { text-decoration: none; color: var(--ink); cursor: pointer; font-family: var(--mono); }\n.wb-page .pg-btn.is-on, .wb-page a.pg-btn.is-on { color: var(--sunny); }\n.wb-page .pg-btn.is-off, .wb-page .pg-btn.is-off:hover { opacity: 0.4; background: var(--paper); cursor: default; pointer-events: none; }\n.wb-page .pg-btn:hover:not(.is-off):not(.is-on) { background: var(--sunny); }\n.wb-page .rel-item { text-decoration: none; color: inherit; }\n.wb-page .btn-reset { text-decoration: none; display: inline-flex; align-items: center; }\n.wb-page .btn-primary, .wb-page .btn-secondary { text-decoration: none; justify-content: center; }\n.wb-page .pc-badges { display: flex; flex-wrap: wrap; gap: 5px; min-height: 0; }\n.wb-page a.pc-title, .wb-page a.p-title { color: var(--ink); text-decoration: none; display: block; }\n.wb-page a.pc-title:hover, .wb-page a.p-title:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }\n.wb-page .pc-head-txt { min-width: 0; flex: 1; }\n.wb-page .pc-title { display: block; }\n.wb-page form.cmd-controls { margin: 0; }\n.wb-page .insp-shade { z-index: 85; }\n.wb-page .insp-shade.is-on { display: block; }\n.wb-page .toast { z-index: 95; }\n.wb-page .btn-primary, .wb-page .btn-secondary { display: flex; align-items: center; justify-content: center; gap: 6px; }\n@media (max-width: 1140px) {\n  .wb-page .wb-inspector { display: none !important; }\n  .wb-page .wb-body.mobile-insp-open .wb-inspector { display: flex !important; }\n}\n@media (max-width: 860px) {\n  .wb-page .wb-shell { height: auto; min-height: 0; }\n  .wb-page .wb-dock { max-height: none; }\n}";
+const clientJs = "(function () {\n  \"use strict\";\n  const bootEl = document.getElementById(\"wbBootData\");\n  const root = document.getElementById(\"wbPage\");\n  if (!bootEl || !root) return;\n  const BOOT = JSON.parse(bootEl.textContent || \"{}\");\n  const SITE = \"https://www.agidsh.com\";\n  const KIND_ZH = { plugin: \"插件\", client: \"客户端\", bundle: \"套件\", collection: \"合集\", skin: \"皮肤\", resource: \"资源\" };\n  const L0_TEXT = { pass: \"L0 通过\", warn: \"L0 注意\", risk: \"L0 风险\", unchecked: \"L0 未检\" };\n  const L0_KEYS = new Set([\"all\", \"pass\", \"warn\", \"risk\", \"unchecked\"]);\n  const CAT_BY_SLUG = {};\n  const CAT_COUNTS = BOOT.catCounts || {};\n  (BOOT.cats || []).forEach((c) => { CAT_BY_SLUG[c.slug] = c.label; });\n  const TOTAL_ALL = Number(BOOT.totalAll || 0);\n\n  const ICON = {\n    arrowRight: '<svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M3 12h17M14 5l7 7-7 7\"/></svg>',\n    arrowLeft: '<svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M21 12H4M10 5l-7 7 7 7\"/></svg>',\n    arrowUpRight: '<svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M6 18L18 6M7 6h11v11\"/></svg>',\n    star: '<svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" aria-hidden=\"true\"><path d=\"M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z\" fill=\"#ffe66d\" stroke=\"#000\" stroke-width=\"2\" stroke-linejoin=\"miter\"/></svg>',\n    copy: '<svg viewBox=\"0 0 24 24\" width=\"13\" height=\"13\" fill=\"none\" stroke=\"#000\" stroke-width=\"2.5\" stroke-linecap=\"square\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\"/><path d=\"M16 4H4v12\"/></svg>',\n    close: '<svg viewBox=\"0 0 24 24\" width=\"10\" height=\"10\" fill=\"none\" stroke=\"#000\" stroke-width=\"3\" stroke-linecap=\"square\" aria-hidden=\"true\"><path d=\"M5 5l14 14M19 5L5 19\"/></svg>',\n  };\n\n  function $(id) { return document.getElementById(id); }\n  function esc(s) {\n    return String(s == null ? \"\" : s).replace(/[&<>\"']/g, (ch) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\" }[ch]));\n  }\n  function safeAvatarUrl(u, fallback) {\n    const s = String(u || \"\");\n    if (s.indexOf(\"/_emdash/api/media/file/\") === 0 || s.indexOf(\"https://github.com/\") === 0 || s.indexOf(\"https://avatars.githubusercontent.com/\") === 0) return s;\n    return fallback || \"\";\n  }\n  function safeHref(u) {\n    const s = String(u || \"\");\n    return s.indexOf(\"/plugins/\") === 0 ? s : \"/plugins/all/\";\n  }\n  function fmtNum(n) { return Number(n || 0).toLocaleString(\"en-US\"); }\n  function fmtCompact(n) {\n    n = Number(n || 0);\n    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\\.0$/, \"\") + \"m\";\n    if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\\.0$/, \"\") + \"k\";\n    return String(n);\n  }\n  function toneOf(slug) {\n    let s = 0;\n    for (let i = 0; i < slug.length; i++) s = (s + slug.charCodeAt(i) * (i + 1)) % 997;\n    return s % 4;\n  }\n  function firstLetter(t) {\n    const c = String(t || \"?\").trim().charAt(0);\n    return /[a-zA-Z]/.test(c) ? c.toUpperCase() : (c || \"#\");\n  }\n  function l0Key(v) { return v === \"pass\" || v === \"warn\" || v === \"risk\" ? v : \"unchecked\"; }\n  function catLabel(slug) { return CAT_BY_SLUG[slug] || slug; }\n  function avatarHtml(r, cls) {\n    const o = String(r.owner || \"\");\n    const fb = safeAvatarUrl(r.avatarFallback, \"\");\n    const url = safeAvatarUrl(r.avatarUrl, fb);\n    const img = url\n      ? '<img class=\"ava-img\" src=\"' + esc(url) + '\"' + (fb && fb !== url ? ' data-fallback=\"' + esc(fb) + '\"' : \"\") + ' alt=\"' + esc(o) + ' 头像\" loading=\"lazy\" />'\n      : \"\";\n    return '<span class=\"' + cls + ' tone-' + toneOf(r.slug || \"x\") + '\"><span class=\"ava-letter\">' + esc(firstLetter(r.title || r.slug)) + \"</span>\" + img + \"</span>\";\n  }\n  function l0Pill(l0) {\n    const k = l0Key(l0);\n    return '<span class=\"l0-pill ' + k + '\">' + L0_TEXT[k] + \"</span>\";\n  }\n\n  const init = BOOT.initial || {};\n  const state = {\n    q: init.q || \"\",\n    cat: \"\",\n    l0: L0_KEYS.has(init.l0) ? init.l0 : \"all\",\n    kind: init.kind || \"all\",\n    sort: init.sort || \"stars\",\n    page: init.page || 1,\n    pages: init.pages || 1,\n    total: init.total || 0,\n    view: \"grid\",\n    selected: (init.rows && init.rows[0]) ? init.rows[0].slug : \"\",\n    inspectorOpen: window.innerWidth > 1140,\n    mobileInspOpen: false,\n    rows: init.rows || [],\n  };\n\n  let abortCtrl = null;\n  let pendingSelect = \"\";\n  let debounceTimer = null;\n\n  function readHashState() {\n    const h = location.hash || \"\";\n    const next = { view: null, cat: \"\" };\n    if (h === \"#matrix\") next.view = \"matrix\";\n    else {\n      try {\n        const p = new URLSearchParams(h.slice(1));\n        if (p.get(\"view\") === \"matrix\") next.view = \"matrix\";\n        else if (p.get(\"view\") === \"list\") next.view = \"list\";\n        else if (p.get(\"view\") === \"grid\") next.view = \"grid\";\n        const c = p.get(\"cat\") || \"\";\n        if (c && CAT_BY_SLUG[c]) next.cat = c;\n      } catch (e) {}\n    }\n    return next;\n  }\n\n  // initial deep-link hash\n  const bootHash = readHashState();\n  if (bootHash.view) state.view = bootHash.view;\n  if (bootHash.cat) state.cat = bootHash.cat;\n\n  function buildSearchParams() {\n    const sp = new URLSearchParams();\n    if (state.q) sp.set(\"q\", state.q);\n    if (state.cat) sp.set(\"cat\", state.cat);\n    if (state.l0 !== \"all\") sp.set(\"l0\", state.l0);\n    if (state.kind !== \"all\") sp.set(\"kind\", state.kind);\n    if (state.sort !== \"stars\") sp.set(\"sort\", state.sort);\n    if (state.page > 1) sp.set(\"page\", String(state.page));\n    return sp;\n  }\n\n  function pageHref(n) {\n    const sp = new URLSearchParams();\n    if (state.q) sp.set(\"q\", state.q);\n    if (state.sort !== \"stars\") sp.set(\"sort\", state.sort);\n    if (state.l0 !== \"all\") sp.set(\"l0\", state.l0);\n    if (state.kind !== \"all\") sp.set(\"kind\", state.kind);\n    if (n > 1) sp.set(\"page\", String(n));\n    const s = sp.toString();\n    const hash = state.view === \"matrix\" ? \"#matrix\" : (state.cat ? \"#cat=\" + encodeURIComponent(state.cat) : \"\");\n    return \"/plugins/all/\" + (s ? \"?\" + s : \"\") + hash;\n  }\n\n  function syncUrl(mode) {\n    if (!mode) return;\n    const sp = new URLSearchParams();\n    if (state.q) sp.set(\"q\", state.q);\n    if (state.sort !== \"stars\") sp.set(\"sort\", state.sort);\n    if (state.l0 !== \"all\") sp.set(\"l0\", state.l0);\n    if (state.kind !== \"all\") sp.set(\"kind\", state.kind);\n    if (state.page > 1) sp.set(\"page\", String(state.page));\n    const s = sp.toString();\n    let hash = \"\";\n    if (state.view === \"matrix\") hash = \"#matrix\";\n    else if (state.cat) hash = \"#cat=\" + encodeURIComponent(state.cat);\n    else if (state.view === \"list\") hash = \"#view=list\";\n    const url = \"/plugins/all/\" + (s ? \"?\" + s : \"\") + hash;\n    try {\n      history[mode === \"push\" ? \"pushState\" : \"replaceState\"](null, \"\", url);\n    } catch (e) {}\n  }\n\n  function syncHeaderVar() {\n    const h = document.querySelector(\".ds-header\");\n    if (h) root.style.setProperty(\"--wb-head-h\", (h.offsetHeight || 90) + \"px\");\n  }\n  function syncInspectorClass() {\n    syncHeaderVar();\n    const body = $(\"wbBody\");\n    const mobile = window.innerWidth <= 1140;\n    body.classList.toggle(\"no-inspector\", !mobile && !state.inspectorOpen);\n    body.classList.toggle(\"mobile-insp-open\", mobile && state.mobileInspOpen);\n    $(\"inspShade\").classList.toggle(\"is-on\", mobile && state.mobileInspOpen);\n    const pressed = mobile ? state.mobileInspOpen : state.inspectorOpen;\n    $(\"inspToggle\").setAttribute(\"aria-pressed\", pressed ? \"true\" : \"false\");\n  }\n\n  function syncControls() {\n    $(\"allCatBtn\").classList.toggle(\"is-on\", state.cat === \"\");\n    $(\"allCatBtn\").setAttribute(\"aria-pressed\", state.cat === \"\" ? \"true\" : \"false\");\n    document.querySelectorAll(\"#catList .cat-item\").forEach((el) => {\n      const on = el.getAttribute(\"data-cat\") === state.cat && state.cat !== \"\";\n      el.classList.toggle(\"is-on\", on);\n      if (on) el.setAttribute(\"aria-current\", \"true\"); else el.removeAttribute(\"aria-current\");\n      el.setAttribute(\"aria-pressed\", on ? \"true\" : \"false\");\n    });\n    document.querySelectorAll(\"#l0Group .seg-btn\").forEach((b) => {\n      b.classList.toggle(\"is-on\", b.getAttribute(\"data-l0\") === state.l0);\n    });\n    const sortSel = $(\"sortSel\");\n    if (sortSel.value !== state.sort) sortSel.value = state.sort;\n    const kindSel = $(\"kindSel\");\n    if (kindSel.value !== state.kind) kindSel.value = state.kind;\n    const qInput = $(\"qInput\");\n    if (qInput.value !== state.q) qInput.value = state.q;\n    $(\"clearQ\").classList.toggle(\"is-on\", Boolean(state.q));\n    document.querySelectorAll(\".view-tab\").forEach((b) => {\n      const on = b.getAttribute(\"data-view\") === state.view;\n      b.classList.toggle(\"is-on\", on);\n      b.setAttribute(\"aria-pressed\", on ? \"true\" : \"false\");\n    });\n    syncInspectorClass();\n  }\n\n  function renderStageHead() {\n    const isMatrix = state.view === \"matrix\";\n    $(\"wbBody\").classList.toggle(\"matrix-mode\", isMatrix);\n    if (isMatrix) {\n      $(\"stageTitle\").textContent = \"Top 10 二级类目矩阵\";\n      $(\"stageCount\").textContent = \"10\";\n      $(\"landingLink\").hidden = true;\n    } else {\n      $(\"stageTitle\").textContent = state.cat ? catLabel(state.cat) : \"全部在库条目\";\n      $(\"stageCount\").textContent = fmtNum(state.cat ? (CAT_COUNTS[state.cat] || 0) : TOTAL_ALL);\n      const ll = $(\"landingLink\");\n      if (state.cat) {\n        ll.hidden = false;\n        ll.href = \"/plugins/category/\" + encodeURIComponent(state.cat) + \"/\";\n        ll.innerHTML = \"独立类目页 \" + ICON.arrowUpRight;\n      } else {\n        ll.hidden = true;\n      }\n    }\n    if (state.view === \"list\") {\n      $(\"colHead\").hidden = false;\n      $(\"colHead\").className = \"col-head list-cols\";\n      $(\"plainBar\").hidden = true;\n    } else {\n      $(\"colHead\").hidden = true;\n      $(\"plainBar\").hidden = false;\n      const chips = [];\n      if (isMatrix) {\n        chips.push('<span class=\"f-chip\">Top 10 二级类目</span><span class=\"f-chip\">按星标排序</span>');\n      } else {\n        if (state.cat) chips.push('<button type=\"button\" class=\"f-chip\" data-clear=\"cat\">类目：' + esc(catLabel(state.cat)) + \" \" + ICON.close + \"</button>\");\n        if (state.l0 !== \"all\") chips.push('<button type=\"button\" class=\"f-chip\" data-clear=\"l0\">' + L0_TEXT[state.l0] + \" \" + ICON.close + \"</button>\");\n        if (state.kind !== \"all\") chips.push('<button type=\"button\" class=\"f-chip\" data-clear=\"kind\">类型：' + esc(KIND_ZH[state.kind] || state.kind) + \" \" + ICON.close + \"</button>\");\n        if (state.q) chips.push('<button type=\"button\" class=\"f-chip\" data-clear=\"q\">关键词：' + esc(state.q) + \" \" + ICON.close + \"</button>\");\n        if (!chips.length) chips.push('<span class=\"f-chip\">全库条目</span>');\n      }\n      $(\"activeChips\").innerHTML = chips.join(\"\");\n      $(\"barHint\").textContent = isMatrix ? \"点击插件行在速览舱查看\" : (state.inspectorOpen || state.mobileInspOpen ? \"点击条目切换右侧速览\" : \"速览舱已收起\");\n    }\n  }\n\n  function rowCatsHtml(cats) {\n    const list = (cats || []).slice(0, 2);\n    let h = list.map((c) => '<button type=\"button\" class=\"mini-cat\" data-catchip=\"' + esc(c) + '\">' + esc(catLabel(c)) + \"</button>\").join(\"\");\n    if ((cats || []).length > 2) h += '<span class=\"p-cat-more\">+' + (cats.length - 2) + \"</span>\";\n    return h;\n  }\n\n  function renderListRows(items) {\n    return '<div class=\"p-list\">' + items.map((r) => {\n      const sel = r.slug === state.selected;\n      const kindChip = r.kind !== \"plugin\" ? '<span class=\"p-chip kind\">' + esc(KIND_ZH[r.kind] || r.kind) + \"</span>\" : \"\";\n      const curChip = r.curated ? '<span class=\"p-chip cur\">精选</span>' : \"\";\n      return '<article class=\"p-row' + (sel ? \" is-selected\" : \"\") + '\" data-slug=\"' + esc(r.slug) + '\" tabindex=\"0\" aria-selected=\"' + sel + '\">' +\n        '<div class=\"p-main\">' + avatarHtml(r, \"p-ava\") +\n          '<div class=\"p-text\"><div class=\"p-line1\"><a class=\"p-title\" href=\"' + esc(safeHref(r.href)) + '\">' + esc(r.title) + \"</a>\" + curChip + kindChip + '<span class=\"p-repo\">' + esc(r.repo) + \"</span></div>\" +\n          '<span class=\"p-desc\">' + esc(r.desc) + \"</span></div>\" +\n        \"</div>\" +\n        '<div class=\"p-cats\">' + rowCatsHtml(r.cats) + \"</div>\" +\n        '<div class=\"p-stars\">' + ICON.star + \"<span>\" + fmtNum(r.stars) + \"</span></div>\" +\n        '<div class=\"p-date\">' + esc(r.lastPush || \"-\") + \"</div>\" +\n        '<div class=\"p-l0-wrap\">' + l0Pill(r.l0) + \"</div>\" +\n      \"</article>\";\n    }).join(\"\") + \"</div>\";\n  }\n\n  function renderGridCards(items) {\n    return '<div class=\"p-grid\">' + items.map((r) => {\n      const sel = r.slug === state.selected;\n      const kindChip = r.kind !== \"plugin\" ? '<span class=\"p-chip kind\">' + esc(KIND_ZH[r.kind] || r.kind) + \"</span>\" : \"\";\n      const curChip = r.curated ? '<span class=\"p-chip cur\">精选</span>' : \"\";\n      return '<article class=\"p-card' + (sel ? \" is-selected\" : \"\") + '\" data-slug=\"' + esc(r.slug) + '\" tabindex=\"0\" aria-selected=\"' + sel + '\">' +\n        '<div class=\"pc-top\"><div class=\"pc-head-l\">' + avatarHtml(r, \"p-ava\") + '<div class=\"pc-head-txt\"><a class=\"pc-title\" title=\"' + esc(r.title) + '\" href=\"' + esc(safeHref(r.href)) + '\">' + esc(r.title) + '</a><div class=\"pc-repo\">' + esc(r.repo) + \"</div></div></div>\" + l0Pill(r.l0) + \"</div>\" +\n        '<div class=\"pc-badges\">' + curChip + kindChip + \"</div>\" +\n        '<p class=\"pc-desc\">' + esc(r.desc) + \"</p>\" +\n        '<div class=\"pc-tags\">' + rowCatsHtml(r.cats) + \"</div>\" +\n        '<div class=\"pc-foot\"><span class=\"p-stars\">' + ICON.star + \"<span>\" + fmtNum(r.stars) + \"</span></span>\" +\n        '<a href=\"' + esc(safeHref(r.href)) + '\" class=\"m-cat-link\">档案 ' + ICON.arrowUpRight + \"</a></div>\" +\n      \"</article>\";\n    }).join(\"\") + \"</div>\";\n  }\n\n  function renderPager(pages, page) {\n    if (pages <= 1) return \"\";\n    let nums = [];\n    if (pages <= 7) {\n      for (let i = 1; i <= pages; i++) nums.push(i);\n    } else {\n      const keep = new Set([1, page - 1, page, page + 1, pages]);\n      const arr = Array.from(keep).filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);\n      let prev = 0;\n      for (const n of arr) {\n        if (prev && n - prev > 1) nums.push(\"gap\");\n        nums.push(n);\n        prev = n;\n      }\n    }\n    const prevHtml = page > 1\n      ? '<a class=\"pg-btn\" data-page=\"' + (page - 1) + '\" href=\"' + esc(pageHref(page - 1)) + '\" rel=\"prev\" aria-label=\"上一页\">' + ICON.arrowLeft + \"</a>\"\n      : '<span class=\"pg-btn is-off\" aria-disabled=\"true\">' + ICON.arrowLeft + \"</span>\";\n    const nextHtml = page < pages\n      ? '<a class=\"pg-btn\" data-page=\"' + (page + 1) + '\" href=\"' + esc(pageHref(page + 1)) + '\" rel=\"next\" aria-label=\"下一页\">' + ICON.arrowRight + \"</a>\"\n      : '<span class=\"pg-btn is-off\" aria-disabled=\"true\">' + ICON.arrowRight + \"</span>\";\n    return prevHtml + nums.map((n) =>\n      n === \"gap\"\n        ? '<span class=\"pg-gap\">...</span>'\n        : (n === page\n          ? '<span class=\"pg-btn is-on\" aria-current=\"page\">' + n + \"</span>\"\n          : '<a class=\"pg-btn\" data-page=\"' + n + '\" href=\"' + esc(pageHref(n)) + '\">' + n + \"</a>\")\n    ).join(\"\") + nextHtml;\n  }\n\n  function applyMatrixFilter() {\n    const q = state.q.trim().toLowerCase();\n    let visibleCards = 0;\n    let visibleRows = 0;\n    document.querySelectorAll(\"#matrixWrap .m-card\").forEach((card) => {\n      let n = 0;\n      card.querySelectorAll(\".m-row\").forEach((row) => {\n        const name = (row.getAttribute(\"data-name\") || \"\").toLowerCase();\n        const dot = row.querySelector(\".m-l0\");\n        const l0ok = state.l0 === \"all\" || (dot && dot.classList.contains(state.l0));\n        const qok = !q || name.indexOf(q) >= 0;\n        const show = Boolean(l0ok && qok);\n        row.hidden = !show;\n        if (show) { n++; visibleRows++; }\n      });\n      card.hidden = n === 0;\n      if (n > 0) visibleCards++;\n    });\n    return { visibleCards, visibleRows };\n  }\n\n  function renderStage() {\n    renderStageHead();\n    syncControls();\n    const isMatrix = state.view === \"matrix\";\n    $(\"stageContent\").hidden = isMatrix;\n    $(\"matrixWrap\").hidden = !isMatrix;\n    if (isMatrix) {\n      const r = applyMatrixFilter();\n      $(\"pageSummary\").textContent = (state.q || state.l0 !== \"all\")\n        ? (\"矩阵内匹配 \" + r.visibleRows + \" 条插件 · 覆盖 \" + r.visibleCards + \" 个类目\")\n        : \"Top 10 二级类目 · 各类星标前 10 条\";\n      $(\"pager\").innerHTML = \"\";\n      return;\n    }\n    if (!state.rows.length) {\n      $(\"stageContent\").innerHTML = '<div class=\"empty-state\"><h3>没有匹配当前条件的在库条目</h3><p>试试减少筛选条件，或查看全部在库条目。</p><button type=\"button\" class=\"btn-reset\" data-empty-reset=\"1\">清空筛选</button></div>';\n      $(\"pageSummary\").textContent = \"本页 0 条\";\n      $(\"pager\").innerHTML = \"\";\n      return;\n    }\n    if (!state.rows.some((r) => r.slug === state.selected)) {\n      state.selected = pendingSelect || state.rows[0].slug;\n    }\n    pendingSelect = \"\";\n    if (!state.rows.some((r) => r.slug === state.selected)) state.selected = state.rows[0].slug;\n    $(\"stageContent\").innerHTML = state.view === \"grid\" ? renderGridCards(state.rows) : renderListRows(state.rows);\n    $(\"pageSummary\").innerHTML = \"共 <b>\" + fmtNum(state.total) + \"</b> 条当前结果 · 本页 \" + state.rows.length + \" 条\";\n    $(\"pager\").innerHTML = renderPager(state.pages, state.page);\n  }\n\n  function renderInspector() {\n    const r = state.rows.find((x) => x.slug === state.selected);\n    if (!r) {\n      $(\"inspAccent\").className = \"insp-accent warn\";\n      $(\"inspBody\").innerHTML = '<div class=\"empty-state\" style=\"margin-top:8px;padding:18px 12px\"><h3 style=\"font-size:14px\">暂无选中条目</h3><p style=\"font-size:12px;margin-bottom:0\">调整筛选后在此查看条目详情</p></div>';\n      $(\"inspFoot\").innerHTML = \"\";\n      return;\n    }\n    $(\"inspAccent\").className = \"insp-accent \" + (r.l0 === \"warn\" ? \"warn\" : (r.l0 === \"risk\" || r.l0 === \"unchecked\" ? \"risk\" : \"\"));\n    const kindChip = '<span class=\"p-chip kind\">' + esc(KIND_ZH[r.kind] || r.kind) + \"</span>\";\n    const curChip = r.curated ? '<span class=\"p-chip cur\">精选</span>' : \"\";\n    const cats = (r.cats || []).filter((c) => CAT_BY_SLUG[c]);\n    const related = state.rows\n      .filter((x) => x.slug !== r.slug)\n      .sort((a, b) => {\n        const sa = a.cats.some((c) => r.cats.includes(c)) ? 1 : 0;\n        const sb = b.cats.some((c) => r.cats.includes(c)) ? 1 : 0;\n        return sb - sa || b.stars - a.stars;\n      })\n      .slice(0, 3);\n\n    $(\"inspBody\").innerHTML =\n      '<div class=\"insp-hero\">' + avatarHtml(r, \"insp-ava\") +\n      '<div class=\"insp-hero-r\"><h2 class=\"insp-title\">' + esc(r.title) + '</h2><div class=\"insp-chips\">' + curChip + kindChip + \"</div></div></div>\" +\n      '<div class=\"insp-repo\"><span title=\"' + esc(r.repo) + '\">' + esc(r.repo) + \"</span>\" +\n      '<a class=\"copy-btn\" href=\"https://github.com/' + esc(r.repo) + '\" target=\"_blank\" rel=\"nofollow noopener noreferrer\" aria-label=\"打开 GitHub 仓库\" title=\"打开 GitHub 仓库\">' + ICON.arrowUpRight + \"</a></div>\" +\n      '<div class=\"insp-metrics\">' +\n        '<div class=\"im-cell\"><div class=\"im-label\">星标</div><div class=\"im-val\">' + ICON.star + esc(fmtNum(r.stars)) + \"</div></div>\" +\n        '<div class=\"im-cell\"><div class=\"im-label\">最近更新</div><div class=\"im-val\" style=\"font-size:12px\">' + esc(r.lastPush || \"-\") + \"</div></div>\" +\n        '<div class=\"im-cell\"><div class=\"im-label\">条目类型</div><div class=\"im-val\" style=\"font-family:var(--sans);font-size:12.5px\">' + esc(KIND_ZH[r.kind] || r.kind) + \"</div></div>\" +\n        '<div class=\"im-cell\"><div class=\"im-label\">L0 静态体检</div><div class=\"im-val\">' + l0Pill(r.l0) + \"</div></div>\" +\n      \"</div>\" +\n      '<div class=\"insp-sec\"><div class=\"insp-sec-title\">简介</div><p class=\"insp-desc\">' + esc(r.desc || \"该条目暂未收录简介。\") + \"</p></div>\" +\n      (cats.length ? '<div class=\"insp-sec\"><div class=\"insp-sec-title\">所属类目</div><div class=\"insp-cats\">' + cats.map((c) => '<button type=\"button\" class=\"insp-cat-btn' + (state.cat === c ? \" is-active\" : \"\") + '\" data-inspcat=\"' + esc(c) + '\">' + esc(catLabel(c)) + \"</button>\").join(\"\") + \"</div></div>\" : \"\") +\n      (related.length ? '<div class=\"insp-sec\"><div class=\"insp-sec-title\">同类目条目</div><div class=\"rel-list\">' + related.map((x) => '<a class=\"rel-item\" href=\"' + esc(safeHref(x.href)) + '\"><span class=\"rel-name\">' + esc(x.title) + '</span><span class=\"rel-star\">' + ICON.star + fmtCompact(x.stars) + \"</span></a>\").join(\"\") + \"</div></div>\" : \"\");\n\n    $(\"inspFoot\").innerHTML =\n      '<a class=\"btn-primary\" href=\"' + esc(safeHref(r.href)) + '\">打开完整档案 ' + ICON.arrowUpRight + \"</a>\" +\n      '<a class=\"btn-secondary\" href=\"https://github.com/' + esc(r.repo) + '\" target=\"_blank\" rel=\"nofollow noopener noreferrer\">GitHub 仓库 ' + ICON.arrowUpRight + \"</a>\";\n  }\n\n  function renderAllLocal() {\n    renderStage();\n    renderInspector();\n  }\n\n  function fetchRows(opts) {\n    const o = opts || {};\n    if (abortCtrl) abortCtrl.abort();\n    abortCtrl = new AbortController();\n    const ctrl = abortCtrl;\n    const sp = buildSearchParams();\n    $(\"wbStage\").setAttribute(\"aria-busy\", \"true\");\n    syncUrl(o.pushUrl ? \"push\" : \"replace\");\n    fetch(\"/api/plugins-directory\" + (sp.toString() ? \"?\" + sp.toString() : \"\"), {\n      signal: ctrl.signal,\n      headers: { Accept: \"application/json\" },\n    })\n      .then((res) => {\n        if (!res.ok) throw new Error(\"HTTP \" + res.status);\n        return res.json();\n      })\n      .then((data) => {\n        if (ctrl !== abortCtrl) return;\n        state.rows = Array.isArray(data.rows) ? data.rows : [];\n        state.total = Number(data.total || 0);\n        state.pages = Math.max(1, Number(data.pages || 1));\n        state.page = Number(data.page || 1);\n        if (pendingSelect && state.rows.some((r) => r.slug === pendingSelect)) {\n          state.selected = pendingSelect;\n        } else if (!state.rows.some((r) => r.slug === state.selected)) {\n          state.selected = state.rows.length ? state.rows[0].slug : \"\";\n        }\n        pendingSelect = \"\";\n        if (!o.keepScroll) $(\"stageScroll\").scrollTop = 0;\n        renderAllLocal();\n      })\n      .catch((err) => {\n        if (err && err.name === \"AbortError\") return;\n        toast(\"目录加载失败，请稍后重试\");\n      })\n      .finally(() => {\n        if (ctrl === abortCtrl) $(\"wbStage\").setAttribute(\"aria-busy\", \"false\");\n      });\n  }\n\n  function setCategory(slug, push) {\n    state.cat = slug && CAT_BY_SLUG[slug] ? slug : \"\";\n    state.page = 1;\n    if (state.view === \"matrix\") state.view = \"grid\";\n    if (window.innerWidth <= 1140) state.mobileInspOpen = false;\n    $(\"stageScroll\").scrollTop = 0;\n    fetchRows({ pushUrl: Boolean(push) });\n  }\n\n  function setView(view, push) {\n    state.view = view === \"list\" || view === \"matrix\" ? view : \"grid\";\n    if (state.view !== \"matrix\") renderStage();\n    else renderStage();\n    renderInspector();\n    syncUrl(push ? \"push\" : \"replace\");\n    $(\"stageScroll\").scrollTop = 0;\n  }\n\n  function resetAll() {\n    state.q = \"\";\n    state.cat = \"\";\n    state.l0 = \"all\";\n    state.kind = \"all\";\n    state.sort = \"stars\";\n    state.page = 1;\n    state.view = \"grid\";\n    state.mobileInspOpen = false;\n    fetchRows({ pushUrl: false });\n  }\n\n  function restoreFromLocation() {\n    const sp = new URLSearchParams(location.search);\n    state.q = (sp.get(\"q\") || \"\").slice(0, 80);\n    const sort = sp.get(\"sort\") || \"stars\";\n    state.sort = sort === \"updated\" || sort === \"name\" ? sort : \"stars\";\n    const l0 = sp.get(\"l0\") || \"all\";\n    state.l0 = L0_KEYS.has(l0) ? l0 : \"all\";\n    const kind = sp.get(\"kind\") || \"all\";\n    state.kind = /^[a-z]{2,20}$/.test(kind) ? kind : \"all\";\n    state.page = Math.max(1, Math.floor(Number(sp.get(\"page\")) || 1));\n    const h = readHashState();\n    state.cat = h.cat || \"\";\n    state.view = h.view || \"grid\";\n    fetchRows({ pushUrl: false });\n  }\n\n  // Toast\n  let toastTimer = null;\n  function toast(msg) {\n    const t = $(\"toast\");\n    if (!t) return;\n    t.textContent = msg;\n    t.classList.add(\"is-on\");\n    clearTimeout(toastTimer);\n    toastTimer = setTimeout(() => t.classList.remove(\"is-on\"), 1800);\n  }\n\n  // Events\n  $(\"catList\").addEventListener(\"click\", (e) => {\n    const a = e.target.closest(\"a.cat-item\");\n    if (!a) return;\n    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;\n    e.preventDefault();\n    const slug = a.getAttribute(\"data-cat\") || \"\";\n    setCategory(state.cat === slug ? \"\" : slug, true);\n  });\n  $(\"allCatBtn\").addEventListener(\"click\", (e) => {\n    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;\n    e.preventDefault();\n    setCategory(\"\", true);\n  });\n  $(\"qInput\").addEventListener(\"input\", (e) => {\n    state.q = e.target.value;\n    state.page = 1;\n    if (state.view === \"matrix\") { renderStage(); return; }\n    clearTimeout(debounceTimer);\n    debounceTimer = setTimeout(() => fetchRows({ pushUrl: false }), 260);\n  });\n  $(\"clearQ\").addEventListener(\"click\", () => {\n    state.q = \"\";\n    $(\"qInput\").value = \"\";\n    state.page = 1;\n    fetchRows({ pushUrl: false });\n    $(\"qInput\").focus();\n  });\n  $(\"wbFilterForm\").addEventListener(\"submit\", (e) => {\n    e.preventDefault();\n    state.q = $(\"qInput\").value;\n    state.page = 1;\n    fetchRows({ pushUrl: false });\n  });\n  $(\"l0Group\").addEventListener(\"click\", (e) => {\n    const b = e.target.closest(\"[data-l0]\");\n    if (!b) return;\n    state.l0 = L0_KEYS.has(b.getAttribute(\"data-l0\")) ? b.getAttribute(\"data-l0\") : \"all\";\n    state.page = 1;\n    if (state.view === \"matrix\") renderStage();\n    else fetchRows({ pushUrl: false });\n  });\n  $(\"sortSel\").addEventListener(\"change\", (e) => {\n    state.sort = e.target.value;\n    state.page = 1;\n    if (state.view === \"matrix\") renderStage();\n    else fetchRows({ pushUrl: false });\n  });\n  $(\"kindSel\").addEventListener(\"change\", (e) => {\n    state.kind = e.target.value;\n    state.page = 1;\n    if (state.view === \"matrix\") renderStage();\n    else fetchRows({ pushUrl: false });\n  });\n  $(\"resetBtn\").addEventListener(\"click\", (e) => { e.preventDefault(); resetAll(); });\n\n  document.querySelectorAll(\".view-tab\").forEach((b) => {\n    b.addEventListener(\"click\", () => setView(b.getAttribute(\"data-view\"), true));\n  });\n  $(\"inspToggle\").addEventListener(\"click\", () => {\n    if (window.innerWidth <= 1140) state.mobileInspOpen = !state.mobileInspOpen;\n    else state.inspectorOpen = !state.inspectorOpen;\n    syncInspectorClass();\n    renderStageHead();\n  });\n  function closeInspector() {\n    state.inspectorOpen = false;\n    state.mobileInspOpen = false;\n    syncInspectorClass();\n    renderStageHead();\n  }\n  $(\"inspClose\").addEventListener(\"click\", closeInspector);\n  $(\"inspShade\").addEventListener(\"click\", closeInspector);\n\n  $(\"stageContent\").addEventListener(\"click\", (e) => {\n    const pg = e.target.closest(\"[data-page]\");\n    if (pg) {\n      e.preventDefault();\n      state.page = Math.max(1, Number(pg.getAttribute(\"data-page\")) || 1);\n      fetchRows({ pushUrl: true });\n      return;\n    }\n    const chip = e.target.closest(\"[data-catchip]\");\n    if (chip) {\n      e.stopPropagation();\n      setCategory(chip.getAttribute(\"data-catchip\") || \"\", true);\n      return;\n    }\n    const clr = e.target.closest(\"[data-clear]\");\n    if (clr) {\n      const k = clr.getAttribute(\"data-clear\");\n      if (k === \"cat\") state.cat = \"\";\n      if (k === \"l0\") state.l0 = \"all\";\n      if (k === \"kind\") state.kind = \"all\";\n      if (k === \"q\") state.q = \"\";\n      state.page = 1;\n      fetchRows({ pushUrl: false });\n      return;\n    }\n    if (e.target.closest(\"[data-empty-reset]\")) { resetAll(); return; }\n    if (e.target.closest(\"a\")) return;\n    const card = e.target.closest(\"[data-slug]\");\n    if (!card) return;\n    state.selected = card.getAttribute(\"data-slug\");\n    document.querySelectorAll(\"#stageContent [data-slug]\").forEach((el) => {\n      const on = el.getAttribute(\"data-slug\") === state.selected;\n      el.classList.toggle(\"is-selected\", on);\n      el.setAttribute(\"aria-selected\", on ? \"true\" : \"false\");\n    });\n    if (window.innerWidth <= 1140) state.mobileInspOpen = true;\n    renderInspector();\n    syncInspectorClass();\n  });\n\n  $(\"stageContent\").addEventListener(\"keydown\", (e) => {\n    if (e.key !== \"Enter\" && e.key !== \" \") return;\n    const card = e.target.closest(\"[data-slug]\");\n    if (!card || e.target !== card) return;\n    e.preventDefault();\n    state.selected = card.getAttribute(\"data-slug\");\n    document.querySelectorAll(\"#stageContent [data-slug]\").forEach((el) => {\n      el.classList.toggle(\"is-selected\", el.getAttribute(\"data-slug\") === state.selected);\n    });\n    if (window.innerWidth <= 1140) { state.mobileInspOpen = true; syncInspectorClass(); }\n    renderInspector();\n  });\n\n  $(\"activeChips\").addEventListener(\"click\", (e) => {\n    const clr = e.target.closest(\"[data-clear]\");\n    if (!clr) return;\n    const k = clr.getAttribute(\"data-clear\");\n    if (k === \"cat\") state.cat = \"\";\n    if (k === \"l0\") state.l0 = \"all\";\n    if (k === \"kind\") state.kind = \"all\";\n    if (k === \"q\") state.q = \"\";\n    state.page = 1;\n    fetchRows({ pushUrl: false });\n  });\n\n  $(\"pager\").addEventListener(\"click\", (e) => {\n    const pg = e.target.closest(\"[data-page]\");\n    if (!pg) return;\n    e.preventDefault();\n    state.page = Math.max(1, Number(pg.getAttribute(\"data-page\")) || 1);\n    fetchRows({ pushUrl: true });\n  });\n\n  $(\"matrixWrap\").addEventListener(\"click\", (e) => {\n    const mf = e.target.closest(\"[data-mfilter]\");\n    if (mf) {\n      state.view = \"grid\";\n      setCategory(mf.getAttribute(\"data-mfilter\") || \"\", true);\n      return;\n    }\n    const mr = e.target.closest(\"[data-mslug]\");\n    if (!mr) return;\n    state.view = \"grid\";\n    state.q = \"\";\n    state.l0 = \"all\";\n    state.kind = \"all\";\n    state.sort = \"stars\";\n    state.page = 1;\n    state.cat = mr.getAttribute(\"data-mcat\") || \"\";\n    pendingSelect = mr.getAttribute(\"data-mslug\") || \"\";\n    state.selected = pendingSelect;\n    if (window.innerWidth <= 1140) state.mobileInspOpen = true;\n    fetchRows({ pushUrl: true });\n  });\n\n  $(\"inspBody\").addEventListener(\"click\", (e) => {\n    const b = e.target.closest(\"[data-inspcat]\");\n    if (!b) return;\n    setCategory(b.getAttribute(\"data-inspcat\") || \"\", true);\n  });\n\n  // Avatar fallback: local media -> github CDN -> initial letter\n  document.addEventListener(\"error\", (e) => {\n    const img = e.target;\n    if (!img || !img.classList || !img.classList.contains(\"ava-img\")) return;\n    const fb = img.getAttribute(\"data-fallback\");\n    if (fb && !img.dataset.fallbackTried) {\n      img.dataset.fallbackTried = \"1\";\n      img.src = fb;\n    } else {\n      img.remove();\n    }\n  }, true);\n\n  window.addEventListener(\"popstate\", restoreFromLocation);\n  window.addEventListener(\"hashchange\", () => {\n    const h = readHashState();\n    if ((h.cat || \"\") !== state.cat || (h.view || \"grid\") !== state.view) restoreFromLocation();\n  });\n  window.addEventListener(\"resize\", syncInspectorClass);\n\n  document.addEventListener(\"keydown\", (e) => {\n    const tag = (e.target && e.target.tagName || \"\").toLowerCase();\n    const typing = tag === \"input\" || tag === \"select\" || tag === \"textarea\";\n    if (e.key === \"/\" && !typing && !e.metaKey && !e.ctrlKey) {\n      e.preventDefault();\n      $(\"qInput\").focus();\n      return;\n    }\n    if (e.key === \"Escape\") {\n      if (state.mobileInspOpen) { closeInspector(); return; }\n      if (typing) { e.target.blur(); return; }\n      if (state.q || state.cat || state.l0 !== \"all\" || state.kind !== \"all\") resetAll();\n      return;\n    }\n    if ((e.key === \"ArrowDown\" || e.key === \"ArrowUp\") && !typing && state.view !== \"matrix\" && state.rows.length) {\n      e.preventDefault();\n      let idx = state.rows.findIndex((r) => r.slug === state.selected);\n      idx = e.key === \"ArrowDown\" ? (idx + 1) % state.rows.length : (idx - 1 + state.rows.length) % state.rows.length;\n      state.selected = state.rows[idx].slug;\n      document.querySelectorAll(\"#stageContent [data-slug]\").forEach((el) => {\n        el.classList.toggle(\"is-selected\", el.getAttribute(\"data-slug\") === state.selected);\n      });\n      renderInspector();\n    }\n  });\n\n  // Initial paint sync + optional hash-driven category load\n  renderAllLocal();\n  if (state.cat) fetchRows({ pushUrl: false });\n})();";
+const bootJson = JSON.stringify({
+	totalAll: stats.plugins,
+	catCounts: Object.fromEntries(l2Options.map((c) => [c.slug, c.count])),
+	cats: l2Options.map((c) => ({ slug: c.slug, label: c.label })),
+	initial: {
+		q, cat: "", l0: l0Param, kind: kindParam, sort,
+		page: res.page, pages: res.pages, total: res.total, rows,
+	},
+}).replace(/</g, "\\u003c");
+
+const ICON_STAR = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="#ffe66d" stroke="#000" stroke-width="2" stroke-linejoin="miter"/></svg>';
+const ICON_UP_RIGHT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M6 18L18 6M7 6h11v11"/></svg>';
+const ICON_ARROW_LEFT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M21 12H4M10 5l-7 7 7 7"/></svg>';
+const ICON_ARROW_RIGHT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M3 12h17M14 5l7 7-7 7"/></svg>';
+const ICON_CLOSE = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#000" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
 ---
 
 <Base title={title} description={description} canonical={canonical} robots={robots}>
-
-	<div class="ap-page">
-		<nav class="ap-crumb" aria-label="面包屑">
-			<a href="/">首页</a>
-			<span aria-hidden="true">›</span>
-			<a href="/plugins/">插件</a>
-			<span aria-hidden="true">›</span>
-			<span aria-current="page">全库目录</span>
-		</nav>
-
-		<header class="ap-head">
-			<span class="ap-kicker">FULL LIBRARY · DIRECTORY</span>
-			<h1>全库插件目录</h1>
-
-		</header>
-
-		<div class="ap-shell">
-			<aside class="ap-side" aria-label="按类目筛选">
-				<div class="ap-side-stick">
-					<div class="ap-side-title">
-						<span>分类筛选</span>
-						<span>21 个二级类目</span>
+	<div class="wb-page" id="wbPage">
+		<div class="wb-shell">
+			<!-- 顶部检索与筛选指挥台 -->
+			<section class="cmd-deck" aria-label="目录检索与筛选">
+				<div class="cmd-top">
+					<div class="title-cluster">
+						<h1 class="page-h1"><span>全库插件目录</span></h1>
+						<span class="wb-tag">WORKBENCH</span>
+						<nav class="crumb" aria-label="面包屑">
+							<a href="/">首页</a><span class="sep">/</span><a href="/plugins/">插件</a><span class="sep">/</span><span>全库目录</span>
+						</nav>
 					</div>
-					<nav class="ap-cats">
-						<a class={`ap-cat${cat === "" ? " is-active" : ""}`} href={catHref("")} aria-current={cat === "" ? "page" : undefined}>
-							<span class="ap-cat-name">全部在库条目</span>
-							<b>{stats.plugins.toLocaleString("en-US")}</b>
-						</a>
-					</nav>
-					<p class="ap-side-sub">二级类目（按标签筛选）</p>
-					<nav class="ap-cats">
-						{l2Options.map((o) => (
-							<a class={`ap-cat${o.slug === cat ? " is-active" : ""}`} href={catHref(o.slug)} aria-current={o.slug === cat ? "page" : undefined}>
-								<span class="ap-cat-name">{o.label}</span>
-								<b>{o.count.toLocaleString("en-US")}</b>
+					<div class="stat-strip">
+						<span class="stat-chip is-sunny">在库条目 <b>{totalText}</b></span>
+						<span class="stat-chip">二级类目 <b>21</b></span>
+						<span class="stat-chip is-mint">场景专区 <b>7</b></span>
+						<div class="stat-links">
+							<a class="mini-link" href="/plugins/">场景专区</a>
+							<a class="mini-link" href="/l0/">L0 体检</a>
+							<a class="mini-link" href="/trace/">TRACE 测评</a>
+						</div>
+					</div>
+				</div>
+
+				<form class="cmd-controls" id="wbFilterForm" action="/plugins/all/" method="get">
+					<label class="search-box" for="qInput">
+						<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path></svg>
+						<input id="qInput" name="q" type="search" value={q} placeholder="搜插件名、仓库、作者或简介…" autocomplete="off" />
+						<button type="button" class="clear-q" id="clearQ" aria-label="清空关键词" title="清空关键词">
+							<Fragment set:html={ICON_CLOSE} />
+						</button>
+						<span class="kbd-hint" aria-hidden="true">/</span>
+					</label>
+
+					<div class="seg-group" id="l0Group" role="group" aria-label="L0 静态体检筛选">
+						<button type="button" class={`seg-btn${l0Param === "all" ? " is-on" : ""}`} data-l0="all">全部状态</button>
+						<button type="button" class={`seg-btn${l0Param === "pass" ? " is-on" : ""}`} data-l0="pass"><i class="sq-dot pass"></i>L0 通过</button>
+						<button type="button" class={`seg-btn${l0Param === "warn" ? " is-on" : ""}`} data-l0="warn"><i class="sq-dot warn"></i>L0 注意</button>
+						<button type="button" class={`seg-btn${l0Param === "risk" ? " is-on" : ""}`} data-l0="risk"><i class="sq-dot risk"></i>L0 风险</button>
+					</div>
+
+					<div class="sel-wrap">
+						<select id="sortSel" name="sort" aria-label="排序方式">
+							<option value="stars" selected={sort === "stars"}>星标降序</option>
+							<option value="updated" selected={sort === "updated"}>最近更新</option>
+							<option value="name" selected={sort === "name"}>名称 A-Z</option>
+						</select>
+					</div>
+
+					<div class="sel-wrap">
+						<select id="kindSel" name="kind" aria-label="条目类型">
+							<option value="all" selected={kindParam === "all"}>全部类型</option>
+							{Object.entries(KIND_ZH).map(([k, label]) => (
+								<option value={k} selected={kindParam === k}>{label}</option>
+							))}
+						</select>
+					</div>
+
+					<button type="button" class="btn-reset" id="resetBtn">重置</button>
+				</form>
+			</section>
+
+			<!-- 三栏工作台 -->
+			<div class="wb-body" id="wbBody">
+				<!-- 左栏：全部 21 个二级类目 -->
+				<aside class="wb-dock" aria-label="全部二级类目导航">
+					<div class="dock-head">
+						<div>
+							<div class="dock-title">二级类目</div>
+							<div class="dock-kicker">ALL 21 L2 CATEGORIES</div>
+						</div>
+						<span class="dock-badge">21 L2</span>
+					</div>
+					<a href="/plugins/all/" class="all-cat-btn is-on" id="allCatBtn" data-cat="" aria-pressed="true">
+						<span>全部在库条目</span><b>{totalText}</b>
+					</a>
+					<div class="cat-list" id="catList">
+						{l2Options.map((c) => (
+							<a
+								href={`/plugins/category/${encodeURIComponent(c.slug)}/`}
+								class="cat-item"
+								data-rank={String(c.rank)}
+								data-cat={c.slug}
+								aria-pressed="false"
+								title={`${c.label} · ${fmt(c.count)} 条`}
+							>
+								<span class="cat-rank">{String(c.rank).padStart(2, "0")}</span>
+								<span class="cat-name">{c.label}</span>
+								<span class="cat-count">{fmt(c.count)}</span>
 							</a>
 						))}
-						<a class={`ap-cat${cat === TAXONOMY_FALLBACK.slug ? " is-active" : ""}`} href={catHref(TAXONOMY_FALLBACK.slug)} aria-current={cat === TAXONOMY_FALLBACK.slug ? "page" : undefined}>
-							<span class="ap-cat-name">{TAXONOMY_FALLBACK.zh}</span>
-							<b>{otherCount.toLocaleString("en-US")}</b>
-						</a>
-					</nav>
-				</div>
-			</aside>
+					</div>
+					<div class="dock-foot">
+						<div class="dock-quick">
+							<a href="/plugins/">插件门户</a>
+							<a href="/play/">玩法与案例</a>
+							<a href="/releases/">版本动态</a>
+						</div>
+					</div>
+				</aside>
 
-			<div class="ap-main">
-		<form class="ap-filter" method="get" action="/plugins/all/" role="search">
-			<input type="search" name="q" value={q} placeholder="搜插件名、仓库、作者或简介…" aria-label="搜索全库插件" />
+				<!-- 中栏：结果舞台 -->
+				<section class="wb-stage" id="wbStage" aria-label="插件目录结果区">
+					<div class="stage-head">
+						<div class="stage-title-wrap">
+							<span class="stage-title" id="stageTitle">全部在库条目</span>
+							<span class="count-pill" id="stageCount">{totalText}</span>
+							<a class="landing-link" id="landingLink" href="/plugins/category/session-context/" target="_blank" rel="noopener noreferrer" hidden></a>
+						</div>
+						<div class="stage-head-actions">
+							<div class="view-tabs" role="group" aria-label="视图切换">
+								<button type="button" class="view-tab" data-view="list" aria-pressed="false">
+									<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>列表
+								</button>
+								<button type="button" class="view-tab is-on" data-view="grid" aria-pressed="true">
+									<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>网格
+								</button>
+								<button type="button" class="view-tab" data-view="matrix" aria-pressed="false">
+									<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><rect x="3" y="3" width="4" height="18"></rect><rect x="10" y="3" width="4" height="18"></rect><rect x="17" y="3" width="4" height="18"></rect></svg>Top 10 矩阵
+								</button>
+							</div>
+							<button type="button" class="insp-toggle" id="inspToggle" aria-pressed="true" title="显示或收起条目速览舱" aria-label="显示或收起条目速览舱">
+								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><rect x="3" y="4" width="18" height="16"></rect><path d="M15 4v16"></path></svg>
+							</button>
+						</div>
+					</div>
 
-			<select name="sort" aria-label="排序方式">
-				<option value="stars" selected={sort === "stars"}>星标降序</option>
-				<option value="updated" selected={sort === "updated"}>最近更新</option>
-				<option value="name" selected={sort === "name"}>名称 A–Z</option>
-			</select>
-			<button type="submit">筛选</button>
-			{(q || cat || sort !== "stars") && <a class="ap-clear" href="/plugins/all/">重置</a>}
-		</form>
+					<div class="col-head list-cols" id="colHead" hidden>
+						<span>名称 / 仓库 / 简介</span><span>类目标签</span><span>星标</span><span>最近更新</span><span>L0 体检</span>
+					</div>
+					<div class="col-head plain-bar" id="plainBar">
+						<div class="active-chips" id="activeChips"><span class="f-chip">全库条目</span></div>
+						<span id="barHint">点击条目切换右侧速览</span>
+					</div>
 
-		<div class="ap-meta">
-			<span>
-				共 <b>{res.total.toLocaleString("en-US")}</b> 条{filterNote ? ` · ${filterNote}` : ""}{!res.fromDb ? "（数据源暂不可用）" : ""}
-			</span>
-			<span>第 {res.page} / {res.pages} 页 · 每页 {DIR_PAGE_SIZE} 条</span>
-		</div>
+					<div class="stage-scroll" id="stageScroll">
+						<div id="stageContent">
+							<div class="p-grid">
+								{rows.map((r) => (
+									<article class={`p-card${selectedRow && selectedRow.slug === r.slug ? " is-selected" : ""}`} data-slug={r.slug} tabindex="0" aria-selected={selectedRow && selectedRow.slug === r.slug ? "true" : "false"}>
+										<div class="pc-top">
+											<div class="pc-head-l">
+												<span class={`p-ava tone-${toneOf(r.slug)}`}>
+													<span class="ava-letter">{firstLetter(r.title || r.slug)}</span>
+													<img class="ava-img" src={r.avatarUrl} data-fallback={r.avatarFallback !== r.avatarUrl ? r.avatarFallback : undefined} alt={`${r.owner} 头像`} loading="lazy" />
+												</span>
+												<div class="pc-head-txt">
+													<a class="pc-title" title={r.title} href={safeHref(r)}>{r.title}</a>
+													<div class="pc-repo">{r.repo}</div>
+												</div>
+											</div>
+											<span class={`l0-pill ${r.l0}`}>{l0Text(r.l0)}</span>
+										</div>
+										<div class="pc-badges">
+											{r.curated && <span class="p-chip cur">精选</span>}
+											{r.kind !== "plugin" && <span class="p-chip kind">{kindZh(r.kind)}</span>}
+										</div>
+										<p class="pc-desc">{r.desc}</p>
+										<div class="pc-tags">
+											{r.cats.slice(0, 2).map((c) => <button type="button" class="mini-cat" data-catchip={c}>{catLabel(c)}</button>)}
+											{r.cats.length > 2 && <span class="p-cat-more">+{r.cats.length - 2}</span>}
+										</div>
+										<div class="pc-foot">
+											<span class="p-stars"><Fragment set:html={ICON_STAR} /><span>{fmt(r.stars)}</span></span>
+											<a href={safeHref(r)} class="m-cat-link">档案 <Fragment set:html={ICON_UP_RIGHT} /></a>
+										</div>
+									</article>
+								))}
+							</div>
+						</div>
 
-		{res.rows.length > 0 ? (
-			<ul class="ap-list">
-				{res.rows.map((r) => {
-					const cats = r.categories.filter((c) => isL2Slug(c)).slice(0, 3);
-					const isCurated = curated.has(r.slug);
-					return (
-						<li>
-							<a class="ap-row" href={`/plugins/${r.slug}/`}>
-								<span class="ap-initial" aria-hidden="true">{String(r.title || r.slug).trim().slice(0, 1).toUpperCase()}</span>
-								<span class="ap-body">
-									<span class="ap-title-row">
-										<span class="ap-title">{r.title}</span>
-										{isCurated && <span class="ap-chip is-cur">精选</span>}
-										{r.kind !== "plugin" && <span class="ap-chip">{kindLabel(r.kind, locale)}</span>}
+						<div class="matrix-wrap" id="matrixWrap" hidden>
+							{matrixCards.map((c) => (
+								<article class="m-card">
+									<div class="m-head">
+										<div class="m-head-l">
+											<span class="m-rank">{String(c.rank).padStart(2, "0")}</span>
+											<div style="min-width:0">
+												<div class="m-title">{c.label}</div>
+												<div class="m-en">{c.en}</div>
+											</div>
+										</div>
+										<span class="m-count">{fmt(c.count)}</span>
+									</div>
+									<div class={`m-stripe s${c.idx % 3}`}></div>
+									<div class="m-list">
+										{c.rows.map((r, idx) => (
+											<button type="button" class="m-row" data-name={r.title} data-mcat={c.slug} data-mslug={r.slug} title={`${r.title} · ${fmt(r.stars)} 星 · ${l0Text(r.l0)}`}>
+												<span class="m-idx">{String(idx + 1).padStart(2, "0")}</span>
+												<span class="m-name">{r.title}</span>
+												<span class="m-star">{fmtCompact(r.stars)}</span>
+												<i class={`m-l0 ${r.l0}`}></i>
+											</button>
+										))}
+									</div>
+									<div class="m-foot">
+										<button type="button" class="m-open-btn" data-mfilter={c.slug}>在工作台筛选</button>
+										<a class="m-cat-link" href={`/plugins/category/${encodeURIComponent(c.slug)}/`} target="_blank" rel="noopener noreferrer">独立页</a>
+									</div>
+								</article>
+							))}
+						</div>
+					</div>
+
+					<div class="stage-foot" id="stageFoot">
+						<span id="pageSummary">共 <b>{fmt(res.total)}</b> 条当前结果 · 本页 {rows.length} 条</span>
+						<nav class="pager" id="pager" aria-label="分页">
+							{res.page > 1 ? (
+								<a class="pg-btn" data-page={String(res.page - 1)} href={pageHref(res.page - 1)} rel="prev" aria-label="上一页"><Fragment set:html={ICON_ARROW_LEFT} /></a>
+							) : (
+								<span class="pg-btn is-off" aria-disabled="true"><Fragment set:html={ICON_ARROW_LEFT} /></span>
+							)}
+							{pagerItems.map((n) => n === "gap"
+								? <span class="pg-gap">...</span>
+								: n === res.page
+									? <span class="pg-btn is-on" aria-current="page">{n}</span>
+									: <a class="pg-btn" data-page={String(n)} href={pageHref(n)}>{n}</a>)}
+							{res.page < res.pages ? (
+								<a class="pg-btn" data-page={String(res.page + 1)} href={pageHref(res.page + 1)} rel="next" aria-label="下一页"><Fragment set:html={ICON_ARROW_RIGHT} /></a>
+							) : (
+								<span class="pg-btn is-off" aria-disabled="true"><Fragment set:html={ICON_ARROW_RIGHT} /></span>
+							)}
+						</nav>
+					</div>
+				</section>
+
+				<!-- 右栏：条目速览舱 -->
+				<aside class="wb-inspector" id="wbInspector" aria-label="条目速览">
+					<div class="insp-head">
+						<div class="insp-head-title"><span>条目速览</span><small>QUICK VIEW</small></div>
+						<button type="button" class="insp-close" id="inspClose" aria-label="收起速览舱" title="收起速览舱">
+							<Fragment set:html={ICON_CLOSE} />
+						</button>
+					</div>
+					<div class={`insp-accent${selectedRow ? (selectedRow.l0 === "warn" ? " warn" : (selectedRow.l0 === "pass" ? "" : " risk")) : " warn"}`} id="inspAccent"></div>
+					<div class="insp-body" id="inspBody">
+						{selectedRow && (
+							<>
+								<div class="insp-hero">
+									<span class={`insp-ava tone-${toneOf(selectedRow.slug)}`}>
+										<span class="ava-letter">{firstLetter(selectedRow.title)}</span>
+										<img class="ava-img" src={selectedRow.avatarUrl} data-fallback={selectedRow.avatarFallback !== selectedRow.avatarUrl ? selectedRow.avatarFallback : undefined} alt={`${selectedRow.owner} 头像`} loading="lazy" />
 									</span>
-									{r.description && <span class="ap-desc">{r.description}</span>}
-									<span class="ap-meta-line">
-										<span class="ap-repo">{r.owner} / {r.repo}</span>
-										<span class="ap-dot" aria-hidden="true">·</span>
-										<span>★ {r.stars.toLocaleString("en-US")}</span>
-										{cats.length > 0 && (
-											<>
-												<span class="ap-dot" aria-hidden="true">·</span>
-												<span>{cats.map((c) => catLabel(c, locale)).join(" / ")}</span>
-											</>
-										)}
-										{fmtDate(r.lastPush) && (
-											<>
-												<span class="ap-dot" aria-hidden="true">·</span>
-												<span>更新 {fmtDate(r.lastPush)}</span>
-											</>
-										)}
-									</span>
-								</span>
-								<span class={`ap-l0 is-${l0Class(r.l0)}`}>{l0Label(r.l0)}</span>
-							</a>
-						</li>
-					);
-				})}
-			</ul>
-		) : (
-			<div class="ap-empty">
-				<p>没有匹配「{q}」的在库条目。</p>
-				<p><a href="/plugins/all/">查看全库全部 {totalText} 条</a> · 或者去 <a href="/plugins/">插件门户</a> 按 7 个场景专区找精选。</p>
-			</div>
-		)}
-
-		{res.pages > 1 && (
-			<nav class="ap-pager" aria-label="分页">
-				{res.page > 1 ? <a href={pageHref(res.page - 1)} rel="prev">← 上一页</a> : <span class="is-off">← 上一页</span>}
-				{pageNums.map((n) =>
-					n === "gap" ? (
-						<span class="ap-gap" aria-hidden="true">…</span>
-					) : n === res.page ? (
-						<span class="is-on" aria-current="page">{n}</span>
-					) : (
-						<a href={pageHref(n)}>{n}</a>
-					),
-				)}
-				{res.page < res.pages ? <a href={pageHref(res.page + 1)} rel="next">下一页 →</a> : <span class="is-off">下一页 →</span>}
-			</nav>
-		)}
-
-
+									<div class="insp-hero-r">
+										<h2 class="insp-title">{selectedRow.title}</h2>
+										<div class="insp-chips">
+											{selectedRow.curated && <span class="p-chip cur">精选</span>}
+											<span class="p-chip kind">{kindZh(selectedRow.kind)}</span>
+										</div>
+									</div>
+								</div>
+								<div class="insp-metrics">
+									<div class="im-cell"><div class="im-label">星标</div><div class="im-val">{fmt(selectedRow.stars)}</div></div>
+									<div class="im-cell"><div class="im-label">最近更新</div><div class="im-val" style="font-size:12px">{selectedRow.lastPush || "-"}</div></div>
+									<div class="im-cell"><div class="im-label">条目类型</div><div class="im-val" style="font-family:var(--sans);font-size:12.5px">{kindZh(selectedRow.kind)}</div></div>
+									<div class="im-cell"><div class="im-label">L0 静态体检</div><div class="im-val"><span class={`l0-pill ${selectedRow.l0}`}>{l0Text(selectedRow.l0)}</span></div></div>
+								</div>
+								<div class="insp-sec"><div class="insp-sec-title">简介</div><p class="insp-desc">{selectedRow.desc || "该条目暂未收录简介。"}</p></div>
+								{relatedForSelected.length > 0 && (
+									<div class="insp-sec">
+										<div class="insp-sec-title">同类目条目</div>
+										<div class="rel-list">
+											{relatedForSelected.map((x) => (
+												<a class="rel-item" href={safeHref(x)}><span class="rel-name">{x.title}</span><span class="rel-star">{fmtCompact(x.stars)}</span></a>
+											))}
+										</div>
+									</div>
+								)}
+							</>
+						)}
+					</div>
+					<div class="insp-foot" id="inspFoot">
+						{selectedRow && (
+							<>
+								<a class="btn-primary" href={safeHref(selectedRow)}>打开完整档案</a>
+								<a class="btn-secondary" href={`https://github.com/${selectedRow.repo}`} target="_blank" rel="nofollow noopener noreferrer">GitHub 仓库</a>
+							</>
+						)}
+					</div>
+				</aside>
 			</div>
 		</div>
+		<div class="insp-shade" id="inspShade" aria-hidden="true"></div>
+		<div class="toast" id="toast" role="status" aria-live="polite"></div>
 	</div>
-</Base>
 
-<style>
-	.ap-page { max-width: 1180px; margin: 0 auto; padding: 1rem 1.1rem 3.2rem; }
-	.ap-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1rem; align-items: start; }
-	.ap-side { min-width: 0; }
-	.ap-main { min-width: 0; }
-	.ap-side-stick { position: sticky; top: 5.1rem; max-height: calc(100vh - 5.85rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border: 1px solid var(--color-border); background: var(--color-surface); padding: 0.5rem 0.4rem 0.55rem; }
-	.ap-side-title { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.1rem 0.35rem 0.45rem; margin-bottom: 0.35rem; border-bottom: 1px solid var(--color-border); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; color: var(--color-text-muted); }
-	.ap-side-sub { margin: 0.6rem 0 0.2rem; padding: 0.35rem 0.4rem 0; border-top: 1px solid var(--color-border); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em; color: var(--color-text-muted); }
-	.ap-side-note { margin: 0.55rem 0.35rem 0.1rem; font-size: 0.66rem; line-height: 1.6; color: var(--color-text-muted); }
-	.ap-cats { display: flex; flex-direction: column; gap: 1px; }
-	.ap-cat { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.36rem 0.4rem; border-left: 2px solid transparent; color: var(--color-text-secondary); text-decoration: none; font-size: 0.79rem; line-height: 1.35; }
-	.ap-cat:hover { background: var(--color-surface-2); color: var(--color-text); }
-	.ap-cat.is-active { border-left-color: var(--color-accent); background: var(--color-surface-2); color: var(--color-text); font-weight: 700; }
-	.ap-cat-name { min-width: 0; overflow-wrap: anywhere; }
-	.ap-cat b { flex: none; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.66rem; font-weight: 600; color: var(--color-text-muted); }
-	.ap-cat.is-active b { color: var(--color-accent-ink); }
-	.ap-crumb { display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.76rem; color: var(--color-text-muted); }
-	.ap-crumb a { color: inherit; text-decoration: none; }
-	.ap-crumb a:hover { text-decoration: underline; }
-	.ap-head { margin: 0.55rem 0 0.9rem; }
-	.ap-kicker { display: block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
-	.ap-head h1 { margin: 0.25rem 0 0.4rem; font-size: clamp(1.5rem, 3.2vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
-	.ap-sub { margin: 0; max-width: 52rem; font-size: 0.86rem; line-height: 1.75; color: var(--color-text-secondary); }
-	.ap-sub a { color: var(--color-accent-ink); }
-	.ap-filter { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.4rem; margin: 0.9rem 0 0.55rem; }
-	.ap-filter input[type="search"] { flex: 1 1 260px; min-width: 0; max-width: 460px; padding: 0.58rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.86rem; }
-	.ap-filter select { flex: 0 1 auto; max-width: 100%; padding: 0.58rem 0.6rem; border: 1px solid var(--color-border); border-radius: 0; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.8rem; }
-	.ap-filter input:focus, .ap-filter select:focus { outline: 1px solid var(--color-accent); border-color: var(--color-accent); }
-	.ap-filter button { padding: 0.58rem 1.1rem; border: 1px solid transparent; border-radius: 0; background: var(--color-accent); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-	.ap-clear { display: inline-flex; align-items: center; padding: 0 0.4rem; font-size: 0.78rem; color: var(--color-accent-ink); }
-	.ap-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 0.9rem; margin: 0.2rem 0 0.55rem; font-size: 0.74rem; color: var(--color-text-muted); }
-	.ap-meta b { color: var(--color-text); }
-	.ap-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--color-border); background: var(--color-surface); }
-	.ap-list li + li { border-top: 1px solid var(--color-border); }
-	.ap-row { display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0.75rem; color: inherit; text-decoration: none; }
-	.ap-row:hover { background: var(--color-surface-2); }
-	.ap-initial { flex: none; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); background: rgba(255, 255, 255, 0.05); font-weight: 800; color: var(--color-accent-ink); }
-	.ap-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.12rem; }
-	.ap-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
-	.ap-title { font-size: 0.88rem; font-weight: 700; overflow-wrap: anywhere; }
-	.ap-chip { font-size: 0.6rem; padding: 0.05rem 0.34rem; border: 1px solid var(--color-border); color: var(--color-text-secondary); white-space: nowrap; }
-	.ap-chip.is-cur { border-color: var(--color-accent); color: var(--color-accent-ink); }
-	.ap-desc { font-size: 0.78rem; line-height: 1.55; color: var(--color-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-	.ap-meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.35rem; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.66rem; color: var(--color-text-muted); }
-	.ap-repo { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.ap-dot { opacity: 0.6; }
-	.ap-l0 { flex: none; align-self: flex-start; margin-top: 0.1rem; font-size: 0.64rem; padding: 0.08rem 0.38rem; border: 1px solid var(--color-border); white-space: nowrap; }
-	.ap-l0.is-pass { color: #4ade80; border-color: rgba(74, 222, 128, 0.45); }
-	.ap-l0.is-warn { color: #ff8b5c; border-color: rgba(255, 139, 92, 0.45); }
-	.ap-l0.is-risk { color: #ff6b81; border-color: rgba(255, 107, 129, 0.5); }
-	.ap-l0.is-unchecked { color: var(--color-text-muted); border-style: dashed; }
-	.ap-empty { padding: 1rem; border: 1px dashed var(--color-border); background: var(--color-surface); font-size: 0.86rem; color: var(--color-text-secondary); }
-	.ap-empty p { margin: 0 0 0.35rem; }
-	.ap-empty a { color: var(--color-accent-ink); }
-	.ap-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem; margin-top: 1rem; font-size: 0.78rem; }
-	.ap-pager a, .ap-pager span { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: 0 0.5rem; border: 1px solid var(--color-border); text-decoration: none; color: var(--color-text-secondary); }
-	.ap-pager a:hover { border-color: var(--color-accent); color: var(--color-accent-ink); }
-	.ap-pager .is-on { border-color: var(--color-accent); background: var(--color-accent); color: #fff; font-weight: 700; }
-	.ap-pager .is-off { opacity: 0.45; }
-	.ap-pager .ap-gap { border-color: transparent; min-width: 1.2rem; }
-	.ap-foot { margin-top: 1.6rem; padding-top: 0.7rem; border-top: 1px solid var(--color-border); font-size: 0.72rem; line-height: 1.7; color: var(--color-text-muted); }
-	@media (max-width: 900px) {
-		.ap-shell { grid-template-columns: 1fr; gap: 0.6rem; }
-		.ap-side-stick { position: static; max-height: none; overflow: visible; padding: 0.5rem; }
-		.ap-side-title { display: none; }
-		.ap-side-sub { margin: 0.4rem 0 0.2rem; }
-		.ap-cats { flex-direction: row; gap: 0.35rem; overflow-x: auto; padding-bottom: 0.15rem; }
-		.ap-cat { flex: none; border: 1px solid var(--color-border); padding: 0.3rem 0.55rem; white-space: nowrap; }
-		.ap-cat.is-active { border-color: var(--color-accent); }
-	}
-	@media (max-width: 640px) {
-		.ap-row { align-items: flex-start; }
-		.ap-initial { display: none; }
-		.ap-l0 { align-self: flex-start; }
-	}
-</style>
+	<script type="application/json" id="wbBootData" is:inline set:html={bootJson}></script>
+	<style is:inline set:html={wbCss}></style>
+	<script is:inline set:html={clientJs}></script>
+</Base>
