@@ -99,7 +99,8 @@ for (const slug of catSlugs) {
     && m.canons.length === 1 && sameCanon(m.canons[0], p) && (m.robots.length === 0 || m.robots[0] === "index,follow")
     && m.h1s.length === 1 && paths.has(p) && rows > 0
     && types.includes("CollectionPage") && types.includes("ItemList") && types.includes("BreadcrumbList")
-    && html.includes("各项数字不相加");
+    // V1.64.3 起该句属禁用工程说明语，改断言页面不得出现
+    && !html.includes("各项数字不相加");
   ok(`类目页 ${slug}`, okPage, `status=${r.status} canon=${m.canons[0]} robots=${m.robots.join(",")} h1=${m.h1s.length} rows=${rows} types=${types.join(",")} inSitemap=${paths.has(p)}`);
   if (m.descs[0]) ok(`类目页 ${slug} desc 无禁词`, matchBannedWords(m.descs[0]).length === 0, m.descs[0]);
 }
