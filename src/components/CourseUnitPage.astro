@@ -124,12 +124,11 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 					<span class="pill pill-dark">{levelLabel}</span>
 					<span class="pill">{unit.screens.length} 屏课件</span>
 					<span class="pill">{unit.facts.length} 条公开事实</span>
-					<span class="pill">核对日期 {dateModified}</span>
 				</div>
 			</header>
 
 			<details class="blk cu-fold" id="quick-facts">
-				<summary class="cu-fold-head"><span class="blk-num">01</span><span class="cu-fold-title" id="blk-quick">速查卡 · {unit.quickFacts.length} 条</span><span class="cu-fold-meta">数值与界面文案均标注核对日期</span></summary>
+				<summary class="cu-fold-head"><span class="blk-num">01</span><span class="cu-fold-title" id="blk-quick">速查卡 · {unit.quickFacts.length} 条</span></summary>
 				<div class="cu-fold-body">
 				<div class="qf-grid">
 					{unit.quickFacts.map((q) => (

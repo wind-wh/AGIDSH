@@ -119,7 +119,6 @@ const breadcrumbLd = {
 				<div><dt>L0+ 动态观测记录</dt><dd>{fmt(facts.l0plusCount)}</dd></div>
 				<div><dt>L1 真机评测报告</dt><dd>{fmt(facts.l1Reports.length)}</dd></div>
 			</dl>
-			<p class="cp-note">标签计数可重叠：同一插件可带多个二级类目标签，会同时出现在多个类目，各项数字不相加。L0 为只读静态体检，非安全审计。</p>
 		</section>
 
 		{(facts.l1Reports.length > 0 || facts.l0plusCount > 0) && (

@@ -106,25 +106,10 @@ const jsonLd = JSON.stringify({
 				</div>
 			</section>
 
-			{sectionKey === "plugins" && tv && (
-				<section class="gh-block" aria-labelledby="gh-stats-title">
-					<h2 id="gh-stats-title">本站插件与精选实时口径</h2>
-					<div class="gh-stats-grid">
-						<div class="gh-stat"><b>{String(tv.pluginTotal)}</b><span>目录插件总数</span></div>
-						<div class="gh-stat"><b>{String(tv.curatedCount)}</b><span>精选复核条目</span></div>
-						<div class="gh-stat"><b>{String(tv.sceneCount)}</b><span>场景专区数量</span></div>
-						<div class="gh-stat"><b>{String(tv.l0Pass)} / {String(tv.l0Warn)}</b><span>L0 通过 / 警告</span></div>
-						<div class="gh-stat"><b>{String(tv.l0Risk)} / {String(tv.l0Unchecked)}</b><span>L0 风险 / 未检</span></div>
-						<div class="gh-stat"><b>{String(tv.statsAsOf)}</b><span>统计核对日期</span></div>
-					</div>
-					<p class="gh-note">数据来自本站数据库与精选复核记录（<a href="/plugins/">插件精选门户</a>、<a href="/l0/">L0 体检页</a>、<a href="/evaluation/">评测方法</a>）。客户端「发现」页可直接添加专用市场索引 <a href="https://www.agidsh.com/dsh/market/index.json">dsh/market/index.json</a>（543 个 npm 插件，已实机核对加载）。网页目录接口 <a href="https://www.agidsh.com/index.json">index.json</a> 与 <a href="https://www.agidsh.com/top-rank.json">top-rank.json</a> 供脚本读取，格式区别见 <a href="/dsharness-guide/plugins/index-source/">插件索引源添加与格式说明</a>。</p>
-				</section>
-			)}
 
 			<section class="gh-block" aria-labelledby="gh-table-title">
 				<h2 id="gh-table-title">{section.hubTableTitleZh}（{section.hubRows.length} 行）</h2>
-				<p class="gh-note">表中数值可直接复制到本地验证；链接指向可直接打开的指南页面或官方原文，未单独成页的条目以纯文本保留参数说明。</p>
-				<div class="gh-table-wrap">
+								<div class="gh-table-wrap">
 					<table class="gh-table">
 						<thead><tr><th>核对项</th><th>参数与事实说明</th><th>参考 / 详情</th></tr></thead>
 						<tbody>

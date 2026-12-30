@@ -98,14 +98,12 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 			</h1>
 			<p class="l0-sub">
 				{zh
-					? `覆盖全站 ${fmt(total)} 个插件（按仓库去重）：全量基线（${generatedDate}）完成 GitHub 元数据核验 + 仓库树核查 + 源码静态扫描 + AI 复核 + 人工抽查；此后新增插件每日自动补检（静态规则）。结果分四态，逐插件展示在详情页；这是静态体检结果，不是 L1 评测评分，也不构成安全担保。`
-					: `All ${fmt(total)} plugins (deduped by repo): the full baseline (${generatedDate}) ran GitHub metadata check + repo tree audit + static source scan + AI review + manual spot check; new plugins since then are screened daily (static rules). Four states shown on each plugin page — a static screening result, not an L1 score and not a security guarantee.`}
+					? `覆盖全站 ${fmt(total)} 个插件（按仓库去重），结果分四态，逐插件展示在详情页。`
+					: `All ${fmt(total)} plugins (deduped by repo), shown in four states on each plugin page.`}
 			</p>
 			<div class="l0-tags">
 				<span class="l0-tag">{t("Read-only · code never executed", "只读 · 不运行插件代码")}</span>
 				<span class="l0-tag">{t("New plugins screened daily", "新增插件每日自动补检")}</span>
-				<span class="l0-tag">{t("Snapshot pinned: treeSha / pushedAt", "快照锁定：treeSha / pushedAt")}</span>
-				<span class="l0-tag is-warn">{t("Sandbox install / runtime not done here · see L0+", "未做沙箱安装/运行 · 动态事实见 L0+")}</span>
 			</div>
 		</header>
 
@@ -363,25 +361,14 @@ const verdictMeta: Record<string, { color: string; bg: string }> = {
 					<b>{t("Four states", "四态结果")}</b>
 					<p>{zh ? "通过：扫描范围内未见注意/风险项；注意：有需留意项（动态执行、敏感路径、安装脚本、缺许可证等）；风险：命中高危规则或复核升级；未检：仓库不可达/禁用/无可扫描文件。" : "Pass: no caution/risk in scanned scope. Caution: items to review (dynamic execution, sensitive paths, install scripts, missing license…). Risk: high-risk rule or escalated on review. Unchecked: repo unreachable/disabled/no scannable files."}</p>
 				</div>
+
+
 				<div>
-					<b>{t("Coverage is separate", "覆盖度单独标注")}</b>
-					<p>{zh ? "全量 full = 扫描了全部符合条件的文本源码；抽样 sampled = 仓库文件超过单仓配额（80 文件 / 1.2 MB），按清单与入口优先抽样。抽样不代表看全了仓库。" : "Full = all eligible text source files scanned; sampled = repo exceeded per-repo quota (80 files / 1.2 MB), prioritized manifests and entrypoints. Sampled is not the whole repo."}</p>
-				</div>
-				<div>
-					<b>{t("What we did not do", "未做的部分（如实披露）")}</b>
-					<p>{zh ? "未执行 npm/pnpm install、未在 DSH 沙箱加载/启动/卸载、未做动态网络与文件监控、未比对依赖漏洞库。装得上、挂得上这类动态事实只在 L0+ 里对少量选定插件按需观测，不是全站覆盖；L0 是静态体检结果，不是 L1 评测，也不构成安全担保。" : "No npm/pnpm install, no DSH sandbox load/start/uninstall, no runtime network/file monitoring, no dependency CVE lookup. Dynamic facts such as install and mount are probed on demand in L0+ for a small set of selected plugins (not site-wide). L0 is a static screening result, not an L1 evaluation and not a security guarantee."}</p>
-				</div>
-				<div>
-					<b>{t("Snapshot & re-check", "快照与复评")}</b>
-					<p>{zh ? `全量基线结论锁定 ${generatedDate} 的默认分支快照（treeSha / pushedAt）；每日新增插件按当天快照补检（最近更新 ${lastUpdateDate || generatedDate}）。仓库更新后结论可能变化；发现误报或作者申诉可邮件联系编辑部。` : `Baseline verdicts pinned to the default-branch snapshot on ${generatedDate} (treeSha / pushedAt); new plugins are screened daily on the day's snapshot (latest ${lastUpdateDate || generatedDate}). Findings may change after repo updates; report false positives or appeal by email.`}</p>
 					<p><a href={zh ? "/evaluation/#l0" : "/evaluation/#l0"}>{t("Full method & limitations", "完整口径与局限")}</a> · <a href="/l0plus/">{t("L0+ dynamic probe", "L0+ 动态观测")}</a> · <a href="mailto:sand-li@foxmail.com?subject=L0%20feedback">{t("Feedback / appeal", "申诉与反馈")}</a></p>
 				</div>
 			</div>
 		</section>
 
-		<p class="l0-foot">
-			AGIDSH 编辑部 · TRACE-DSH L0 {zh ? `（${summary.scope || "全站"}）` : ""} · {t("Generated", "生成于")} {String(summary.generatedAt || "").slice(0, 16).replace("T", " ")} UTC · {t("Independent personal site, not affiliated with DeepSeek", "个人独立站点，非 DeepSeek 官方")}
-		</p>
 	</div>
 
 <style>

@@ -23,18 +23,7 @@ const fmt = (s: string) => String(s || "").replace(/`([^`]+)`/g, "<code>$1</code
 
 {article ? (
 	<div class="pa-page">
-		{article.e2eTested === false && (
-			<div class="pa-degrade" role="note">
-				<b>{t("Not end-to-end tested", "未端到端实跑")}</b>
-				<span>
-					{t(
-						"The five routes below are a compiled plan from official notes, plugin pages and our static L0 check. We have not run a real IM account end-to-end; in-article labels were downgraded to experience.",
-						"本篇 5 条路线为路线汇编：信息来自官方说明、插件页与站内静态 L0 体检，未做真实 IM 端到端实跑；段内级别已按「经验」标注。",
-					)}
-				</span>
-			</div>
-		)}
-		<header class="pa-hero">
+				<header class="pa-hero">
 			<nav class="pa-crumb">
 				<a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span>
 				<a href={`${prefix}play/`}>{t("Playbook", "玩法专栏")}</a><span>›</span>

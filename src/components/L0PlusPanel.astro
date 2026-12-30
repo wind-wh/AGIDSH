@@ -157,8 +157,8 @@ const lead = zh
 
 	<p class="ds-l0p-foot">
 		{zh
-			? "L0+ 只做隔离沙箱里的安装、入口与 DSH 挂载探测（路线 A，特需补充），不跑真实任务、不做 20 项评分，也不构成安全担保；共享宿主网络、未做抓包；结论只对该包版本与观测时间负责。"
-			: "L0+ only runs install, CLI entry and DSH mount probes inside an isolated sandbox (route A, on-demand supplement). No real tasks, no 20-item score and no security guarantee; shared host network, no packet capture. Facts apply to the probed package version and time."}
+			? "L0+ 隔离沙箱里的安装、入口与 DSH 挂载探测记录。"
+			: "L0+ isolated sandbox install, CLI entry and DSH mount probe records."}
 		<a href={methodHref}>{zh ? "L0+ 口径说明" : "L0+ method"}</a>
 		<span aria-hidden="true">·</span>
 		<a href={`${hubHref}?q=${encodeURIComponent(result.slug || "")}`}>{zh ? "全部 L0+ 观测" : "All L0+ probes"}</a>

@@ -45,7 +45,7 @@ const robots = hasFilter ? "noindex,follow" : "index,follow";
 const title = `全库插件目录：${totalText} 条在库 DSH 插件`;
 const description = composeSeoDesc(
 	`全库插件目录陈列站内 ${totalText} 条 DeepSeek Harness（DSH）插件的短名、仓库、L0 静态体检结论与二级类目，支持按类目浏览和关键词检索`,
-	[`${TAXONOMY_L2.length} 个二级类目可单独按分类查看`, "另附 22 个二级类目独立落地页与评测入口", "分类为标签命中，各项数字可重叠不相加"],
+	[`${TAXONOMY_L2.length} 个二级类目可单独按分类查看`, "另附 22 个二级类目独立落地页与评测入口"],
 );
 
 const l0Label = (v: string) => (v === "pass" ? "L0 通过" : v === "warn" ? "L0 注意" : v === "risk" ? "L0 风险" : "L0 未检");
@@ -98,9 +98,7 @@ const catHref = (slug: string) => (slug ? `/plugins/category/${encodeURIComponen
 		<header class="ap-head">
 			<span class="ap-kicker">FULL LIBRARY · DIRECTORY</span>
 			<h1>全库插件目录</h1>
-			<p class="ap-sub">
-				站内已收录的全部 <b>{totalText}</b> 条可安装 DSH 插件都在这里，默认按星标降序；可按 {TAXONOMY_L2.length} 个二级类目筛选，也可输入关键词查找。本页只陈列基础信息与 L0 静态体检结论，不做选型判断；编辑筛选后的场景精选见 <a href="/plugins/">插件门户</a> 的 7 个场景专区。
-			</p>
+
 		</header>
 
 		<div class="ap-shell">
@@ -129,7 +127,6 @@ const catHref = (slug: string) => (slug ? `/plugins/category/${encodeURIComponen
 							<b>{otherCount.toLocaleString("en-US")}</b>
 						</a>
 					</nav>
-					<p class="ap-side-note">按标签筛选：同一插件可带多个标签，会同时出现在多个类目，各项数字不相加。</p>
 				</div>
 			</aside>
 
@@ -216,9 +213,7 @@ const catHref = (slug: string) => (slug ? `/plugins/category/${encodeURIComponen
 			</nav>
 		)}
 
-		<p class="ap-foot">
-			口径说明：分类为标签筛选（带该标签即计入，同一插件可带多个标签、可同时出现在多个类目，各项数字不相加）；L0 是只读静态体检，不是安全审计；条目按星标 / 更新时间 / 名称排序，仅代表数据顺序，不构成选型结论。每条链接到站内插件详情页（详情页统一展示完整解读，有完整解读的页面可被搜索引擎收录）。
-		</p>
+
 			</div>
 		</div>
 	</div>

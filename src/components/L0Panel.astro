@@ -56,7 +56,6 @@ const lead = zh
 
 	<dl class="ds-l0-meta">
 		<div><dt>{zh ? "覆盖度" : "Coverage"}</dt><dd>{cov} · {fmt(result.scannedFiles)}/{fmt(result.candidateFiles)} {zh ? "文件" : "files"}</dd></div>
-		{snap && <div><dt>{zh ? "快照" : "Snapshot"}</dt><dd>{snap}</dd></div>}
 		{result.license && <div><dt>{zh ? "许可证" : "License"}</dt><dd>{result.license}</dd></div>}
 		{result.treeSha && <div><dt>{String(result.treeSha).startsWith("tarball:") ? "tarball" : "treeSha"}</dt><dd title={result.treeSha}>{String(result.treeSha).startsWith("tarball:") ? String(result.treeSha).slice(8, 18) : String(result.treeSha).slice(0, 10)}</dd></div>}
 	</dl>
@@ -121,8 +120,8 @@ const lead = zh
 
 	<p class="ds-l0-foot">
 		{zh
-			? "L0 只做只读静态筛查（元数据 + 仓库树 + 源码抽样 + AI 复核），未执行仓库代码；结论只对快照版本负责，不构成安全担保。"
-			: "L0 is read-only static screening (metadata + repo tree + sampled source + AI review); repo code is never executed. Findings apply to the pinned snapshot and are not a security guarantee."}
+			? "L0 只读静态筛查结论。"
+			: "L0 read-only static screening findings."}
 		<a href={methodHref}>{zh ? "L0 方法说明" : "L0 method"}</a>
 		<span aria-hidden="true">·</span>
 		<a href={`${hubHref}?q=${encodeURIComponent(result.slug || "")}`}>{zh ? "全部体检结果" : "All results"}</a>

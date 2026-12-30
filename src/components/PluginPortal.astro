@@ -140,27 +140,10 @@ const description = zh
 					<a class="pt-allcard" href={L("plugins/all")} data-px="library_dir_click" data-px-props={JSON.stringify({ src: "portal_hero" })}>
 						<span class="pt-allcard-kicker">ALL INDEXED · 全库目录</span>
 						<span class="pt-allcard-title">全库插件目录 · {totalIndexed.toLocaleString("en-US")} 条 →</span>
-						<span class="pt-allcard-sub">按 {TAXONOMY_L2.length} 个二级类目浏览全部在库插件，含未入选条目</span>
 					</a>
 					</div>
-					<p class="pt-disclosure">
-						{t(
-							`Curated ${cards.length} = editorial selection + L0 static screening; only ${l1Count} have an L1 hands-on report.`,
-							`精选 ${cards.length} 条 = 编辑筛选 + L0 静态体检；其中 L1 实测只有 ${l1Count} 条。`,
-						)}
-					</p>
-					<details class="pt-criteria" id="pt-criteria">
-						<summary>{t("How we curate ▾", "怎么被收录 ▾")}</summary>
-						<ul>
-							<li>{t("In the index, installable, stars ≥ 99, readable description; an editor wrote the one-line function note and known cost — no selection verdicts.", "在库、可安装、star ≥ 99、有可读简介；编辑写过一句话功能叙述与已知代价，不写选型结论。")}</li>
-							<li>{t("L0 static screening must be pass or warn; risk / unchecked stay out. L0 pass is not a security guarantee.", "L0 静态体检为 pass 或 warn；risk / unchecked 不进池。L0 通过 ≠ 安全。")}</li>
-							<li>
-								{t(`Only ${l1Count} plugins have an L1 hands-on report — see `, `L1 实测只有 ${l1Count} 条，报告见 `)}
-								<a href={evalHref}>{t("evaluation method", "评测方法")}</a>.
-							</li>
-							<li>{t("Curation cannot be bought or self-nominated. Nominations and corrections go by email; fixes are published within 7 days.", "精选不可购买、不可自荐；提名与纠错走邮箱，7 日内公开修订。")}</li>
-						</ul>
-					</details>
+
+
 				</header>
 
 				{/* ② 场景卡 */}
@@ -170,7 +153,6 @@ const description = zh
 							<span class="pt-kicker">BY THE JOB</span>
 							<h2 id="pt-scenes-title">{t("Pick by the job on your desk", "按你手上的活找")}</h2>
 						</div>
-						<span class="pt-sec-note">{t(`${NAV_SCENES.length} zones · each opens a full curated list`, `${NAV_SCENES.length} 个场景专区 · 每个专区一页完整精选`)}</span>
 					</div>
 					<div class="pt-scene-grid">
 						{NAV_SCENES.map((s) => (
@@ -230,12 +212,7 @@ const description = zh
 						</div>
 						<a class="pt-sec-link" href={L("plugins/all")}>{t(`Open the full library (${totalIndexed.toLocaleString("en-US")}) →`, `打开全库目录（${totalIndexed.toLocaleString("en-US")} 条）→`)}</a>
 					</div>
-					<p class="pt-lib-note">
-						{t(
-							`The full library lists all ${totalIndexed.toLocaleString("en-US")} indexed plugins (including ones not in the curated ${cards.length}) — browse by 21 categories or search by keyword. Facts and L0 screening only; one plugin may carry several tags, so category counts overlap and should not be summed.`,
-							`全库目录收全部 ${totalIndexed.toLocaleString("en-US")} 条在库插件（含未入选），按 21 个二级类目筛选或搜索关键词；只陈列基础信息与 L0 体检结论，不做选型判断。同一插件可带多个标签，类目之间会重叠，数量不宜相加。`,
-						)}
-					</p>
+
 					<nav class="pt-lib-row" aria-label={t("Full library categories", "全库目录二级类目")}>
 						{catLinks.map((c) => (
 							<a class="pt-lib-link" href={catHref(c.slug)}>{c.label}</a>
@@ -245,8 +222,7 @@ const description = zh
 					</nav>
 					<div class="pt-official-bar">
 						<div>
-							<b>官方桌面客户端（DeepSeek 出品）不混入第三方精选池</b>
-							<span>官网安装包当前 v{OFFICIAL_DESKTOP.installerVersion}（{OFFICIAL_DESKTOP.verifiedAt} 核对），支持 Windows 64 位与 macOS Apple 芯片；第三方社区客户端 / 市场条目在全库目录的「客户端与启动器」「市场与合集」二级类目里单独陈列。</span>
+							<b>官方桌面客户端（DeepSeek 出品）</b>
 						</div>
 						<div class="pt-official-links">
 							<a href={OFFICIAL_DESKTOP.guideHref}>官方桌面端指南 →</a>
@@ -258,19 +234,13 @@ const description = zh
 				{/* ⑧ 页脚出口 */}
 				<footer class="pt-foot">
 					<div class="pt-foot-links">
-						<a href="#pt-criteria">{t("Curation criteria", "收录标准")}</a>
 						<a href={nominationMailto} data-px="nomination_click" data-px-props={JSON.stringify({ src: "portal_footer" })}>{t("Nominate a plugin", "提名插件")}</a>
 						<a href={correctionMailto} data-px="correction_click" data-px-props={JSON.stringify({ page: "portal" })}>{t("Report an error", "纠错")}</a>
 						<a href={evalHref}>{t("Evaluation method", "评测方法")}</a>
 						<button type="button" class="pt-foot-btn" data-fish-ask={zh ? "帮我按场景专区找一个 DSH 插件，我平时主要做什么？" : "Help me find a DSH plugin by zone."}>{t("Ask the fish", "问小鱼")}</button>
 						<a href="#pt-search">{t(`Search all ${totalIndexed.toLocaleString("en-US")} →`, `在 ${totalIndexed.toLocaleString("en-US")} 条里搜 →`)}</a>
 					</div>
-					<p class="pt-foot-note">
-						{t(
-							"Community-maintained. Not affiliated with DeepSeek. L0 is a static screening, not a security audit; L1 is a single-machine, single-version hands-on test.",
-							"社区维护，非 DeepSeek 官方。L0 是静态体检、不是安全审计；L1 是单机单版本实测。",
-						)}
-					</p>
+
 				</footer>
 			</div>
 			<script is:inline>

@@ -49,14 +49,9 @@ const sortOptions = [
 		<span class="lp-kicker">TRACE-DSH · L0+ DYNAMIC SANDBOX PROBE · ROUTE A · {probedDate || "—"}</span>
 		<h1>L0+ 动态观测：L0 与 L1 之间的特需补充</h1>
 		<p class="lp-sub">
-			在隔离沙箱里把 npm 包真的装一遍，再探它能不能挂进 DSH：回答 L0 静态体检回答不了的「装得上吗、起得来吗」。L0+ 只对编辑选定的插件按需观测（当前 {fmt(total)} 条试点，不是全站覆盖），只出动态事实与四态标签，<b>不是 L1 评分</b>，也不构成安全担保。
+			在隔离沙箱里把 npm 包装一遍，再探它能不能挂进 DSH：回答「装得上吗、起得来吗」。当前 {fmt(total)} 条观测记录。
 		</p>
-		<div class="lp-tags">
-			<span class="lp-tag">只读 rootfs + 独立 /app · HOME · /tmp</span>
-			<span class="lp-tag">uid 1000 · unshare 命名空间</span>
-			<span class="lp-tag">共享宿主网络 · 未抓包</span>
-			<span class="lp-tag is-warn">不跑真实任务 · 不做 20 项评分</span>
-		</div>
+
 	</header>
 
 	<section class="lp-stats" aria-label="标签分布">
@@ -181,31 +176,19 @@ const sortOptions = [
 	</section>
 
 	<section class="lp-card lp-method" id="method">
-		<h2>怎么读 L0+</h2>
+		<h2>四态结果</h2>
 		<div class="lp-method-grid">
 			<div>
-				<b>四态标签（只描述动态事实）</b>
+				<b>四态结果</b>
 				<p>✓ 装得上 · 起得来：隔离沙箱 npm 安装成功，且 DSH 挂载探测（dsh plugin add + dump-config）或 CLI 入口探测通过；! 装得上 · 起不来：装成功但挂载/入口探测未过；✕ 装不上：隔离环境安装失败；? 未观测：非 npm 分发包、未排队或沙箱环境异常。</p>
 			</div>
 			<div>
-				<b>路线 A 是什么</b>
-				<p>轻量并发批量沙箱：每个插件独立 /app、HOME、/tmp 与只读 rootfs，串起「npm 安装（npmmirror 优先、npmjs 回退；peer 冲突时同源回退 --legacy-peer-deps）→ 载荷刻画 → CLI 入口探测 → DSH 挂载探测 → 写入足迹」。单条约几秒到一分半，当前并发 2。</p>
-			</div>
-			<div>
-				<b>没做什么（如实披露）</b>
-				<p>共享宿主网络，未做网络隔离或抓包；不跑真实模型任务、不跑固定任务集、不做 20 项打分；不做依赖漏洞库比对；路线 A v1 只探 npm 分发包，GitHub Release / Skill 目录形态记为未观测。</p>
-			</div>
-			<div>
 				<b>与 L0、L1 的关系</b>
-				<p>L0 是全站只读静态初筛（敢不敢装）；L0+ 是 L0 与 L1 之间的特需补充层，只对选定插件补动态事实；L1 才是完整的五维 20 项实机评测（60–90 分钟/条）。L0+ 与 L0、L1 各管一层：不上榜、不评分，也不越位。</p>
 				<p><a href="/evaluation/#l0plus">完整口径（方法页）→</a> · <a href="/l0/">L0 静态体检 →</a></p>
 			</div>
 		</div>
 	</section>
 
-	<p class="lp-foot">
-		AGIDSH 编辑部 · TRACE-DSH L0+ · 动态观测数据来自生产沙箱批处理 · 最近观测 {String(counts.latestProbedAt || "").slice(0, 16).replace("T", " ")} UTC · 个人独立站点，非 DeepSeek 官方
-	</p>
 </div>
 
 <style>

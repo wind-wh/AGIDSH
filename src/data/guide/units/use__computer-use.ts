@@ -9,7 +9,7 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/use/computer-use/",
     "title": "Computer Use 键鼠控制配置与边界",
     "titleTag": "Computer Use 键鼠控制配置与边界 - AGIDSH",
-    "description": "依据官方自动电脑操作与相关服务文档，说明默认开关、系统权限授予、按会话应用授权、三项偏好设置、支持平台限制与外部客户端接入参数边界，逐项标注版本与核对日期。",
+    "description": "依据官方自动电脑操作与相关服务文档，说明默认开关、系统权限授予、按会话应用授权、三项偏好设置、支持平台限制与外部客户端接入参数边界。",
     "level": "B",
     "sectionTitleZh": "日常使用与外部工具",
     "baselineKeys": [

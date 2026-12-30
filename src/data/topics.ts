@@ -119,7 +119,7 @@ export const TOPICS: TopicDef[] = [
 			{ kind: "eval", label: "AGIDSH-E-2026-0018 · dsh-workbench（不可用）", href: "/eval/AGIDSH-E-2026-0018/", note: "Linux 环境找不到 Windows 路径 python.exe，首页与设置页读取失败，页面判定当前环境不可用。" },
 			{ kind: "eval", label: "AGIDSH-E-2026-0013 · open-artifacts（3.8）", href: "/eval/AGIDSH-E-2026-0013/", note: "被测 0.35.0（GitHub Release 版本），评测时 npm 已发布 0.36.0。" },
 			{ kind: "artifact", label: "0001 号评测产物档案", href: "/eval/AGIDSH-E-2026-0001/artifact/", note: "插件生成的运行时架构图与验收截图原样归档。" },
-			{ kind: "release", label: "TRACE-DSH 评测方法与全部报告索引", href: "/evaluation/", note: "五维 20 项、硬门槛封顶、L0 与 L0+ 规则与申诉复评条款。" },
+			{ kind: "release", label: "TRACE-DSH 评测方法与全部报告索引", href: "/evaluation/", note: "五维 20 项评测方法与全部报告。" },
 		],
 		relatedTopics: ["plugin-security-and-residue", "dsh-0-4-and-desktop"],
 	},

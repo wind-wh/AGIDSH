@@ -148,7 +148,6 @@ const titleOf = (c: Card) => (zh ? c.title : c.titleEn || c.title);
 			<section class="sp-group" aria-labelledby="sp-pick-title">
 				<div class="sp-group-head">
 					<h2 id="sp-pick-title">{t(`Curated in this zone (${gridCards.length})`, `本专区精选（${gridCards.length} 条）`)}</h2>
-					<span>{t("Editorial selection + L0 screening; the badge on each card shows L1 score / L0 warning / nominated", "编辑筛选 + L0 静态体检；卡片角标标明实测分 / L0 有警告 / 仅提名")}</span>
 				</div>
 				<div class="sp-grid">
 					{gridCards.map((c, i) => <CuratedCard card={c} zh={zh} locale={locale} src="scene" pos={i + 1} />)}

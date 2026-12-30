@@ -53,13 +53,7 @@ const versionLine = (e: (typeof entries)[number]) => {
 		<nav class="tr-crumb"><a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("Troubleshooting", "排错手册")}</span></nav>
 		<span class="tr-kicker">TROUBLESHOOTING HANDBOOK · V2.0</span>
 		<h1>{t("Something broke? Match the symptom here first.", "报错了？先在这里对症")}</h1>
-		<p class="tr-sub">
-			{t(
-				`${entries.length} version-pinned entries: match the error fingerprints, follow 3 steps, then check how you know it is fixed. Every entry names its source — hands-on runs on our machine, official docs, or field notes with attribution.`,
-				`${entries.length} 条带版本号的「报错 → 处理」：先对错误指纹，再看 3 步处理，最后看「怎么知道好了」。每条标明来源——本站实跑、官方文档，或注明出处的经验记录。`,
-			)}
-		</p>
-		<VerifyStamp version={TROUBLE_META.version} verifiedAt={TROUBLE_META.verifiedAt} source={zh ? TROUBLE_META.source : TROUBLE_META.sourceEn} verifiedBy={TROUBLE_META.verifiedBy} zh={zh} />
+
 		<StaleBanner version={TROUBLE_META.version} zh={zh} />
 		<p class="tr-desk-jump">使用官网下载的图形桌面客户端？<a href="#desktop-official">直接看「官方桌面端专题」 →</a></p>
 	</header>
@@ -67,7 +61,6 @@ const versionLine = (e: (typeof entries)[number]) => {
 	<nav class="tr-index" aria-labelledby="tr-index-title">
 		<div class="tr-index-head">
 			<h2 id="tr-index-title">{t("Quick error index", "报错速查目录")}</h2>
-			<p>{t("Fixed anchors by entry id; jump straight to the error fingerprint and 3 steps.", "按条目编号固定锚点，直达错误指纹与 3 步处理。")}</p>
 		</div>
 		<ol class="tr-index-list">
 			{entries.map((e) => (

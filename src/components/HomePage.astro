@@ -208,17 +208,13 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 		<section class="hp-hero" aria-labelledby="hp-title">
 			<div class="hp-hero-grid">
 				<div class="hp-hero-main">
-					<div class="hp-status-line">
-						<span class="hp-status-chip">中文社区整理 · 非官方</span>
-						<span class="hp-status-dot" aria-hidden="true"></span>
-						<span>版本、来源与验证日期随条目展示</span>
-					</div>
+
 					<p class="hp-brandline" aria-label="AGIDSH.COM · 万物皆可插件">
 						<b>AGI</b><b>DSH</b><b>.COM</b><span>万物皆可插件</span>
 					</p>
 					<h1 id="hp-title">从这里玩转 DeepSeek Harness</h1>
 					<p class="hp-lead">
-						从官方桌面客户端、命令行 Web UI 到模型配置、报错排查、场景插件与进阶玩法——把安装步骤、版本区间、实测现象和已知代价放在同一张工程图纸上。
+						从官方桌面客户端、命令行 Web UI 到模型配置、报错排查、场景插件与进阶玩法。
 					</p>
 
 					<div class="hp-search-panel">
@@ -242,12 +238,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 						<a class="hp-hero-textlink" href="#scenes">直接按场景专区找插件 ↓</a>
 					</div>
 
-					<dl class="hp-content-ledger" aria-label="站内整理内容规模">
-						<div><dt>指南</dt><dd>{`六条学习路径 · ${GUIDE_SECTIONS.length} 张导学速查表 + ${ONLINE_TOTAL_COUNT} 节互动主题课`}</dd></div>
-						<div><dt>排错</dt><dd>{`${TROUBLES.length} 条指纹记录`}</dd></div>
-						<div><dt>场景专区</dt><dd>{`${NAV_SCENES.length} 个场景专区`}</dd></div>
-						<div><dt>精选复核</dt><dd>{CURATION_META.reviewedAt}</dd></div>
-					</dl>
+
 				</div>
 
 				<div class="hp-terminal" id="quickstart">
@@ -287,10 +278,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 						))}
 					</div>
 					<div class="hp-os-panel hp-desktop-panel" role="tabpanel" id="hp-os-panel-desktop" aria-labelledby="hp-os-tab-desktop" data-os-panel="desktop">
-						<p class="hp-os-verify is-doc">
-							◆ 官网直链已核对 · Windows 实机已安装运行
-							<span>核对 {OFFICIAL_DESKTOP.verifiedAt}</span>
-						</p>
+
 						<div class="hp-dl-grid">
 							{OFFICIAL_DESKTOP.installers.map((ins) => (
 								<div class="hp-dl-card">
@@ -319,10 +307,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 							hidden={true}
 							data-os-panel={os.key}
 						>
-							<p class:list={["hp-os-verify", os.verified ? "is-verified" : "is-doc"]}>
-								{os.verified ? "● CLI 实机轨道已核对" : "○ CLI 文档走查 · 未在该系统实机复跑"}
-								<span>v{START_META.version} · 核对 {START_META.verifiedAt}</span>
-							</p>
+
 							<ol class="hp-term-steps">
 								{os.steps.map((s, idx) => (
 									<li>
@@ -375,7 +360,6 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					</div>
 				</div>
 				<div class="hp-sec-side">
-					<span>手册 v2.0 · {TROUBLE_META.verifiedAt} 核对 · 含版本区间与出处级别</span>
 					<a href={L("troubleshooting")}>完整排错手册 →</a>
 				</div>
 			</div>
@@ -443,7 +427,6 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 						<div class="hp-fp-cloud">
 							{HOT_FP.map((fp) => <button type="button" data-tr-fp={fp}>{fp}</button>)}
 						</div>
-						<p class="hp-side-note">命中的是错误关键字、症状描述与成因字段；每条均标注适用版本与实际核对版本。</p>
 						<a class="hp-tr-side-desk" href={L("troubleshooting") + "#desktop-official"}>官方桌面客户端故障与卸载专题 →</a>
 					</div>
 					<div class="hp-panel hp-side-box">
@@ -476,7 +459,6 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					</div>
 				</div>
 				<div class="hp-sec-side">
-					<span>{`共 ${curatedTotal} 条编辑整理 · 每条标明实测 / L0 警告 / 仅提名状态`}</span>
 					<a href={L("plugins")}>进入插件门户 →</a>
 					<a href={L("plugins/all")}>全库目录 →</a>
 				</div>
@@ -507,7 +489,6 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 				<article class="hp-scene-card hp-utility-card">
 					<div class="hp-sc-top"><span class="hp-sc-count">全库目录</span></div>
 					<h3><a href={L("plugins/all")}>全库插件目录</a></h3>
-					<p class="hp-sc-tag">按 21 个二级类目浏览全部在库条目，含未入选项</p>
 					<div class="hp-sc-subs"><span>21 个二级类目</span><span>标签筛选</span><span>关键词检索</span></div>
 					<div class="hp-sc-picks">
 						<a href={L("plugins/all")}><span>打开全库目录</span><em>目录 →</em></a>
@@ -516,27 +497,16 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					<a class="hp-sc-more" href={L("plugins/all")}>进入全库插件目录 →</a>
 				</article>
 
-				<article class="hp-scene-card hp-legend-card">
-					<div class="hp-sc-top"><span class="hp-sc-count">图例</span></div>
-					<h3>怎么读证据标签</h3>
-					<ul class="hp-ev-legend">
-						<li><i class="hp-ev-dot is-l1"></i><div><b>实测 x.x</b><span>有 TRACE-DSH 报告分</span></div></li>
-						<li><i class="hp-ev-dot is-warn"></i><div><b>L0 有警告</b><span>静态体检有注意项</span></div></li>
-						<li><i class="hp-ev-dot is-nominated"></i><div><b>仅提名 · 未测</b><span>尚无实机评测分</span></div></li>
-					</ul>
-					<a class="hp-sc-more" href={`${L("plugins")}#pt-criteria`}>查看收录标准 →</a>
-				</article>
+
 
 			</div>
 
-			<div class="hp-scene-footnote">卡片内优先列出该专区已有 L1 实测的记录，不足两条时按编辑序补足；点击插件名看详情，点击底部进入完整专区。</div>
 
 			<div class="hp-subhead">
 				<div>
 					<span class="hp-kicker">CURATED BATCH #{batch.id} · {batch.date}</span>
 					<h3>本周整理批次：能力与已知代价一起读</h3>
 				</div>
-				<a href={`${L("plugins")}#pt-criteria`}>回门户看 7 个场景专区与收录标准 →</a>
 			</div>
 			<div class="hp-weekly-grid">
 				{weeklyCards.map((c) => (
@@ -567,7 +537,6 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					</div>
 				</div>
 				<div class="hp-sec-side">
-					<span>综合分保留实测值；硬门槛触发时写清封顶原因，不把分数改写成结论</span>
 					<a href={L("evaluation")}>评测方法与全部报告 →</a>
 				</div>
 			</div>
@@ -610,7 +579,6 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 								<div><b>{drift.total - drift.behind.length}</b><span>版本一致/其他</span></div>
 							</div>
 						) : <p class="hp-side-note">暂无漂移检查记录。</p>}
-						<p class="hp-side-note">上游发新版只是变更信号：报告只对验证过的版本负责，不自动降分。</p>
 						<a class="hp-box-more" href={`${L("evaluation")}#recheck`}>查看复评队列与规则 →</a>
 					</div>
 
@@ -639,7 +607,6 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					</div>
 				</div>
 				<div class="hp-sec-side">
-					<span>玩法标注是否端到端实跑；指南章节直接跳到对应小节</span>
 					<a href={L("dsharness-guide")}>指南总入口 →</a>
 				</div>
 			</div>
@@ -705,7 +672,6 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					</div>
 				</div>
 				<div class="hp-sec-side">
-					<span>实操观察、版本动态与插件评测，持续收录</span>
 					<a href={L("blog")}>进入专题 →</a>
 				</div>
 			</div>
@@ -769,7 +735,6 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 					</div>
 				</div>
 				<div class="hp-sec-side">
-					<span>来源 GitHub Releases 自动同步 · 原文链接随版本附上</span>
 					<a href={L("releases")}>全部版本动态 →</a>
 				</div>
 			</div>
@@ -780,7 +745,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 						<article class="hp-rel-card">
 							<div class="hp-rel-top">
 								<a class="hp-rel-ver" href={r.href}>v{r.version}</a>
-								<div><time>{r.date}</time>{r.prerelease && <span class="hp-pre-tag">预发布</span>}{i === 0 && <span class="hp-latest-tag">最新同步</span>}</div>
+								<div><time>{r.date}</time>{r.prerelease && <span class="hp-pre-tag">预发布</span>}</div>
 							</div>
 							<div class="hp-rel-counts">
 								{r.counts.features > 0 && <span>新增 {r.counts.features}</span>}
@@ -822,21 +787,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 						</div>
 					</div>
 
-					<div class="hp-panel hp-ops-box">
-						<span class="hp-kicker">SITE OPS & VERIFICATION</span>
-						<h3>站点核对记录</h3>
-						{inspect ? (
-							<a class={`hp-ci-status is-${inspect.status}`} href={L("inspect")}>
-								<span class="hp-ci-dot" aria-hidden="true"></span>
-								<div><b>自动巡检：{inspect.status === "pass" ? "通过" : "未通过"}</b><span>v{inspect.version} · {inspect.checksPassed}/{inspect.checksTotal} 项 · {fmtTime(inspect.runAt)}</span></div>
-							</a>
-						) : <p class="hp-side-note">自动巡检状态暂未同步。</p>}
-						<ul class="hp-ops-list">
-							<li><span>精选池复核</span><b>{CURATION_META.reviewedAt}</b></li>
-							<li><span>安装步骤核对</span><b>{START_META.verifiedAt}</b></li>
-							<li><span>排错手册核对</span><b>{TROUBLE_META.verifiedAt}</b></li>
-						</ul>
-					</div>
+
 				</aside>
 			</div>
 		</section>
@@ -846,7 +797,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 			<div>
 				<span class="hp-kicker">ASK THE FISH · 站内对话助手</span>
 				<b>找不到具体条目，或者想比较几个插件的用法差别？</b>
-				<span>把报错原文、使用背景或想做的事发给她；她会结合站内资料说明，素材不足时直说不知道。</span>
+				<span>把报错原文、使用背景或想做的事发给她。</span>
 			</div>
 			<div class="hp-fish-prompts">
 				<button type="button" data-fish-ask="DeepSeek Harness 配置自定义模型 API 的完整步骤是什么？"><span>怎么配模型</span><i aria-hidden="true">→</i></button>

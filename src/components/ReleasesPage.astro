@@ -71,14 +71,8 @@ const anchorOf = (version: string) => `rel-${version.replace(/[^a-z0-9.-]/gi, "-
 		<nav class="rl-crumb"><a href={zh ? "/" : "/"}>{t("Home", "首页")}</a><span>›</span><span>{t("DSH releases", "版本动态")}</span></nav>
 		<span class="rl-kicker">DSH RELEASE RADAR · {t("LIVE", "动态")} V1.0</span>
 		<h1>{t("DSH shipped a new version. What changed in it?", "DSH 更新了，这个版本改了什么？")}</h1>
-		<p class="rl-sub">
-			{t(
-				"Release notes are pulled straight from the official GitHub releases and grouped into new / improved / fixed, with a short factual highlight list per version.",
-				"官方 GitHub Releases 自动同步，逐条拆成「新增 / 优化 / 修复」，每个版本附一份事实要点（取自官方条目，不做选型结论）。",
-			)}
-		</p>
+
 		<p class="rl-source" data-rl-source>
-			<span class="rl-src-chip">{t("Official source · auto-synced", "官方原文 · 自动同步")}</span>
 			{inspect && (
 				<a class={`rl-insp is-${inspect.status}`} href={zh ? "/inspect/" : "/inspect/"} data-inspect-status={inspect.status}>
 					{t("Auto inspection", "自动巡检")}：{inspect.status === "pass" ? t("passed", "通过") : t("failed", "失败")}
@@ -265,18 +259,7 @@ const anchorOf = (version: string) => `rel-${version.replace(/[^a-z0-9.-]/gi, "-
 		})}
 	</section>
 
-	<footer class="rl-rev">
-		<h2>{t("Revision log", "修订记录")}</h2>
-		<ul>
-			<li><time>2026-12-23</time><b>v1.0</b><span>{t("First release: auto-sync GitHub Releases into SQLite, 15 versions parsed, editorial highlight lists for 0.3.0 rc.1–rc.4 and alpha.1.", "首版：GitHub Releases 自动入库，解析 15 个版本，为 0.3.0 rc.1–rc.4 与 alpha.1 写事实要点。")}</span></li>
-		</ul>
-		<p class="rl-foot">
-			{t(
-				`Source: GitHub deepseek-ai/deepseek-harness Releases (official Chinese/English notes). Auto-sync runs daily on production; page data has a 60s cache. Editorial highlight lists cover ${fallbackNoteCount} versions and are our own notes, not official statements.`,
-				`数据来源：GitHub deepseek-ai/deepseek-harness Releases（官方中/英文原文）。生产每日自动同步，页面数据 60 秒缓存。编辑部事实要点覆盖 ${fallbackNoteCount} 个版本，是本站归纳，不代表官方说明。`,
-			)}
-		</p>
-	</footer>
+
 </div>
 
 <style>

@@ -21,39 +21,39 @@ export const serpWidth = (s: string): number => Number((descVw(s) * 2).toFixed(1
 /** 核心静态页逐页内容补写（key = pathname）。 */
 export const CORE_DESCRIPTIONS: Record<string, string> = {
 	"/": "AGIDSH 整理 DeepSeek Harness 中文指南、36 节互动课件、全库插件目录与 TRACE-DSH 五维 20 项实测记录，附 L0 静态体检、L0+ 沙箱动态观测、排错手册与版本动态。",
-	"/plugins/": "精选 DeepSeek Harness 插件按 7 个场景专区整理，经编辑筛选与 L0 静态体检核对，附真机评测记录；全库条目按 21 个二级类目浏览或搜索，列出包名、仓库与体检结论。",
-	"/play/": "AGIDSH 玩法专栏「原来还能这么玩」双周拆解一个 DeepSeek Harness 场景，按选哪条路、怎么开玩、边界在哪展开，逐条标注官方、实测与经验来源，并收拢远程使用专题。",
-	"/play/01-chat-group-remote/": "把 DeepSeek Harness 接进 QQ 或飞书，手机当遥控器：通勤路上派活、到工位收结果。按官方内置与四个站内插件整理五步链路与四条安全底线，未端到端实跑已标明。",
-	"/evaluation/": "TRACE-DSH v1.0 评测体系：五维 20 项、硬门槛先于分数并封顶，配合 L0 静态初筛与 L0+ 动态观测，列明证据规则、申诉复评与漂移复检口径；社区独立评测，非 DeepSeek 官方。",
-	"/trace/": "TRACE-DSH 五维 20 项评测口径：可信任度、可靠性、适用性、规范性、有效性各含 4 个子项，分数先过硬门槛再看均值，逐项挂现场证据；附插件安全边界与实测现场两个专栏入口。",
-	"/releases/": "DeepSeek Harness 版本动态按 GitHub Releases 官方条目自动同步，拆成新增、优化与修复，附每个版本的事实要点、版本区间与 DSH 0.4 及桌面客户端专题归并，核对官方原文。",
+	"/plugins/": "精选 DeepSeek Harness 插件按 7 个场景专区整理，附真机评测记录；全库条目按 21 个二级类目浏览或搜索，列出包名、仓库与体检结论。",
+	"/play/": "AGIDSH 玩法专栏「原来还能这么玩」双周拆解一个 DeepSeek Harness 场景，按选哪条路、怎么开玩、边界在哪展开，并收拢远程使用专题。",
+	"/play/01-chat-group-remote/": "把 DeepSeek Harness 接进 QQ 或飞书，手机当遥控器：通勤路上派活、到工位收结果。按官方内置与四个站内插件整理五步链路与四条安全底线。",
+	"/evaluation/": "TRACE-DSH v1.0 评测体系：五维 20 项、硬门槛先于分数并封顶，配合 L0 静态初筛与 L0+ 动态观测，收录已发布评测报告与现场证据。",
+	"/trace/": "TRACE-DSH 五维 20 项：可信任度、可靠性、适用性、规范性、有效性各含 4 个子项；附插件安全边界与实测现场两个专栏入口。",
+	"/releases/": "DeepSeek Harness 版本动态按官方条目整理，拆成新增、优化与修复，附每个版本的事实要点与 DSH 0.4 及桌面客户端专题归并。",
 	"/start/": "官方桌面客户端（Windows x64 与 macOS Apple 芯片，内置运行时免装 Node.js）安装说明，以及 Windows、macOS、WSL 三轨命令行 Web UI 的启动与模型配置步骤。",
 	"/inspect/": "AGIDSH 自动巡检每天在隔离沙箱从 npm 安装最新版 DeepSeek Harness，清空重装、跑 CLI 检查并带 token 启动 Web 验证首屏，记录结果、版本、失败日志与自动建单状态。",
 	"/l0/": "全站 DeepSeek Harness 插件的 L0 只读静态安全体检：基于仓库元数据、文件树与源码抽样，按全量基线与每日新增补检分为通过、注意、风险、未检四态，展示命中证据。",
 	"/l0plus/": "L0+ 动态观测在隔离沙箱安装插件 npm 包并探测 CLI 入口与 DSH 挂载，输出装得上且起得来、装得上起不来、装不上与未观测四种状态，只对编辑选定插件按需观测，并记录测试环境。",
-	"/blog/": "围绕 DeepSeek Harness 的版本与升级、实测与证据、排错现场、玩法实验与资料编年五个栏目，把官方 Release、安全初筛与 L1 实跑记实放进同一索引，标清证据级别与出处。",
-	"/dsh-plugin-index/": "说明可导入 DeepSeek Harness 客户端「发现」页的 AGIDSH 市场索引地址、添加步骤与实机核对结果，并介绍网页目录 index.json 和排行接口的字段结构和用途边界。",
-	"/troubleshooting/": `DeepSeek Harness 排错手册 v2：${TROUBLES.length} 条带版本号的终端与 Web 报错处理，按固定锚点、错误指纹与三步处理组织，另附官方桌面端关窗后台运行、卸载数据保留、凭据重置与更新专题。`,
-	"/plugins/scene/opc-one-person/": "一人公司专区按找选题、做内容、找客户、交付与记账合规五段整理在库插件，已精选 8 条并经编辑筛选与 L0 静态体检，附二级类目与评测入口；标签计数可重叠，各项数字不相加。",
-	"/about/": "AGI DSH · 探索者是社区维护的 DeepSeek Harness 中文指南与玩法站，整理官方桌面端与命令行上手指南、36 节互动课件、排错手册、插件精选、L0 体检与 TRACE-DSH 评测。",
-	"/dsharness-guide/": "DeepSeek Harness 大讲堂按安装配置、日常使用、插件索引、开发、架构与速查六条路径整理，含 6 张导学速查表与 36 节互动主题课，结论标注版本与核对日期，附课件入口。",
+	"/blog/": "DeepSeek Harness 的版本与升级、实测与证据、排错现场、玩法实验与资料编年五个栏目，收录官方 Release、安全初筛与 L1 实跑记实。",
+	"/dsh-plugin-index/": "可导入 DeepSeek Harness 客户端「发现」页的 AGIDSH 市场索引地址与添加步骤，以及网页目录 index.json 和排行接口的字段结构。",
+	"/troubleshooting/": `DeepSeek Harness 排错手册：${TROUBLES.length} 条终端与 Web 报错处理，按错误指纹与三步处理组织，另附官方桌面端关窗后台运行、卸载数据保留、凭据重置与更新专题。`,
+	"/plugins/scene/opc-one-person/": "一人公司专区按找选题、做内容、找客户、交付与记账合规五段整理在库插件，附二级类目与评测入口。",
+	"/about/": "AGI DSH · 探索者是 DeepSeek Harness 中文指南与玩法站，整理官方桌面端与命令行上手指南、36 节互动课件、排错手册、插件精选、L0 体检与 TRACE-DSH 评测。",
+	"/dsharness-guide/": "DeepSeek Harness 大讲堂按安装配置、日常使用、插件索引、开发、架构与速查六条路径整理，含 6 张导学速查表与 36 节互动主题课，附课件入口。",
 };
 
 /** 指南 Hub / 单元页补写（key = 单元 key 或 Hub section）。 */
 export const GUIDE_DESCRIPTION_OVERRIDES: Record<string, string> = {
-	develop: "插件开发导学：按目录入口、配置 Schema、工具注册、服务与事件、Cordis 基础、打包安装与测试命令整理官方开发文档与本地核对日志，逐项标注版本、实跑结论与边界。",
-	reference: "速查与术语导学：提供 40 条核心术语全表、命令行与配置字段速查、官方定位与边界，以及 DSH、Claude Code 与 Codex 三方机制的事实对照，逐项标注版本与核对日期。",
-	"use/computer-use": "依据官方自动电脑操作与相关服务文档，说明默认开关、系统权限授予、按会话应用授权、三项偏好设置、支持平台限制与外部客户端接入参数边界，逐项标注版本与核对日期。",
-	"use/github-review": "依据官方评审回调文档与固定版本源码，说明签名密钥生成、实验插件安装、隔离监听端点、拉取请求状态匹配规则、只读评审会话预设与响应语义边界，并列出核对版本与来源。",
+	develop: "插件开发导学：按目录入口、配置 Schema、工具注册、服务与事件、Cordis 基础、打包安装与测试命令整理官方开发文档与实跑结论。",
+	reference: "速查与术语导学：提供 40 条核心术语全表、命令行与配置字段速查、官方定位与边界，以及 DSH、Claude Code 与 Codex 三方机制的事实对照。",
+	"use/computer-use": "依据官方自动电脑操作与相关服务文档，说明默认开关、系统权限授予、按会话应用授权、三项偏好设置、支持平台限制与外部客户端接入参数边界。",
+	"use/github-review": "依据官方评审回调文档与源码，说明签名密钥生成、实验插件安装、隔离监听端点、拉取请求状态匹配规则、只读评审会话预设与响应语义边界。",
 };
 
 /** 文章详情页按 slug 覆盖（源码层，零 DB 写入）。 */
 export const BLOG_DESCRIPTION_OVERRIDES: Record<string, string> = {
-	"liang-wenfeng-quotes": "两次深度专访与一场四小时投资人闭门会，按七个主题整理梁文锋的可核验原话，逐句标注 A、B、C 三级可信度，另列三句被误传的名言与最常被引用的十句，属公开访谈汇编整理。",
+	"liang-wenfeng-quotes": "两次深度专访与一场四小时投资人闭门会，按七个主题整理梁文锋的原话，另列三句被误传的名言与最常被引用的十句。",
 	"trace-dsh-field-notes-score-and-tasks": "拆解 32 份已发布 TRACE-DSH 报告的任务条数分布、178 条测试记录与 39 条人工介入标记，说明 T 任务与五维 20 项的计分关系，附视觉后端缺失、路径硬编码与版本错位等失分现场。",
-	"remote-web-and-cua-boundaries": "按官方 Release 梳理 0.2.3-alpha.1 至 0.4.0-rc.1 的远程登录、设备配对与 Computer Use 变更，对照第 01 期玩法实跑状态，并标注设计边界、证据级别与核对日期。",
-	"plugin-uninstall-residue-evidence": "对照 0004、0007、0029、0030 四份 TRACE-DSH 报告与两组对照样本，逐项列出卸载命令成功后的目录残留、配置文件、凭据记录与自动回退证据，说明三层观测边界。",
-	"dsh-0-4-rc1-desktop-upgrade-notes": "梳理 0.4 四个预发布版本共 70 条更新条目，逐项记录桌面端更新重启、凭据修复与终端命令变化，并列出插件开发需要对照的 Cordis 与 Agent 接口调整及升级前的核对顺序。",
+	"remote-web-and-cua-boundaries": "按官方 Release 梳理 0.2.3-alpha.1 至 0.4.0-rc.1 的远程登录、设备配对与 Computer Use 变更，对照第 01 期玩法实跑状态与设计边界。",
+	"plugin-uninstall-residue-evidence": "对照 0004、0007、0029、0030 四份 TRACE-DSH 报告与两组对照样本，逐项列出卸载命令成功后的目录残留、配置文件、凭据记录与自动回退证据。",
+	"dsh-0-4-rc1-desktop-upgrade-notes": "梳理 0.4 四个预发布版本共 70 条更新条目，逐项记录桌面端更新重启、凭据修复与终端命令变化，并列出插件开发需要对照的 Cordis 与 Agent 接口调整。",
 };
 
 /** 未闭合括号残段裁切：避免 105 码点封顶把 (v 或（github_search / gith 截成半截 */
@@ -128,7 +128,7 @@ export function buildEvalDescription(report: any, en = false): string {
 		: [
 			`编号 ${report?.evalCode || ""}`,
 			`验证于 ${report?.evaluatedAt || ""}，适用 dsh ${report?.dshVersion || ""}`,
-			"五维 20 项逐项记录现场证据，硬门槛先于分数",
+			"五维 20 项评测与现场证据",
 			report?.score != null ? `综合分 ${report.score}` : "",
 		];
 	return composeSeoDesc(core, extras);

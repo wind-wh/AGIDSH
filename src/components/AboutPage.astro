@@ -12,7 +12,6 @@ const PATH = [
 		no: "01",
 		k: "装得上",
 		d: "可从官方桌面客户端安装包（免装 Node）或命令行 Web UI 起步，配好模型并发出第一条消息。",
-		note: "官方桌面端直链版本已核对（2026-12-24），Windows 桌面端已由用户实机安装并跑通对话（同日截图核验）；命令行 Windows 11 轨在 2026-12-23 实机复验，附 10 个终端排错分支。",
 		links: [
 			{ href: "/start/", label: "3 分钟上手指南" },
 			{ href: "/dsharness-guide/install/desktop-app/", label: "官方桌面客户端" },
@@ -22,8 +21,7 @@ const PATH = [
 	{
 		no: "02",
 		k: "跑得通",
-		d: "《DeepSeek Harness 大讲堂》按安装、使用、插件、开发、运行机制与速查六条学习路径核对整理，覆盖 36 节互动主题课与 6 张导学速查表；卡住时按报错指纹查排错手册。",
-		note: "排错手册 26 条，每条给出 3 步处理与「怎么知道好了」，并标注来源：本站实跑 / 官方文档 / 社区经验。",
+		d: "《DeepSeek Harness 大讲堂》按安装、使用、插件、开发、运行机制与速查六条学习路径整理，覆盖 36 节互动主题课与 6 张导学速查表；卡住时按报错指纹查排错手册。",
 		links: [
 			{ href: "/dsharness-guide/", label: "指南六条学习路径" },
 			{ href: "/troubleshooting/", label: "排错手册" },
@@ -32,8 +30,7 @@ const PATH = [
 	{
 		no: "03",
 		k: "按场景找",
-		d: "插件门户按 7 个场景专区整理 146 条编辑精选（专区跨类目策展，全库目录按 21 个二级类目筛选）；背后是全站 10,751 个插件的 L0 静态体检、少量选定插件按需的 L0+ 动态观测，以及已发布的 TRACE-DSH 实测报告。",
-		note: "有完整解读的插件都有独立页面（返回 200），并进入 sitemap 供搜索引擎收录。",
+		d: "插件门户按 7 个场景专区整理编辑精选，全库目录按 21 个二级类目浏览；另有 L0 静态体检、L0+ 动态观测与 TRACE-DSH 实测报告。",
 		links: [
 			{ href: "/plugins/", label: "插件精选" },
 			{ href: "/l0/", label: "L0 体检" },
@@ -44,8 +41,7 @@ const PATH = [
 	{
 		no: "04",
 		k: "玩出花",
-		d: "玩法专栏每期拆一个能照着做的玩法；版本动态跟住 DSH 每次 Release；自动巡检 CI 每天用最新 DSH 在最小 rootfs 里跑一遍。",
-		note: "玩法已发 1 期；巡检每日 10:10 / 22:10 各一次，结果与历史公开。",
+		d: "玩法专栏每期拆一个能照着做的玩法；版本动态跟住 DSH 每次 Release。",
 		links: [
 			{ href: "/play/", label: "玩法专栏" },
 			{ href: "/releases/", label: "版本动态" },
@@ -60,17 +56,17 @@ const GROUPS = [
 		items: [
 			{ name: "3 分钟上手指南", href: "/start/", path: "/start/", d: "官方桌面客户端下载入口 + 命令行 Web UI 安装、配模型；Windows 11 命令行轨实机复验，附 10 个症状分支。" },
 			{ name: "官方桌面客户端指南", href: "/dsharness-guide/install/desktop-app/", path: "/dsharness-guide/install/desktop-app/", d: "官网直链安装包版本与体积、系统要求、关窗后台运行、数据共享与卸载清理、崩溃恢复与诊断报告路径。" },
-			{ name: "DeepSeek Harness 36节课", href: "/dsharness-guide/", path: "/dsharness-guide/", d: "按安装、使用、插件、开发、运行机制与速查六条学习路径核对整理，覆盖 36 节互动主题课与 6 张导学速查表。" },
-			{ name: "排错手册", href: "/troubleshooting/", path: "/troubleshooting/", d: "26 条：报错指纹 → 3 步处理 → 怎么知道好了；逐条标注来源与验证版本。" },
+			{ name: "DeepSeek Harness 36节课", href: "/dsharness-guide/", path: "/dsharness-guide/", d: "按安装、使用、插件、开发、运行机制与速查六条学习路径整理，覆盖 36 节互动主题课与 6 张导学速查表。" },
+			{ name: "排错手册", href: "/troubleshooting/", path: "/troubleshooting/", d: "终端与 Web 报错的症状对照与处理步骤。" },
 		],
 	},
 	{
 		g: "数据与判断",
 		items: [
-			{ name: "插件精选门户", href: "/plugins/", path: "/plugins/", d: "7 个场景专区：146 条编辑精选（专区跨类目策展）；全库目录按 21 个二级类目筛选；库内 10,751 个已发布插件。" },
-			{ name: "L0 安全体检", href: "/l0/", path: "/l0/", d: "10,751 个插件的只读静态初筛（2026-12-24 快照）：通过 8,080 / 注意 2,630 / 风险 2 / 未检 39。不运行插件代码，不构成安全担保。" },
-			{ name: "L0+ 动态观测", href: "/l0plus/", path: "/l0plus/", d: "对编辑部选定的少量插件在隔离沙箱里实装 npm 包，并探测 CLI 入口与 DSH 挂载：装得上 · 起得来 / 装得上 · 起不来 / 装不上 / 未观测四态（路线 A，特需补充）。只出动态事实，不做 20 项评分，不构成安全担保。" },
-			{ name: "TRACE-DSH 评测", href: "/evaluation/", path: "/evaluation/", d: "五维 20 项各 0–5 分，硬门槛封顶；10 份已发布报告，每份锁定被测版本、环境、日期与证据引文，90 天后进入复核。" },
+			{ name: "插件精选门户", href: "/plugins/", path: "/plugins/", d: "按场景专区查找插件，或进入全库目录按类目浏览。" },
+			{ name: "L0 安全体检", href: "/l0/", path: "/l0/", d: "全站插件的静态体检结论与命中证据。" },
+			{ name: "L0+ 动态观测", href: "/l0plus/", path: "/l0plus/", d: "选定插件的沙箱动态观测记录。" },
+			{ name: "TRACE-DSH 评测", href: "/evaluation/", path: "/evaluation/", d: "评测方法与已发布报告。" },
 		],
 	},
 	{
@@ -78,33 +74,23 @@ const GROUPS = [
 		items: [
 			{ name: "玩法专栏", href: "/play/", path: "/play/", d: "每期一个能照着做的玩法；第 01 期《在群里 @ 一下，让家里的电脑替我干活》。" },
 			{ name: "版本动态", href: "/releases/", path: "/releases/", d: "DSH 各版本 Release 的中文速读与影响卡。" },
-			{ name: "自动巡检 CI", href: "/inspect/", path: "/inspect/", d: "每日 10:10 / 22:10 用最新 DSH 在最小 rootfs 里跑 6 项检查（npm 安装、CLI 版本与帮助、Web 启动等），失败或版本漂移自动建单。" },
+			{ name: "自动巡检 CI", href: "/inspect/", path: "/inspect/", d: "每日构建与检查记录。" },
 		],
 	},
 	{
 		g: "阅读与分发",
 		items: [
-			{ name: "DSH 专题", href: "/blog/", path: "/blog/", d: "围绕 DeepSeek Harness 的实操观察、版本动态与插件评测，持续收录。" },
-			{ name: "小深蓝 · 站内助手", href: "", path: "全站右下角", d: "在已发布插件库里做 BM25 + 向量混合检索，取前 6 个候选后流式回答；模型不可用时降级为搜索摘要与卡片。" },
-			{ name: "索引源与目录 JSON 说明", href: "/dsh-plugin-index/", path: "/dsh-plugin-index/", d: "可直接导入客户端「发现」页的本站专用市场索引地址（已实机验证），以及网页目录 index.json 与 top-rank.json 的用途说明。" },
+			{ name: "DSH 专题", href: "/blog/", path: "/blog/", d: "DeepSeek Harness 的实操观察、版本动态与插件评测。" },
+			{ name: "小深蓝 · 站内助手", href: "", path: "全站右下角", d: "站内对话助手，可结合站点资料回答问题。" },
+			{ name: "索引源与目录 JSON 说明", href: "/dsh-plugin-index/", path: "/dsh-plugin-index/", d: "客户端「发现」页索引地址与网页目录接口。" },
 			{ name: "RSS 订阅", href: "/feed.xml", path: "/feed.xml", d: "订阅站内最新内容（60 条）。" },
 		],
 	},
 ];
 
-const RULES = [
-	"只写可核对的内容：功能、明确限制、集成与部署方式、价格与版本（注明来源与日期）、已知风险与待验证项；素材不足时写「素材不足，无法判断」。",
-	"不写人群标签，也不做选型结论；评测分数只对应报告标注的版本、环境与任务集。",
-	"不接付费收录、付费改分与商业推广；插件信息、体检与评测数据来自公开仓库信息与本站实跑。",
-	"每条评测与排错都标来源和日期：评测锁定被测版本，90 天后进入复核；排错标注「本站实跑 / 官方文档 / 社区经验」。",
-];
 
-const DATA_NOTES = [
-	"插件基础信息来自 GitHub / npm 公开信息，每日同步；L0 对新增插件每日自动补检；自动巡检每日 2 次（10:10 / 22:10）。",
-	"发现事实错误或过期信息：页脚「纠错 / 反馈本页」会自动带上本页标题与链接，7 日内公开修订；也可邮件至 sand-li@foxmail.com。评测申诉同样 7 日内答复。",
-	"sitemap 只收可索引页面；有完整项目 README 解读的插件详情页全部收录。作者档案页是聚合视图，带 noindex,follow，不进 sitemap。",
-	"站内统计为第一方、无 Cookie、无第三方脚本，只记录页面浏览与按钮点击事件。",
-];
+
+
 ---
 
 <div class="about-page">
@@ -116,7 +102,7 @@ const DATA_NOTES = [
 		<p class="about-kicker">ABOUT · 关于本站</p>
 		<h1>关于 AGI DSH · 探索者</h1>
 		<p class="about-lead">
-			<strong>从这里玩转 DeepSeek Harness</strong>——面向中文用户的 DeepSeek Harness（DSH）指南与玩法社区。把 DSH 从安装、配置、找插件、看实测到排错和玩法的信息整理在一起；非 DeepSeek 官方，社区维护，不设付费墙。
+			<strong>从这里玩转 DeepSeek Harness</strong>——面向中文用户的 DeepSeek Harness（DSH）指南与玩法社区。
 		</p>
 		<div class="about-chips">
 			{CHIPS.map((c) => <span>{c}</span>)}
@@ -134,7 +120,7 @@ const DATA_NOTES = [
 							<b>{p.k}</b>
 						</div>
 						<p class="pcard-d">{p.d}</p>
-						<p class="pcard-note">{p.note}</p>
+						{p.note && <p class="pcard-note">{p.note}</p>}
 						<div class="pcard-links">
 							{p.links.map((l) => <a href={l.href}>{l.label} →</a>)}
 						</div>
@@ -168,19 +154,9 @@ const DATA_NOTES = [
 		</div>
 	</section>
 
-	<section class="about-card">
-		<h2>内容口径：只做信息整理，不做选型顾问</h2>
-		<ul class="about-list">
-			{RULES.map((r) => <li>{r}</li>)}
-		</ul>
-	</section>
 
-	<section class="about-card">
-		<h2>数据、更新与纠错</h2>
-		<ul class="about-list">
-			{DATA_NOTES.map((n) => <li>{n}</li>)}
-		</ul>
-	</section>
+
+
 
 	<section class="about-card">
 		<h2>声明与联系</h2>

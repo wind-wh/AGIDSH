@@ -189,7 +189,7 @@ const STARS = [
 			))}
 		</ul>
 		<h2 style="margin-top:1.1rem">{t("Stars (overall score)", "星级（综合分）")}</h2>
-		<p class="method-p" style="margin-bottom:.55rem">{t("The overall score maps to a 0–5 star rating. A report only shows the score and its stars — no letter grades, no pick labels.", "综合分对应 0–5 星；报告只显示总分与星级，不使用字母等级，也不给任何选型标签。")}</p>
+		<p class="method-p" style="margin-bottom:.55rem">{t("The overall score maps to a 0–5 star rating. A report only shows the score and its stars — no letter grades, no pick labels.", "综合分对应 0–5 星；报告只显示总分与星级。")}</p>
 		<div class="method-stars">
 			{STARS.map((g) => (
 				<span data-stars={g[0]}><b>{g[1]}</b><em>{g[2]}</em></span>
@@ -220,7 +220,7 @@ const STARS = [
 	</section>
 
 	<p class="method-foot">
-		{t("Method version v1.1 · last updated 2026-12-26 · published by AGIDSH (independent personal site, not affiliated with DeepSeek).", "方法版本 v1.1 · 最后更新 2026-12-26 · 由 AGIDSH 编辑部发布（个人独立站点，非 DeepSeek 官方）。")}
+		{t("Method version v1.1 · last updated 2026-12-26 · published by AGIDSH (independent personal site, not affiliated with DeepSeek).", "")}
 		<a href={zh ? "/plugins/" : "/plugins/"}>{t("See curated plugins →", "去看插件精选 →")}</a>
 	</p>
 </div>

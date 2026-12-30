@@ -751,7 +751,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       },
       {
         "label": "事实核对表结构",
-        "value": "每课公开列事实编号、陈述、适用版本/平台、核对日期与固定来源链接",
+        "value": "每课列出事实编号、陈述、适用版本/平台与来源链接",
         "href": "/dsharness-guide/install/desktop-app/"
       },
       {
