@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "日常使用与外部工具",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,161 +22,189 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "自动电脑操作让智能体在 macOS 与 Windows 桌面应用中按指令完成任务，模型根据窗口内容决定点击、输入或滚动，DSH 在本机执行并把结果返回模型；默认开启，可在侧栏插件的内置插件配置中开关。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/computer-use.zh.md",
       "sourcePath": "docs/user/guide/computer-use.zh.md",
-      "blobSha": "23205fcd3532076394370128bc3ebe3260272d7c"
+      "blobSha": "dd55314c2b8b6e7f0dab341162e277d16abbc90d"
     },
     {
       "id": "F2",
-      "text": "macOS 需在插件详情页系统权限下依次授予辅助功能与屏幕录制两项权限，发行版辅助程序名为 DSH Computer Use.app，源码构建为 DSH Computer Use Dev.app；Windows 无需额外系统权限，运行时保持桌面解锁即可。",
+      "text": "macOS 需在插件详情页系统权限下依次授予辅助功能与屏幕录制两项权限；正式构建的辅助程序名为 DSH Computer Use.app，开发构建为 DSH Computer Use Dev.app；Windows 无需额外系统权限，运行时保持桌面解锁即可。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/computer-use.zh.md",
       "sourcePath": "docs/user/guide/computer-use.zh.md",
-      "blobSha": "23205fcd3532076394370128bc3ebe3260272d7c"
+      "blobSha": "dd55314c2b8b6e7f0dab341162e277d16abbc90d"
     },
     {
       "id": "F3",
       "text": "当 DSH 请求访问应用时，点击允许仅对当前会话含子智能体生效；勾选记住对此应用的选择后后续会话沿用，可在插件详情页已保存的应用权限中重置。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/computer-use.zh.md",
       "sourcePath": "docs/user/guide/computer-use.zh.md",
-      "blobSha": "23205fcd3532076394370128bc3ebe3260272d7c"
+      "blobSha": "dd55314c2b8b6e7f0dab341162e277d16abbc90d"
     },
     {
       "id": "F4",
-      "text": "偏好设置含三个开关：显示实时预览（桌面端默认开启）、显示操作动画（默认开启）、允许请求使用系统鼠标和键盘（默认关闭，开启后需当次会话授权）。",
+      "text": "偏好设置含三个开关：显示实时预览（桌面端默认开启）、显示操作动画（默认开启）、允许请求使用系统鼠标和键盘（默认开启；智能体需要直接控制鼠标或键盘时按会话申请授权，关闭即可禁止这类请求）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/computer-use.zh.md",
       "sourcePath": "docs/user/guide/computer-use.zh.md",
-      "blobSha": "23205fcd3532076394370128bc3ebe3260272d7c"
+      "blobSha": "dd55314c2b8b6e7f0dab341162e277d16abbc90d"
     },
     {
       "id": "F5",
-      "text": "PTC 模式可在同一段代码里操作应用并调用其他工具；其他模式提供 cua_run_code 工具与持久保留的 cua 对象；任务需要截图时需先配置支持图像输入的模型。",
+      "text": "需要配合其他工具操作已授权的应用时建议使用智能体模式；传统模式和极简模式会提供 cua_run_code 工具与持久保留的 cua 对象；任务需要截图时需先配置支持图像输入的模型。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/computer-use.zh.md",
       "sourcePath": "docs/user/guide/computer-use.zh.md",
-      "blobSha": "23205fcd3532076394370128bc3ebe3260272d7c"
+      "blobSha": "dd55314c2b8b6e7f0dab341162e277d16abbc90d"
     },
     {
       "id": "F6",
-      "text": "使用限制为 macOS 14 及以上与 Windows 11 x64，桌面端和 npm 安装包自带 Windows x64 辅助程序，Windows ARM64 需自行编译并配置 helperPath，不支持 WSL；管理员等高权限应用、锁屏与 Windows UAC 提示会阻止操作。",
+      "text": "自动电脑操作支持 macOS 14 及以上版本与 Windows 11 x64；Windows npm 安装包自带 x64 辅助程序，在 Windows ARM64 上使用该包时需把 helperPath 指向 ARM64 构建产物，不支持 WSL；管理员等高权限应用、锁屏与 Windows UAC 提示会阻止操作。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/computer-use.zh.md",
       "sourcePath": "docs/user/guide/computer-use.zh.md",
-      "blobSha": "23205fcd3532076394370128bc3ebe3260272d7c"
+      "blobSha": "dd55314c2b8b6e7f0dab341162e277d16abbc90d"
     },
     {
       "id": "F7",
-      "text": "从源码构建时 macOS 默认为 DSH Computer Use Dev.app 添加临时签名；重新编译导致代码哈希变化可能需重新授权。Windows 智能应用控制若拦截辅助程序，可选代码签名证书、关闭智能应用控制，或复用桌面端已签名辅助程序并配置 helperPath。",
+      "text": "从源码运行 DSH 时需先构建辅助程序（macOS 与 Windows 上 pnpm run build 包含该步；只重建辅助程序用 pnpm run build:native-cua 后重启 DSH）；开发构建默认给 DSH Computer Use Dev.app 添加临时签名，重新编译导致代码哈希变化可能需重新授权；Windows 智能应用控制若拦截辅助程序，可选代码签名证书、关闭智能应用控制，或复用桌面端已签名辅助程序并配置 helperPath。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/computer-use.zh.md",
       "sourcePath": "docs/user/guide/computer-use.zh.md",
-      "blobSha": "23205fcd3532076394370128bc3ebe3260272d7c"
+      "blobSha": "dd55314c2b8b6e7f0dab341162e277d16abbc90d"
     },
     {
       "id": "F8",
       "text": "自动电脑操作 MCP 服务器为 @deepseek-ai/dsh-cua-mcp，客户端通过 stdio 通信；提供 cua_get_api_reference、cua_run_code 与 cua_reset 三个工具，其中 cua_run_code 的 code 与 description 必填，timeoutMs 默认 120000、最大 600000。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use-mcp.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/computer-use-mcp.zh.md",
       "sourcePath": "docs/user/guide/computer-use-mcp.zh.md",
-      "blobSha": "8f2a5be97d01a1614478397ff658d5d0f24a2170"
+      "blobSha": "10b46872a0ac6dffe13696fbc8ce961e144706f4"
     },
     {
       "id": "F9",
-      "text": "MCP 环境变量 DSH_CUA_CONSENT 默认 elicit，无人值守时可设为 allow 自动批准本次连接中的所有应用访问请求；DSH_PERMISSION_MODE 默认 workspace-write，另有 read-only 与 danger-full-access。",
+      "text": "MCP 环境变量 DSH_CUA_CONSENT 默认 elicit，客户端会询问是否允许访问应用，智能体首次请求控制系统鼠标或键盘时另行询问；无人值守时可设为 allow 自动批准本次连接中的这两类请求；DSH_PERMISSION_MODE 默认 workspace-write，另有 read-only 与 danger-full-access。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use-mcp.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/computer-use-mcp.zh.md",
       "sourcePath": "docs/user/guide/computer-use-mcp.zh.md",
-      "blobSha": "8f2a5be97d01a1614478397ff658d5d0f24a2170"
+      "blobSha": "10b46872a0ac6dffe13696fbc8ce961e144706f4"
     },
     {
       "id": "F10",
       "text": "MCP 客户端示例使用 --profile cua-mcp，DSH_CUA_WORKSPACE 默认为 $DSH_HOME/cua-mcp/workspace 且必须绝对路径；第三方客户端配置仅作互操作示例，不代表 DeepSeek 的背书或支持。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/computer-use-mcp.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/computer-use-mcp.zh.md",
       "sourcePath": "docs/user/guide/computer-use-mcp.zh.md",
-      "blobSha": "8f2a5be97d01a1614478397ff658d5d0f24a2170"
+      "blobSha": "10b46872a0ac6dffe13696fbc8ce961e144706f4"
+    },
+    {
+      "id": "F11",
+      "text": "0.4.1-alpha.1 起自动电脑操作 Computer Use 支持在 Agent 预设维度开关，极简模式默认不提供。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-release",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.1"
+    },
+    {
+      "id": "F12",
+      "text": "0.4.0-alpha.2 起 Computer Use 操作说明改为按需通过 cua 技能加载，以减少系统提示词长度和上下文开销。",
+      "surface": "cross",
+      "version": "0.4.0-alpha.2",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-release",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.2"
     }
   ],
   "quickFacts": [
@@ -196,7 +225,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "label": "系统键鼠开关",
-      "value": "默认关闭",
+      "value": "默认开启",
       "factRef": "F4"
     },
     {
@@ -208,6 +237,11 @@ export const UNIT: CourseUnit = {
       "label": "timeoutMs",
       "value": "默认 120000 / 最大 600000",
       "factRef": "F8"
+    },
+    {
+      "label": "CUA 预设维度",
+      "value": "0.4.1-alpha.1 起可按智能体预设开关，极简模式默认不提供",
+      "factRef": "F11"
     }
   ],
   "doc": [
@@ -217,18 +251,21 @@ export const UNIT: CourseUnit = {
       "conclusionZh": "默认开启；macOS 需两项系统权限，Windows 只需保持桌面解锁。",
       "appliesLine": "macOS 14 及以上或 Windows 11 x64 的桌面会话。",
       "steps": [
-        "在侧栏插件的内置插件配置中确认自动电脑操作开关。",
+        "确认当前智能体预设与内置插件配置中的自动电脑操作开关。",
         "macOS 在插件详情页系统权限下依次申请并允许辅助功能与屏幕录制。",
         "Windows 保持桌面解锁，避免使用管理员权限运行的目标应用。"
       ],
       "boundaries": [
         "不支持 WSL。",
-        "macOS 或 Windows 锁屏、Windows UAC 提示会阻止操作。"
+        "macOS 或 Windows 锁屏、Windows UAC 提示会阻止操作。",
+        "0.4.1-alpha.1 起 CUA 可在 Agent 预设维度开关，极简模式默认不提供。"
       ],
       "factRefs": [
         "F1",
         "F2",
-        "F6"
+        "F6",
+        "F11",
+        "F12"
       ]
     },
     {
@@ -242,7 +279,7 @@ export const UNIT: CourseUnit = {
         "按任务时机需要调整实时预览、操作动画与系统键鼠三项偏好。"
       ],
       "boundaries": [
-        "允许请求使用系统鼠标和键盘默认关闭，开启后仍需当次会话授权。",
+        "系统键鼠开关默认开启，关闭后禁止这类请求，开启时仍按会话申请授权。",
         "部分系统应用不支持自动电脑操作。"
       ],
       "factRefs": [
@@ -261,7 +298,7 @@ export const UNIT: CourseUnit = {
         "调用 cua_get_api_reference、cua_run_code 与 cua_reset；按需要设置 timeoutMs。"
       ],
       "boundaries": [
-        "DSH_CUA_CONSENT=allow 会批准本次连接中的所有应用与键鼠访问请求。",
+        "DSH_CUA_CONSENT=allow 会批准本次连接中的应用访问与系统键鼠控制两类请求。",
         "第三方客户端配置仅作互操作示例。"
       ],
       "factRefs": [
@@ -589,12 +626,20 @@ export const UNIT: CourseUnit = {
       "factRefs": [
         "F6"
       ]
+    },
+    {
+      "symptom": "Windows ARM64 用 npm 安装包时找不到可用的 CUA 辅助程序",
+      "cause": "Windows npm 安装包只自带 x64 辅助程序。",
+      "firstStep": "在 Windows ARM64 上把 helperPath 指向 ARM64 构建产物后重启 DSH。",
+      "factRefs": [
+        "F6"
+      ]
     }
   ],
   "quiz": [
     {
-      "question": "是否必须使用 PTC 模式",
-      "answer": "PTC 模式可在同一段代码里操作应用并调用其他工具；其他模式提供 cua_run_code 与持久保留的 cua 对象。",
+      "question": "是否必须使用智能体模式？",
+      "answer": "需要配合其他工具操作已授权的应用时建议使用智能体模式；传统模式和极简模式会提供 cua_run_code 工具与持久保留的 cua 对象。",
       "factRefs": [
         "F5"
       ]
@@ -624,7 +669,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "允许请求使用系统鼠标和键盘的默认状态是什么？",
-      "answer": "默认关闭",
+      "answer": "默认开启；关闭后即可禁止这类请求，开启时智能体需要直接控制鼠标或键盘仍会按会话申请授权。",
       "factRefs": [
         "F4"
       ]
@@ -641,6 +686,13 @@ export const UNIT: CourseUnit = {
       "answer": "code 与 description",
       "factRefs": [
         "F8"
+      ]
+    },
+    {
+      "question": "0.4.1-alpha.1 里极简模式能用自动电脑操作吗？",
+      "answer": "不提供。0.4.1-alpha.1 起自动电脑操作支持在 Agent 预设维度开关，极简模式默认不提供。",
+      "factRefs": [
+        "F11"
       ]
     }
   ]

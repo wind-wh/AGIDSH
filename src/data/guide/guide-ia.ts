@@ -3,6 +3,8 @@
  * Wave 0 离线数据层：hubStatus 全部为 planned，未接入线上路由。
  */
 
+import { TROUBLES } from "../troubleshooting.ts";
+
 export type GuideSectionKey = "install" | "use" | "plugins" | "develop" | "arch" | "reference";
 
 export interface GuideHubRow {
@@ -51,8 +53,8 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
     "hubRows": [
       {
         "label": "Windows 桌面安装包版本",
-        "value": "0.3.0-rc.5（文件名 deepseek-harness-0.3.0-rc.5-win-x64.exe，约 312.8 MB）",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md"
+        "value": "0.4.0-rc.2（文件名 deepseek-harness-0.4.0-rc.2-win-x64.exe，约 298.8 MiB）",
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md"
       },
       {
         "label": "Windows 系统要求",
@@ -61,12 +63,12 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       },
       {
         "label": "macOS 安装包版本与要求",
-        "value": "0.3.0-rc.5 DMG（arm64，约 287.7 MB），要求 macOS 13 及以上",
+        "value": "0.4.0-rc.2 DMG（arm64，约 274.2 MiB），要求 macOS 13 及以上",
         "href": "/dsharness-guide/install/desktop-app/"
       },
       {
         "label": "Intel Mac 与 Linux 桌面包",
-        "value": "官网下载页标注 Intel Mac 暂不支持；Linux AppImage 固定 CDN 直链实测 404",
+        "value": "官网下载页标注 Intel Mac 暂不支持；Linux AppImage 已提供 x64 入口，0.4.0-rc.2 直链实测 HTTP 200（411,680,540 字节）",
         "href": "/dsharness-guide/install/desktop-app/"
       },
       {
@@ -76,12 +78,12 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       },
       {
         "label": "关于面板版本显示",
-        "value": "弹窗显示「版本 V0.3.0-rc.5」，不单独列出内核版本号",
+        "value": "弹窗显示「版本 V<版本号>」（大写 V），不单独列出内核版本号",
         "href": "/dsharness-guide/install/desktop-app/"
       },
       {
         "label": "设置内当前版本格式",
-        "value": "「版本与更新」卡片显示「当前版本：0.3.0-rc.5」，无字母前缀",
+        "value": "「版本与更新」卡片显示「当前版本：<版本号>」，无字母前缀",
         "href": "/dsharness-guide/install/desktop-app/"
       },
       {
@@ -107,7 +109,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       {
         "label": "桌面壳数据目录",
         "value": "Windows 位于 %APPDATA%\\@deepseek-ai\\dsh-desktop",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md"
       },
       {
         "label": "终端 dsh 命令来源",
@@ -142,7 +144,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       {
         "label": "卸载命令清理前置",
         "value": "已装终端命令时先在「管理 dsh 命令…」移除，再完全退出后卸载",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md"
       },
       {
         "label": "标准卸载数据保留",
@@ -420,7 +422,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       {
         "label": "package.json 补丁字段",
         "value": "声明 dsh.bundle.patch 指向补丁文件",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md"
       },
       {
         "label": "profile 级补丁文件",
@@ -430,7 +432,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       {
         "label": "profile patch 备份名",
         "value": "恢复操作改名形如 cordis.patch.yml.bak-<时间戳>",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md"
       },
       {
         "label": "首个插件入口",
@@ -495,22 +497,22 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       {
         "label": "凭据存放文件",
         "value": "默认凭据文件为 $DSH_HOME/.credentials.yaml，不提交进版本库",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md"
       },
       {
         "label": "凭据无效恢复备份",
         "value": "恢复重置将原凭据改名 .bak-<时间戳>，备份文件仍含旧密钥",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md"
       },
       {
         "label": "诊断日志保留份数",
         "value": "crash-*.log 日志目录只保留最新 10 份",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md"
       },
       {
         "label": "诊断日志内容边界",
         "value": "日志含最多 64 KiB Host stderr 尾部，分享前检查敏感信息",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md"
       },
       {
         "label": "共享目录与隔离",
@@ -519,8 +521,8 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       },
       {
         "label": "源码基准 commit",
-        "value": "桌面开发参照钉在 commit 42235f1263a2（dsh-v0.3.0-rc.5）",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md"
+        "value": "桌面端参照钉在 commit c66d0951286d（dsh-v0.4.1-alpha.1）",
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md"
       }
     ]
   },
@@ -551,7 +553,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       {
         "label": "单实例锁机制",
         "value": "桌面端请求单实例锁，二次启动触发聚焦已有窗口并退出新进程",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md"
       },
       {
         "label": "二次启动实测",
@@ -636,7 +638,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       {
         "label": "架构速查来源",
         "value": "源码地图与机制说明全部钉在固定 commit 核对",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md"
       }
     ]
   },
@@ -652,7 +654,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       {
         "label": "官方术语表来源",
         "value": "术语定义对齐官方 docs/glossary.zh.md 固定 commit",
-        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/glossary.zh.md"
+        "href": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/glossary.zh.md"
       },
       {
         "label": "「自定义插件索引」",
@@ -680,8 +682,8 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
         "href": "/dsharness-guide/reference/glossary/"
       },
       {
-        "label": "「标准模式」",
-        "value": "会话顶部运行模式下拉实机显示项",
+        "label": "「智能体模式」",
+        "value": "0.4.1-alpha.1 起会话模式名称，聊天与传统模式在高级设置单独开关",
         "href": "/dsharness-guide/reference/glossary/"
       },
       {
@@ -736,7 +738,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       },
       {
         "label": "桌面安装包精确字节数",
-        "value": "Win x64 安装包 312,752,944 字节（历史 HEAD 核对值）",
+        "value": "Win x64 313,306,880 字节；macOS arm64 287,481,255 字节；Linux AppImage 411,680,540 字节（0.4.0-rc.2）",
         "href": "https://www.deepseek.com/download/"
       },
       {
@@ -756,7 +758,7 @@ export const GUIDE_SECTIONS: GuideSectionDef[] = [
       },
       {
         "label": "排错指纹速查",
-        "value": "本站 26 条终端/Web 指纹与 D01–D05 桌面专题入口",
+        "value": `本站 ${TROUBLES.length} 条终端/Web 指纹与 D01–D05 桌面专题入口`,
         "href": "https://www.agidsh.com/troubleshooting/"
       }
     ]

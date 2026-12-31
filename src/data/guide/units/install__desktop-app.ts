@@ -473,6 +473,62 @@ export const UNIT: CourseUnit = {
       "sourceUrl": "https://www.agidsh.com/index.json",
       "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md",
       "imageKey": "discover-format-error"
+    },
+    {
+      "id": "F31",
+      "text": "Linux 桌面端使用 x64 AppImage，以普通用户权限直接运行；安装命令会创建 ~/.local/bin/dsh 且不修改 shell 启动文件，新终端找不到命令时需把 ~/.local/bin 加入 PATH。",
+      "surface": "desktop",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
+      "sourcePath": "apps/desktop/README.zh.md",
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
+    },
+    {
+      "id": "F32",
+      "text": "Linux 上的 dsh 命令通过 Bash 与 util-linux 的 setsid、setpriv --pdeathsig 挂载私有软链 launch 指向 AppImage；软链缺失时重启应用，移动或重命名文件后需从新位置启动一次，切换版本前先完全退出，删除文件前通过「管理 dsh 命令… → 移除」恢复原命令。",
+      "surface": "desktop",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
+      "sourcePath": "apps/desktop/README.zh.md",
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
+    },
+    {
+      "id": "F33",
+      "text": "Linux 与 Windows 的「关于 DeepSeek Harness」使用窗口内弹窗显示产品名称与当前版本，macOS 使用带应用图标的原生关于面板；Linux 缺少 zenity 或 kdialog 时目录选择自动改用浏览模式。",
+      "surface": "desktop",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
+      "sourcePath": "apps/desktop/README.zh.md",
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
+    },
+    {
+      "id": "F34",
+      "text": "Linux 欢迎页提供最小化与关闭按钮，工作区与 Windows 一样显示「应用」「编辑」菜单；settings.json 的 linuxTrayEnabled 默认 true，设为 false 后点 × 始终最小化，Dock 退出、Alt+F4、Ctrl+Q 与菜单退出均请求退出整个应用。",
+      "surface": "desktop",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
+      "sourcePath": "apps/desktop/README.zh.md",
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     }
   ],
   "quickFacts": [
@@ -503,6 +559,11 @@ export const UNIT: CourseUnit = {
     {
       "label": "卸载数据边界",
       "value": "标准卸载保留 ~/.dsh；官方彻底清理脚本会永久删除 ~/.dsh，切勿未备份执行"
+    },
+    {
+      "label": "Linux 桌面入口",
+      "value": "x64 AppImage；安装命令创建 ~/.local/bin/dsh",
+      "factRef": "F31"
     }
   ],
   "doc": [
@@ -831,6 +892,30 @@ export const UNIT: CourseUnit = {
         "F20",
         "F25",
         "F29"
+      ]
+    },
+    {
+      "id": "linux-desktop",
+      "heading": "Linux 桌面端：AppImage、dsh 命令与托盘行为",
+      "conclusionZh": "0.4.x 起官网提供 Linux x64 AppImage；安装命令写入 ~/.local/bin/dsh，窗口与托盘行为按 Linux 桌面规范单独实现。",
+      "appliesLine": "适用：Linux x64 桌面会话 · 版本 0.4.1-alpha.1",
+      "steps": [
+        "下载 x64 AppImage 后以普通用户权限运行；需要终端命令时按安装流程创建 ~/.local/bin/dsh，新终端找不到命令就把 ~/.local/bin 加入 PATH。",
+        "移动或重命名 AppImage 后，从新位置启动一次应用让命令软链自动更新；切换不同版本前先完全退出当前应用。",
+        "托盘图标已显示时点 × 会隐藏窗口，否则最小化；将 desktop/settings.json 的 linuxTrayEnabled 设为 false 并重启可让 × 始终最小化。",
+        "删除 AppImage 前先在「管理 dsh 命令… → 移除」恢复原命令；目录选择缺少 zenity 或 kdialog 时会自动使用浏览模式。",
+        "退出请用 Dock 退出、Alt+F4、Ctrl+Q 或菜单里的退出；有运行中任务或已挂定时提醒时会先弹出退出确认。"
+      ],
+      "boundaries": [
+        "Linux 的 dsh 命令依赖 Bash 与 util-linux；软链缺失时重启应用即可重建。",
+        "Linux 与 Windows 的「关于」为窗口内弹窗，macOS 为原生关于面板。",
+        "linuxTrayEnabled 默认 true，关闭后窗口不再隐藏到托盘而是最小化。"
+      ],
+      "factRefs": [
+        "F31",
+        "F32",
+        "F33",
+        "F34"
       ]
     }
   ],

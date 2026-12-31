@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
  * R-04 校验：排错手册 2.0 的结构性检查（文案口径由 validate:copy 负责）。
- *  - 26 条、id 唯一且 T01..T26 连续；5 个分类计数与 meta 一致
+ *  - 27 条、id 唯一且 T01..T27 连续；5 个分类计数与 meta 一致
  *  - 每条三件套：错误指纹（≥2 条）→ 恰好 3 步 → 怎么知道好了（fixedZh/fixedEn）
  *  - 标题保持问句（中文以「？」结尾、英文以 "?" 结尾）
  *  - 每条有 appliesTo / versionValidated / verifiedAt（YYYY-MM-DD）/ level / cause / rollback / ask
  *  - 来源级别：本站实跑 ≥12 条；非「本站实跑」必须写 sourceZh + sourceEn 出处（不得冒充实测）
- *  - TROUBLE_META：version 0.3.0-rc.4、含 v2.0 修订记录
+ *  - TROUBLE_META：version 0.3.0-rc.4、含 v2.1 / v2.0 修订记录
  * 用法：node scripts/validate-troubleshooting.mjs
  */
 import { TROUBLES, TROUBLE_META, TROUBLE_CATS } from "../src/data/troubleshooting.ts";
@@ -15,7 +15,7 @@ const errors = [];
 const ok = [];
 const err = (m) => errors.push(m);
 
-const EXPECTED = 26;
+const EXPECTED = 27;
 if (!Array.isArray(TROUBLES) || TROUBLES.length !== EXPECTED) err(`应恰有 ${EXPECTED} 条，实际 ${TROUBLES?.length || 0}`);
 else ok.push(`${TROUBLES.length} 条`);
 
@@ -80,6 +80,7 @@ if (counts.tested + counts.official + counts.experience !== TROUBLES.length) err
 if (!/^0\.3\.0-rc\.4/.test(TROUBLE_META.version || "")) err(`TROUBLE_META.version 应为 0.3.0-rc.4…，实际 ${TROUBLE_META.version}`);
 if (TROUBLE_META.verifiedAt !== "2026-12-23") err(`TROUBLE_META.verifiedAt 应为 2026-12-23，实际 ${TROUBLE_META.verifiedAt}`);
 if (!TROUBLE_META.revisions?.some((r) => r.version === "v2.0")) err("TROUBLE_META.revisions 缺 v2.0");
+if (!TROUBLE_META.revisions?.some((r) => r.version === "v2.1")) err("TROUBLE_META.revisions 缺 v2.1");
 if (!TROUBLE_META.revisions?.some((r) => r.version === "v1.0")) err("TROUBLE_META.revisions 缺 v1.0（历史保留）");
 
 const catSummary = Object.keys(byCat)

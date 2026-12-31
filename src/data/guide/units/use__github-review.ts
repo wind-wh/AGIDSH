@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "日常使用与外部工具",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,161 +22,161 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "GitHub 评审 overlay 为 dsh web 增加一个签名 GitHub 端点；当已配置仓库的 pull request 从 draft 变为 ready for review 时，规则在该仓库的 Web Workspace 下创建带标题的根 Session 并启动只读评审提示词。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/github-review.zh.md",
       "sourcePath": "docs/user/guide/github-review.zh.md",
-      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd"
+      "blobSha": "8ecb5459150df8afa899748d77eecbbfd85a3141"
     },
     {
       "id": "F2",
       "text": "前置条件包括可由 DSH 注册为 Web Workspace 的本地 checkout、通过 DSH_GITHUB_WEBHOOK_SECRET 凭据引用访问的高熵密钥、把单个公共 URL 转发到 loopback 的 TLS 反向代理或 tunnel，以及订阅 Pull requests 事件且 content type 为 application/json 的 GitHub webhook。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/github-review.zh.md",
       "sourcePath": "docs/user/guide/github-review.zh.md",
-      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd"
+      "blobSha": "8ecb5459150df8afa899748d77eecbbfd85a3141"
     },
     {
       "id": "F3",
       "text": "overlay 默认使用启动目录作为 Workspace 并监听 127.0.0.1:3081，可通过 DSH_GITHUB_REVIEW_WORKSPACE 与 DSH_GITHUB_WEBHOOK_PORT 覆盖；主 Web UI 与 /api 继续位于端口 3080。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/github-review.zh.md",
       "sourcePath": "docs/user/guide/github-review.zh.md",
-      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd"
+      "blobSha": "8ecb5459150df8afa899748d77eecbbfd85a3141"
     },
     {
       "id": "F4",
       "text": "需先安装 @deepseek-ai/dsh-webhook 与 @deepseek-ai/dsh-webhook-github 到 web profile，再用 --patch 指向随适配器发布的 github-review/cordis.yml；两个包不随 CLI 安装，也不出现在官方插件列表中。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/github-review.zh.md",
       "sourcePath": "docs/user/guide/github-review.zh.md",
-      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd"
+      "blobSha": "8ecb5459150df8afa899748d77eecbbfd85a3141"
     },
     {
       "id": "F5",
       "text": "overlay 在隔离 realm 中挂载第二个 WebServer，只注册 POST /github，其他路径均返回 404；示例规则模块需从 profile 的安装目录加载以解析该 profile 安装的 peer。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/github-review.zh.md",
       "sourcePath": "docs/user/guide/github-review.zh.md",
-      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd"
+      "blobSha": "8ecb5459150df8afa899748d77eecbbfd85a3141"
     },
     {
       "id": "F6",
       "text": "规则只接受来源 primary-github、仓库 deepseek-ai/deepseek-harness、事件 pull_request 与动作 ready_for_review；它把精确 head SHA 与选定 PR 字段传给评审提示词，把 JSON 标为不受信任的元数据，并禁止修改文件、分支、PR 或 GitHub 状态。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/github-review.zh.md",
       "sourcePath": "docs/user/guide/github-review.zh.md",
-      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd"
+      "blobSha": "8ecb5459150df8afa899748d77eecbbfd85a3141"
     },
     {
       "id": "F7",
-      "text": "Session 请求选择 standard agent preset 与 read-only permission preset；workspacePath 通过 WorkspaceRegistry.create() 规范化，首次匹配交付会在 Workspace 不存在时创建，后续交付复用它。",
+      "text": "Session 请求选择 standard agent preset 与 read-only permission preset；workspacePath 通过 WorkspaceRegistry.create() 规范化，首次匹配交付会在 Workspace 不存在时创建，后续交付复用它；若同一目录被多个 Workspace 使用则请求失败，此时改传 workspaceId 指定具体 Workspace。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/github-review.zh.md",
       "sourcePath": "docs/user/guide/github-review.zh.md",
-      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd"
+      "blobSha": "8ecb5459150df8afa899748d77eecbbfd85a3141"
     },
     {
       "id": "F8",
       "text": "HTTP 202 表示签名与 JSON 已被接受、规则调用已在内存中调度；它不表示规则已经匹配，也不表示已创建 Session，HTTP 响应刻意弱于 Agent 结果。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/github-review.zh.md",
       "sourcePath": "docs/user/guide/github-review.zh.md",
-      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd"
+      "blobSha": "8ecb5459150df8afa899748d77eecbbfd85a3141"
     },
     {
       "id": "F9",
       "text": "webhook runtime 不存储交付或执行状态；重复交付会运行规则并可能创建另一个 Session，崩溃会丢失尚未接纳提示词的规则调用。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/github-review.zh.md",
       "sourcePath": "docs/user/guide/github-review.zh.md",
-      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd"
+      "blobSha": "8ecb5459150df8afa899748d77eecbbfd85a3141"
     },
     {
       "id": "F10",
       "text": "webhook 密钥只验证入站 GitHub 数据，不会向规则代码或所创建 Agent 授予出站 GitHub 访问权；run() 是普通受信任 JavaScript，可查询内部策略服务或把仓库映射到不同本地路径。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/github-review.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/github-review.zh.md",
       "sourcePath": "docs/user/guide/github-review.zh.md",
-      "blobSha": "4ad240f91a92b7b72739be36f07dccd8996646bd"
+      "blobSha": "8ecb5459150df8afa899748d77eecbbfd85a3141"
     }
   ],
   "quickFacts": [
@@ -208,6 +209,11 @@ export const UNIT: CourseUnit = {
       "label": "密钥变量",
       "value": "DSH_GITHUB_WEBHOOK_SECRET",
       "factRef": "F2"
+    },
+    {
+      "label": "多 Workspace 同目录",
+      "value": "请求改用 workspaceId 指定具体 Workspace",
+      "factRef": "F7"
     }
   ],
   "doc": [
@@ -243,7 +249,8 @@ export const UNIT: CourseUnit = {
       ],
       "boundaries": [
         "禁止修改文件、分支、PR 或 GitHub 状态。",
-        "webhook 密钥不授予出站 GitHub 访问权。"
+        "webhook 密钥不授予出站 GitHub 访问权。",
+        "同一目录被多个 Workspace 使用时，会话请求需改传 workspaceId。"
       ],
       "factRefs": [
         "F6",

@@ -9,11 +9,12 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/develop/services-events/",
     "title": "服务提供与事件分发",
     "titleTag": "服务提供与事件分发 - AGIDSH",
-    "description": "依据 0.3.0-rc.5 服务与事件文档、Cordis 入门及本地 C4 取证，说明注入与 Service 提供、服务隔离与消失恢复、四种事件分发契约，以及 Cordis 事件与持久化会话事件的分层边界。",
+    "description": "依据 0.4.1-alpha.1 服务与事件文档、Cordis 入门及本地 C4 取证，说明注入与 Service 提供、服务隔离与消失恢复、四种事件分发契约，以及 Cordis 事件与持久化会话事件的分层边界。",
     "level": "B",
     "sectionTitleZh": "插件开发与生态",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "Harness 内置服务包括 tools、llm、agents，它们是挂载在 ctx 上的命名能力；插件声明 export const inject = ['tools'] 后，apply 执行时 ctx.tools 已就绪。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/service.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/service.zh.md",
       "sourcePath": "docs/user/develop/framework/service.zh.md",
       "blobSha": "b275c3d200fb50b1fab0e762d0154477c7ca4447"
     },
@@ -37,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "提供服务可用 Service 基类：export default class MetricsService extends Service { static inject = ['llm']; constructor(ctx) { super(ctx, 'metrics') } record(event, value) {} }；用 declare module '@deepseek-ai/cordis' 的 interface Context 声明合并补齐 ctx.metrics 类型。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/service.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/service.zh.md",
       "sourcePath": "docs/user/develop/framework/service.zh.md",
       "blobSha": "b275c3d200fb50b1fab0e762d0154477c7ca4447"
     },
@@ -53,15 +54,15 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "可选依赖不写 inject，改用 ctx.get('metrics') 在使用点做可选调用；若必需服务在运行期消失，依赖它的插件自动 dispose，服务恢复后自动重新加载。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/service.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/service.zh.md",
       "sourcePath": "docs/user/develop/framework/service.zh.md",
       "blobSha": "b275c3d200fb50b1fab0e762d0154477c7ca4447"
     },
@@ -69,95 +70,95 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "cordis.yml 支持服务隔离：cordis-plugin-group 设 group: true 与 isolate: { shell: true }，两组各自配置不同 timeoutMs 的 Bash 提供方，插件看到各自组内的实例。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/service.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/service.zh.md",
       "sourcePath": "docs/user/develop/framework/service.zh.md",
       "blobSha": "b275c3d200fb50b1fab0e762d0154477c7ca4447"
     },
     {
       "id": "F5",
-      "text": "Cordis 事件模式包括 emit 广播（同步忽略返回值）、bail 短路（首个非 null/false/undefined 返回值终止）、serial 顺序等待异步并在首个 bail 值终止、waterfall 流水线（监听器必须调用 next() 传递下游）。",
+      "text": "Cordis 事件模式包括 emit 广播（同步忽略返回值）、bail 短路（首个不是 null 或 undefined 的返回值终止）、serial 顺序等待异步并在首个 bail 值终止、waterfall 流水线（监听器必须调用 next() 传递下游）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/events.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/events.zh.md",
       "sourcePath": "docs/user/develop/framework/events.zh.md",
-      "blobSha": "e25f497105d9ce3b1f64e89facad5b5a6328e174"
+      "blobSha": "8fcba598a80d177a5d9dfd0ddbe0d5501b501ec9"
     },
     {
       "id": "F6",
       "text": "事件通过 TypeScript 声明合并获得类型安全：declare module '@deepseek-ai/cordis' { interface Events { 'my-plugin/ready': (payload: { id: string }) => void } }，声明合并不生成运行时接线。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/events.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/events.zh.md",
       "sourcePath": "docs/user/develop/framework/events.zh.md",
-      "blobSha": "e25f497105d9ce3b1f64e89facad5b5a6328e174"
+      "blobSha": "8fcba598a80d177a5d9dfd0ddbe0d5501b501ec9"
     },
     {
       "id": "F7",
-      "text": "Cordis 事件遵循 namespace/action 命名，例如 agent/pre-step、agent/request-error、tools/result、session/event；turn/*、step/*、tool/call、tool/result 与 compaction/* 是持久化会话事件类型，观察它们要监听 session/event 并检查 event.type。",
+      "text": "Cordis 事件遵循 namespace/action 命名，例如 agent/pre-step、agent/request-finish、tools/result、session/event；turn/*、step/*、tool/call、tool/result 与 compaction/* 是持久化会话事件类型，观察它们要监听 session/event 并检查 event.type。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/events.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/events.zh.md",
       "sourcePath": "docs/user/develop/framework/events.zh.md",
-      "blobSha": "e25f497105d9ce3b1f64e89facad5b5a6328e174"
+      "blobSha": "8fcba598a80d177a5d9dfd0ddbe0d5501b501ec9"
     },
     {
       "id": "F8",
       "text": "官方日志插件示例 ctx.on('tools/result', (exec, result)) 打印工具名与参数，并将 result.content 中 type 为 text 的块拼接截取前 100 字符；ctx.on 监听器也是 effect，插件卸载时自动移除。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/events.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/events.zh.md",
       "sourcePath": "docs/user/develop/framework/events.zh.md",
-      "blobSha": "e25f497105d9ce3b1f64e89facad5b5a6328e174"
+      "blobSha": "8fcba598a80d177a5d9dfd0ddbe0d5501b501ec9"
     },
     {
       "id": "F9",
       "text": "Cordis 入门给出五个核心概念与分发模式表：emit 与 bail 不 await，parallel 并发 await 无返回值，serial 按序 await 有返回值，waterfall 不 await 有返回值；分发模式是事件公开约定的一部分。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -165,15 +166,15 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "ctx.waterfall 是环绕中间件，监听器接收 (...args, next)，调用 next() 执行下游并包装返回值，不调用即短路；仅当监听器必须在普通注册之前运行时才使用 prepend: true。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -197,17 +198,17 @@ export const UNIT: CourseUnit = {
       "id": "F12",
       "text": "ctx.emit 同步分发且忽略返回值，当轮到某监听器时仍注册的监听器都会执行，同步错误最终合并为 AggregateError 抛出；ctx.serial 依次等待监听器直到首个 bail 值。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-api/events.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-api/events.zh.md",
       "sourcePath": "docs/cordis-api/events.zh.md",
-      "blobSha": "1810841767f235aed22a27c7ce0a349ef74d8594"
+      "blobSha": "8f8827fe408adbed27526144a57a5831dd101f50"
     }
   ],
   "quickFacts": [
@@ -257,7 +258,7 @@ export const UNIT: CourseUnit = {
       "id": "provide-consume",
       "heading": "服务的提供、注入与隔离",
       "conclusionZh": "服务是 ctx 上的命名能力，inject 表达必需依赖，isolate 允许同一服务名在不同插件组指向不同实例。",
-      "appliesLine": "适用：0.3.0-rc.5 插件间能力调用与分组隔离",
+      "appliesLine": "适用：0.4.1-alpha.1 插件间能力调用与分组隔离",
       "steps": [
         "先用 export const inject = ['tools'] 消费已有服务，apply 中直接使用 ctx.tools。",
         "对外提供服务时用 Service 子类，在构造函数调用 super(ctx, 'metrics')，并用 declare module 补齐 Context 类型。",
@@ -287,7 +288,7 @@ export const UNIT: CourseUnit = {
       "appliesLine": "适用：扩展点、策略判定与流水线加工",
       "steps": [
         "观察型扩展用 ctx.emit 与 ctx.on，返回值被忽略。",
-        "裁决型扩展用 ctx.bail（同步）或 ctx.serial（异步等待），首个非 null/false/undefined 返回值终止后续监听器。",
+        "裁决型扩展用 ctx.bail（同步）或 ctx.serial（异步等待），首个不是 null 或 undefined 的返回值终止后续监听器。",
         "包装型扩展用 ctx.waterfall，监听器必须调用 next()，否则短路整个流水线。"
       ],
       "boundaries": [
@@ -483,8 +484,8 @@ export const UNIT: CourseUnit = {
               "async": "sync"
             },
             "available": true,
-            "resultZh": "ctx.bail 顺序执行，首个非 null/false/undefined 返回值终止。",
-            "actionZh": "放行时返回 null、false 或 undefined。",
+            "resultZh": "ctx.bail 顺序执行，首个不是 null 或 undefined 的返回值终止。",
+            "actionZh": "放行时返回 null 或 undefined。",
             "factRef": "F5"
           },
           {

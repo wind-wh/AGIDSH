@@ -1,5 +1,5 @@
 /**
- * 排错手册 v2.0：26 条版本化「报错 → 处理」。
+ * 排错手册 v2.1：27 条版本化「报错 → 处理」。
  * 每条统一三件套：错误指纹（原始报错关键字 / 现象）→ 3 步处理 → 怎么知道好了；标题保持问句。
  * 每条挂版本区间（appliesTo / versionValidated）、来源级别（官方 / 本站实跑 / 经验）与最后验证日期；
  * 非「本站实跑」条目必须写 sourceZh / sourceEn 出处，不得冒充实测。
@@ -44,11 +44,17 @@ export interface TroubleEntry {
 export const TROUBLE_META = {
 	version: "0.3.0-rc.4",
 	verifiedAt: "2026-12-23",
-	updatedAt: "2026-12-23",
+	updatedAt: "2026-12-31",
 	source: "本站实跑记录（rc.4 / rc.3 / 0.4.28）+ 官方文档 / --help + 二手来源（逐条标出处）",
 	sourceEn: "Our own runs (rc.4 / rc.3 / 0.4.28) + official docs / --help + secondhand sources (attributed per entry)",
 	verifiedBy: "AGIDSH 编辑部",
 	revisions: [
+		{
+			date: "2026-12-31",
+			version: "v2.1",
+			zh: "26 → 27 条：新增 T27 桌面端凭据文档被拒绝的恢复与重置流程（0.4.x 官方文档）；既有条目验证版本保持不变，未在 0.4.x 复跑。",
+			en: "26 → 27 entries: added T27 for the desktop credential-document-rejection recovery and reset flow (0.4.x official docs); existing entries keep their original validation versions and were not re-run on 0.4.x.",
+		},
 		{
 			date: "2026-12-23",
 			version: "v2.0",
@@ -755,5 +761,33 @@ export const TROUBLES: TroubleEntry[] = [
 		rollbackZh: "改回开关即可；关闭动作未单独复测（实测只覆盖「默认开启」这一事实）。",
 		rollbackEn: "Flip the switches back; turning them off was not separately re-tested (our run only verified the default-on state).",
 		ask: "DeepSeek Harness 插件默认开了匿名遥测和手机远程入口，怎么关？",
+	},
+	{
+		id: "T27",
+		cat: "install",
+		titleZh: "桌面端启动提示凭据文档被拒绝怎么办？",
+		titleEn: "Desktop startup says the credentials document was rejected?",
+		fingerprints: ["凭据文档被拒绝", "重置并重启", "显示凭据文件", "获取诊断报告", "凭据提供方", ".credentials.yaml"],
+		symptomZh: "桌面端启动失败并弹出原生恢复对话框，提示凭据提供方拒绝了它的文档，只提供「重置并重启」「显示凭据文件」「获取诊断报告」「退出」四个按钮。",
+		symptomEn: "Desktop startup fails with a native recovery dialog saying the credential provider rejected its document, offering only Reset and Restart, Show Credentials File, Get Diagnostic Report and Quit.",
+		err: "凭据提供方拒绝其文档（$DSH_HOME/.credentials.yaml）",
+		appliesTo: "0.4.0-rc.2 / 0.4.1-alpha.1 桌面端（官方文档）",
+		versionValidated: "未复现",
+		level: "official",
+		verifiedAt: "2026-12-31",
+		sourceZh: "官方桌面端文档与诊断文档（提交 c66d095，2026-12-31 核对；本站未实机复现）",
+		sourceEn: "Official desktop and diagnostics docs (commit c66d095, checked 2026-12-31; not reproduced on our machines)",
+		causeZh: "凭据提供方是 required 启动条目，它无法激活时 Host 停止启动；常见原因是 $DSH_HOME/.credentials.yaml 的格式、分区或条目名称不符合语法，或文件权限不满足要求（例如可被属主之外读取）。",
+		causeEn: "The credential provider is a required startup entry, so Host stops booting when it cannot activate; typical causes are a credentials document with invalid YAML syntax, section or entry names, or permissions that allow reads by other users.",
+		steps: [
+			{ zh: "对话框只显示文档路径和本地化原因（位置、分区或条目名，不显示凭据值），没有普通重启和插件操作；先点「显示凭据文件」在文件管理器中定位它。", en: "The dialog shows the document path and localized reason (location, section or entry name — never values) and offers no plain Restart or plugin action; click Show Credentials File to locate it." },
+			{ zh: "能手动修时，修正语法或权限（例如 chmod 600）后点「退出」再重新打开应用。", en: "If you can fix it by hand, repair the syntax or permissions (e.g. chmod 600), click Quit, then reopen the app.", code: "chmod 600 \"$DSH_HOME/.credentials.yaml\"" },
+			{ zh: "想自动处理时点「重置并重启」并在确认框点「确认」：Desktop 在写锁内把文档改名为 <name>.bak-<时间戳> 后重启，下次以空凭据启动；重置只影响凭据，任务、会话、设置和插件状态不变，需要排查时点「获取诊断报告」把保存的崩溃报告作为工单附件。", en: "To automate it, click Reset and Restart and confirm: Desktop renames the document to <name>.bak-<timestamp> under the write lock and restarts with empty credentials. A reset only affects credentials — tasks, sessions, settings and plugin state stay intact; click Get Diagnostic Report to attach the saved crash report to a support ticket." },
+		],
+		fixedZh: "应用正常启动进入欢迎页或工作区；重置后欢迎页提示一次凭据已重置，可重新填写；登录失效时页面显示本地化提示。",
+		fixedEn: "The app boots to the Welcome screen or workspace; after a reset Welcome mentions once that credentials were reset and you can enter them again.",
+		rollbackZh: "重置只把原文档改名备份；把 <name>.bak-<时间戳> 改回原名并重启即可恢复原凭据。备份里保留全部已保存凭据，确认不再需要后请自行删除。",
+		rollbackEn: "A reset renames the document instead of deleting it; rename <name>.bak-<timestamp> back and restart to restore the old credentials. The backup keeps all saved credentials, so delete it yourself once no longer needed.",
+		ask: "DeepSeek Harness 桌面端启动失败，弹窗说凭据文档被拒绝，怎么处理？",
 	},
 ];

@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -69,193 +70,193 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "dsh web 子命令帮助由官方脚本 scripts/gen-cli-help.ts 自动生成，官方仓库用 pnpm run verify-cli-help 校验其与当前命令一致。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F5",
       "text": "--port <port> 指定监听端口，传 --port 0 时由操作系统自动选择一个空闲端口。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F6",
       "text": "--host <host> 要求绑定本地接口的具体 IPv4 或 IPv6 字面量地址，通配地址（如 0.0.0.0）会被拒绝。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F7",
       "text": "--public-url <url> 设置在打印地址、打开的页面、运行时上下文与 DSH_WEB_URL 中展示的 HTTP(S) 根 URL，官方注明它本身不授予任何信任。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F8",
       "text": "--trusted-host <authority...> 用于添加 /api 浏览器信任边界额外接受的 authority（host 或 host:port），该参数可以重复使用。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F9",
       "text": "在 Web 服务启用 HTTPS 时，--tls-cert <file>（PEM 证书链）必须与 --tls-key <file>（未加密 PEM 私钥）成对提供。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F10",
       "text": "启动器用法中 dsh web 等价于 dsh --profile web，--profile <name> 指定 $DSH_HOME/profiles 下要启动的 profile；未指定时使用 profile 组合出的主机与端口。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F11",
       "text": "dsh 启动器支持 --dump-config（打印组合后的 profile 配置树并退出）、--dump-default-config（不含用户层与 --patch 层）和 --dump-config-schema（打印配置 JSON Schema）等只读诊断选项。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F12",
       "text": "--patch <path> 用于在 profile 层之后叠加额外的补丁清单文件，该选项可重复传入多次。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F13",
       "text": "Web UI 服务进程会把启动时所在的目录作为默认文件系统位置；全新的 Web UI 默认不选中任何工作区，需要用户手动添加并选中。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/index.zh.md",
       "sourcePath": "docs/user/guide/index.zh.md",
-      "blobSha": "5d3fa1445e4f2fd71ab2ebf3446e17681902995a"
+      "blobSha": "8174c1bc7df17b050e6716b1e1d7dd0bae7ce4a8"
     },
     {
       "id": "F14",
       "text": "首次使用 Web UI 的顺序为：设置 → 模型填入 DeepSeek API 密钥保存（立即生效）→ 点「选择工作区」添加目录 → 选中工作区后输入框才可用。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/index.zh.md",
       "sourcePath": "docs/user/guide/index.zh.md",
-      "blobSha": "5d3fa1445e4f2fd71ab2ebf3446e17681902995a"
+      "blobSha": "8174c1bc7df17b050e6716b1e1d7dd0bae7ce4a8"
     },
     {
       "id": "F15",
       "text": "选中工作区并发送任务后，Agent 可读取和编辑工作区文件、运行命令、委派工作并维护计划；若当前权限策略要求审批，Web UI 会先弹出询问。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/index.zh.md",
       "sourcePath": "docs/user/guide/index.zh.md",
-      "blobSha": "5d3fa1445e4f2fd71ab2ebf3446e17681902995a"
+      "blobSha": "8174c1bc7df17b050e6716b1e1d7dd0bae7ce4a8"
     },
     {
       "id": "F16",
@@ -304,6 +305,54 @@ export const UNIT: CourseUnit = {
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
+    },
+    {
+      "id": "F19",
+      "text": "工作区在侧边栏中把会话归为一组；添加的文件夹已经是某个工作区的主目录时会直接打开那个工作区；删除工作区会保留它的文件夹和它的会话。",
+      "surface": "web-cli",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/index.zh.md",
+      "sourcePath": "docs/user/guide/index.zh.md",
+      "blobSha": "8174c1bc7df17b050e6716b1e1d7dd0bae7ce4a8"
+    },
+    {
+      "id": "F20",
+      "text": "工作区有一个或多个文件夹，第一个是主目录，新会话从这里开始；在 workspace-write 权限模式下 Agent 也能修改其余文件夹中的文件。可在侧边栏工作区菜单或会话面板「环境」分栏点「编辑工作区…」添加、移除文件夹或「设为主目录」，工作区至少保留一个文件夹；保存后该工作区全部会话（含已有会话）在下一轮开始时采用新的文件夹，保存被拒绝时对话框保持打开并说明原因。",
+      "surface": "web-cli",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/index.zh.md",
+      "sourcePath": "docs/user/guide/index.zh.md",
+      "blobSha": "8174c1bc7df17b050e6716b1e1d7dd0bae7ce4a8"
+    },
+    {
+      "id": "F21",
+      "text": "文件夹在那台电脑上不存在或不是文件夹时，「编辑工作区」对话框与「环境」分栏显示「不可用」标签，且不能设为主目录；「环境」分栏第一行显示会话创建时所在的主目录，工作区还有其余文件夹时显示数量（如 +2）并可点开列出，其余文件夹有不可用项时数量变黄并自动展开；文件树、@ 文件引用与 Git 面板只显示工作目录。",
+      "surface": "web-cli",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/index.zh.md",
+      "sourcePath": "docs/user/guide/index.zh.md",
+      "blobSha": "8174c1bc7df17b050e6716b1e1d7dd0bae7ce4a8"
     }
   ],
   "quickFacts": [
@@ -476,6 +525,28 @@ export const UNIT: CourseUnit = {
         "F17",
         "F18",
         "F16"
+      ]
+    },
+    {
+      "id": "workspace-folders",
+      "heading": "工作区多文件夹与编辑工作区",
+      "conclusionZh": "0.4.x 起一个工作区可包含多个文件夹：主目录决定新会话起点，其余文件夹在 workspace-write 下也可被 Agent 修改，修改会在下一轮生效。",
+      "appliesLine": "适用：Web UI 与桌面客户端 cross · 版本 0.4.1-alpha.1",
+      "steps": [
+        "在侧边栏选中工作区后发送任务；添加的文件夹已是某个工作区主目录时会直接打开那个工作区。",
+        "编辑文件夹：侧边栏工作区菜单或会话「环境」分栏第一行的「编辑工作区…」，添加或移除文件夹，或把某个文件夹「设为主目录」，至少保留一个文件夹。",
+        "保存后不会立刻改变正在进行的会话：该工作区所有会话在下一轮开始时改用新文件夹；保存被拒绝时对话框保留并说明原因。",
+        "查看主目录与其余文件夹：「环境」分栏第一行显示会话主目录，其余文件夹显示数量（如 +2），点开可列出；文件树、@ 引用与 Git 面板只显示工作目录。"
+      ],
+      "boundaries": [
+        "工作区至少保留一个文件夹；不存在或不是文件夹的目录显示「不可用」且不能设为主目录。",
+        "删除工作区会保留它的文件夹和其中的会话。",
+        "其余文件夹中有不可用项时数量变黄并自动展开列表。"
+      ],
+      "factRefs": [
+        "F19",
+        "F20",
+        "F21"
       ]
     }
   ],
@@ -1046,6 +1117,13 @@ export const UNIT: CourseUnit = {
       "factRefs": [
         "F4",
         "F18"
+      ]
+    },
+    {
+      "question": "一个工作区可以放多个文件夹吗？改了之后旧会话怎么办？",
+      "answer": "可以。工作区有一个或多个文件夹，第一个是主目录，新会话从主目录开始，workspace-write 下 Agent 也能修改其余文件夹。修改后所有会话（包括已有会话）在下一轮开始时采用新文件夹；工作区至少保留一个文件夹。",
+      "factRefs": [
+        "F20"
       ]
     }
   ]

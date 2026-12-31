@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "运行机制与架构",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,159 +22,159 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "扩展实操手册收录 harness 扩展的参考模式，代码片段省略 import 与辅助实现，无法直接复制运行；具体编写路径由包检查清单、工具教程、工具参考、系统消息指南、适配器指南与 Session 格式版本教程分别承载。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     },
     {
       "id": "F2",
       "text": "工具在 ctx.tools 上注册；defineTool 是带注解的类型化辅助函数，提供类型化 execute 参数、结果构造与 run_in_background 模式；ctx.tools.register() 也直接接受原始 JSON Schema ToolDefinition。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     },
     {
       "id": "F3",
       "text": "钩子插件拦截 tools/pre-execute 并返回类型化决策以允许或拒绝调用；沙箱、权限与 plan-mode 插件均可使用该扩展点，原生钩子是在拦截点上运行的普通 Cordis 插件。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     },
     {
       "id": "F4",
       "text": "扩展点选择规则：tools/pre-execute 是可重排策略层，单调最终拒绝用 ctx.tools.guard()，包裹分发生命周期用 tools/execute，显式结果变换用 tools/post-execute，不可变最终结果观察用 tools/result。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     },
     {
       "id": "F5",
       "text": "UI 插件把持久 session/event 记录与瞬态 agent/assistant-stream 帧组合，并通过 agent.followup() 与 agent.steer() 驱动输入；向 Web Client 贡献业务行需注册 ConversationNodeDefinition 与 keyed Chat renderer。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     },
     {
       "id": "F6",
       "text": "协议驱动把协议对端接入 ctx.agents；stdio 驱动拥有 stdout，通过工厂创建或恢复 agent 并把协议请求映射为 followup() 或 cancel()，底层提示词请求返回持久入队回执，AgentHandle.dispose() 用于停稳。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     },
     {
       "id": "F7",
-      "text": "功能→机制映射覆盖钩子、/goal、/loop、动态工作流、上下文压缩、AGENTS.md、内置工具、ToolSearch、工具指标、沙箱、权限、Plan mode、subagent、MCP、skill、记忆、定时、UI、模型适配器与插件热重载。",
+      "text": "功能→机制映射覆盖钩子、/goal、/loop、上下文压缩、AGENTS.md、内置工具、ToolSearch、工具指标、沙箱、权限、Plan mode、subagent、MCP、skill、记忆、定时、UI、模型适配器与插件热重载。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     },
     {
       "id": "F8",
       "text": "系统提示词可配置性通过 ctx.systemPrompt.section() 支持排序与作用域局部覆盖；ToolSearch 通过替换作用域化的 ctx.tools.restrict() 注册保持展示、查找与执行对齐。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     },
     {
       "id": "F9",
-      "text": "自动压力检查运行在串行 agent/pre-step，标准溢出恢复运行在 agent/request-error，手动调用方使用同一个压缩服务；模型适配器通过 registerAdapter 注册 LlmAdapter 子类。",
+      "text": "自动压力检查运行在串行 agent/pre-step，标准溢出恢复运行在 agent/request-finish，手动调用方使用同一个压缩服务；模型适配器通过 registerAdapter 注册 LlmAdapter 子类。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     },
     {
       "id": "F10",
       "text": "添加 workspace 包的逐文件清单包含 package.json、tsconfig.json、src/index.ts、locale/en.json、locale/zh.json 与 README.md；packages/<group>/<pkg>/ 目录结构由包分组承载。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-package.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/adding-a-package.zh.md",
       "sourcePath": "docs/cookbook/adding-a-package.zh.md",
       "blobSha": "7d1ac03e9c860a420181b827147753c6fd5885e6"
     },
@@ -181,15 +182,15 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "package.json 不变式由 pnpm run constraints 强制执行：private: true、version 与根一致、type: module、@deepseek-ai/cordis 同时出现在 peerDependencies 与 devDependencies 同范围，@deepseek-ai/schemastery 位于 dependencies。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-package.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/adding-a-package.zh.md",
       "sourcePath": "docs/cookbook/adding-a-package.zh.md",
       "blobSha": "7d1ac03e9c860a420181b827147753c6fd5885e6"
     },
@@ -197,15 +198,15 @@ export const UNIT: CourseUnit = {
       "id": "F12",
       "text": "包内相对导入在源码中使用显式 .ts 后缀，编译器在输出 JS 中重写为 .js，在声明文件中保留 .ts 后缀；根配置通过 pnpm run gen-tsconfig-paths 重新生成显式工作区 paths 映射。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-package.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/adding-a-package.zh.md",
       "sourcePath": "docs/cookbook/adding-a-package.zh.md",
       "blobSha": "7d1ac03e9c860a420181b827147753c6fd5885e6"
     },
@@ -213,15 +214,15 @@ export const UNIT: CourseUnit = {
       "id": "F13",
       "text": "新增可替换能力时当 Service Definition、Service Provider 与 Consumer 角色需独立演进应拆分到不同包；类角色与 ctx key 的单复数须一致，单一用途插件保持为一个包。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-package.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/adding-a-package.zh.md",
       "sourcePath": "docs/cookbook/adding-a-package.zh.md",
       "blobSha": "7d1ac03e9c860a420181b827147753c6fd5885e6"
     },
@@ -229,15 +230,15 @@ export const UNIT: CourseUnit = {
       "id": "F14",
       "text": "包 README 须按规范序列包含 Model Experience 的 Request context and condition、Token effect、KV Cache effect 与 Known Limitations and Deferred Work 章节，验证器强制执行所需结构。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-package.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/adding-a-package.zh.md",
       "sourcePath": "docs/cookbook/adding-a-package.zh.md",
       "blobSha": "7d1ac03e9c860a420181b827147753c6fd5885e6"
     }
@@ -287,7 +288,7 @@ export const UNIT: CourseUnit = {
       ],
       "boundaries": [
         "手册片段省略 import 与辅助实现，不能直接复制运行。",
-        "system-prompt/assemble 返回值具有权威性，监听器须保留活跃 PTC mode 与结构化输出协议。"
+        "system-prompt/assemble 返回值具有权威性，监听器须保留当前 PTC mode 的贡献。"
       ],
       "factRefs": [
         "F1",
@@ -737,7 +738,7 @@ export const UNIT: CourseUnit = {
   "quiz": [
     {
       "question": "system-prompt/assemble 监听器需要注意什么",
-      "answer": "其返回的装配结果具有权威性，监听器须保留活跃 PTC mode 与结构化输出协议贡献。",
+      "answer": "其返回的装配结果具有权威性，监听器须保留当前 PTC mode 的贡献。",
       "factRefs": [
         "F8"
       ]

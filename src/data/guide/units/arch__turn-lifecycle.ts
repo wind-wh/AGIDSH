@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "A",
     "sectionTitleZh": "运行机制与架构",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,225 +22,225 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "一个步骤是一次模型请求加上它调用的工具；一个轮次包含零个或多个步骤，在领取首条输入之前打开，并在不再欠下任何工作时关闭。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F2",
       "text": "turn/*、step/*、system/message、user/message、assistant/message、assistant/attempt 与 tool/* 是持久会话事件；其余是分属三个事件域的实时扩展点。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F3",
       "text": "followup(content) 发出 agent/inbox/spliced 与 agent/inbox/inserted，排队工作唤醒驱动器后先记录 agent/status running，再写入 turn/start。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F4",
       "text": "驱动器领取待处理的下一步输入与一条排队消息，发出 agent/inbox/spliced 纯删除与 agent/inbox/claimed，并把根的条目捕获为该步骤的 ToolStep。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F5",
       "text": "system-prompt/assemble 是携带 ToolStep 的 waterfall；随后 agent/pre-step waterfall 返回权威的 reject 或 enter(messages) 决策，若被拒绝、首批为空或 pre-step 失败，已领取批次仍被移除且已打开轮次不消耗步骤。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F6",
       "text": "接纳并写入 step/start 后，agent/request waterfall 调整控制参数，prepareCall(config, signal) 绑定适配器；任一异步阶段取消都不提交系统候选与已接纳用户消息。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F7",
       "text": "同步准入阶段按序写入 system/message、逐条 user/message，以及按需写入 request/header 与 request/context；随后从日志派生并冻结模型历史。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F8",
       "text": "绑定后的 prepareCall 经 llm/stream waterfall 发送，产生 StreamChunk* 与进程本地 agent/assistant-stream chunk*；最终发出 assistant/message 或 assistant/attempt 与 committed end 帧。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F9",
-      "text": "assistant/message 记录每次成功提供方调用并嵌入精确紧凑带时间 stream，空内容不进入派生历史；失败、重试、取消或 stream error attempt 到达 settlement 且无 surface message 时记录为 assistant/attempt。",
+      "text": "assistant/message 记录每次没有被 agent/request-finish 监听器重试的成功提供方调用，并嵌入精确紧凑带时间 stream，空内容不进入派生历史；失败、重试、取消或 stream error attempt 到达 settlement 且无 surface message 时记录为 assistant/attempt。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F10",
-      "text": "失败路径进入 agent/request-error waterfall，返回重试动作或保留原始错误；重试在仍打开的步骤内准备并协调同一已渲染组装结果，不重复 pre-step 或用户消息准入。",
+      "text": "请求结算时进入 agent/request-finish waterfall，监听器可返回重试动作或保留默认结局；重试在仍打开的步骤内准备并协调同一已渲染组装结果，不重复 pre-step 或用户消息准入，未重试的失败请求以原始错误结束该步骤。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F11",
       "text": "工具调用按 executionMode 分类，经有序 pre、并发 execute、有序 post 的流水线执行，分别记录 tool/call 与 tool/result；步骤以 step/end 结束。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F12",
       "text": "自然停止且下一步收件箱为空时，agent/turn-stopping 作为 serial 终态检查点运行，没有 next()；若仍有下一步输入则领取并再次经过 agent/pre-step。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F13",
-      "text": "最后写入 turn/end 并发出 agent/status idle；dsh-compaction-basic 在派生请求前通过 agent/pre-step 处理压力，agent/request-error 仅用于规范的上下文溢出。",
+      "text": "最后写入 turn/end 并发出 agent/status idle；dsh-compaction-basic 在派生请求前通过 agent/pre-step 处理压力，agent/request-finish 仅用于规范的上下文溢出。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     },
     {
       "id": "F14",
       "text": "需要可回放 transcript 数据的 SDK 用户消费 session/event；agent/* 用于队列与状态、提示词拦截、请求构造、steering、继续执行与错误处理的实时协调。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/agent-lifecycle.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/agent-lifecycle.zh.md",
       "sourcePath": "docs/agent-lifecycle.zh.md",
-      "blobSha": "badb0cc62db386e54aa4d28de813a4488303a478"
+      "blobSha": "cbb631081d0dd1f473c6e5413d12cf2440f45fc2"
     }
   ],
   "quickFacts": [
@@ -323,10 +324,10 @@ export const UNIT: CourseUnit = {
       "steps": [
         "在 step/start 后经 agent/request 调整控制参数并 prepareCall。",
         "同步准入写入 system/message 与 user/message，再从日志派生冻结历史。",
-        "失败时进入 agent/request-error waterfall，决定重试或保留错误。"
+        "结算时进入 agent/request-finish waterfall，决定重试或保留默认结局。"
       ],
       "boundaries": [
-        "压缩在派生请求前通过 agent/pre-step 处理压力，agent/request-error 仅用于规范的上下文溢出。",
+        "压缩在派生请求前通过 agent/pre-step 处理压力，agent/request-finish 仅用于规范的上下文溢出。",
         "重试不重复 pre-step 或用户消息准入。"
       ],
       "factRefs": [
@@ -597,7 +598,7 @@ export const UNIT: CourseUnit = {
             "label": "扩展点",
             "options": [
               "agent/pre-step",
-              "agent/request-error",
+              "agent/request-finish",
               "agent/turn-stopping",
               "tools/pre-execute"
             ]
@@ -649,12 +650,12 @@ export const UNIT: CourseUnit = {
           {
             "id": "tr4",
             "when": {
-              "evt": "agent/request-error",
+              "evt": "agent/request-finish",
               "act": "调用 next / 返回决策"
             },
             "available": true,
-            "resultZh": "waterfall 返回重试动作或保留原始错误。",
-            "actionZh": "在打开步骤内重试同一渲染组装结果。",
+            "resultZh": "waterfall 返回重试动作或保留默认结局。",
+            "actionZh": "在打开步骤内重试同一渲染组装结果；不重试时保留默认结局。",
             "factRef": "F10"
           },
           {
@@ -703,7 +704,7 @@ export const UNIT: CourseUnit = {
           {
             "id": "tc1",
             "title": "流式请求失败后重试",
-            "symptom": "agent/request-error 被触发。",
+            "symptom": "agent/request-finish 被触发。",
             "factRef": "F10",
             "options": [
               {
@@ -1191,7 +1192,7 @@ export const UNIT: CourseUnit = {
     {
       "symptom": "在 waterfall 监听中未调用 next() 导致下游不执行",
       "cause": "仅做观察或包装的监听器直接返回而未委托。",
-      "firstStep": "在 agent/pre-step、agent/request、llm/stream 与 tools/* 监听中调用 next()；仅策略监听拥有短路决策权。",
+      "firstStep": "在 agent/pre-step、agent/request、agent/request-finish、llm/stream 与 tools/* 监听中调用 next()；仅策略监听拥有短路决策权。",
       "factRefs": [
         "F5",
         "F8"
@@ -1208,7 +1209,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "上下文压缩挂在哪个扩展点",
-      "answer": "dsh-compaction-basic 在派生请求前通过 agent/pre-step 处理压力，agent/request-error 仅用于规范的上下文溢出。",
+      "answer": "dsh-compaction-basic 在派生请求前通过 agent/pre-step 处理压力，agent/request-finish 仅用于规范的上下文溢出。",
       "factRefs": [
         "F13"
       ]
@@ -1238,7 +1239,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "assistant/message 与 assistant/attempt 的区别是什么？",
-      "answer": "前者记录成功调用，后者记录失败、重试、取消与 stream error settlement",
+      "answer": "前者记录没有被 agent/request-finish 监听器重试的成功调用，后者记录失败、重试、取消与 stream error settlement",
       "factRefs": [
         "F9"
       ]

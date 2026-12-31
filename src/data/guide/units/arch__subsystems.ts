@@ -38,113 +38,113 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "子系统页面上的类型声明及其 JSDoc 与源码等价，并由 pnpm run verify-type-equiv 检查漂移；普通块保留完整声明，public-api 块保留去除实现体的公开 class 声明。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.zh.md",
       "sourcePath": "docs/subsystems/README.zh.md",
-      "blobSha": "6f6946942e3b8552bb654dfd99d17871e3d13750"
+      "blobSha": "e23954976b45563a82371e7b2d852d432eeaa029"
     },
     {
       "id": "F3",
       "text": "核心会话与循环子系统：core 控制 agent loop 与 AgentHandle 所有权，session 收录完整 SessionEventMap 变体、TurnEndReason 与 deriveMessages()，system-prompt 负责逐次组装上下文与工具提供方结果。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.zh.md",
       "sourcePath": "docs/subsystems/README.zh.md",
-      "blobSha": "6f6946942e3b8552bb654dfd99d17871e3d13750"
+      "blobSha": "e23954976b45563a82371e7b2d852d432eeaa029"
     },
     {
       "id": "F4",
       "text": "持久化与配置子系统：persistence 覆盖 SessionPersistence、JSONL 提供方、session/flush、崩溃恢复与 SessionHeader；settings 分层解析默认值、组合 base 与用户文档；credentials 用 CredentialRef 引用而非存值。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.zh.md",
       "sourcePath": "docs/subsystems/README.zh.md",
-      "blobSha": "6f6946942e3b8552bb654dfd99d17871e3d13750"
+      "blobSha": "e23954976b45563a82371e7b2d852d432eeaa029"
     },
     {
       "id": "F5",
       "text": "执行与能力子系统：tools 覆盖 ToolDefinition 与受保护执行流水线，shell、subprocess、sandbox、filesystem、ssh 与 terminal 分别定义执行、进程、约束与文件访问 seam。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.zh.md",
       "sourcePath": "docs/subsystems/README.zh.md",
-      "blobSha": "6f6946942e3b8552bb654dfd99d17871e3d13750"
+      "blobSha": "e23954976b45563a82371e7b2d852d432eeaa029"
     },
     {
       "id": "F6",
       "text": "交互与协作子系统：approval 提供一次性用户审批 seam，user-questions 提供人工问答 seam，subagent 与 agent-team 分别承载命名提供方注册表与任务 DAG。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.zh.md",
       "sourcePath": "docs/subsystems/README.zh.md",
-      "blobSha": "6f6946942e3b8552bb654dfd99d17871e3d13750"
+      "blobSha": "e23954976b45563a82371e7b2d852d432eeaa029"
     },
     {
       "id": "F7",
       "text": "工作区与投影子系统：workspace 管理 Workspace 与 WorkspaceId 注册，session-projection 提供 SessionProjectionMap 与纯函数 ProjectionDefinition 单元，conversation 负责目标无关的会话事件组装。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.zh.md",
       "sourcePath": "docs/subsystems/README.zh.md",
-      "blobSha": "6f6946942e3b8552bb654dfd99d17871e3d13750"
+      "blobSha": "e23954976b45563a82371e7b2d852d432eeaa029"
     },
     {
       "id": "F8",
       "text": "Web 与客户端子系统：web-server 定义 WebRouteKind、匹配顺序与可认领回退席位，web-client 描述浏览器启动、Remote 通信与 UI 适配器，slots 提供类型化 Web UI 组合。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.zh.md",
       "sourcePath": "docs/subsystems/README.zh.md",
-      "blobSha": "6f6946942e3b8552bb654dfd99d17871e3d13750"
+      "blobSha": "e23954976b45563a82371e7b2d852d432eeaa029"
     },
     {
       "id": "F9",
@@ -225,6 +225,102 @@ export const UNIT: CourseUnit = {
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
       "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+    },
+    {
+      "id": "F14",
+      "text": "会话全文搜索是独立服务约定 ctx.sessionSearch，覆盖六个语义字段：title、prompt、response、thinking、tool-call 与 tool-result；prompt 只指用户实际发送的消息，不含以用户消息形式注入的上下文，thinking 与 tool-result 是否索引由部署配置，可用 capabilities() 或在单次请求里传 fields 查询。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-search.zh.md",
+      "sourcePath": "docs/subsystems/session-search.zh.md",
+      "blobSha": "8e7bbdec82cde655384c92ab0e9ff709b0c95efe"
+    },
+    {
+      "id": "F15",
+      "text": "搜索范围 scope 默认为 global，也可设为 workspace 并按规范绝对路径匹配会话 cwd（空列表不匹配任何会话）；请求还可按字段、会话 ID 允许与排除列表、origin、父会话、创建时间、事件时间与事件序号过滤，空过滤列表不匹配任何会话，空查询或空字段列表会被拒绝。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-search.zh.md",
+      "sourcePath": "docs/subsystems/session-search.zh.md",
+      "blobSha": "8e7bbdec82cde655384c92ab0e9ff709b0c95efe"
+    },
+    {
+      "id": "F16",
+      "text": "命中高亮区间是相对 snippet 的左闭右开 UTF-16 码元偏移 [start, end)，JavaScript 与 React 调用方可直接切片渲染；跨会话命中按相关度排序，每个会话带一个代表匹配，后续批次不会改写已发出的命中。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-search.zh.md",
+      "sourcePath": "docs/subsystems/session-search.zh.md",
+      "blobSha": "8e7bbdec82cde655384c92ab0e9ff709b0c95efe"
+    },
+    {
+      "id": "F17",
+      "text": "stream() 分批流式产出 matches 帧并以携带 hasMore 与 complete 的单帧 done 结束；索引仍在建立时提供方用已索引部分作答并报告 complete: false 与 progress 状态，调用方可重试。search() 收集同一流供单次调用，searchSession() 返回单个会话内按相关度排序的字段级匹配。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-search.zh.md",
+      "sourcePath": "docs/subsystems/session-search.zh.md",
+      "blobSha": "8e7bbdec82cde655384c92ab0e9ff709b0c95efe"
+    },
+    {
+      "id": "F18",
+      "text": "SQLite 提供方使用单独的 trigram 索引按折叠后的子串匹配，通过 ctx.sessionPersistence 读取会话从而覆盖 JSONL 与 SQLite 等持久化后端；搜索服务本身不持有工作区注册表或主体权限状态，归档过滤、工作区限定、requireCwd 与来源过滤都由调用方显式传入。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-search.zh.md",
+      "sourcePath": "docs/subsystems/session-search.zh.md",
+      "blobSha": "8e7bbdec82cde655384c92ab0e9ff709b0c95efe"
+    },
+    {
+      "id": "F19",
+      "text": "会话搜索使用封闭错误码：查询为空或非法为 SESSION_SEARCH_INVALID_QUERY，过滤条件非法为 SESSION_SEARCH_INVALID_FILTER，limit 越界为 SESSION_SEARCH_INVALID_LIMIT，无可用服务为 SESSION_SEARCH_DISABLED，索引读写失败为 SESSION_SEARCH_INDEX_FAILED，取消为 SESSION_SEARCH_ABORTED，另有 SESSION_SEARCH_SESSION_NOT_FOUND 与 SESSION_SEARCH_SOURCE_UNAVAILABLE。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-search.zh.md",
+      "sourcePath": "docs/subsystems/session-search.zh.md",
+      "blobSha": "8e7bbdec82cde655384c92ab0e9ff709b0c95efe"
     }
   ],
   "quickFacts": [
@@ -257,6 +353,11 @@ export const UNIT: CourseUnit = {
       "label": "类型等价门禁",
       "value": "pnpm run verify-type-equiv",
       "factRef": "F2"
+    },
+    {
+      "label": "会话搜索六字段",
+      "value": "title / prompt / response / thinking / tool-call / tool-result",
+      "factRef": "F14"
     }
   ],
   "doc": [
@@ -318,6 +419,32 @@ export const UNIT: CourseUnit = {
         "F10",
         "F11",
         "F13"
+      ]
+    },
+    {
+      "id": "session-search",
+      "heading": "会话全文搜索（session-search）",
+      "conclusionZh": "0.4.x 新增的独立会话全文搜索契约：六个语义字段、global 或 workspace 范围、UTF-16 高亮区间与流式命中帧，SQLite 提供方用 trigram 索引覆盖所有持久化后端。",
+      "appliesLine": "适用：Web UI 与桌面客户端 cross · 版本 0.4.1-alpha.1",
+      "steps": [
+        "先通过 capabilities() 确认搜索已启用、当前索引的字段集合与 maxLimit，再发起查询。",
+        "跨会话查询用 stream(query, options) 消费 matches 批次与终止 done 帧；单次收集用 search()；单会话内检索用 searchSession()。",
+        "按需传入 scope（global 或 workspace.paths）、fields、includeSessionIds/excludeSessionIds、origins、parentSessions、createdAt/eventTime/eventSeq 与 limit 过滤。",
+        "渲染命中时按 snippet 与 highlights 的 [start, end) UTF-16 偏移切片；收到 complete: false 时按 progress 状态稍后重试。",
+        "部署可选择 SQLite 提供方（trigram 子串匹配）；归档视图、工作区范围与权限边界由调用方传入参数控制。"
+      ],
+      "boundaries": [
+        "prompt 仅指用户发送的消息，不含注入的上下文；未索引的字段会被忽略，只请求未索引字段时没有命中。",
+        "索引尚未完成时 complete 为 false，结果只覆盖已索引部分；取消会返回 SESSION_SEARCH_ABORTED。",
+        "服务不持有工作区注册表与主体权限，调用方需自行传入归档、工作区与来源过滤。"
+      ],
+      "factRefs": [
+        "F14",
+        "F15",
+        "F16",
+        "F17",
+        "F18",
+        "F19"
       ]
     }
   ],
@@ -815,6 +942,14 @@ export const UNIT: CourseUnit = {
       "answer": "纯函数 ProjectionDefinition 单元",
       "factRefs": [
         "F7"
+      ]
+    },
+    {
+      "question": "会话全文搜索会搜哪些内容？",
+      "answer": "六个语义字段：会话标题、用户提示、助手回复、思考内容、工具调用与工具结果；其中 prompt 只指用户实际发送的消息，不含以用户消息形式注入的上下文，thinking 与 tool-result 由部署决定是否索引。",
+      "factRefs": [
+        "F14",
+        "F15"
       ]
     }
   ]

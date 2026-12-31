@@ -9,11 +9,12 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/develop/tools/",
     "title": "自定义工具定义与执行",
     "titleTag": "自定义工具定义与执行 - AGIDSH",
-    "description": "依据 0.3.0-rc.5 官方工具开发教程与本地 C3/C7 取证，说明自定义工具如何声明依赖、校验参数、渲染结果与随 effect 清理，以及 URL 元信息核心逻辑的本地复现边界。",
+    "description": "依据 0.4.1-alpha.1 官方工具开发教程与本地 C3/C7 取证，说明自定义工具如何声明依赖、校验参数、渲染结果与随 effect 清理，以及 URL 元信息核心逻辑的本地复现边界。",
     "level": "A",
     "sectionTitleZh": "插件开发与生态",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,81 +22,81 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "自定义工具插件导出 name = 'greet-tool' 与 inject = ['tools']，在 apply(ctx) 中调用 ctx.tools.register(defineTool({...}))；inject 让 Cordis 等待工具注册表就绪。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/tool.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/tool.zh.md",
       "sourcePath": "docs/user/develop/basic/tool.zh.md",
-      "blobSha": "25538e42b7777fe3b05b361379a8bce70d6ec5f5"
+      "blobSha": "fbeff2911d0a645d0f066278848bb8f81b9f2fe8"
     },
     {
       "id": "F2",
       "text": "defineTool 的参数结构包含 name、description、parameters、output 与 async execute(args)；defineTool 根据 parameters 推导并校验 args，execute 返回 output.schema 声明的规范值，output.render 再转换成面向模型的内容。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/tool.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/tool.zh.md",
       "sourcePath": "docs/user/develop/basic/tool.zh.md",
-      "blobSha": "25538e42b7777fe3b05b361379a8bce70d6ec5f5"
+      "blobSha": "fbeff2911d0a645d0f066278848bb8f81b9f2fe8"
     },
     {
       "id": "F3",
       "text": "官方 greet 示例用 parameters: { name: { type: 'string', required: true, description: 'The name to greet' } }，output.schema 为 { type: 'string' }，output.render 返回 [{ type: 'text', text: value }]，execute 返回 `Hello, ${args.name}!`。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/tool.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/tool.zh.md",
       "sourcePath": "docs/user/develop/basic/tool.zh.md",
-      "blobSha": "25538e42b7777fe3b05b361379a8bce70d6ec5f5"
+      "blobSha": "fbeff2911d0a645d0f066278848bb8f81b9f2fe8"
     },
     {
       "id": "F4",
       "text": "运行 pnpm dsh web --patch ./scratch-plugin/cordis.yml 并打开 http://127.0.0.1:3080，输入 Use the greet tool to greet Ada. 后模型可调用 greet 并收到 `Hello, Ada!`。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/tool.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/tool.zh.md",
       "sourcePath": "docs/user/develop/basic/tool.zh.md",
-      "blobSha": "25538e42b7777fe3b05b361379a8bce70d6ec5f5"
+      "blobSha": "fbeff2911d0a645d0f066278848bb8f81b9f2fe8"
     },
     {
       "id": "F5",
-      "text": "工具编写参考覆盖嵌套 schema、规范值、后台工作、策略钩子、PTC 模式与 UI 卡片等进阶主题。",
+      "text": "工具编写参考覆盖嵌套 schema、规范值、后台工作、策略钩子、PTC mode 与 UI 卡片等进阶主题。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-tool.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/adding-a-tool.zh.md",
       "sourcePath": "docs/cookbook/adding-a-tool.zh.md",
-      "blobSha": "d153bd4d6d7c6f2415a0e1db38b71ae77f367f8e"
+      "blobSha": "0a5f510230d0f0f84b143adc9ba0911568853ef2"
     },
     {
       "id": "F6",
@@ -133,63 +134,63 @@ export const UNIT: CourseUnit = {
       "id": "F8",
       "text": "Cordis 事件遵循 namespace/action 命名，如 tools/result；turn/*、step/*、tool/call、tool/result 与 compaction/* 是持久化会话事件类型，观察它们要监听 session/event 并检查 event.type。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/events.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/events.zh.md",
       "sourcePath": "docs/user/develop/framework/events.zh.md",
-      "blobSha": "e25f497105d9ce3b1f64e89facad5b5a6328e174"
+      "blobSha": "8fcba598a80d177a5d9dfd0ddbe0d5501b501ec9"
     },
     {
       "id": "F9",
       "text": "官方日志插件示例监听 tools/result，回调收到 (exec, result)，从 exec.name 与 exec.arguments 打印工具调用，再把 result.content 中 type 为 text 的块拼成文本截取前 100 字符输出。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/events.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/events.zh.md",
       "sourcePath": "docs/user/develop/framework/events.zh.md",
-      "blobSha": "e25f497105d9ce3b1f64e89facad5b5a6328e174"
+      "blobSha": "8fcba598a80d177a5d9dfd0ddbe0d5501b501ec9"
     },
     {
       "id": "F10",
       "text": "工具目录与工具执行管线文档分别给出内置工具签名与调用链约束，编写新工具前应与现有注册表约定保持一致。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-catalog.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-catalog.zh.md",
       "sourcePath": "docs/tool-catalog.zh.md",
-      "blobSha": "5ffaf6c80c07fdef7e1b2eb0fc94345d334aa92c"
+      "blobSha": "7ed9ab72d129e02e82977c1bc8a0dac6128c4421"
     },
     {
       "id": "F11",
       "text": "工具执行管线文档描述参数校验、规范值生成与结果渲染的链路；工具注册项在所属插件卸载时随 effect 自动撤销，无需手动反注册。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -197,17 +198,17 @@ export const UNIT: CourseUnit = {
       "id": "F12",
       "text": "ctx.tools.register 与 ctx.on 一样属于由 ctx 追踪的注册，插件卸载时自动清理；配置变更触发热替换后不会保留旧实例的工具注册。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/tool.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/tool.zh.md",
       "sourcePath": "docs/user/develop/basic/tool.zh.md",
-      "blobSha": "25538e42b7777fe3b05b361379a8bce70d6ec5f5"
+      "blobSha": "fbeff2911d0a645d0f066278848bb8f81b9f2fe8"
     }
   ],
   "quickFacts": [
