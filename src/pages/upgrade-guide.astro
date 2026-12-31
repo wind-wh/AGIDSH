@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import UpgradeGuidePage from "../components/UpgradeGuidePage.astro";
+import { CORE_DESCRIPTIONS } from "../data/seo-descriptions";
+
+export const prerender = false;
+---
+<Base
+	title="升级迁移指南：按版本查官方变更与持久化记录"
+	description={CORE_DESCRIPTIONS["/upgrade-guide/"]}
+>
+	<UpgradeGuidePage />
+</Base>

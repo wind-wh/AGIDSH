@@ -116,7 +116,7 @@ const VALID_SORTS = {
 };
 
 /** L0 总览页列表（服务端筛选 + 分页）。缺表时返回空结果。 */
-export function queryL0(opts = {}) {
+function computeQueryL0(opts = {}) {
   const verdict = VERDICTS.has(opts.verdict) ? opts.verdict : "";
   const category = typeof opts.category === "string" ? opts.category.trim() : "";
   const q = typeof opts.q === "string" ? opts.q.trim().slice(0, 80) : "";
@@ -176,7 +176,7 @@ export function queryL0(opts = {}) {
 }
 
 /** L0 全站计数（兼容缺表） */
-export function getL0Counts() {
+function computeL0Counts() {
   const empty = { total: 0, pass: 0, warn: 0, risk: 0, unchecked: 0, full: 0, sampled: 0, none: 0, latestUpdatedAt: "" };
   return (
     withDb((db) => {
@@ -198,7 +198,7 @@ export function getL0Counts() {
 }
 
 /** L0 总览页分类矩阵（实时聚合 ec_l0_results；多分类分别计数）。 */
-export function getL0Matrix() {
+function computeL0Matrix() {
   return (
     withDb((db) => {
       const rows = db.prepare("SELECT categories_json, final_verdict FROM ec_l0_results").all();
@@ -224,7 +224,7 @@ export function getL0Matrix() {
 }
 
 /** 注意/风险原因频次（实时聚合 reasons_json，排除 info 级）。 */
-export function getL0ReasonFrequency() {
+function computeL0ReasonFrequency() {
   return (
     withDb((db) => {
       const rows = db.prepare("SELECT reasons_json FROM ec_l0_results").all();
@@ -256,7 +256,7 @@ export function getL0ReasonFrequency() {
 }
 
 /** 高危风险清单（实时读取 final_verdict = risk 的记录）。 */
-export function getL0RiskList() {
+function computeL0RiskList() {
   return (
     withDb((db) => {
       const rows = db
@@ -275,4 +275,61 @@ export function getL0RiskList() {
       }));
     }) || []
   );
+}
+
+
+/**
+ * /l0/ 读路径进程内缓存（V1.65.7）：
+ * 矩阵/频次/计数/高危清单原本每次请求都全表聚合 11k 行并逐行 JSON.parse，
+ * 单次 /l0/ 响应约 1–1.5s；轮询爬虫并发时拖垮 Node。
+ * 这里对聚合与筛选结果做 120 秒 TTL + LRU 300 条的进程内缓存，数据每日更新，TTL 足够短。
+ */
+const __l0Cache = new Map();
+const __L0_TTL_MS = 120 * 1000;
+const __L0_MAX = 300;
+
+function __l0Memo(key, fn) {
+  const now = Date.now();
+  const hit = __l0Cache.get(key);
+  if (hit && hit.expires > now) {
+    __l0Cache.delete(key);
+    __l0Cache.set(key, hit);
+    return hit.value;
+  }
+  const value = fn();
+  __l0Cache.set(key, { value, expires: now + __L0_TTL_MS });
+  while (__l0Cache.size > __L0_MAX) {
+    const oldest = __l0Cache.keys().next().value;
+    __l0Cache.delete(oldest);
+  }
+  return value;
+}
+
+export function getL0Counts() {
+  return __l0Memo("counts", computeL0Counts);
+}
+
+export function getL0Matrix() {
+  return __l0Memo("matrix", computeL0Matrix);
+}
+
+export function getL0ReasonFrequency() {
+  return __l0Memo("reasonFrequency", computeL0ReasonFrequency);
+}
+
+export function getL0RiskList() {
+  return __l0Memo("riskList", computeL0RiskList);
+}
+
+export function queryL0(opts = {}) {
+  const key = [
+    "query",
+    String(opts.verdict || ""),
+    String(opts.category || ""),
+    String(opts.q || ""),
+    String(opts.sort || ""),
+    String(opts.perPage || ""),
+    String(opts.page || ""),
+  ].join("\u0001");
+  return __l0Memo(key, () => computeQueryL0(opts));
 }

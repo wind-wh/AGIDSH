@@ -27,6 +27,7 @@ export const CORE_DESCRIPTIONS: Record<string, string> = {
 	"/evaluation/": "TRACE-DSH v1.0 评测体系：五维 20 项、硬门槛先于分数并封顶，配合 L0 静态初筛与 L0+ 动态观测，收录已发布评测报告与现场证据。",
 	"/trace/": "TRACE-DSH 五维 20 项：可信任度、可靠性、适用性、规范性、有效性各含 4 个子项；附插件安全边界与实测现场两个专栏入口。",
 	"/releases/": "DeepSeek Harness 版本动态按官方条目整理，拆成新增、优化与修复，附每个版本的事实要点与 DSH 0.4 及桌面客户端专题归并。",
+	"/upgrade-guide/": "DeepSeek Harness 升级迁移指南按版本索引官方文档：汇总 31 个版本共 353 条变更说明、49 条持久化格式变更与 26 个版本的持久化回溯，逐条附官方原文链接，便于核对升级前后变化。",
 	"/start/": "官方桌面客户端（Windows x64 与 macOS Apple 芯片，内置运行时免装 Node.js）安装说明，以及 Windows、macOS、WSL 三轨命令行 Web UI 的启动与模型配置步骤。",
 	"/inspect/": "AGIDSH 自动巡检每天在隔离沙箱从 npm 安装最新版 DeepSeek Harness，清空重装、跑 CLI 检查并带 token 启动 Web 验证首屏，记录结果、版本、失败日志与自动建单状态。",
 	"/l0/": "全站 DeepSeek Harness 插件的 L0 只读静态安全体检：基于仓库元数据、文件树与源码抽样，按全量基线与每日新增补检分为通过、注意、风险、未检四态，展示命中证据。",

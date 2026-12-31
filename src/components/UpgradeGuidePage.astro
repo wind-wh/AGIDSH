@@ -1,0 +1,213 @@
+---
+/**
+ * /upgrade-guide：官方升级迁移指南与持久化变更索引。
+ * 数据来自 scripts/fetch-upgrade-guides.mjs 生成的 src/data/upgrade-guides.json（固定提交 c66d095）。
+ */
+import data from "../data/upgrade-guides.json";
+
+const locale = Astro.currentLocale ?? "zh-CN";
+const zh = locale === "zh-CN";
+const t = (en: string, cn: string) => (zh ? cn : en);
+
+const refShort = data.ref.slice(0, 7);
+const genDate = String(data.generatedAt || "").slice(0, 10);
+const versions = data.upgradeGuides.versions;
+const totalGuides = data.upgradeGuides.total;
+const changes = data.persistence.changes;
+const releases = data.persistence.releases;
+
+const datedChanges = changes.filter((c) => /^\d{4}-\d{2}-\d{2}/.test(c.id));
+const formatChanges = changes.filter((c) => !/^\d{4}-\d{2}-\d{2}/.test(c.id));
+const fmtChanges = [...datedChanges].sort((a, b) => String(b.id).localeCompare(String(a.id)));
+const allVersions = versions.map((v) => v.version);
+const latestTwo = new Set(allVersions.slice(0, 2));
+
+const esc = (s: string) =>
+	String(s || "")
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;");
+const md = (raw: string) => {
+	let s = esc(raw);
+	s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+	s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+	return s;
+};
+const anchorOf = (v: string) => `ug-${v.replace(/[^a-z0-9.-]/gi, "-")}`;
+---
+
+<div class="ug-page">
+	<header class="ug-hero">
+		<nav class="ug-crumb" aria-label={t("Breadcrumb", "面包屑")}>
+			<a href="/">{t("Home", "首页")}</a><span>›</span><span>{t("Upgrade guide index", "升级迁移指南")}</span>
+		</nav>
+		<span class="ug-kicker">UPGRADE GUIDE INDEX · DEEPSEEK HARNESS</span>
+		<h1>{t("Every upgrade change, one entry at a time", "升级迁移指南：按版本查每一条官方变更")}</h1>
+		<p class="ug-sub">
+			{zh
+				? `按官方仓库 docs/upgrade-guide 汇总 ${versions.length} 个版本、${totalGuides} 条变更说明，另收录 ${changes.length} 条持久化格式变更与 ${releases.length} 个版本的持久化回溯；每条附官方原文链接。`
+				: `${totalGuides} change guides across ${versions.length} versions from the official docs/upgrade-guide tree, plus ${changes.length} persistence changes and ${releases.length} persistence snapshots, each linking to the original doc.`}
+		</p>
+		<p class="ug-source">
+			<span>{t("Repo", "仓库")} <code>deepseek-ai/deepseek-harness</code></span>
+			<span>{t("Commit", "提交")} <code>{refShort}</code></span>
+			<span>{t("Updated", "整理于")} <time datetime={genDate}>{genDate}</time></span>
+		</p>
+		<nav class="ug-toc" aria-label={t("Section jump", "分区直达")}>
+			<a href="#ug-versions">{t("By version", "按版本查变更")}</a>
+			<a href="#ug-persistence">{t("Persistence changes", "持久化变更")}</a>
+			<a href="#ug-releases">{t("Persistence snapshots", "持久化版本回溯")}</a>
+			<a href="/releases/">{t("DSH releases", "版本动态")}</a>
+		</nav>
+	</header>
+
+	<nav class="ug-jump" aria-label={t("Version quick jump", "版本直达")}>
+		<span class="ug-jump-label">{t("Versions", "版本")}</span>
+		<div class="ug-jump-chips">
+			{versions.map((v) => (
+				<a href={`#${anchorOf(v.version)}`}>{v.version} <b>{v.entries.length}</b></a>
+			))}
+		</div>
+	</nav>
+
+	<section id="ug-versions" class="ug-section" aria-labelledby="ug-versions-title">
+		<div class="ug-sec-head">
+			<h2 id="ug-versions-title">{t("Upgrade guides by version", "按版本查升级指南")}</h2>
+			<span class="ug-sec-count">{versions.length} {t("versions", "个版本")} · {totalGuides} {t("entries", "条")}</span>
+		</div>
+		<div class="ug-versions">
+			{versions.map((v) => (
+				<details class="ug-ver" open={latestTwo.has(v.version)}>
+					<summary>
+						<span class="ug-ver-tag">v{v.version}</span>
+						<span class="ug-ver-count">{v.entries.length} {t("entries", "条变更")}</span>
+					</summary>
+					<ul class="ug-list">
+						{v.entries.map((e) => (
+							<li class="ug-item">
+								<div class="ug-item-main">
+									<h3 set:html={md(e.title)} />
+									{e.summary && <p set:html={md(e.summary)} />}
+								</div>
+								<a class="ug-link" href={e.url} target="_blank" rel="noopener">{t("Official guide", "官方原文")} ↗</a>
+							</li>
+						))}
+					</ul>
+				</details>
+			))}
+		</div>
+	</section>
+
+	<section id="ug-persistence" class="ug-section" aria-labelledby="ug-persistence-title">
+		<div class="ug-sec-head">
+			<h2 id="ug-persistence-title">{t("Persistence changes", "持久化格式变更")}</h2>
+			<span class="ug-sec-count">{fmtChanges.length} {t("changes", "条日期记录")}{formatChanges.length ? ` · ${formatChanges.length} ${t("format references", "篇格式参考")}` : ""}</span>
+		</div>
+		<ul class="ug-list ug-list-persist">
+			{fmtChanges.map((c) => (
+				<li class="ug-item">
+					<div class="ug-item-main">
+						<h3><code>{c.id}</code> <span set:html={md(c.title)} /></h3>
+						{c.summary && <p set:html={md(c.summary)} />}
+					</div>
+					<a class="ug-link" href={c.url} target="_blank" rel="noopener">{t("Official record", "官方记录")} ↗</a>
+				</li>
+			))}
+		</ul>
+		{formatChanges.length > 0 && (
+			<details class="ug-ver ug-ver-more">
+				<summary>
+					<span class="ug-ver-tag">{t("Session format references", "Session 格式参考")}</span>
+					<span class="ug-ver-count">{formatChanges.length} {t("entries", "篇")}</span>
+				</summary>
+				<ul class="ug-list">
+					{formatChanges.map((c) => (
+						<li class="ug-item">
+							<div class="ug-item-main">
+								<h3 set:html={md(c.title)} />
+								{c.summary && <p set:html={md(c.summary)} />}
+							</div>
+							<a class="ug-link" href={c.url} target="_blank" rel="noopener">{t("Official reference", "官方参考")} ↗</a>
+						</li>
+					))}
+				</ul>
+			</details>
+		)}
+	</section>
+
+	<section id="ug-releases" class="ug-section" aria-labelledby="ug-releases-title">
+		<div class="ug-sec-head">
+			<h2 id="ug-releases-title">{t("Persistence snapshots by version", "持久化版本回溯")}</h2>
+			<span class="ug-sec-count">{releases.length} {t("versions", "个版本")}</span>
+		</div>
+		<ul class="ug-list ug-list-persist">
+			{releases.map((r) => (
+				<li class="ug-item">
+					<div class="ug-item-main">
+						<h3>
+							<span class="ug-ver-tag">v{r.version.replace(/^dsh-v/, "")}</span>
+							{r.sessionFormatVersion != null && <span class="ug-format">Session format v{r.sessionFormatVersion}</span>}
+						</h3>
+						{r.summary && <p set:html={md(r.summary)} />}
+					</div>
+					<a class="ug-link" href={r.url} target="_blank" rel="noopener">{t("Official snapshot", "官方记录")} ↗</a>
+				</li>
+			))}
+		</ul>
+	</section>
+</div>
+
+<style>
+	.ug-page { max-width: 1060px; margin: 0 auto; padding: 1.1rem 0 3rem; }
+	.ug-hero { padding: 0 1rem; display: flex; flex-direction: column; gap: 0.45rem; }
+	.ug-crumb { display: flex; gap: 0.4rem; font-size: 0.78rem; color: var(--color-text-muted); }
+	.ug-crumb a { color: inherit; text-decoration: none; }
+	.ug-crumb a:hover { text-decoration: underline; }
+	.ug-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; color: var(--color-text-muted); }
+	.ug-hero h1 { margin: 0; font-size: clamp(1.5rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+	.ug-sub { margin: 0; max-width: 54rem; font-size: 0.9rem; line-height: 1.7; color: var(--color-text-secondary); }
+	.ug-source { display: flex; flex-wrap: wrap; gap: 0.35rem 0.7rem; margin: 0.1rem 0 0; font-size: 0.72rem; color: var(--color-text-muted); }
+	.ug-source code { font-family: var(--font-mono, monospace); font-size: 0.7rem; color: var(--color-text-secondary); }
+	.ug-toc { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.25rem; }
+	.ug-toc a { padding: 0.2rem 0.55rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-secondary); font-size: 0.74rem; text-decoration: none; }
+	.ug-toc a:hover { border-color: var(--color-accent); color: var(--color-text); }
+
+	.ug-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.65rem; margin: 0.9rem 1rem 0; padding: 0.5rem 0.65rem; border: 2px solid var(--color-border); background: var(--color-surface); }
+	.ug-jump-label { flex: none; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; color: var(--color-accent); }
+	.ug-jump-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+	.ug-jump-chips a { padding: 0.14rem 0.42rem; border: 1px solid var(--color-border); font-family: var(--font-mono, monospace); font-size: 0.68rem; color: var(--color-text-secondary); text-decoration: none; }
+	.ug-jump-chips a b { color: var(--color-text); font-weight: 700; }
+	.ug-jump-chips a:hover { border-color: var(--color-accent); color: var(--color-text); }
+
+	.ug-section { margin: 1.4rem 1rem 0; }
+	.ug-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--color-border); }
+	.ug-sec-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
+	.ug-sec-count { font-size: 0.74rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+
+	.ug-versions { display: flex; flex-direction: column; gap: 0.55rem; margin-top: 0.7rem; }
+	.ug-ver { border: 1px solid var(--color-border); background: var(--color-surface); }
+	.ug-ver > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.5rem 0.65rem; cursor: pointer; list-style: none; }
+	.ug-ver > summary::-webkit-details-marker { display: none; }
+	.ug-ver > summary:hover { background: color-mix(in srgb, var(--color-accent) 8%, transparent); }
+	.ug-ver[open] > summary { border-bottom: 1px solid var(--color-border); }
+	.ug-ver-tag { font-family: var(--font-mono, monospace); font-size: 0.82rem; font-weight: 800; color: var(--color-text); }
+	.ug-ver-count { font-size: 0.72rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+	.ug-ver-more { margin-top: 0.6rem; }
+
+	.ug-list { list-style: none; margin: 0; padding: 0; }
+	.ug-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.65rem; border-top: 1px dashed var(--color-border); }
+	.ug-item:first-child { border-top: 0; }
+	.ug-item-main { min-width: 0; flex: 1 1 auto; }
+	.ug-item h3 { margin: 0; font-size: 0.86rem; font-weight: 700; line-height: 1.5; color: var(--color-text); }
+	.ug-item h3 code, .ug-item p code { font-family: var(--font-mono, monospace); font-size: 0.78rem; padding: 0.02rem 0.22rem; border: 1px solid var(--color-border); background: color-mix(in srgb, var(--color-accent) 8%, transparent); }
+	.ug-item p { margin: 0.2rem 0 0; font-size: 0.8rem; line-height: 1.65; color: var(--color-text-secondary); }
+	.ug-format { margin-left: 0.45rem; padding: 0.06rem 0.36rem; border: 1px solid var(--color-border); font-family: var(--font-mono, monospace); font-size: 0.66rem; font-weight: 600; color: var(--color-text-secondary); }
+	.ug-link { flex: none; white-space: nowrap; padding: 0.16rem 0.45rem; border: 1px solid var(--color-border); font-size: 0.7rem; color: var(--color-text-secondary); text-decoration: none; }
+	.ug-link:hover { border-color: var(--color-accent); color: var(--color-text); }
+	.ug-list-persist { margin-top: 0.7rem; border: 1px solid var(--color-border); background: var(--color-surface); }
+	@media (max-width: 600px) {
+		.ug-item { flex-direction: column; gap: 0.35rem; }
+		.ug-link { align-self: flex-start; }
+	}
+</style>
