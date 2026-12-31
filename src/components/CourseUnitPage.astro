@@ -17,6 +17,7 @@ import {
 } from "../utils/course-render";
 import courseCss from "../assets/guide/course-inline.css?raw";
 import courseJs from "../assets/guide/course-inline.js?raw";
+import StaleBanner from "./StaleBanner.astro";
 
 interface Props {
 	unit: CourseUnit;
@@ -100,6 +101,28 @@ const nextUnit = idxInOnline >= 0 && idxInOnline < ONLINE_UNITS.length - 1 ? ONL
 
 const isGlossary = meta.unitId === "reference/glossary";
 
+// 单元基线版本：取 baselineKeys 中最高 semver，与站内最新 release 不一致时由 StaleBanner 提示过期
+function baselineVersion(keys: string[]): string {
+	const vers = keys
+		.map((k) => (k.match(/(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)$/) || [])[1])
+		.filter((v): v is string => !!v);
+	const rank = (v: string) => {
+		const [core, pre = ""] = v.split("-");
+		return { core: core.split(".").map(Number), pre };
+	};
+	const cmp = (a: string, b: string) => {
+		const A = rank(a);
+		const B = rank(b);
+		for (let i = 0; i < 3; i++) if ((A.core[i] || 0) !== (B.core[i] || 0)) return (A.core[i] || 0) - (B.core[i] || 0);
+		if (A.pre === B.pre) return 0;
+		if (!A.pre) return 1;
+		if (!B.pre) return -1;
+		return A.pre < B.pre ? -1 : 1;
+	};
+	return vers.sort(cmp).pop() || "";
+}
+const unitBaseline = baselineVersion(meta.baselineKeys || []);
+
 const headExtras = `<script type="application/ld+json">${jsonLd}</script><script>(function(){${earlyModeJs}})();</script>`;
 ---
 
@@ -125,6 +148,7 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 					<span class="pill">{unit.screens.length} 屏课件</span>
 					<span class="pill">{unit.facts.length} 条公开事实</span>
 				</div>
+				<StaleBanner version={unitBaseline} zh={true} />
 			</header>
 
 			<details class="blk cu-fold" id="quick-facts">

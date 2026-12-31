@@ -8,18 +8,19 @@ export const UNIT: CourseUnit = {
     "slug": "modes-permissions",
     "canonical": "/dsharness-guide/use/modes-permissions/",
     "title": "运行模式预设与权限范围设置",
-    "titleTag": "DeepSeek Harness 运行模式预设与权限范围设置（0.3.0-rc.5） - AGIDSH",
-    "description": "对照 0.3.0-rc.5 官方预设补丁与实机界面，说明五种内置 Agent 模式差异、代码工作视图开关影响、三档权限预设与审批语义、完全权限确认弹窗及逐会话回放保留规则。",
+    "titleTag": "DeepSeek Harness 运行模式预设与权限范围设置（0.4.1-alpha.1） - AGIDSH",
+    "description": "对照 0.4.1-alpha.1 官方预设声明与设置页文档，说明智能体、聊天、传统三种内置会话模式的工具差异、高级设置开关规则、三档权限预设与审批语义、完全权限确认弹窗及逐会话回放保留规则。",
     "level": "A",
     "sectionTitleZh": "日常使用",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
     {
       "id": "F1",
-      "text": "桌面端设置页的「Agent 预设」弹窗实测含内置分组 5 张卡片，各带「模式说明」「如何使用」只读查看入口：标准模式（id standard，标「新任务默认」）、聊天模式（chat）、PTC 模式（ptc）、极简模式（minimal）、创造模式（cordis）；下方另有「自定义」分组与「打开配置文件」按钮。",
+      "text": "0.3.0-rc.5 实机截图：当时桌面设置页「Agent 预设」弹窗含标准、聊天、PTC、极简、创造 5 张内置卡片与自定义分组。0.4.1-alpha.1 起设置页改为「会话模式」，内置卡片按智能体（ptc）、聊天（chat）、传统（standard）顺序单列，极简标为隐藏，仅已有会话仍可使用。",
       "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
@@ -34,7 +35,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F2",
-      "text": "新会话输入框上方的模式下拉实测共 5 项：标准模式（已勾选）、聊天模式、PTC 模式、极简模式、创造模式；每项下方有一段简介，与设置页卡片描述一致。",
+      "text": "0.3.0-rc.5 实机截图：当时新会话输入框上方的模式下拉共 5 项（标准、聊天、PTC、极简、创造）。0.4.1-alpha.1 起选择器默认只列智能体与聊天，打开「启用传统模式」后才出现传统模式，新建会话不再列出极简。",
       "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
@@ -49,33 +50,33 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F3",
-      "text": "5 个内置预设都由官方 web-app 补丁声明为 dsh-agent-preset 插件条目（order 依次为 standard 1、chat 2、ptc 3、minimal 4、cordis 5），每个 preset 各自声明一份独立的插件清单；Web 设置页不创建也不编辑 preset，只读查看配置 YAML，创建或覆盖需走创造模式以 bundle 形式完成。",
+      "text": "0.4.1-alpha.1 的 web-app 内置预设减为四条声明：ptc（order 1，新任务默认）、chat（order 2）、standard（order 3，availability: legacy）、minimal（order 4，availability: hidden）；原 cordis 预设文件已删除，用户仍可自行声明名为 cordis 的预设且优先于内置别名。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/bundle/web-app/presets/standard.patch.yml",
-      "sourcePath": "packages/bundle/web-app/presets/standard.patch.yml",
-      "blobSha": "dbd99f89c21ae1d2988ea1bf9bd085a8081c5466"
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/README.zh.md",
+      "sourcePath": "packages/bundle/web-app/README.zh.md",
+      "blobSha": "b421700d63f39980b082832b12167333772c957d"
     },
     {
       "id": "F4",
-      "text": "标准模式（standard）的插件清单含编码主力工具：bash（非 Windows 为 bash-sandbox，Windows 为 pwsh-sandbox）、文件读写与搜索（tool-fs、tool-fs-search）、后台任务（tool-jobs）、提醒（tool-schedule）、目标与计划（command-goal、tool-goal、planning、plan-mode）、联网（tool-web）、技能（skill-filesystem、tool-skill）、子代理与工作流（delegation、tool-subagent*、tool-workflow、workflow-ptc）、提问与待办（tool-ask-user、tool-todo）、cordis 工具、演示文稿（present）、文档（tool-document）、插件管理与市场工具，外加 compaction 压缩与 /compact 命令。",
+      "text": "传统模式（standard）的插件清单含编码主力工具：bash（非 Windows 为 bash-sandbox，Windows 为 pwsh-sandbox）、文件读写与搜索、后台任务、提醒（tool-schedule）、目标与计划、联网、技能、子代理（tool-subagent 与 tool-subagent-fork）、提问与待办、cordis 工具、演示文稿、文档与插件管理，并新增 progress-updates 与 tool-cua（exposedTool: cua_run_code）；原 workflow-ptc 与 tool-workflow 已随工作流子系统移除。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/bundle/web-app/presets/standard.patch.yml",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/presets/standard.patch.yml",
       "sourcePath": "packages/bundle/web-app/presets/standard.patch.yml",
-      "blobSha": "dbd99f89c21ae1d2988ea1bf9bd085a8081c5466"
+      "blobSha": "1feead767dee7ef3cc2d14aaac7f8f69e96e23f7"
     },
     {
       "id": "F5",
@@ -94,52 +95,52 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F6",
-      "text": "PTC 模式（ptc）与标准模式清单几乎一致，差异是把 workflow-ptc、tool-workflow、tool-plugin-market 三项标 disabled: true，并把 tool-cordis 换成 tool-registry-ptc；设置页卡片说明其能力为包含标准模式全部能力、可批量调用工具并对结果筛选整理去重统计汇总。",
+      "text": "智能体模式（ptc，order 1）是新任务默认模式：它声明 run_code 并通过 tool-registry-ptc 生成的 TypeScript SDK 列出可用工具，挂 progress-updates、tool-cua（exposedTool: cua）、tool-cordis 与插件管理工具；传统模式逐个声明工具，两者共用编程角色提示词。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/bundle/web-app/presets/ptc.patch.yml",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/presets/ptc.patch.yml",
       "sourcePath": "packages/bundle/web-app/presets/ptc.patch.yml",
-      "blobSha": "a3c18061bd01b76d2a03e2bf354d1d0593b391b0"
+      "blobSha": "67d6c3589b5b478952345d9278721d2e1848acdc"
     },
     {
       "id": "F7",
-      "text": "极简模式（minimal）的 tool-fs 只开 readImage: true，read、write、edit 全为 false；终端走持久终端组（pty 加 terminal-bash/persistent-bash，Windows 为 terminal-pwsh/persistent-pwsh，超时 300000），保留 compaction 与 /compact；没有 schedule 与 time-context；persona 为英文的 You are a helpful software engineer assistant。",
+      "text": "极简模式（minimal）的 tool-fs 只开 readImage: true，read、write、edit 全为 false；终端走持久终端组（pty 加 terminal-bash/persistent-bash，Windows 为 terminal-pwsh/persistent-pwsh，超时 300000），保留 compaction 与 /compact；没有 schedule 与 time-context；persona 为英文的 You are a helpful software engineer assistant。0.4.1-alpha.1 起该预设标 availability: hidden，已有会话仍可使用，新建会话不显示此预设。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/bundle/web-app/presets/minimal.patch.yml",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/presets/minimal.patch.yml",
       "sourcePath": "packages/bundle/web-app/presets/minimal.patch.yml",
-      "blobSha": "bc21b20adb09ce641f04e16f968d2d61aeb352b9"
+      "blobSha": "a9b73efc41f9b5cf5accbb8b44b03cbffbca137e"
     },
     {
       "id": "F8",
-      "text": "创造模式（cordis）在标准模式清单基础上把 persona 改为「帮助用户定制 DeepSeek Harness 本身」并附 dsh-doc 技能注释，skill-filesystem 的 excludedSkills 排除 official-plugins 与 personalized-pages，保留 tool-cordis 与 tool-plugin-manager / tool-plugin-market（带 profileContext 条件）；设置页卡片写明其能力为通过对话让 Agent 编写插件、添加功能或界面、组合工具提示词创建自己的模式；设置页的创造入口会以 cordis preset 打开一个新任务。",
+      "text": "传统模式（standard）在 0.4.1-alpha.1 标 availability: legacy，界面写作「传统模式（原标准模式）」，由「设置 → 会话模式 → 高级设置」里的「启用传统模式」开关控制显示且默认关闭。关闭开关后，显式选择和恢复会话仍可使用 standard 及其别名 cordis，用户自己声明的 cordis 优先；原创造模式的会话在列表里显示为传统模式。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
-      "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/bundle/web-app/presets/cordis.patch.yml",
-      "sourcePath": "packages/bundle/web-app/presets/cordis.patch.yml",
-      "blobSha": "f6ef92f915950a26508494281887f95ed4d99105"
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/README.zh.md",
+      "sourcePath": "packages/bundle/web-app/README.zh.md",
+      "blobSha": "b421700d63f39980b082832b12167333772c957d"
     },
     {
       "id": "F9",
-      "text": "通用设置中的「显示代码工作视图」开关（副标题：开启后，显示轨迹、本轮代码差异，可选择完整的 Agent 预设切换）实测处于开启状态；官方 ui-agent-preset README 写明开启时代码工作工具下选择器与设置页提供标准、聊天、创造、自定义再加 PTC 与极简，关闭时只提供标准、聊天、创造和自定义。",
+      "text": "0.3.0-rc.5 实机截图：通用设置「显示代码工作视图」当时处于开启状态，旧版官方 README 写明代码工作工具决定菜单是否提供 PTC 与极简。0.4.1-alpha.1 起该开关独立生效，不再决定会话模式列表，模式列表改由「设置 → 会话模式 → 高级设置」的两个开关控制。",
       "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
@@ -154,33 +155,33 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F10",
-      "text": "关闭「显示代码工作视图」后的生效规则：所有已认证浏览器会把已保存的内置 PTC 或极简默认值回退为标准模式，标准、创造与具名自定义默认值保留；已有会话保留所选模式，重新开启不会恢复原默认值；代码工作工具关闭时仍可重新选择可用预设。",
+      "text": "「设置 → 会话模式 → 高级设置」有两个显示开关：「启用聊天模式」未手动设置前，使用聊天模式或打开从 DeepSeek 导入且尚未选择模式的对话会自动启用，关闭后清除暂存的聊天选择并把空白聊天任务切到可用默认模式，已开始的对话保留原模式；「启用传统模式（原标准模式）」默认关闭，打开后选择器与设置页才出现传统模式，关闭时由 Host 确定默认模式，内置配置下原默认传统模式改用智能体模式，当前使用该模式的空白任务随之切换。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/client/ui-agent-preset/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/client/ui-agent-preset/README.zh.md",
       "sourcePath": "packages/client/ui-agent-preset/README.zh.md",
-      "blobSha": "214f144b36b2b4495946a1bad2866e54de581e8c"
+      "blobSha": "2435d3d50db4c88e5cd4518a41dc12eca8ddb4c6"
     },
     {
       "id": "F11",
-      "text": "没有 preset 记录的已开始会话（如导入的 DeepSeek 会话）会在输入框工具行访问模式旁显示同一个选择器，显示 Host 当前装配的 preset；选择立即生效并保留到有轮次在该 preset 下开始为止，之后改由会话标题栏显示 preset 标签。",
+      "text": "没有 preset 记录的已开始会话（如导入的 DeepSeek 会话）会在输入框工具行访问模式旁显示同一个选择器；若唯一可用的模式已选中，新任务和输入框都隐藏选择器；选择立即生效并保留到有轮次在已记录 preset 下开始为止，之后改由会话标题栏显示 preset 标签。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/client/ui-agent-preset/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/client/ui-agent-preset/README.zh.md",
       "sourcePath": "packages/client/ui-agent-preset/README.zh.md",
-      "blobSha": "214f144b36b2b4495946a1bad2866e54de581e8c"
+      "blobSha": "2435d3d50db4c88e5cd4518a41dc12eca8ddb4c6"
     },
     {
       "id": "F12",
@@ -349,18 +350,18 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F23",
-      "text": "极简与聊天模式的工具缺口：官方 schedule 文档写明提醒工具只对 standard、cordis、ptc 三个 preset 声明，minimal 与 chat 两者都不声明，被委派 subagent 虽能看到这四个工具但每次调用都会被拒绝；在只读或受限权限下运行代码代理任务，若任务需要写文件，模型会请求提权审批。",
+      "text": "极简与聊天模式的工具缺口：官方 schedule 文档写明提醒工具只对 standard 与 ptc 两个 preset 声明，minimal 与 chat 两者都不声明，被委派 subagent 每次调用都会被拒绝；在只读或受限权限下运行代码代理任务，若任务需要写文件，模型会请求提权审批。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
-      "blobSha": "0f0a792c1dee491de6c4d2bdba38d0cbac42b49e"
+      "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638"
     },
     {
       "id": "F24",
@@ -380,13 +381,13 @@ export const UNIT: CourseUnit = {
   ],
   "quickFacts": [
     {
-      "label": "内置模式 5 个",
-      "value": "标准、聊天、PTC、极简、创造（设置页卡片与输入框下拉实测一致）",
+      "label": "内置会话模式",
+      "value": "智能体（默认）、聊天、传统三张卡片加自定义；极简仅已有会话可用",
       "factRef": "F1"
     },
     {
       "label": "新任务默认",
-      "value": "标准模式 standard；卡片带「新任务默认」徽标",
+      "value": "智能体模式 ptc；卡片排首位并带默认标记",
       "factRef": "F1"
     },
     {
@@ -395,8 +396,8 @@ export const UNIT: CourseUnit = {
       "factRef": "F5"
     },
     {
-      "label": "代码工作视图开关",
-      "value": "关闭后菜单只剩标准、聊天、创造与自定义，PTC 与极简隐藏",
+      "label": "高级设置两个开关",
+      "value": "启用聊天模式、启用传统模式（原标准模式），后者默认关闭",
       "factRef": "F9"
     },
     {
@@ -423,18 +424,18 @@ export const UNIT: CourseUnit = {
   "doc": [
     {
       "id": "five-agent-presets",
-      "heading": "五种内置 Agent 模式的定位与真实工具差异",
-      "conclusionZh": "五个内置 preset 各自声明一份独立插件清单，模式决定会话能调用哪些工具，权限决定工具执行时的文件与审批边界。",
-      "appliesLine": "适用：桌面客户端与 Web UI 0.3.0-rc.5 · 新任务默认预设",
+      "heading": "三种内置会话模式的定位与高级设置开关",
+      "conclusionZh": "0.4.1-alpha.1 把内置会话模式收敛为智能体、聊天、传统三张卡片，模式决定会话能调用哪些工具，权限决定工具执行时的文件与审批边界。",
+      "appliesLine": "适用：桌面客户端与 Web UI 0.4.1-alpha.1 · 设置 → 会话模式",
       "steps": [
-        "打开设置页的「Agent 预设」弹窗（或新会话输入框上方的模式下拉），先看 5 张卡片：标准、聊天、PTC、极简、创造。",
-        "标准模式（standard）：编码主力，含 bash/pwsh 沙箱、文件读写搜索、后台任务、提醒、目标计划、联网、技能、子代理工作流、提问、待办、cordis、演示、文档与插件管理。",
-        "聊天模式（chat）：只保留 tool-web 并放行 web_search 与 web_fetch，贴近网页版问答体验，不读写文件不运行命令；PTC 模式（ptc）与标准几乎一致但禁用 tool-workflow 与 workflow-ptc、改用批量工具调用注册器。",
-        "极简模式（minimal）只开 readImage 与持久终端（超时 300000）并保留上下文压缩；创造模式（cordis）帮用户定制 DSH 本身、附 dsh-doc 技能并排除 official-plugins 与 personalized-pages 技能。"
+        "打开「设置 → 会话模式」，内置卡片按智能体、聊天、传统单列排列，智能体模式排首位并作为新任务默认；自定义预设另在下方分组。",
+        "智能体模式（ptc）声明 run_code 并通过生成的 TypeScript SDK 列出可用工具，包含文件、终端、子代理、提醒、cordis 与插件管理工具；聊天模式（chat）只保留 web_search 与 web_fetch，不读写文件不运行命令。",
+        "传统模式（standard，界面标「原标准模式」）逐个声明工具，与原标准模式清单一致并新增 progress-updates 与 tool-cua；极简模式（minimal）只对已有会话保留，新建会话不再显示。",
+        "点击「内置」右侧的「高级设置」，用「启用聊天模式」和「启用传统模式」两个开关控制这两张卡片是否出现；未手动设置前，使用聊天模式或打开从 DeepSeek 导入且尚未选择模式的对话会自动启用聊天模式。"
       ],
       "boundaries": [
-        "Web 设置页只读查看配置 YAML，创建或覆盖自定义 preset 需经创造模式以 bundle 形式完成。",
-        "没有 preset 记录的已开始会话（如导入的 DeepSeek 会话）在首轮前显示同一个选择器，选定后到首轮开始即固定。"
+        "设置页只读查看每个模式的插件 YAML，创建或覆盖自定义预设走「让 Agent 创建会话模式」或插件页的创建入口。",
+        "即使关闭传统模式开关，显式选择或恢复会话时仍可使用 standard 及其别名 cordis，用户自建的 cordis 预设优先。"
       ],
       "factRefs": [
         "F1",
@@ -450,38 +451,34 @@ export const UNIT: CourseUnit = {
       "images": [
         {
           "imageKey": "preset-cards-settings",
-          "alt": "桌面设置页 Agent 预设弹窗的 5 张内置模式卡片与自定义分组"
+          "alt": "桌面设置页 0.3.0-rc.5 的 Agent 预设弹窗，含 5 张卡片与自定义分组（历史界面）"
         },
         {
           "imageKey": "composer-mode-menu",
-          "alt": "新会话输入框上方展开的 5 项模式下拉菜单"
+          "alt": "新会话输入框上方 0.3.0-rc.5 的 5 项模式下拉菜单（历史界面）"
         }
       ]
     },
     {
-      "id": "code-work-view-toggle",
-      "heading": "代码工作视图开关对菜单与默认值的影响",
-      "conclusionZh": "关闭「显示代码工作视图」会立即把已保存的内置 PTC 或极简默认值回退为标准模式，并清空未应用的选择。",
-      "appliesLine": "适用：通用设置 · 桌面 0.3.0-rc.5 实机核对",
+      "id": "mode-preference-toggles",
+      "heading": "高级设置里的聊天模式与传统模式开关",
+      "conclusionZh": "会话模式的显示范围不再由「显示代码工作视图」控制，改由「设置 → 会话模式 → 高级设置」里的两个开关控制。",
+      "appliesLine": "适用：设置 → 会话模式 · 0.4.1-alpha.1 官方 README",
       "steps": [
-        "在设置中确认「显示代码工作视图」开关的文案与副标题：开启后显示轨迹、本轮代码差异，可选择完整的 Agent 预设切换（本机实测处于开启状态）。",
-        "回想官方规则：开启时菜单与设置页提供标准、聊天、创造、自定义加 PTC 和极简；关闭时只提供标准、聊天、创造和自定义，保留默认值选择与创造入口。",
-        "若刚关闭开关：已认证浏览器上保存的内置 PTC 或极简默认值会回退为标准模式，标准、创造和具名自定义默认值保留；重新开启不会恢复原来被清除的默认值。",
-        "已有会话不受影响：即使其标签模式不在菜单中仍会显示原标签；代码工作工具关闭时仍可重新选择可用预设。"
+        "在「设置 → 会话模式」点「内置」右侧的「高级设置」，面板从上到下列出「启用聊天模式」与「启用传统模式（原标准模式）」两个开关。",
+        "「启用聊天模式」在手动设置前，使用聊天模式或打开从 DeepSeek 导入且尚未选择模式的对话会自动打开；若聊天模式是默认模式，先选其他默认模式再关闭。",
+        "「启用传统模式（原标准模式）」默认关闭，打开后选择器与设置页才增加传统模式；关闭时由 Host 确定新任务默认模式，内置配置下原默认传统模式改用智能体模式。",
+        "自定义预设仍在独立分组选择；每张内置卡片提供含示例的只读指南，「查看配置」以只读 Loader YAML 展示声明的插件。"
       ],
       "boundaries": [
-        "关闭代码工作视图不会删除已有会话，也不会改写正在运行会话的 preset。",
-        "若标准模式缺失或损坏，默认值保持不变并显示错误。"
+        "已开始的会话保留所选模式，即使菜单不再列出，原创造模式会话在列表里显示传统模式。",
+        "「显示代码工作视图」开关独立生效，不再决定会话模式列表。"
       ],
       "factRefs": [
+        "F1",
+        "F8",
         "F9",
         "F10"
-      ],
-      "images": [
-        {
-          "imageKey": "code-work-view-toggle",
-          "alt": "通用设置中显示代码工作视图开关与副标题说明"
-        }
       ]
     },
     {
@@ -595,7 +592,7 @@ export const UNIT: CourseUnit = {
             "options": [
               "模型调用文件工具直接修改成功",
               "聊天模式清单里没有文件读写与命令工具，模型无法修改文件",
-              "自动切换成标准模式再改"
+              "自动切换成智能体模式再改"
             ],
             "correctIndex": 1,
             "factId": "F5",
@@ -620,11 +617,11 @@ export const UNIT: CourseUnit = {
       "id": "mp-t5-preset-cards",
       "act": "起",
       "template": "T5",
-      "title": "设置页 Agent 预设卡片热点导览",
-      "summary": "在实机截图上逐张定位 5 张内置卡片与只读查看入口。",
+      "title": "设置页会话模式卡片热点导览",
+      "summary": "在 0.3.0-rc.5 实机截图上定位当时的 5 张卡片与只读查看入口，并对照 0.4.1-alpha.1 的新结构。",
       "bullets": [
-        "五张卡片对应五个 preset",
-        "卡片只读不编辑"
+        "旧截图 5 张卡片",
+        "新版收敛为三种内置"
       ],
       "factRefs": [
         "F1",
@@ -639,10 +636,10 @@ export const UNIT: CourseUnit = {
           {
             "id": "mp-p1",
             "n": 1,
-            "label": "标准模式卡片",
+            "label": "标准模式卡片（旧）",
             "x": 25,
             "y": 30,
-            "text": "id standard，带「新任务默认」徽标，含 bash 沙箱、文件、后台任务、提醒、联网、子代理等工具。",
+            "text": "0.3.0-rc.5 时标准模式排在首位并带「新任务默认」徽标；0.4.1-alpha.1 起该位置是智能体模式，标准改名传统模式。",
             "factRef": "F4"
           },
           {
@@ -651,34 +648,34 @@ export const UNIT: CourseUnit = {
             "label": "聊天模式卡片",
             "x": 74,
             "y": 30,
-            "text": "id chat，只保留联网搜索与阅读链接，不读写文件不运行命令，贴近网页版对话体验。",
+            "text": "0.4.1-alpha.1 起由「设置 → 会话模式 → 高级设置」的「启用聊天模式」开关控制显示。",
             "factRef": "F5"
           },
           {
             "id": "mp-p3",
             "n": 3,
-            "label": "PTC 模式卡片",
+            "label": "PTC 模式卡片（旧）",
             "x": 25,
             "y": 58,
-            "text": "id ptc，含标准全部能力但改用批量工具调用，禁用 tool-workflow 与 workflow-ptc。",
+            "text": "0.3.0-rc.5 时 PTC 列第三；0.4.1-alpha.1 起 ptc 成为排首位的智能体模式，用 run_code 调用工具。",
             "factRef": "F6"
           },
           {
             "id": "mp-p4",
             "n": 4,
-            "label": "极简模式卡片",
+            "label": "极简模式卡片（旧）",
             "x": 74,
             "y": 58,
-            "text": "id minimal，只开 readImage 与持久终端，保留上下文压缩，用于测试与对照。",
+            "text": "0.4.1-alpha.1 起极简标 availability: hidden，仅已有会话可用，新建会话菜单不再显示。",
             "factRef": "F7"
           },
           {
             "id": "mp-p5",
             "n": 5,
-            "label": "创造模式卡片",
+            "label": "创造模式卡片（旧）",
             "x": 25,
             "y": 84,
-            "text": "id cordis，用对话让 Agent 编写插件或组合新模式，带 dsh-doc 技能与插件管理工具。",
+            "text": "cordis 预设文件已删除；创建入口改为「让 Agent 创建会话模式」，打开一个智能体模式任务。",
             "factRef": "F8"
           },
           {
@@ -687,7 +684,7 @@ export const UNIT: CourseUnit = {
             "label": "打开配置文件",
             "x": 85,
             "y": 4,
-            "text": "只读查看配置 YAML 的入口；创建或覆盖 preset 需从创造入口启动新任务以 bundle 形式完成。",
+            "text": "只读查看模式声明的 Loader YAML；新版的创建入口启动智能体模式任务并保留草稿。",
             "factRef": "F3"
           }
         ]
@@ -697,11 +694,11 @@ export const UNIT: CourseUnit = {
       "id": "mp-t3-preset-match",
       "act": "承",
       "template": "T3",
-      "title": "每个请求该选哪种内置预设",
-      "summary": "把六种日常诉求归到对应模式，核对每个模式的真实工具边界。",
+      "title": "每个请求该选哪种会话模式",
+      "summary": "把日常诉求归到智能体、聊天或传统模式，并分辨极简与旧创造模式的边界。",
       "bullets": [
-        "极简有终端没读写",
-        "五模式各自独立清单"
+        "极简仅已有会话",
+        "三种内置单列卡片"
       ],
       "factRefs": [
         "F4",
@@ -715,7 +712,7 @@ export const UNIT: CourseUnit = {
         "groups": [
           {
             "id": "standard",
-            "label": "标准模式 standard"
+            "label": "传统模式 standard（原标准模式）"
           },
           {
             "id": "chat",
@@ -723,22 +720,22 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "ptc",
-            "label": "PTC 模式 ptc"
+            "label": "智能体模式 ptc（默认）"
           },
           {
             "id": "minimal",
-            "label": "极简模式 minimal"
+            "label": "极简模式 minimal（仅已有会话）"
           },
           {
             "id": "cordis",
-            "label": "创造模式 cordis"
+            "label": "旧创造模式 cordis（已并入传统）"
           }
         ],
         "items": [
           {
             "id": "mp-i1",
             "label": "需要在工作区读写代码、跑终端并创建定时提醒的常规任务",
-            "groupId": "standard"
+            "groupId": "ptc"
           },
           {
             "id": "mp-i2",
@@ -757,8 +754,8 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "mp-i5",
-            "label": "通过对话让 Agent 编写插件、添加功能或界面、组合自己的模式",
-            "groupId": "cordis"
+            "label": "通过对话让 Agent 编写插件、创建自定义会话模式或添加界面功能",
+            "groupId": "ptc"
           },
           {
             "id": "mp-i6",
@@ -767,7 +764,7 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "mp-i7",
-            "label": "希望模型能访问 cordis 工具与插件管理而不是批量工具注册器",
+            "label": "想沿用逐个声明工具的旧标准模式，并保留 cordis 工具与插件管理",
             "groupId": "standard"
           }
         ]
@@ -777,22 +774,32 @@ export const UNIT: CourseUnit = {
       "id": "mp-t2-toggle-effect",
       "act": "承",
       "template": "T2",
-      "title": "切换视图开关时菜单与默认值怎么变",
-      "summary": "选择代码工作视图开关状态与已保存默认值，查看真实生效结果。",
+      "title": "切换聊天模式与传统模式开关",
+      "summary": "选择两个开关的状态与已保存默认模式，查看选择器、设置页与空白任务的实际变化。",
       "bullets": [
-        "关闭隐藏 PTC 与极简",
-        "默认值会回退标准"
+        "两个开关各自控制",
+        "默认值随关闭回退"
       ],
       "factRefs": [
-        "F9",
+        "F1",
+        "F7",
+        "F8",
         "F10"
       ],
-      "docAnchor": "code-work-view-toggle",
+      "docAnchor": "mode-preference-toggles",
       "body": {
         "controls": [
           {
-            "id": "toggle",
-            "label": "「显示代码工作视图」开关状态",
+            "id": "chat",
+            "label": "启用聊天模式",
+            "options": [
+              "on",
+              "off"
+            ]
+          },
+          {
+            "id": "legacy",
+            "label": "启用传统模式（原标准模式）",
             "options": [
               "on",
               "off"
@@ -800,12 +807,12 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "saved",
-            "label": "浏览器里已保存的新会话默认值",
+            "label": "已保存的新任务默认模式",
             "options": [
-              "std",
-              "chat",
-              "cordis",
               "ptc",
+              "chat",
+              "standard",
+              "cordis",
               "minimal",
               "custom"
             ]
@@ -813,87 +820,83 @@ export const UNIT: CourseUnit = {
         ],
         "rules": [
           {
-            "id": "mp-r-off-ptc",
+            "id": "mp-r-chat-off-default",
             "when": {
-              "toggle": "off",
-              "saved": "ptc"
+              "chat": "off",
+              "saved": "chat"
             },
             "available": false,
-            "resultZh": "高风险回退：关闭后已保存的内置 PTC 默认值会回退为标准模式，菜单隐藏 PTC 与极简。",
-            "actionZh": "重新开启开关不会恢复原默认值，需要重新选择。",
+            "resultZh": "聊天模式是默认模式时需先选其他默认模式再关闭；关闭后清除暂存的聊天选择，空白聊天任务切到可用默认模式。",
+            "actionZh": "已开始的对话保留原模式，打开旧聊天或导入对话时开关仍保持关闭。",
             "factRef": "F10"
           },
           {
-            "id": "mp-r-off-min",
+            "id": "mp-r-chat-on",
             "when": {
-              "toggle": "off",
-              "saved": "minimal"
-            },
-            "available": false,
-            "resultZh": "高风险回退：已保存的内置极简默认值回退为标准模式，菜单只剩标准、聊天、创造与自定义。",
-            "actionZh": "已有会话保留原所选模式，新会话使用回退后的默认值。",
-            "factRef": "F10"
-          },
-          {
-            "id": "mp-r-off-keep",
-            "when": {
-              "toggle": "off",
-              "saved": "std"
+              "chat": "on"
             },
             "available": true,
-            "resultZh": "已保存的标准、创造与具名自定义默认值在关闭后保持不变；关闭状态下仍可重新选择可用预设。",
-            "actionZh": "菜单移除 PTC 与极简，但默认值选择与创造入口保留。",
+            "resultZh": "选择器同时提供智能体与聊天模式并显示介绍两者能力的引导；未手动设置前，使用聊天或打开导入对话会自动开此开关。",
             "factRef": "F10"
           },
           {
-            "id": "mp-r-off-cordis",
+            "id": "mp-r-legacy-off-default",
             "when": {
-              "toggle": "off",
+              "legacy": "off",
+              "saved": "standard"
+            },
+            "available": true,
+            "resultZh": "关闭后选择器与设置页不再列出传统模式；内置配置下原默认传统模式改用智能体模式，当前空白任务切换到该默认模式。",
+            "actionZh": "已开始的会话保留原模式，显式选择或恢复会话仍可使用 standard 与其别名 cordis。",
+            "factRef": "F8"
+          },
+          {
+            "id": "mp-r-legacy-on",
+            "when": {
+              "legacy": "on"
+            },
+            "available": true,
+            "resultZh": "打开后选择器与设置页增加传统模式，卡片按智能体、聊天、传统单列排列，启用时保留当前生效的默认模式。",
+            "factRef": "F1"
+          },
+          {
+            "id": "mp-r-cordis",
+            "when": {
+              "legacy": "off",
               "saved": "cordis"
             },
             "available": true,
-            "resultZh": "已保存的创造默认值保持不变，不受关闭代码工作视图影响；创造入口继续可用。",
-            "factRef": "F10"
+            "resultZh": "用户自己声明的 cordis 预设优先，仍可使用；原创造模式的会话在列表里显示为传统模式。",
+            "factRef": "F8"
           },
           {
-            "id": "mp-r-off-custom",
+            "id": "mp-r-minimal",
             "when": {
-              "toggle": "off",
+              "saved": "minimal"
+            },
+            "available": false,
+            "resultZh": "极简模式标 availability: hidden，新建会话不显示此预设；已开始的极简会话仍保留原模式并显示标签。",
+            "actionZh": "需要文件读写时改用智能体或传统模式。",
+            "factRef": "F7"
+          },
+          {
+            "id": "mp-r-custom",
+            "when": {
               "saved": "custom"
             },
             "available": true,
-            "resultZh": "已保存的具名自定义默认值保持不变；关闭状态同时清空所有尚未应用的选择。",
-            "factRef": "F10"
-          },
-          {
-            "id": "mp-r-off-chat",
-            "when": {
-              "toggle": "off",
-              "saved": "chat"
-            },
-            "available": true,
-            "resultZh": "已保存的聊天默认值保持不变；菜单中仍提供聊天模式。",
-            "factRef": "F10"
-          },
-          {
-            "id": "mp-r-on-all",
-            "when": {
-              "toggle": "on"
-            },
-            "available": true,
-            "resultZh": "开启状态下新会话模式菜单与设置页提供标准、聊天、PTC、极简、创造 5 个内置预设与自定义。",
-            "actionZh": "空白会话与新任务页的默认值同步。",
-            "factRef": "F9"
+            "resultZh": "自定义预设仍在独立分组中选择，不受两个开关影响。",
+            "factRef": "F1"
           }
         ],
         "optionLabels": {
-          "on": "开启（当前实机状态）",
+          "on": "开启",
           "off": "关闭",
-          "std": "标准模式 standard",
+          "ptc": "智能体模式 ptc（默认）",
           "chat": "聊天模式 chat",
-          "cordis": "创造模式 cordis",
-          "ptc": "内置 PTC 模式 ptc",
-          "minimal": "内置极简模式 minimal",
+          "standard": "传统模式 standard",
+          "cordis": "旧创造模式或自建 cordis",
+          "minimal": "极简模式 minimal（仅已有会话）",
           "custom": "具名自定义 preset"
         }
       }
@@ -1066,8 +1069,8 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "mp-s2",
-            "title": "情形二：把旧会话里的导入聊天记录切到标准模式却发现首轮发送后改不了了",
-            "symptom": "在导入的 DeepSeek 会话上切到标准模式发了第一条消息，之后模式菜单消失。",
+            "title": "情形二：把导入的聊天记录切到智能体模式后，首轮发送完就改不了了",
+            "symptom": "在导入的 DeepSeek 会话上切到智能体模式发了第一条消息，之后模式选择器消失。",
             "factRef": "F11",
             "options": [
               {
@@ -1102,19 +1105,19 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "mp-s4",
-            "title": "情形四：看到某会话标签是极简模式，但菜单里根本没这一项",
-            "symptom": "关闭了代码工作视图后刷新页面，旧会话仍显示极简标签。",
-            "factRef": "F10",
+            "title": "情形四：某会话标签是极简模式，但新建会话菜单里没有这一项",
+            "symptom": "升级到 0.4.1-alpha.1 后打开旧会话看到极简标签，新任务菜单里却找不到。",
+            "factRef": "F7",
             "options": [
               {
-                "label": "已有会话保留所选模式，即使该模式不在菜单里，其标签仍会显示",
+                "label": "已有会话保留所选模式，即使不在菜单里，其标签仍会显示",
                 "correct": true,
-                "explain": "ui-agent-preset 写明已有会话保留原模式，菜单仅隐藏 PTC 与极简。"
+                "explain": "极简预设标 availability: hidden，新建会话不显示，旧会话照常恢复。"
               },
               {
                 "label": "旧会话也会被自动改成标准模式",
                 "correct": false,
-                "explain": "只有已保存的新会话默认值会回退为标准模式。"
+                "explain": "隐藏只作用于新建会话的菜单，不会改写已有会话记录的预设。"
               }
             ]
           }
@@ -1551,15 +1554,15 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "mp-fq2",
-            "prompt": "关闭通用设置「显示代码工作视图」后，之前保存的内置 PTC 或极简默认值会怎样？",
+            "prompt": "在「设置 → 会话模式 → 高级设置」里把「启用传统模式」关掉后，会发生什么？",
             "options": [
-              "原样保留在菜单里",
-              "自动回退为标准模式，且重新开启不会恢复原默认值",
-              "自动改成创造模式"
+              "传统模式只是被隐藏，显式选择或恢复旧会话时仍可使用 standard 及其别名 cordis",
+              "所有使用传统模式的会话立即被删除",
+              "默认模式自动改成聊天模式"
             ],
-            "correctIndex": 1,
-            "factId": "F10",
-            "explanation": "ui-agent-preset README 写明已保存的内置 PTC 或极简默认值回退为标准模式。"
+            "correctIndex": 0,
+            "factId": "F8",
+            "explanation": "官方 README 写明开关控制菜单显示，关闭后显式选择与恢复会话仍可使用 standard 与 cordis 别名。"
           },
           {
             "id": "mp-fq3",
@@ -1579,12 +1582,13 @@ export const UNIT: CourseUnit = {
   ],
   "troubles": [
     {
-      "symptom": "在新会话模式菜单里找不到 PTC 或极简模式",
-      "cause": "通用设置的「显示代码工作视图」被关闭了，菜单只保留标准、聊天、创造与自定义。",
-      "firstStep": "到设置页把「显示代码工作视图」重新打开，再检查默认值（此前被回退的标准默认值不会自动恢复）。",
+      "symptom": "在新会话模式菜单里找不到聊天模式或传统模式",
+      "cause": "「设置 → 会话模式 → 高级设置」里的「启用聊天模式」或「启用传统模式」处于关闭状态；极简模式从 0.4.1-alpha.1 起不再出现在新建会话的菜单里。",
+      "firstStep": "到「设置 → 会话模式 → 高级设置」打开对应开关，再检查默认模式；已有极简会话仍可继续使用。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/#desktop-official",
       "factRefs": [
-        "F9",
+        "F1",
+        "F8",
         "F10"
       ]
     },
@@ -1600,7 +1604,7 @@ export const UNIT: CourseUnit = {
     {
       "symptom": "极简模式下没有文件写入能力，目录却写不进去",
       "cause": "极简模式只开 readImage，read/write/edit 全为 false，只能靠持久终端里的命令操作。",
-      "firstStep": "需要文件读写时换回标准模式，或在极简会话里通过终端命令完成。",
+      "firstStep": "需要文件读写时改用智能体模式或传统模式，或在极简会话里通过终端命令完成。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/#desktop-official",
       "factRefs": [
         "F7"
@@ -1618,8 +1622,8 @@ export const UNIT: CourseUnit = {
   ],
   "quiz": [
     {
-      "question": "五个内置 preset 里，哪两个默认不带 schedule 提醒工具与时钟上下文？",
-      "answer": "聊天模式（chat）和极简模式（minimal）。官方 schedule 文档写明提醒工具只对 standard、cordis、ptc 三个 preset 声明，被委派 subagent 调用会被拒绝。",
+      "question": "内置会话模式里，哪几个声明了 schedule 提醒工具与时钟上下文？",
+      "answer": "只有传统模式（standard）和智能体模式（ptc）声明；聊天模式（chat）与极简模式（minimal）不声明，被委派 subagent 调用会被拒绝。",
       "factRefs": [
         "F5",
         "F7",
@@ -1643,9 +1647,10 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "question": "关掉「显示代码工作视图」后，已保存的内置极简默认值和已有会话分别会怎样？",
-      "answer": "已保存的内置 PTC 或极简默认值回退为标准模式（标准、创造、具名自定义保留，重开不恢复原值）；已有会话保留所选模式，菜单里没有也会继续显示标签。",
+      "question": "在「设置 → 会话模式 → 高级设置」里把「启用传统模式」关掉后，新任务和使用传统模式的空白任务会怎样？",
+      "answer": "选择器和设置页不再列出传统模式，由 Host 确定默认模式；内置配置下若传统模式是默认模式就改用智能体模式，当前使用该模式的空白任务切到默认模式，已开始的会话保留原模式，显式选择与恢复会话仍可使用 standard 及其别名 cordis。",
       "factRefs": [
+        "F8",
         "F10"
       ]
     },
@@ -1660,7 +1665,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "本页有没有在桌面端真的启用完全权限或自动审查做测试？",
-      "answer": "没有。本机在真实桌面端 0.3.0-rc.5 上打开并截图了 Agent 预设弹窗、模式下拉、权限下拉（开启自动审查后出现第 4 项 EXP）、完全权限确认弹窗与会话默认权限下拉，最后在确认框点了「取消」关闭，未启用完全权限或自动审查，也未改动任何默认值。规则部分引述固定 commit 官方文档与预设补丁。",
+      "answer": "本机在真实桌面端 0.3.0-rc.5 上打开并截图了 Agent 预设弹窗、模式下拉、权限下拉（开启自动审查后出现第 4 项 EXP）、完全权限确认弹窗与会话默认权限下拉，最后在确认框点了「取消」关闭，未启用完全权限或自动审查，也未改动任何默认值。会话模式的界面变化（智能体、聊天、传统与高级设置开关）没有在 0.4.x 实机复跑，引述的是 0.4.1-alpha.1 官方 README；权限规则部分引述固定 commit 官方文档与预设补丁。",
       "factRefs": [
         "F1",
         "F18",
@@ -1668,11 +1673,12 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "question": "为什么关闭「显示代码工作视图」会把 PTC 和极简从菜单里拿掉？",
-      "answer": "官方 ui-agent-preset README 写明关闭通用设置中的代码工作工具后，新会话选择器和设置页只提供标准、聊天、创造和自定义；开启时才提供 PTC 和极简。这是产品有意收敛的展示范围，PTC 与极简并未被删除。",
+      "question": "为什么更新后设置里找不到创造模式，模式菜单也从 5 个变成了 2 个？",
+      "answer": "0.4.1-alpha.1 把内置会话模式收敛为智能体（ptc）、聊天（chat）、传统（standard）三张卡片：原创造模式并入传统模式，原标准模式也改名传统模式。聊天模式与传统模式分别由「设置 → 会话模式 → 高级设置」里的开关控制显示，极简模式只对已有会话保留。",
       "factRefs": [
-        "F9",
-        "F10"
+        "F1",
+        "F3",
+        "F8"
       ]
     },
     {

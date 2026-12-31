@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "A",
     "sectionTitleZh": "运行机制与架构",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -147,35 +148,35 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F9",
-      "text": "ctx.on(event, listener) 的监听器在卸载时移除，ctx.plugin(child) 的子插件随父插件一同 dispose，服务注册与 ctx.tools.register(...) 返回的 disposer 也附着到调用插件上自动撤销。",
+      "text": "ctx.on(event, listener) 的监听器在卸载时移除，ctx.use(child) 的子插件随父插件一同 dispose，服务注册与 ctx.tools.register(...) 返回的 disposer 也附着到调用插件上自动撤销。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
       "sourcePath": "docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
-      "blobSha": "b5f8bc18ed242784528574a861c57bedae6fa880"
+      "blobSha": "877c7dc8bcd088ee21481a7105dd3dd8aab2df28"
     },
     {
       "id": "F10",
-      "text": "fiber 是每个已加载插件实例的运行时句柄，状态按 PENDING → LOADING → ACTIVE → UNLOADING → DISPOSED 转换，apply 或配置校验抛异常时进入 FAILED；fiber.dispose() 等待全部清理含异步 disposer 完成后才结束，并递归卸载子插件。",
+      "text": "fiber 是每个已加载插件实例的运行时句柄，状态按 PENDING → LOADING → ACTIVE → UNLOADING → DISPOSED 转换，apply 或配置校验抛异常时进入 FAILED；fiber.dispose() 等待全部清理含异步 disposer 完成后才结束。0.4.1-alpha.1 起 UNLOADING 表示正在等待任务结束并执行 disposer，fiber.isLive 仅 LOADING 与 ACTIVE 为真，isReady 仅 ACTIVE 为真，isDisposed 表示释放已开始而非完成，重启前后与释放后 fiber.id 保持不变。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
       "sourcePath": "docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
-      "blobSha": "b5f8bc18ed242784528574a861c57bedae6fa880"
+      "blobSha": "877c7dc8bcd088ee21481a7105dd3dd8aab2df28"
     },
     {
       "id": "F11",
@@ -301,7 +302,7 @@ export const UNIT: CourseUnit = {
       "conclusionZh": "每个注册对应一个 disposer，插件卸载时按预期撤销副作用。",
       "appliesLine": "注册定时器、连接、watcher 或自定义监听器。",
       "steps": [
-        "优先使用已经是 effect 的内置 API，如 ctx.on、ctx.plugin 与 ctx.tools.register。",
+        "优先使用已经是 effect 的内置 API，如 ctx.on、ctx.use 与 ctx.tools.register。",
         "对 Cordis 未管理的资源用 ctx.effect() 包装并返回释放函数。",
         "teardown 顺序有要求时把多步拆除放在同一个 disposer 中依次等待。"
       ],
@@ -364,7 +365,7 @@ export const UNIT: CourseUnit = {
       "title": "可逆与需包装资源",
       "summary": "区分内置 API 自动撤销与需自行登记 disposer 的资源。",
       "bullets": [
-        "ctx.on 与 ctx.plugin 已属于 effect。",
+        "ctx.on 与 ctx.use 已属于 effect。",
         "定时器、连接与 watcher 需自行包装。"
       ],
       "factRefs": [
@@ -393,7 +394,7 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "ek2",
-            "label": "ctx.plugin(child) 子插件随父插件 dispose",
+            "label": "ctx.use(child) 子插件随父插件 dispose",
             "groupId": "auto"
           },
           {
@@ -869,7 +870,7 @@ export const UNIT: CourseUnit = {
               "order": "无"
             },
             "available": true,
-            "resultZh": "直接使用 ctx.on、ctx.plugin 或注册表 API，无需手写 disposer。",
+            "resultZh": "直接使用 ctx.on、ctx.use 或注册表 API，无需手写 disposer。",
             "actionZh": "随所属插件卸载自动撤销。",
             "factRef": "F9"
           },
@@ -1212,7 +1213,7 @@ export const UNIT: CourseUnit = {
   "quiz": [
     {
       "question": "是否所有注册都要手写 disposer",
-      "answer": "不需要，ctx.on、ctx.plugin、服务注册与 ctx.tools.register 已是 effect；只有 API 之外管理的资源才需包装在 ctx.effect() 中。",
+      "answer": "不需要，ctx.on、ctx.use、服务注册与 ctx.tools.register 已是 effect；只有 API 之外管理的资源才需包装在 ctx.effect() 中。",
       "factRefs": [
         "F8",
         "F9"
@@ -1263,7 +1264,7 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "question": "ctx.plugin(child) 的子插件在父插件卸载时如何处理？",
+      "question": "ctx.use(child) 的子插件在父插件卸载时如何处理？",
       "answer": "随父插件一同 dispose",
       "factRefs": [
         "F9"

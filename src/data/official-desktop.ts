@@ -1,25 +1,26 @@
 /**
  * 官方桌面客户端（DeepSeek Harness Desktop）事实单一数据源。
- * 核对日期：2026-12-24。
+ * 核对日期：2026-12-31。
  * 来源：
  *  1) 官网 https://www.deepseek.com/harness/ 与 https://www.deepseek.com/download/（下载按钮、系统要求、官方描述）
  *  2) 官方安装包 HTTP HEAD 响应头（Content-Disposition 文件名、Content-Length、Last-Modified）
  *  3) 官方仓库 apps/desktop/README.zh.md、docs/user/guide/desktop-uninstall-cleanup.zh.md、apps/desktop/docs/diagnostics/README.zh.md
- *  4) GitHub Releases：dsh-v0.3.0-rc.1 / dsh-v0.3.0-rc.5 / dsh-v0.4.0-alpha.1
- * 实机核验边界（2026-12-24 更新）：Windows 桌面端已由用户在 Windows 实机安装、启动并完成对话（22:59 截图核验，当日官网直链为 0.3.0-rc.5；
- * 截图未展开「关于」面板，应用内精确版本号未从截图读取）。macOS 安装、安装器签名/SmartScreen 细节、托盘找回、更新安装与卸载目录保留仍未实机逐项复跑。
+ *  4) GitHub Releases：dsh-v0.3.0-rc.1 / dsh-v0.3.0-rc.5 / dsh-v0.4.0-alpha.1 / dsh-v0.4.0-rc.2 / dsh-v0.4.1-alpha.1
+ * 实机核验边界（2026-12-31 更新）：Windows 桌面端已由用户在 Windows 实机安装、启动并完成对话（2026-12-24 22:59 截图核验，当日官网直链为 0.3.0-rc.5；
+ * 截图未展开「关于」面板，应用内精确版本号未从截图读取）。2026-12-31 官网直链安装包已更新为 0.4.0-rc.2，本次仅核对下载页与安装包 HTTP 响应头，未在实机安装该版本。
+ * macOS 安装、Linux AppImage 运行、安装器签名/SmartScreen 细节、托盘找回、更新安装与卸载目录保留仍未实机逐项复跑。
  */
 
 export const OFFICIAL_DESKTOP = {
-	verifiedAt: "2026-12-24",
-	installerVersion: "0.3.0-rc.5",
+	verifiedAt: "2026-12-31",
+	installerVersion: "0.4.0-rc.2",
 	pageUrl: "https://www.deepseek.com/harness/",
 	downloadPageUrl: "https://www.deepseek.com/download/",
 	guideHref: "/dsharness-guide/install/desktop-app/",
 	uninstallDocUrl: "https://deepseek-harness.github.io/deepseek-harness/guide/desktop-uninstall-cleanup",
-	repoReadmeUrl: "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
-	diagnosticsDocUrl: "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md",
-	alphaReleaseUrl: "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.1",
+	repoReadmeUrl: "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
+	diagnosticsDocUrl: "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md",
+	alphaReleaseUrl: "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.1-alpha.1",
 
 	windowsRealRun: {
 		verifiedAt: "2026-12-24",
@@ -40,10 +41,10 @@ export const OFFICIAL_DESKTOP = {
 			buttonZh: "Windows 版（.exe）",
 			labelZh: "Windows 64 位安装包",
 			url: "https://download.deepseek.com/desktop/dsh-latest-windows-x64.exe",
-			fileName: "deepseek-harness-0.3.0-rc.5-win-x64.exe",
-			bytes: 312752944,
-			sizeLabel: "312.8 MB（约 298.2 MiB）",
-			lastModified: "2026-12-23 09:10 UTC",
+			fileName: "deepseek-harness-0.4.0-rc.2-win-x64.exe",
+			bytes: 313306880,
+			sizeLabel: "313.3 MB（约 298.8 MiB）",
+			lastModified: "2026-12-29 11:38 UTC",
 			requirementZh: "Windows 10 或更高版本，64 位（x64）",
 		},
 		{
@@ -52,19 +53,32 @@ export const OFFICIAL_DESKTOP = {
 			buttonZh: "macOS 版（.dmg）",
 			labelZh: "macOS Apple 芯片安装包",
 			url: "https://download.deepseek.com/desktop/dsh-latest-macos-arm64.dmg",
-			fileName: "deepseek-harness-0.3.0-rc.5-mac-arm64.dmg",
-			bytes: 287671719,
-			sizeLabel: "287.7 MB（约 274.4 MiB）",
-			lastModified: "2026-12-23 09:34 UTC",
+			fileName: "deepseek-harness-0.4.0-rc.2-mac-arm64.dmg",
+			bytes: 287481255,
+			sizeLabel: "287.5 MB（约 274.2 MiB）",
+			lastModified: "2026-12-29 11:42 UTC",
 			requirementZh: "Apple 芯片（M 系列），macOS 13 或更高版本",
+		},
+		{
+			platform: "linux-x64",
+			shortLabel: "下载 Linux 版",
+			buttonZh: "Linux 版（.AppImage）",
+			labelZh: "Linux 64 位安装包（AppImage）",
+			url: "https://download.deepseek.com/desktop/dsh-latest-linux-x64.AppImage",
+			fileName: "deepseek-harness-0.4.0-rc.2-linux-x86_64.AppImage",
+			bytes: 411680540,
+			sizeLabel: "411.7 MB（约 392.6 MiB）",
+			lastModified: "2026-12-29 11:40 UTC",
+			requirementZh: "Linux x64（官网标注 x64 · AppImage）",
 		},
 	],
 
 	platformNotes: [
-		"官网下载页当前只展示两个桌面端下载入口：Windows（64 位）与 macOS（Apple 芯片）。",
-		"Intel 芯片 Mac：官网下载页明确标注「Intel 芯片暂不支持」，不提供 x64 Mac 下载按钮。",
-		"Windows ARM64 与 Linux：GitHub 预发布标签 0.4.0-alpha.1 的 Release Notes 写有「Windows 桌面端支持 ARM64 原生打包、签名与更新」和「Linux 桌面端支持从应用菜单安装、修复和移除 dsh 终端命令」；但 2026-12-24 实测固定 CDN 地址 dsh-latest-windows-arm64.exe 与 dsh-latest-linux-x64.AppImage 均返回 404，官网下载页也没有这两个平台的入口。",
-		"版本差：2026-12-24 官网直链安装包为 0.3.0-rc.5（修改时间 2026-12-23），而 GitHub 同日稍后已发布预发布标签 0.4.0-alpha.1；安装包内置 dsh 内核版本以应用内「关于 DeepSeek Harness」面板显示为准。",
+		"官网下载页当前展示三个桌面端下载入口：Windows（x64）、macOS（Apple 芯片）与 Linux（x64 AppImage）。",
+		"Intel 芯片 Mac：官网下载页没有 Intel Mac 的下载入口。",
+		"Windows ARM64：2026-12-31 实测固定 CDN 地址 dsh-latest-windows-arm64.exe 仍返回 404；0.4.0-alpha.1 Release Notes 提及 ARM64 原生打包改动，官网下载页没有对应入口。",
+		"Linux：2026-12-31 实测 dsh-latest-linux-x64.AppImage 返回 200，文件名为 deepseek-harness-0.4.0-rc.2-linux-x86_64.AppImage（411,680,540 字节，2026-12-29 11:40 GMT）；官方 README 说明以普通用户打开 AppImage，「管理 dsh 命令…」会创建 ~/.local/bin/dsh。",
+		"版本差：2026-12-31 官网直链安装包为 0.4.0-rc.2（修改时间 2026-12-29），GitHub 已发布更高的预发布标签 dsh-v0.4.1-alpha.1；安装包内置 dsh 内核版本以应用内「关于 DeepSeek Harness」面板显示为准。",
 	],
 
 	features: [
@@ -122,7 +136,7 @@ export const OFFICIAL_DESKTOP = {
 			],
 			rollback: "在退出确认框点「取消」（或按 Esc）不会改变窗口与任务状态。",
 			source: "官方 apps/desktop/README.zh.md「关闭窗口与退出」",
-			url: "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+			url: "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
 		},
 		{
 			id: "D02",
@@ -148,7 +162,7 @@ export const OFFICIAL_DESKTOP = {
 			],
 			rollback: "改名后的 .bak 文件仍保留旧凭据，确认不再回退后请自行删除；「重置并重启」不改变任务、会话、设置与插件状态。",
 			source: "官方 apps/desktop/docs/diagnostics/README.zh.md",
-			url: "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md",
+			url: "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md",
 		},
 		{
 			id: "D04",
@@ -161,14 +175,14 @@ export const OFFICIAL_DESKTOP = {
 			],
 			rollback: "已安装的插件包和备份文件都会保留，home 级 patch 不被这一步修改；但原 profile 自定义 patch 已被移到 .bak 文件，恢复自定义配置需人工比对备份。",
 			source: "官方诊断文档「遇到故障怎么办」",
-			url: "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md",
+			url: "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md",
 		},
 		{
 			id: "D05",
 			q: "桌面端提示更新重启超时 / 更新渠道订阅丢失？",
 			cause: "插件保持长连接会导致桌面端更新重启等待超时；这是官方 Release Notes 在 0.4.0-alpha.1 中列明的已修复项。",
 			steps: [
-				"先在「关于 DeepSeek Harness」确认当前客户端版本；截至 2026-12-24 官网直链安装包为 0.3.0-rc.5，早于包含该修复的预发布 0.4.0-alpha.1。",
+				"先在「关于 DeepSeek Harness」确认当前客户端版本；2026-12-31 官网直链安装包为 0.4.0-rc.2，已包含该修复。仍停在 0.3.0-rc.5 或更早版本时，按下面的检查更新流程升级。",
 				"点应用菜单「检查更新…」手动查一次当前渠道（stable 或 develop）是否有可装版本；手动检查只查询，仍需你确认下载与安装。",
 				"更新前保存工作并留意确认框列出的将被中断会话与后台任务；若渠道订阅异常，可在「设置 → 通用设置 → 更新渠道」重新选择渠道后重查（渠道切换不会自动降级当前版本）。",
 			],
@@ -179,7 +193,7 @@ export const OFFICIAL_DESKTOP = {
 	],
 
 	distinguishRows: [
-		{ name: "官方桌面客户端（DeepSeek Harness Desktop）", from: "DeepSeek 官方（官网 download.deepseek.com 直链）", need: "内置 Electron/Node/pnpm 运行时，免装 Node", scope: "官网入口：Windows x64（Win 10+）、macOS Apple 芯片（macOS 13+）", data: "~/.dsh 与 CLI 共享主数据；Electron userData 存壳配置" },
+		{ name: "官方桌面客户端（DeepSeek Harness Desktop）", from: "DeepSeek 官方（官网 download.deepseek.com 直链）", need: "内置 Electron/Node/pnpm 运行时，免装 Node", scope: "官网入口：Windows x64（Win 10+）、macOS Apple 芯片（macOS 13+）、Linux x64 AppImage", data: "~/.dsh 与 CLI 共享主数据；Electron userData 存壳配置" },
 		{ name: "命令行 Web UI（npx @deepseek-ai/dsh web）", from: "DeepSeek 官方 npm 包", need: "需本机安装 Node（官方 engine 要求 ^24.22.3 或 ≥26.13.1）", scope: "本机浏览器打开 127.0.0.1:3080（带 token）或远程/服务器部署", data: "~/.dsh 与 profile；默认固定 3080 端口" },
 		{ name: "第三方桌面壳 / 桌面插件（如插件库 dsh-desktop 等）", from: "社区作者或团队仓库，非官网安装包", need: "各项目独立声明（内置运行时或依赖外部 Node）", scope: "各自 Release 渠道，支持系统与架构以仓库为准", data: "版本线、数据目录、profile 与更新源可能独立（以各仓库 README 为准）" },
 		{ name: "DeepSeek 网页版 / 手机 App", from: "DeepSeek 官方聊天产品", need: "浏览器或手机应用商店 / 官网 App 下载", scope: "在线对话、文件上传等云端产品能力", data: "云端会话，不等同于本机 DSH 的 ~/.dsh 工作台" },

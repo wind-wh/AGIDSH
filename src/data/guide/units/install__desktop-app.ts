@@ -9,12 +9,14 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/install/desktop-app/",
     "title": "官方桌面客户端安装、界面与后台运行",
     "titleTag": "DeepSeek Harness 桌面客户端安装、界面与后台运行 - AGIDSH",
-    "description": "官方桌面客户端安装包版本、支持系统与芯片架构要求、内置运行环境版本与主界面功能分区说明，并实机核对关窗后台运行、托盘菜单文字、终端命令注册方式、更新渠道名称与卸载数据保留规则。",
+    "description": "官方桌面客户端 0.4.0-rc.2 安装包版本、Windows / macOS / Linux 系统与芯片架构要求、内置运行环境版本与主界面功能分区说明，并实机核对关窗后台运行、托盘菜单文字、终端命令注册方式、更新渠道名称与卸载数据保留规则。",
     "level": "A",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
       "desktop-0.3.0-rc.5",
-      "latest-prerelease-0.4.0-alpha.1"
+      "latest-prerelease-0.4.0-alpha.1",
+      "desktop-0.4.0-rc.2",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -98,53 +100,54 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F6",
-      "text": "官网下载页当前只提供 Windows 64 位（x64）和 macOS Apple 芯片（arm64）两个桌面端安装包入口，并标注 Intel 芯片 Mac 暂不支持。",
+      "text": "2026-12-31 官网下载页提供 Windows（x64）、macOS（Apple 芯片）与 Linux（x64 AppImage）三个桌面端安装包入口，仍标注 Intel 芯片 Mac 暂不支持。",
       "surface": "desktop",
-      "version": "官网下载页 2026-12-24",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64",
-        "macos-arm64"
+        "macos-arm64",
+        "linux-x64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
       "sourceUrl": "https://www.deepseek.com/download/",
       "ref": "OFFICIAL_DESKTOP.downloadPageUrl"
     },
     {
       "id": "F7",
-      "text": "Windows 安装包要求 Windows 10 或更高版本（64 位），文件 deepseek-harness-0.3.0-rc.5-win-x64.exe 大小 312.8 MB（312,752,944 字节）。",
+      "text": "Windows 安装包要求 Windows 10 或更高版本（64 位），文件 deepseek-harness-0.4.0-rc.2-win-x64.exe，大小 313,306,880 字节（约 298.8 MiB），2026-12-29 11:38 UTC 更新。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-release",
       "sourceUrl": "https://www.deepseek.com/download/",
       "ref": "OFFICIAL_DESKTOP.installerVersion"
     },
     {
       "id": "F8",
-      "text": "macOS 安装包要求 macOS 13 或更高版本（Apple 芯片），文件 deepseek-harness-0.3.0-rc.5-mac-arm64.dmg 大小 287.7 MB（287,671,719 字节）。",
+      "text": "macOS 安装包要求 macOS 13 或更高版本（Apple 芯片），文件 deepseek-harness-0.4.0-rc.2-mac-arm64.dmg，大小 287,481,255 字节（约 274.2 MiB），2026-12-29 11:42 UTC 更新。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-release",
       "sourceUrl": "https://www.deepseek.com/download/"
     },
     {
       "id": "F9",
-      "text": "2026-12-24 实测固定 CDN 的 Windows ARM64 与 Linux AppImage 直链均返回 HTTP 404，尽管 0.4.0-alpha.1 Release Notes 提及相关平台打包改动。",
+      "text": "2026-12-31 实测：固定 CDN 的 Linux x64 AppImage 直链返回 HTTP 200（deepseek-harness-0.4.0-rc.2-linux-x86_64.AppImage，411,680,540 字节，11:40 UTC 更新），官网下载页也新增了 Linux（x64）入口；Windows ARM64 直链仍返回 HTTP 404。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5 直链 / 0.4.0-alpha.1 日志",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://www.deepseek.com/download/",
       "evidencePath": "deliverables/guide-evidence/install/desktop-app/verification-log.md"
@@ -411,7 +414,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F27",
-      "text": "实机主界面顶部有「应用」「编辑」菜单；左侧含「新会话」「插件」「自动化任务」「更多」与工作区列表；会话顶部有模式下拉（显示「标准模式」）与「对话」「轨迹」标签；输入区含「+」、权限下拉（显示「工作区内修改」）、模型选择器与语音按钮，占位提示含 / 调用指令与 @ 文件或对话；底部状态栏显示轮次步数、tok/s、token 与缓存命中率（单次会话读数，非固定性能指标）。",
+      "text": "0.3.0-rc.5 实机截图：主界面顶部有「应用」「编辑」菜单；左侧含「新会话」「插件」「自动化任务」「更多」与工作区列表；会话顶部有模式下拉（当时显示「标准模式」）与「对话」「轨迹」标签；输入区含「+」、权限下拉（显示「工作区内修改」）、模型选择器与语音按钮，占位提示含 / 调用指令与 @ 文件或对话；底部状态栏显示轮次步数、tok/s、token 与缓存命中率（单次会话读数，非固定性能指标）。0.4.1-alpha.1 起内置会话模式改为智能体、聊天、传统三张卡片，新任务默认智能体模式。",
       "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
@@ -483,11 +486,11 @@ export const UNIT: CourseUnit = {
     },
     {
       "label": "支持平台",
-      "value": "Windows 10+ x64；macOS 13+ Apple 芯片（arm64）。Intel Mac 官网标注暂不支持"
+      "value": "Windows 10+ x64；macOS 13+ Apple 芯片（arm64）；Linux x64 AppImage。Intel Mac 官网标注暂不支持"
     },
     {
       "label": "下载入口",
-      "value": "官网 https://www.deepseek.com/download/（核对日直链 EXE 312.8 MB、DMG 287.7 MB）"
+      "value": "官网 https://www.deepseek.com/download/（2026-12-31 核对 EXE 313.3 MB、DMG 287.5 MB、AppImage 411.7 MB）"
     },
     {
       "label": "数据与运行时",
@@ -566,19 +569,19 @@ export const UNIT: CourseUnit = {
     {
       "id": "download-platforms",
       "heading": "支持系统、安装包大小与下载入口",
-      "conclusionZh": "官网当前只提供 Windows x64 与 macOS Apple 芯片两类安装包，下载前核对系统版本和 CPU 架构。",
-      "appliesLine": "适用：安装包下载与系统门槛 · 核对日 2026-12-24/25",
+      "conclusionZh": "官网当前提供 Windows x64、macOS Apple 芯片与 Linux x64 AppImage 三类安装包，下载前核对系统版本和 CPU 架构。",
+      "appliesLine": "适用：安装包下载与系统门槛 · 核对日 2026-12-31",
       "steps": [
         "在 Windows 上按 Win+I 打开系统设置，确认系统版本为 Windows 10 或更高，并在「系统信息」核对系统类型为 64 位。",
         "在 Mac 左上角苹果菜单打开「关于本机」，确认芯片为 Apple 芯片（arm64）且系统为 macOS 13 或更高。",
-        "从官网下载页进入安装包下载，核对文件名中的平台与架构后缀。"
+        "在 Linux 上下载 x64 AppImage（官网标注 Linux（x64）与 AppImage），或从官网下载页进入安装包下载，核对文件名中的平台与架构后缀。"
       ],
       "commands": [],
       "images": [],
       "boundaries": [
         "Intel Mac 在官网标注暂不支持；不要强装 arm64 DMG。",
-        "固定 CDN 的 Win ARM64 与 Linux AppImage 直链实测返回 404。",
-        "0.4.0-alpha.1 日志提到的平台打包改动不等于官网直链已提供对应安装包。"
+        "固定 CDN 的 Win ARM64 直链实测仍返回 404；Linux x64 AppImage 已可下载。",
+        "官网安装包版本与 GitHub 最新预发布标签可能相差一个小版本，以官网下载页文件名为准。"
       ],
       "factRefs": [
         "F6",
@@ -594,7 +597,7 @@ export const UNIT: CourseUnit = {
       "appliesLine": "适用：界面功能导览 · 实机截图于 2026-12-25（头像、昵称与工作区名已脱敏模糊处理）",
       "steps": [
         "先确认左侧工作区：在「工作区」列表选择要使用的目录，或点「新会话」在当前工作区开新会话。",
-        "在会话顶部确认模式下拉（实机显示「标准模式」），需要回看调用过程时切换「轨迹」标签。",
+        "在会话顶部确认模式下拉（0.3.0-rc.5 截图显示「标准模式」；0.4.1-alpha.1 起内置模式改为智能体、聊天、传统三张卡片，新任务默认智能体模式），需要回看调用过程时切换「轨迹」标签。",
         "发送任务前检查输入区权限范围下拉（实机为「工作区内修改」）与右侧模型选择器。",
         "进入「插件」页核对三个标签「已安装」「发现」「连接器」；「自定义插件索引」开关控制是否出现「发现」标签。"
       ],
@@ -602,7 +605,7 @@ export const UNIT: CourseUnit = {
       "images": [
         {
           "imageKey": "main-window",
-          "alt": "脱敏后的主界面完整截图：左侧导航、标准模式、对话轨迹标签、输入区与底部状态栏"
+          "alt": "脱敏后的 0.3.0-rc.5 主界面完整截图：左侧导航、标准模式下拉、对话轨迹标签、输入区与底部状态栏"
         },
         {
           "imageKey": "plugins-installed",
@@ -765,10 +768,10 @@ export const UNIT: CourseUnit = {
       "id": "updates-versions",
       "heading": "应用内更新机制、更新渠道与版本号核对",
       "conclusionZh": "核对桌面端版本要分开看安装包版本、关于弹窗版本、设置当前版本和 GitHub 标签。",
-      "appliesLine": "适用：版本核对与更新渠道 · 本机关于弹窗与设置页 2026-12-25 实测",
+      "appliesLine": "适用：版本核对与更新渠道 · 本机 0.3.0-rc.5 实测与 2026-12-31 官网 0.4.0-rc.2 安装包",
       "steps": [
-        "在应用菜单点「关于 DeepSeek Harness」，核对弹窗里的「版本 V0.3.0-rc.5」。",
-        "在应用菜单点「设置...」进入「通用设置」，滚动到「版本与更新」核对「当前版本：0.3.0-rc.5」与更新渠道。",
+        "在应用菜单点「关于 DeepSeek Harness」，核对弹窗里的版本号（0.3.0-rc.5 截图显示「版本 V0.3.0-rc.5」；2026-12-31 官网安装包已到 0.4.0-rc.2）。",
+        "在应用菜单点「设置...」进入「通用设置」，滚动到「版本与更新」核对「当前版本」与更新渠道（0.3.0-rc.5 截图显示「当前版本：0.3.0-rc.5」）。",
         "需要手动查更新时回到「应用」菜单点「检查更新...」（自动检查只查询不下载安装包）。",
         "不要随意连点五次当前版本号；如弹出「切换到每日构建更新渠道？」提示，确认了解风险才决定是否继续。"
       ],
@@ -964,7 +967,7 @@ export const UNIT: CourseUnit = {
       "title": "先核对系统版本与芯片架构再下载安装包",
       "summary": "选择你的操作系统与 CPU 架构，查看官网当前是否提供对应直链安装包。",
       "bullets": [
-        "官网直链仅 Win x64 与 Mac arm64",
+        "官网直链有 Win x64、Mac arm64 与 Linux x64",
         "下载页明示 Intel Mac 暂不支持"
       ],
       "factRefs": [
@@ -1025,7 +1028,7 @@ export const UNIT: CourseUnit = {
               "arch": "x64"
             },
             "available": true,
-            "resultZh": "官网提供 Windows x64 安装包：0.3.0-rc.5 EXE（312.8 MB），要求 Windows 10 及以上。",
+            "resultZh": "官网提供 Windows x64 安装包：0.4.0-rc.2 EXE（313.3 MB），要求 Windows 10 及以上。",
             "actionZh": "到官网下载页下载文件名含 win-x64 的安装包，并核对 Windows 版本不低于 10。",
             "factRef": "F7"
           },
@@ -1047,7 +1050,7 @@ export const UNIT: CourseUnit = {
               "arch": "arm64"
             },
             "available": true,
-            "resultZh": "官网提供 macOS arm64 DMG：0.3.0-rc.5（287.7 MB），要求 macOS 13 及以上。",
+            "resultZh": "官网提供 macOS arm64 DMG：0.4.0-rc.2（287.5 MB），要求 macOS 13 及以上。",
             "actionZh": "确认「关于本机」显示 Apple 芯片且系统版本不低于 macOS 13 后下载。",
             "factRef": "F8"
           },
@@ -1068,9 +1071,9 @@ export const UNIT: CourseUnit = {
               "os": "linux",
               "arch": "x64"
             },
-            "available": false,
-            "resultZh": "固定 CDN 的 Linux AppImage 直链实测返回 404；Linux 桌面暂无官网直链安装包。",
-            "actionZh": "Linux 环境改用 Web UI（通过 npx 启动）方式运行。",
+            "available": true,
+            "resultZh": "官网提供 Linux x64 AppImage：0.4.0-rc.2（411.7 MB），固定 CDN 直链实测返回 HTTP 200。",
+            "actionZh": "下载 .AppImage 并赋予可执行权限后运行；最低发行版要求以官网下载页说明为准。",
             "factRef": "F9"
           }
         ]
@@ -1129,7 +1132,7 @@ export const UNIT: CourseUnit = {
             "label": "运行模式",
             "x": 38.5,
             "y": 6.8,
-            "text": "会话标题右侧「标准模式」下拉（实机位置在窗口顶部标题栏下方）控制 Agent 运行方式。",
+            "text": "0.3.0-rc.5 截图的会话顶部「标准模式」下拉（位于窗口顶部标题栏下方）当时控制 Agent 运行方式；0.4.1-alpha.1 起改为智能体、聊天、传统三种内置模式，默认智能体模式。",
             "factRef": "F27"
           },
           {
@@ -1875,7 +1878,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "关于面板显示的版本号是多少？有没有单独的内核版本号？",
-      "answer": "本机「关于 DeepSeek Harness」弹窗只显示「版本 V0.3.0-rc.5」，未单列内核版本；内置运行时的 Node/pnpm/Python 精确版本可在安装目录 resources\\runtime\\primary-runtime\\runtime.json 核对。",
+      "answer": "本机 0.3.0-rc.5 的「关于 DeepSeek Harness」弹窗只显示「版本 V0.3.0-rc.5」，未单列内核版本；内置运行时的 Node/pnpm/Python 精确版本可在安装目录 resources\\runtime\\primary-runtime\\runtime.json 核对。2026-12-31 官网安装包已更新到 0.4.0-rc.2。",
       "factRefs": [
         "F3",
         "F19"

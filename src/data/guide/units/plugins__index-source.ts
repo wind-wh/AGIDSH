@@ -13,24 +13,25 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "插件与索引",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
     {
       "id": "F1",
-      "text": "在插件页的「实验性插件」下开启「自定义插件索引」组合包后，「已安装」旁边会出现「发现」标签页，Creator 模式同时获得只读 plugin_market 工具；关闭该开关会一并移除两者。",
+      "text": "在插件页的「实验性插件」下开启「自定义插件索引」组合包后，「已安装」旁边会出现「发现」标签页，智能体模式同时获得只读 plugin_market 工具；关闭该开关会一并移除两者。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     },
     {
       "id": "F2",
@@ -542,7 +543,7 @@ export const UNIT: CourseUnit = {
       ],
       "boundaries": [
         "索引里的标题、描述、图标和作者都是发布者填写的声明，DSH 只校验 JSON 格式、不核实宣传语真实性。",
-        "Creator 模式下的 plugin_market 工具是只读的，不会因为模型调用它就自动装上未经确认的插件。"
+        "智能体模式下的 plugin_market 工具是只读的，不会因为模型调用它就自动装上未经确认的插件。"
       ],
       "factRefs": [
         "F12",
@@ -1011,7 +1012,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "symptom": "填了索引源但「发现」标签不见了",
-      "cause": "实验性「自定义插件索引」开关被关闭，关闭开关会同时移除「发现」标签和 Creator 模式工具。",
+      "cause": "实验性「自定义插件索引」开关被关闭，关闭开关会同时移除「发现」标签和智能体模式工具。",
       "firstStep": "回「插件 → 实验性插件」重新打开「自定义插件索引」开关。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/",
       "factRefs": [
@@ -1055,7 +1056,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "关掉「自定义插件索引」开关会发生什么？",
-      "answer": "插件页的「发现」标签页会被移除，Creator 模式下的只读 plugin_market 工具也会一并消失，再次打开开关才会恢复。",
+      "answer": "插件页的「发现」标签页会被移除，智能体模式下的只读 plugin_market 工具也会一并消失，再次打开开关才会恢复。",
       "factRefs": [
         "F1"
       ]

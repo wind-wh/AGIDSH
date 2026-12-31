@@ -13,25 +13,26 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "插件与索引",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
     {
       "id": "F1",
-      "text": "打开插件页「实验性插件」下的「自定义插件索引」开关后，「已安装」旁出现「发现」标签页，Creator 模式获得只读 plugin_market 工具；关闭该开关会一并移除两者。",
+      "text": "打开插件页「实验性插件」下的「自定义插件索引」开关后，「已安装」旁出现「发现」标签页，智能体模式获得只读 plugin_market 工具；关闭该开关会一并移除两者。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     },
     {
       "id": "F2",
@@ -222,11 +223,11 @@ export const UNIT: CourseUnit = {
     {
       "id": "enable-discover",
       "heading": "开启发现页与实机界面位置",
-      "conclusionZh": "实验性开关同时控制「发现」标签页与 Creator 模式只读工具，关闭即一并撤除。",
+      "conclusionZh": "实验性开关同时控制「发现」标签页与智能体模式只读工具，关闭即一并撤除。",
       "appliesLine": "适用：桌面端 0.3.0-rc.5 插件页",
       "steps": [
         "打开插件页「已安装」标签，在「实验性插件」下开启「自定义插件索引」。",
-        "「已安装」旁随即出现「发现」标签，Creator 模式获得只读 plugin_market 工具。",
+        "「已安装」旁随即出现「发现」标签，智能体模式获得只读 plugin_market 工具。",
         "首次进入「发现」页时添加索引源 URL，再用工具栏左侧菜单切换或管理来源。"
       ],
       "boundaries": [
@@ -315,7 +316,7 @@ export const UNIT: CourseUnit = {
             "id": "fv-q1-a",
             "prompt": "开启「自定义插件索引」后会发生什么？",
             "options": [
-              "「已安装」旁出现「发现」标签，Creator 模式获得只读 plugin_market 工具",
+              "「已安装」旁出现「发现」标签，智能体模式获得只读 plugin_market 工具",
               "自动安装全部社区插件",
               "自动关闭插件页"
             ],

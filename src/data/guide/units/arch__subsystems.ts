@@ -13,25 +13,26 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "运行机制与架构",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
     {
       "id": "F1",
-      "text": "docs/subsystems/ 每个子系统一页，覆盖它是什么、操作哪些数据结构，以及由 ctx 服务或事件作用域支撑时生成的 Cordis API 小节；本目录与 architecture 文档互补，后者描述跨子系统行为。",
+      "text": "docs/subsystems/ 每个子系统一页，覆盖它是什么、操作哪些数据结构，以及由 ctx 服务或事件作用域支撑时生成的 Cordis API 小节；本目录与 architecture 文档互补，后者描述跨子系统行为。0.4.1-alpha.1 的目录新增 session-search 页（独立全文搜索范围、语义字段、UTF-16 高亮区间与流式命中），原 workflow 页随工作流子系统一并移除。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.zh.md",
       "sourcePath": "docs/subsystems/README.zh.md",
-      "blobSha": "6f6946942e3b8552bb654dfd99d17871e3d13750"
+      "blobSha": "e23954976b45563a82371e7b2d852d432eeaa029"
     },
     {
       "id": "F2",

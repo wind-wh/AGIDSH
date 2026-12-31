@@ -35,13 +35,13 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 			</div>
 		</div>
 		<p class="offdesk-sub">
-			DeepSeek 官网已提供官方桌面端下载：支持后台运行和本地文件读写，内置 Electron / Node / pnpm 运行时。下方 npx 三轨是另一种方式（命令行 Web UI）。
+			DeepSeek 官网已提供官方桌面端下载（Windows / macOS / Linux）：支持后台运行和本地文件读写，内置 Electron / Node / pnpm 运行时。下方 npx 三轨是另一种方式（命令行 Web UI）。
 		</p>
 		<div class="offdesk-dls">
 			{OFFICIAL_DESKTOP.installers.map((ins) => (
 				<article class="offdesk-dl">
 					<span class="offdesk-dl-label">{ins.labelZh}</span>
-					<a class="offdesk-dl-btn" href={ins.url} target="_blank" rel="noopener">{ins.shortLabel}（{ins.platform === "windows-x64" ? ".exe" : ".dmg"}） ↓</a>
+					<a class="offdesk-dl-btn" href={ins.url} target="_blank" rel="noopener">{ins.shortLabel}（{ins.fileName.endsWith(".exe") ? ".exe" : ins.fileName.endsWith(".dmg") ? ".dmg" : ".AppImage"}） ↓</a>
 					<p class="offdesk-req">{ins.requirementZh}</p>
 					<ul class="offdesk-facts">
 						<li>大小：<b>{ins.sizeLabel}</b></li>
@@ -65,9 +65,9 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 					</tr>
 				))}
 				<tr>
-					<th scope="row">Intel 芯片 Mac / Windows ARM64 / Linux</th>
+					<th scope="row">Intel 芯片 Mac / Windows ARM64</th>
 					<td>官网下载页未提供对应安装包入口</td>
-					<td>Intel Mac 官网标注暂不支持；其余平台见下方「明确限制与数据边界」与 0.4.0-alpha.1 日志。</td>
+					<td>Intel Mac 暂不提供下载；Windows ARM64 固定 CDN 地址仍返回 404。Linux 已有 x64 AppImage 入口。</td>
 				</tr>
 			</tbody>
 		</table>
@@ -75,7 +75,7 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 			<div>
 				<h3>安装到跑通 3 步（按官方文档）</h3>
 				<ol class="offdesk-steps">
-					<li><b>安装并启动：</b>Windows 运行 NSIS 安装器（仅当前用户、可选目录）；macOS 打开 DMG 拖入应用程序后从启动台打开。确认来源为 <code>download.deepseek.com</code>。</li>
+					<li><b>安装并启动：</b>Windows 运行 NSIS 安装器（仅当前用户、可选目录）；macOS 打开 DMG 拖入应用程序后从启动台打开；Linux 以普通用户打开 AppImage（命令安装会创建 <code>~/.local/bin/dsh</code>）。确认来源为 <code>download.deepseek.com</code>。</li>
 					<li><b>配模型：</b>在欢迎页填 API Key，或进「设置 → 模型」添加 DeepSeek 官方密钥 / 自定义提供商；密钥存于 <code>$DSH_HOME/.credentials.yaml</code>，保存即时生效。</li>
 					<li><b>选工作区并运行：</b>用系统文件夹对话框选择本机项目目录，右下角选模型后发消息。关主窗口默认隐藏到托盘/Dock 继续后台运行。</li>
 				</ol>
@@ -83,7 +83,7 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 			<div>
 				<h3>明确限制与数据边界</h3>
 				<ul class="offdesk-limits">
-					<li>Intel 芯片 Mac 官网标注「暂不支持」；Windows ARM64 与 Linux 在 0.4.0-alpha.1 日志里有支持条目，但 2026-12-24 实测对应固定 CDN 安装包地址返回 404，官网未开放下载按钮。</li>
+					<li>Intel 芯片 Mac 官网未提供下载入口；Windows ARM64 在 0.4.0-alpha.1 日志里有支持条目，但 2026-12-31 实测对应固定 CDN 地址仍返回 404。Linux 自 0.4.0-rc.2 起官网下载页提供 x64 AppImage 入口。</li>
 					<li>桌面端与命令行 CLI 共享 <code>~/.dsh</code>（或 <code>DSH_HOME</code>）下的会话、设置与凭据，但可执行包与插件激活隔离。</li>
 					<li>Windows 正常卸载会保留 <code>~/.dsh</code>；彻底清理脚本会永久删除会话和凭据，执行前必须先备份。</li>
 				</ul>
@@ -381,7 +381,8 @@ const observedCount = START_BRANCHES.filter((b) => b.observed).length;
 	.offdesk-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 	.offdesk-badges span { font-size: 0.72rem; padding: 0.18rem 0.45rem; border: 1px solid var(--color-border); color: var(--color-accent-ink); }
 	.offdesk-sub { margin: 0; padding: 0.75rem 1.15rem 0; font-size: 0.86rem; line-height: 1.65; color: var(--color-text-secondary); }
-	.offdesk-dls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; padding: 0.85rem 1.15rem 0.2rem; }
+	.offdesk-dls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; padding: 0.85rem 1.15rem 0.2rem; }
+	@media (max-width: 980px) { .offdesk-dls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	.offdesk-dl { padding: 0.85rem 0.95rem; border: 1px solid var(--color-border); background: var(--color-surface-2); display: flex; flex-direction: column; gap: 0.4rem; }
 	.offdesk-dl-label { font-size: 0.84rem; font-weight: 700; }
 	.offdesk-dl-btn { display: inline-flex; justify-content: center; align-items: center; min-height: 42px; padding: 0.5rem 0.8rem; background: var(--color-accent); color: #fff; font-size: 0.88rem; font-weight: 750; text-decoration: none; }

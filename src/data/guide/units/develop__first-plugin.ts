@@ -9,11 +9,12 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/develop/first-plugin/",
     "title": "第一个插件加载与生命周期",
     "titleTag": "第一个插件加载与生命周期 - AGIDSH",
-    "description": "依据 0.3.0-rc.5 官方第一个插件教程与 Cordis 教程，结合本地隔离实机取证，说明 apply 契约、cordis.yml 绝对路径覆盖层、inject 依赖、Fiber 状态机与自动清理边界，并附源码搭建前置条件。",
+    "description": "依据官方第一个插件教程与 Cordis 教程，对照 0.4.1-alpha.1 核对 apply 契约、cordis.yml 覆盖层、inject 依赖、Fiber 状态机与自动清理边界，并附源码搭建前置条件与常见排错步骤。",
     "level": "A",
     "sectionTitleZh": "插件开发与生态",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -147,19 +148,19 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F9",
-      "text": "Fiber 状态机为 PENDING → LOADING → ACTIVE，LOADING 可转入 FAILED，ACTIVE → UNLOADING → DISPOSED。PENDING 表示已声明但所需依赖未就绪，属于合法等待状态。",
+      "text": "Fiber 状态机为 PENDING → LOADING → ACTIVE，LOADING 可转入 FAILED，ACTIVE → UNLOADING → DISPOSED。PENDING 表示已声明但所需依赖未就绪，属于合法等待状态；UNLOADING 表示 fiber 正在等待任务结束并执行 disposer，DISPOSED 表示清理已完成。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/index.zh.md",
       "sourcePath": "docs/user/develop/framework/index.zh.md",
-      "blobSha": "835fc0beeba5c1386347ec839e27474436ee54ca"
+      "blobSha": "4c5e59d27f0ac9b2faafd42947ac70f2dd36ad98"
     },
     {
       "id": "F10",
@@ -179,19 +180,19 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F11",
-      "text": "ctx.plugin() 创建继承父上下文的子 Fiber，拥有独立生命周期并随父插件卸载；await fiber.dispose() 保证移除全部注册、递归卸载子插件，并在所有异步清理完成后兑现 Promise。",
+      "text": "ctx.use() 创建继承父上下文的子 Fiber，拥有独立生命周期并随父插件卸载；await fiber.dispose() 保证移除全部注册、递归卸载子插件，并在所有异步清理完成后兑现 Promise；fiber.isLive、isReady、isDisposed 与不变的 id 用来判断生命周期状态。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/index.zh.md",
       "sourcePath": "docs/user/develop/framework/index.zh.md",
-      "blobSha": "835fc0beeba5c1386347ec839e27474436ee54ca"
+      "blobSha": "4c5e59d27f0ac9b2faafd42947ac70f2dd36ad98"
     },
     {
       "id": "F12",
@@ -380,7 +381,7 @@ export const UNIT: CourseUnit = {
       ],
       "boundaries": [
         "处置器按注册顺序逆序开始调用，但多个异步处置器并发执行，不能依赖逐个完成的顺序。",
-        "ctx.plugin() 创建的子 Fiber 随父插件卸载；await fiber.dispose() 等待所有异步清理完成。"
+        "ctx.use() 创建的子 Fiber 随父插件卸载；await fiber.dispose() 等待所有异步清理完成。"
       ],
       "factRefs": [
         "F5",
@@ -973,7 +974,7 @@ export const UNIT: CourseUnit = {
       "act": "转",
       "template": "T1",
       "title": "父插件与子 Fiber 的卸载流转",
-      "summary": "ctx.plugin 创建子 Fiber，父卸载时递归清理子插件与注册。",
+      "summary": "ctx.use 创建子 Fiber，父卸载时递归清理子插件与注册。",
       "bullets": [
         "子 Fiber 继承父上下文但有独立生命周期。",
         "dispose 的 Promise 在所有异步清理完成后兑现。"
@@ -993,7 +994,7 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "fs1",
-            "label": "ctx.plugin 挂载子 Fiber",
+            "label": "ctx.use 挂载子 Fiber",
             "desc": "子插件继承父上下文。"
           },
           {
@@ -1015,7 +1016,7 @@ export const UNIT: CourseUnit = {
         "actions": [
           {
             "id": "fs-a1",
-            "label": "调用 ctx.plugin(childPlugin)",
+            "label": "调用 ctx.use(childPlugin)",
             "from": "fs0",
             "to": "fs1",
             "noteZh": "子 Fiber 独立生命周期。",

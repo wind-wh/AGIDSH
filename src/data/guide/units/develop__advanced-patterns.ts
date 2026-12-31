@@ -9,11 +9,12 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/develop/advanced-patterns/",
     "title": "能力分层与适配器模式",
     "titleTag": "能力分层与适配器模式 - AGIDSH",
-    "description": "依据 0.3.0-rc.5 能力三角色设计、模型适配器手册与动态配置文档，说明服务定义、提供方与消费方的 seam 边界、流式分片协议义务、密钥注入与持久化动态配置。",
+    "description": "依据官方能力三角色设计、模型适配器手册与动态配置文档（对照 0.4.1-alpha.1），说明服务定义、提供方与消费方的 seam 边界、流式分片协议义务、密钥注入与持久化动态配置。",
     "level": "B",
     "sectionTitleZh": "插件开发与生态",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -83,19 +84,19 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F5",
-      "text": "三角色落地顺序：先写抽象 Service 子类与 Request/Result 接口，再写继承该抽象类的本地 Provider 并在 apply 中 ctx.plugin(MyCapLocal)，最后写 inject ['tools','myCap'] 的工具消费方。",
+      "text": "三角色落地顺序：先写抽象 Service 子类与 Request/Result 接口，再写继承该抽象类的本地 Provider 并在 apply 中 ctx.use(MyCapLocal)，最后写 inject ['tools','myCap'] 的工具消费方。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/practice/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/practice/index.zh.md",
       "sourcePath": "docs/user/develop/practice/index.zh.md",
-      "blobSha": "55ed3d3a93008f63a3e677de935c1de4be8872e5"
+      "blobSha": "bdd1d446b575046cf828286a1dd4a04aa5fa409b"
     },
     {
       "id": "F6",
@@ -163,19 +164,19 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F10",
-      "text": "动态配置持久化插件需要标准模式、PTC 模式或创造模式提供 Plugin Manager；创造模式示例通过提示词让 agent 写纯配置组合包插入 @deepseek-ai/dsh-mcp-client 并用 plugin_manager install_bundle 安装。",
+      "text": "动态配置持久化插件需要智能体模式或传统模式提供 Plugin Manager 与只读运行时检查；官方示例在智能体模式准备提供 ping 的 Streamable HTTP MCP 服务器，通过提示词让 agent 写纯配置组合包插入 @deepseek-ai/dsh-mcp-client 并用 plugin_manager install_bundle 安装。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/practice/dynamic-cordis.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/practice/dynamic-cordis.zh.md",
       "sourcePath": "docs/user/develop/practice/dynamic-cordis.zh.md",
-      "blobSha": "060282bd776aa388f1bfe3b5bfc8040401f6a862"
+      "blobSha": "fd65726684c6e3cab61213695761534bf4af1c32"
     },
     {
       "id": "F11",
@@ -260,7 +261,7 @@ export const UNIT: CourseUnit = {
       "appliesLine": "适用：Bash 之类需要多提供方的能力",
       "steps": [
         "先写 Service Definition：抽象 Service 子类与 Request/Result 接口。",
-        "再写 Service Provider：继承抽象类，在 apply 中 ctx.plugin(MyCapLocal) 提供实现。",
+        "再写 Service Provider：继承抽象类，在 apply 中 ctx.use(MyCapLocal) 提供实现。",
         "最后写 Consumer：inject ['tools','myCap']，把能力注册成模型工具；在 cordis.yml 按行选择提供方。"
       ],
       "boundaries": [
@@ -301,9 +302,9 @@ export const UNIT: CourseUnit = {
       "id": "dynamic-cordis",
       "heading": "通过提示词配置持久化插件",
       "conclusionZh": "Plugin Manager 让 agent 写纯配置组合包并安装进当前 profile，HMR 决定何时生效。",
-      "appliesLine": "适用：标准模式、PTC 模式与创造模式的动态配置",
+      "appliesLine": "适用：智能体模式与传统模式的动态配置",
       "steps": [
-        "在创造模式准备提供 ping 的 Streamable HTTP MCP 服务器，并把实际端点写进提示词。",
+        "在智能体模式准备提供 ping 的 Streamable HTTP MCP 服务器，并把实际端点写进提示词。",
         "agent 编写插入 @deepseek-ai/dsh-mcp-client 的纯配置 patch，通过 plugin_manager install_bundle 安装。",
         "核对 application: applied 与 mcp__demo__ping 结果；遇到 restart-required 时先处理待激活条目。"
       ],

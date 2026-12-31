@@ -9,11 +9,12 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/install/network-proxy/",
     "title": "网络代理环境变量配置与直连边界",
     "titleTag": "DeepSeek Harness 网络代理环境变量配置与直连排查 - AGIDSH",
-    "description": "对照官方网络代理文档与 0.3.0-rc.5 包本地实测，核对 HTTP_PROXY、HTTPS_PROXY、ALL_PROXY 优先级、NO_PROXY 域名后缀与网段限制、SOCKS 跳过直连、子进程密码暴露边界与常见排错核对步骤。",
+    "description": "对照官方网络代理文档与 0.3.0-rc.5 本地实测，核对代理环境变量优先级、NO_PROXY 域名后缀与网段限制、SOCKS 跳过直连、子进程密码暴露边界与 0.4.1-alpha.1 遥测开关变量及排错步骤。",
     "level": "B",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -243,18 +244,18 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F15",
-      "text": "模型编写的代码（workflow worker 与 Node ptc-runtime）不接收代理配置；OTLP 遥测用 Node 自带 HTTP 客户端直连（设 DSH_TELEMETRY_MODE=DISABLED 可完全关闭）；web_fetch 访问字面量私网 IP 直接拒绝而不交给代理。",
+      "text": "模型编写的代码只有 Node PTC 运行时进程不接收代理配置；OTLP 遥测用 Node 自带 HTTP 客户端直连；在桌面端和 Web，启动前设置 DSH_TELEMETRY_DISABLED=1 或 DSH_TELEMETRY_MODE=DISABLED 可同时关闭会话上传和产品埋点，DSH_TELEMETRY_MODE 未设置或为空时默认为 FEEDBACK,PRODUCT，设为 FEEDBACK（兼容旧值 FEEDBACK_ONLY）只在主动反馈时上传会话，设为 PRODUCT 只上报产品事件；web_fetch 访问字面量私网 IP 直接拒绝而不交给代理。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
-      "blobSha": "346be090ee2429866c30d841abce832d9a0d5e56"
+      "blobSha": "9606be9b9c279018fa6a4cdae66072b36171ba6d"
     },
     {
       "id": "F16",
@@ -409,7 +410,7 @@ export const UNIT: CourseUnit = {
     {
       "id": "subprocess-and-passwords",
       "heading": "子进程继承与代理密码外泄边界",
-      "conclusionZh": "DSH 会替 bash、git、gh 和 stdio MCP 传递代理变量（含 URL 里的密码），而模型写的 workflow 与 ptc-runtime 代码拿不到代理配置。",
+      "conclusionZh": "DSH 会替 bash、git、gh 和 stdio MCP 传递代理变量（含 URL 里的密码），而模型写的 ptc-runtime 代码拿不到代理配置。",
       "appliesLine": "适用：工具子进程与脚本执行 · 官方文档与包 README 核对",
       "steps": [
         "默认情况下 bash 命令、git、gh 与 stdio MCP 子进程继承代理变量，子进程发出的网络请求也走代理。",
@@ -419,7 +420,7 @@ export const UNIT: CourseUnit = {
       ],
       "boundaries": [
         "loopback 目标（localhost、127.0.0.0/8、::1、0.0.0.0）永远直连，避免本地回环。",
-        "OTLP 遥测使用 Node 原生 HTTP 客户端直连；禁止直连出网环境可设 DSH_TELEMETRY_MODE=DISABLED。",
+        "OTLP 遥测使用 Node 原生 HTTP 客户端直连；禁止直连出网环境可设 DSH_TELEMETRY_DISABLED=1 或 DSH_TELEMETRY_MODE=DISABLED，该模式未设置时默认为 FEEDBACK,PRODUCT。",
         "web_fetch 抓取字面量私网 IP 会被直接拒绝，不会把请求转交代理。"
       ],
       "factRefs": [
@@ -722,7 +723,7 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "np-i5",
-            "label": "workflow worker 里模型编写的脚本请求",
+            "label": "Node PTC 运行时进程里模型编写的脚本请求",
             "groupId": "direct"
           },
           {
@@ -1093,7 +1094,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "哪三类流量或代码默认不跟随环境变量代理？",
-      "answer": "本机 loopback 地址、模型编写的代码运行环境（workflow worker 与 Node ptc-runtime）以及 OTLP 遥测导出器。",
+      "answer": "本机 loopback 地址、模型编写的代码运行环境（Node PTC 运行时进程）以及 OTLP 遥测导出器。",
       "factRefs": [
         "F7",
         "F15"
@@ -1125,8 +1126,8 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "question": "本页结论在 0.3.0-rc.4 或 0.4.0-alpha 上也完全适用吗？",
-      "answer": "本页结论对应 0.3.0-rc.5（与桌面安装包标签一致）的官方文档与 npm 安装包本地运行结果；其他版本行为以对应标签文档与复测为准。2026-12-25 查询 npm dist-tags 显示 latest 为 0.3.0-rc.4、next 为 0.3.0-rc.5。",
+      "question": "本页结论在 0.4.x 上也完全适用吗？",
+      "answer": "本页代理路由结论对应 0.3.0-rc.5 的官方文档与 npm 安装包本地运行结果，没有在 0.4.x 复测；遥测开关的新变量按 0.4.1-alpha.1 官方文档补充。2026-12-31 查询 npm dist-tags 显示 latest 与 next 为 0.4.0-rc.2、alpha 为 0.4.1-alpha.1。",
       "factRefs": [
         "F2",
         "F3"

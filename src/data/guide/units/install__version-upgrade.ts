@@ -9,17 +9,19 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/install/version-upgrade/",
     "title": "桌面客户端版本升级与更新渠道核对",
     "titleTag": "DeepSeek Harness 桌面客户端版本升级与更新渠道核对 - AGIDSH",
-    "description": "核对桌面端 0.3.0-rc.5 正式版与开发版渠道、每日构建解锁条件、自动与手动检查更新差异、重启前任务收尾规则，以及重启保护细节，并说明独立 npm CLI 的版本标签选择与默认版本解析差异。",
+    "description": "核对桌面端 0.4.0-rc.2 安装包与 0.4.1-alpha.1 官方文档下的正式版与开发版渠道、每日构建解锁条件、自动与手动检查更新差异、重启前任务收尾规则，以及重启保护细节，并说明独立 npm CLI 的版本标签选择与默认版本解析差异。",
     "level": "B",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "desktop-0.4.0-rc.2",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
     {
       "id": "F1",
-      "text": "桌面端设置 → 通用设置 →「版本与更新」分组包含「更新渠道」下拉与「当前版本：0.3.0-rc.5」行（无 V 前缀）；关于面板则显示「版本 V0.3.0-rc.5」（带 V 前缀）。",
+      "text": "0.3.0-rc.5 实机截图：桌面端设置 → 通用设置 →「版本与更新」分组包含「更新渠道」下拉与「当前版本：0.3.0-rc.5」行（无 V 前缀），关于面板则显示「版本 V0.3.0-rc.5」。2026-12-31 官网安装包已更新到 0.4.0-rc.2，新版界面没有在本机复跑。",
       "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
@@ -200,15 +202,15 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F13",
-      "text": "npm 仓库实时 dist-tags 于 2026-12-25 核对为 latest=0.3.0-rc.4、next=0.3.0-rc.5、alpha=0.4.0-alpha.1：不带版本标签运行 npx @deepseek-ai/dsh 默认解析到 latest（0.3.0-rc.4），要跑 0.3.0-rc.5 需显式写 @next 或 @0.3.0-rc.5。",
+      "text": "npm 仓库实时 dist-tags 于 2026-12-31 核对为 latest=0.4.0-rc.2、next=0.4.0-rc.2、alpha=0.4.1-alpha.1：不带版本标签运行 npx @deepseek-ai/dsh 默认解析到 latest（0.4.0-rc.2），与官网桌面安装包版本一致；要试 0.4.1-alpha.1 需显式写 @alpha 或 @0.4.1-alpha.1。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
       "sourcePath": "README.zh.md",
@@ -249,7 +251,7 @@ export const UNIT: CourseUnit = {
   "quickFacts": [
     {
       "label": "看当前版本",
-      "value": "设置 → 通用设置 → 版本与更新（显示「当前版本：0.3.0-rc.5」）",
+      "value": "设置 → 通用设置 → 版本与更新（0.3.0-rc.5 截图显示「当前版本：0.3.0-rc.5」；官网安装包已到 0.4.0-rc.2）",
       "factRef": "F1"
     },
     {
@@ -279,7 +281,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "label": "CLI 默认版本",
-      "value": "npx @deepseek-ai/dsh 跟随 npm latest（核对日为 0.3.0-rc.4，非 rc.5）",
+      "value": "npx @deepseek-ai/dsh 跟随 npm latest（2026-12-31 核对为 0.4.0-rc.2）",
       "factRef": "F13"
     }
   ],
@@ -288,10 +290,10 @@ export const UNIT: CourseUnit = {
       "id": "check-version-and-channels",
       "heading": "核对当前版本与选择更新渠道",
       "conclusionZh": "日常在「设置 → 通用设置 → 版本与更新」里查看当前版本并切换渠道；正式版与开发版直接可选，每日构建需先通过版本号连点解锁。",
-      "appliesLine": "适用：官方桌面客户端 · 版本 0.3.0-rc.5 · Windows 与 macOS",
+      "appliesLine": "适用：官方桌面客户端 · 0.3.0-rc.5 界面截图与 0.4.0-rc.2 安装包 · Windows 与 macOS",
       "steps": [
         "打开桌面端「应用」菜单点「设置...」（菜单标注快捷键 Ctrl+,），左侧选「通用设置」，向下滚动到「版本与更新」分组。",
-        "直接查看「当前版本：0.3.0-rc.5」确认本机版本（注意此处无字母 V，而关于弹窗里是「版本 V0.3.0-rc.5」）。",
+        "直接查看「当前版本：0.3.0-rc.5」确认本机版本（0.3.0-rc.5 截图示例，此处无字母 V，关于弹窗里是「版本 V0.3.0-rc.5」；2026-12-31 官网安装包版本为 0.4.0-rc.2，读数以实际安装为准）。",
         "切换「正式版」或「开发版」：点击「更新渠道」下拉直接选择即可，无需解锁。",
         "如需「每日构建」（nightly）：连续点击五次「当前版本」文字，阅读风险弹窗（提示崩溃、功能异常、会话或本地数据不兼容）后确认写入解锁。",
         "确认解锁资格后，再在「更新渠道」下拉中选择「每日构建」。"
@@ -395,16 +397,16 @@ export const UNIT: CourseUnit = {
       "id": "channel-switch-and-cli-track",
       "heading": "渠道切换限制与独立 CLI 的版本选择",
       "conclusionZh": "切换更新渠道只改变后续检查目标，不会把客户端降级或自动装上新版；命令行 dsh 用 npm 标签独立管理。",
-      "appliesLine": "适用：桌面渠道切换与独立 npm CLI · 2026-12-25 核对",
+      "appliesLine": "适用：桌面渠道切换与独立 npm CLI · 2026-12-31 核对",
       "steps": [
         "切渠道前知道两条规则：切换成功时先收尾当前检查与下载并撤销旧安装资格再查新渠道；切换不降级，也不自动安装。",
         "如果当前已有更新正在安装准备中，界面会暂时拒绝切换渠道，等安装准备结束再操作。",
-        "核对独立 CLI 版本：在终端运行 npx @deepseek-ai/dsh --version，注意不带标签默认跟随 npm latest（核对日 latest=0.3.0-rc.4）。",
-        "想用与桌面一致的 0.3.0-rc.5 CLI：显式指定 npx @deepseek-ai/dsh@0.3.0-rc.5 或 @next（核对日 next 指向 0.3.0-rc.5）。"
+        "核对独立 CLI 版本：在终端运行 npx @deepseek-ai/dsh --version，注意不带标签默认跟随 npm latest（2026-12-31 核对 latest 与 next 均为 0.4.0-rc.2）。",
+        "想用与桌面安装包一致的 0.4.0-rc.2 CLI：显式指定 npx @deepseek-ai/dsh@0.4.0-rc.2 或 @next；想试预发布线可用 @alpha（2026-12-31 核对 alpha 指向 0.4.1-alpha.1）。"
       ],
       "boundaries": [
         "桌面端「管理 dsh 命令…」安装的命令复用桌面内置运行时与普通 dsh CLI，桌面应用关闭后也能用；它不是 npm 全局安装的另一份 CLI。",
-        "alpha 标签（核对日为 0.4.0-alpha.1）属于更高版本线的预发布分支，不应当作 rc.5 的简单小升级。"
+        "alpha 标签（2026-12-31 核对为 0.4.1-alpha.1）属于更高版本线的预发布分支，不应当作 0.4.0-rc.2 的简单小升级。"
       ],
       "factRefs": [
         "F11",
@@ -448,7 +450,7 @@ export const UNIT: CourseUnit = {
             ],
             "correctIndex": 1,
             "factId": "F15",
-            "explanation": "官方 README 明确正式版也可提供 alpha 或 RC 版本，如 0.3.0-rc.5。"
+            "explanation": "官方 README 明确正式版也可提供 alpha 或 RC 版本，如 0.3.0-rc.5 与 0.4.0-rc.2。"
           },
           {
             "id": "vu-q1-b",
@@ -508,7 +510,7 @@ export const UNIT: CourseUnit = {
             "label": "当前版本号",
             "x": 32,
             "y": 82,
-            "text": "显示「当前版本：0.3.0-rc.5」；连点五次此处打开每日构建风险确认弹窗。",
+            "text": "旧版截图显示「当前版本：0.3.0-rc.5」；连点五次此处打开每日构建风险确认弹窗。",
             "factRef": "F3"
           }
         ]
@@ -816,15 +818,15 @@ export const UNIT: CourseUnit = {
         "questions": [
           {
             "id": "vu-fq1",
-            "prompt": "2026-12-25 核对日 npm 上 @deepseek-ai/dsh 的 latest 标签是 0.3.0-rc.4、next 是 0.3.0-rc.5，执行 npx @deepseek-ai/dsh web 默认会拉哪个版本？",
+            "prompt": "2026-12-31 核对日 npm 上 @deepseek-ai/dsh 的 latest 与 next 都是 0.4.0-rc.2、alpha 是 0.4.1-alpha.1，执行 npx @deepseek-ai/dsh web 默认会拉哪个版本？",
             "options": [
-              "0.3.0-rc.5（自动取最大版本号）",
-              "0.3.0-rc.4（跟随 latest dist-tag）",
-              "0.4.0-alpha.1（跟随 alpha 分支）"
+              "0.4.0-rc.2（跟随 latest dist-tag）",
+              "0.4.1-alpha.1（自动取最大版本号）",
+              "0.3.0-rc.5（上一个正式通道版本）"
             ],
-            "correctIndex": 1,
+            "correctIndex": 0,
             "factId": "F13",
-            "explanation": "npx 不带版本标签默认解析 npm 的 latest dist-tag。"
+            "explanation": "npx 不带版本标签默认解析 npm 的 latest dist-tag，核对日为 0.4.0-rc.2。"
           },
           {
             "id": "vu-fq2",
@@ -888,8 +890,8 @@ export const UNIT: CourseUnit = {
     },
     {
       "symptom": "npx @deepseek-ai/dsh 跑起来的版本和桌面端不一致",
-      "cause": "npx 不带标签默认拉 npm latest（核对日为 0.3.0-rc.4），而桌面客户端内核是 0.3.0-rc.5，属于两条更新轨道。",
-      "firstStep": "CLI 想对齐桌面版本请显式写 npx @deepseek-ai/dsh@0.3.0-rc.5 或 @next。",
+      "cause": "npx 不带标签默认拉 npm latest（2026-12-31 核对为 0.4.0-rc.2），而桌面端内置 CLI 随桌面安装包走，两条更新轨道未必同步。",
+      "firstStep": "CLI 想对齐桌面版本请显式写 npx @deepseek-ai/dsh@0.4.0-rc.2 或 @latest。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/#desktop-official",
       "factRefs": [
         "F13",
@@ -921,8 +923,8 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "question": "CLI 用户想运行与桌面客户端相同的 0.3.0-rc.5 版本，npx 命令怎么写？",
-      "answer": "写 npx --yes @deepseek-ai/dsh@0.3.0-rc.5（或 @next，2026-12-25 核对 next 指向 0.3.0-rc.5）。不要省略版本标签，因为 latest 当时指向 0.3.0-rc.4。",
+      "question": "CLI 用户想运行与桌面客户端安装包相同的 0.4.0-rc.2 版本，npx 命令怎么写？",
+      "answer": "写 npx --yes @deepseek-ai/dsh@0.4.0-rc.2（或 @next，2026-12-31 核对 latest 与 next 都指向 0.4.0-rc.2）。省略版本标签时默认跟随 latest，目前也解析到 0.4.0-rc.2。",
       "factRefs": [
         "F13"
       ]
@@ -930,8 +932,8 @@ export const UNIT: CourseUnit = {
   ],
   "faq": [
     {
-      "question": "「正式版」渠道为什么给我提供的是 0.3.0-rc.5 这种带 rc 的版本号？",
-      "answer": "官方桌面 README 明确说明发布者独立于版本后缀和包内渠道标记选择版本，正式版渠道也可提供 alpha 或 RC 版本。本机安装的 0.3.0-rc.5 即在正式版渠道下检查更新。",
+      "question": "「正式版」渠道为什么给我提供的是 0.4.0-rc.2 这种带 rc 的版本号？",
+      "answer": "官方桌面 README 明确说明发布者独立于版本后缀和包内渠道标记选择版本，正式版渠道也可提供 alpha 或 RC 版本。本机安装的 0.3.0-rc.5 与 2026-12-31 官网安装包 0.4.0-rc.2 都是带 rc 的版本号。",
       "factRefs": [
         "F15",
         "F1"
@@ -954,7 +956,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "本页有没有在本机真的执行一次版本升级安装？",
-      "answer": "没有。本机实测了设置卡片读取、渠道下拉存在性与「检查更新…」弹窗（显示已是最新版本 0.3.0-rc.5），下载、收尾与安装保护逻辑引用固定 commit 官方桌面 README 口径。",
+      "answer": "没有。本机实测了设置卡片读取、渠道下拉存在性与「检查更新…」弹窗（显示已是最新版本 0.3.0-rc.5），下载、收尾与安装保护逻辑引用固定 commit 官方桌面 README 口径；2026-12-31 官网安装包已更新到 0.4.0-rc.2，本页没有在 0.4.x 上复跑实机升级。",
       "factRefs": [
         "F7",
         "F8"

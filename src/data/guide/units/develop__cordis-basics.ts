@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "插件开发与生态",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -67,19 +68,19 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F4",
-      "text": "ctx.plugin(heartbeat) 把函数作为插件挂载并返回 fiber；函数插件不需要 apply 方法，Cordis 直接调用该函数，只有对象形态才要求 apply 方法；fiber.dispose() 等所有清理完成后结束并递归卸载子插件。",
+      "text": "ctx.use(heartbeat) 把函数作为插件挂载并返回 fiber；函数插件不需要 apply 方法，Cordis 直接调用该函数，只有对象形态才要求 apply 方法；fiber.dispose() 等所有清理完成后结束并递归卸载子插件。0.4.1-alpha.1 起 fiber 还提供 isLive、isReady、isDisposed 与保持不变的 id，用于判断能否继续注册工作、是否已提供服务以及释放是否已经开始。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
       "sourcePath": "docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
-      "blobSha": "b5f8bc18ed242784528574a861c57bedae6fa880"
+      "blobSha": "877c7dc8bcd088ee21481a7105dd3dd8aab2df28"
     },
     {
       "id": "F5",
@@ -264,7 +265,7 @@ export const UNIT: CourseUnit = {
       "appliesLine": "适用：配置变更、热重载与显式资源释放",
       "steps": [
         "定时器、连接与 watcher 用 ctx.effect 返回 disposer。",
-        "ctx.plugin 返回 fiber，await fiber.dispose() 等待全部异步清理并递归卸载子插件。",
+        "ctx.use 返回 fiber，await fiber.dispose() 等待全部异步清理并递归卸载子插件。",
         "给 cordis.yml 条目写稳定 id，配合 @deepseek-ai/dsh-hmr 做精准更新。"
       ],
       "boundaries": [
@@ -406,7 +407,7 @@ export const UNIT: CourseUnit = {
       "title": "effect 与 fiber 的卸载流转",
       "summary": "effect 主体在加载期间运行，disposer 在卸载期间运行，fiber.dispose 等待全部清理完成。",
       "bullets": [
-        "ctx.plugin 返回 fiber 句柄。",
+        "ctx.use 返回 fiber 句柄。",
         "子插件随父 fiber 递归卸载。"
       ],
       "factRefs": [
@@ -421,7 +422,7 @@ export const UNIT: CourseUnit = {
           {
             "id": "cb-s0",
             "label": "加载插件函数",
-            "desc": "ctx.plugin(heartbeat) 返回 fiber。"
+            "desc": "ctx.use(heartbeat) 返回 fiber。"
           },
           {
             "id": "cb-s1",
@@ -782,7 +783,7 @@ export const UNIT: CourseUnit = {
         "questions": [
           {
             "id": "cb-fq1",
-            "prompt": "ctx.plugin(heartbeat) 直接传入函数时，是否要求函数带 apply 方法？",
+            "prompt": "ctx.use(heartbeat) 直接传入函数时，是否要求函数带 apply 方法？",
             "options": [
               "不要求，函数插件由 Cordis 直接调用",
               "要求，所有插件都必须有 apply",

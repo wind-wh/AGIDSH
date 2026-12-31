@@ -290,7 +290,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 						</div>
 						<ul class="hp-dl-points">
 							<li>内置运行时：免装 Node.js / pnpm，支持后台运行和本地文件读写。</li>
-							<li>Intel Mac 暂不支持；关主窗口默认隐藏到托盘/Dock，任务继续跑。</li>
+							<li>Intel Mac 暂不支持，Windows / macOS / Linux 三端有直链；关主窗口默认隐藏到托盘/Dock，任务继续跑。</li>
 							<li>与 npx CLI 共享 ~/.dsh 会话与凭据，但插件激活相互隔离。</li>
 						</ul>
 						<div class="hp-dl-links">
@@ -1477,7 +1477,7 @@ const ONLINE_TOTAL_COUNT = ONLINE_UNITS.length;
 </style>
 
 <style is:global>
-	.hp-home .hp-dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+	.hp-home .hp-dl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 	.hp-home .hp-dl-card { display: flex; flex-direction: column; gap: 0.32rem; padding: 0.55rem; border: 1px solid rgba(168,204,238,0.28); background: rgba(28,57,91,0.32); min-width: 0; }
 	.hp-home .hp-dl-btn { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0.45rem 0.5rem; background: var(--hp-orange); color: #10243e !important; font-size: 0.8rem; font-weight: 800; text-align: center; }
 	.hp-home .hp-dl-btn:hover { background: #ff835b; }

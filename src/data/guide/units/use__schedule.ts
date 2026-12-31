@@ -8,12 +8,13 @@ export const UNIT: CourseUnit = {
     "slug": "schedule",
     "canonical": "/dsharness-guide/use/schedule/",
     "title": "定时提醒创建与投递触发条件",
-    "titleTag": "DeepSeek Harness 定时提醒创建与投递触发条件（0.3.0-rc.5） - AGIDSH",
-    "description": "结合官方 schedule 文档与桌面客户端 0.3.0-rc.5 实机界面，说明自动化任务手动与会话内创建、八类重复周期、宿主运行前提、收件箱投递与至少一次语义边界。",
+    "titleTag": "DeepSeek Harness 定时提醒创建与投递触发条件（0.4.1-alpha.1） - AGIDSH",
+    "description": "结合官方 schedule 文档与桌面客户端 0.3.0-rc.5 实机界面，说明自动化任务手动与会话内创建、八类重复周期、宿主运行前提、收件箱投递与至少一次语义边界，并对照 0.4.1-alpha.1 的字段改名与提醒工具分布。",
     "level": "B",
     "sectionTitleZh": "日常使用",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -34,18 +35,18 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F2",
-      "text": "提醒工具只对 standard（标准）、cordis（创造）与 ptc（PTC）三个 preset 声明，提供 schedule_create、schedule_list、schedule_view、schedule_edit 四个工具与时钟上下文；minimal（极简）和 chat（聊天）两者都不声明，被委派 subagent 虽能看到这四个工具但每次调用都会被拒绝。",
+      "text": "提醒工具只对 standard（传统）与 ptc（智能体）两个 preset 声明，提供 schedule_create、schedule_list、schedule_view、schedule_edit 四个工具与时钟上下文；minimal（极简）和 chat（聊天）两者都不声明，被委派 subagent 虽能看到这四个工具但每次调用都会被拒绝。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
-      "blobSha": "0f0a792c1dee491de6c4d2bdba38d0cbac42b49e"
+      "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638"
     },
     {
       "id": "F3",
@@ -79,7 +80,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F5",
-      "text": "手动创建抽屉实测字段与默认值：「自动化任务名称」「自动化任务内容」「执行位置」（默认「新建会话并复用」）、「关联工作区」、运行时间里的「重复」（默认「仅一次」，日期为当天，时间约为当前时间一小时后，时区默认系统时区如 UTC+08:00）；名称或内容为空时「创建」按钮置灰，点「放弃」直接关抽屉不建任务（本机已点放弃并核实列表仍为空）。",
+      "text": "0.3.0-rc.5 实机截图：手动创建抽屉字段为「自动化任务名称」「自动化任务内容」「执行位置」（默认「新建会话并复用」）、「关联工作区」与运行时间里的「重复」（默认「仅一次」，日期为当天，时间约为当前时间一小时后，时区默认系统时区如 UTC+08:00）；名称或内容为空时「创建」按钮置灰，点「放弃」直接关抽屉不建任务。0.4.1-alpha.1 起同一表单改为「名称」「内容」、「运行位置」下的「会话」与「工作区」，按钮写作「创建」与「取消」。",
       "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
@@ -94,7 +95,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F6",
-      "text": "桌面「执行位置」下拉实机只有两项：「新建会话并复用」（首次运行时创建会话，之后沿用）与「每次新建会话」（每次运行都创建独立会话）；官方文档文字对应写作「新建对话并复用」与「每次新建对话」。",
+      "text": "0.3.0-rc.5 实机截图：桌面「执行位置」下拉只有两项「新建会话并复用」（首次运行时创建会话，之后沿用）与「每次新建会话」（每次运行都创建独立会话）。0.4.1-alpha.1 起该字段改名「会话」，选项写作「新建并复用」与「每次新建」，官方文档字段名同步改为「会话」与「工作区」。",
       "surface": "desktop",
       "version": "0.3.0-rc.5",
       "os": [
@@ -124,18 +125,18 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F8",
-      "text": "定时任务持久化存储位置：JSON 存储后端下写入 $DSH_HOME/storages/schedule.json（领域版本 v2、兼容 v1）；SQLite 后端写入 u_schedule_tasks 表。宿主重启后任务仍在，但宿主必须处于运行状态才会投递。",
+      "text": "定时任务持久化存储位置：JSON 存储后端下写入 $DSH_HOME/storages/schedule.json（领域版本 v3、兼容 v1 与 v2）；SQLite 后端写入 u_schedule_tasks 表。宿主重启后任务仍在，但宿主必须处于运行状态才会投递。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/schedule/schedule/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/schedule/schedule/README.zh.md",
       "sourcePath": "packages/schedule/schedule/README.zh.md",
-      "blobSha": "ea66a096d64c73a67736860b0846363b6ce30017"
+      "blobSha": "b852401967d2330d1c31d2ab2407d421c39d008e"
     },
     {
       "id": "F9",
@@ -214,18 +215,18 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F14",
-      "text": "编辑与删除规则：修改名称、指令、执行位置或运行时间先存在本地草稿，需点「保存修改」才提交（有未保存草稿时不能暂停、恢复、立即执行或删除），保留任务 id 与投递记录；规则改变后已结束任务重新变活动、已暂停保持暂停；删除任务会移除其已保存发送记录并停止未来投递，但不删除关联对话也不撤回已进入对话队列的消息。",
+      "text": "编辑与删除规则：修改名称、内容、会话或运行时间先存在本地草稿，需点「保存修改」才提交（有未保存草稿时不能暂停、恢复、立即执行或删除），保留任务 id 与投递记录；规则改变后已结束任务重新变活动、已暂停保持暂停；删除任务会移除其已保存发送记录并停止未来投递，但不删除关联对话也不撤回已进入对话队列的消息。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
-      "blobSha": "0f0a792c1dee491de6c4d2bdba38d0cbac42b49e"
+      "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638"
     }
   ],
   "quickFacts": [
@@ -236,12 +237,12 @@ export const UNIT: CourseUnit = {
     },
     {
       "label": "支持预设",
-      "value": "standard / cordis / ptc 有 4 个提醒工具；chat 与 minimal 没有",
+      "value": "standard 与 ptc 有 4 个提醒工具；chat 与 minimal 没有",
       "factRef": "F2"
     },
     {
-      "label": "执行位置 UI 文案",
-      "value": "「新建会话并复用」（默认）或「每次新建会话」",
+      "label": "会话 UI 文案",
+      "value": "新版「新建并复用」（默认）或「每次新建」；0.3.0-rc.5 截图写作「新建会话并复用」与「每次新建会话」",
       "factRef": "F6"
     },
     {
@@ -269,10 +270,10 @@ export const UNIT: CourseUnit = {
     {
       "id": "presets-and-create-paths",
       "heading": "哪些模式能请模型建提醒，以及两条创建路径",
-      "conclusionZh": "想让模型调用提醒工具建任务，会话需使用标准、创造或 PTC 模式；不想消耗模型请求就用手动创建。",
-      "appliesLine": "适用：桌面客户端 0.3.0-rc.5 与 Web UI · 跨系统",
+      "conclusionZh": "想让模型调用提醒工具建任务，会话需使用传统模式（standard）或智能体模式（ptc）；不想消耗模型请求就用手动创建。",
+      "appliesLine": "适用：桌面客户端与 Web UI · 0.4.1-alpha.1 官方 schedule 文档",
       "steps": [
-        "路径一（请模型建）：在标准模式会话里直接说清时间、时区、重复频率、执行指令和投递位置，例如「每个工作日 Asia/Shanghai 09:00 提醒我检查构建，用新建会话并复用」。",
+        "路径一（请模型建）：在传统模式或智能体模式会话里直接说清时间、时区、重复频率、执行指令和投递位置，例如「每个工作日 Asia/Shanghai 09:00 提醒我检查构建，用新建并复用」。",
         "模型创建后回复下方会出现提醒卡片（显示名称与频率），点「打开」可在右侧栏查看详情；发现频率被建成了「仅一次」就当场让它改。",
         "路径二（手动建）：点左侧栏「自动化任务」，点右上「+ 新建」下拉选择「手动创建」（若无任务也可点页面中间的「新建自动化任务」按钮）。",
         "点「在会话中创建」的效果：在当前或最近使用的工作区打开一个新会话，你在里面用自然语言请模型创建该任务。"
@@ -298,16 +299,16 @@ export const UNIT: CourseUnit = {
     {
       "id": "manual-form-fields",
       "heading": "手动创建表单逐项说明与实机默认状态",
-      "conclusionZh": "手动表单把名称、指令、执行位置、工作区与重复规则拆成显式字段，名称和指令都非空才能点「创建」。",
-      "appliesLine": "适用：自动化任务页手动创建抽屉 · 桌面 0.3.0-rc.5 实机核对",
+      "conclusionZh": "手动表单把名称、内容、会话、工作区与运行时间拆成显式字段，名称和内容都非空才能点「创建」。",
+      "appliesLine": "适用：自动化任务页手动创建抽屉 · 0.3.0-rc.5 实机截图与 0.4.1-alpha.1 官方文档",
       "steps": [
-        "填「自动化任务名称」：必填且去首尾空白后最长 120 字符；填「自动化任务内容」：必填非空，写清楚要模型执行什么指令。",
-        "选「执行位置」：默认「新建会话并复用」（第一次运行创建会话，以后复用），也可选「每次新建会话」（每次独立新会话）。",
-        "核对「关联工作区」：决定新建会话使用哪个已注册工作区的目录；无工作区时显示「未分组」并使用宿主项目目录；新对话默认使用默认 preset（若工作区不变，模型创建的既有任务改规则保留已存 preset）。",
-        "核对「重复」与「时区」：默认「仅一次」且时间为约一小时后（浏览器时区），时区下拉默认系统时区（本机显示 UTC+08:00），支持搜索 UTC 偏移、IANA 标识或城市名；确认无误点「创建」，不建点「放弃」。"
+        "填「名称」：必填且去首尾空白后最长 120 字符；填「内容」：必填非空，写清楚要模型执行什么指令。",
+        "在「运行位置」下选「会话」：默认「新建并复用」（第一次运行创建会话，以后复用），也可选「每次新建」（每次独立新会话）。",
+        "核对「工作区」：决定新建会话使用哪个已注册工作区的目录；无工作区时显示「未分组」并使用宿主项目目录；新会话默认使用默认 preset（若工作区不变，模型创建的既有任务改规则保留已存 preset）。",
+        "核对「运行时间」里的「重复」与「时区」：默认「仅一次」且时间为约一小时后（浏览器时区），时区下拉默认系统时区（本机显示 UTC+08:00），支持搜索 UTC 偏移、IANA 标识或城市名；确认无误点「创建」，不建点「取消」。"
       ],
       "boundaries": [
-        "官方文档写初始执行位置为「新建对话并复用」，桌面 UI 实际显示为「新建会话并复用」，指同一种目标策略。",
+        "官方字段为名称、内容、会话、工作区；0.3.0-rc.5 截图写作自动化任务名称、执行位置与关联工作区，指同一组字段。",
         "日期和时间必须在未来（对一次性任务），否则宿主拒绝创建并在表单内保留输入说明原因。"
       ],
       "factRefs": [
@@ -358,7 +359,7 @@ export const UNIT: CourseUnit = {
         "想让它按时跑：桌面端可以点窗口 × 关窗进托盘（Host 继续驻留），但不能彻底退出「DeepSeek Harness」进程。",
         "如果完全退出了 Host（关机、退出应用）：这段时间调度停止；下次启动时会补投逾期的一次性提醒，重复任务只补最近一次错过的时点，中间漏掉的日期不会依次重放。",
         "如果目标会话当时未打开：提醒仍保存在存储里，到期时宿主恢复或创建目标 Session 并排入 follow-up（排队消息），不打断该会话正在进行的轮次。",
-        "看执行结果请打开「关联会话」或「最近运行对话」里的对话本身；「任务运行记录」列表只证明消息写入收件箱（保存顺序从新到旧，时钟回拨也不乱序）。"
+        "看执行结果请打开「关联会话」或「最近运行会话」里的对话本身；「任务运行记录」列表只证明消息写入收件箱（保存顺序从新到旧，时钟回拨也不乱序）。"
       ],
       "boundaries": [
         "至少一次而非恰好一次：进程在收件箱持久化后崩溃，恢复后可能重复投递同一指令。",
@@ -400,9 +401,9 @@ export const UNIT: CourseUnit = {
       "act": "起",
       "template": "Q1",
       "title": "先判断当前模式能不能建提醒",
-      "summary": "核对四个提醒工具在五个内置模式中的分布。",
+      "summary": "核对四个提醒工具在智能体、聊天、传统、极简中的分布。",
       "bullets": [
-        "三种模式带工具",
+        "两种模式带工具",
         "聊天与极简不带"
       ],
       "factRefs": [
@@ -421,7 +422,7 @@ export const UNIT: CourseUnit = {
             ],
             "correctIndex": 1,
             "factId": "F2",
-            "explanation": "官方明确 standard、cordis、ptc 才声明这四个工具与时钟上下文，chat 与 minimal 不声明。"
+            "explanation": "官方明确 standard 与 ptc 才声明这四个工具与时钟上下文，chat 与 minimal 不声明。"
           },
           {
             "id": "sch-q1-b",
@@ -443,10 +444,10 @@ export const UNIT: CourseUnit = {
       "act": "承",
       "template": "T5",
       "title": "手动创建抽屉界面热点",
-      "summary": "在真实表单截图上定位名称、指令、执行位置、周期与提交按钮。",
+      "summary": "在 0.3.0-rc.5 表单截图上定位旧字段文案，并对照 0.4.1-alpha.1 的新字段名。",
       "bullets": [
-        "实机文案为「会话」",
-        "时间默认一小时后"
+        "截图是 0.3.0-rc.5 旧文案",
+        "新版字段为名称、内容、会话、工作区"
       ],
       "factRefs": [
         "F5",
@@ -479,19 +480,19 @@ export const UNIT: CourseUnit = {
           {
             "id": "sch-p3",
             "n": 3,
-            "label": "执行位置下拉",
+            "label": "执行位置下拉（旧）",
             "x": 68,
             "y": 40,
-            "text": "默认「新建会话并复用」，另一项是「每次新建会话」（对应文档的「对话」叫法）。",
+            "text": "旧版默认「新建会话并复用」，另一项「每次新建会话」；0.4.1-alpha.1 起改名「会话」，选项为「新建并复用」与「每次新建」。",
             "factRef": "F6"
           },
           {
             "id": "sch-p4",
             "n": 4,
-            "label": "关联工作区",
+            "label": "关联工作区（旧）",
             "x": 68,
             "y": 46,
-            "text": "新会话使用的工作区目录；关联工作区改变时新会话使用默认 preset。",
+            "text": "新版字段名为「工作区」；新会话使用的工作区目录，工作区改变时新会话使用默认 preset。",
             "factRef": "F5"
           },
           {
@@ -509,7 +510,7 @@ export const UNIT: CourseUnit = {
             "label": "放弃与创建",
             "x": 85,
             "y": 95,
-            "text": "「放弃」直接关抽屉不建任务（本机已实测未创建任何任务）；「创建」提交任务并选中它。",
+            "text": "旧版按钮为「放弃」与「创建」，新版对应「取消」与「创建」（本机已实测未创建任何任务）。",
             "factRef": "F5"
           }
         ]
@@ -519,7 +520,7 @@ export const UNIT: CourseUnit = {
       "id": "sch-t2-delivery-choose",
       "act": "承",
       "template": "T2",
-      "title": "按任务场景选执行位置与模式",
+      "title": "按任务场景选会话位置与模式",
       "summary": "选择是否需要延续上下文与执行频率，查看投递目标行为与限制。",
       "bullets": [
         "区分复用与每次新建",
@@ -544,7 +545,7 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "target",
-            "label": "考虑的执行位置",
+            "label": "考虑的会话位置",
             "options": [
               "reuse",
               "each-new",
@@ -592,7 +593,7 @@ export const UNIT: CourseUnit = {
             },
             "available": true,
             "resultZh": "投递到已有会话：相邻投递至少相隔 1 分钟，同一复用会话共用执行槽直到 Agent 空闲；若会话已归档，投递会被拒绝但任务详情与删除仍可用。",
-            "actionZh": "归档目标会话前先在详情里留意归档状态说明，或改用其他执行位置。",
+            "actionZh": "归档目标会话前先在详情里留意归档状态说明，或改用其他会话位置。",
             "factRef": "F11"
           }
         ],
@@ -600,8 +601,8 @@ export const UNIT: CourseUnit = {
           "digest": "定期独立摘要（如每天早上汇总资讯）",
           "chat-followup": "紧跟着当前项目对话上下文追问",
           "parallel-clean": "高频独立检查（关注最小间隔）",
-          "reuse": "新建会话并复用（首跑建会话后沿用）",
-          "each-new": "每次新建会话（每跑建独立会话）",
+          "reuse": "新建并复用（首跑建会话后沿用）",
+          "each-new": "每次新建（每跑建独立会话）",
           "existing": "投递到当前/指定已有会话"
         }
       }
@@ -779,7 +780,7 @@ export const UNIT: CourseUnit = {
             ],
             "correctIndex": 0,
             "factId": "F8",
-            "explanation": "Schedule 领域 v2 存储在 $DSH_HOME/storages/schedule.json，重启保留。"
+            "explanation": "Schedule 领域 v3 存储在 $DSH_HOME/storages/schedule.json，兼容 v1 与 v2，重启保留。"
           },
           {
             "id": "sch-fq2",
@@ -813,7 +814,7 @@ export const UNIT: CourseUnit = {
     {
       "symptom": "在聊天模式或极简模式请模型建提醒没反应",
       "cause": "chat 与 minimal preset 不声明 schedule_* 四个工具和时钟上下文，模型没有对应工具可用。",
-      "firstStep": "新建一个「标准模式」（或 PTC / 创造模式）会话，再请模型创建提醒，或改用自动化任务页「手动创建」。",
+      "firstStep": "新建一个「传统模式」或「智能体模式」会话，再请模型创建提醒，或改用自动化任务页「手动创建」。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/#desktop-official",
       "factRefs": [
         "F2"
@@ -849,8 +850,8 @@ export const UNIT: CourseUnit = {
   ],
   "quiz": [
     {
-      "question": "哪三个内置 preset 默认带 schedule_create、schedule_list、schedule_view、schedule_edit 四个提醒工具？",
-      "answer": "标准模式（standard）、创造模式（cordis）和 PTC 模式（ptc）。极简（minimal）与聊天（chat）不声明这些工具和时钟上下文。",
+      "question": "哪两个内置 preset 默认带 schedule_create、schedule_list、schedule_view、schedule_edit 四个提醒工具？",
+      "answer": "传统模式（standard）与智能体模式（ptc）。极简（minimal）与聊天（chat）不声明这些工具和时钟上下文。",
       "factRefs": [
         "F2"
       ]
@@ -882,15 +883,15 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "本页有没有在本机桌面端真的创建一条定时任务让它触发？",
-      "answer": "没有。本机在真实桌面 0.3.0-rc.5 上打开并核对了自动化任务列表页、「+ 新建」菜单、手动创建表单及执行位置/重复下拉截图，最后点击「放弃」关闭抽屉（核实任务列表仍为空，没有留下测试任务）。投递与重启补发行为引用固定 commit 官方 schedule 文档与包 README。",
+      "answer": "没有。本机在真实桌面 0.3.0-rc.5 上打开并核对了自动化任务列表页、「+ 新建」菜单、手动创建表单及执行位置/重复下拉截图，最后点击「放弃」关闭抽屉（核实任务列表仍为空，没有留下测试任务）。投递与重启补发行为引用固定 commit 官方 schedule 文档与包 README；0.4.1-alpha.1 的字段改名与提醒工具分布按同一 commit 的官方文档更新，没有在 0.4.x 实机复跑。",
       "factRefs": [
         "F3",
         "F5"
       ]
     },
     {
-      "question": "为什么文档写「新建对话并复用」，我在桌面下拉里看到的是「新建会话并复用」？",
-      "answer": "这是文档用字与桌面 UI 文案的差异：本机 0.3.0-rc.5 桌面下拉里两项就是「新建会话并复用」和「每次新建会话」，对应官方文档里的「新建对话并复用」与「每次新建对话」，指同一组目标策略。",
+      "question": "为什么官方文档写「新建并复用」，旧截图里却是「新建会话并复用」？",
+      "answer": "0.3.0-rc.5 实机截图里下拉两项是「新建会话并复用」和「每次新建会话」，官方当时文档写作「新建对话并复用」与「每次新建对话」；0.4.1-alpha.1 起字段改名「会话」，选项写作「新建并复用」与「每次新建」，指同一组目标策略。",
       "factRefs": [
         "F6"
       ]

@@ -8,12 +8,13 @@ export const UNIT: CourseUnit = {
     "slug": "chat-import",
     "canonical": "/dsharness-guide/use/chat-import/",
     "title": "DeepSeek 聊天记录导入与模式衔接",
-    "titleTag": "DeepSeek 聊天记录导入与模式衔接（桌面客户端 0.3.0-rc.5） - AGIDSH",
-    "description": "对照官方导入指南与桌面客户端 0.3.0-rc.5 实机截图，核对从账号导入与上传官网 ZIP 两种路径、千条与五 GiB 上限、单分支与重复导入规则及续聊模式选择。",
+    "titleTag": "DeepSeek 聊天记录导入与模式衔接（0.4.1-alpha.1） - AGIDSH",
+    "description": "对照官方导入指南与桌面客户端实机截图，核对从账号导入与上传官网 ZIP 两种路径、千条与五 GiB 上限、单分支与重复导入规则，以及 0.4.1-alpha.1 的续聊模式选择与聊天模式自动启用规则。",
     "level": "B",
     "sectionTitleZh": "日常使用",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -214,33 +215,33 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F14",
-      "text": "导入后的会话出现在所选工作区下，保留原标题和时间，可在输入框直接发新消息接着聊；继续对话需要可用的模型（登录 DeepSeek 账号或配置模型提供方），在第一条新消息发出前可以用输入框模式按钮切换「聊天模式」或「标准模式」，新消息发出后该会话模式不能再更改。",
+      "text": "导入后的会话出现在所选工作区下，保留原标题和时间，可在输入框直接发新消息接着聊；继续对话需要可用的模型（登录 DeepSeek 账号或配置模型提供方），在第一条新消息发出前可以用输入框模式按钮切换「聊天模式」或「智能体模式」，新消息发出后该会话模式不能再更改。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/deepseek-chat-import.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/deepseek-chat-import.zh.md",
       "sourcePath": "docs/user/guide/deepseek-chat-import.zh.md",
-      "blobSha": "d3c7be0e0c01883605c4df2acf365d0275889f2f"
+      "blobSha": "837e9b8c9fc2cd00ef3dff4b8f1d3e7647a6ef69"
     },
     {
       "id": "F15",
-      "text": "「聊天模式」预设贴近官网对话体验：支持模型思考与联网搜索（预设补丁中工具只放行 web_search 与 web_fetch），不读写工作区文件也不运行命令；需要 DSH 读写文件或运行命令时应选「标准模式」。",
+      "text": "「聊天模式」预设贴近官网对话体验：支持模型思考与联网搜索（预设补丁中工具只放行 web_search 与 web_fetch），不读写工作区文件也不运行命令；需要 DSH 读写文件或运行命令时应选「智能体模式」。打开尚未选择模式的导入对话时聊天模式会自动启用，除非你在「设置 → 会话模式 → 高级设置」里手动关闭「启用聊天模式」。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/deepseek-chat-import.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/deepseek-chat-import.zh.md",
       "sourcePath": "docs/user/guide/deepseek-chat-import.zh.md",
-      "blobSha": "d3c7be0e0c01883605c4df2acf365d0275889f2f"
+      "blobSha": "837e9b8c9fc2cd00ef3dff4b8f1d3e7647a6ef69"
     }
   ],
   "quickFacts": [
@@ -276,7 +277,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "label": "续聊模式",
-      "value": "首条新消息前可选聊天模式或标准模式，发出后不可再改",
+      "value": "首条新消息前可选聊天模式或智能体模式，发出后不可再改",
       "factRef": "F14"
     }
   ],
@@ -383,16 +384,16 @@ export const UNIT: CourseUnit = {
       "id": "continue-and-chat-mode",
       "heading": "导入后的续聊与聊天模式边界",
       "conclusionZh": "导入会话能直接接着聊（模型看得到此前内容），第一条新消息发出前可切换模式，发出后模式锁定。",
-      "appliesLine": "适用：导入完成后的会话使用 · 官方导入指南",
+      "appliesLine": "适用：导入完成后的会话使用 · 0.4.1-alpha.1 官方导入指南",
       "steps": [
         "在接收工作区左侧列表打开导入的会话，可以看到原来的提问、思考过程、联网搜索与回答。",
         "确认模型可用：登录 DeepSeek 账号，或按模型配置指南配好第三方/官方模型 provider。",
         "在输入框发第一条新消息之前，若希望体验接近 DeepSeek 网页版（思考、联网搜索、只对话），点输入框工具行上的模式按钮选择「聊天模式」。",
-        "若接下来要让 DSH 读取本地代码、修改文件或运行终端命令来执行后续任务，选择「标准模式」，再发出第一条新消息。"
+        "若接下来要让 DSH 读取本地代码、修改文件或运行终端命令来执行后续任务，选择「智能体模式」，再发出第一条新消息。"
       ],
       "boundaries": [
         "新消息发出后该会话模式不能再更改：因为会话首个轮次开始后，Host 会把已记录的预设固定下来。",
-        "聊天模式不读写文件不跑命令；未记录预设的旧会话在首轮开始前显示输入框选择器。"
+        "聊天模式不读写文件不跑命令；未选模式的导入对话自动启用聊天模式，可在设置的高级设置里关闭。"
       ],
       "factRefs": [
         "F14",
@@ -752,7 +753,7 @@ export const UNIT: CourseUnit = {
           {
             "id": "ci-4",
             "label": "已选定续聊模式（首条消息未发）",
-            "desc": "已选聊天模式或标准模式，会话处于首轮前可切换状态。"
+            "desc": "已选聊天模式或智能体模式，会话处于首轮前可切换状态。"
           },
           {
             "id": "ci-ok",
@@ -795,7 +796,7 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "ci-a5",
-            "label": "发首条消息前切到「标准模式」（可读写文件）",
+            "label": "发首条消息前切到「智能体模式」（可读写文件）",
             "from": "ci-3",
             "to": "ci-4",
             "noteZh": "后续需要跑命令或改代码时选用。",
@@ -852,12 +853,12 @@ export const UNIT: CourseUnit = {
             "prompt": "导入后想让 DSH 读取工作区里的代码并修改文件，应选哪种模式？",
             "options": [
               "聊天模式（自动改文件）",
-              "标准模式",
+              "智能体模式",
               "不用选，导入自带执行权限"
             ],
             "correctIndex": 1,
             "factId": "F14",
-            "explanation": "标准模式提供读写文件与运行命令能力。"
+            "explanation": "智能体模式提供读写文件与运行命令能力。"
           },
           {
             "id": "ci-fq2",
@@ -961,8 +962,8 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "question": "导入后的会话续聊时，聊天模式和标准模式有什么差别？",
-      "answer": "聊天模式贴近官网问答体验（思考、联网搜索，不读写文件不跑命令）；标准模式可读写文件运行命令。第一条新消息发出前可切换，发出后锁定。",
+      "question": "导入后的会话续聊时，聊天模式和智能体模式有什么差别？",
+      "answer": "聊天模式贴近官网问答体验（思考、联网搜索，不读写文件不跑命令）；智能体模式可读写文件运行命令。打开尚未选择模式的导入对话时聊天模式会自动启用，可在设置 → 会话模式 → 高级设置关闭；第一条新消息发出前可切换，发出后锁定。",
       "factRefs": [
         "F14",
         "F15"
@@ -972,7 +973,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "本机这页教程真的执行了完整导入并写入测试会话吗？",
-      "answer": "本机在真实桌面客户端 0.3.0-rc.5 上逐步打开并截图了「导入 DeepSeek 会话」的「从账号导入」与「上传 ZIP 文件」两个页签（账号身份区域已模糊处理），随后点击取消关闭，没有向主力账号写入测试会话；导入数量与过滤规则引用固定 commit 官方文档与插件 README。",
+      "answer": "本机在真实桌面客户端 0.3.0-rc.5 上逐步打开并截图了「导入 DeepSeek 会话」的「从账号导入」与「上传 ZIP 文件」两个页签（账号身份区域已模糊处理），随后点击取消关闭，没有向主力账号写入测试会话；导入数量与过滤规则引用固定 commit 官方文档与插件 README，续聊模式命名与聊天模式自动启用规则按 0.4.1-alpha.1 官方指南更新。",
       "factRefs": [
         "F3",
         "F4",

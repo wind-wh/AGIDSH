@@ -8,6 +8,7 @@
  *
  * 用法：
  *   node scripts/guide-fact-drift.mjs [--offline] [--out <path>]
+ *   环境变量 GITHUB_TOKEN 可选：设置后走认证配额，避免 60 次/小时的匿名限流。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -24,11 +25,14 @@ const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
 const repo = lock.repo;
 
 async function fetchJson(url) {
+	const headers = {
+		"User-Agent": "AGIDSH-guide-fact-drift",
+		Accept: "application/vnd.github+json",
+	};
+	// 可选：设置 GITHUB_TOKEN 走认证配额（锁文件超过 60 个文件时未认证会被限流）
+	if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 	const res = await fetch(url, {
-		headers: {
-			"User-Agent": "AGIDSH-guide-fact-drift",
-			Accept: "application/vnd.github+json",
-		},
+		headers,
 		signal: AbortSignal.timeout(20000),
 	});
 	if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
