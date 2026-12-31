@@ -24,7 +24,7 @@ const DB_PATH = arg("db", path.join(process.cwd(), "data.db"));
 const TOKEN_FILE = arg("token-file", path.join(process.cwd(), ".secrets", "github_token"));
 const OUT = arg("out");
 const IMPORT = arg("import");
-const LIMIT = Math.max(1, Math.min(100, Number(arg("limit", "30")) || 30));
+const LIMIT = Math.max(1, Math.min(100, Number(arg("limit", "60")) || 60));
 const DRY = flag("dry-run");
 
 const decodeEntities = (s) =>

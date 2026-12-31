@@ -37,6 +37,8 @@
     "test:guide-index": "node scripts/test-guide-index.mjs",
     "test:guide-consistency": "node scripts/test-guide-consistency.mjs",
     "validate:guide": "node scripts/validate-guide.mjs",
+    "drift:guide": "node scripts/guide-fact-drift.mjs",
+    "guide:coverage": "node scripts/guide-doc-coverage.mjs",
     "test:guide": "node --test src/data/guide/legacy-redirects.test.mjs && node scripts/validate-guide.selftest.mjs",
     "postinstall": "node scripts/patch-em-analytics-hub.mjs"
   },
