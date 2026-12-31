@@ -65,8 +65,10 @@ const pluginDetailCount = [...paths].filter((p) => /^\/plugins\/[^/]+\/$/.test(p
 ok("sitemap 插件详情统计正则 ^/plugins/[^/]+/$", pluginDetailCount >= 9000, `${pluginDetailCount}`);
 const lastmods = [...sm.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
 const today = new Date().toISOString().slice(0, 10);
+const todayLastmod = lastmods.filter((d) => d === today).length;
 ok("sitemap 不再全表写当天 lastmod", lastmods.length < locs.length / 2, `lastmod=${lastmods.length}/${locs.length}`);
-ok("sitemap lastmod 全部为有效日期或空", lastmods.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) && !lastmods.includes(today), `today=${today}`);
+ok("sitemap lastmod 全部为有效日期或空", lastmods.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)), `today=${today}`);
+ok("sitemap 当天 lastmod 仅限当天更新条目（≤20）", todayLastmod <= 20, `today=${today} count=${todayLastmod}/${locs.length}`);
 
 // 2) /plugins/all/ D8-B
 const catalogCases = [
