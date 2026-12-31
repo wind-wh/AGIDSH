@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,14 +22,14 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "卸载桌面端前先结束使用桌面端内置 CLI 的命令；若曾通过桌面端安装 dsh 命令，先在应用菜单「管理 dsh 命令… → 移除」移除命令注册。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -36,14 +37,14 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "「管理 dsh 命令」里的移除操作只移除桌面端的命令注册，不卸载通过 npm 等途径独立安装的 CLI 程序。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -51,14 +52,14 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "卸载应用前需要退出 DeepSeek Harness 桌面端，使 Host 与后台进程停止运行。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -66,14 +67,14 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "Windows 11 官方卸载入口为「设置 → 应用 → 已安装的应用」或「控制面板 → 程序 → 程序和功能」；macOS 在 Finder「应用程序」中删除应用。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -81,14 +82,14 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "官方卸载指南把清理本地数据列为可选操作，卸载应用本身不等于执行彻底数据清理。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -96,13 +97,13 @@ export const UNIT: CourseUnit = {
       "id": "F6",
       "text": "官方 Windows 清理脚本处理三个路径：用户目录下的 .dsh、%APPDATA%\\@deepseek-ai\\dsh-desktop、%LOCALAPPDATA%\\@deepseek-aidsh-desktop-updater。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -110,14 +111,14 @@ export const UNIT: CourseUnit = {
       "id": "F7",
       "text": "官方清理脚本会永久删除会话、凭据、设置、插件、缓存以及与 CLI 共用的状态，删除后不能从回收站找回。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -125,14 +126,14 @@ export const UNIT: CourseUnit = {
       "id": "F8",
       "text": "如果用户自定义了 DSH_HOME 环境变量，清理脚本仍会删除默认的 ~/.dsh，但不会删除自定义 DSH_HOME 目录，后者需要单独检查。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -140,13 +141,13 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "官方文档说明 Windows 卸载程序通常会删除两个应用数据目录，但保留 Harness 主目录（默认 ~/.dsh）；清理脚本用于清掉残留或卸载器未删的部分。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -154,13 +155,13 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "Windows 清理脚本设置 ErrorActionPreference 为 Stop，首次报错即停止执行，后续列出的路径可能尚未清理；解决报错后需重跑并逐项确认。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -168,14 +169,14 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "隔离的开发和测试数据目录不在官方清理脚本范围内，官方清理脚本只针对列出的默认路径。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -183,13 +184,13 @@ export const UNIT: CourseUnit = {
       "id": "F12",
       "text": "清理脚本中列出的目录还包括 macOS 的 Application Support、Logs、Preferences、Caches 与 HTTPStorages 下对应的 DeepSeek 条目。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -242,29 +243,29 @@ export const UNIT: CourseUnit = {
       "id": "F16",
       "text": "桌面端与独立 CLI 共享默认 $DSH_HOME（~/.dsh）下的会话、设置、凭据与工作区，因此保留该目录时独立 CLI 的会话数据也一并保留。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F17",
       "text": "本页未在主力机执行卸载程序或清理脚本（避免误删真实会话与凭据）；目录删除结果引用官方卸载文档口径，并附只读核查命令供用户在自己机器上验证。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     }

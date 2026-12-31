@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "日常使用与外部工具",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "Python SDK 安装内容为 deepseek-harness-sdk，附带匹配的原生运行时 wheel 与 dsh 命令；普通 SDK 运行不需要系统 Node.js，前置条件为 Python 3.10 及以上、Git、DeepSeek 兼容 API 凭据，以及隔离的 workspace 与 Harness home。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     },
@@ -37,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "官方支持平台为 Linux x64、Linux arm64、macOS 14 arm64 与 Windows x64；安装命令为 python -m pip install deepseek-harness-sdk，Windows PowerShell 使用 py -3.10 -m venv .venv 后激活虚拟环境。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     },
@@ -53,15 +54,15 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "DeepSeekHarness 上下文管理器接收 provider、model、max_tokens、cwd、dsh_home、profile 等参数，并延迟启动内置 dsh --profile sdk-minimal 进程，复用到上下文管理器退出；result.final_response 返回最终 assistant 文本。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     },
@@ -69,15 +70,15 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "官方示例 python/sdk/examples/minimal.py 需显式传入 --workspace、--dsh-home 与 --session-id；示例与 SDK 绝不会静默读取 ~/.dsh，所选 home 保存生成的 sdk-minimal profile、已安装插件与 sessions 下的未压缩 JSONL 日志。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     },
@@ -85,15 +86,15 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "sdk-minimal 组合包不包含 dsh-base，系统提示词取 DSH_SYSTEM_PROMPT，未设置时为 You are a helpful software engineer assistant.；模型由 --model、DSH_MODEL、deepseek-v4-flash 依次决定；面向模型的工具为 Linux 与 macOS 的持久 bash 或 Windows 的 pwsh，以及 read_image。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     },
@@ -101,15 +102,15 @@ export const UNIT: CourseUnit = {
       "id": "F6",
       "text": "sdk-minimal 的 shell 超时为 300 秒，上下文压缩自动执行并通过额外模型请求生成较早历史摘要，会话持久化为 <dsh_home>/sessions 下的未压缩 JSONL；该 profile 固定使用 danger-full-access，应使用一次性 checkout 或容器。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     },
@@ -117,15 +118,15 @@ export const UNIT: CourseUnit = {
       "id": "F7",
       "text": "持久插件依赖用 dsh plugin --profile sdk-minimal add file:<path> 管理，先执行 dsh --profile sdk-minimal --dump-default-config 初始化独立 profile；只有执行此管理命令时才需要 pnpm，启动已安装 SDK 不需要。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "macos-arm64",
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     },
@@ -133,15 +134,15 @@ export const UNIT: CourseUnit = {
       "id": "F8",
       "text": "sdk-minimal 默认不挂载 str_replace_editor；通过 patches 元组传入含 insert: tool-str-replace-editor 的 editor.patch.yml 后，模型请求会在默认工具之外包含该工具，本地文件系统后端不会将访问限制在运行时目录内。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     },
@@ -149,15 +150,15 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "Agent Teams 需要标准 sdk profile，sdk-minimal 不包含子代理与 Team 服务；启用时将 agent-team 的 defaultEnabled 设为 true 并以绝对路径传入 patches，恢复已有 Session 会保留其保存的模式。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     },
@@ -165,15 +166,15 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "DeepSeek 会话日志贡献器默认随 DeepSeek 请求上传未接受的日志事件，每次请求最多 maxBytes 8 MiB；在 profile patch 中设置 session-log-deepseek.enabled: false 可关闭。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     },
@@ -181,15 +182,15 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "已安装 wheel 仍打包完整 web profile 与前端产物；dsh web 是独立 CLI 应用，不能为 Python SDK client 提供服务。",
       "surface": "python-sdk",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/python-sdk.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/python-sdk.zh.md",
       "sourcePath": "docs/user/guide/python-sdk.zh.md",
       "blobSha": "805b16aacdaf916326c8761333b69fc46bb77e10"
     }

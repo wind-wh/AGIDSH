@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "A",
     "sectionTitleZh": "插件开发与生态",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "插件导出 Config 类型与同名的 Schemastery schema，默认值直接写在 schema 中：Schema.object({ greeting: Schema.string().default('Hello'), maxRetries: Schema.number().default(3), verbose: Schema.boolean().default(false) })，apply(ctx: Context, config: Config) 接收校验后的配置。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/config.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/config.zh.md",
       "sourcePath": "docs/user/develop/basic/config.zh.md",
       "blobSha": "642a413950e2d8deb8591bc688968607604c050d"
     },
@@ -37,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "在 cordis.yml 新插入的插件行增加 config 字段（如 greeting: 'Hi there'、maxRetries: 5）；Cordis 加载时按导出的 schema 校验配置并填充未提供字段的默认值。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/config.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/config.zh.md",
       "sourcePath": "docs/user/develop/basic/config.zh.md",
       "blobSha": "642a413950e2d8deb8591bc688968607604c050d"
     },
@@ -53,15 +54,15 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "不能导出普通对象作为 Config，因为它不满足 Cordis 要求的 Standard Schema 接口。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/config.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/config.zh.md",
       "sourcePath": "docs/user/develop/basic/config.zh.md",
       "blobSha": "642a413950e2d8deb8591bc688968607604c050d"
     },
@@ -69,15 +70,15 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "严格校验场景可用 Schema.string().required() 与 Schema.union(['fast', 'accurate']).default('fast') 等组合；Schema 在插件加载时执行校验，配置不合法会让插件加载失败并给出明确错误信息。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/config.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/config.zh.md",
       "sourcePath": "docs/user/develop/basic/config.zh.md",
       "blobSha": "642a413950e2d8deb8591bc688968607604c050d"
     },
@@ -85,15 +86,15 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "官方设计原则：凡是不同部署可能需要不同值的参数都必须定义为配置字段，检验标准是能否在 cordis.yml 中改变这个值而不需要修改代码；配置自身完备的约束应写在 schema 里，对服务或已注册资源的引用改走依赖注入。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/config.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/config.zh.md",
       "sourcePath": "docs/user/develop/basic/config.zh.md",
       "blobSha": "642a413950e2d8deb8591bc688968607604c050d"
     },
@@ -101,15 +102,15 @@ export const UNIT: CourseUnit = {
       "id": "F6",
       "text": "配置变更会触发插件热替换：修改 cordis.yml 中某插件的 config 后，框架卸载旧实例并加载新实例；由于注册都属于 effect 并会自动清理，替换后不会保留旧实例的注册。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/config.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/config.zh.md",
       "sourcePath": "docs/user/develop/basic/config.zh.md",
       "blobSha": "642a413950e2d8deb8591bc688968607604c050d"
     },
@@ -149,15 +150,15 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "Cordis 教程第 5 章围绕 cordis.yml 中经过校验的配置展开，配合 interface 描述配置字段、Schema<Config> 表示 schema 校验的对象字段，并在输入错误时明确报错。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/05-config.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/05-config.zh.md",
       "sourcePath": "docs/cordis-tutorial/05-config.zh.md",
       "blobSha": "65e9ea73a5ce31776dc1603339fa7c1c0250f856"
     },
@@ -165,15 +166,15 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "后应用的层按行胜出，且 patch 会替换目标行的整个 config 值，不深度合并各键；覆盖前面各层的行必须重述该行需要的每一个键，而不是只写改动的那个。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
       "blobSha": "724578d3bc7ec16af93f300f86fa0bce2c2e9a42"
     },
@@ -181,15 +182,15 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "生效配置在空根之上按顺序逐层组合：profile bundles 列表所列组合包 patch、profile 自己的 cordis.patch.yml、$DSH_HOME/cordis.patch.yml、每个 --patch <path> overlay；应用参数不是另一层 patch。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
       "blobSha": "724578d3bc7ec16af93f300f86fa0bce2c2e9a42"
     },
@@ -197,17 +198,17 @@ export const UNIT: CourseUnit = {
       "id": "F12",
       "text": "Fiber.resolveConfig 在加载阶段求值配置；resolveConfig 抛出 ValidationError 时该条目不激活，其余条目可继续加载，启动器汇总提示未激活条目数。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/index.zh.md",
       "sourcePath": "docs/user/develop/framework/index.zh.md",
-      "blobSha": "835fc0beeba5c1386347ec839e27474436ee54ca"
+      "blobSha": "4c5e59d27f0ac9b2faafd42947ac70f2dd36ad98"
     }
   ],
   "quickFacts": [

@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "运行机制与架构",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "ctx.tools.execute() 负责原始批次解析、调度、取消和 Session 调用与结果日志；选中的根注册表只提供调用可以运行的条目。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -37,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "共享调用流水线顺序为 tools/pre-execute 瀑布、单调守卫、tools/execute 瀑布与 tools/post-execute 瀑布；三个瀑布均可转换调用，定义拥有的 projectContent 在后置策略之前安装准备好的内容。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -53,15 +54,15 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "Session 事件 tool/call 在执行前记录，UI 同时呈现 pending card；tools/pre-execute 承载钩子、权限与沙箱，可返回 deny、ask 或 allow。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -69,15 +70,15 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "单调守卫只可 deny 或 abstain，identity 受保护；ctx.approval 在单调守卫之前处理一次性询问，缺席或无法应答时按拒绝处理，不得重新排序的所有者策略仍作为已注册守卫。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -85,15 +86,15 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "tools/execute 瀑布以 around dispatch 方式承载超时、重试与指标，并包裹已注册工具的 execute() 主体；工具主体执行时通过 fs/write-intent 或 fs/edit-intent 触发 tool-fs 变更守卫。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -101,15 +102,15 @@ export const UNIT: CourseUnit = {
       "id": "F6",
       "text": "工具主体可写出工具自有会话事件，如 todo/write、fs/observed、hook/invoked、hook/result 与 tool/ptc-dispatch；projectContent 准备文本与图片，tools/post-execute 可执行 accept、block、replace 或 add context。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -117,15 +118,15 @@ export const UNIT: CourseUnit = {
       "id": "F7",
       "text": "注册表对候选结果进行无损快照；快照失败先规范化为 isError，再由可见定义中已随快照固定的 finalizeContent 回调强制执行同步且仅限内容的不变式，随后 tools/result 观察不可变且可由 JSON 无损表示的结果。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -133,15 +134,15 @@ export const UNIT: CourseUnit = {
       "id": "F8",
       "text": "Session 事件 tool/result 是单一面向模型的结果；批次记录完所有 tool/result 后，活动批次的 additionalContexts 按 FIFO 作为 user/message 注入，随后呈现 UI completed card。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -149,15 +150,15 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "文件系统先读后编辑检查位于 tool-fs 之下，通过 fs/* 事件实现；通用前置与后置 waterfall 承载钩子与审批策略，无需工具与某个策略服务耦合。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -165,15 +166,15 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "PTC mode 将保留的 run_code 传输与序列化子调用都送入流水线；子调用携带父级 token、记录 tool/ptc-dispatch、把拒绝呈现为有约束力的驳回，并省略 additionalContexts。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/tool-execution-pipeline.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/tool-execution-pipeline.zh.md",
       "sourcePath": "docs/tool-execution-pipeline.zh.md",
       "blobSha": "fdc411c75181b33066f6a408dfa744cb1692e3bc"
     },
@@ -181,33 +182,33 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "core/tools 提供作用域化的工具注册表与带把关的执行流水线，对应 ctx.tools；工具 schema 由 system-prompt 组装并加入模型请求。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F12",
       "text": "ctx.tools.register() 接受原始 JSON Schema ToolDefinition，MCP 来源的工具即由此到达；defineTool 是第一方工具使用的类型化辅助函数，定义在 adding-a-tool 指南中。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     }
   ],
   "quickFacts": [

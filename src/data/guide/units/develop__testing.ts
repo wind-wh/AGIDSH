@@ -9,11 +9,12 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/develop/testing/",
     "title": "测试分层与本地验证",
     "titleTag": "测试分层与本地验证 - AGIDSH",
-    "description": "依据 0.3.0-rc.5 官方测试策略、AGENTS.md 与本地 C6 取证，说明七类测试命令与门禁定位、无密钥覆盖率与快照回放、真实入口产物冒烟、mock 边界及并行资源清理。",
+    "description": "依据 0.4.1-alpha.1 官方测试策略、AGENTS.md 与本地 C6 取证，说明七类测试命令与门禁定位、无密钥覆盖率与快照回放、真实入口产物冒烟、mock 边界及并行资源清理。",
     "level": "B",
     "sectionTitleZh": "插件开发与生态",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,129 +22,129 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "官方测试分层命令：pnpm run test 运行 vitest 单元测试，pnpm run test:coverage 为门禁级按文件 100% 覆盖，pnpm run test:e2e 为带真实 API 密钥的端到端测试，缺少密钥时自动跳过使 keyless CI 保持绿色。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/testing.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/testing.zh.md",
       "sourcePath": "docs/testing.zh.md",
-      "blobSha": "f8cdbb68bdaabe565b79533dffaeca51e4becb9d"
+      "blobSha": "d6b6346f3cf815f33c6b010fcaa65fd9304f4f8a"
     },
     {
       "id": "F2",
       "text": "pnpm run test:expected 运行无录制会话往返的无密钥组装 CLI 与进程预期；pnpm run test:bench 是必需的 Linux PR 门禁；pnpm run test:snapshot 回放已录制会话；pnpm run test:web 用 Chromium 比较 Web 快照，且 CI 强制只读 DSH_SNAPSHOT=replay。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/testing.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/testing.zh.md",
       "sourcePath": "docs/testing.zh.md",
-      "blobSha": "f8cdbb68bdaabe565b79533dffaeca51e4becb9d"
+      "blobSha": "d6b6346f3cf815f33c6b010fcaa65fd9304f4f8a"
     },
     {
       "id": "F3",
       "text": "单元测试优先覆盖边界情况、错误路径、事件顺序、并发竞态与约定回归；每个注册表都有 HMR 安全测试，对向该注册表贡献内容的 fiber 执行 dispose 并断言清理完成。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/testing.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/testing.zh.md",
       "sourcePath": "docs/testing.zh.md",
-      "blobSha": "f8cdbb68bdaabe565b79533dffaeca51e4becb9d"
+      "blobSha": "d6b6346f3cf815f33c6b010fcaa65fd9304f4f8a"
     },
     {
       "id": "F4",
       "text": "行覆盖率是必要条件但不是充分条件：未覆盖行往往是门禁标出的死代码；packages/shell/pwsh-local/src 的按文件 100% 覆盖需要真实 pwsh，缺少时执行器套件自动跳过并由 vitest.config.ts 豁免。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/testing.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/testing.zh.md",
       "sourcePath": "docs/testing.zh.md",
-      "blobSha": "f8cdbb68bdaabe565b79533dffaeca51e4becb9d"
+      "blobSha": "d6b6346f3cf815f33c6b010fcaa65fd9304f4f8a"
     },
     {
       "id": "F5",
       "text": "带密钥策略强调真实 API 冒烟测试：启动已交付的 dsh profile、发送提示词并检查外部世界，用于捕获单元测试全绿而产品损坏的问题；自动跳过不是成本信号。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/testing.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/testing.zh.md",
       "sourcePath": "docs/testing.zh.md",
-      "blobSha": "f8cdbb68bdaabe565b79533dffaeca51e4becb9d"
+      "blobSha": "d6b6346f3cf815f33c6b010fcaa65fd9304f4f8a"
     },
     {
       "id": "F6",
       "text": "测试原则要求优先真实实现而非 mock，只 mock 开销高或不确定的边界（LLM 适配器、网络、时钟）；e2e 断言应重新运行命令或从外部重新读取文件，而非对 agent 输出做关键词探测。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/testing.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/testing.zh.md",
       "sourcePath": "docs/testing.zh.md",
-      "blobSha": "f8cdbb68bdaabe565b79533dffaeca51e4becb9d"
+      "blobSha": "d6b6346f3cf815f33c6b010fcaa65fd9304f4f8a"
     },
     {
       "id": "F7",
       "text": "真实入口路径指已发布产物：包的 bin 运行构建后的 lib/bin.js 并由普通 node 执行，从而暴露 tsx 会掩盖的模块解析与加载失败；产品可见的插件必须有非单元的真实组合测试。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/testing.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/testing.zh.md",
       "sourcePath": "docs/testing.zh.md",
-      "blobSha": "f8cdbb68bdaabe565b79533dffaeca51e4becb9d"
+      "blobSha": "d6b6346f3cf815f33c6b010fcaa65fd9304f4f8a"
     },
     {
       "id": "F8",
       "text": "解析规则要求 vitest 配置将 vite-tsconfig-paths 指向 tsconfig.base.json，工作区包裸导入解析到 src，避免经由包 exports 加载陈旧 lib 造成第二份模块单例。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/testing.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/testing.zh.md",
       "sourcePath": "docs/testing.zh.md",
-      "blobSha": "f8cdbb68bdaabe565b79533dffaeca51e4becb9d"
+      "blobSha": "d6b6346f3cf815f33c6b010fcaa65fd9304f4f8a"
     },
     {
       "id": "F9",
@@ -165,33 +166,49 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "AGENTS.md 摘要命令列出 pnpm run test、pnpm run test:snapshot、pnpm run test:docs，并指出 test:coverage 而非 test 是 CI 覆盖率门禁；完整脚本清单见 package.json、docs/development.md 与 docs/testing.md。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/AGENTS.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/AGENTS.md",
       "sourcePath": "AGENTS.md",
-      "blobSha": "c8e84d67ef2f7d0f932ac38e3cb507bed54f5f65"
+      "blobSha": "599e699dad0408540684dfbf5d0236f8a026fd10"
     },
     {
       "id": "F11",
-      "text": "fork 出的 worker 同时运行多个 spec 文件，仅进程被隔离，端口、可预测路径与外部命名空间不隔离；每个占用的资源需自行在 teardown 释放，只在单独运行时通过的 spec 属于测试缺陷。",
+      "text": "fork 进程与覆盖率分区并发运行，自托管执行机共用宿主机与存储卷；仅进程被隔离，端口、可预测路径、外部命名空间与继承的子进程都不隔离。每个占用的资源需自行在 teardown 释放，只在单独运行时通过的 spec 属于测试缺陷。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/testing.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/testing.zh.md",
       "sourcePath": "docs/testing.zh.md",
-      "blobSha": "f8cdbb68bdaabe565b79533dffaeca51e4becb9d"
+      "blobSha": "d6b6346f3cf815f33c6b010fcaa65fd9304f4f8a"
+    },
+    {
+      "id": "F12",
+      "text": "CI 默认对失败的 Vitest spec 用例重试一次，预期失败的用例除外，重试时跳过仍算失败；Web 回放会在原分片内用新进程从头重跑符合条件的 E2E 文件，只有首轮失败的用例计入重试，报告保留最终状态、重试次数与可获取的首次错误。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/testing.zh.md",
+      "sourcePath": "docs/testing.zh.md",
+      "blobSha": "d6b6346f3cf815f33c6b010fcaa65fd9304f4f8a"
     }
   ],
   "quickFacts": [
@@ -234,6 +251,11 @@ export const UNIT: CourseUnit = {
       "label": "资源清理",
       "value": "端口与路径不隔离，自行 teardown",
       "factRef": "F11"
+    },
+    {
+      "label": "CI 重试",
+      "value": "失败 spec 默认重试一次，跳过仍算失败",
+      "factRef": "F12"
     }
   ],
   "doc": [

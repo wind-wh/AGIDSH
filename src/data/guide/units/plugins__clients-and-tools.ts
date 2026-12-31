@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "S",
     "sectionTitleZh": "插件与索引",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -126,49 +127,49 @@ export const UNIT: CourseUnit = {
       "id": "F8",
       "text": "官方插件索引文档明确索引是第三方内容：每个插件的标题、描述、图标、作者和来源都由索引决定，DSH 检查文件格式但不验证这些声明；安装前需在确认框核对 npm 包与注册表或 Git 仓库、提交与目录。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     },
     {
       "id": "F9",
       "text": "官方索引约定统一定义 github_stars 为仓库的 GitHub star 数、npm_weekly_downloads 为公共 npm 包在 last-week 时间窗口内的下载量，两者均为非负整数；周下载量不是月下载量，缺失值在升序与降序中都排在最后。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     },
     {
       "id": "F10",
       "text": "官方用户指南把桌面客户端与 Web UI 作为主入口，第三方客户端、消息集成与开发工具属于社区项目；阅读社区仓库信息时需与官方安装包边界区分，并以插件索引确认框中的来源作为安装依据。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/index.zh.md",
       "sourcePath": "docs/user/guide/index.zh.md",
-      "blobSha": "5d3fa1445e4f2fd71ab2ebf3446e17681902995a"
+      "blobSha": "8174c1bc7df17b050e6716b1e1d7dd0bae7ce4a8"
     }
   ],
   "quickFacts": [

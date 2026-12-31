@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "dsh web（即 dsh --profile web）默认在 loopback 端口提供界面，其他机器浏览器无法直接访问；--public-url 只是对外公告浏览器实际使用的地址，--trusted-host 才负责把 authority 加入栅栏白名单。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
       "blobSha": "93572f0db15a1e6c701034562de9bcd78c6c9d2e"
     },
@@ -37,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "--public-url 接受带 http:// 或 https:// 协议头、可带挂载前缀的根地址，并归一化为以 / 结尾；它影响打印和打开的 URL、DSH_WEB_URL 与 agent 运行时上下文，但后端仍在 origin-root（/）应答，不感知挂载前缀。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
       "blobSha": "93572f0db15a1e6c701034562de9bcd78c6c9d2e"
     },
@@ -70,15 +71,15 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "浏览器信任栅栏接受 loopback、监听器自身绑定地址以及每个 --trusted-host 点名的 authority；不带端口的条目匹配任意端口，而 --public-url 只是公告不等于信任。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
       "blobSha": "93572f0db15a1e6c701034562de9bcd78c6c9d2e"
     },
@@ -171,15 +172,15 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "--public-url 与信任栅栏都不保护监听端口本身：部署方必须把监听端口限制在可信反向代理或可信内网中，只把代理暴露给外部浏览器。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
       "blobSha": "93572f0db15a1e6c701034562de9bcd78c6c9d2e"
     },
@@ -187,15 +188,15 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "反向代理必须做的四件事：原样保留浏览器可见的 Host 头、剥离挂载前缀（/ui/api/... 转成 /api/... 抵达后端）、转发 Upgrade 与 Connection 头以支持 WebSocket、把后端 cookie 的 Path 改写为挂载前缀（如 /ui/）并仅在 HTTPS 链路加 Secure。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
       "blobSha": "93572f0db15a1e6c701034562de9bcd78c6c9d2e"
     },
@@ -203,15 +204,15 @@ export const UNIT: CourseUnit = {
       "id": "F12",
       "text": "外部入口对裸 /ui 的请求必须重定向到 /ui/：被剥离路径的后端无法自己重建带挂载前缀的外部地址，裸路径会丢失挂载信息。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
       "blobSha": "93572f0db15a1e6c701034562de9bcd78c6c9d2e"
     },
@@ -219,17 +220,17 @@ export const UNIT: CourseUnit = {
       "id": "F13",
       "text": "在监听器自身上终止 TLS 需同时传 --tls-cert 与 --tls-key：证书含完整证书链，私钥为不带口令 PEM，两者相对进程工作目录解析；载体只在启动绑定前读取一次文件。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/web-server.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/web-server.zh.md",
       "sourcePath": "docs/subsystems/web-server.zh.md",
-      "blobSha": "d179353c29a7f7c842647881bed8d0864ffe43ec"
+      "blobSha": "a1dd78d5a753c96d61bfb1c891989d26bc062569"
     },
     {
       "id": "F14",
@@ -269,15 +270,15 @@ export const UNIT: CourseUnit = {
       "id": "F16",
       "text": "监听器自身提供 TLS 时签发的 cookie 已带 Secure，此时外部 HTTPS 代理只需改写 Path 到挂载前缀；反之 http:// 公告根配合外部 HTTPS 时，由代理负责在对外链路上加 Secure 并终止 TLS。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
       "blobSha": "93572f0db15a1e6c701034562de9bcd78c6c9d2e"
     }

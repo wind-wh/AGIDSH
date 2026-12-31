@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "日常使用",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,14 +22,14 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "官方提供三份默认关闭的记忆 MCP 参考 overlay（Cordis patch 配置）：Memorix（memorix@1.3.0，stdio，需 Node 22.18+）、MCP Reference Memory（@modelcontextprotocol/server-memory@2026.7.4，stdio）与 Engram（v1.20.0，Go 编译二进制，stdio）。它们只是互操作参考，收录不代表 DeepSeek 背书或承诺持续支持。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
       "blobSha": "66dd3400b64e8534835b9b39121a0ff8b48af6a9"
     },
@@ -36,14 +37,14 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "接入 MCP 时 DSH 只负责解析 overlay、启动配置的 stdio 子进程（或连接 Streamable HTTP URL）、发现 MCP 工具并以 mcp__<serverName>__<tool> 命名公开给模型；DSH 不负责下载安装服务器包、初始化数据库、选择模型或 embedding 提供方、创建云账号、迁移数据或监管独立 HTTP 服务。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
       "blobSha": "66dd3400b64e8534835b9b39121a0ff8b48af6a9"
     },
@@ -68,14 +69,14 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "不传 --patch 时这三项记忆参考服务器全部保持关闭（交付组合本身不包含任何记忆服务器二进制）；若要跨次保留配置，可把 overlay 里的 insert 条目合并进用户 patch 层：单 profile 写 $DSH_HOME/profiles/<name>/cordis.patch.yml，本机全 profile 写 $DSH_HOME/cordis.patch.yml，合并时保留已有其他条目不要覆盖整文件。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
       "blobSha": "66dd3400b64e8534835b9b39121a0ff8b48af6a9"
     },
@@ -183,14 +184,14 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "MCP Reference Memory 存储与检索特点：本地知识图谱存成 JSONL 文件，公开实体、关系、观察（observation）、读取、搜索和打开工具；不需要模型或 embedding 服务；搜索只是对实体名称、类型和观察做不区分大小写的子字符串匹配，不是语义检索，也不提供自动摘要、冲突消解或遗忘策略；未发生写入前本机实测不会预建 JSONL 文件。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
       "blobSha": "66dd3400b64e8534835b9b39121a0ff8b48af6a9"
     },
@@ -198,14 +199,14 @@ export const UNIT: CourseUnit = {
       "id": "F12",
       "text": "另外两个参考记忆服务的数据落点：Memorix 默认存 ~/.memorix（可用启动前 MEMORIX_DATA_DIR 覆盖，本地启发式模式无需 LLM/embedding，数据目录自带 Git 项目标识隔离，可选 ~/.memorix/config.toml 或项目 memorix.toml 配提供方）；Engram 默认存 ~/.engram（可用 ENGRAM_DATA_DIR 或 ENGRAM_PROJECT 覆盖，从 cwd 检测 Git 项目）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
       "blobSha": "66dd3400b64e8534835b9b39121a0ff8b48af6a9"
     },

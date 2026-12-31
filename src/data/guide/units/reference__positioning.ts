@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "速查与术语",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "官方 README 将 DeepSeek Harness（dsh）定义为 DeepSeek AI 开发的开源 agent harness（智能体框架），构建于「一切皆插件」的架构之上，由 Cordis 驱动。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -37,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "官方 README 声明项目处于开发者预览阶段，正在快速迭代，未来将出现破坏兼容性的变更；运行前需阅读安全说明。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -53,15 +54,15 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "npx @deepseek-ai/dsh web 默认在 http://127.0.0.1:3080 启动 Web UI，本机启动时用默认浏览器打开；通过 SSH 启动时只打印宿主机 URL，--no-open 可仅运行服务器。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -69,15 +70,15 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "从源码运行需依次执行 git clone、pnpm install、pnpm run build 与 pnpm dsh web；pnpm run build 准备仓库产物，pnpm dsh web 直接使用已构建产物而不重新构建。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -85,15 +86,15 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "官方仓库采用 MIT 许可证，第三方依赖及其许可证见 THIRD_PARTY_NOTICES.md；反馈与缺陷报告通过 GitHub Discussions 提交，插件仓库可添加 dsh-plugin 话题。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -131,81 +132,81 @@ export const UNIT: CourseUnit = {
       "id": "F8",
       "text": "桌面壳是完整 dsh Web 应用外的 Electron 壳，随包携带 Node 运行时模式与 pnpm 分发包，使用桌面应用本身不要求系统另装 Node.js 或 pnpm。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F9",
       "text": "桌面端 Host 绑定 127.0.0.1 并使用系统分配的随机端口，默认不与 npx Web 的 3080 端口冲突；关闭主窗口默认隐藏窗口，页面与 Host 继续运行。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F10",
       "text": "桌面端与独立 CLI 共享 $DSH_HOME（默认 ~/.dsh）下的会话、设置、凭据、工作区和存储，但可执行包、插件激活状态与锁文件彼此隔离。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F11",
-      "text": "桌面端更新安装会中断任务，重启安装前提示将被中断的运行中会话、排队消息或后台任务；更新渠道切换不降级已装版本，也不自动安装。",
+      "text": "桌面端更新确认按情况提示：有运行中 agent 或排队输入时提示会话将中断（即使同时有后台任务），仅有后台任务时提示更新将停止后台任务；用户批准后 Host 阻止新 API 请求、等待在途请求最多 2 秒（无请求等 500 毫秒）再退出安装；渠道切换不降级，也不自动安装。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F12",
       "text": "官方架构文档将一切皆插件与 profile 组合包作为运行时基础；能力 seam 允许替换模型、shell、文件系统与 subagent 提供方。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     }
   ],
   "quickFacts": [

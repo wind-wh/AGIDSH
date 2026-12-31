@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "运行机制与架构",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,177 +22,177 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "seam 是一项可替换能力，包含三种角色：声明接口的 Service Definition、实现它的 Service Provider，以及使用它的 Consumer（通常是面向模型的工具）；一个包可合并承担多个角色，但单一角色本身不是 seam。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F2",
       "text": "Service Definition 是拥有自身 ctx.<key> 与词汇类型的 Cordis Service，可以是 ShellExecutor 这样的抽象类或 WebRuntime 这样的具体注册表，绝不是 TypeScript interface；seam 指完整能力。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/glossary.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/glossary.zh.md",
       "sourcePath": "docs/glossary.zh.md",
-      "blobSha": "36e3912be7c5008344001339973623e1e22d3d4e"
+      "blobSha": "a330b150e2a7b419242b502cd4df6244652b9514"
     },
     {
       "id": "F3",
       "text": "packages/shell 是规范范例：dsh-shell 承担 Service Definition，dsh-bash-local 与 dsh-bash-sandbox 是提供方，dsh-tool-bash 是 Consumer；角色需独立演进时通常位于不同包。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/glossary.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/glossary.zh.md",
       "sourcePath": "docs/glossary.zh.md",
-      "blobSha": "36e3912be7c5008344001339973623e1e22d3d4e"
+      "blobSha": "a330b150e2a7b419242b502cd4df6244652b9514"
     },
     {
       "id": "F4",
       "text": "文件系统与进程提供方共享同一个执行世界，因此把它们指向远程沙箱，也就把 Bash、PTY 与 LSP 一并搬过去，无需提供方专用分支。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F5",
       "text": "subagent 提供方在同一接口之后差异很大，从新建一个子 agent，到把一个轮次委派给另一个产品；能力事件可在无需导入循环的情况下向某个 seam 附加策略与适配器。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F6",
       "text": "新增能力时须把 Service Definition、Service Provider 与 Consumer 三者一并设计；替换一个提供方就能改变整个产品的能力来源。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F7",
       "text": "能力 seam 图列出拥有服务声明的包、已知实现包与直接消费该服务的包；例如 ctx.computerUse 由 computer-use 拥有注册，ctx.browserUse 由 browser-use 拥有注册。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/capability-seams.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/capability-seams.zh.md",
       "sourcePath": "docs/capability-seams.zh.md",
-      "blobSha": "48bb5d159bea6a0eea4fa5066df2fed8e294dd9b"
+      "blobSha": "709dd522875e75e05c75e005652aae7909557f9f"
     },
     {
       "id": "F8",
       "text": "shell seam 与 filesystem seam 对应子系统参考中的 shell、subprocess、sandbox 与 filesystem 页；provider 与 policy 分工由 sandbox 后端和 fs/* 事件承载。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/README.zh.md",
       "sourcePath": "docs/subsystems/README.zh.md",
-      "blobSha": "6f6946942e3b8552bb654dfd99d17871e3d13750"
+      "blobSha": "e23954976b45563a82371e7b2d852d432eeaa029"
     },
     {
       "id": "F9",
       "text": "在 ctx.llm 上注册适配器可添加模型提供方；在 ctx.tools 上注册工具可添加面向模型的能力，其 schema 自动加入提示词组装。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F10",
       "text": "注册 ctx.shell 后端可添加 shell 执行，本地后端通过 ctx.subprocess spawn 进程；注册 ctx.fs 提供方或监听 fs/* 事件可添加文件系统访问或策略；使用 ctx.sandbox 后端可限制所启动的进程。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F11",
       "text": "让某个会话拥有不同能力集合时组装 agent preset，其中的服务行需要 isolate realm；将注册项限定到单个 agent 使用该 agent 的 agent.ctx。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     }
   ],
   "quickFacts": [

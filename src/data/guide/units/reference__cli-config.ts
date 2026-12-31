@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "S",
     "sectionTitleZh": "速查与术语",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,257 +22,257 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "dsh 启动器调用方式为 dsh [--profile] <name> [options] [app-args...]，启动 $DSH_HOME/profiles 下的 profile；dsh web 与 dsh --profile web 等价，启动器之后的 flag 到达应用本身。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F2",
       "text": "启动器选项包括 -V/--version、--profile <name>、--from-default-profile <name>（以随附模板重建自定义 profile）、--patch <path>（在 profile 层之后叠加，可重复）、--dump-config、--dump-config-schema 与 --dump-default-config。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F3",
       "text": "dsh plugin --profile <name> <pnpm-args...> 把剩余参数原样转发到 profile 目录中的 pnpm，用于 add、remove、why 等插件管理；目标 profile 首次使用时初始化。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F4",
       "text": "dsh acp 通过 Agent Client Protocol stdio 服务自动化客户端；dsh sdk、dsh sdk-minimal 与 dsh sdk-preset 通过 stdio JSON-RPC 服务 SDK 客户端；dsh cua-mcp 通过 stdio 向 MCP 客户端提供 Computer Use。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F5",
       "text": "dsh headless 回答单个任务后退出，答案写 stdout、诊断写 stderr；任务文本多个词以空格拼接，传 - 时从 stdin 读取；--json 让 stdout 改为逐行输出的机器可读运行事件。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F6",
       "text": "dsh headless 选项有 --session-id <id>（采用已持久化 Session，未知 id 报错）、--permission-mode <preset>（选择权限预设，续接时同样生效）、--approval-policy <policy>（取值 ask 或 never）与 --add-dir <path>（在 workspace-write 下追加物理绝对目录，可重复）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F7",
       "text": "dsh web 的 --host <host> 只接受本地某个具体 IPv4 或 IPv6 字面量，通配地址会被拒绝；--port <port> 传 0 时由系统分配空闲端口；--no-open 仅运行服务器而不打开默认浏览器。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F8",
       "text": "dsh web 的 --public-url <url> 在打印、打开、运行时上下文和 DSH_WEB_URL 中宣告 HTTP(S) 根地址，但不授予信任；--trusted-host <authority...> 追加 /api 浏览器信任围栏接受的权威地址，支持主机或主机加端口并可重复。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F9",
       "text": "dsh web 的 --tls-cert <file> 提供 PEM 服务端证书链，--tls-key <file> 提供未加密 PEM 私钥，二者必须配对；配对后以 HTTPS 提供浏览器界面。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F10",
       "text": "配置目录以部署为轴，原样列出每个可加载 harness 包的 apply 函数或服务构造函数接收的完整配置声明；运行时 schema 有意排除的字段是仅供运行时使用的 seam，无法通过 cordis.yml 设置。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/config-catalog.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/config-catalog.zh.md",
       "sourcePath": "docs/config-catalog.zh.md",
-      "blobSha": "9eee3cd246ddb92409fffa0a1baf5e826272eb35"
+      "blobSha": "ec7f842250f608fd60c2b15cc8782c6489928194"
     },
     {
       "id": "F11",
       "text": "配置目录由 scripts/gen-config-catalog.ts 生成，并以 pnpm run verify-config-catalog 校验新鲜度；生成器将运行时 schemastery schema 与粘贴声明交叉核对，每个经 schema 验证的键都能在声明中找到。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/config-catalog.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/config-catalog.zh.md",
       "sourcePath": "docs/config-catalog.zh.md",
-      "blobSha": "9eee3cd246ddb92409fffa0a1baf5e826272eb35"
+      "blobSha": "ec7f842250f608fd60c2b15cc8782c6489928194"
     },
     {
       "id": "F12",
       "text": "每个包条目标注 inject、refs 与 source：inject 列出插件注入的服务键，其 cordis.yml 树还须加载这些服务的提供者；vendored cordis 插件固定为上游源码，不收录在配置目录中。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/config-catalog.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/config-catalog.zh.md",
       "sourcePath": "docs/config-catalog.zh.md",
-      "blobSha": "9eee3cd246ddb92409fffa0a1baf5e826272eb35"
+      "blobSha": "ec7f842250f608fd60c2b15cc8782c6489928194"
     },
     {
       "id": "F13",
       "text": "@deepseek-ai/dsh-agent-loop 的配置含 maxParallelToolCalls（单步在途的并行安全调用上限，1 为串行，省略取默认值）；agents 字段在启动时被忽略，其他值每次加载产生一条警告。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/config-catalog.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/config-catalog.zh.md",
       "sourcePath": "docs/config-catalog.zh.md",
-      "blobSha": "9eee3cd246ddb92409fffa0a1baf5e826272eb35"
+      "blobSha": "ec7f842250f608fd60c2b15cc8782c6489928194"
     },
     {
       "id": "F14",
       "text": "@deepseek-ai/dsh-host-webserver 的配置含 host、port、tls（certFile 与 keyFile）、compression（none 或 gzip，默认 none）、compressionLevel（0 至 9，默认 1）与 compressionThresholdBytes（默认 1024）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/config-catalog.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/config-catalog.zh.md",
       "sourcePath": "docs/config-catalog.zh.md",
-      "blobSha": "9eee3cd246ddb92409fffa0a1baf5e826272eb35"
+      "blobSha": "ec7f842250f608fd60c2b15cc8782c6489928194"
     },
     {
       "id": "F15",
       "text": "@deepseek-ai/dsh-permission-presets 的配置含 presets 映射与 defaultPreset；默认预设表含 workspace-write（workspace-write 加 ask）与 danger-full-access（danger-full-access 加 never），custom 与 auto 为派生状态保留名。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/config-catalog.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/config-catalog.zh.md",
       "sourcePath": "docs/config-catalog.zh.md",
-      "blobSha": "9eee3cd246ddb92409fffa0a1baf5e826272eb35"
+      "blobSha": "ec7f842250f608fd60c2b15cc8782c6489928194"
     },
     {
       "id": "F16",
       "text": "@deepseek-ai/dsh-headless 的配置含 task、sessionId、json、permissionMode 与 approvalPolicy；显式命令行标志优先于配置文件值，省略时保持当前策略。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/config-catalog.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/config-catalog.zh.md",
       "sourcePath": "docs/config-catalog.zh.md",
-      "blobSha": "9eee3cd246ddb92409fffa0a1baf5e826272eb35"
+      "blobSha": "ec7f842250f608fd60c2b15cc8782c6489928194"
     }
   ],
   "quickFacts": [

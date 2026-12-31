@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "运行机制与架构",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,177 +22,177 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "DeepSeek Harness 构建于一切皆插件的架构之上，底层由 Cordis 驱动；产品每一部分都是插件，包括模型适配器、工具注册表、会话日志与 agent loop 本身，各项注册都是副作用并在其插件卸载时撤销。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F2",
       "text": "不存在需要打补丁的特权内核；扩展 dsh 的方式是把插件挂载到其他插件旁边，运行中的 dsh 是一棵由启动时按序叠加各层组合而成的插件树。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F3",
       "text": "profile 是存放在 Harness home 中的具名组装，列出叠放的组合包、存放树外插件并保存用户 cordis.patch.yml；组合包是 Cordis 配置项及其挂载代码的分发格式，两者都在 package.json 中通过 dsh 字段声明。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F4",
       "text": "大多数随附 profile 在 dsh-base 之上叠放应用模式组合包，dsh-base 提供模型适配器、工具、持久化、沙箱与审批策略、设置、凭据、遥测与插件管理器；独立 profile 不应用 dsh-base，自行拥有完整显式配置树。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F5",
       "text": "dsh --profile web --dump-config 打印本机启动的最终配置树，打印出的任何条目都可由用户自己的 patch 替换；最终 YAML 组合决定 dsh-hmr 是否监视配置，未启用时更改需重启生效。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F6",
       "text": "核心包分工：core/session 与 core/session-store、core/session-data 提供 SessionEvent 与仅追加日志（ctx.sessions、ctx.sessionData）；core/system-prompt 组装提示词与工具 schema（ctx.systemPrompt）；core/tools 提供作用域化工具注册表与执行流水线（ctx.tools）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F7",
-      "text": "core/agent 提供 Agent 接口、活跃 agent 注册表与 agent/* 事件（ctx.agents）；core/agent-loop 实现默认驱动器（ctx.agentLoop）；core/scope 提供按 agent 划分作用域的注册原语；llm/llm 提供消息词汇表与适配器 seam（ctx.llm）。",
+      "text": "core/agent 提供 Agent 接口、活跃 agent 注册表与 agent/* 事件（ctx.agents）；core/agent-loop 提供默认驱动器及其向 ctx.agents 注册的工厂（ctx.agentLoop）；core/scope 提供按 agent 划分作用域的注册原语；llm/llm 提供消息词汇表与适配器 seam（ctx.llm）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F8",
       "text": "事件分为三个域：会话事件追加到日志并广播 session/event，供重载后仍存在的事实使用；Agent 事件 agent/* 携带活跃 Agent 用于观察或拦截进行中的工作；能力事件向 seam 附加策略与适配器。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F9",
       "text": "受支持的 Node 应用通过具名 dsh profile 启动；TypeScript SDK 解析同版本 dsh 依赖选择 sdk，Python SDK 运行时 wheel 打包普通 dsh CLI 并以显式 Harness home 启动 dsh --profile sdk。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F10",
       "text": "Electron 桌面应用携带精确匹配的 dsh 生产运行时与保留的 $DSH_HOME/profiles/desktop，启动私有 Desktop Host 后调用共享 CLI profile runner 与完整 Web 应用；Desktop 与 npm CLI 共享产品数据，包、启用选择与锁文件保持独立。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F11",
       "text": "事件矩阵可用 pnpm gen-doc-graphs --print=event-producer-consumer 查看；子系统清单与包职责见 docs/subsystems/README.zh.md，三者互补构成架构参考。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     }
   ],
   "quickFacts": [

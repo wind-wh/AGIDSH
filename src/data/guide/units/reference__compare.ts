@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "速查与术语",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,31 +22,31 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "DSH 以 Cordis 插件框架为底座，能力由 Service Definition、Service Provider 与 Consumer 三角色组成，一个包可以合并承担多个角色，单一角色本身不构成能力 seam。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F2",
       "text": "DSH 在 ctx.<key> 上注册服务与事件，事件分发模式含 emit、waterfall、parallel、serial 与 bail；注册属于可逆 effect，随插件卸载撤销。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -53,49 +54,49 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "DSH 的权限预设表由 @deepseek-ai/dsh-permission-presets 的 presets 定义，默认含 workspace-write（workspace-write 加 ask）与 danger-full-access（danger-full-access 加 never），custom 与 auto 为保留名。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/config-catalog.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/config-catalog.zh.md",
       "sourcePath": "docs/config-catalog.zh.md",
-      "blobSha": "9eee3cd246ddb92409fffa0a1baf5e826272eb35"
+      "blobSha": "ec7f842250f608fd60c2b15cc8782c6489928194"
     },
     {
       "id": "F4",
       "text": "DSH 的 profile 配置树由 $DSH_HOME/profiles 下的配置与 --patch 叠加构成，可用 --dump-config 打印组合树，用 --dump-config-schema 导出条目与补丁的 JSON Schema。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F5",
       "text": "DSH 通过 dsh cua-mcp 以 stdio 向 MCP 客户端提供 Computer Use；dsh --profile acp 以 ACP stdio 服务自动化客户端，dsh sdk 系列以 JSON-RPC stdio 服务 SDK 客户端。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cli-help.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cli-help.zh.md",
       "sourcePath": "docs/cli-help.zh.md",
-      "blobSha": "2f01e8c436d8049b6b623ed547e9677b93a2ee70"
+      "blobSha": "f7685a61769fc959a37320d801d58d6ee426b485"
     },
     {
       "id": "F6",

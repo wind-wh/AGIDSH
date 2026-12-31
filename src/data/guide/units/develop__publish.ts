@@ -13,7 +13,8 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "插件开发与生态",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5"
+      "desktop-0.3.0-rc.5",
+      "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
@@ -21,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "组合包是附带配置层的 npm 包，在 package.json 的 dsh.bundle.patch 指向 patch 文件，回答「这个包贡献什么」；profile 位于 $DSH_HOME/profiles/<name>，dsh.profile.bundles 列出有序组合包，回答「这套配置由哪些组合包按什么顺序组成」。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
       "blobSha": "724578d3bc7ec16af93f300f86fa0bce2c2e9a42"
     },
@@ -37,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "最小组合包含 package.json、cordis.patch.yml 与 index.js；patch 用 - insert: - id: hello - name: dsh-hello-plugin 按包名引用，使 Node 模块解析能找到已安装代码；patch 也接受有序文件列表。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
       "blobSha": "724578d3bc7ec16af93f300f86fa0bce2c2e9a42"
     },
@@ -53,15 +54,15 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "没有 dsh.bundle 声明的包仍可安装，但只作为普通依赖，dsh plugin 打印警告且不激活任何层；engines.dsh 用 SemVer 范围声明支持的 DSH 版本，安装与 profile 启动都会检查。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
       "blobSha": "724578d3bc7ec16af93f300f86fa0bce2c2e9a42"
     },
@@ -69,15 +70,15 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "dsh plugin --profile demo add ./hello-plugin 在 profile 目录内转发给 pnpm；首次使用初始化 profile（@deepseek-ai/dsh-base 为第一个组合包），pnpm 链接 checkout 并把新包追加进 dsh.profile.bundles。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
       "blobSha": "724578d3bc7ec16af93f300f86fa0bce2c2e9a42"
     },
@@ -117,15 +118,15 @@ export const UNIT: CourseUnit = {
       "id": "F7",
       "text": "层顺序：profile bundles 按列表顺序的 patch、profile 自己的 cordis.patch.yml、$DSH_HOME/cordis.patch.yml、每个 --patch overlay 按 argv 顺序；后应用按行胜出且替换目标行整个 config 值，不深度合并各键。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
       "blobSha": "724578d3bc7ec16af93f300f86fa0bce2c2e9a42"
     },
@@ -133,15 +134,15 @@ export const UNIT: CourseUnit = {
       "id": "F8",
       "text": "从 GitHub 安装拉取源码而不运行 build，TypeScript 包到手时没有 lib/ 输出；作者需提供自包含的 prepare 脚本，用户需在 profile 的 pnpm-workspace.yaml 加 allowBuilds，该授权等于允许安装时在沙箱外执行包代码。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
       "blobSha": "724578d3bc7ec16af93f300f86fa0bce2c2e9a42"
     },
@@ -149,15 +150,15 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "避免构建授权的两种分发形式：发布到 npm（pnpm publish 时构建好 lib/）或交付 tarball（pnpm pack 后用 dsh plugin add ./hello-plugin-0.1.0.tgz 安装）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
       "blobSha": "724578d3bc7ec16af93f300f86fa0bce2c2e9a42"
     },
@@ -165,15 +166,15 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "升级指南说明兼容性检查先读 engines.dsh，只有缺少它时才回退到 @deepseek-ai/dsh* peerDependencies；workspace: 值在 engines.dsh 中视为不兼容，拒绝记录把 peers 改名为 requirements。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/upgrade-guide/v0.2.1-alpha.3/plugin-engines-dsh/guide.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/upgrade-guide/v0.2.1-alpha.3/plugin-engines-dsh/guide.zh.md",
       "sourcePath": "docs/upgrade-guide/v0.2.1-alpha.3/plugin-engines-dsh/guide.zh.md",
       "blobSha": "564f6b130a639383655ec7955169e019b9aa2ac6"
     },
@@ -181,15 +182,15 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "表层组合包可通过普通提供方插件持有命令行：导出 inject = ['cmdlineArgs']，调用 parseCmdline 后在 action 中提供应用自有服务；受参数配置的行用 `!!js` 读取该服务并写部署回退值。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
       "blobSha": "724578d3bc7ec16af93f300f86fa0bce2c2e9a42"
     }
