@@ -33,6 +33,7 @@ const postCount = all.filter((it) => it.source !== "play").length;
 const playCount = all.filter((it) => it.source === "play").length;
 const latestVerified = all.map((it) => it.verifiedAt).filter(Boolean).sort().slice(-1)[0] ?? "";
 const canonical = new URL("/blog/", SITE_ORIGIN).href;
+const colCountZh = ["零", "一", "二", "三", "四", "五", "六", "七", "八"][COLUMNS.length] ?? String(COLUMNS.length);
 
 const directLinks = [
 	{ href: "/releases/", name: "版本动态库", desc: "官方 Release 原文条目与版本对比" },
@@ -45,7 +46,7 @@ const directLinks = [
 ---
 
 <Base
-	title="DSH 专题：实测证据、版本变动与排错现场"
+	title="DSH 专题：热点话题、实测证据与版本变动"
 	description={CORE_DESCRIPTIONS["/blog/"]}
 	canonical={canonical}
 >
@@ -146,7 +147,7 @@ const directLinks = [
 
 			<aside class="tp-side">
 				<section class="tp-side-box">
-					<h2 class="tp-side-h">五个栏目各收什么</h2>
+					<h2 class="tp-side-h">{colCountZh}个栏目各收什么</h2>
 					<ul class="tp-col-spec">
 						{COLUMNS.map((c) => (
 							<li>

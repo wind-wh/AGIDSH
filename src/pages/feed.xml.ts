@@ -66,7 +66,7 @@ export const GET: APIRoute = async () => {
 <channel>
   <title>AGI DSH · 探索者</title>
   <link>${SITE_ORIGIN}/</link>
-  <description>面向中文用户的 DeepSeek Harness 社区资料站：版本条目整理、TRACE-DSH 实测记实、排错现场与玩法实验。</description>
+  <description>面向中文用户的 DeepSeek Harness 社区资料站：版本条目整理、热点话题汇总、TRACE-DSH 实测记实、排错现场与玩法实验。</description>
   <language>zh-CN</language>
   <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
   <atom:link href="${SITE_ORIGIN}/feed.xml" rel="self" type="application/rss+xml" />

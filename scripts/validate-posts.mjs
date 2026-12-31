@@ -10,7 +10,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
-import { matchBannedWords } from "./copy-rules.mjs";
 
 const root = process.cwd();
 const args = process.argv.slice(2);
@@ -55,18 +54,6 @@ function parseSourceItems(v) {
 	}
 }
 
-function blockPlain(block, includeQuotes = true) {
-	if (!block || typeof block !== "object") return "";
-	if (!includeQuotes) {
-		if (block.style === "blockquote") return "";
-		const raw = (Array.isArray(block.children) ? block.children : []).map((c) => c?.text ?? "").join("").trim();
-		// 整段独立引文（「…」逐字引语）不参与编辑口径禁词拦截，避免篡改受访者原话
-		if (/^「[^」]{1,600}」$/.test(raw)) return "";
-	}
-	if (block._type === "code" && typeof block.code === "string") return block.code;
-	return (Array.isArray(block.children) ? block.children : []).map((c) => c?.text ?? "").join("");
-}
-
 const tableCols = (t) => new Set(db.prepare(`PRAGMA table_info("${t}")`).all().map((r) => r.name));
 const pluginSlugs = new Set(
 	db.prepare("SELECT DISTINCT slug FROM ec_plugins WHERE deleted_at IS NULL AND locale = 'zh-CN' AND status = 'published'").all().map((r) => r.slug),
@@ -85,20 +72,18 @@ for (const [table, col, prefix] of [["ec_blog_posts", "blog_posts", "/blog/"], [
 	for (const r of rows) {
 		const where = `${col}/${r.slug}`;
 		allActiveRows.push({ table: col, slug: r.slug, topics: parseJsonArray(r.topic_slugs) || [] });
-		let textAll = [r.title, r.excerpt, r.key_facts].filter(Boolean).join("\n");
 		let h2Count = 0;
 		try {
 			const blocks = JSON.parse(r.content || "[]");
 			for (const b of Array.isArray(blocks) ? blocks : []) {
-				textAll += "\n" + blockPlain(b, false);
 				if (b && b._type === "block" && b.style === "h2") h2Count++;
 			}
 		} catch (e) {
 			add(where, `content PortableText 解析失败：${e.message}`);
 		}
 
-		const hits = matchBannedWords(textAll, false);
-		if (hits.length) add(where, `文案禁用短语/元话语标签命中：${hits.join("、")}`);
+		// 文章不设禁词（2026-12-31 站长口径）：标题、摘要、正文与 key_facts 不再做禁用短语拦截；
+		// 站点界面文案仍由 scripts/validate-copy.mjs 按 copy-rules.mjs 扫描。
 
 		if (!isColumnSlug(r.column)) add(where, `column 非法或为空：${String(r.column)}`);
 

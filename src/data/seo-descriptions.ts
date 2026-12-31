@@ -32,7 +32,7 @@ export const CORE_DESCRIPTIONS: Record<string, string> = {
 	"/inspect/": "AGIDSH 自动巡检每天在隔离沙箱从 npm 安装最新版 DeepSeek Harness，清空重装、跑 CLI 检查并带 token 启动 Web 验证首屏，记录结果、版本、失败日志与自动建单状态。",
 	"/l0/": "全站 DeepSeek Harness 插件的 L0 只读静态安全体检：基于仓库元数据、文件树与源码抽样，按全量基线与每日新增补检分为通过、注意、风险、未检四态，展示命中证据。",
 	"/l0plus/": "L0+ 动态观测在隔离沙箱安装插件 npm 包并探测 CLI 入口与 DSH 挂载，输出装得上且起得来、装得上起不来、装不上与未观测四种状态，只对编辑选定插件按需观测，并记录测试环境。",
-	"/blog/": "DeepSeek Harness 的版本与升级、实测与证据、排错现场、玩法实验与资料编年五个栏目，收录官方 Release 梳理、安全初筛、TRACE-DSH L1 实跑记实与桌面端版本升级笔记。",
+	"/blog/": "DeepSeek Harness 的版本与升级、热点话题、实测与证据、排错现场、玩法实验与资料编年六个栏目，收录官方 Release 梳理、社区热点汇总、安全初筛与桌面端版本升级笔记。",
 	"/dsh-plugin-index/": "可导入 DeepSeek Harness 客户端「发现」页的 AGIDSH 市场索引地址与添加步骤，以及网页目录 index.json、格式字段与排行接口的结构说明，附 0.4.0-rc.2 实机核对记录。",
 	"/troubleshooting/": `DeepSeek Harness 排错手册：${TROUBLES.length} 条终端与 Web 报错处理，按错误指纹与三步处理组织，另附官方桌面端关窗后台运行、卸载数据保留、凭据重置与更新专题。`,
 	"/plugins/scene/opc-one-person/": "一人公司专区按找选题、做内容、找客户、交付、记账与合规五段整理 DeepSeek Harness 在库插件，每条列出包名、用途、已知代价与二级类目，并附 L0 结论与评测入口。",

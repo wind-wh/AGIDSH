@@ -1,9 +1,9 @@
 /**
- * DSH 专题常驻栏目 SSOT（「4+1」栏目矩阵）。
+ * DSH 专题常驻栏目 SSOT（6 栏目矩阵：release / hot / evidence / field / play / archive）。
  * 说明：本文件保持自包含（不 import 本地模块），便于 Node 脚本直接加载做校验。
  */
 
-export type ColumnSlug = "release" | "evidence" | "field" | "play" | "archive";
+export type ColumnSlug = "release" | "hot" | "evidence" | "field" | "play" | "archive";
 
 export interface ColumnDef {
 	slug: ColumnSlug;
@@ -24,6 +24,15 @@ export const COLUMNS: ColumnDef[] = [
 		cadence: "随官方发版更新",
 		hubHref: "/releases/",
 		hubLabel: "查看版本动态",
+	},
+	{
+		slug: "hot",
+		name: "热点话题",
+		shortTag: "HOT",
+		scope: "DeepSeek Harness 官方仓库与社区近期讨论集中的话题：版本升级反馈、功能诉求与使用问题，按时间与热度整理各方说法和已确认的信息。",
+		cadence: "每周日汇总",
+		hubHref: "/blog/?column=hot",
+		hubLabel: "查看热点话题",
 	},
 	{
 		slug: "evidence",
