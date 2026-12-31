@@ -35,8 +35,10 @@ export interface FactItem {
 	/** 官方仓库相对文件路径，供 guide-fact-drift 比对 blob SHA */
 	sourcePath?: string;
 	blobSha?: string;
-	/** 仅历史版本号对照豁免数字静态统计检查 */
+	/** 标记该事实记录的是历史版本（旧界面/旧行为）或未在最新基线复跑的证据，仅作版本对照 */
 	historical?: boolean;
+	/** historical 为真时必填：一句话说明历史依据或未复跑原因 */
+	historicalNote?: string;
 }
 
 export interface CourseMeta {

@@ -13,7 +13,7 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5",
+      "desktop-0.4.0-rc.2",
       "latest-prerelease-0.4.1-alpha.1"
     ]
   },
@@ -196,13 +196,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F13",
-      "text": "本机注册表卸载项 InstallLocation 为 D:\\Program Files\\DeepSeek Harness，UninstallString 为带 /currentuser 参数的 Uninstall DeepSeek Harness.exe（NSIS 每用户安装），证明安装目录可自定义，不等于数据目录。",
+      "text": "本机 0.4.0-rc.2 注册表卸载项显示 DisplayVersion 0.4.0-rc.2，InstallLocation 为 D:\\Program Files\\DeepSeek Harness，UninstallString 为带 /currentuser 参数的 Uninstall DeepSeek Harness.exe（NSIS 每用户安装），证明安装目录可自定义，不等于数据目录。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
@@ -211,13 +211,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F14",
-      "text": "本机桌面端进程完全退出后（进程数 6→0），默认主目录 ~/.dsh（10 个顶层条目）与桌面壳目录 %APPDATA%\\@deepseek-ai\\dsh-desktop（26 个顶层条目）原样保留在磁盘上。",
+      "text": "本机 0.4.0-rc.2 桌面端进程完全退出后（进程数 6→0），默认主目录 ~/.dsh（11 个顶层条目）与桌面壳目录 %APPDATA%\\@deepseek-ai\\dsh-desktop（26 个顶层条目）原样保留在磁盘上。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
@@ -226,13 +226,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F15",
-      "text": "桌面端安装时写入注册表 HKCU\\Environment 用户 Path 的目录是安装目录下的 resources\\runtime\\cli\\bin（本机为 D:\\Program Files\\DeepSeek Harness\\resources\\runtime\\cli\\bin），不是 System32。",
+      "text": "桌面端「管理 dsh 命令…」安装的终端命令对应注册表 HKCU\\Environment 用户 Path 中的目录 <安装目录>\\resources\\runtime\\cli\\bin（本机为 D:\\Program Files\\DeepSeek Harness\\resources\\runtime\\cli\\bin），不是 System32；0.4.0-rc.2 实机核对时未安装该命令，用户 Path 中不含此目录。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -241,7 +241,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F16",
-      "text": "桌面端与独立 CLI 共享默认 $DSH_HOME（~/.dsh）下的会话、设置、凭据与工作区，因此保留该目录时独立 CLI 的会话数据也一并保留。",
+      "text": "桌面端与独立 CLI 共享默认 $DSH_HOME（~/.dsh）下的会话、设置、凭据、工作区与存储，因此保留该目录时独立 CLI 的会话数据也一并保留；可执行包、插件激活与锁文件彼此隔离。",
       "surface": "cross",
       "version": "0.4.1-alpha.1",
       "os": [
@@ -268,6 +268,22 @@ export const UNIT: CourseUnit = {
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
+    },
+    {
+      "id": "F18",
+      "text": "Linux 上「管理 dsh 命令…」安装的 dsh 会在 ~/.local/bin/dsh 创建软链，不修改 shell 启动文件；软链缺失时重启应用，路径被文件或目录占用时按弹窗显示位置检查，两种情况下仍可移除已安装的命令。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
+      "sourcePath": "apps/desktop/README.zh.md",
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     }
   ],
   "quickFacts": [
@@ -312,7 +328,7 @@ export const UNIT: CourseUnit = {
       "id": "before-uninstall-order",
       "heading": "卸载前的固定顺序与命令移除",
       "conclusionZh": "先移除桌面端注册的终端命令并退出程序，再运行系统卸载，顺序反了容易留下失效的 PATH 目录项。",
-      "appliesLine": "适用：桌面客户端 desktop · 版本 0.3.0-rc.5 · Windows 与 macOS 官方文档核对（2026-12-25）",
+      "appliesLine": "适用：桌面客户端 desktop · 版本 0.4.1-alpha.1 · Windows 与 macOS 官方文档核对（2026-12-31）",
       "steps": [
         "先关闭正在运行的终端任务，确认没有进程仍在调用桌面端内置 CLI。",
         "打开桌面端顶部「应用」菜单，点「管理 dsh 命令…」，在弹窗中选择移除（若从未安装过命令可跳过）。",
@@ -343,14 +359,15 @@ export const UNIT: CourseUnit = {
         "F2",
         "F3",
         "F4",
-        "F14"
+        "F14",
+        "F18"
       ]
     },
     {
       "id": "windows-uninstaller-entry",
       "heading": "Windows 卸载器入口与自定义安装路径",
       "conclusionZh": "本机桌面端为每用户 NSIS 安装，卸载入口注册在系统卸载列表中，安装路径可以自定义。",
-      "appliesLine": "适用：桌面客户端 desktop · 版本 0.3.0-rc.5 · Windows 注册表只读核对（2026-12-25）",
+      "appliesLine": "适用：桌面客户端 desktop · Windows 注册表只读核对（0.4.0-rc.2，2026-12-31）",
       "steps": [
         "在 Windows 11 打开「设置 → 应用 → 已安装的应用」，搜索 DeepSeek 找到对应条目。",
         "也可以在控制面板「程序和功能」里卸载，两者调用的是同一个卸载程序。",
@@ -374,7 +391,7 @@ export const UNIT: CourseUnit = {
       "id": "three-data-directories",
       "heading": "卸载后磁盘上可能保留的三个目录",
       "conclusionZh": "官方卸载器通常保留 ~/.dsh 主目录，清理脚本针对默认主目录与两个桌面数据目录。",
-      "appliesLine": "适用：桌面客户端 desktop · 版本 0.3.0-rc.5 · 官方卸载文档口径（2026-12-25）",
+      "appliesLine": "适用：桌面客户端 desktop · 版本 0.4.1-alpha.1 · 官方卸载文档口径（2026-12-31）",
       "steps": [
         "先确认第一处：用户主目录下的 .dsh 文件夹（即 %USERPROFILE%\\.dsh，保存会话、凭据、设置与工作区）。",
         "再确认第二处：漫游应用数据目录 %APPDATA%\\@deepseek-ai\\dsh-desktop（桌面壳缓存与窗口状态）。",
@@ -402,7 +419,7 @@ export const UNIT: CourseUnit = {
       "id": "dsh-home-and-cli-sharing",
       "heading": "DSH_HOME 自定义目录与独立 CLI 共享问题",
       "conclusionZh": "保留 ~/.dsh 意味着独立 CLI 的会话也保留；改了 DSH_HOME 的人不能只查默认目录。",
-      "appliesLine": "适用：桌面客户端与 CLI cross · 版本 0.3.0-rc.5 · 跨平台",
+      "appliesLine": "适用：桌面客户端与 CLI cross · 版本 0.4.1-alpha.1 · 跨平台",
       "steps": [
         "先查环境变量 DSH_HOME 是否设置过：如果为空，桌面端和 CLI 默认都读写 ~/.dsh。",
         "如果设置过自定义 DSH_HOME，官方清理脚本仍会删除默认 ~/.dsh，而你的自定义目录需要单独检查。",
@@ -426,7 +443,7 @@ export const UNIT: CourseUnit = {
       "id": "cleanup-errors-and-verification",
       "heading": "清理中途报错与结果验证",
       "conclusionZh": "Windows 清理脚本遇错即停，后面目录可能没删到，必须用只读检查逐项确认。",
-      "appliesLine": "适用：桌面客户端 desktop · 版本 0.3.0-rc.5 · Windows PowerShell",
+      "appliesLine": "适用：桌面客户端 desktop · 版本 0.4.1-alpha.1 · Windows PowerShell",
       "steps": [
         "若在官方清理脚本运行时出现红字报错，脚本会在第一处失败处停止，不要假设其余目录已经清掉。",
         "常见原因包括某个目录里的文件仍被打开占用：先确认桌面端进程数为 0，再关闭正在浏览这些目录的资源管理器窗口。",
@@ -447,7 +464,7 @@ export const UNIT: CourseUnit = {
       "id": "terminal-path-leftover",
       "heading": "终端里 dsh 命令仍残留怎么办",
       "conclusionZh": "桌面端 dsh 命令来自用户 Path 里的 cli\\bin 目录，不是往 System32 复制文件。",
-      "appliesLine": "适用：桌面客户端 desktop · 版本 0.3.0-rc.5 · Windows",
+      "appliesLine": "适用：桌面客户端 desktop · 版本 0.4.1-alpha.1 · Windows",
       "steps": [
         "先确认你之前是否单独用 npm 安装过 CLI：桌面端「移除 dsh 命令」只处理桌面端自己的注册项。",
         "如果卸载前忘了移除命令，卸载后打开新的 PowerShell 窗口执行 Get-Command dsh 查看还能否找到。",

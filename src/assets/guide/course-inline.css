@@ -176,6 +176,7 @@ html.js.mode-doc .cu-scope .cu-course-pane { display: none; }
 .cu-scope .ev-tag { display: inline-block; padding: 2px 8px; font-size: .8rem; font-weight: 700; border: 1px solid currentColor; }
 .cu-scope .ev-local-run { color: var(--ok); background: var(--ok-bg); }
 .cu-scope .ev-screenshot { color: var(--blue-dark); background: var(--blue-soft); }
+.cu-scope .ev-historical { color: var(--muted, #6b7280); border-style: dashed; }
 .cu-scope .ev-official-doc, .cu-scope .ev-official-release { color: var(--ink-soft); background: #f1f4f9; }
 .cu-scope .src-path, .cu-scope .ev-path { font-size: .75rem; color: var(--muted); margin-top: 4px; }
 .cu-scope .ref-line { font-size: .78rem; color: var(--blue-dark); margin-top: 4px; }

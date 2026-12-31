@@ -182,11 +182,11 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "本地运行验证同时验证服务提供、事件分发与依赖注入：输出 [w3metrics] event={\"from\":\"provider\"}、effect armed、service ready、record tool_call=1、[w3consumer] inject ready，收尾输出 effect cleanup。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/service.zh.md",
       "sourcePath": "docs/user/develop/framework/service.zh.md",

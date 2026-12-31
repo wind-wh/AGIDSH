@@ -150,15 +150,15 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "Session 格式写入器版本的唯一真源是 packages/core/session/src/types.ts 中的 SESSION_FORMAT_VERSION；包版本、codec 导出名、fixture 文件名或投影缓存版本都不是写入器版本来源。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/session-format-status.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/session-format-status.zh.md",
       "sourcePath": "docs/session-format-status.zh.md",
       "blobSha": "1894d407055aa8ca72388f40c5306f3dfff33fa0"
     },
@@ -166,15 +166,15 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "Session 格式定稿记录 latestFinalizedVersion 为 4，发布记录 latestReleasedVersion 为 4、evidenceTag 为 dsh-v0.2.0-rc.2；alpha、beta 或 release-candidate 发布都会确立已发布格式的义务。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/session-format-status.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/session-format-status.zh.md",
       "sourcePath": "docs/session-format-status.zh.md",
       "blobSha": "1894d407055aa8ca72388f40c5306f3dfff33fa0"
     },
@@ -182,49 +182,49 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "JSONL v0 使用 session.jsonl[.zstd]，v1 及后续版本使用小写 session.vN.jsonl[.zstd]；已提交 generation 路径绝不重命名、替换或删除。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F12",
       "text": "会话日志是模型所见上下文的来源，deriveMessages() 从中投影出模型历史；模型可见即已记录，每个模型请求都必须能从日志重建。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F13",
       "text": "已存储 Session 的 open 选择数值最高的规范 generation，拒绝未来版本，或只 Decode 并组合一次构建时静态确定的相邻迁移链；已提交 generation 路径绝不重命名、替换或删除。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/architecture.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
       "sourcePath": "docs/architecture.zh.md",
-      "blobSha": "94682d80dc21dc4e2036b68bfb1a51c8beede04f"
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     },
     {
       "id": "F14",
@@ -321,6 +321,22 @@ export const UNIT: CourseUnit = {
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/session-search.zh.md",
       "sourcePath": "docs/subsystems/session-search.zh.md",
       "blobSha": "8e7bbdec82cde655384c92ab0e9ff709b0c95efe"
+    },
+    {
+      "id": "F20",
+      "text": "架构文档的事件矩阵在 0.4.1-alpha.1 把 agent/request-finish 列为 waterfall 事件（失败尝试先写日志再发出）；创建、导入、fork 与恢复统一经 ctx.agents 与 AgentFactory.start；fork 先由 parent.session.readonlyView().fork(childId, { at, meta, signal }) 返回结果，再交给 ctx.agents.createFromData(child, { signal })。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/architecture.zh.md",
+      "sourcePath": "docs/architecture.zh.md",
+      "blobSha": "584a1d8d342237757d507a63e1333f20befb62c9"
     }
   ],
   "quickFacts": [
@@ -418,7 +434,8 @@ export const UNIT: CourseUnit = {
         "F9",
         "F10",
         "F11",
-        "F13"
+        "F13",
+        "F20"
       ]
     },
     {

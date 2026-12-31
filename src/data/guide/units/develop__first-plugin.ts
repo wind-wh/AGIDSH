@@ -22,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "官方第一个插件教程把插件定义为导出 apply 函数的 TypeScript 模块：export const name = 'hello-plugin' 与 export function apply(ctx: Context)，框架加载时调用 apply 并传入上下文对象 ctx，插件通过 ctx 注册能力。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/index.zh.md",
       "sourcePath": "docs/user/develop/basic/index.zh.md",
       "blobSha": "2ea894079ffb3c5b8c4563fd535fe6e654861b1b"
     },
@@ -38,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "教程在仓库根目录创建 scratch-plugin/src/my-plugin.ts，apply 内执行 `console.log('[hello-plugin] plugin loaded!')`，这就是完整插件配置，不需要额外的框架启动代码。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/index.zh.md",
       "sourcePath": "docs/user/develop/basic/index.zh.md",
       "blobSha": "2ea894079ffb3c5b8c4563fd535fe6e654861b1b"
     },
@@ -54,15 +54,15 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "注册到 Web UI 的方式是在 scratch-plugin/cordis.yml 写入 - insert: - id: hello - name: '<绝对路径>/scratch-plugin/src/my-plugin.ts'。插件路径必须是绝对路径；patch 文件只贡献配置，不改变 loader 解析模块路径时使用的 profile 目录。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/index.zh.md",
       "sourcePath": "docs/user/develop/basic/index.zh.md",
       "blobSha": "2ea894079ffb3c5b8c4563fd535fe6e654861b1b"
     },
@@ -70,15 +70,15 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "启动命令是 pnpm dsh web --patch ./scratch-plugin/cordis.yml，打开 http://127.0.0.1:3080，启动期间终端打印 `[hello-plugin] plugin loaded!`。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/index.zh.md",
       "sourcePath": "docs/user/develop/basic/index.zh.md",
       "blobSha": "2ea894079ffb3c5b8c4563fd535fe6e654861b1b"
     },
@@ -86,15 +86,15 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "通过 ctx 注册的事件监听、工具、定时器在插件卸载时自动清理，无需手动 removeListener 或 clearInterval；网络连接等手动资源用 ctx.effect(() => cleanup) 交回框架管理。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/index.zh.md",
       "sourcePath": "docs/user/develop/basic/index.zh.md",
       "blobSha": "2ea894079ffb3c5b8c4563fd535fe6e654861b1b"
     },
@@ -102,15 +102,15 @@ export const UNIT: CourseUnit = {
       "id": "F6",
       "text": "插件需要其他服务时声明 export const inject = ['tools']，框架确保在 apply 执行前所需服务已就绪，此时 ctx.tools 可直接注册工具。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/index.zh.md",
       "sourcePath": "docs/user/develop/basic/index.zh.md",
       "blobSha": "2ea894079ffb3c5b8c4563fd535fe6e654861b1b"
     },
@@ -118,27 +118,27 @@ export const UNIT: CourseUnit = {
       "id": "F7",
       "text": "插件支持三种形态：函数形态导出 apply；对象形态 export default { name, inject, apply(ctx) }；类形态继承 Service，以 static inject 声明依赖并在构造函数里调用 super(ctx, 'myService')。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/basic/index.zh.md",
       "sourcePath": "docs/user/develop/basic/index.zh.md",
       "blobSha": "2ea894079ffb3c5b8c4563fd535fe6e654861b1b"
     },
     {
       "id": "F8",
-      "text": "隔离环境本地运行验证：dsh web --patch /home/uwind/dsh-rc5-w3/hello/cordis.yml --no-open --host 127.0.0.1 --port 18338 输出 `[hello-plugin] plugin loaded!` 与 dsh web: http://127.0.0.1:18338/?token=<REDACTED>，进程退出前已通过 SIGTERM 收尾。",
+      "text": "隔离环境本地运行验证：dsh web --patch /home/uwind/dsh-041-w3/hello/cordis.yml --no-open --host 127.0.0.1 --port 18338 输出 `[hello-plugin] plugin loaded!` 与 `dsh web: http://127.0.0.1:18338/?token=<REDACTED>`，进程退出前已通过 SIGTERM 收尾（退出码 0）。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/index.zh.md",
       "sourcePath": "docs/user/develop/basic/index.zh.md",
@@ -166,17 +166,17 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "插件卸载时处置器按注册顺序的逆序开始调用，多个异步处置器并发执行，不保证逐个完成；存在顺序依赖的清理步骤必须放进同一个 ctx.effect() 返回的处置器中串行等待。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/framework/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/framework/index.zh.md",
       "sourcePath": "docs/user/develop/framework/index.zh.md",
-      "blobSha": "835fc0beeba5c1386347ec839e27474436ee54ca"
+      "blobSha": "4c5e59d27f0ac9b2faafd42947ac70f2dd36ad98"
     },
     {
       "id": "F11",
@@ -198,15 +198,15 @@ export const UNIT: CourseUnit = {
       "id": "F12",
       "text": "Cordis 教程无需 API 密钥；在 git 忽略的 tmp/cordis-tutorial 目录中，每章都用 node --import tsx ../../vendor/cordis/bin.js 运行，启动器创建根 Context 并挂载 Loader 从当前目录读取 ./cordis.yml。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/index.zh.md",
       "sourcePath": "docs/cordis-tutorial/index.zh.md",
       "blobSha": "05f5469af53afdfb309fcbdf7b47d00258d127c0"
     },
@@ -214,15 +214,15 @@ export const UNIT: CourseUnit = {
       "id": "F13",
       "text": "教程第 1 章的 hello.ts 仅导出 name 与 apply，cordis.yml 写 - name: './hello.ts'；配置项并发启动，列表位置不保证加载先后，顺序由服务依赖 inject 决定。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/01-first-plugin.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/01-first-plugin.zh.md",
       "sourcePath": "docs/cordis-tutorial/01-first-plugin.zh.md",
       "blobSha": "b7cfce290e86cebb12d99bcc438a281d4a988b4b"
     },
@@ -230,49 +230,65 @@ export const UNIT: CourseUnit = {
       "id": "F14",
       "text": "教程第 1 章说明：apply 抛错会让进程终止并明确报错；模块路径或包名拼写错误无法解析时，Cordis 通过 logger 服务报告而不使进程崩溃，启动阶段这条报告可能在 console 导出器开始观察前丢失。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/01-first-plugin.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/01-first-plugin.zh.md",
       "sourcePath": "docs/cordis-tutorial/01-first-plugin.zh.md",
       "blobSha": "b7cfce290e86cebb12d99bcc438a281d4a988b4b"
     },
     {
       "id": "F15",
-      "text": "源码开发前置条件：Node 24.22.3 以上的 24.x 或 26.13.1 以上版本、启用 TypeScript 类型剥离、Corepack 管理的 pnpm（仓库固定 pnpm@11.28.5）、Git 2.26 以上；API 密钥为可选项。",
+      "text": "源码开发前置条件：Node 24.22.3 以上的 24.x 或 26.13.1 以上版本、启用 TypeScript 类型剥离、Corepack 管理的 pnpm（仓库固定 pnpm@11.28.5）、Git 2.26 以上；构建自动电脑操作辅助程序时 macOS 还需 Swift 6 与 Python 3 的 Apple Command Line Tools、Windows 还需 .NET 10 SDK；API 密钥为可选项。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/development.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/development.zh.md",
       "sourcePath": "docs/development.zh.md",
-      "blobSha": "9c91af799820ae1b546fd119b7df11f0be4e9acb"
+      "blobSha": "34ec63c7581510974c5787d554aab1224aa5be65"
     },
     {
       "id": "F16",
       "text": "Cordis 教程共 7 章：第一个插件、生命周期与 effect、服务、事件、配置、组合与 HMR、进入 harness；前六章都在无密钥临时目录中动手完成，最后一章接入真实 harness 服务。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/index.zh.md",
       "sourcePath": "docs/cordis-tutorial/index.zh.md",
       "blobSha": "05f5469af53afdfb309fcbdf7b47d00258d127c0"
+    },
+    {
+      "id": "F17",
+      "text": "会编译的命令可在 typescript6、typescript7 与 tsrs 三种编译器间切换：`DSH_TYPESCRIPT_COMPILER` 指定编译器；`DSH_LEGACY_TYPESCRIPT_COMPILER=1` 作为 legacy 开关让所有机器使用 typescript6；两者都未设置时 CI 机器用 typescript7、其他机器用 tsrs。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/development.zh.md",
+      "sourcePath": "docs/development.zh.md",
+      "blobSha": "34ec63c7581510974c5787d554aab1224aa5be65"
     }
   ],
   "quickFacts": [
@@ -322,7 +338,7 @@ export const UNIT: CourseUnit = {
       "id": "minimal-plugin",
       "heading": "插件的最小结构与 apply 契约",
       "conclusionZh": "插件是一个导出 apply 函数的模块，框架加载时传入 ctx，插件只描述自己的贡献，不拥有进程启动代码。",
-      "appliesLine": "适用：0.3.0-rc.5 源码检出下的 Web UI 插件开发与 Cordis 教程第 1 章",
+      "appliesLine": "适用：0.4.1-alpha.1 源码检出下的 Web UI 插件开发与 Cordis 教程第 1 章",
       "steps": [
         "在仓库根目录建 scratch-plugin/src/my-plugin.ts，导出 name = 'hello-plugin' 与 apply(ctx: Context)。",
         "在 apply 中执行 `console.log('[hello-plugin] plugin loaded!')`，暂不调用任何服务。",
@@ -410,7 +426,8 @@ export const UNIT: CourseUnit = {
         "F13",
         "F14",
         "F15",
-        "F16"
+        "F16",
+        "F17"
       ],
       "relatedUrl": "/dsharness-guide/develop/cordis-basics/"
     }

@@ -9,24 +9,24 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/use/modes-permissions/",
     "title": "运行模式预设与权限范围设置",
     "titleTag": "DeepSeek Harness 运行模式预设与权限范围设置（0.4.1-alpha.1） - AGIDSH",
-    "description": "对照 0.4.1-alpha.1 官方预设声明与设置页文档，说明智能体、聊天、传统三种内置会话模式的工具差异、高级设置开关规则、三档权限预设与审批语义、完全权限确认弹窗及逐会话回放保留规则。",
+    "description": "对照 0.4.1-alpha.1 官方预设声明与权限预设文档，说明智能体、聊天、传统三种内置会话模式的工具差异、高级设置开关规则、三档权限预设与审批语义、共享风险确认与「下次不再提醒」跳过列表、Auto 作为会话默认值与逐会话回放保留规则。",
     "level": "A",
     "sectionTitleZh": "日常使用",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5",
+      "desktop-0.4.0-rc.2",
       "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
     {
       "id": "F1",
-      "text": "0.3.0-rc.5 实机截图：当时桌面设置页「Agent 预设」弹窗含标准、聊天、PTC、极简、创造 5 张内置卡片与自定义分组。0.4.1-alpha.1 起设置页改为「会话模式」，内置卡片按智能体（ptc）、聊天（chat）、传统（standard）顺序单列，极简标为隐藏，仅已有会话仍可使用。",
+      "text": "0.4.0-rc.2 实机截图：桌面设置页「Agent 预设」弹窗含标准、聊天、PTC、极简、创造 5 张内置卡片与底部自定义入口，每张卡片带「模式说明」「如何使用」链接。0.4.1-alpha.1 实机（Web 界面）设置页改称「会话模式」，默认只列「智能体模式」一张内置卡片并标「新任务默认」（ptc）；官方文档另列聊天（chat）、传统（standard）并说明极简标为隐藏、仅已有会话仍可使用。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/client/ui-agent-preset/README.zh.md",
       "sourcePath": "packages/client/ui-agent-preset/README.zh.md",
@@ -35,13 +35,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F2",
-      "text": "0.3.0-rc.5 实机截图：当时新会话输入框上方的模式下拉共 5 项（标准、聊天、PTC、极简、创造）。0.4.1-alpha.1 起选择器默认只列智能体与聊天，打开「启用传统模式」后才出现传统模式，新建会话不再列出极简。",
+      "text": "0.4.0-rc.2 实机截图：新会话输入框上方的模式下拉共 5 项（标准模式、聊天模式、PTC 模式、极简模式、创造模式），各项下方带一句说明，当前勾选标准模式。0.4.1-alpha.1 实机（Web 界面）默认只有智能体模式、输入框上方不出现模式下拉；在「设置 → 会话模式 → 高级设置」打开「启用聊天模式」与「启用传统模式（原标准模式）」后，模式下拉为智能体模式、聊天模式、传统模式三项，新建会话不再列出极简模式。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/client/ui-agent-preset/README.zh.md",
       "sourcePath": "packages/client/ui-agent-preset/README.zh.md",
@@ -82,14 +82,14 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "聊天模式（chat）的插件清单只挂 tool-web（fetch: true、searchTimeoutMs 60000）并由 tool-registry-native 的 allow 白名单只放行 web_search 与 web_fetch；没有 bash、文件工具、子代理与工作流、也没有 schedule 和 time-context；保留 compaction 与 /compact，persona 为「该助手为DeepSeek，由深度求索公司创造」。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/bundle/web-app/presets/chat.patch.yml",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/presets/chat.patch.yml",
       "sourcePath": "packages/bundle/web-app/presets/chat.patch.yml",
       "blobSha": "2532f224a7d45e8683cc2fcfeef67f8cd6982ef9"
     },
@@ -140,13 +140,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F9",
-      "text": "0.3.0-rc.5 实机截图：通用设置「显示代码工作视图」当时处于开启状态，旧版官方 README 写明代码工作工具决定菜单是否提供 PTC 与极简。0.4.1-alpha.1 起该开关独立生效，不再决定会话模式列表，模式列表改由「设置 → 会话模式 → 高级设置」的两个开关控制。",
+      "text": "0.4.0-rc.2 实机截图：通用设置「显示代码工作视图」处于开启状态，说明为「开启后，显示轨迹、本轮代码差异，可选择完整的 Agent 预设切换」。0.4.1-alpha.1 实机（Web 界面）该行说明改为「开启后，显示轨迹和本轮代码差异」，会话模式列表由「设置 → 会话模式 → 高级设置」的两个开关控制。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/client/ui-agent-preset/README.zh.md",
       "sourcePath": "packages/client/ui-agent-preset/README.zh.md",
@@ -185,13 +185,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F12",
-      "text": "权限预设把两个相互独立的强制执行旋钮捆绑成具名预设：沙箱模式（sandbox/mode）与审批策略（approval/policy）；配置表自带 read-only（沙箱 read-only + 审批 ask）、workspace-write（沙箱 workspace-write + 审批 ask）与 danger-full-access（沙箱 danger-full-access + 审批 never）三项，本机桌面设置「会话默认权限」下拉实测为仅可查看、工作区内修改、完全权限三项，默认勾选「工作区内修改」。",
+      "text": "权限预设把两个相互独立的强制执行旋钮捆绑成具名预设：沙箱模式（sandbox/mode）与审批策略（approval/policy）；配置表自带 read-only（沙箱 read-only + 审批 ask）、workspace-write（沙箱 workspace-write + 审批 ask）与 danger-full-access（沙箱 danger-full-access + 审批 never）三项；0.4.0-rc.2 实机桌面「通用设置 → 会话偏好 → 会话默认权限」下拉为仅可查看、工作区内修改、完全权限三项，当前勾选「工作区内修改」，未出现第四项。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/bundle/base/cordis.patch.yml",
       "sourcePath": "packages/bundle/base/cordis.patch.yml",
@@ -202,29 +202,29 @@ export const UNIT: CourseUnit = {
       "id": "F13",
       "text": "沙箱模式只管控文件系统效果：read-only 拒绝写入（POSIX runner 只授予 /dev/null 接收器，Windows ACL runner 不授予显式可写根目录）；workspace-write 允许在工作区根目录、受支持的额外目录与后端临时区域写入；danger-full-access 绕过隔离直接启动原始命令；网络与进程可见性不在这个词汇的定义范围内；强制执行完整性分为 full 与 partial，旧内核 ABI 或 Windows ACL 硬链接等情况为 partial。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/sandbox.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/sandbox.zh.md",
       "sourcePath": "docs/subsystems/sandbox.zh.md",
-      "blobSha": "8863b11fc86af0b02baba6b5f3f83e62360916a0"
+      "blobSha": "d467be467419aec06429dd5f8e1592a76220727a"
     },
     {
       "id": "F14",
       "text": "审批策略语义：ask 在交互式应答者运行前委托给应答者链并默认 fail-closed 为 unavailable；never 确定性地对每个等待审批的询问直接返回 rejected、不分发任何应答者；只有 allowed-once 能授权被询问的单个操作，其余结果一律拒绝。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/approval.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/approval.zh.md",
       "sourcePath": "docs/subsystems/approval.zh.md",
       "blobSha": "74aa7fbfc12afa5e063ad3bc34c665850139e76e"
     },
@@ -232,14 +232,14 @@ export const UNIT: CourseUnit = {
       "id": "F15",
       "text": "用户审批的机制语义：沙箱内被拒绝或需要提权的工具执行会向用户发审批询问，仅 allowed-once 授权那一次操作；审批询问分发的瀑布流在 never 策略下于服务内部被拦截，后注册的应答者无法绕过。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/approval.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/approval.zh.md",
       "sourcePath": "docs/subsystems/approval.zh.md",
       "blobSha": "74aa7fbfc12afa5e063ad3bc34c665850139e76e"
     },
@@ -247,41 +247,41 @@ export const UNIT: CourseUnit = {
       "id": "F16",
       "text": "基础补丁的默认值：sandbox-policy 的 mode 取 DSH_PERMISSION_MODE 环境变量，缺省为 workspace-write，workspaceRoot 为 process.cwd()；approval 的 policy 在 DSH_PERMISSION_MODE 等于 danger-full-access 时为 never，否则为 ask；因此产品语义是完全权限下发起的询问直接拒绝而非自动批准。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/bundle/base/cordis.patch.yml",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/base/cordis.patch.yml",
       "sourcePath": "packages/bundle/base/cordis.patch.yml",
-      "blobSha": "bf287145927f896b00e7e9963d9bb4ba9e8d2d89"
+      "blobSha": "fc37512759a12a830bd302f2fd90a492b2dae18e"
     },
     {
       "id": "F17",
-      "text": "权限预设的选项目录由进程级 catalog() 返回，先按配置表顺序列出配置预设，再在实验 Auto integration 存活时列出 auto；custom 与 auto 是保留名，custom 只是派生显示值绝不会成为可切换目标，配置条目取名 custom 或 auto 会在插件加载时直接拋异常。",
+      "text": "权限预设目录由进程级 catalog() 返回：先按配置表顺序列出配置预设，再在 Auto 集成存活时列出 auto；auto 条目带 requiresConfirmation，没有对应警示文案的客户端不提供它。配置表与存活的 Auto 共同提供当前会话选项与未来会话默认值，defaultPreset 可指向存活的动态预设（如 auto），integration 缺失时回退到组合默认值。custom 与 auto 是保留名，custom 只是派生显示值绝不会成为可切换目标，配置条目取名 custom 或 auto 会在插件加载时直接抛异常。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/permission-presets.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/permission-presets.zh.md",
       "sourcePath": "docs/subsystems/permission-presets.zh.md",
-      "blobSha": "6ed716a0ecc82a14850bd5f2d61ec346b09b58f0"
+      "blobSha": "3d44358a0d6b0a5ea3fd473b510edd6901d42c3e"
     },
     {
       "id": "F18",
-      "text": "本机开启实验性插件「自动授权审查」后，输入框权限下拉实测出现第 4 项「自动审查 EXP」（带 EXP 标记）；权重模型 Auto 记录的身份固定为 danger-full-access 沙箱加 ask 审批策略，绝不会进入通用设置 permission.defaultPreset 的 schema，只在仅限当前会话的选择器中显示。",
+      "text": "0.4.0-rc.2 实机输入框权限下拉在开启实验性「自动审查」后出现第 4 项「自动审查 EXP」（带 EXP 标记），前 3 项为仅可查看、工作区内修改、完全权限；权重模型 Auto 记录的身份固定为 danger-full-access 沙箱加 ask 审批策略，只在会话内选择器显示，不进通用设置 permission.defaultPreset。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/client/ui-permission-presets/README.zh.md",
       "sourcePath": "packages/client/ui-permission-presets/README.zh.md",
@@ -290,13 +290,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F19",
-      "text": "完全权限的可见确认：本机在权限下拉点击「完全权限」弹出「确认启用完全权限?」确认框，页面文案提示启用后智能体将减少确认步骤、可直接执行更多操作（包括敏感操作、文件修改或外部命令），需勾选「我已了解风险，并愿意继续」后按钮才可用；本机已点「取消」关闭未启用。",
+      "text": "完全权限的可见确认：0.4.0-rc.2 实机在权限下拉点击「完全权限」弹出「确认启用完全权限?」对话框，正文提示启用后智能体将减少确认步骤，可直接执行更多操作（包括敏感操作、文件修改或外部命令），仅建议在信任当前任务时使用；勾选「我已了解风险，并愿意继续」后「启用完全权限」按钮才可用；本机已点「取消」关闭未启用。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/client/ui-permission-presets/README.zh.md",
       "sourcePath": "packages/client/ui-permission-presets/README.zh.md",
@@ -305,48 +305,48 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F20",
-      "text": "可见选择器选完全权限或自动审查会分别触发风险确认，而完整带参命令 /permission <preset>（如 /permission danger-full-access 或 /permission auto）直接执行不弹确认；选中的装饰只替换裸调用；通用设置「会话默认权限」只写入之后创建会话的默认值，绝不切换或改写当前会话。",
+      "text": "需要确认的模式在可见选择器（composer、/permission、通用设置）里共用同一个风险确认宿主，风险说明与同意项之间提供按预设 id 键控的 permission.confirmation.content 插槽；设置可写时可勾选「下次不再提醒」，把预设 id 写入 permission.skipConfirmations，跳过列表随连接代际变化清空。requiresConfirmation 模式（auto）在没有注册警示文案前，在 composer 菜单与设置行保持禁用且不出现在 slash 选择器。完整带参命令 /permission <preset>（如 /permission danger-full-access 或 /permission auto）直接执行不弹确认，装饰只替换裸调用；通用设置默认权限行从宿主目录的 defaultOptions 推导选项（含存活的 auto），只写入之后创建会话的默认值，绝不切换或改写当前会话。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/client/ui-permission-presets/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/client/ui-permission-presets/README.zh.md",
       "sourcePath": "packages/client/ui-permission-presets/README.zh.md",
-      "blobSha": "5fca033f3e10252bb50979b893c4d9c513f825c7"
+      "blobSha": "0ed77b94af636a1e68506399cd224ea6e59f6dc5"
     },
     {
       "id": "F21",
-      "text": "权限状态跨重启保留并逐会话独立：每个会话的 sandbox/mode 与 approval/policy 以事件写入各自日志并折叠回放，两个会话绝不会看到彼此状态；运行时切换只写日志、不进模型文本记录；切换后的会话继续以其工作区根作为写入边界。",
+      "text": "权限状态跨重启保留并逐会话独立：每个会话的 sandbox/mode 与 approval/policy 以事件写入各自日志并折叠回放，两个会话绝不会看到彼此状态；运行时切换只写日志、不进模型文本记录；切换后的会话继续以其工作区根作为写入边界。resolve 的优先级从高到低为已批准的显式 mode、通过 registerExecutionMode(token, mode) 登记的外层 parent 执行 token（经 exec.parent 传给继承权限的嵌套调用，直到释放函数执行）、会话最后一条 sandbox/mode 事件与部署默认值；判断执行主机的服务为 ctx.execHostPolicy。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/sandbox/sandbox-policy/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/sandbox/sandbox-policy/README.zh.md",
       "sourcePath": "packages/sandbox/sandbox-policy/README.zh.md",
-      "blobSha": "c5a96082fd67b693edcbd0e4a6627b74f08fc32a"
+      "blobSha": "8e8fe10e481d29aafb65065471a99a2879fe1c20"
     },
     {
       "id": "F22",
       "text": "工作区根取自会话当前工作目录，进入或离开 Git worktree 时边界随之移动；worktree 的 Git 目录位于根外，在 workspace-write 下的 Git 写入会被拒绝，直到部署用 additionalWritableRoots 或插件用 registerWritableRoot 显式授权该目录；Windows 子进程忽略额外目录授权，Harness 文件工具会执行。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/subsystems/sandbox.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/subsystems/sandbox.zh.md",
       "sourcePath": "docs/subsystems/sandbox.zh.md",
-      "blobSha": "8863b11fc86af0b02baba6b5f3f83e62360916a0"
+      "blobSha": "d467be467419aec06429dd5f8e1592a76220727a"
     },
     {
       "id": "F23",
@@ -365,30 +365,105 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F24",
-      "text": "权限预设包只组合沙箱模式与审批策略两个机制级旋钮，agent 或 profile 的选择不属于 PresetSpec；权限预设表在插件生命周期内固定，只有固定的 Auto contribution 可在不重新加载服务时改变进程级目录，其 effect dispose 时 Auto 选项随通知消失。",
+      "text": "权限预设包只组合沙箱模式与审批策略两个机制级旋钮，agent 或 profile 的选择不属于 PresetSpec；配置预设表在插件生命周期内固定，只有固定的 Auto contribution 可在不重新加载服务时改变进程级目录，auto 条目带 requiresConfirmation，其 effect 注销时选项随通知移除。defaultPreset 与 skipConfirmations（跳过 GUI 风险确认弹窗的预设 id 列表）存在 permission 设置命名空间，defaultPreset 既接受配置预设也接受存活的动态预设（如 auto），已保存的 Auto 默认值在集成缺失时回退到组合默认值。组合了 ctx.tools 时注册工具 guard：没有 live Auto 集成而会话最后记录的选择仍是 auto 时，拒绝该会话的每个调用，错误为 AutoPresetUnavailableError / AUTO_PRESET_UNAVAILABLE，文本为 Auto mode is not available, so this call was not executed.。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/interaction/permission-presets/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/interaction/permission-presets/README.zh.md",
       "sourcePath": "packages/interaction/permission-presets/README.zh.md",
-      "blobSha": "d76df0271feba8fdd63b81df4ec9a5d589767930"
+      "blobSha": "5f1b36b5e45c80f9251da3cfe9140dd77baf02ae"
+    },
+    {
+      "id": "F25",
+      "text": "0.4.1-alpha.1 实机（Web 界面）：设置 → 会话模式顶部说明为「选择新任务的默认模式。有多个模式可选时，你可以在发送第一条消息前切换。」；「内置」分组只有「智能体模式」卡片并标「新任务默认」（ptc），说明为「编写代码、撰写文档、分析数据。开启「自动电脑操作」后，智能体还可以操作你授权的应用。」，卡片底带「模式说明」「如何使用」与查看配置入口；下方「自定义」区为「让 Agent 创建会话模式」。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "screenshot",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/README.zh.md",
+      "sourcePath": "packages/bundle/web-app/README.zh.md",
+      "blobSha": "b421700d63f39980b082832b12167333772c957d",
+      "imageKey": "alpha-session-modes"
+    },
+    {
+      "id": "F26",
+      "text": "0.4.1-alpha.1 实机（Web 界面）：「会话模式」点「高级设置」弹出两个默认关闭的开关：「启用聊天模式」（说明「启用后，可在新任务中选择聊天模式。」）与「启用传统模式（原标准模式）」（说明「启用后，可在新任务中选择传统模式。」）。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "screenshot",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/README.zh.md",
+      "sourcePath": "packages/bundle/web-app/README.zh.md",
+      "blobSha": "b421700d63f39980b082832b12167333772c957d",
+      "imageKey": "alpha-modes-advanced"
+    },
+    {
+      "id": "F27",
+      "text": "0.4.1-alpha.1 实机（Web 界面）：打开「启用聊天模式」与「启用传统模式（原标准模式）」后，内置列表在「智能体模式」之后新增「聊天模式」（chat，「接近 DeepSeek 网页端的对话体验：按需联网搜索、阅读链接后作答。不读写文件，也不运行命令。」）与「传统模式」（standard，「Agent 直接调用工具来检索资料、编辑文件和运行命令，适用于依赖直接调用工具的工作流。」）两张卡片。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "screenshot",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/README.zh.md",
+      "sourcePath": "packages/bundle/web-app/README.zh.md",
+      "blobSha": "b421700d63f39980b082832b12167333772c957d",
+      "imageKey": "alpha-modes-enabled"
+    },
+    {
+      "id": "F28",
+      "text": "0.4.1-alpha.1 实机（Web 界面）：默认只启用智能体模式时，新会话输入框上方不显示模式下拉；打开聊天与传统模式开关后，输入框上方出现模式下拉，列出智能体模式（勾选）、聊天模式、传统模式三项及各自说明。设置页「模式说明」弹层写明智能体模式适用于「编写代码、撰写报告或分析数据时，告诉智能体你的目标和验收标准。」，「如何使用」页给出整理周报、找时间散步、预览项目笔记三个示例任务。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "screenshot",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/README.zh.md",
+      "sourcePath": "packages/bundle/web-app/README.zh.md",
+      "blobSha": "b421700d63f39980b082832b12167333772c957d",
+      "imageKey": "alpha-mode-picker"
+    },
+    {
+      "id": "F29",
+      "text": "0.4.1-alpha.1 实机（Web 界面）：通用设置 → 版本与更新显示「当前版本：0.4.1-alpha.1」；「显示代码工作视图」说明为「开启后，显示轨迹和本轮代码差异」；该 Web 环境未配置模型时，「会话默认权限」显示「不可用」并提示 permissionPresets 服务不可用，因此权限预设控件未在 0.4.1 实机核对。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "local-run",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/bundle/web-app/README.zh.md",
+      "sourcePath": "packages/bundle/web-app/README.zh.md",
+      "blobSha": "b421700d63f39980b082832b12167333772c957d",
+      "evidencePath": "deliverables/ops/guide-rewrite-20261231/evidence-041/alpha-web/VERIFY-041.md"
     }
   ],
   "quickFacts": [
     {
       "label": "内置会话模式",
       "value": "智能体（默认）、聊天、传统三张卡片加自定义；极简仅已有会话可用",
-      "factRef": "F1"
+      "factRef": "F3"
     },
     {
       "label": "新任务默认",
       "value": "智能体模式 ptc；卡片排首位并带默认标记",
-      "factRef": "F1"
+      "factRef": "F6"
     },
     {
       "label": "无文件工具的模式",
@@ -398,17 +473,17 @@ export const UNIT: CourseUnit = {
     {
       "label": "高级设置两个开关",
       "value": "启用聊天模式、启用传统模式（原标准模式），后者默认关闭",
-      "factRef": "F9"
+      "factRef": "F10"
     },
     {
-      "label": "默认权限 3 档",
-      "value": "仅可查看、工作区内修改（默认）、完全权限；开启自动审查多第 4 档 EXP",
-      "factRef": "F12"
+      "label": "权限预设",
+      "value": "仅可查看、工作区内修改（默认）、完全权限三档；Auto 集成存活时多出带 requiresConfirmation 的自动审查，可作新会话默认值",
+      "factRef": "F17"
     },
     {
-      "label": "完全权限弹窗",
-      "value": "需勾选「我已了解风险，并愿意继续」才可点启用；/permission 带参直切",
-      "factRef": "F19"
+      "label": "风险确认与跳过",
+      "value": "可见选择器统一弹共享确认框，可勾选下次不再提醒写入 permission.skipConfirmations；/permission 带参直切",
+      "factRef": "F20"
     },
     {
       "label": "默认权限行范围",
@@ -428,7 +503,7 @@ export const UNIT: CourseUnit = {
       "conclusionZh": "0.4.1-alpha.1 把内置会话模式收敛为智能体、聊天、传统三张卡片，模式决定会话能调用哪些工具，权限决定工具执行时的文件与审批边界。",
       "appliesLine": "适用：桌面客户端与 Web UI 0.4.1-alpha.1 · 设置 → 会话模式",
       "steps": [
-        "打开「设置 → 会话模式」，内置卡片按智能体、聊天、传统单列排列，智能体模式排首位并作为新任务默认；自定义预设另在下方分组。",
+        "打开「设置 → 会话模式」，0.4.1-alpha.1 默认只显示「智能体模式」一张内置卡片并作为新任务默认；在「高级设置」打开聊天或传统模式开关后，内置卡片按智能体、聊天、传统顺序增加；自定义预设另在下方分组。",
         "智能体模式（ptc）声明 run_code 并通过生成的 TypeScript SDK 列出可用工具，包含文件、终端、子代理、提醒、cordis 与插件管理工具；聊天模式（chat）只保留 web_search 与 web_fetch，不读写文件不运行命令。",
         "传统模式（standard，界面标「原标准模式」）逐个声明工具，与原标准模式清单一致并新增 progress-updates 与 tool-cua；极简模式（minimal）只对已有会话保留，新建会话不再显示。",
         "点击「内置」右侧的「高级设置」，用「启用聊天模式」和「启用传统模式」两个开关控制这两张卡片是否出现；未手动设置前，使用聊天模式或打开从 DeepSeek 导入且尚未选择模式的对话会自动启用聊天模式。"
@@ -446,16 +521,26 @@ export const UNIT: CourseUnit = {
         "F6",
         "F7",
         "F8",
-        "F11"
+        "F11",
+        "F25",
+        "F28"
       ],
       "images": [
         {
           "imageKey": "preset-cards-settings",
-          "alt": "桌面设置页 0.3.0-rc.5 的 Agent 预设弹窗，含 5 张卡片与自定义分组（历史界面）"
+          "alt": "0.4.0-rc.2 设置页「Agent 预设」的 5 张内置卡片与自定义分组（0.4.1-alpha.1 实机为「会话模式」页，默认只列智能体模式一张卡片）"
         },
         {
           "imageKey": "composer-mode-menu",
-          "alt": "新会话输入框上方 0.3.0-rc.5 的 5 项模式下拉菜单（历史界面）"
+          "alt": "0.4.0-rc.2 新会话输入框上方的 5 项模式下拉菜单（0.4.1-alpha.1 默认无模式下拉，开启聊天与传统模式后为三项）"
+        },
+        {
+          "imageKey": "alpha-session-modes",
+          "alt": "0.4.1-alpha.1 Web 界面设置 → 会话模式：默认只有智能体模式卡片与自定义入口"
+        },
+        {
+          "imageKey": "alpha-mode-picker",
+          "alt": "0.4.1-alpha.1 Web 界面开启聊天与传统模式后的三项模式下拉"
         }
       ]
     },
@@ -463,9 +548,9 @@ export const UNIT: CourseUnit = {
       "id": "mode-preference-toggles",
       "heading": "高级设置里的聊天模式与传统模式开关",
       "conclusionZh": "会话模式的显示范围不再由「显示代码工作视图」控制，改由「设置 → 会话模式 → 高级设置」里的两个开关控制。",
-      "appliesLine": "适用：设置 → 会话模式 · 0.4.1-alpha.1 官方 README",
+      "appliesLine": "适用：设置 → 会话模式 → 高级设置 · 0.4.1-alpha.1 实机（Web 界面）与官方 README",
       "steps": [
-        "在「设置 → 会话模式」点「内置」右侧的「高级设置」，面板从上到下列出「启用聊天模式」与「启用传统模式（原标准模式）」两个开关。",
+        "在「设置 → 会话模式」点「内置」右侧的「高级设置」，面板从上到下列出「启用聊天模式」与「启用传统模式（原标准模式）」两个开关，0.4.1-alpha.1 Web 界面实机两者默认关闭。",
         "「启用聊天模式」在手动设置前，使用聊天模式或打开从 DeepSeek 导入且尚未选择模式的对话会自动打开；若聊天模式是默认模式，先选其他默认模式再关闭。",
         "「启用传统模式（原标准模式）」默认关闭，打开后选择器与设置页才增加传统模式；关闭时由 Host 确定新任务默认模式，内置配置下原默认传统模式改用智能体模式。",
         "自定义预设仍在独立分组选择；每张内置卡片提供含示例的只读指南，「查看配置」以只读 Loader YAML 展示声明的插件。"
@@ -478,14 +563,26 @@ export const UNIT: CourseUnit = {
         "F1",
         "F8",
         "F9",
-        "F10"
+        "F10",
+        "F26",
+        "F27"
+      ],
+      "images": [
+        {
+          "imageKey": "alpha-modes-advanced",
+          "alt": "0.4.1-alpha.1 Web 界面会话模式的高级设置弹层：启用聊天模式与启用传统模式两个开关"
+        },
+        {
+          "imageKey": "alpha-modes-enabled",
+          "alt": "0.4.1-alpha.1 Web 界面打开两个开关后新增聊天模式与传统模式两张卡片"
+        }
       ]
     },
     {
       "id": "permission-presets-and-knobs",
       "heading": "权限预设的本质：沙箱模式与审批策略两枚旋钮",
       "conclusionZh": "权限下拉里的每一项都是沙箱模式与审批策略的一组成对取值，两者各自保留权威状态，预设只是捆绑与展示。",
-      "appliesLine": "适用：桌面与 Web UI 0.3.0-rc.5 · 权限预设子系统",
+      "appliesLine": "适用：桌面与 Web UI 0.4.1-alpha.1 · 权限预设子系统",
       "steps": [
         "记住三项默认预设在基础补丁中的精确组合：仅可查看对应沙箱 read-only 加审批 ask；工作区内修改对应沙箱 workspace-write 加审批 ask；完全权限对应沙箱 danger-full-access 加审批 never。",
         "理解沙箱只管文件系统效果：read-only 拒绝写入（Windows ACL 不授予显式可写根目录）、workspace-write 允许工作区根加受支持额外目录与临时区写入、danger-full-access 绕过隔离直接启动命令；网络与进程可见性不在此词汇定义范围内。",
@@ -493,7 +590,8 @@ export const UNIT: CourseUnit = {
         "理解组合含义：完全权限的 never 让需要提权的询问一律被拒，因为沙箱已完全放开不存在提权需求；所以它让模型减少确认步骤、直接执行敏感操作，而非自动同意每一次提权。"
       ],
       "boundaries": [
-        "预设在插件生命周期内固定，配置表里取名 custom 或 auto 会在加载时抛异常。",
+        "预设表在插件生命周期内固定，配置条目取名 custom 或 auto 会在加载时抛异常；auto 由存活的 Auto 集成注入并带 requiresConfirmation。",
+        "解析优先级：已批准显式 mode、父执行 token 的 registerExecutionMode 提权、会话 sandbox/mode 事件、部署默认值。",
         "Windows 上额外目录授权只对 Harness 文件工具生效，受限子进程会忽略它。"
       ],
       "factRefs": [
@@ -502,45 +600,49 @@ export const UNIT: CourseUnit = {
         "F14",
         "F15",
         "F16",
+        "F17",
+        "F21",
         "F24"
       ],
       "images": [
         {
           "imageKey": "perm-default-dropdown",
-          "alt": "通用设置会话默认权限下拉展开的三项默认预设"
+          "alt": "通用设置会话默认权限下拉展开的三项默认预设（0.4.0-rc.2 界面）"
         }
       ]
     },
     {
       "id": "auto-review-and-switch",
-      "heading": "自动审查、可见确认与命令行直切",
-      "conclusionZh": "通用设置里的默认权限行只写未来会话的默认值；当前会话切换走输入框权限下拉或 /permission 命令，两条路径确认行为不同。",
-      "appliesLine": "适用：会话内输入框权限控件与 /permission 命令 · 桌面 0.3.0-rc.5",
+      "heading": "自动审查（Auto）、共享风险确认与命令行直切",
+      "conclusionZh": "通用设置里的默认权限行只写未来会话的默认值（选项含存活的 auto）；当前会话切换走输入框权限下拉或 /permission 命令，可见选择器统一弹共享风险确认，带参命令直接执行。",
+      "appliesLine": "适用：会话内输入框权限控件与 /permission 命令 · 0.4.1-alpha.1 权限预设与 UI 文档",
       "steps": [
-        "打开当前会话输入框的权限控件（本机默认三项：仅可查看、工作区内修改、完全权限）；若在实验性插件中开启「自动授权审查」，当前会话会多出第 4 项「自动审查 EXP」。",
-        "选「完全权限」会弹出「确认启用完全权限?」对话框，需勾选「我已了解风险，并愿意继续」后启用按钮才可点；本机已取消关闭未启用。",
-        "选「自动审查 EXP」同样会弹出实验风险确认；Auto 身份固定为 danger-full-access 沙箱加 ask 审批，只存在于当前会话，不会进入通用设置默认值下拉。",
-        "不想逐步点弹窗时可直接键入带参命令 /permission danger-full-access 或 /permission auto 直接切换；不带参数的 /permission 打开 slash 选择器；也可在通用设置改「会话默认权限」只影响之后的新会话。"
+        "三项内置预设为仅可查看（read-only + ask）、工作区内修改（workspace-write + ask）、完全权限（danger-full-access + never）；Auto 集成存活时额外提供「自动审查」（auto：danger-full-access + ask），排在配置预设之后，并可作为新会话默认值。",
+        "可见选择器里需要确认的模式（完全权限、auto）统一由 shell.overlay 上唯一的共享确认宿主渲染：风险说明与同意项之间有按预设 id 键控的 permission.confirmation.content 插槽；设置可写时可勾选「下次不再提醒」，写入 permission.skipConfirmations，该跳过列表在连接代际变化时清空。",
+        "auto 带 requiresConfirmation，客户端没有注册警示文案时在 composer 菜单与设置行保持禁用，也不出现在 slash 选择器；文案由 Auto 插件经客户端 ctx.permissionModes 注册表登记标签、描述与确认文案。",
+        "直接键入带参命令 /permission <preset>（如 /permission danger-full-access 或 /permission auto）立即切换、不弹确认；不带参数的 /permission 打开 slash 选择器。通用设置默认权限行从宿主目录的 defaultOptions 推导选项（含存活的 auto），只写之后创建会话的默认值。",
+        "Auto 集成缺失时：已保存的 Auto 新会话默认值回退到组合默认值；记录 auto 的会话不被改写，但组合了 ctx.tools 时工具 guard 会拒绝该会话的每个调用（AutoPresetUnavailableError）。"
       ],
       "boundaries": [
         "custom 只是派生显示值，可把它切出去但无法选中或持久化名为 custom 的预设。",
-        "Auto 的选项在插件 effect 存活期间才出现，撤回时已打开的确认框会自动关闭。"
+        "Auto 只在集成存活期间进入目录；目录失效会关闭已打开的选择器或确认框。",
+        "权限预设控件与共享确认宿主未在 0.4.1 实机核对（Web 环境该服务不可用）；权限行为依据官方文档、源码与基础补丁。"
       ],
       "factRefs": [
-        "F12",
+        "F14",
         "F17",
-        "F18",
-        "F19",
-        "F20"
+        "F20",
+        "F21",
+        "F24"
       ],
       "images": [
         {
           "imageKey": "composer-perm-menu",
-          "alt": "开启自动审查后输入框权限下拉显示第四项自动审查 EXP"
+          "alt": "开启自动审查后输入框权限下拉显示第四项自动审查 EXP（0.4.0-rc.2 界面）"
         },
         {
           "imageKey": "full-access-confirm",
-          "alt": "点击完全权限弹出的确认启用完全权限风险确认对话框"
+          "alt": "点击完全权限弹出的确认启用完全权限风险确认对话框（0.4.0-rc.2 界面）"
         }
       ]
     },
@@ -557,7 +659,7 @@ export const UNIT: CourseUnit = {
       ],
       "boundaries": [
         "普通工具调用从会话当前工作目录派生 workspaceRoot；无 agent 调用使用部署回退根。",
-        "显式批准的提权模式只在本次调用生效，持久改变要切换会话模式。"
+        "显式批准的提权模式默认只在本次调用生效；插件可用 registerExecutionMode 让嵌套调用继承提权直到释放。"
       ],
       "factRefs": [
         "F21",
@@ -617,11 +719,11 @@ export const UNIT: CourseUnit = {
       "id": "mp-t5-preset-cards",
       "act": "起",
       "template": "T5",
-      "title": "设置页会话模式卡片热点导览",
-      "summary": "在 0.3.0-rc.5 实机截图上定位当时的 5 张卡片与只读查看入口，并对照 0.4.1-alpha.1 的新结构。",
+      "title": "设置页 Agent 预设卡片热点导览",
+      "summary": "在 0.4.0-rc.2 实机截图上定位 5 张内置卡片的位置与各自定位。",
       "bullets": [
-        "旧截图 5 张卡片",
-        "新版收敛为三种内置"
+        "0.4.0-rc.2 仍是 5 张卡片",
+        "三张会话模式改版见 0.4.1 文档"
       ],
       "factRefs": [
         "F1",
@@ -631,15 +733,15 @@ export const UNIT: CourseUnit = {
       "docAnchor": "five-agent-presets",
       "body": {
         "imageKey": "preset-cards-settings",
-        "alt": "桌面设置页 Agent 预设弹窗界面热点图",
+        "alt": "桌面设置页 Agent 预设界面热点图",
         "points": [
           {
             "id": "mp-p1",
             "n": 1,
-            "label": "标准模式卡片（旧）",
+            "label": "标准模式卡片（新任务默认）",
             "x": 25,
-            "y": 30,
-            "text": "0.3.0-rc.5 时标准模式排在首位并带「新任务默认」徽标；0.4.1-alpha.1 起该位置是智能体模式，标准改名传统模式。",
+            "y": 28,
+            "text": "排首位并标「新任务默认」，说明为处理代码、文件和资料，按需使用检索、编辑和终端等工具。",
             "factRef": "F4"
           },
           {
@@ -647,48 +749,40 @@ export const UNIT: CourseUnit = {
             "n": 2,
             "label": "聊天模式卡片",
             "x": 74,
-            "y": 30,
-            "text": "0.4.1-alpha.1 起由「设置 → 会话模式 → 高级设置」的「启用聊天模式」开关控制显示。",
+            "y": 28,
+            "text": "定位接近网页端对话：按需联网搜索、阅读链接后作答，不读写文件也不运行命令。",
             "factRef": "F5"
           },
           {
             "id": "mp-p3",
             "n": 3,
-            "label": "PTC 模式卡片（旧）",
+            "label": "PTC 模式卡片",
             "x": 25,
-            "y": 58,
-            "text": "0.3.0-rc.5 时 PTC 列第三；0.4.1-alpha.1 起 ptc 成为排首位的智能体模式，用 run_code 调用工具。",
+            "y": 50,
+            "text": "包含标准模式全部能力，更适合批量调用工具并对结果筛选、整理、去重、统计或汇总。",
             "factRef": "F6"
           },
           {
             "id": "mp-p4",
             "n": 4,
-            "label": "极简模式卡片（旧）",
+            "label": "极简模式卡片",
             "x": 74,
-            "y": 58,
-            "text": "0.4.1-alpha.1 起极简标 availability: hidden，仅已有会话可用，新建会话菜单不再显示。",
+            "y": 50,
+            "text": "只用终端和图片读取工具并支持上下文压缩，适合测试与对比基础表现。",
             "factRef": "F7"
           },
           {
             "id": "mp-p5",
             "n": 5,
-            "label": "创造模式卡片（旧）",
+            "label": "创造模式卡片",
             "x": 25,
-            "y": 84,
-            "text": "cordis 预设文件已删除；创建入口改为「让 Agent 创建会话模式」，打开一个智能体模式任务。",
+            "y": 72,
+            "text": "用对话定制 DSH：让 Agent 写插件加功能，或组合工具与提示词创建自己的模式。",
             "factRef": "F8"
-          },
-          {
-            "id": "mp-p6",
-            "n": 6,
-            "label": "打开配置文件",
-            "x": 85,
-            "y": 4,
-            "text": "只读查看模式声明的 Loader YAML；新版的创建入口启动智能体模式任务并保留草稿。",
-            "factRef": "F3"
           }
         ]
-      }
+      },
+      "alt": "桌面设置页 Agent 预设界面热点图"
     },
     {
       "id": "mp-t3-preset-match",
@@ -927,17 +1021,17 @@ export const UNIT: CourseUnit = {
           {
             "id": "mp-1",
             "label": "已弹出完全权限确认框",
-            "desc": "需勾选「我已了解风险，并愿意继续」才能点启用。"
+            "desc": "确认框正文提示风险，勾选「我已了解风险，并愿意继续」后启用按钮才可用。"
           },
           {
             "id": "mp-2",
             "label": "当前会话已启用完全权限",
-            "desc": "沙箱为 danger-full-access、审批为 never；本机实测取消未启用。"
+            "desc": "沙箱为 danger-full-access、审批为 never；本机在 0.4.0-rc.2 截图时点「取消」未启用。"
           },
           {
             "id": "mp-3",
-            "label": "当前会话使用自动审查 EXP",
-            "desc": "沙箱为 danger-full-access、审批为 ask，仅限当前会话。"
+            "label": "当前会话使用自动审查（auto）",
+            "desc": "沙箱为 danger-full-access、审批为 ask；需 Auto 集成存活并注册确认文案。"
           },
           {
             "id": "mp-4",
@@ -951,12 +1045,12 @@ export const UNIT: CourseUnit = {
             "label": "在下拉点选「完全权限」",
             "from": "mp-0",
             "to": "mp-1",
-            "noteZh": "可见入口一律先弹风险确认。",
+            "noteZh": "可见选择器一律先弹共享风险确认。",
             "factRef": "F19"
           },
           {
             "id": "mp-a2",
-            "label": "勾选风险确认并点击「启用完全权限」",
+            "label": "同意风险并确认启用（可选勾选下次不再提醒）",
             "from": "mp-1",
             "to": "mp-2",
             "noteZh": "取消则留在原权限。",
@@ -976,14 +1070,14 @@ export const UNIT: CourseUnit = {
           },
           {
             "id": "mp-a4",
-            "label": "开启自动授权审查后选择「自动审查 EXP」并确认",
+            "label": "选择「自动审查」（auto）并确认",
             "from": [
               "mp-0",
               "mp-4"
             ],
             "to": "mp-3",
-            "noteZh": "实验风险确认，仅当前会话可见。",
-            "factRef": "F18"
+            "noteZh": "条目带 requiresConfirmation，客户端需注册警示文案；Auto 存活时也可设为新会话默认值。",
+            "factRef": "F20"
           },
           {
             "id": "mp-a5",
@@ -1297,8 +1391,8 @@ export const UNIT: CourseUnit = {
               "approval": "ask"
             },
             "available": true,
-            "resultZh": "仅与实验自动审查（Auto）身份匹配：需 live Auto 注册在场，且只在当前会话选择器中可见。",
-            "factRef": "F18"
+            "resultZh": "匹配自动审查（auto）：danger-full-access 沙箱加 ask 审批。需 live Auto 集成注册在场且目录给出该条目；条目带 requiresConfirmation，客户端没有注册警示文案时不提供它；Auto 存活时也可作为新会话默认值。",
+            "factRef": "F17"
           },
           {
             "id": "mp-r-restored",
@@ -1324,8 +1418,8 @@ export const UNIT: CourseUnit = {
               "origin": "auto"
             },
             "available": true,
-            "resultZh": "已记录的 auto 身份在发布前要求 live 自动审查注册并通过准入，缺失时不改写也不静默回退。",
-            "factRef": "F18"
+            "resultZh": "已记录的 auto 会话在集成缺失时不被改写也不静默回退；集成缺失时工具 guard 拒绝该会话的每个调用（AUTO_PRESET_UNAVAILABLE），已保存的 Auto 默认值回退到组合默认值。",
+            "factRef": "F24"
           }
         ],
         "optionLabels": {
@@ -1336,7 +1430,7 @@ export const UNIT: CourseUnit = {
           "never": "never（直接拒绝询问）",
           "new": "新建会话（读配置默认值）",
           "restored": "恢复的旧会话（带 session/end-seed）",
-          "auto": "已记录的自动审查选择"
+          "auto": "已记录的自动审查（auto）选择"
         }
       }
     },
@@ -1640,10 +1734,10 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "通过可见下拉选「完全权限」与直接键入 /permission danger-full-access 在确认流程上有什么区别？",
-      "answer": "可见选择器选完全权限会弹出确认框并要求勾选风险复选框；完整带参命令直接执行不弹确认。auto 实验审查同样只在可见选择时显示实验确认。",
+      "answer": "可见选择器选完全权限或自动审查都会先弹共享风险确认（设置可写时可勾选下次不再提醒写入 permission.skipConfirmations），而完整带参命令 /permission <preset> 直接执行不弹确认；auto 的警示文案由 Auto 插件经 ctx.permissionModes 注册，未注册前不出现在 slash 选择器，composer 菜单与设置行也保持禁用。",
       "factRefs": [
-        "F19",
-        "F20"
+        "F20",
+        "F17"
       ]
     },
     {
@@ -1665,7 +1759,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "本页有没有在桌面端真的启用完全权限或自动审查做测试？",
-      "answer": "本机在真实桌面端 0.3.0-rc.5 上打开并截图了 Agent 预设弹窗、模式下拉、权限下拉（开启自动审查后出现第 4 项 EXP）、完全权限确认弹窗与会话默认权限下拉，最后在确认框点了「取消」关闭，未启用完全权限或自动审查，也未改动任何默认值。会话模式的界面变化（智能体、聊天、传统与高级设置开关）没有在 0.4.x 实机复跑，引述的是 0.4.1-alpha.1 官方 README；权限规则部分引述固定 commit 官方文档与预设补丁。",
+      "answer": "本机在真实桌面端 0.4.0-rc.2 上打开并截图了设置「Agent 预设」弹窗、模式下拉（5 项）、权限下拉（含第 4 项「自动审查 EXP」）、完全权限确认对话框与会话默认权限下拉，最后在确认框点「取消」关闭，未启用完全权限，也未改动任何默认值。另用 npm 安装的 0.4.1-alpha.1 Web 界面实机核对了会话模式设置页、高级设置开关、模式选择器与通用设置说明；权限预设控件在该 Web 环境显示不可用，共享确认宿主、跳过确认列表与 Auto 行为仍引述 0.4.1-alpha.1 官方文档、源码与基础补丁，未在 0.4.1 实机复跑。",
       "factRefs": [
         "F1",
         "F18",
@@ -1696,6 +1790,18 @@ export const UNIT: CourseUnit = {
       "answer": "没有 preset 记录的已开始会话在首轮前显示输入框选择器，选择立即生效；一旦有轮次在该已记录的 preset 下开始，Host 会把预设固定，界面改由标题栏显示标签。",
       "factRefs": [
         "F11"
+      ]
+    },
+    {
+      "question": "0.4.1-alpha.1 有没有实机核对，它和 0.4.0-rc.2 桌面端界面差在哪？",
+      "answer": "0.4.1-alpha.1 通过 npm 安装 @deepseek-ai/dsh@0.4.1-alpha.1 后在 WSL 启动 dsh web 实机核对：设置页改为「会话模式」，默认只列「智能体模式」（新任务默认），「高级设置」两个开关打开后才出现「聊天模式」与「传统模式（原标准模式）」；启用多项模式后新会话输入框上方出现三项模式下拉，极简模式不在新建会话中显示；通用设置「显示代码工作视图」说明改为「开启后，显示轨迹和本轮代码差异」。桌面端 0.4.0-rc.2 仍是「Agent 预设」5 张卡片与 5 项模式下拉。该 Web 环境未配置模型时「会话默认权限」显示不可用，权限控件与共享确认宿主未在 0.4.1 实机核对。",
+      "factRefs": [
+        "F1",
+        "F2",
+        "F9",
+        "F25",
+        "F28",
+        "F29"
       ]
     }
   ]

@@ -9,11 +9,11 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/plugins/find-and-verify/",
     "title": "插件发现页与来源核验",
     "titleTag": "插件发现页与来源核验 - AGIDSH",
-    "description": "依据 0.3.0-rc.5 官方插件索引文档与桌面端实机截图，说明自定义插件索引开关、索引源 URL 与格式规则、默认展示版本与确认框来源核对，以及本站 format 1 索引与目录 JSON 的用途区分。",
+    "description": "依据 0.4.1-alpha.1 官方插件索引文档与 0.4.0-rc.2 桌面端实机截图，说明自定义插件索引开关、索引源 URL 与格式规则、默认展示版本与确认框来源核对，以及本站 format 1 索引与目录 JSON 的用途区分。",
     "level": "B",
     "sectionTitleZh": "插件与索引",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5",
+      "desktop-0.4.0-rc.2",
       "latest-prerelease-0.4.1-alpha.1"
     ]
   },
@@ -38,107 +38,107 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "DSH 不内置任何索引源。添加索引源时 URL 必须使用 http: 或 https:，且不能包含用户名、密码或 # 片段；经由不受你控制的网络访问时应使用 https:，因为 http: 索引的安装 spec 可能被中途改写。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     },
     {
       "id": "F3",
       "text": "每个索引源属于当前 profile；工具栏左侧索引菜单用于切换源并打开「管理索引源…」，其中显示每个源最近一次的错误；搜索匹配名称、作者、关键词及所有语言的标题、描述、分类与标签，并容忍拼写错误。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     },
     {
       "id": "F4",
       "text": "卡片默认展示的版本是：与当前运行的 DSH 兼容且非预发布的最高版本；没有非预发布版本时取兼容的最高预发布版本。「安装」打开确认框，显示 npm 包与注册表或 Git 仓库、提交与目录，确认后才开始安装并检查兼容性。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     },
     {
       "id": "F5",
       "text": "索引是第三方内容：标题、描述、图标、作者与来源都由索引决定，DSH 检查文件格式但不验证这些声明；只添加可信索引源，并在安装前核对确认框中的来源。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     },
     {
       "id": "F6",
       "text": "索引是 UTF-8 编码的 JSON 文件，默认不超过 128 MiB，以 2xx 状态码返回且不经过重定向；顶层 format 固定为 1，title 必填，plugins 数组必填。违反任何规则时 DSH 拒绝整个索引，并在管理索引源中该源下方显示原因及违规值的 JSON 路径。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     },
     {
       "id": "F7",
       "text": "参考生成器 apps/plugin-market-generator 从纯文本列表构建索引；只下载和读取文件，从不安装包或运行其代码；设置 GITHUB_TOKEN 才采集 GitHub star 数，无令牌时不输出 github_stars，npm 周下载量仍保持启用。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     },
     {
       "id": "F8",
-      "text": "桌面端 0.3.0-rc.5 实机截图「已安装」标签：展示内置插件配置与实验性插件开关列表，其中「自定义插件索引」开关控制发现页与只读工具的出现；截图从 x=320 起裁剪，已去掉账号与工作区区域。",
+      "text": "桌面端 0.4.0-rc.2 实机截图「我的」标签：左侧为内置插件、连接器与实验性插件列表（「自定义插件索引」在实验性分组内），右侧为「管理和配置你的插件」空态提示；截图从 x=320 起裁剪，已去掉账号与工作区区域。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/client/ui-plugin-market/README.zh.md",
       "sourcePath": "packages/client/ui-plugin-market/README.zh.md",
@@ -147,13 +147,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F9",
-      "text": "桌面端 0.3.0-rc.5 实机截图「发现」标签：开启自定义插件索引后出现索引来源下拉、搜索与插件列表、安装入口；索引源与确认框来源需要在安装前逐项核对。",
+      "text": "桌面端 0.4.0-rc.2 实机截图「发现」标签：开启自定义插件索引后出现索引来源下拉、搜索框、排序菜单与插件列表，每张卡片带安装按钮；索引源与确认框来源需要在安装前逐项核对。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/client/ui-plugin-market/README.zh.md",
       "sourcePath": "packages/client/ui-plugin-market/README.zh.md",
@@ -164,17 +164,17 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "本站提供的官方 format 1 市场索引可直接加入桌面端「发现」页；top-rank.json 等目录 JSON 用于统计浏览，不等于索引源格式。当前全库收录 {{stat:pluginTotal}} 条、精选 {{stat:curatedCount}} 条、按 {{stat:sceneCount}} 个业务场景整理。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
-      "blobSha": "399a8df5f5257cbb21cb4a4f773a0cef845b9afd"
+      "blobSha": "617a7f24167087b6001a52268136ad11049f7c6b"
     }
   ],
   "quickFacts": [
@@ -224,10 +224,10 @@ export const UNIT: CourseUnit = {
       "id": "enable-discover",
       "heading": "开启发现页与实机界面位置",
       "conclusionZh": "实验性开关同时控制「发现」标签页与智能体模式只读工具，关闭即一并撤除。",
-      "appliesLine": "适用：桌面端 0.3.0-rc.5 插件页",
+      "appliesLine": "适用：桌面端 0.4.0-rc.2 实机插件页与 0.4.1-alpha.1 官方文档",
       "steps": [
-        "打开插件页「已安装」标签，在「实验性插件」下开启「自定义插件索引」。",
-        "「已安装」旁随即出现「发现」标签，智能体模式获得只读 plugin_market 工具。",
+        "打开插件页「我的」标签，在左侧「实验性」分组找到「自定义插件索引」并确认其处于开启状态。",
+        "「我的」旁随即出现「发现」标签，智能体模式获得只读 plugin_market 工具。",
         "首次进入「发现」页时添加索引源 URL，再用工具栏左侧菜单切换或管理来源。"
       ],
       "boundaries": [
@@ -243,11 +243,11 @@ export const UNIT: CourseUnit = {
       "images": [
         {
           "imageKey": "plugins-installed-tab",
-          "alt": "插件页「已安装」标签与实验性插件开关"
+          "alt": "插件页「我的」标签与左侧实验性插件分组"
         },
         {
           "imageKey": "plugins-discover-tab",
-          "alt": "插件页「发现」标签与索引来源下拉"
+          "alt": "插件页「发现」标签与索引来源下拉、搜索与插件列表"
         }
       ]
     },
@@ -316,7 +316,7 @@ export const UNIT: CourseUnit = {
             "id": "fv-q1-a",
             "prompt": "开启「自定义插件索引」后会发生什么？",
             "options": [
-              "「已安装」旁出现「发现」标签，智能体模式获得只读 plugin_market 工具",
+              "「我的」旁出现「发现」标签，智能体模式获得只读 plugin_market 工具",
               "自动安装全部社区插件",
               "自动关闭插件页"
             ],
@@ -343,50 +343,51 @@ export const UNIT: CourseUnit = {
       "id": "fv-t5-installed",
       "act": "起",
       "template": "T5",
-      "title": "已安装页热点导览",
-      "summary": "实机截图展示内置插件配置与实验性插件开关区域。",
+      "title": "插件页「我的」标签热点导览",
+      "summary": "实机截图展示「我的」标签下的内置、连接器与实验性插件分组，以及右侧详情空态。",
       "bullets": [
         "截图已裁掉账号与工作区信息。",
-        "开关位于实验性插件分组。"
+        "自定义插件索引位于实验性分组。"
       ],
       "factRefs": [
         "F8"
       ],
       "docAnchor": "enable-discover",
       "body": {
-        "title": "插件页「已安装」标签热点导览",
+        "title": "插件页「我的」标签热点导览",
         "imageKey": "plugins-installed-tab",
-        "alt": "插件页「已安装」标签下的内置插件配置与实验性插件开关",
+        "alt": "插件页「我的」标签下的内置、连接器与实验性插件分组",
         "points": [
           {
             "id": "fv-p1",
             "n": 1,
             "label": "插件标签栏",
-            "x": 26,
-            "y": 14,
-            "text": "「已安装」标签当前选中；开启实验性开关后旁边会出现「发现」。",
+            "x": 9,
+            "y": 3,
+            "text": "「我的」标签当前选中；开启实验性开关后旁边会出现「发现」。",
             "factRef": "F1"
           },
           {
             "id": "fv-p2",
             "n": 2,
             "label": "实验性插件分组",
-            "x": 58,
-            "y": 62,
-            "text": "「自定义插件索引」开关在此分组内，控制发现页与只读工具。",
+            "x": 11,
+            "y": 84,
+            "text": "左侧「实验性」分组列出语音输入、语音朗读与自定义插件索引，后者控制发现页与只读工具。",
             "factRef": "F8"
           },
           {
             "id": "fv-p3",
             "n": 3,
-            "label": "脱敏裁剪边界",
-            "x": 12,
-            "y": 88,
-            "text": "截图从 x=320 起裁剪，去掉左侧账号与工作区区域。",
+            "label": "右侧详情区",
+            "x": 66,
+            "y": 53,
+            "text": "未选中插件时右侧显示「管理和配置你的插件」空态；点选左侧条目可查看详情与开关。",
             "factRef": "F8"
           }
         ]
-      }
+      },
+      "alt": "插件页「我的」标签下的内置、连接器与实验性插件分组"
     },
     {
       "id": "fv-t5-discover",
@@ -832,7 +833,7 @@ export const UNIT: CourseUnit = {
     {
       "symptom": "「发现」标签没有出现",
       "cause": "「自定义插件索引」实验性开关未打开。",
-      "firstStep": "在插件页「已安装」标签的实验性插件分组中开启该开关；关闭它会一并移除发现页与只读工具。",
+      "firstStep": "在插件页「我的」标签左侧的「实验性」分组中开启该开关；关闭它会一并移除发现页与只读工具。",
       "factRefs": [
         "F1",
         "F8"
@@ -882,7 +883,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "这两张桌面截图包含账号或工作区信息吗？",
-      "answer": "没有。截图从 x=320 起裁剪，去掉了左侧账号头像、昵称与工作区区域，仅保留插件页「已安装」与「发现」内容。",
+      "answer": "没有。截图从 x=320 起裁剪，去掉了左侧账号头像、昵称与工作区区域，仅保留插件页「我的」与「发现」内容。",
       "factRefs": [
         "F8",
         "F9"

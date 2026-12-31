@@ -9,29 +9,29 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/use/schedule/",
     "title": "定时提醒创建与投递触发条件",
     "titleTag": "DeepSeek Harness 定时提醒创建与投递触发条件（0.4.1-alpha.1） - AGIDSH",
-    "description": "结合官方 schedule 文档与桌面客户端 0.3.0-rc.5 实机界面，说明自动化任务手动与会话内创建、八类重复周期、宿主运行前提、收件箱投递与至少一次语义边界，并对照 0.4.1-alpha.1 的字段改名与提醒工具分布。",
+    "description": "结合官方 schedule 文档与 0.4.0-rc.2 实机界面，说明自动化任务创建、八类重复周期、宿主运行前提、收件箱投递与至少一次语义，并对照 0.4.1-alpha.1 的提醒工具分布与 Workspace 归属。",
     "level": "B",
     "sectionTitleZh": "日常使用",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5",
+      "desktop-0.4.0-rc.2",
       "latest-prerelease-0.4.1-alpha.1"
     ]
   },
   "facts": [
     {
       "id": "F1",
-      "text": "发布的 Web profile（含桌面客户端）自带宿主 Schedule 服务与侧栏「自动化任务」页面；请模型创建或管理提醒前需先配置好模型 provider。",
+      "text": "发布的 Web profile（含桌面客户端）自带宿主 Schedule 服务与侧栏「自动化任务」页面；投递创建的新会话使用当前对话的 preset，并从当前对话所属 Workspace 开始，当前对话不属于任何 Workspace 时从其起始目录开始；请模型创建或管理提醒前需先配置好模型 provider。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
-      "blobSha": "0f0a792c1dee491de6c4d2bdba38d0cbac42b49e"
+      "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638"
     },
     {
       "id": "F2",
@@ -50,13 +50,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F3",
-      "text": "桌面端自动化任务页顶部状态页签实测为「已开启」（默认选中）、「已暂停」、「已结束」、「全部」，配搜索框与「+ 新建」按钮；本机核对时列表为空，显示「没有已开启的自动化任务」与「新建自动化任务」按钮。",
+      "text": "桌面端 0.4.0-rc.2 自动化任务页顶部状态页签为「已开启」（默认选中）、「已暂停」、「已结束」、「全部」，右上角有「+ 新建」按钮，下方是「搜索自动化任务」搜索框；本机核对时列表为空，显示空态引导与新建入口。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
@@ -65,13 +65,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F4",
-      "text": "桌面右上「+ 新建」下拉菜单实机两项为「在会话中创建」和「手动创建」（官方文档文字写作「在对话中创建」）；点「在会话中创建」会在当前或最近使用的工作区打开新会话让你请模型建任务，点「手动创建」打开右侧编辑抽屉。",
+      "text": "桌面端 0.4.0-rc.2「+ 新建」下拉菜单两项为「在会话中创建」和「手动创建」；点「在会话中创建」会在当前或最近使用的工作区打开新会话让你请模型建任务，点「手动创建」打开右侧编辑抽屉。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
@@ -80,13 +80,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F5",
-      "text": "0.3.0-rc.5 实机截图：手动创建抽屉字段为「自动化任务名称」「自动化任务内容」「执行位置」（默认「新建会话并复用」）、「关联工作区」与运行时间里的「重复」（默认「仅一次」，日期为当天，时间约为当前时间一小时后，时区默认系统时区如 UTC+08:00）；名称或内容为空时「创建」按钮置灰，点「放弃」直接关抽屉不建任务。0.4.1-alpha.1 起同一表单改为「名称」「内容」、「运行位置」下的「会话」与「工作区」，按钮写作「创建」与「取消」。",
+      "text": "0.4.0-rc.2 实机手动创建抽屉字段为「名称」「内容」、「运行位置」下的「会话」（默认「新建并复用」）与「工作区」、运行时间里的「重复」（默认「仅一次」，日期为当天，时间约为当前时间之后，时区默认系统时区 UTC+08:00）；名称或内容为空时「创建」按钮置灰，点「取消」直接关抽屉不建任务。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
@@ -95,13 +95,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F6",
-      "text": "0.3.0-rc.5 实机截图：桌面「执行位置」下拉只有两项「新建会话并复用」（首次运行时创建会话，之后沿用）与「每次新建会话」（每次运行都创建独立会话）。0.4.1-alpha.1 起该字段改名「会话」，选项写作「新建并复用」与「每次新建」，官方文档字段名同步改为「会话」与「工作区」。",
+      "text": "0.4.0-rc.2 实机「会话」下拉只有两项：「新建并复用」（说明「首次运行时创建，之后沿用这个会话」）与「每次新建」（说明「每次运行都创建独立会话」）。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
@@ -110,13 +110,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F7",
-      "text": "「重复」下拉实机共 8 个选项：仅一次、每周、周一至周五、每天、每 N 小时、每 N 分钟、每月、自定义（按菜单展开顺序排列）；选每月且指定 1–31 号时，某月没有该日期（如 2 月无 31 号）会在该月最后一天运行。",
+      "text": "0.4.0-rc.2 实机「重复」下拉共 8 个选项：每周、周一至周五、每天、每 N 小时、每 N 分钟、每月、仅一次（当前勾选）、自定义（按菜单自上而下顺序）；选每月且指定 1–31 号时，某月没有该日期（如 2 月无 31 号）会在该月最后一天运行。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
@@ -125,7 +125,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F8",
-      "text": "定时任务持久化存储位置：JSON 存储后端下写入 $DSH_HOME/storages/schedule.json（领域版本 v3、兼容 v1 与 v2）；SQLite 后端写入 u_schedule_tasks 表。宿主重启后任务仍在，但宿主必须处于运行状态才会投递。",
+      "text": "定时任务持久化存储位置：JSON 存储后端下写入 $DSH_HOME/storages/schedule.json（领域版本 v3、兼容 v1 与 v2）；SQLite 后端写入 u_schedule_tasks 表。新建目标可带 create.destination：workspace（带 workspaceId，同时决定新会话起始位置与归属 Workspace）、directory（带 cwd，不属于任何 Workspace）或 default（Host 项目目录）；v3 之前写入的行没有 destination，其 cwd 指代当时注册的 Workspace。v3 写入后 v1 与 v2 程序拒绝该存储。宿主重启后任务仍在，但宿主必须处于运行状态才会投递。",
       "surface": "cross",
       "version": "0.4.1-alpha.1",
       "os": [
@@ -142,80 +142,35 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "宿主关闭期间调度停止；再次启动时检查存储任务：投递逾期的一次性提醒，对重复任务只投递最近一次错过的发生时点（不逐次补发所有漏掉的历史时点）；延迟投递不推迟下一次计划投递。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
-      "blobSha": "0f0a792c1dee491de6c4d2bdba38d0cbac42b49e"
+      "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638"
     },
     {
       "id": "F10",
       "text": "投递间隔与并行限制：同一提醒相邻投递至少相隔 1 分钟（从上次计划时间或上次「立即执行」算）；每次新建会话（new 目标）默认最小运行间隔为 60 秒（newSessionIntervalSeconds 默认 60、范围 60–604800），且各次运行可并行执行、无并发上限；投递到同一复用会话的任务则共用执行槽直到 Agent 空闲。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/schedule/schedule/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/schedule/schedule/README.zh.md",
       "sourcePath": "packages/schedule/schedule/README.zh.md",
-      "blobSha": "ea66a096d64c73a67736860b0846363b6ce30017"
+      "blobSha": "b852401967d2330d1c31d2ab2407d421c39d008e"
     },
     {
       "id": "F11",
       "text": "生命周期与状态流转：一次性任务在指令持久写入对话收件箱后变为「已结束」；重复任务在规则最后一个发生时点后结束；已暂停与已结束不再安排投递，但可通过详情「恢复任务」（仅暂停态）或「立即执行」（已暂停、已结束也可立即执行且保留原下次计划）处理；会话顶部时钟图标消失只说明无活动任务，不代表任务已删除。",
-      "surface": "cross",
-      "version": "0.3.0-rc.5",
-      "os": [
-        "win-x64",
-        "macos-arm64"
-      ],
-      "verifiedAt": "2026-12-25",
-      "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
-      "sourcePath": "docs/user/guide/schedule.zh.md",
-      "blobSha": "0f0a792c1dee491de6c4d2bdba38d0cbac42b49e"
-    },
-    {
-      "id": "F12",
-      "text": "「任务运行记录」与「已保存投递」只确认指令已持久化到对话收件箱，不代表模型已执行完成：投递语义为至少一次（不保证恰好一次），收件箱写入后若崩溃或任务写入失败可能重复投递；关闭宿主会丢弃仍在对话收件箱中等待的消息，其已保存记录仍保留但模型收不到。",
-      "surface": "cross",
-      "version": "0.3.0-rc.5",
-      "os": [
-        "win-x64",
-        "macos-arm64"
-      ],
-      "verifiedAt": "2026-12-25",
-      "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/schedule.zh.md",
-      "sourcePath": "docs/user/guide/schedule.zh.md",
-      "blobSha": "0f0a792c1dee491de6c4d2bdba38d0cbac42b49e"
-    },
-    {
-      "id": "F13",
-      "text": "运行记录保留与展示上限：详情中「任务运行记录」每次加载最新 20 条已保存记录（分页「加载更多」），只展示接收该投递的对话可用时打开它的入口与保存时指令快照；默认保留策略为 deliveryHistoryDays 30 天、deliveryHistoryRecords 每任务最新 200 条（有效范围分别为 1–3650 天、1–10000 条）。",
-      "surface": "cross",
-      "version": "0.3.0-rc.5",
-      "os": [
-        "win-x64",
-        "macos-arm64"
-      ],
-      "verifiedAt": "2026-12-25",
-      "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/schedule/schedule/README.zh.md",
-      "sourcePath": "packages/schedule/schedule/README.zh.md",
-      "blobSha": "ea66a096d64c73a67736860b0846363b6ce30017"
-    },
-    {
-      "id": "F14",
-      "text": "编辑与删除规则：修改名称、内容、会话或运行时间先存在本地草稿，需点「保存修改」才提交（有未保存草稿时不能暂停、恢复、立即执行或删除），保留任务 id 与投递记录；规则改变后已结束任务重新变活动、已暂停保持暂停；删除任务会移除其已保存发送记录并停止未来投递，但不删除关联对话也不撤回已进入对话队列的消息。",
       "surface": "cross",
       "version": "0.4.1-alpha.1",
       "os": [
@@ -227,6 +182,113 @@ export const UNIT: CourseUnit = {
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
       "sourcePath": "docs/user/guide/schedule.zh.md",
       "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638"
+    },
+    {
+      "id": "F12",
+      "text": "「任务运行记录」与「已保存投递」只确认指令已持久化到对话收件箱，不代表模型已执行完成：投递语义为至少一次（不保证恰好一次），收件箱写入后若崩溃或任务写入失败可能重复投递；关闭宿主会丢弃仍在对话收件箱中等待的消息，其已保存记录仍保留但模型收不到。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
+      "sourcePath": "docs/user/guide/schedule.zh.md",
+      "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638"
+    },
+    {
+      "id": "F13",
+      "text": "运行记录保留与展示上限：详情中「任务运行记录」每次加载最新 20 条已保存记录（分页「加载更多」），只展示接收该投递的对话可用时打开它的入口与保存时指令快照；默认保留策略为 deliveryHistoryDays 30 天、deliveryHistoryRecords 每任务最新 200 条（有效范围分别为 1–3650 天、1–10000 条）。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/schedule/schedule/README.zh.md",
+      "sourcePath": "packages/schedule/schedule/README.zh.md",
+      "blobSha": "b852401967d2330d1c31d2ab2407d421c39d008e"
+    },
+    {
+      "id": "F14",
+      "text": "编辑与删除规则：修改名称、内容、会话、工作区或运行时间先存在本地草稿，需点「保存修改」才提交（有未保存草稿时不能暂停、恢复、立即执行或删除），保留任务 id 与投递记录；规则改变后已结束任务重新变活动、已暂停保持暂停；Workspace 不变时保留已存储 preset，改换 Workspace 后使用默认 preset；删除任务会移除其已保存发送记录并停止未来投递，但不删除关联对话也不撤回已进入对话队列的消息。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
+      "sourcePath": "docs/user/guide/schedule.zh.md",
+      "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638"
+    },
+    {
+      "id": "F15",
+      "text": "投递目标所属的 Workspace 被删除后，这条提醒的投递会失败，直到在任务编辑器里另选一个 Workspace；提醒有所属 Workspace 时，投递创建的对话属于该 Workspace，并以提醒名称作为标题（每次新建时标题还写出规则所用时区下的启动时间）。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
+      "sourcePath": "docs/user/guide/schedule.zh.md",
+      "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638"
+    },
+    {
+      "id": "F16",
+      "text": "调度生命周期细节：Schedule 在操作进入宿主 FIFO 时登记为 fiber task，卸载时先停止接受新工作、等已入队操作完成，再释放 Session-controller 子插件并停止运行时；调用方 fiber.isDisposed 为真时 submit 以 FiberError 的 DISPOSED 错误码拒绝（旧行为为 INACTIVE_EFFECT）。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/schedule/schedule/README.zh.md",
+      "sourcePath": "packages/schedule/schedule/README.zh.md",
+      "blobSha": "b852401967d2330d1c31d2ab2407d421c39d008e"
+    },
+    {
+      "id": "F17",
+      "text": "0.4.1-alpha.1 实机（Web 界面）：自动化任务页空状态在「没有已开启的自动化任务」与「新建自动化任务」按钮下方新增「推荐」区，列出 8 个模板：每日简报（工作日 9:00）、每周回顾（周五 16:00）、Issue 扫描（工作日 10:00）、插件兼容检查（每天 10:00）、主题和论文追踪（每天 9:00）、分支和 worktree 清理（周五 17:00）、天气和出行（每天 7:30）、一周运动计划（周日 20:00）。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "screenshot",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
+      "sourcePath": "docs/user/guide/schedule.zh.md",
+      "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638",
+      "imageKey": "alpha-schedule-recommend"
+    },
+    {
+      "id": "F18",
+      "text": "0.4.1-alpha.1 实机（Web 界面）：手动创建抽屉字段为名称、内容、运行位置（会话，默认新建并复用）与工作区、运行时间（重复默认仅一次、日期为当天、时区 UTC+08:00），「重复」下拉 8 项顺序为每周、周一至周五、每天、每 N 小时、每 N 分钟、每月、仅一次（勾选）、自定义，与 0.4.0-rc.2 一致。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "screenshot",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/schedule.zh.md",
+      "sourcePath": "docs/user/guide/schedule.zh.md",
+      "blobSha": "32651c90ec27a0efd2d9d49f9d86e39e56065638",
+      "imageKey": "alpha-schedule-repeat"
     }
   ],
   "quickFacts": [
@@ -242,7 +304,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "label": "会话 UI 文案",
-      "value": "新版「新建并复用」（默认）或「每次新建」；0.3.0-rc.5 截图写作「新建会话并复用」与「每次新建会话」",
+      "value": "新建并复用（默认）或每次新建；「会话」下拉两项",
       "factRef": "F6"
     },
     {
@@ -264,6 +326,21 @@ export const UNIT: CourseUnit = {
       "label": "记录含义",
       "value": "投递记录 = 消息已进对话收件箱，不等于模型已执行完",
       "factRef": "F12"
+    },
+    {
+      "label": "工作区归属",
+      "value": "新建目标按 Workspace、目录或宿主默认定位；Workspace 删除后投递失败直到另选",
+      "factRef": "F15"
+    },
+    {
+      "label": "工作区归属",
+      "value": "新建目标按 Workspace、目录或宿主默认定位；Workspace 删除后投递失败直到另选",
+      "factRef": "F15"
+    },
+    {
+      "label": "工作区归属",
+      "value": "新建目标按 Workspace、目录或宿主默认定位；Workspace 删除后投递失败直到另选",
+      "factRef": "F15"
     }
   ],
   "doc": [
@@ -275,18 +352,20 @@ export const UNIT: CourseUnit = {
       "steps": [
         "路径一（请模型建）：在传统模式或智能体模式会话里直接说清时间、时区、重复频率、执行指令和投递位置，例如「每个工作日 Asia/Shanghai 09:00 提醒我检查构建，用新建并复用」。",
         "模型创建后回复下方会出现提醒卡片（显示名称与频率），点「打开」可在右侧栏查看详情；发现频率被建成了「仅一次」就当场让它改。",
-        "路径二（手动建）：点左侧栏「自动化任务」，点右上「+ 新建」下拉选择「手动创建」（若无任务也可点页面中间的「新建自动化任务」按钮）。",
+        "路径二（手动建）：点左侧栏「自动化任务」，点右上「+ 新建」下拉选择「手动创建」（若无任务也可点页面中间的「新建自动化任务」按钮）。0.4.1-alpha.1 Web 界面空状态在该按钮下方另有「推荐」区，列出每日简报、每周回顾、Issue 扫描、插件兼容检查、主题和论文追踪、分支和 worktree 清理、天气和出行、一周运动计划 8 个模板。",
         "点「在会话中创建」的效果：在当前或最近使用的工作区打开一个新会话，你在里面用自然语言请模型创建该任务。"
       ],
       "boundaries": [
         "请求模型创建前必须先配好模型 provider（API 凭据或登录），否则模型无法发起工具调用。",
-        "子代理（subagent）能看到 schedule_* 工具但调用都会被拒绝：不要把建提醒的任务委派给子代理。"
+        "子代理（subagent）能看到 schedule_* 工具但调用都会被拒绝：不要把建提醒的任务委派给子代理。",
+        "投递创建的新会话从当前对话所属 Workspace 开始，不属于任何 Workspace 时用起始目录。"
       ],
       "factRefs": [
         "F1",
         "F2",
         "F3",
-        "F4"
+        "F4",
+        "F17"
       ],
       "images": [
         {
@@ -300,7 +379,7 @@ export const UNIT: CourseUnit = {
       "id": "manual-form-fields",
       "heading": "手动创建表单逐项说明与实机默认状态",
       "conclusionZh": "手动表单把名称、内容、会话、工作区与运行时间拆成显式字段，名称和内容都非空才能点「创建」。",
-      "appliesLine": "适用：自动化任务页手动创建抽屉 · 0.3.0-rc.5 实机截图与 0.4.1-alpha.1 官方文档",
+      "appliesLine": "适用：自动化任务页手动创建抽屉 · 0.4.0-rc.2 实机截图与 0.4.1-alpha.1 实机（Web 界面）",
       "steps": [
         "填「名称」：必填且去首尾空白后最长 120 字符；填「内容」：必填非空，写清楚要模型执行什么指令。",
         "在「运行位置」下选「会话」：默认「新建并复用」（第一次运行创建会话，以后复用），也可选「每次新建」（每次独立新会话）。",
@@ -308,18 +387,25 @@ export const UNIT: CourseUnit = {
         "核对「运行时间」里的「重复」与「时区」：默认「仅一次」且时间为约一小时后（浏览器时区），时区下拉默认系统时区（本机显示 UTC+08:00），支持搜索 UTC 偏移、IANA 标识或城市名；确认无误点「创建」，不建点「取消」。"
       ],
       "boundaries": [
-        "官方字段为名称、内容、会话、工作区；0.3.0-rc.5 截图写作自动化任务名称、执行位置与关联工作区，指同一组字段。",
-        "日期和时间必须在未来（对一次性任务），否则宿主拒绝创建并在表单内保留输入说明原因。"
+        "「运行位置」下的「会话」默认「新建并复用」；工作区改变时新会话使用默认 preset。",
+        "日期和时间必须在未来（对一次性任务），否则宿主拒绝创建并在表单内保留输入说明原因。",
+        "Workspace 被删除后任务投递失败，需在编辑器另选工作区；新会话归该 Workspace，改换后使用默认 preset。"
       ],
       "factRefs": [
         "F5",
         "F6",
-        "F7"
+        "F7",
+        "F15",
+        "F18"
       ],
       "images": [
         {
           "imageKey": "schedule-manual-form",
           "alt": "桌面手动创建自动化任务表单完整字段与默认重复选项"
+        },
+        {
+          "imageKey": "alpha-schedule-repeat",
+          "alt": "0.4.1-alpha.1 Web 界面手动创建抽屉与重复下拉 8 个选项"
         }
       ]
     },
@@ -336,10 +422,12 @@ export const UNIT: CourseUnit = {
       ],
       "boundaries": [
         "夏令时切换：IANA 时区下不存在的本地时间跳过，重复出现的本地时间取较早时刻。",
-        "复用目标距上次触发至少间隔 1 分钟；新建会话目标最小间隔 60–604800 秒，可并行运行。"
+        "复用目标距上次触发至少间隔 1 分钟；新建会话目标最小间隔 60–604800 秒，可并行运行。",
+        "新建目标的 create.destination 分 workspace、directory 与 default；v3 前按目录指代 Workspace 的行在首次投递扫描时改写。"
       ],
       "factRefs": [
         "F7",
+        "F8",
         "F9",
         "F10"
       ],
@@ -369,7 +457,8 @@ export const UNIT: CourseUnit = {
         "F8",
         "F9",
         "F12",
-        "F13"
+        "F13",
+        "F16"
       ]
     },
     {
@@ -444,10 +533,10 @@ export const UNIT: CourseUnit = {
       "act": "承",
       "template": "T5",
       "title": "手动创建抽屉界面热点",
-      "summary": "在 0.3.0-rc.5 表单截图上定位旧字段文案，并对照 0.4.1-alpha.1 的新字段名。",
+      "summary": "在 0.4.0-rc.2 表单截图上定位各字段与默认值。",
       "bullets": [
-        "截图是 0.3.0-rc.5 旧文案",
-        "新版字段为名称、内容、会话、工作区"
+        "字段与 0.4.1 官方文档一致",
+        "截图来自 0.4.0-rc.2 实机"
       ],
       "factRefs": [
         "F5",
@@ -462,55 +551,55 @@ export const UNIT: CourseUnit = {
           {
             "id": "sch-p1",
             "n": 1,
-            "label": "任务名称与指令",
+            "label": "名称与内容",
             "x": 50,
-            "y": 15,
-            "text": "名称去空白后最多 120 字符，指令不能为空；空表单时「创建」按钮置灰。",
+            "y": 12,
+            "text": "名称去空白后最多 120 字符，内容不能为空；空表单时「创建」按钮置灰。",
             "factRef": "F5"
           },
           {
             "id": "sch-p2",
             "n": 2,
-            "label": "自动化任务内容",
+            "label": "任务内容",
             "x": 50,
-            "y": 29,
+            "y": 22,
             "text": "写清每次投递给模型的指令（例如汇总清单并附链接），保存草稿后仍可改。",
             "factRef": "F5"
           },
           {
             "id": "sch-p3",
             "n": 3,
-            "label": "执行位置下拉（旧）",
+            "label": "会话下拉",
             "x": 68,
             "y": 40,
-            "text": "旧版默认「新建会话并复用」，另一项「每次新建会话」；0.4.1-alpha.1 起改名「会话」，选项为「新建并复用」与「每次新建」。",
+            "text": "默认「新建并复用」，另一项「每次新建」；决定到期时复用同一会话还是每次开新会话。",
             "factRef": "F6"
           },
           {
             "id": "sch-p4",
             "n": 4,
-            "label": "关联工作区（旧）",
+            "label": "工作区",
             "x": 68,
-            "y": 46,
-            "text": "新版字段名为「工作区」；新会话使用的工作区目录，工作区改变时新会话使用默认 preset。",
+            "y": 47,
+            "text": "决定新建会话使用哪个已注册工作区的目录；工作区改变时新会话使用默认 preset。",
             "factRef": "F5"
           },
           {
             "id": "sch-p5",
             "n": 5,
             "label": "重复与时区",
-            "x": 50,
-            "y": 63,
-            "text": "默认「仅一次」、约一小时后、系统时区（本机 UTC+08:00）；重复下拉共 8 项。",
+            "x": 30,
+            "y": 65,
+            "text": "默认「仅一次」、日期为当天、时区为系统时区（本机 UTC+08:00）；重复下拉共 8 项。",
             "factRef": "F7"
           },
           {
             "id": "sch-p6",
             "n": 6,
-            "label": "放弃与创建",
-            "x": 85,
-            "y": 95,
-            "text": "旧版按钮为「放弃」与「创建」，新版对应「取消」与「创建」（本机已实测未创建任何任务）。",
+            "label": "取消与创建",
+            "x": 80,
+            "y": 96,
+            "text": "名称或内容为空时「创建」置灰；点「取消」关抽屉不建任务（本机实测未创建任何任务）。",
             "factRef": "F5"
           }
         ]
@@ -560,7 +649,7 @@ export const UNIT: CourseUnit = {
               "target": "reuse"
             },
             "available": true,
-            "resultZh": "新建会话并复用：首次投递在目标工作区创建一个以提醒命名的会话，后续沿用该会话；运行记录里显示「最近运行对话」。",
+            "resultZh": "新建并复用：首次投递创建一个以提醒命名的会话，后续沿用该会话；提醒有所属 Workspace 时新会话归属该 Workspace；运行记录里显示「最近运行会话」。",
             "actionZh": "首次运行前详情里关联会话显示「待创建」，首跑后才可点击打开。",
             "factRef": "F6"
           },
@@ -571,8 +660,8 @@ export const UNIT: CourseUnit = {
               "goal": "digest"
             },
             "available": true,
-            "resultZh": "每次新建会话可用于互不依赖的摘要：各次历史独立，不携带上次投递上下文。",
-            "actionZh": "新会话标题会附带规则时区下的启动时间；默认最小间隔 60 秒。",
+            "resultZh": "每次新建可用于互不依赖的摘要：各次历史独立，不携带上次投递上下文；新会话从当前对话的 Workspace 开始（无 Workspace 时用起始目录）。",
+            "actionZh": "新会话标题会附带规则时区下的启动时间；单次新建任务默认最小间隔 60 秒。",
             "factRef": "F10"
           },
           {
@@ -582,7 +671,7 @@ export const UNIT: CourseUnit = {
               "goal": "parallel-clean"
             },
             "available": true,
-            "resultZh": "每次新建会话的运行可以并行执行（无并发上限），但受最小投递间隔约束（默认 60 秒，newSessionIntervalSeconds 可调范围 60–604800）。",
+            "resultZh": "每次新建的运行可以并行执行（无并发上限），但受最小投递间隔约束（默认 60 秒，newSessionIntervalSeconds 可调范围 60–604800）。",
             "actionZh": "把间隔设在合理范围，避免高频任务堆积消耗 API 额度。",
             "factRef": "F10"
           },
@@ -831,7 +920,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "symptom": "手动创建时「创建」按钮一直灰色点不动",
-      "cause": "「自动化任务名称」或「自动化任务内容」为空，或一次性任务日期时间不在未来。",
+      "cause": "「名称」或「内容」为空，或一次性任务日期时间不在未来。",
       "firstStep": "补齐名称与指令，把日期时间调到当前时间之后并确认时区选择无误。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/#desktop-official",
       "factRefs": [
@@ -845,6 +934,15 @@ export const UNIT: CourseUnit = {
       "troubleHref": "https://www.agidsh.com/troubleshooting/#desktop-official",
       "factRefs": [
         "F14"
+      ]
+    },
+    {
+      "symptom": "删掉某个工作区后，指向它的定时任务不再触发",
+      "cause": "提醒的所属 Workspace 被删除，投递目标不可用，投递失败。",
+      "firstStep": "打开任务编辑器另选一个 Workspace 并点「保存修改」，下次投递才会恢复。",
+      "troubleHref": "https://www.agidsh.com/troubleshooting/#desktop-official",
+      "factRefs": [
+        "F15"
       ]
     }
   ],
@@ -872,26 +970,27 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "question": "为什么「每次新建会话」的提醒在各次运行记录里看不到上一次的聊天上下文？",
-      "answer": "每次投递都创建独立新会话，其历史不包含之前的任何投递；新会话以默认 preset 启动并在首条请求里发送自己的系统提示词。",
+      "question": "为什么「每次新建」的提醒在各次运行记录里看不到上一次的聊天上下文？",
+      "answer": "每次投递都创建独立新会话，其历史不包含之前的任何投递；新会话使用当前对话的 preset 并从其所属 Workspace 开始（不属于任何 Workspace 时用起始目录），在首条请求里发送自己的系统提示词。",
       "factRefs": [
         "F6",
-        "F10"
+        "F10",
+        "F1"
       ]
     }
   ],
   "faq": [
     {
       "question": "本页有没有在本机桌面端真的创建一条定时任务让它触发？",
-      "answer": "没有。本机在真实桌面 0.3.0-rc.5 上打开并核对了自动化任务列表页、「+ 新建」菜单、手动创建表单及执行位置/重复下拉截图，最后点击「放弃」关闭抽屉（核实任务列表仍为空，没有留下测试任务）。投递与重启补发行为引用固定 commit 官方 schedule 文档与包 README；0.4.1-alpha.1 的字段改名与提醒工具分布按同一 commit 的官方文档更新，没有在 0.4.x 实机复跑。",
+      "answer": "没有。本机在真实桌面 0.4.0-rc.2 上打开并核对了自动化任务列表页、「+ 新建」菜单、手动创建表单及会话与重复下拉截图，最后点击「取消」关闭抽屉（核实任务列表仍为空，没有留下测试任务）。投递与重启补发行为引用固定 commit 官方 schedule 文档与包 README；提醒工具分布与 Workspace 归属规则按 0.4.1-alpha.1 官方文档更新。另在 npm 安装的 0.4.1-alpha.1 Web 界面核对了自动化任务空状态新增的 8 个「推荐」模板与手动创建抽屉（重复下拉 8 项与 0.4.0-rc.2 一致），同样点「取消」未创建任务。",
       "factRefs": [
         "F3",
         "F5"
       ]
     },
     {
-      "question": "为什么官方文档写「新建并复用」，旧截图里却是「新建会话并复用」？",
-      "answer": "0.3.0-rc.5 实机截图里下拉两项是「新建会话并复用」和「每次新建会话」，官方当时文档写作「新建对话并复用」与「每次新建对话」；0.4.1-alpha.1 起字段改名「会话」，选项写作「新建并复用」与「每次新建」，指同一组目标策略。",
+      "question": "「会话」下拉里的「新建并复用」与「每次新建」分别是什么含义？",
+      "answer": "「新建并复用」在首次运行时创建会话，之后沿用这个会话；「每次新建」每次运行都创建独立会话。官方文档字段名同样是「会话」与「工作区」。",
       "factRefs": [
         "F6"
       ]

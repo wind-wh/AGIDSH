@@ -13,7 +13,6 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5",
       "desktop-0.4.0-rc.2",
       "latest-prerelease-0.4.1-alpha.1"
     ]
@@ -21,14 +20,14 @@ export const UNIT: CourseUnit = {
   "facts": [
     {
       "id": "F1",
-      "text": "0.3.0-rc.5 实机截图：桌面端设置 → 通用设置 →「版本与更新」分组包含「更新渠道」下拉与「当前版本：0.3.0-rc.5」行（无 V 前缀），关于面板则显示「版本 V0.3.0-rc.5」。2026-12-31 官网安装包已更新到 0.4.0-rc.2，新版界面没有在本机复跑。",
+      "text": "0.4.0-rc.2 实机截图：桌面端设置 → 通用设置 →「版本与更新」卡片含「更新渠道」下拉（当前「正式版」）与「当前版本：0.4.0-rc.2」行（无 V 前缀），关于对话框则显示「版本 V0.4.0-rc.2」。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -39,86 +38,86 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "更新渠道中「正式版」（stable）与「开发版」（develop）无需解锁即可在设置下拉中选择；「每日构建」（nightly）要求本地壳配置 version 为 \"1\" 且 updates.channelUnlocked 为 true。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F3",
       "text": "连续点击五次设置里的「当前版本」会打开风险弹窗（提示崩溃、功能异常、会话或本地数据不兼容），确认后写入 nightly 渠道与解锁资格；公开渠道切换保留已有有效资格。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F4",
-      "text": "桌面壳本地配置文件位于 Electron userData 下的 desktop/settings.json：Windows 默认 %APPDATA%\\@deepseek-ai\\dsh-desktop\\desktop\\settings.json，macOS 在 ~/Library/Application Support/@deepseek-ai/dsh-desktop/desktop/settings.json；DSH_HOME 不改变此文件位置，安装更新会保留该文件，Windows 卸载会删除它。",
+      "text": "桌面壳本地配置文件位于 Electron userData 下的 desktop/settings.json：Windows 默认 %APPDATA%\\@deepseek-ai\\dsh-desktop\\desktop\\settings.json，macOS 在 ~/Library/Application Support/@deepseek-ai/dsh-desktop/desktop/settings.json，Linux 在 $XDG_CONFIG_HOME/@deepseek-ai/dsh-desktop/desktop/settings.json（配置目录默认 ~/.config）；DSH_HOME 不改变此文件位置，安装更新会保留该文件，Windows 卸载会删除它。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F5",
       "text": "打包应用启动后异步检查当前有效更新渠道；常规轮询基础间隔为 10 分钟，每次独立采样 ±20% 随机抖动（默认 0.2），每次检查失败基础延迟翻倍、上限 1 小时，成功后重置。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F6",
-      "text": "自动检查从不弹窗，也从不下载安装包；手动点击「检查更新…」（Windows 可从顶栏「应用」菜单进入）立即执行并复用正在进行的检查，手动检查会显示正在检查、失败或含已安装版本号的无更新反馈。",
+      "text": "自动检查从不弹窗，也从不下载安装包；手动点击「检查更新…」（Windows 与 Linux 可从顶栏「应用」菜单进入）立即执行并复用正在进行的检查，手动检查会显示正在检查、失败或含已安装版本号的无更新反馈。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F7",
-      "text": "本机桌面客户端（0.3.0-rc.5）点击「应用」菜单「检查更新…」实测弹出原生弹窗「已是最新版本 / 当前版本：0.3.0-rc.5 / 确定」，未自动下载或重启。",
+      "text": "本机桌面客户端（0.4.0-rc.2）点击「应用」菜单「检查更新...」实测弹出窗口内对话框「已是最新版本 / 当前版本：0.4.0-rc.2 / 确定」，未自动下载或重启。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -129,76 +128,76 @@ export const UNIT: CourseUnit = {
       "id": "F8",
       "text": "左下角账户行显示更新可用、加载图标与下载百分比、验证、就绪状态或红色重试操作；下载准备成功后自动弹出壳拥有的重启确认，关闭后保留就绪状态且不重复自动弹窗。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F9",
-      "text": "重启确认弹窗中，运行中的 agent、排队输入以及运行中或停止中的后台任务都会触发中断警告，而仅有 API 请求不会触发；用户批准后 Host 锁定新请求并等待已接收请求收尾。",
+      "text": "重启确认弹窗的中断提示分三态：有运行中的 agent 或排队输入时提示会话将中断（即使同时有后台任务也以会话提示为准）；仅有运行中或停止中的后台任务时提示更新将停止后台任务；仅有 API 请求不触发警告。用户批准后 Host 阻止新 API 请求，若仍有请求在处理最多等 2 秒，全部完成后立即继续，无请求时等待 500 毫秒；重启会中断未完成的操作和确认期间新启动的任务，不再询问。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F10",
-      "text": "若 Host 收尾等待超过控制请求截止时间、任务状态未知、出现未获中断授权的新任务或正常收尾未成功，安装会被拒绝并解除准入锁，必要时恢复当前版本 Host 供继续使用；已下载目标保留可重试。",
+      "text": "任务状态未知或 Host 未能正常退出时不安装；Host 确认收尾完成后立即退出，插件遗留的打开句柄不占期限。若任务收尾失败但 Host 已退出，安装被拒，壳会在允许再次确认重启前恢复当前版本 Host；Host 正常停止后安装器启动失败走同一恢复路径。替代 Host 启动并完成认证后，壳重新加载原有应用地址，页面加载失败时打开原生致命故障恢复弹窗；未确认进程退出时绝不允许启动替代 Host，已下载目标保留以供重试。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F11",
       "text": "渠道切换成功时先收尾检查、下载并撤销旧安装资格，再检查新渠道；切换不降级也不自动安装，安装准备期间拒绝 UI 切换渠道。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F12",
-      "text": "外部手动编辑或删除桌面 settings.json 只在下次启动时读取，不运行文件监视器；启动初始化会把无版本且有效的文件迁移为 version: \"1\"，并把无版本的 nightly 渠道重置为 stable。",
+      "text": "首次启动在文件缺失时写入包的默认渠道（例如 stable）；外部手动编辑或删除 settings.json 只在下次启动时读取，不运行文件监视器；启动初始化会把无版本且有效的文件迁移为 version: \"1\"，并把无版本的 nightly 渠道重置为 stable。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F13",
@@ -219,39 +218,53 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F14",
-      "text": "独立 npm CLI 与桌面客户端是两条更新轨道：CLI 通过 npx 包版本或包管理器更新，桌面端使用自身内置运行时与内置 CLI 检查壳更新；桌面端注册的 dsh 命令复用桌面已安装的运行时与普通 dsh CLI，桌面应用关闭后也可使用。",
+      "text": "独立 npm CLI 与桌面客户端是两条更新轨道：CLI 通过 npx 包版本或包管理器更新，桌面端使用自身内置运行时与内置 CLI 检查壳更新；桌面端注册的 dsh 命令复用桌面已安装的运行时与普通 dsh CLI，桌面应用关闭后也可使用；Linux 上安装命令创建 ~/.local/bin/dsh 并挂载私有软链 launch 指向 AppImage，不修改 shell 启动文件。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F15",
-      "text": "官方 README 中桌面更新与 npm CLI 的打包发布者按独立渠道选择版本：正式版渠道也可提供 alpha 或 RC 版本（例如本机 0.3.0-rc.5 安装包的正式版渠道）。",
+      "text": "官方 README 中桌面更新与 npm CLI 的打包发布者按独立渠道选择版本：正式版渠道也可提供 alpha 或 RC 版本（例如本机 0.4.0-rc.2 就出现在正式版渠道）。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
+    },
+    {
+      "id": "F16",
+      "text": "0.4.1-alpha.1 实机：在 WSL（Node 24.22.3）用 npm install @deepseek-ai/dsh@0.4.1-alpha.1 安装成功，dsh --version 输出 0.4.1-alpha.1；用 dsh web --no-open --port 4391 启动本地 Web 界面后，设置 → 通用设置 → 版本与更新显示「当前版本：0.4.1-alpha.1」，该 Web 界面没有桌面端的「更新渠道」下拉。",
+      "surface": "web-cli",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "local-run",
+      "sourceUrl": "https://www.npmjs.com/package/@deepseek-ai/dsh/v/0.4.1-alpha.1",
+      "evidencePath": "deliverables/ops/guide-rewrite-20261231/evidence-041/alpha-web/VERIFY-041.md",
+      "imageKey": "alpha-settings-version"
     }
   ],
   "quickFacts": [
     {
       "label": "看当前版本",
-      "value": "设置 → 通用设置 → 版本与更新（0.3.0-rc.5 截图显示「当前版本：0.3.0-rc.5」；官网安装包已到 0.4.0-rc.2）",
+      "value": "设置 → 通用设置 → 版本与更新（0.4.0-rc.2 显示「当前版本：0.4.0-rc.2」）",
       "factRef": "F1"
     },
     {
@@ -271,7 +284,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "label": "手动检查更新",
-      "value": "应用菜单「检查更新…」立即检查；本机实测弹「已是最新版本」",
+      "value": "应用菜单「检查更新…」立即检查并复用进行中的检查；显示检查中、失败或含版本号的无更新反馈",
       "factRef": "F6"
     },
     {
@@ -290,17 +303,17 @@ export const UNIT: CourseUnit = {
       "id": "check-version-and-channels",
       "heading": "核对当前版本与选择更新渠道",
       "conclusionZh": "日常在「设置 → 通用设置 → 版本与更新」里查看当前版本并切换渠道；正式版与开发版直接可选，每日构建需先通过版本号连点解锁。",
-      "appliesLine": "适用：官方桌面客户端 · 0.3.0-rc.5 界面截图与 0.4.0-rc.2 安装包 · Windows 与 macOS",
+      "appliesLine": "适用：官方桌面客户端 · 0.4.0-rc.2 界面截图与安装包 · Windows 与 macOS",
       "steps": [
         "打开桌面端「应用」菜单点「设置...」（菜单标注快捷键 Ctrl+,），左侧选「通用设置」，向下滚动到「版本与更新」分组。",
-        "直接查看「当前版本：0.3.0-rc.5」确认本机版本（0.3.0-rc.5 截图示例，此处无字母 V，关于弹窗里是「版本 V0.3.0-rc.5」；2026-12-31 官网安装包版本为 0.4.0-rc.2，读数以实际安装为准）。",
+        "直接查看「当前版本：0.4.0-rc.2」确认本机版本（此处无字母 V，关于对话框里是「版本 V0.4.0-rc.2」；读数以实际安装为准）。",
         "切换「正式版」或「开发版」：点击「更新渠道」下拉直接选择即可，无需解锁。",
         "如需「每日构建」（nightly）：连续点击五次「当前版本」文字，阅读风险弹窗（提示崩溃、功能异常、会话或本地数据不兼容）后确认写入解锁。",
         "确认解锁资格后，再在「更新渠道」下拉中选择「每日构建」。"
       ],
       "boundaries": [
         "未解锁或旧版留下的 nightly 设置在启动时按 stable 处理；无版本文件会被迁移成 version: \"1\" 并重置无版本 nightly。",
-        "「正式版」渠道也可能提供 alpha 或 RC 后缀版本：发布者独立于版本后缀选择版本，例如 0.3.0-rc.5 就出现在正式版渠道。"
+        "「正式版」渠道也可能提供 alpha 或 RC 后缀版本：发布者独立于版本后缀选择版本，0.4.0-rc.2 就出现在正式版渠道。"
       ],
       "factRefs": [
         "F1",
@@ -312,7 +325,7 @@ export const UNIT: CourseUnit = {
       "images": [
         {
           "imageKey": "version-update-card",
-          "alt": "设置中版本与更新卡片显示更新渠道正式版与当前版本 0.3.0-rc.5"
+          "alt": "设置中版本与更新卡片显示更新渠道正式版与当前版本 0.4.0-rc.2"
         },
         {
           "imageKey": "nightly-risk-dialog",
@@ -328,8 +341,8 @@ export const UNIT: CourseUnit = {
       "appliesLine": "适用：桌面客户端本地壳配置 · 跨 Windows / macOS",
       "steps": [
         "Windows 路径：%APPDATA%\\@deepseek-ai\\dsh-desktop\\desktop\\settings.json。",
-        "macOS 路径：~/Library/Application Support/@deepseek-ai/dsh-desktop/desktop/settings.json。",
-        "文件首次启动（含升级后首次启动）缺失时会自动创建基础结构（version 为 \"1\"，allowTestAuthPopupWindow 为 false）。",
+        "macOS 路径：~/Library/Application Support/@deepseek-ai/dsh-desktop/desktop/settings.json；Linux 路径：$XDG_CONFIG_HOME/@deepseek-ai/dsh-desktop/desktop/settings.json（配置目录默认 ~/.config）。",
+        "文件首次启动（含升级后首次启动）缺失时会写入基础结构（version 为 \"1\"，allowTestAuthPopupWindow 为 false，并按包默认渠道写入 channel，例如 stable）。",
         "若直接外部编辑该文件，需在完全退出桌面应用并重启后才读取生效（启动时读一次，无文件监听器），外部编辑不要与设置界面保存同时进行。"
       ],
       "boundaries": [
@@ -349,7 +362,7 @@ export const UNIT: CourseUnit = {
       "id": "auto-vs-manual-check",
       "heading": "自动检查与手动「检查更新…」的区别",
       "conclusionZh": "后台自动轮询只查清单不打扰用户，手动「检查更新…」立即检查并给出状态弹窗。",
-      "appliesLine": "适用：桌面端自动更新机制 · 版本 0.3.0-rc.5",
+      "appliesLine": "适用：桌面端自动更新机制 · 0.4.1-alpha.1 官方桌面 README",
       "steps": [
         "后台机制：启动后异步检查当前渠道更新清单，常规间隔 10 分钟并加 ±20% 随机抖动；检查失败后基础间隔翻倍退避（上限 1 小时），成功后恢复。",
         "回到前台或系统从休眠恢复时同样遵守单调时钟截止时间，不会无节制频繁请求。",
@@ -368,7 +381,7 @@ export const UNIT: CourseUnit = {
       "images": [
         {
           "imageKey": "manual-update-check-dialog",
-          "alt": "点击检查更新后弹出已是最新版本对话框显示当前版本 0.3.0-rc.5"
+          "alt": "点击检查更新后弹出已是最新版本对话框显示当前版本 0.4.0-rc.2"
         }
       ]
     },
@@ -376,16 +389,17 @@ export const UNIT: CourseUnit = {
       "id": "download-restart-drain",
       "heading": "从下载到重启：中断警告与收尾保护",
       "conclusionZh": "选择可用版本开始下载后由你确认重启才安装；存在运行中任务或未收尾成功时会阻止或拒绝安装。",
-      "appliesLine": "适用：桌面客户端壳更新流程 · 版本 0.3.0-rc.5",
+      "appliesLine": "适用：桌面客户端壳更新流程 · 0.4.1-alpha.1 官方桌面 README",
       "steps": [
         "发现可用版本后，左下角账户行显示更新可用或下载百分比；点击选择可用版本即开始下载（或点更新提示里的选择）。",
         "下载期间可以继续使用应用，左下角显示进度；准备成功后自动弹出重启确认。若手动关掉该确认，就绪状态保留，之后点左下角就绪入口可再次打开。",
-        "看清重启确认里的中断警告：运行中的 agent、排队输入以及运行中或停止中的后台任务都会触发警告；仅有 API 请求不会触发。",
-        "确认安装后 Host 会锁定新请求并等待已接收请求收尾；若收尾超时、任务状态未知或正常收尾未完成，安装被拒绝并恢复当前版本 Host，已下载安装包保留供重试。"
+        "看清重启确认里的中断提示：有运行中的 agent 或排队输入时提示会话将中断；仅有运行中或停止中的后台任务时提示会停止后台任务；仅有 API 请求不触发警告。",
+        "同意后 Host 先阻止新 API 请求：有请求在处理时最多等 2 秒，全部完成立即继续；无请求则等 500 毫秒再检查任务。任务状态未知或 Host 未正常退出时不安装。",
+        "若任务收尾失败但 Host 已退出，安装被拒且壳先恢复当前版本 Host；Host 正常停止后安装器启动失败也走同一恢复路径，替代 Host 认证完成后壳重新加载原应用地址。"
       ],
       "boundaries": [
         "运行普通「退出」菜单会先询问可中断工作再停止 Host，从不顺带安装更新；安装只走更新重启确认路径。",
-        "插件遗留句柄不无限卡住收尾；若任务收尾失败，壳会先恢复当前版本 Host。"
+        "Host 确认收尾后立即退出，插件遗留句柄不占期限；替代 Host 认证后重新加载应用地址。"
       ],
       "factRefs": [
         "F8",
@@ -397,28 +411,41 @@ export const UNIT: CourseUnit = {
       "id": "channel-switch-and-cli-track",
       "heading": "渠道切换限制与独立 CLI 的版本选择",
       "conclusionZh": "切换更新渠道只改变后续检查目标，不会把客户端降级或自动装上新版；命令行 dsh 用 npm 标签独立管理。",
-      "appliesLine": "适用：桌面渠道切换与独立 npm CLI · 2026-12-31 核对",
+      "appliesLine": "适用：桌面渠道切换与独立 npm CLI · 2026-12-31 实测（0.4.0-rc.2 桌面端 + 0.4.1-alpha.1 npm 包）",
       "steps": [
         "切渠道前知道两条规则：切换成功时先收尾当前检查与下载并撤销旧安装资格再查新渠道；切换不降级，也不自动安装。",
         "如果当前已有更新正在安装准备中，界面会暂时拒绝切换渠道，等安装准备结束再操作。",
         "核对独立 CLI 版本：在终端运行 npx @deepseek-ai/dsh --version，注意不带标签默认跟随 npm latest（2026-12-31 核对 latest 与 next 均为 0.4.0-rc.2）。",
-        "想用与桌面安装包一致的 0.4.0-rc.2 CLI：显式指定 npx @deepseek-ai/dsh@0.4.0-rc.2 或 @next；想试预发布线可用 @alpha（2026-12-31 核对 alpha 指向 0.4.1-alpha.1）。"
+        "想用与桌面安装包一致的 0.4.0-rc.2 CLI：显式指定 npx @deepseek-ai/dsh@0.4.0-rc.2 或 @next；想试预发布线可用 @alpha（2026-12-31 核对 alpha 指向 0.4.1-alpha.1）。",
+        "2026-12-31 在 WSL（Node 24.22.3）用 npm install @deepseek-ai/dsh@0.4.1-alpha.1 装好预发布 CLI，dsh --version 输出 0.4.1-alpha.1；用 dsh web --no-open --port 4391 启动后，「设置 → 通用设置 → 版本与更新」显示「当前版本：0.4.1-alpha.1」，Web 界面没有桌面端的「更新渠道」下拉。"
       ],
       "boundaries": [
         "桌面端「管理 dsh 命令…」安装的命令复用桌面内置运行时与普通 dsh CLI，桌面应用关闭后也能用；它不是 npm 全局安装的另一份 CLI。",
-        "alpha 标签（2026-12-31 核对为 0.4.1-alpha.1）属于更高版本线的预发布分支，不应当作 0.4.0-rc.2 的简单小升级。"
+        "alpha 标签（2026-12-31 核对为 0.4.1-alpha.1）属于更高版本线的预发布分支，不应当作 0.4.0-rc.2 的简单小升级。",
+        "Linux 上「管理 dsh 命令…」把命令装到 ~/.local/bin/dsh 并挂载指向 AppImage 的私有软链，不改 shell 启动文件。"
       ],
       "factRefs": [
         "F11",
         "F13",
-        "F14"
+        "F14",
+        "F16"
       ],
       "commands": [
         "# 只读查看 npm dist-tags 与指定版本 CLI 版本号",
         "npm view @deepseek-ai/dsh dist-tags",
-        "npx --yes @deepseek-ai/dsh@0.3.0-rc.5 --version"
+        "npx --yes @deepseek-ai/dsh@0.4.0-rc.2 --version",
+        "# 安装 0.4.1-alpha.1 并启动本地 Web 界面（DSH_HOME 可用环境变量隔离）",
+        "npm install @deepseek-ai/dsh@0.4.1-alpha.1",
+        "npx --yes @deepseek-ai/dsh@0.4.1-alpha.1 --version",
+        "npx --yes @deepseek-ai/dsh@0.4.1-alpha.1 web --no-open --port 4391"
       ],
-      "relatedUrl": "/dsharness-guide/install/web-ui/"
+      "relatedUrl": "/dsharness-guide/install/web-ui/",
+      "images": [
+        {
+          "imageKey": "alpha-settings-version",
+          "alt": "0.4.1-alpha.1 Web 界面通用设置底部：数据管理与版本与更新显示当前版本 0.4.1-alpha.1"
+        }
+      ]
     }
   ],
   "screens": [
@@ -450,7 +477,7 @@ export const UNIT: CourseUnit = {
             ],
             "correctIndex": 1,
             "factId": "F15",
-            "explanation": "官方 README 明确正式版也可提供 alpha 或 RC 版本，如 0.3.0-rc.5 与 0.4.0-rc.2。"
+            "explanation": "官方 README 明确正式版也可提供 alpha 或 RC 版本，0.4.0-rc.2 就是带 rc 的版本号。"
           },
           {
             "id": "vu-q1-b",
@@ -484,7 +511,7 @@ export const UNIT: CourseUnit = {
       "docAnchor": "check-version-and-channels",
       "body": {
         "imageKey": "version-update-card",
-        "alt": "桌面设置版本与更新卡片热点图",
+        "alt": "桌面设置版本与更新卡片热点图（0.4.0-rc.2 界面）",
         "points": [
           {
             "id": "vu-p1",
@@ -492,7 +519,7 @@ export const UNIT: CourseUnit = {
             "label": "更新渠道下拉",
             "x": 82,
             "y": 36,
-            "text": "点这里选正式版（stable）或开发版（develop）；已解锁后可看到每日构建（nightly）。",
+            "text": "点这里选正式版（stable）或开发版（develop）；0.4.0-rc.2 未解锁时下拉仅见这两项。",
             "factRef": "F2"
           },
           {
@@ -501,7 +528,7 @@ export const UNIT: CourseUnit = {
             "label": "渠道副标题说明",
             "x": 35,
             "y": 52,
-            "text": "卡片说明文字会提示正式版与开发版定位，可按当前使用场景需要核对选择。",
+            "text": "卡片说明文字为「正式版适合日常使用；开发版可提前体验新功能，但可能不稳定。」",
             "factRef": "F2"
           },
           {
@@ -510,11 +537,12 @@ export const UNIT: CourseUnit = {
             "label": "当前版本号",
             "x": 32,
             "y": 82,
-            "text": "旧版截图显示「当前版本：0.3.0-rc.5」；连点五次此处打开每日构建风险确认弹窗。",
+            "text": "截图显示「当前版本：0.4.0-rc.2」；连点五次此处打开每日构建风险确认对话框。",
             "factRef": "F3"
           }
         ]
-      }
+      },
+      "alt": "桌面设置版本与更新卡片热点图（0.4.0-rc.2 界面）"
     },
     {
       "id": "vu-t2-channel-tree",
@@ -671,6 +699,11 @@ export const UNIT: CourseUnit = {
             "id": "vu-i7",
             "label": "桌面端与独立 CLI 默认共享的会话状态目录",
             "groupId": "harness-home"
+          },
+          {
+            "id": "vu-i8",
+            "label": "Linux $XDG_CONFIG_HOME/@deepseek-ai/dsh-desktop/desktop/settings.json（默认 ~/.config）",
+            "groupId": "shell-settings"
           }
         ]
       }
@@ -706,22 +739,22 @@ export const UNIT: CourseUnit = {
           {
             "id": "u2",
             "label": "下载与校验完成，弹重启确认",
-            "desc": "弹窗提示当前有运行中的 agent，继续将中断任务。"
+            "desc": "弹窗提示有运行中的 agent，继续将中断会话；若同时有后台任务也以会话提示为准。"
           },
           {
             "id": "u3",
             "label": "Host 锁定新请求并等待收尾",
-            "desc": "等待已接收请求与写操作创建的工作完成。"
+            "desc": "先阻止新 API 请求；有请求在处理最多等 2 秒，无请求时等 500 毫秒，再检查任务。"
           },
           {
             "id": "u-bad",
             "label": "收尾超时或任务状态未知：拒绝安装",
-            "desc": "解除准入锁，恢复当前版本 Host，已下载目标保留可重试。"
+            "desc": "任务状态未知或 Host 未正常退出不安装；收尾失败但 Host 已退出时安装被拒，壳恢复当前版本 Host，已下载目标保留。"
           },
           {
             "id": "u-ok",
             "label": "目标达成：完成更新重启",
-            "desc": "Host 正常收尾退出，安装器启动新版本并恢复窗口。"
+            "desc": "Host 正常收尾退出，安装器启动新版本；替代 Host 认证后壳重新加载应用地址。"
           }
         ],
         "actions": [
@@ -753,7 +786,7 @@ export const UNIT: CourseUnit = {
             "label": "批准安装让 Host 开始收尾",
             "from": "u2",
             "to": "u3",
-            "noteZh": "Host 锁定新请求并检查任务收尾。",
+            "noteZh": "Host 阻止新 API 请求并按 2 秒 / 500 毫秒窗口等待收尾。",
             "factRef": "F9"
           },
           {
@@ -822,7 +855,7 @@ export const UNIT: CourseUnit = {
             "options": [
               "0.4.0-rc.2（跟随 latest dist-tag）",
               "0.4.1-alpha.1（自动取最大版本号）",
-              "0.3.0-rc.5（上一个正式通道版本）"
+              "0.4.0（去掉 rc 后缀的正式版号）"
             ],
             "correctIndex": 0,
             "factId": "F13",
@@ -880,8 +913,8 @@ export const UNIT: CourseUnit = {
     },
     {
       "symptom": "点了重启安装却提示拒绝安装并恢复了当前版本",
-      "cause": "Host 收尾超时、任务状态未知、有新任务未获中断授权或正常收尾未成功，壳会阻止安装并恢复当前 Host。",
-      "firstStep": "先手动结束正在运行的长任务并确认队列清空，再点左下角就绪入口重试（已下载目标仍保留）。",
+      "cause": "任务状态未知、Host 未正常退出，或任务收尾失败但 Host 已退出（安装被拒并恢复当前版本 Host），壳都会阻止安装。",
+      "firstStep": "先结束运行中的长任务并确认队列清空；若曾提示任务收尾失败，先确认已恢复的当前版本 Host 可用，再点左下角就绪入口重试（已下载目标仍保留）。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/#desktop-official",
       "factRefs": [
         "F9",
@@ -917,7 +950,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "重启确认弹窗里哪些情况会触发中断警告？",
-      "answer": "运行中的 agent、排队输入以及运行中或停止中的后台任务都会触发中断警告；仅有 API 请求不会触发。",
+      "answer": "有运行中的 agent 或排队输入时提示会话将中断（即使同时有后台任务也以会话提示为准）；仅有运行中或停止中的后台任务时提示更新将停止后台任务；仅有 API 请求不会触发警告。",
       "factRefs": [
         "F9"
       ]
@@ -933,7 +966,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "「正式版」渠道为什么给我提供的是 0.4.0-rc.2 这种带 rc 的版本号？",
-      "answer": "官方桌面 README 明确说明发布者独立于版本后缀和包内渠道标记选择版本，正式版渠道也可提供 alpha 或 RC 版本。本机安装的 0.3.0-rc.5 与 2026-12-31 官网安装包 0.4.0-rc.2 都是带 rc 的版本号。",
+      "answer": "官方桌面 README 明确说明发布者独立于版本后缀和包内渠道标记选择版本，正式版渠道也可提供 alpha 或 RC 版本。2026-12-31 官网安装包 0.4.0-rc.2 就是带 rc 的版本号，本机安装后也显示在正式版渠道下。",
       "factRefs": [
         "F15",
         "F1"
@@ -956,7 +989,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "本页有没有在本机真的执行一次版本升级安装？",
-      "answer": "没有。本机实测了设置卡片读取、渠道下拉存在性与「检查更新…」弹窗（显示已是最新版本 0.3.0-rc.5），下载、收尾与安装保护逻辑引用固定 commit 官方桌面 README 口径；2026-12-31 官网安装包已更新到 0.4.0-rc.2，本页没有在 0.4.x 上复跑实机升级。",
+      "answer": "没有。本机 0.4.0-rc.2 实测了设置卡片读取、渠道下拉展开（正式版与开发版）、连点五次风险对话框与「检查更新...」对话框（显示已是最新版本 0.4.0-rc.2），并在风险对话框点取消；下载、收尾与安装保护逻辑引用固定 commit 官方桌面 README 口径，未在 0.4.0-rc.2 上执行真实下载安装。",
       "factRefs": [
         "F7",
         "F8"

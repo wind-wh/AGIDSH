@@ -22,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "官方通过 npm 运行 Web UI 的命令是 npx @deepseek-ai/dsh web（需先安装 Node.js）；默认在 http://127.0.0.1:3080 启动 Web 服务并在本机启动时用默认浏览器打开页面。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -38,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "通过 SSH 远程启动 Web UI 时只打印宿主机 URL 而不自动打开本地浏览器，因为本地转发地址由 SSH 客户端或编辑器持有。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux",
         "macos-arm64",
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -54,15 +54,15 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "传入 --no-open 参数可仅运行服务器而不自动打开浏览器。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -262,15 +262,15 @@ export const UNIT: CourseUnit = {
       "id": "F16",
       "text": "官方 README 标明 DeepSeek Harness 处于开发者预览阶段并快速迭代，未来将出现破坏兼容性的变更；仓库许可证为 MIT。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -278,15 +278,15 @@ export const UNIT: CourseUnit = {
       "id": "F17",
       "text": "从源码运行 Web UI 的官方步骤为 git clone 仓库、pnpm install、pnpm run build，再执行 pnpm dsh web（直接使用已构建产物不重新构建）。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -294,15 +294,15 @@ export const UNIT: CourseUnit = {
       "id": "F18",
       "text": "官方 README 注明运行项目前请先阅读安全说明（SAFETY.zh.md）；本页命令与参数事实均按官方固定 commit 文档核对，未在本机重复拉起常驻 Web 服务。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/README.zh.md",
       "sourcePath": "README.zh.md",
       "blobSha": "3adc57ce89b3c30e6a6dbaa14dc35df944d52926"
     },
@@ -397,7 +397,7 @@ export const UNIT: CourseUnit = {
       "id": "start-web-command",
       "heading": "默认启动命令与三种常用启动形态",
       "conclusionZh": "装好 Node.js 后执行 npx @deepseek-ai/dsh web 即可在本机 3080 端口拉起 Web UI 并自动打开浏览器。",
-      "appliesLine": "适用：Web UI web-cli · 版本 0.3.0-rc.5 对应标签文档 · 跨平台",
+      "appliesLine": "适用：Web UI web-cli · 版本 0.4.1-alpha.1 对应标签文档 · 跨平台",
       "steps": [
         "确认本机已安装 Node.js（npx 会随 Node 一起提供）。",
         "在项目目录或任意工作目录打开终端执行 npx @deepseek-ai/dsh web。",
@@ -428,7 +428,7 @@ export const UNIT: CourseUnit = {
       "id": "port-host-and-trust",
       "heading": "端口、监听地址与浏览器信任边界",
       "conclusionZh": "--host 只接受本机具体网卡 IP，通配地址直接拒绝；--public-url 只改对外展示地址不授予信任。",
-      "appliesLine": "适用：Web UI web-cli · 版本 0.3.0-rc.5 · 官方 CLI 帮助核对",
+      "appliesLine": "适用：Web UI web-cli · 版本 0.4.1-alpha.1 · 官方 CLI 帮助核对",
       "steps": [
         "默认 3080 被占用或想换端口时传 --port 8080；传 --port 0 让操作系统挑一个空闲端口，再从终端输出读取实际地址。",
         "需要让同一局域网另一台机器访问时，先查本机局域网 IP（如 10.0.0.7），用 --host 10.0.0.7 绑定该具体网卡地址。",
@@ -456,7 +456,7 @@ export const UNIT: CourseUnit = {
       "id": "tls-and-config-inspect",
       "heading": "HTTPS 证书与组合配置只读核对",
       "conclusionZh": "TLS 证书与私钥参数必须成对传；改配置前先用 --dump-config 只读查看合并结果。",
-      "appliesLine": "适用：Web UI web-cli · 版本 0.3.0-rc.5",
+      "appliesLine": "适用：Web UI web-cli · 版本 0.4.1-alpha.1",
       "steps": [
         "已有证书时同时传入 --tls-cert 指向 PEM 证书链文件、--tls-key 指向未加密 PEM 私钥文件。",
         "只传其中一个参数不会启用 HTTPS（官方帮助注明 requires 对方参数）。",
@@ -483,7 +483,7 @@ export const UNIT: CourseUnit = {
       "id": "first-workspace-and-model",
       "heading": "首次打开 Web UI 的两步必做配置",
       "conclusionZh": "先配模型密钥，再添加并选中工作区；没选中工作区前会话输入框处于不可用状态。",
-      "appliesLine": "适用：Web UI web-cli · 版本 0.3.0-rc.5 · 官方 Web UI 指南核对",
+      "appliesLine": "适用：Web UI web-cli · 版本 0.4.1-alpha.1 · 官方 Web UI 指南核对",
       "steps": [
         "服务器启动后在浏览器打开终端打印的地址，点「设置 → 模型」，在 DeepSeek API 卡片填入 API 密钥并保存。",
         "模型路由保存后立即生效，不需要重启服务器；需要第三方网关时参考模型配置页说明。",
@@ -504,7 +504,7 @@ export const UNIT: CourseUnit = {
       "id": "source-run-and-desktop-diff",
       "heading": "从源码构建运行与桌面客户端的差异",
       "conclusionZh": "源码方式要完整构建一次，桌面安装包则免装 Node 且监听随机回环端口。",
-      "appliesLine": "适用：Web UI 与桌面客户端 cross · 版本 0.3.0-rc.5",
+      "appliesLine": "适用：Web UI 与桌面客户端 cross · 版本 0.4.1-alpha.1",
       "steps": [
         "需要从源码调试时执行官方四步：克隆仓库、pnpm install、pnpm run build，再运行 pnpm dsh web。",
         "源码运行模式下 pnpm dsh web 直接使用刚才构建好的产物，每次启动不会自动重新构建。",
@@ -615,11 +615,11 @@ export const UNIT: CourseUnit = {
           }
         ],
         "optionLabels": {
+          "3080": "默认 3080 端口",
           "local": "本机桌面浏览器使用",
           "ssh": "SSH 登录远程服务器",
           "lan": "局域网内其他电脑访问",
           "proxy": "反向代理后对外 HTTPS 访问",
-          "3080": "默认 3080 端口",
           "other": "指定固定其他端口（如 8080）",
           "random": "由系统自动挑空闲端口（0）"
         },

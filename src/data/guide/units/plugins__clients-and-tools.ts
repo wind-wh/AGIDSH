@@ -31,7 +31,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "site-db",
       "sourceUrl": "https://api.github.com/repos/anywhere-labs/dsh-desktop",
-      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json"
+      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json",
+      "historical": true,
+      "historicalNote": "基于 dsh 0.3.0-rc.5 的站点快照数据（2026-12-25），未在 0.4.1 复跑。"
     },
     {
       "id": "F2",
@@ -46,7 +48,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "site-db",
       "sourceUrl": "https://api.github.com/repos/anywhere-labs/dsh-desktop",
-      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json"
+      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json",
+      "historical": true,
+      "historicalNote": "基于 dsh 0.3.0-rc.5 的站点快照数据（2026-12-25），未在 0.4.1 复跑。"
     },
     {
       "id": "F3",
@@ -61,7 +65,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "site-db",
       "sourceUrl": "https://api.github.com/repos/zhu1090093659/dsh-web-ui",
-      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json"
+      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json",
+      "historical": true,
+      "historicalNote": "基于 dsh 0.3.0-rc.5 的站点快照数据（2026-12-25），未在 0.4.1 复跑。"
     },
     {
       "id": "F4",
@@ -76,7 +82,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "site-db",
       "sourceUrl": "https://api.github.com/repos/dsh-market/dsh-market",
-      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json"
+      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json",
+      "historical": true,
+      "historicalNote": "基于 dsh 0.3.0-rc.5 的站点快照数据（2026-12-25），未在 0.4.1 复跑。"
     },
     {
       "id": "F5",
@@ -91,7 +99,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "site-db",
       "sourceUrl": "https://api.github.com/repos/zhu1090093659/dsh-web-ui",
-      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json"
+      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json",
+      "historical": true,
+      "historicalNote": "基于 dsh 0.3.0-rc.5 的站点快照数据（2026-12-25），未在 0.4.1 复跑。"
     },
     {
       "id": "F6",
@@ -106,7 +116,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "site-db",
       "sourceUrl": "https://api.github.com/repos/dataelement/dsh-desktop",
-      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json"
+      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json",
+      "historical": true,
+      "historicalNote": "基于 dsh 0.3.0-rc.5 的站点快照数据（2026-12-25），未在 0.4.1 复跑。"
     },
     {
       "id": "F7",
@@ -121,7 +133,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "site-db",
       "sourceUrl": "https://api.github.com/repos/loongsuite/loongsuite-dsh-plugin",
-      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json"
+      "evidencePath": "deliverables/guide-evidence/plugins/clients-and-tools/github-repos.json",
+      "historical": true,
+      "historicalNote": "基于 dsh 0.3.0-rc.5 的站点快照数据（2026-12-25），未在 0.4.1 复跑。"
     },
     {
       "id": "F8",

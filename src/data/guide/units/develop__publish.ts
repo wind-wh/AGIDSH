@@ -9,7 +9,7 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/develop/publish/",
     "title": "插件组合包打包与 profile 安装",
     "titleTag": "插件组合包打包与 profile 安装 - AGIDSH",
-    "description": "依据 0.3.0-rc.5 打包安装教程、版本兼容指南与本地 C5/C5b 取证，说明组合包与 profile 两种清单、配置层顺序、版本不兼容拒绝记录以及源码安装的构建授权边界。",
+    "description": "依据 0.4.1-alpha.1 打包安装教程、版本兼容指南与本地 C5/C5b 隔离取证，说明组合包与 profile 两种清单、配置层顺序、版本不兼容拒绝记录以及源码安装的构建授权边界。",
     "level": "B",
     "sectionTitleZh": "插件开发与生态",
     "baselineKeys": [
@@ -84,13 +84,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F5",
-      "text": "本地运行验证：dsh plugin --profile w3demo add ./hello-plugin 初始化 w3demo profile 并链接 checkout，dsh --profile w3demo --dump-config 输出 # == dsh-hello-plugin 层，含 - id: hello 与 name: dsh-hello-plugin。",
+      "text": "本地运行验证：dsh plugin --profile w3demo add ./hello-plugin 输出 dsh: initialized profile w3demo at <DSH_HOME>/profiles/w3demo 与 + dsh-hello-plugin <- ../../../../hello-plugin，初始化 w3demo profile 并链接 checkout；dsh --profile w3demo --dump-config 输出 # == dsh-hello-plugin 层，含 - id: hello 与 name: dsh-hello-plugin。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
@@ -100,13 +100,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F6",
-      "text": "本地运行验证：engines.dsh 设为 >=99.0.0 的组合包被拒绝，输出 dsh: installation rejected: Plugin dsh-hello-plugin-bad@0.1.0 is incompatible with dsh 0.3.0-rc.5: requirements {\"engines.dsh\":\">=99.0.0\"} 与 dsh: nothing was installed.，退出码 1。",
+      "text": "本地运行验证：engines.dsh 设为 >=99.0.0 的组合包被拒绝，输出 dsh: installation rejected: Plugin dsh-hello-plugin-bad@0.1.0 is incompatible with dsh 0.4.1-alpha.1: requirements {\"engines.dsh\":\">=99.0.0\"} 与 dsh: nothing was installed.，并提示可按精确版本豁免处理：dsh plugin --profile w3demo allow-version dsh-hello-plugin-bad@0.1.0 --dsh-version 0.4.1-alpha.1 --accept-risk；退出码 1。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/publish.zh.md",
       "sourcePath": "docs/user/develop/basic/publish.zh.md",
@@ -242,7 +242,7 @@ export const UNIT: CourseUnit = {
       "id": "two-manifests",
       "heading": "组合包与 profile 两种 manifest",
       "conclusionZh": "组合包声明贡献什么层，profile 声明按什么顺序组合哪些组合包。",
-      "appliesLine": "适用：0.3.0-rc.5 可安装插件打包与 profile 管理",
+      "appliesLine": "适用：0.4.1-alpha.1 可安装插件打包与 profile 管理",
       "steps": [
         "组合包 package.json 写 dsh: { bundle: { patch: './cordis.patch.yml' } }，patch 行按包名引用入口。",
         "用 dsh plugin --profile <name> add <package> 安装，由 pnpm 链接该包并追加进 dsh.profile.bundles。",
@@ -535,7 +535,7 @@ export const UNIT: CourseUnit = {
             "label": "requirements 明细",
             "x": 54,
             "y": 52,
-            "text": "requirements {\"engines.dsh\":\">=99.0.0\"}，对应当次运行的 dsh 0.3.0-rc.5。",
+            "text": "requirements {\"engines.dsh\":\">=99.0.0\"}，对应当次运行的 dsh 0.4.1-alpha.1。",
             "factRef": "F10"
           },
           {
@@ -919,7 +919,7 @@ export const UNIT: CourseUnit = {
     {
       "symptom": "安装被拒绝并提示 requirements {\"engines.dsh\":...}",
       "cause": "组合包 engines.dsh 范围不含当前运行的 DSH 版本。",
-      "firstStep": "修正或升级插件版本；C5b 中 >=99.0.0 与 0.3.0-rc.5 不匹配，可按提示评估精确版本豁免。",
+      "firstStep": "修正或升级插件版本；C5b 中 >=99.0.0 与 0.4.1-alpha.1 不匹配，可按提示评估精确版本豁免。",
       "factRefs": [
         "F6",
         "F10"

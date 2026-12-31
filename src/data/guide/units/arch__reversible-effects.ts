@@ -22,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "Cordis 是 DeepSeek Harness 底层以源码形式 vendored 的插件框架，以 @deepseek-ai/cordis 发布；插件是实现 Service 的对象，可以是带可选 inject 与 apply(ctx) 字段的函数，也可以是 Service 子类。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -38,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "上下文是服务的容器，一个服务占据稳定的 ctx.<key>（如 ctx.tools、ctx.llm、ctx.sessions）；其他插件通过 key 查找服务，不导入具体实现。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -54,15 +54,15 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "插件通过 inject 声明服务依赖后等待这些服务就绪才启动；加载顺序由服务依赖表达，而非手动编排启动序列。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -70,15 +70,15 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "服务通过 TypeScript 声明合并注册事件名，以 emit、waterfall、parallel、serial 或 bail 分发，分别对应监听者观察、包装、并行扇出、按序执行或停在首个 bail 值。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -86,15 +86,15 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "注册是可逆的副作用：提示词片段、工具 schema、适配器、提供方与监听器通过 ctx.effect() 或 ctx.on() 安装，reload 和 teardown 时按预期撤销；不存在需要打补丁的特权内核。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -102,15 +102,15 @@ export const UNIT: CourseUnit = {
       "id": "F6",
       "text": "ctx.waterfall 是环绕中间件，监听器接收 (...args, next)；调用 next() 执行下游监听器并可包装返回值，不调用 next() 直接返回则短路；仅标注或观察的监听器必须委托。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -118,33 +118,33 @@ export const UNIT: CourseUnit = {
       "id": "F7",
       "text": "插件可能因修改配置、热重载、显式资源释放或所需服务消失而卸载；通过 Cordis API 建立的注册属于 effect，会在所属插件卸载时撤销；API 之外管理的资源必须包装在 ctx.effect() 中并返回 disposer。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
       "sourcePath": "docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
-      "blobSha": "b5f8bc18ed242784528574a861c57bedae6fa880"
+      "blobSha": "877c7dc8bcd088ee21481a7105dd3dd8aab2df28"
     },
     {
       "id": "F8",
       "text": "定时器、连接与 watcher 属于 Cordis 未管理的资源，应在 ctx.effect() 中创建并返回清除函数；effect 主体在加载期间运行，返回的 disposer 在卸载期间运行，无需自行调用。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
       "sourcePath": "docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
-      "blobSha": "b5f8bc18ed242784528574a861c57bedae6fa880"
+      "blobSha": "877c7dc8bcd088ee21481a7105dd3dd8aab2df28"
     },
     {
       "id": "F9",
@@ -182,31 +182,31 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "disposer 按注册顺序的逆序启动，但多个异步 disposer 会并发运行；若拆除步骤有顺序要求，须把它们放在同一个 disposer 中依次等待每步完成。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
       "sourcePath": "docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
-      "blobSha": "b5f8bc18ed242784528574a861c57bedae6fa880"
+      "blobSha": "877c7dc8bcd088ee21481a7105dd3dd8aab2df28"
     },
     {
       "id": "F12",
       "text": "每个注册都应有对应的 disposer：要么从 ctx.effect() 返回一个，要么使用 Cordis 提供的辅助方法自动处理；teardown 顺序有要求时把相关工作放在同一个 effect 中。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -214,15 +214,15 @@ export const UNIT: CourseUnit = {
       "id": "F13",
       "text": "实践规则：把行为封装为插件，工具流水线事件属于 ctx.tools，模型流式输出属于 ctx.llm，实时 agent 协调属于 ctx.agents；拦截与策略优先使用事件，直接能力调用优先使用服务方法。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
@@ -230,16 +230,17 @@ export const UNIT: CourseUnit = {
       "id": "F14",
       "text": "Cordis 框架与基础库以源码 vendored 在 vendor/ 下并以 @deepseek-ai scope 发布，@deepseek-ai/cordis 对应上游 cordis 4.0.0-rc.12；每个 harness 包把框架声明为 peer dependency。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/rescope.zh.md",
-      "sourcePath": "docs/rescope.zh.md"
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/rescope.zh.md",
+      "sourcePath": "docs/rescope.zh.md",
+      "blobSha": "eea6485d77f251f5e2aec280b0cb2cda746cc619"
     }
   ],
   "quickFacts": [

@@ -102,11 +102,11 @@ export const UNIT: CourseUnit = {
       "id": "F6",
       "text": "隔离环境本地运行验证：注册 greet 工具时输出 [w3-tool] registered=greet params=[\"type\",\"properties\",\"required\"] 与 [w3-tool] effect armed；进程收尾输出 [w3-tool] effect cleanup，证明工具注册随 effect 清理。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/tool.zh.md",
       "sourcePath": "docs/user/develop/basic/tool.zh.md",
@@ -116,13 +116,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F7",
-      "text": "本地运行验证对 URL 元信息工具核心逻辑做了离线夹具复现：title=true、desc=true、summaryLen=120，rendered 返回 [{\"type\":\"text\",\"text\":\"Title: Local Fixture...\"}]，非法协议返回 Error: unsupported protocol，http200WithFixture=true。",
+      "text": "本地运行验证对 URL 元信息工具核心逻辑做了离线夹具复现：title=true、desc=true、summaryLen=120，rendered 返回 [{\"type\":\"text\",\"text\":\"Title: Wave 3 Local Fixture…\"}]，非法协议返回 Error: unsupported protocol，404 路径返回 Error: HTTP 404，http200WithFixture=true。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-a-tool.zh.md",
       "sourcePath": "docs/cookbook/adding-a-tool.zh.md",
@@ -258,7 +258,7 @@ export const UNIT: CourseUnit = {
       "id": "define-tool",
       "heading": "defineTool 的四段契约",
       "conclusionZh": "工具定义把参数校验、执行返回值与模型可见呈现拆成三层，注册前必须声明 inject = ['tools']。",
-      "appliesLine": "适用：0.3.0-rc.5 自定义模型可调用工具",
+      "appliesLine": "适用：0.4.1-alpha.1 自定义模型可调用工具",
       "steps": [
         "导出 name 与 inject = ['tools']，确保 apply 执行时 ctx.tools 已就绪。",
         "在 defineTool 中声明 name、description、parameters、output.schema、output.render 与 async execute(args)。",

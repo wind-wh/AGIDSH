@@ -8,8 +8,8 @@ export const UNIT: CourseUnit = {
     "slug": "memory-mcp",
     "canonical": "/dsharness-guide/use/memory-mcp/",
     "title": "记忆 MCP 接入与本地存储核对",
-    "titleTag": "DeepSeek Harness 记忆 MCP 接入与本地存储核对（0.3.0-rc.5） - AGIDSH",
-    "description": "依据官方记忆 MCP 指南与 0.3.0-rc.5 隔离环境实测，说明三份参考 overlay 启用方法、工具命名、子进程凭据与 DSH_ 环境变量剥离、JSONL 存储位置及断线重连边界。",
+    "titleTag": "DeepSeek Harness 记忆 MCP 接入与本地存储核对（0.4.1-alpha.1） - AGIDSH",
+    "description": "依据 0.4.1-alpha.1 官方记忆 MCP 指南与同版本隔离实测，说明三份参考 overlay 启用方法、工具命名、子进程凭据与 DSH_ 环境变量剥离、JSONL 存储位置及断线重连边界。",
     "level": "B",
     "sectionTitleZh": "日常使用",
     "baselineKeys": [
@@ -50,15 +50,15 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F3",
-      "text": "启用方式是把 overlay 文件传给启动命令：官方写法 dsh web --patch \"$PWD/apps/cli/config/examples/mcp-memory/mcp-reference-memory.cordis.yml\"。本机实测 0.3.0-rc.5 上 --patch 必须紧跟在 web 子命令之后、--no-open/--port 等 app 自有参数之前，否则会被当成 app 参数报「error: unknown option --patch」退出。",
+      "text": "启用方式是把 overlay 文件传给启动命令：官方写法 dsh web --patch \"$PWD/apps/cli/config/examples/mcp-memory/mcp-reference-memory.cordis.yml\"。本机在 0.4.1-alpha.1 实测 --patch 必须紧跟在 web 子命令之后、--no-open/--port 等参数之前，否则会被当成 app 参数报 error: unknown option '--patch' 并以退出码 1 退出。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
@@ -84,28 +84,28 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "MCP Reference Memory 示例配置（官方文件内容）：id 为 memory-mcp-reference，name 为 @deepseek-ai/dsh-mcp-client，serverName 为 reference_memory，transport 为 stdio，command 为 mcp-server-memory，cwd 为 process.cwd()，env 里只显式传 MEMORY_FILE_PATH（取 process.env.MEMORY_FILE_PATH 非空值，否则回退到系统主目录下 .dsh-mcp-reference-memory.jsonl）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/cli/config/examples/mcp-memory/mcp-reference-memory.cordis.yml",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/cli/config/examples/mcp-memory/mcp-reference-memory.cordis.yml",
       "sourcePath": "apps/cli/config/examples/mcp-memory/mcp-reference-memory.cordis.yml",
       "blobSha": "d89fbe26732f36e4389be8b4df5bbb46897cbe76"
     },
     {
       "id": "F6",
-      "text": "本机实测用官方 mcp-reference-memory.cordis.yml 跑 dsh web --dump-config 退出码为 0，合成配置块包含 memory-mcp-reference、serverName: reference_memory 与默认回退路径表达式，证明配置层合成无需预先存在记忆数据文件。",
+      "text": "本机实测用官方 mcp-reference-memory.cordis.yml 跑 dsh web --patch <overlay> --dump-config 退出码为 0，合成配置块包含 - id: memory-mcp-reference、name: '@deepseek-ai/dsh-mcp-client'、serverName: reference_memory、command: mcp-server-memory 与默认回退路径表达式，证明配置层合成无需预先存在记忆数据文件。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
@@ -114,15 +114,15 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F7",
-      "text": "本机真实启动 Host 验证（独立 DSH_HOME、预装 @modelcontextprotocol/server-memory@2026.7.4）：进程正常启动并输出「Knowledge Graph MCP Server running on stdio」与带 token 的 Web 地址，MCP 子进程命令行为 node .../node_modules/.bin/mcp-server-memory，宿主停止后退出码为 0。",
+      "text": "本机真实启动 Host 验证（0.4.1-alpha.1、独立 DSH_HOME、预装 @modelcontextprotocol/server-memory@2026.7.4）：进程正常启动并输出「Knowledge Graph MCP Server running on stdio」与带 token 的 Web 地址，MCP 子进程命令行为 node .../node_modules/.bin/mcp-server-memory，宿主 SIGTERM 停止后退出码为 0。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
@@ -131,15 +131,15 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F8",
-      "text": "本机读取运行中 MCP 子进程 /proc/<pid>/environ 实测（子进程共 22 个环境变量）：Host 环境里预先注入的 W2LAB_TEST_TOKEN、W2LAB_password_TEST 以及 DSH_HOME、DSH_TELEMETRY_MODE 全部不在子进程环境中，与官方文档「移除名称通常表示凭据的变量和所有 DSH_* 变量」一致。",
+      "text": "本机读取运行中 MCP 子进程 /proc/<pid>/environ 实测（0.4.1-alpha.1；最小启动环境下子进程只剩 6 个环境变量：PATH、HOME、LANG、SHELL、USER 与透传的 MEMORY_FILE_PATH）：Host 环境里预先注入的 W2LAB_TEST_TOKEN、W2LAB_password_TEST 以及 DSH_HOME、DSH_TELEMETRY_MODE 全部不在子进程环境中，与官方文档「移除名称通常表示凭据的变量和所有 DSH_* 变量」一致。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
@@ -150,13 +150,13 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "同一次子进程环境实测中，PATH、HOME、LANG、SHELL 等普通非凭据变量被继承保留，而 config.env 里显式写出的 MEMORY_FILE_PATH 被准确传进子进程（值等于测试指定的 mem.jsonl 路径）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
@@ -167,13 +167,13 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "停止 DSH Host 时 stdio 子进程随插件生命周期一起结束：本机向 Host 进程组发送 SIGTERM 退出（Host 退出码 0）后，检查原 MCP 子进程 PID 均已不存在（mcpChildrenStillAliveAfterHostStop 为空）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/mcp-memory.zh.md",
       "sourcePath": "docs/user/guide/mcp-memory.zh.md",
@@ -214,14 +214,14 @@ export const UNIT: CourseUnit = {
       "id": "F13",
       "text": "子进程连接的生命周期与重连规则（mcp-client README）：初始发现是异步的，发送第一条验证提示词前要等相关 mcp__... 工具出现；子进程崩溃或连接断开时自动按退避重连（initialDelayMs 默认 500 ms 每次翻倍、maxDelayMs 默认 30000 ms），中断期间已发现工具仍列出但调用会失败；连续失败达到默认上限（官方文档记为连续失败十次）后注销该服务器工具并停止重连，直到重载配置或重启 Harness。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/mcp/mcp-client/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/mcp/mcp-client/README.zh.md",
       "sourcePath": "packages/mcp/mcp-client/README.zh.md",
       "blobSha": "bcd2b1dd7786386a5b0a77af914f5dbd9fd05f82"
     },
@@ -229,14 +229,14 @@ export const UNIT: CourseUnit = {
       "id": "F14",
       "text": "通用自定义 MCP 服务器配置条目字段：id（须唯一）、name 固定 @deepseek-ai/dsh-mcp-client、config 内含 serverName、transport（stdio 或 streamable-http）、command、args、env、cwd（stdio）或 url、headers（streamable-http）；可选 expandTemplates: true 时在 command、args、env、cwd、url、headers 中支持 ${credential:REF} 凭据引用（缺失凭据进入 waiting-credentials 而非乱重连），需插件声明 inject: [credentials] 或凭据提供方在场。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/mcp/mcp-client/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/mcp/mcp-client/README.zh.md",
       "sourcePath": "packages/mcp/mcp-client/README.zh.md",
       "blobSha": "bcd2b1dd7786386a5b0a77af914f5dbd9fd05f82"
     }
@@ -283,7 +283,7 @@ export const UNIT: CourseUnit = {
       "id": "what-dsh-does",
       "heading": "DSH 管什么、不管什么：三份默认关闭的参考配置",
       "conclusionZh": "记忆能力由第三方 MCP 服务器进程提供，DSH 只做协议桥接、子进程生命周期与工具暴露；数据落点取决于你选的提供方。",
-      "appliesLine": "适用：桌面内置 CLI 或独立 CLI 的 Web profile · 0.3.0-rc.5",
+      "appliesLine": "适用：桌面内置 CLI 或独立 CLI 的 Web profile · 版本 0.4.1-alpha.1",
       "steps": [
         "三份官方参考配置对应三种外部项目：MCP Reference Memory（Node 包 @modelcontextprotocol/server-memory，轻量本地 JSONL）、Memorix（本地启发式知识库，支持可选提供方）和 Engram（Go 二进制，强调提供方自有存储与项目检测）。",
         "先按所选提供方要求把可执行程序装好：MCP Reference Memory 用 npm 全局安装固定版本（npm install --global @modelcontextprotocol/server-memory@2026.7.4），或装在独立目录后让 PATH 能找到 mcp-server-memory。",
@@ -303,10 +303,10 @@ export const UNIT: CourseUnit = {
       "id": "enable-overlay-and-merge",
       "heading": "启用 overlay：临时 --patch 与持久合并到 cordis.patch.yml",
       "conclusionZh": "临时试启用用 --patch 紧跟在 web 子命令后传文件路径；想长期生效就把 insert 条目合进用户 patch 层而不是覆盖整个文件。",
-      "appliesLine": "适用：CLI Web profile · 0.3.0-rc.5 实测",
+      "appliesLine": "适用：CLI Web profile · 官方 0.4.1-alpha.1 文档 + 0.4.1-alpha.1 隔离实测",
       "steps": [
         "临时启用：从官方仓库拿到 overlay 文件（例如把 apps/cli/config/examples/mcp-memory/mcp-reference-memory.cordis.yml 复制到你自己的配置目录），执行 dsh web --patch /绝对路径/mcp-reference-memory.cordis.yml --no-open --host 127.0.0.1 --port 3080。",
-        "参数顺序要注意：本机 0.3.0-rc.5 实测 --patch 要放在 web 后、--no-open/--port 之前；放在 --port 等参数之后会被当作 app 参数传给 web 子命令并报 unknown option。",
+        "参数顺序要注意：本机 0.4.1-alpha.1 实测 --patch 要放在 web 后、--no-open/--port 之前；放在 --port 等参数之后会被当作 app 参数传给 web 子命令并报 unknown option。",
         "先核对合成配置（不启动服务）：运行同一条命令把 --no-open 换成 --dump-config，检查输出里出现 id: memory-mcp-reference 与 serverName: reference_memory。",
         "持久保留：只对一个 profile 生效就编辑 $DSH_HOME/profiles/web/cordis.patch.yml（桌面端对应 profile 名以实际为准），对所有 profile 生效编辑 $DSH_HOME/cordis.patch.yml；把 overlay 里的 insert 列表项合并进去，保留文件里已有的其他插件 patch。"
       ],
@@ -337,11 +337,11 @@ export const UNIT: CourseUnit = {
       "id": "env-scrub-evidence",
       "heading": "子进程环境剥离实测：凭据与 DSH_* 不进 MCP 子进程",
       "conclusionZh": "stdio 桥接器在拉起子进程前剥离凭据类环境变量和所有 DSH_* 变量，需要给服务器的密钥或参数必须在 config.env 里显式给出。",
-      "appliesLine": "适用：stdio MCP 子进程 · 官方文档 + 本机 0.3.0-rc.5 /proc 环境实测",
+      "appliesLine": "适用：stdio MCP 子进程 · 官方文档 + 本机 0.4.1-alpha.1 /proc 环境实测",
       "steps": [
         "本机测试时故意给 DSH Host 进程注入了 W2LAB_TEST_TOKEN 和 W2LAB_password_TEST（模拟凭据环境变量）以及 DSH_HOME、DSH_TELEMETRY_MODE（DSH_* 前缀）。",
         "找到运行中的 MCP 子进程（ps 查看命令行是 node .../mcp-server-memory），直接读取 Linux /proc/<pid>/environ 里的真实环境键名与值。",
-        "结果：子进程只剩 22 个普通环境变量（PATH、HOME、LANG、SHELL、USER 等），上述四个测试变量一个都不在；DSH 自己的内部目录与遥测配置也不会漏给第三方服务器。",
+        "结果：子进程只剩普通环境变量（最小启动环境下为 PATH、HOME、LANG、SHELL、USER 与透传的 MEMORY_FILE_PATH 共 6 个），上述四个测试变量一个都不在；DSH 自己的内部目录与遥测配置也不会漏给第三方服务器。",
         "需要传给子进程的参数（如 MEMORY_FILE_PATH）之所以能到子进程，是因为 overlay 在 config.env 里显式声明了 MEMORY_FILE_PATH 表达式；其他 API Key 同理，按官方指引加到该配置项的 config.env 里，不要把密钥硬编码进 YAML 明文提交到仓库。"
       ],
       "boundaries": [
@@ -528,7 +528,7 @@ export const UNIT: CourseUnit = {
       "act": "承",
       "template": "T3",
       "title": "哪些变量能进 MCP 子进程",
-      "summary": "按本机 0.3.0-rc.5 实测 /proc 环境结果，给各环境变量归类。",
+      "summary": "按本机 0.4.1-alpha.1 实测 /proc 环境结果，给各环境变量归类。",
       "bullets": [
         "凭据特征与 DSH_* 被剥离",
         "config.env 显式配置例外生效"
@@ -916,7 +916,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "本机实测跑通了哪些步骤、没跑哪一步？",
-      "answer": "本机在隔离 DSH_HOME 下安装了官方 dsh@0.3.0-rc.5 与 @modelcontextprotocol/server-memory@2026.7.4，实测了 --dump-config 合成、带官方 overlay 启动 Web Host 与 stdio 子进程握手、读取 /proc/<pid>/environ 验证环境剥离与透传、以及停止 Host 后子进程全部退出；跨会话 LLM 对话记忆未调用模型 API 测试（避免消耗账号额度），验证步骤引用官方指南。",
+      "answer": "本机在隔离 DSH_HOME 下安装了官方 dsh@0.4.1-alpha.1 与 @modelcontextprotocol/server-memory@2026.7.4，实测了 --dump-config 合成、带官方 overlay 启动 Web Host 与 stdio 子进程握手、读取 /proc/<pid>/environ 验证环境剥离与透传、以及停止 Host 后子进程全部退出；跨会话 LLM 对话记忆未调用模型 API 测试（避免消耗账号额度），验证步骤引用官方指南。",
       "factRefs": [
         "F6",
         "F7",

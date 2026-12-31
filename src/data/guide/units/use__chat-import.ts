@@ -13,7 +13,7 @@ export const UNIT: CourseUnit = {
     "level": "B",
     "sectionTitleZh": "日常使用",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5",
+      "desktop-0.4.0-rc.2",
       "latest-prerelease-0.4.1-alpha.1"
     ]
   },
@@ -22,26 +22,26 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "导入 DeepSeek 官网（chat.deepseek.com）对话有两个入口方式，得到的会话内容相同：「从账号导入」（在 DSH 登录 DeepSeek 账号由 DSH 拉取导出）和「上传 ZIP 文件」（上传官网导出的原始 deepseek_data-*.zip）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/deepseek-chat-import.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/deepseek-chat-import.zh.md",
       "sourcePath": "docs/user/guide/deepseek-chat-import.zh.md",
-      "blobSha": "d3c7be0e0c01883605c4df2acf365d0275889f2f"
+      "blobSha": "837e9b8c9fc2cd00ef3dff4b8f1d3e7647a6ef69"
     },
     {
       "id": "F2",
-      "text": "桌面端入口路径：应用菜单打开「设置」→「通用设置」，在「数据管理」分组找到「导入 DeepSeek 会话」行点击「导入」（该行上方另有「在使用官方模型 API 时上传 Session Log」开关，当前默认关闭）。",
+      "text": "桌面端入口路径：应用菜单打开「设置」→「通用设置」，在「数据管理」分组找到「导入 DeepSeek 会话」行点击「导入」（该行说明为从 DeepSeek 账号或官网导出的 ZIP 文件导入聊天记录；上方另有「在使用官方模型 API 时上传 Session Log」开关，本机截图时处于开启状态）。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/deepseek-chat-import.zh.md",
       "sourcePath": "docs/user/guide/deepseek-chat-import.zh.md",
@@ -50,13 +50,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F3",
-      "text": "本机实测「从账号导入」页签显示当前登录账号卡片与「导入到」工作区下拉，提示原文说明：导入是一次性的，之后在 DeepSeek 官网的对话不会自动同步，每次最多导入最近更新的 1000 个对话，再次导入可能重复（账号与头像区域已在公开截图中模糊处理）。",
+      "text": "0.4.0-rc.2 实机「从账号导入」页签显示当前登录账号卡片（账号与头像区域已在公开截图中模糊处理）与「导入到」工作区下拉，提示原文：导入是一次性的，之后在 DeepSeek 官网的对话不会自动同步；每次最多导入最近更新的 1000 个对话，再次导入可能重复。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/deepseek-chat-import.zh.md",
       "sourcePath": "docs/user/guide/deepseek-chat-import.zh.md",
@@ -65,13 +65,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F4",
-      "text": "本机实测「上传 ZIP 文件」页签显示虚线上传区「将 ZIP 文件拖到此处，或点击选择」，副标题注明「DeepSeek 官网导出的 deepseek_data-*.zip」；下方同样需选「导入到」工作区，未选文件时「导入」按钮呈灰色不可点。",
+      "text": "0.4.0-rc.2 实机「上传 ZIP 文件」页签显示虚线上传区「将 ZIP 文件拖到此处，或点击选择」，副标题注明「DeepSeek 官网导出的 deepseek_data-*.zip」；下方同样需选「导入到」工作区，未选文件时「导入」按钮呈灰色不可点。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/deepseek-chat-import.zh.md",
       "sourcePath": "docs/user/guide/deepseek-chat-import.zh.md",
@@ -82,136 +82,136 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "官网导出方法：登录 chat.deepseek.com，在系统设置 → 数据管理里点「导出所有历史对话」一行发起导出，生成后在有效期内点「下载」保存原始 ZIP，官方要求不要解压。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/deepseek-chat-import.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/deepseek-chat-import.zh.md",
       "sourcePath": "docs/user/guide/deepseek-chat-import.zh.md",
-      "blobSha": "d3c7be0e0c01883605c4df2acf365d0275889f2f"
+      "blobSha": "837e9b8c9fc2cd00ef3dff4b8f1d3e7647a6ef69"
     },
     {
       "id": "F6",
       "text": "导入条数上限 maxSessions 默认 1000 个，按 chat_session_index.json 中 updated_at（并列再比 inserted_at、再比 id）取最近 N 个，按压缩包顺序逐个导入；某会话失败时由索引里下一个更旧的会话补位。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/account/deepseek-chat-import/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/account/deepseek-chat-import/README.zh.md",
       "sourcePath": "packages/account/deepseek-chat-import/README.zh.md",
-      "blobSha": "6d7f374495a6bbe0596d5fff8207bf631dede6e2"
+      "blobSha": "0b2ebc4738d313a6d5ba9426c929842790842a91"
     },
     {
       "id": "F7",
       "text": "导入器只接受 manifest.json 里 export_format_version 等于 3 的导出包（非 3 报 unsupported-version）；大小上限：压缩包 maxUploadBytes 默认 5 GiB（5368709120 字节），包内单条目 maxEntryBytes 默认 256 MiB（268435456 字节，更大条目永不解压），标题上限 maxTitleBytes 默认 80 UTF-8 字节。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/account/deepseek-chat-import/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/account/deepseek-chat-import/README.zh.md",
       "sourcePath": "packages/account/deepseek-chat-import/README.zh.md",
-      "blobSha": "6d7f374495a6bbe0596d5fff8207bf631dede6e2"
+      "blobSha": "0b2ebc4738d313a6d5ba9426c929842790842a91"
     },
     {
       "id": "F8",
       "text": "导入只保留每条对话的当前分支：链以 current_message_id 结尾（缺失、为 null 或指向不存在消息时取 id 最大的消息），其余分支丢弃；编辑过提问或重新生成过回答的历史分支不会全部进来。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/account/deepseek-chat-import/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/account/deepseek-chat-import/README.zh.md",
       "sourcePath": "packages/account/deepseek-chat-import/README.zh.md",
-      "blobSha": "6d7f374495a6bbe0596d5fff8207bf631dede6e2"
+      "blobSha": "0b2ebc4738d313a6d5ba9426c929842790842a91"
     },
     {
       "id": "F9",
       "text": "几类内容明确不导入：回答被 CONTENT_FILTER 撤回的提问与回答整轮略去（模型也看不到）；PARTIAL_FILE_READ、TOOL_FIND、TIP、CONTENT_RISK 记录不导入；保存账号资料的 user.json 不读取。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/account/deepseek-chat-import/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/account/deepseek-chat-import/README.zh.md",
       "sourcePath": "packages/account/deepseek-chat-import/README.zh.md",
-      "blobSha": "6d7f374495a6bbe0596d5fff8207bf631dede6e2"
+      "blobSha": "0b2ebc4738d313a6d5ba9426c929842790842a91"
     },
     {
       "id": "F10",
       "text": "图片与非图片附件处理不同：导出中的图片会保存为会话附件；非图片文件（以及缺失、超限、类型不支持或被附件服务拒绝的图片）只生成无字节的合成文件卡片，显示名称和大小但不能打开、也不含文件本体。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/account/deepseek-chat-import/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/account/deepseek-chat-import/README.zh.md",
       "sourcePath": "packages/account/deepseek-chat-import/README.zh.md",
-      "blobSha": "6d7f374495a6bbe0596d5fff8207bf631dede6e2"
+      "blobSha": "0b2ebc4738d313a6d5ba9426c929842790842a91"
     },
     {
       "id": "F11",
-      "text": "可靠性边界：压缩包目录在写入前整体校验（目录损坏则零写入）；每个会话转换后经过 validateSessionLog 种子校验，失败的会话跳过不影响其他会话；取消或中途失败前已写入的会话会保留并刷新列表。",
+      "text": "可靠性边界：压缩包目录在写入前整体校验（目录损坏则零写入）；导入器等待 sessionData.create(header, { seed, signal }) 返回，再把数据交给 agents.createFromData(data, { signal })，初始历史经过与在线会话相同的 validateSessionLog 校验，失败的会话跳过不影响其他会话；取消或中途失败前已写入的会话会保留并刷新列表。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/account/deepseek-chat-import/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/account/deepseek-chat-import/README.zh.md",
       "sourcePath": "packages/account/deepseek-chat-import/README.zh.md",
-      "blobSha": "6d7f374495a6bbe0596d5fff8207bf631dede6e2"
+      "blobSha": "0b2ebc4738d313a6d5ba9426c929842790842a91"
     },
     {
       "id": "F12",
-      "text": "关闭对话框的不同含义：上传 ZIP 时关闭对话框会取消当前请求；从账号导入若 DeepSeek 还在生成导出，关窗只结束本 Host 的等待（服务端导出继续），下次再点「导入」会接着等同一次导出或直接下载已完成结果。",
+      "text": "关闭对话框的不同含义：上传 ZIP 时关闭对话框会取消当前请求；从账号导入若 DeepSeek 还在生成导出，关窗只结束本 Host 的等待（服务端导出继续），下次再点「导入」会接着等同一次导出或直接下载已完成结果。账号导入的每个请求向 ctx.deepseekAccount.authorize() 索取 harness 域授权，超时由 exportRequestTimeoutMs 控制（默认 30000，取值 1–120000）；HTTP 401 与业务码 40003 会作废该次登录，未列出的业务码按 account-request-failed 失败。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/account/deepseek-chat-import/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/account/deepseek-chat-import/README.zh.md",
       "sourcePath": "packages/account/deepseek-chat-import/README.zh.md",
-      "blobSha": "6d7f374495a6bbe0596d5fff8207bf631dede6e2"
+      "blobSha": "0b2ebc4738d313a6d5ba9426c929842790842a91"
     },
     {
       "id": "F13",
       "text": "同一 Host 同一时间只运行一个导入任务；并发再点导入会收到「已有一个导入正在进行，请稍后再试」提示。上传压缩包会完整暂存到磁盘（发布组合默认在 $DSH_HOME/cache/deepseek-chat-import），导入结束或进程退出时释放。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/account/deepseek-chat-import/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/account/deepseek-chat-import/README.zh.md",
       "sourcePath": "packages/account/deepseek-chat-import/README.zh.md",
-      "blobSha": "6d7f374495a6bbe0596d5fff8207bf631dede6e2"
+      "blobSha": "0b2ebc4738d313a6d5ba9426c929842790842a91"
     },
     {
       "id": "F14",
@@ -286,7 +286,7 @@ export const UNIT: CourseUnit = {
       "id": "entry-and-two-ways",
       "heading": "入口位置与两种方式怎么选",
       "conclusionZh": "两种方式最终写入工作区的会话相同：已在 DSH 登录 DeepSeek 账号时直接用账号导入，未登录或已有导出包时上传 ZIP。",
-      "appliesLine": "适用：桌面客户端 0.3.0-rc.5 与 Web UI · 跨 Windows / macOS",
+      "appliesLine": "适用：桌面客户端与 Web UI · 版本 0.4.1-alpha.1 · 跨 Windows / macOS",
       "steps": [
         "打开「设置 → 通用设置」，向下找到「数据管理」分组，点「导入 DeepSeek 会话」右侧的「导入」按钮打开对话框。",
         "选「从账号导入」：确认卡片上的 DeepSeek 账号是你官网正在用的账号（未登录时点卡片上的登录按钮完成登录），在「导入到」选接收工作区。",
@@ -973,7 +973,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "本机这页教程真的执行了完整导入并写入测试会话吗？",
-      "answer": "本机在真实桌面客户端 0.3.0-rc.5 上逐步打开并截图了「导入 DeepSeek 会话」的「从账号导入」与「上传 ZIP 文件」两个页签（账号身份区域已模糊处理），随后点击取消关闭，没有向主力账号写入测试会话；导入数量与过滤规则引用固定 commit 官方文档与插件 README，续聊模式命名与聊天模式自动启用规则按 0.4.1-alpha.1 官方指南更新。",
+      "answer": "本机在真实桌面客户端 0.4.0-rc.2 上逐步打开并截图了「导入 DeepSeek 会话」的「从账号导入」与「上传 ZIP 文件」两个页签（账号身份区域已模糊处理），随后点「取消」关闭，没有向主力账号写入测试会话；导入数量与过滤规则引用固定 commit 官方文档与插件 README，续聊模式命名与聊天模式自动启用规则按 0.4.1-alpha.1 官方指南更新。",
       "factRefs": [
         "F3",
         "F4",

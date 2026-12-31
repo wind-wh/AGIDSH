@@ -17,6 +17,7 @@ import { pathToFileURL } from "node:url";
 const root = process.cwd();
 const args = process.argv.slice(2);
 const offline = args.includes("--offline");
+const factsOnly = args.includes("--facts-only");
 const outIdx = args.indexOf("--out");
 const outPath = path.resolve(root, outIdx !== -1 && args[outIdx + 1] ? args[outIdx + 1] : "deliverables/ops/guide-drift/latest.json");
 
@@ -42,12 +43,14 @@ async function fetchJson(url) {
 // 收集单元中引用官方文件路径的 factIds，用于精准定位受影响事实
 const unitDir = path.join(root, "src/data/guide/units");
 const pathToFacts = new Map();
+const unitFacts = [];
 if (fs.existsSync(unitDir)) {
 	for (const f of fs.readdirSync(unitDir).filter((x) => x.endsWith(".ts"))) {
 		const mod = await import(pathToFileURL(path.join(unitDir, f)).href);
 		const unit = mod.UNIT || mod.default;
 		if (!unit?.facts) continue;
 		for (const fact of unit.facts) {
+			unitFacts.push([fact, unit.meta.unitId]);
 			if (!fact.sourcePath) continue;
 			if (!pathToFacts.has(fact.sourcePath)) pathToFacts.set(fact.sourcePath, []);
 			pathToFacts.get(fact.sourcePath).push({ unitId: unit.meta.unitId, factId: fact.id });
@@ -55,9 +58,28 @@ if (fs.existsSync(unitDir)) {
 	}
 }
 
+// 事实级比对（离线可用）：未标 historical 的官方文档/源码事实必须与 sources.lock.json 一致
+const factDrift = [];
+for (const [f, unitId] of unitFacts) {
+	if (f.evidenceType !== "official-doc" && f.evidenceType !== "official-source") continue;
+	if (!/github\.com\/deepseek-ai\/deepseek-harness\/blob\//.test(f.sourceUrl || "")) continue;
+	if (f.historical) continue;
+	const locked = f.sourcePath ? lock.files?.[f.sourcePath] : null;
+	if (!locked) {
+		factDrift.push({ unitId, factId: f.id, type: "unlocked", sourcePath: f.sourcePath || null });
+		continue;
+	}
+	const base = lock.baselines?.[locked.baseline] || {};
+	const commit = (String(f.sourceUrl || "").match(/\/blob\/([0-9a-f]{40})\//) || [])[1];
+	const wantVersion = String(base.tag || "").replace(/^dsh-v/, "");
+	if (!commit || commit !== base.commit) factDrift.push({ unitId, factId: f.id, type: "commit-mismatch", expected: base.commit, actual: commit || null });
+	if (f.blobSha !== locked.blobSha) factDrift.push({ unitId, factId: f.id, type: "blob-mismatch", expected: locked.blobSha, actual: f.blobSha || null });
+	if (wantVersion && f.version !== wantVersion) factDrift.push({ unitId, factId: f.id, type: "version-mismatch", expected: wantVersion, actual: f.version });
+}
+
 const report = {
 	checkedAt: new Date().toISOString(),
-	mode: offline ? "offline-simulated" : "github-api",
+	mode: factsOnly ? "facts-only" : offline ? "offline-simulated" : "github-api",
 	repo,
 	latestReleaseTag: null,
 	latestPrereleaseTag: null,
@@ -67,11 +89,14 @@ const report = {
 	unchangedFiles: [],
 	errors: [],
 	needsReviewUnits: [],
+	factDrift,
 };
 
 let degraded = false;
 try {
-	if (offline) {
+	if (factsOnly) {
+		// 仅做事实级比对，不访问网络
+	} else if (offline) {
 		// 离线模拟：故意把第一个文件的 SHA 模拟为已变更，验证影响面映射正确
 		const paths = Object.keys(lock.files || {});
 		report.latestReleaseTag = Object.values(lock.baselines || {})[0]?.tag || null;
@@ -125,5 +150,5 @@ report.degraded = degraded;
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(report, null, 2) + "\n", "utf8");
-console.log(`guide-fact-drift (${report.mode}): changed=${report.changedFiles.length}, needsReviewUnits=${report.needsReviewUnits.join(",") || "(none)"}, degraded=${report.degraded} -> ${outPath}`);
-if (args.includes("--strict") && degraded) process.exit(2);
+console.log(`guide-fact-drift (${report.mode}): changed=${report.changedFiles.length}, factDrift=${report.factDrift.length}, needsReviewUnits=${report.needsReviewUnits.join(",") || "(none)"}, degraded=${report.degraded} -> ${outPath}`);
+if (args.includes("--strict") && (degraded || report.factDrift.length > 0)) process.exit(2);

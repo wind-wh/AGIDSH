@@ -9,7 +9,7 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/develop/config/",
     "title": "插件 Config Schema 与校验",
     "titleTag": "插件 Config Schema 与校验 - AGIDSH",
-    "description": "依据 0.3.0-rc.5 官方插件配置文档与本地 C2/C2b 实机取证，说明 Config 类型与 Schemastery schema 成对导出、默认值填充、非法配置报错、层顺序整行替换与配置热替换。",
+    "description": "依据 0.4.1-alpha.1 官方插件配置文档与本地 C2/C2b 隔离实机取证，说明 Config 类型与 Schemastery schema 成对导出、默认值填充、非法配置报错、层顺序整行替换与配置热替换。",
     "level": "A",
     "sectionTitleZh": "插件开发与生态",
     "baselineKeys": [
@@ -116,13 +116,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F7",
-      "text": "隔离环境本地运行验证：Config Schema 生效，输出 [w3-config] applied={\"greeting\":\"Hi there\",\"maxRetries\":5,\"verbose\":false}，其中 verbose 为 schema 默认值 false，未由 patch 提供。",
+      "text": "隔离环境本地运行验证（dsh 0.4.1-alpha.1 加载示例配置插件）：Config Schema 生效，输出 [w3-config] applied={\"greeting\":\"Hi there\",\"maxRetries\":5,\"verbose\":false}，其中 verbose 为 schema 默认值 false，未由 patch 提供。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/config.zh.md",
       "sourcePath": "docs/user/develop/basic/config.zh.md",
@@ -132,13 +132,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F8",
-      "text": "本地运行验证：把 maxRetries 写成 not-a-number 后，启动器打印 dsh: warning: 1 entry did not activate，并出现 ValidationError: invalid config: - $.maxRetries expected number but got not-a-number (at maxRetries)，Host 仍启动但该项未激活。",
+      "text": "本地运行验证：把 maxRetries 写成 not-a-number 后，启动器在未激活提示里报 w3cfg (file:///…/cfg/index.js): ValidationError: invalid config: - $.maxRetries expected number but got not-a-number (at maxRetries)；隔离无密钥环境下另有 approval 与 permission 两项待定，所以该次提示为 dsh: warning: 3 entries did not activate；Host 仍启动并打印带令牌的 Web 地址，该插件未激活。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/basic/config.zh.md",
       "sourcePath": "docs/user/develop/basic/config.zh.md",
@@ -258,7 +258,7 @@ export const UNIT: CourseUnit = {
       "id": "config-schema",
       "heading": "Config 类型与 Schemastery schema 成对导出",
       "conclusionZh": "导出同名 Config 类型与 schema 后，Cordis 在加载时校验并补齐默认值，apply 拿到的是已校验对象。",
-      "appliesLine": "适用：0.3.0-rc.5 所有需要用户参数的插件",
+      "appliesLine": "适用：0.4.1-alpha.1 所有需要用户参数的插件",
       "steps": [
         "先用 interface Config 声明 greeting、maxRetries、verbose 等字段。",
         "再导出 export const Config: Schema<Config> = Schema.object(...)，用 .default(...) 写默认值，用 .required() 标注必填项。",
@@ -311,7 +311,7 @@ export const UNIT: CourseUnit = {
       "conclusionZh": "schema 校验在加载阶段执行，非法配置让该条目不激活并打印带 JSON 路径的 ValidationError。",
       "appliesLine": "适用：排查配置项拼错、类型不符或必填项缺失",
       "steps": [
-        "C2b 把 maxRetries 设为 not-a-number，启动器打印 dsh: warning: 1 entry did not activate。",
+        "C2b 把 maxRetries 设为 not-a-number，启动器打印未激活提示（本次隔离复现为 dsh: warning: 3 entries did not activate，其中两项是隔离无密钥环境下待定的 approval 与 permission）。",
         "错误正文给出 $.maxRetries expected number but got not-a-number (at maxRetries)。",
         "Host 仍启动，问题条目未激活；修正配置后重新加载即可恢复。"
       ],
@@ -550,7 +550,7 @@ export const UNIT: CourseUnit = {
             "label": "未激活提示",
             "x": 28,
             "y": 22,
-            "text": "dsh: warning: 1 entry did not activate，Host 仍启动但该项未激活。",
+            "text": "dsh: warning: 3 entries did not activate，其中 w3cfg 校验失败未激活，Host 仍启动。",
             "factRef": "F8"
           },
           {
@@ -843,7 +843,7 @@ export const UNIT: CourseUnit = {
           {
             "id": "cfg-c1",
             "title": "情形一：把 maxRetries 写成字符串后该项未激活",
-            "symptom": "启动器提示 1 entry did not activate。",
+            "symptom": "启动器提示有条目未激活（entries did not activate），并列出 w3cfg 的 ValidationError。",
             "factRef": "F8",
             "options": [
               {
@@ -1064,7 +1064,7 @@ export const UNIT: CourseUnit = {
             ],
             "correctIndex": 1,
             "factId": "F8",
-            "explanation": "日志显示 dsh: warning: 1 entry did not activate 且地址正常输出。"
+            "explanation": "日志列出未激活条目与 w3cfg 的 ValidationError，且带令牌地址正常输出。"
           },
           {
             "id": "cfg-fq3",

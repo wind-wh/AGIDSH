@@ -22,15 +22,15 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "Cordis 是 DeepSeek Harness 底层以 vendor 方式引入的插件框架，工具、LLM 适配器、文件访问与 agent loop 都是挂载到共享上下文的插件；教程无需 API 密钥。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/index.zh.md",
       "sourcePath": "docs/cordis-tutorial/index.zh.md",
       "blobSha": "05f5469af53afdfb309fcbdf7b47d00258d127c0"
     },
@@ -38,15 +38,15 @@ export const UNIT: CourseUnit = {
       "id": "F2",
       "text": "教程统一在 git 忽略的 tmp/cordis-tutorial 目录运行 node --import tsx ../../vendor/cordis/bin.js，启动器创建根 Context 并挂载 Loader 从当前目录读取 ./cordis.yml。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/index.zh.md",
       "sourcePath": "docs/cordis-tutorial/index.zh.md",
       "blobSha": "05f5469af53afdfb309fcbdf7b47d00258d127c0"
     },
@@ -54,17 +54,17 @@ export const UNIT: CourseUnit = {
       "id": "F3",
       "text": "教程第 2 章说明插件可能因配置变更、热重载、显式资源释放或所需服务消失而卸载；Cordis API 建立的注册属于 effect，其余资源要包装在 ctx.effect() 中返回 disposer。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
       "sourcePath": "docs/cordis-tutorial/02-lifecycle-and-effects.zh.md",
-      "blobSha": "b5f8bc18ed242784528574a861c57bedae6fa880"
+      "blobSha": "877c7dc8bcd088ee21481a7105dd3dd8aab2df28"
     },
     {
       "id": "F4",
@@ -86,79 +86,79 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "教程第 6 章的配置项除 name 与 config 外还接受 id 与 disabled；id 提供稳定标识，使 loader 能区分修改条目与删除后重加，disabled: true 卸载插件但不删除条目。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/06-composition-and-hmr.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/06-composition-and-hmr.zh.md",
       "sourcePath": "docs/cordis-tutorial/06-composition-and-hmr.zh.md",
-      "blobSha": "49d80e3ff3d4d73922076cddf3ea74a56c38e70f"
+      "blobSha": "d21c8720e9dafe9b0e7507e84e1d995c6d1968a0"
     },
     {
       "id": "F6",
       "text": "HMR 由 @deepseek-ai/dsh-hmr 监视文件：旧实例先卸载并回卷全部 effect，新代码随后加载并再次运行 apply；编辑 cordis.yml 时 loader 按 id 比较条目，只挂载、卸载或重配发生变化的部分。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/06-composition-and-hmr.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/06-composition-and-hmr.zh.md",
       "sourcePath": "docs/cordis-tutorial/06-composition-and-hmr.zh.md",
-      "blobSha": "49d80e3ff3d4d73922076cddf3ea74a56c38e70f"
+      "blobSha": "d21c8720e9dafe9b0e7507e84e1d995c6d1968a0"
     },
     {
       "id": "F7",
-      "text": "HMR 通过 Cordis logger 服务记录日志，且 inject timer 服务去抖；缺少 @deepseek-ai/cordis-plugin-logger-console 时看不到消息，缺少 @deepseek-ai/cordis-plugin-timer 时会停在 PENDING 且不发提示。",
+      "text": "HMR 通过 Cordis logger 服务记录日志，且 inject `std:timer` 服务去抖；缺少 @deepseek-ai/cordis-plugin-logger-console 时看不到消息，缺少 @deepseek-ai/cordis-plugin-timer 时会停在 PENDING 且不发提示。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/06-composition-and-hmr.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/06-composition-and-hmr.zh.md",
       "sourcePath": "docs/cordis-tutorial/06-composition-and-hmr.zh.md",
-      "blobSha": "49d80e3ff3d4d73922076cddf3ea74a56c38e70f"
+      "blobSha": "d21c8720e9dafe9b0e7507e84e1d995c6d1968a0"
     },
     {
       "id": "F8",
       "text": "诊断始终无法加载的插件可枚举 ctx.registry.values() 下的 runtime.fibers，筛出 fiber.state === FiberState.PENDING 并打印 fiber.name；PENDING 表示必需服务缺失，属于合法状态。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/06-composition-and-hmr.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/06-composition-and-hmr.zh.md",
       "sourcePath": "docs/cordis-tutorial/06-composition-and-hmr.zh.md",
-      "blobSha": "49d80e3ff3d4d73922076cddf3ea74a56c38e70f"
+      "blobSha": "d21c8720e9dafe9b0e7507e84e1d995c6d1968a0"
     },
     {
       "id": "F9",
       "text": "教程第 7 章在无密钥条件下向 harness 的 tools 服务注册 greet 工具，并用 ctx.tools.execute 驱动一次真实工具流水线调用，再由独立插件监听 tools/result 观察结果。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-tutorial/07-into-the-harness.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-tutorial/07-into-the-harness.zh.md",
       "sourcePath": "docs/cordis-tutorial/07-into-the-harness.zh.md",
       "blobSha": "b12aae828af3ac14697008726a4142ed848698e5"
     },
@@ -166,33 +166,33 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "Cordis 入门五个核心概念：插件是实现 Service 的对象、上下文是服务容器、inject 声明服务依赖、类型化事件用于通信、注册是可逆副作用。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-primer.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-primer.zh.md",
       "sourcePath": "docs/cordis-primer.zh.md",
       "blobSha": "3706173ddb6b097a59d7b85d08f04df7d0bd372f"
     },
     {
       "id": "F11",
-      "text": "ctx 是代理，普通属性读取通过服务解析器进行；ctx.extend(meta) 创建带额外元数据的子上下文且不修改父上下文，ctx.isolate(name, label?) 为指定服务创建独立作用域。",
+      "text": "ctx 是代理，普通属性读取通过服务解析器进行；ctx.use 挂载子插件、ctx.inject 声明服务依赖，ctx.extend(meta) 创建带额外元数据的子上下文且不修改父上下文，ctx.isolate(name, label?) 为指定服务创建独立作用域，std:* 服务通过 ctx.std.* 访问。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cordis-api/context.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cordis-api/context.zh.md",
       "sourcePath": "docs/cordis-api/context.zh.md",
-      "blobSha": "267debe8467571478f2a133a61c3358f015c3b65"
+      "blobSha": "4ccf07f3bfba3502b63af1f1815a0cb8ef75bdd7"
     }
   ],
   "quickFacts": [
@@ -223,12 +223,12 @@ export const UNIT: CourseUnit = {
     },
     {
       "label": "HMR 依赖",
-      "value": "logger-console 与 timer 两个辅助插件",
+      "value": "logger-console 与 std:timer 两个辅助插件",
       "factRef": "F7"
     },
     {
       "label": "上下文 API",
-      "value": "extend 与 isolate 创建子上下文",
+      "value": "ctx.use、extend、isolate 与 ctx.std",
       "factRef": "F11"
     },
     {

@@ -9,7 +9,7 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/use/computer-use/",
     "title": "Computer Use 键鼠控制配置与边界",
     "titleTag": "Computer Use 键鼠控制配置与边界 - AGIDSH",
-    "description": "依据官方自动电脑操作与相关服务文档，说明默认开关、系统权限授予、按会话应用授权、三项偏好设置、支持平台限制与外部客户端接入参数边界。",
+    "description": "依据官方自动电脑操作与相关服务文档，说明默认开关、系统权限授予、按会话应用授权、三项偏好设置、支持平台限制与外部客户端接入参数边界，并附实机核对版本与来源。",
     "level": "B",
     "sectionTitleZh": "日常使用与外部工具",
     "baselineKeys": [
@@ -148,7 +148,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F9",
-      "text": "MCP 环境变量 DSH_CUA_CONSENT 默认 elicit，客户端会询问是否允许访问应用，智能体首次请求控制系统鼠标或键盘时另行询问；无人值守时可设为 allow 自动批准本次连接中的这两类请求；DSH_PERMISSION_MODE 默认 workspace-write，另有 read-only 与 danger-full-access。",
+      "text": "MCP 环境变量 DSH_CUA_CONSENT 默认 elicit，客户端会询问是否允许访问应用，智能体首次请求控制系统鼠标或键盘时另行询问；无人值守时可设为 allow，自动批准本次连接中的应用访问与系统鼠标和键盘控制两类请求；DSH_PERMISSION_MODE 默认 workspace-write，另有 read-only 与 danger-full-access。",
       "surface": "cross",
       "version": "0.4.1-alpha.1",
       "os": [
@@ -204,7 +204,25 @@ export const UNIT: CourseUnit = {
       ],
       "verifiedAt": "2026-12-31",
       "evidenceType": "official-release",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.2"
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/releases/tag/dsh-v0.4.0-alpha.2",
+      "historical": true,
+      "historicalNote": "基于 dsh 0.4.0-alpha.2 的发布记录（2026-12-31 记录），未在 0.4.1 复核。"
+    },
+    {
+      "id": "F13",
+      "text": "从源码构建时 `pnpm run build` 与 `build:artifacts` 会为当前 macOS 或 Windows 主机架构（arm64 或 x64）构建自动电脑操作辅助程序，Linux 没有对应构建目标；修改原生源码后用 `pnpm run build:native-cua` 单独重建并重启 DSH；不需要本地辅助程序时可设 `DSH_SKIP_CUA_HELPER_BUILD=1` 跳过，此时除非用 `helperPath` 指定绝对路径，提供方不注册自动电脑操作工具。",
+      "surface": "cross",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "win-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/development.zh.md",
+      "sourcePath": "docs/development.zh.md",
+      "blobSha": "34ec63c7581510974c5787d554aab1224aa5be65"
     }
   ],
   "quickFacts": [
@@ -265,7 +283,8 @@ export const UNIT: CourseUnit = {
         "F2",
         "F6",
         "F11",
-        "F12"
+        "F12",
+        "F13"
       ]
     },
     {

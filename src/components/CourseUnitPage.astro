@@ -122,6 +122,7 @@ function baselineVersion(keys: string[]): string {
 	return vers.sort(cmp).pop() || "";
 }
 const unitBaseline = baselineVersion(meta.baselineKeys || []);
+const historicalFactCount = unit.facts.filter((f) => f.historical).length;
 
 const headExtras = `<script type="application/ld+json">${jsonLd}</script><script>(function(){${earlyModeJs}})();</script>`;
 ---
@@ -147,6 +148,7 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 					<span class="pill pill-dark">{levelLabel}</span>
 					<span class="pill">{unit.screens.length} 屏课件</span>
 					<span class="pill">{unit.facts.length} 条公开事实</span>
+					{historicalFactCount > 0 && <span class="pill">{historicalFactCount} 条历史版本记录</span>}
 				</div>
 				<StaleBanner version={unitBaseline} zh={true} />
 			</header>
@@ -315,7 +317,7 @@ const headExtras = `<script type="application/ld+json">${jsonLd}</script><script
 											<img src={IMAGE_MAP[f.imageKey].src} width={IMAGE_MAP[f.imageKey].width} height={IMAGE_MAP[f.imageKey].height} alt={`${f.id} 脱敏证据截图`} loading="lazy" decoding="async" style="max-width:260px;margin-top:8px;border:1px solid #cfd5e0" />
 										)}
 									</td>
-									<td>{SURFACE_LABEL_ZH[f.surface] || f.surface} · {f.version}<br /><span class="muted">{f.os.join("、")} · {f.verifiedAt}</span></td>
+									<td>{SURFACE_LABEL_ZH[f.surface] || f.surface} · {f.version}{f.historical && <><br /><span class="ev-tag ev-historical">历史版本</span></>}<br /><span class="muted">{f.os.join("、")} · {f.verifiedAt}</span></td>
 									<td class="fact-src">
 										<span class={`ev-tag ev-${f.evidenceType}`}>{EVIDENCE_LABEL_ZH[f.evidenceType] || f.evidenceType}</span>
 										<div class="src-path"><a class="src-ext-link" href={f.sourceUrl} target="_blank" rel="noopener">查看参考链接 ↗</a></div>

@@ -13,7 +13,6 @@ export const UNIT: CourseUnit = {
     "level": "A",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
-      "desktop-0.3.0-rc.5",
       "latest-prerelease-0.4.0-alpha.1",
       "desktop-0.4.0-rc.2",
       "latest-prerelease-0.4.1-alpha.1"
@@ -22,13 +21,13 @@ export const UNIT: CourseUnit = {
   "facts": [
     {
       "id": "F1",
-      "text": "在 Windows 桌面端点击窗口右上角 × 仅隐藏主窗口，Host 与后台进程继续运行；要停止进程需走应用菜单「退出」或托盘菜单「退出 DeepSeek Harness」。",
+      "text": "0.4.0-rc.2 实测：在 Windows 桌面端点击窗口右上角 × 仅隐藏主窗口，Host 与后台进程继续运行；要停止进程需走应用菜单「退出」或托盘菜单「退出 DeepSeek Harness」。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -38,13 +37,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F2",
-      "text": "Windows 隐藏窗口后托盘图标位于任务栏右下角 ^ 溢出面板内（未固定在任务栏直显区）；在托盘右键菜单点「打开 DeepSeek Harness」可唤回原窗口句柄。",
+      "text": "0.4.0-rc.2 实测：Windows 隐藏窗口后托盘图标位于任务栏右下角 ^ 溢出面板内（未固定在任务栏直显区）；右键点「打开 DeepSeek Harness」可唤回原窗口。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -54,13 +53,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F3",
-      "text": "桌面壳是 Electron 壳并随包携带运行时；本机安装包内 runtime/primary-runtime/runtime.json 实测记录 Node 24.22.3、pnpm 11.28.5、Python 3.12.14，使用应用本身不要求系统另装 Node.js 或 pnpm。",
+      "text": "桌面壳是 Electron 壳并随包携带运行时；本机 0.4.0-rc.2 安装包内 resources\\runtime\\primary-runtime\\runtime.json 记录 desktopVersion 0.4.0-rc.2、Node 24.22.3、pnpm 11.28.5、Python 3.12.14 以及随包 Python 包清单（numpy、pandas、python-docx、python-pptx、openpyxl、Pillow、pypdf 等），使用应用本身不要求系统另装 Node.js 或 pnpm。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -71,32 +70,32 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "桌面端与独立 CLI 共享 $DSH_HOME（默认 ~/.dsh）下的会话、设置、凭据、工作区和存储；可执行包、插件激活状态与锁文件彼此隔离。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200",
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1",
       "ref": "OFFICIAL_DESKTOP.paths.homeZh"
     },
     {
       "id": "F5",
-      "text": "桌面端 Host 绑定 127.0.0.1 并使用系统分配的随机端口，默认不与 npx Web 的 3080 端口冲突。",
+      "text": "桌面端 Host 绑定 127.0.0.1 并使用系统分配的端口，默认不与 npx Web 的 3080 或系统保留端口冲突；可通过 webserver.config.port patch 覆盖。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F6",
@@ -156,14 +155,14 @@ export const UNIT: CourseUnit = {
       "id": "F10",
       "text": "按官方卸载文档，标准卸载不删除 Harness 主目录 ~/.dsh（或自定义 DSH_HOME），会话、设置和凭据保留；文档称 Windows 卸载器通常会删除应用数据目录与更新缓存，本次未在主力机执行卸载实测，目录残留以目标环境为准。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -171,14 +170,14 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "卸载前若安装过终端 dsh 命令，先在应用菜单「管理 dsh 命令...」中移除，再完全退出应用；只关闭窗口不会退出后台进程。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -186,14 +185,14 @@ export const UNIT: CourseUnit = {
       "id": "F12",
       "text": "官方卸载指南的彻底清理脚本会永久删除默认 ~/.dsh（含会话、凭据、设置、插件、缓存与共享 CLI 状态）及桌面端数据/缓存目录，不进回收站；自定义 DSH_HOME 需单独核查备份。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/desktop-uninstall-cleanup.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "sourcePath": "docs/user/guide/desktop-uninstall-cleanup.zh.md",
       "blobSha": "461cfeb55477f2472cef4c563003dd8cbcc24f90"
     },
@@ -201,26 +200,26 @@ export const UNIT: CourseUnit = {
       "id": "F13",
       "text": "打包应用启动后异步检查更新（常规约 10 分钟间隔加随机抖动），自动检查不弹窗也不下载安装包；用户确认后才下载与安装重启，安装重启前会提示将中断的运行中任务。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
-      "blobSha": "cd084c84a9ad9cbeeb0ad252e7539eee8c37a200"
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     },
     {
       "id": "F14",
-      "text": "桌面端启动后由 electron-updater 按 app-update.yml 中的 generic 源（https://download.deepseek.com/dsh-desk/feeds/win-x64/）检查更新，本机配置文件记录 channel: stable；用户确认后才下载与安装重启。",
+      "text": "桌面端启动后由 electron-updater 按 app-update.yml 中的 generic 源（https://download.deepseek.com/dsh-desk/feeds/win-x64/）检查更新，本机 0.4.0-rc.2 配置文件记录 channel: stable 与 publisherName；用户确认后才下载与安装重启。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -229,59 +228,59 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F15",
-      "text": "凭据文件（默认 $DSH_HOME/.credentials.yaml）无效时恢复框提供「重置并重启」「显示凭据文件」「获取诊断报告」「退出」；重置会把原文件改名为 .bak-<时间戳> 后以空凭据重启，会话与插件状态保留，但 .bak 文件仍含旧凭据。",
+      "text": "凭据文件（默认 $DSH_HOME/.credentials.yaml）被拒绝时 Host 停止启动，恢复框按序显示「重置并重启」「显示凭据文件」「获取诊断报告」「退出」，默认按钮为「重置并重启」；没有单独的「重启」或插件操作。「显示凭据文件」在文件管理器中定位文档并保持对话框打开；「重置并重启」先弹出默认「取消」的确认框，确认并等 Host 关闭后把文档在原目录改名为 <name>.bak-<时间戳>（重名时追加序号），再以空凭据重启：会话、任务、设置与插件状态保留，备份文件保留全部旧凭据需自行删除；没有其他凭据来源时进入欢迎页并提示一次凭据已重置。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md",
       "sourcePath": "apps/desktop/docs/diagnostics/README.zh.md",
-      "blobSha": "c593e5bdd8ec2ff406b936d89cfeb8d7d02a0fd1"
+      "blobSha": "2ac00118cebcd9b8ae52f984653f301caaf0f550"
     },
     {
       "id": "F16",
-      "text": "致命错误恢复框中「禁用第三方插件、备份 profile patch 并重启」会把 cordis.patch.yml 改名为 .bak-时间戳 后新建空 patch，已安装包保留。",
+      "text": "致命错误恢复框中「禁用第三方插件、备份 profile patch 并重启」把 profile 的 cordis.patch.yml 重命名为 cordis.patch.yml.bak-<时间戳>（重名时追加序号），下次启动创建空 patch；已安装包与已有备份保留，home 级 patch 不变。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md",
       "sourcePath": "apps/desktop/docs/diagnostics/README.zh.md",
-      "blobSha": "c593e5bdd8ec2ff406b936d89cfeb8d7d02a0fd1"
+      "blobSha": "2ac00118cebcd9b8ae52f984653f301caaf0f550"
     },
     {
       "id": "F17",
-      "text": "诊断报告文件形如 crash-<UTC时间>-<source>.log，日志目录只保留最新 10 份，含最多 64 KiB Host stderr 尾部，可能含插件输出，分享前需检查敏感信息。",
+      "text": "诊断报告文件形如 crash-<UTC时间>-<source>.log，日志目录只保留最新 10 份；原生弹窗详情最多 1,200 个 UTF-16 代码单元与八行诊断，Host 错误诊断只保留 stderr 最后 64 Ki 个字符；启动失败时 Host 消息是启动报告第一行，后面跟各失败条目报错（required 条目排最后，例如凭据文件权限问题给出 chmod 600 提示）；可能含插件输出，分享前需检查敏感信息。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-24",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/docs/diagnostics/README.zh.md",
       "sourcePath": "apps/desktop/docs/diagnostics/README.zh.md",
-      "blobSha": "c593e5bdd8ec2ff406b936d89cfeb8d7d02a0fd1"
+      "blobSha": "2ac00118cebcd9b8ae52f984653f301caaf0f550"
     },
     {
       "id": "F18",
       "text": "日志目录在 Windows 为 %APPDATA%\\@deepseek-ai\\dsh-desktop\\logs，macOS 为 ~/Library/Logs/DeepSeek Harness；壳配置与桌面数据目录分别在 %APPDATA%\\@deepseek-ai\\dsh-desktop 和 ~/Library/Application Support/@deepseek-ai/dsh-desktop。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/docs/diagnostics/README.zh.md",
       "sourcePath": "apps/desktop/docs/diagnostics/README.zh.md",
@@ -290,13 +289,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F19",
-      "text": "应用菜单「关于 DeepSeek Harness」弹窗标题为 DeepSeek Harness，正文仅显示「版本 V0.3.0-rc.5」（大写 V），不单独显示内核版本号，底部为「确定」按钮。",
+      "text": "0.4.0-rc.2 实机截图：应用菜单「关于 DeepSeek Harness」弹出窗口内对话框，标题为 DeepSeek Harness，正文仅显示「版本 V0.4.0-rc.2」（大写 V），不单独显示内核版本号，底部为黑色「确定」按钮，右上角带关闭 ×。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -306,13 +305,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F20",
-      "text": "设置「通用设置」底部「版本与更新」卡片的渠道下拉显示「正式版」，版本行显示「当前版本：0.3.0-rc.5」（中文冒号、无 V 前缀）；展开下拉仅见「正式版」与「开发版」两项，当前勾选「正式版」。",
+      "text": "0.4.0-rc.2 实机截图：设置「通用设置」底部「版本与更新」卡片的渠道下拉显示「正式版」，说明文字为「正式版适合日常使用；开发版可提前体验新功能，但可能不稳定。」，版本行显示「当前版本：0.4.0-rc.2」（中文冒号、无 V 前缀）；展开下拉仅见「正式版」与「开发版」两项，当前勾选「正式版」。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -322,13 +321,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F21",
-      "text": "连点五次当前版本号弹出的对话框标题为「切换到每日构建更新渠道？」，正文列出崩溃、功能异常、会话或本地数据不兼容等风险并提醒先备份重要数据，按钮为「取消」与「切换到每日构建」；本次实测点击「取消」后渠道保持「正式版」（关闭前后区域截图逐像素一致）。",
+      "text": "0.4.0-rc.2 实机截图：连点五次当前版本号弹出的对话框标题为「切换到每日构建更新渠道？」，正文提示每日构建包含未经充分验证的改动，可能出现崩溃、功能异常以及会话或本地数据与其他版本不兼容的情况，建议先备份重要数据再切换；按钮为「取消」与「切换到每日构建」，本次点「取消」后渠道保持「正式版」。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -338,13 +337,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F22",
-      "text": "应用菜单「管理 dsh 命令...」弹出的对话框标题为「将 Desktop 命令添加到终端。」，正文标签写「Desktop 命令」，显示启动器绝对路径 <安装目录>\\resources\\runtime\\cli\\bin\\dsh.cmd，按钮为「安装」与「取消」；本机安装在自定义目录 D:\\Program Files\\DeepSeek Harness，故路径随安装位置变化。",
+      "text": "0.4.0-rc.2 实机截图：应用菜单「管理 dsh 命令...」弹出的对话框标题为「将 dsh 命令添加到终端。」，正文以「安装位置：」标出启动器绝对路径 <安装目录>\\resources\\runtime\\cli\\bin\\dsh.cmd，按钮为黑色「安装」与灰色「取消」；本机安装在自定义目录 D:\\Program Files\\DeepSeek Harness，故路径随安装位置变化。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -354,26 +353,26 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F23",
-      "text": "Windows 安装终端命令的机制是运行随包脚本 resources\\runtime\\cli\\command-path.ps1，把 <安装目录>\\resources\\runtime\\cli\\bin 目录写入注册表 HKCU\\Environment 的用户 Path 最前面，并用注册表键记录目录归属；移除时按归属清理，不覆盖非本程序管理的目录。本次仅静态核对脚本源码，未点击安装。",
+      "text": "Windows 安装终端命令的机制是运行随包脚本 resources\\runtime\\cli\\command-path.ps1，把 <安装目录>\\resources\\runtime\\cli\\bin 目录写入注册表 HKCU\\Environment 的用户 Path，并用注册表键记录目录归属；移除时按归属清理，不覆盖非本程序管理的目录。0.4.0-rc.2 的脚本另带互斥锁与 PATH 指纹校验（确认后 PATH 再变会以 ESTALE 拒绝）。本次仅静态核对脚本源码，未点击安装，当前用户 Path 中也未包含该目录。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "evidencePath": "deliverables/guide-evidence/install/desktop-app/verification-log.md"
     },
     {
       "id": "F24",
-      "text": "应用菜单自上而下为「关于 DeepSeek Harness」「设置...」（标注 Ctrl+逗号）、「检查更新...」「管理 dsh 命令...」「开发者工具」（标注 Ctrl+Shift+I）与「退出」，其中「退出」菜单项旁未显示快捷键文字。",
+      "text": "0.4.0-rc.2 实机截图：应用菜单自上而下为「关于 DeepSeek Harness」「设置...」（标注 Ctrl+逗号）、「检查更新...」「管理 dsh 命令...」「开发者工具」（标注 Ctrl+Shift+I）与「退出」，其中「退出」菜单项旁未显示快捷键文字。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -383,13 +382,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F25",
-      "text": "在无运行中任务的状态下，从托盘菜单点击「退出 DeepSeek Harness」未弹出确认框，DeepSeek Harness.exe 进程数从 6 变为 0；退出后 ~/.dsh（10 个顶层条目）与 %APPDATA%\\@deepseek-ai\\dsh-desktop（26 个顶层条目）原样保留。官方文档另说明有运行中任务或定时提醒时才会弹退出确认框。",
+      "text": "0.4.0-rc.2 实测：在无运行中任务的状态下，从托盘菜单点击「退出 DeepSeek Harness」未弹出确认框，DeepSeek Harness.exe 进程数从 6 变为 0；退出后 ~/.dsh（11 个顶层条目）与 %APPDATA%\\@deepseek-ai\\dsh-desktop（26 个顶层条目）原样保留。官方文档另说明有运行中任务或定时提醒时才会弹退出确认框。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -399,13 +398,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F26",
-      "text": "在已清理工作区的实机上点击窗口右上角 × 后，主窗口句柄 IsWindowVisible 变为 0，而 DeepSeek Harness.exe 的 6 个进程全部继续运行；%APPDATA%\\@deepseek-ai\\dsh-desktop 下存在 background-close-confirmed 标记文件。",
+      "text": "0.4.0-rc.2 实测：点击窗口右上角 × 后主窗口隐藏（IsWindowVisible 变为 0），而 DeepSeek Harness.exe 的 6 个进程全部继续运行；%APPDATA%\\@deepseek-ai\\dsh-desktop 下存在 background-close-confirmed 标记文件。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -414,13 +413,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F27",
-      "text": "0.3.0-rc.5 实机截图：主界面顶部有「应用」「编辑」菜单；左侧含「新会话」「插件」「自动化任务」「更多」与工作区列表；会话顶部有模式下拉（当时显示「标准模式」）与「对话」「轨迹」标签；输入区含「+」、权限下拉（显示「工作区内修改」）、模型选择器与语音按钮，占位提示含 / 调用指令与 @ 文件或对话；底部状态栏显示轮次步数、tok/s、token 与缓存命中率（单次会话读数，非固定性能指标）。0.4.1-alpha.1 起内置会话模式改为智能体、聊天、传统三张卡片，新任务默认智能体模式。",
+      "text": "0.4.0-rc.2 实机截图：主界面顶部有「应用」「编辑」菜单；左侧含「新会话」「插件」「自动化任务」「更多」与工作区列表；会话标题旁显示当前模式（截图为「标准模式」），下方有「对话」「轨迹」标签；输入区含「+」、权限下拉（显示「工作区内修改」）、模型选择器、麦克风与发送按钮，占位提示为「发消息或创建任务，/ 调用指令，@ 文件或对话」；底部状态栏显示轮次步数、tok/s、token 与缓存命中率（单次会话读数，非固定性能指标）。0.4.0-rc.2 的模式下拉仍为五项；0.4.1-alpha.1 官方文档改为智能体、聊天、传统三种内置模式。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
@@ -430,13 +429,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F28",
-      "text": "插件页有「已安装」「发现」「连接器」三个标签及「刷新」「+ 添加插件」按钮；「已安装」页的内置插件配置列出子智能体、网页搜索与获取、Agent 循环、终端、自动电脑操作五项；实验性插件区「自定义插件索引」开关说明写明开启后在插件页添加「发现」标签页，本机该开关处于开启状态。",
+      "text": "0.4.0-rc.2 实机截图：插件页顶部为「我的」「发现」两个标签，右侧有「刷新」与「+ 添加插件」按钮；「我的」页左侧内置插件列出子智能体、网页搜索与获取、Agent 循环、终端、自动电脑操作五项，连接器分组列出飞书、企业微信、钉钉、腾讯会议、Notion、腾讯文档等，实验性分组含语音输入、语音朗读、自定义插件索引；选中「自定义插件索引」时右侧显示 v0.4.0-rc.2 实验性标记、说明与「停用插件」按钮。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "screenshot",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
@@ -446,13 +445,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F29",
-      "text": "插件页「发现」标签在未添加任何索引源时显示「还没有插件索引」与「添加一个插件索引，即可在这里浏览和安装其中的插件」提示，中央按钮为「+ 添加索引源」；添加来源后顶部左侧出现来源下拉与搜索框，右侧排序默认显示「默认顺序」。",
+      "text": "0.4.0-rc.2 实机截图：插件页「发现」标签在未添加任何索引源时显示「还没有插件索引」与「添加一个插件索引，即可在这里浏览和安装其中的插件」提示，中央按钮为「+ 添加索引源」；添加来源后顶部左侧出现来源下拉与「搜索插件」搜索框，右侧排序默认显示「默认顺序」。",
       "surface": "desktop",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "win-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/plugin-market.zh.md",
       "sourcePath": "docs/user/guide/plugin-market.zh.md",
@@ -462,13 +461,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F30",
-      "text": "2026-12-25 实机向「发现」页分别添加 https://www.agidsh.com/index.json 与 https://www.agidsh.com/top-rank.json（两者均直接 200 返回、无重定向），桌面端均拒绝加载并在列表区显示红字「此索引的格式无效」（附「重试」按钮）；来源弹窗内对应条目下给出 $.metadata.sortKeys.stars must be an object 校验错误。",
+      "text": "2026-12-31 实机向「发现」页添加 https://www.agidsh.com/index.json 后，客户端拒绝加载并在列表区显示红字「此索引的格式无效」（右侧附「重试」按钮）；「索引源」对话框内该条下方以红字给出 https://www.agidsh.com/index.json: $.metadata.sortKeys.stars must be an object 校验错误。",
       "surface": "index-service",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.0-rc.2",
       "os": [
         "cross"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://www.agidsh.com/index.json",
       "evidencePath": "deliverables/guide-evidence/plugins/index-source/verification-log.md",
@@ -529,6 +528,38 @@ export const UNIT: CourseUnit = {
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
       "sourcePath": "apps/desktop/README.zh.md",
       "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
+    },
+    {
+      "id": "F35",
+      "text": "快捷键与顶栏：F12（多媒体键盘 Fn+F12）、macOS Command+Option+I、Windows 与 Linux Ctrl+Shift+I 切换当前聚焦页面的 DevTools，打包版本同样支持；Windows 与 Linux 共用 40 DIP 顶栏，侧栏开关旁的「应用」「编辑」菜单在工作区加载后显示，「应用」含关于、设置、检查更新、开发者工具与退出（Windows 另有管理 dsh 命令），Linux 使用自绘窗口按钮。",
+      "surface": "desktop",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
+      "sourcePath": "apps/desktop/README.zh.md",
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
+    },
+    {
+      "id": "F36",
+      "text": "Windows 安装版把安装目录经 DSH_DESKTOP_INSTALLATION_DIRECTORY 传给 Host，desktop profile 据此配置 Workspace 控制器：在该目录或其子目录添加工作区，或把这样的文件夹加入工作区时，界面先询问「仍要添加」还是「重新选择」；macOS、Linux 与开发运行不传该目录。",
+      "surface": "desktop",
+      "version": "0.4.1-alpha.1",
+      "os": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "verifiedAt": "2026-12-31",
+      "evidenceType": "official-doc",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/apps/desktop/README.zh.md",
+      "sourcePath": "apps/desktop/README.zh.md",
+      "blobSha": "4012ef2f2130d20c1c89e889ee4fa508b7507fe1"
     }
   ],
   "quickFacts": [
@@ -571,7 +602,7 @@ export const UNIT: CourseUnit = {
       "id": "close-vs-quit",
       "heading": "关窗口、退出进程和卸载的区别",
       "conclusionZh": "关闭窗口只收起界面，应用菜单或托盘菜单里的退出才结束桌面端进程。",
-      "appliesLine": "适用：桌面客户端 desktop · 版本 0.3.0-rc.5 · Windows 10+ 实机核对（2026-12-25）",
+      "appliesLine": "适用：桌面客户端 desktop · 0.4.0-rc.2 实机核对（2026-12-31）与 0.4.1-alpha.1 官方 README",
       "steps": [
         "打开桌面端后点击右上角 ×（对应菜单行为是隐藏窗口）。",
         "在任务栏右下角点开 ^ 溢出面板，确认 DeepSeek 鲸鱼图标仍在运行，且任务未中断。",
@@ -608,7 +639,7 @@ export const UNIT: CourseUnit = {
       "id": "desktop-vs-cli-web",
       "heading": "桌面客户端与命令行、Web 服务的组件关系",
       "conclusionZh": "桌面客户端是在 Electron 壳里运行的 DSH 应用，与独立命令行和 Web 服务共享部分数据但各自管理运行包。",
-      "appliesLine": "适用：桌面客户端与 CLI 对照 · 版本 0.3.0-rc.5 · 跨产品面（surface 分别标注）",
+      "appliesLine": "适用：桌面客户端与 CLI 对照 · 版本 0.4.0-rc.2 · 跨产品面（surface 分别标注）",
       "steps": [
         "确认桌面壳角色：窗口只是 Electron 界面，真正的 Host 在后台运行。",
         "区分入口：桌面端从安装包启动并绑定随机端口；独立 Web 服务通过 npx 启动并默认使用 3080 端口。",
@@ -655,22 +686,22 @@ export const UNIT: CourseUnit = {
       "id": "ui-overview",
       "heading": "主界面与插件页区域功能及首次配置顺序",
       "conclusionZh": "主界面由顶部菜单、左侧工作区、会话视图、输入区和底部状态栏组成，插件入口在左侧栏。",
-      "appliesLine": "适用：界面功能导览 · 实机截图于 2026-12-25（头像、昵称与工作区名已脱敏模糊处理）",
+      "appliesLine": "适用：界面功能导览 · 0.4.0-rc.2 实机截图于 2026-12-31（头像、昵称与工作区名已脱敏模糊处理）",
       "steps": [
         "先确认左侧工作区：在「工作区」列表选择要使用的目录，或点「新会话」在当前工作区开新会话。",
-        "在会话顶部确认模式下拉（0.3.0-rc.5 截图显示「标准模式」；0.4.1-alpha.1 起内置模式改为智能体、聊天、传统三张卡片，新任务默认智能体模式），需要回看调用过程时切换「轨迹」标签。",
+        "在会话标题旁确认当前模式（截图显示「标准模式」；0.4.0-rc.2 模式下拉仍为五项，0.4.1-alpha.1 官方文档改为智能体、聊天、传统三张卡片），需要回看调用过程时切换「轨迹」标签。",
         "发送任务前检查输入区权限范围下拉（实机为「工作区内修改」）与右侧模型选择器。",
-        "进入「插件」页核对三个标签「已安装」「发现」「连接器」；「自定义插件索引」开关控制是否出现「发现」标签。"
+        "进入「插件」页核对「我的」「发现」两个标签；「我的」页实验性分组里的「自定义插件索引」开关控制是否出现「发现」标签。"
       ],
       "commands": [],
       "images": [
         {
           "imageKey": "main-window",
-          "alt": "脱敏后的 0.3.0-rc.5 主界面完整截图：左侧导航、标准模式下拉、对话轨迹标签、输入区与底部状态栏"
+          "alt": "脱敏后的 0.4.0-rc.2 主界面完整截图：左侧导航、标准模式、对话轨迹标签、输入区与底部状态栏"
         },
         {
           "imageKey": "plugins-installed",
-          "alt": "插件页已安装标签截图：内置插件配置五项与实验性插件开关"
+          "alt": "插件页「我的」标签截图：自定义插件索引详情与停用插件按钮"
         },
         {
           "imageKey": "discover-empty",
@@ -686,14 +717,15 @@ export const UNIT: CourseUnit = {
         "F27",
         "F28",
         "F29",
-        "F30"
+        "F30",
+        "F35"
       ]
     },
     {
       "id": "shared-dsh-home",
       "heading": "数据目录位置与桌面、CLI 共享边界",
       "conclusionZh": "桌面端和独立 CLI 默认读写同一个 ~/.dsh 主目录，但各自保留插件启用状态与运行包。",
-      "appliesLine": "适用：数据目录与共享范围 · 桌面 0.3.0-rc.5 + 独立 CLI",
+      "appliesLine": "适用：数据目录与共享范围 · 桌面 0.4.0-rc.2 + 独立 CLI",
       "steps": [
         "确认主目录位置：未设置环境变量 DSH_HOME 时为 ~/.dsh（Windows 本机为 C:\\Users\\<用户名>\\.dsh，正文中统一记作 ~/.dsh）。",
         "在 ~/.dsh 下查看 sessions、profiles 等目录（不要打开或外发 .credentials.yaml 的内容）。",
@@ -717,10 +749,10 @@ export const UNIT: CourseUnit = {
       "id": "runtime-and-cli",
       "heading": "内置运行时版本与终端 dsh 命令注册",
       "conclusionZh": "桌面端自带 Node、pnpm 与 Python 运行时；注册终端命令只是把随包 cli\\bin 目录加进用户 PATH。",
-      "appliesLine": "适用：内置运行时与 Windows 终端命令 · 0.3.0-rc.5 本机脚本与弹窗核对",
+      "appliesLine": "适用：内置运行时与 Windows 终端命令 · 0.4.0-rc.2 本机脚本与弹窗核对",
       "steps": [
         "打开应用菜单「管理 dsh 命令...」，弹窗标题显示「将 Desktop 命令添加到终端。」。",
-        "在弹窗核对「Desktop 命令」后的路径：即当前安装目录下的 resources\\runtime\\cli\\bin\\dsh.cmd。",
+        "在弹窗核对「安装位置：」后的路径：即当前安装目录下的 resources\\runtime\\cli\\bin\\dsh.cmd。",
         "如不需要终端命令，点「取消」或右上角 × 关闭弹窗；如需命令再点「安装」。"
       ],
       "commands": [
@@ -730,7 +762,7 @@ export const UNIT: CourseUnit = {
       "images": [
         {
           "imageKey": "dsh-command-dialog",
-          "alt": "将 Desktop 命令添加到终端对话框显示 dsh.cmd 路径以及安装和取消按钮"
+          "alt": "将 dsh 命令添加到终端对话框显示安装位置 dsh.cmd 路径以及安装和取消按钮"
         }
       ],
       "boundaries": [
@@ -748,7 +780,7 @@ export const UNIT: CourseUnit = {
       "id": "background-process",
       "heading": "后台运行状态与进程驻留验证",
       "conclusionZh": "窗口隐藏后 Host 仍在后台驻留；本机实测隐藏窗口期间 6 个桌面进程持续存活。",
-      "appliesLine": "适用：后台驻留验证 · Windows 0.3.0-rc.5 实机窗口句柄与进程计数核对",
+      "appliesLine": "适用：后台驻留验证 · Windows 0.4.0-rc.2 实机窗口句柄与进程计数核对",
       "steps": [
         "点击窗口右上角 × 隐藏窗口，确认桌面看不到 DeepSeek Harness 主窗口。",
         "在 PowerShell 执行进程计数命令，本机实测窗口隐藏后仍返回 6 个同名进程。",
@@ -805,16 +837,17 @@ export const UNIT: CourseUnit = {
       "conclusionZh": "遇到恢复对话框时优先用备份和诊断按钮，不要直接删除主目录或整个配置目录。",
       "appliesLine": "适用：恢复对话框与日志位置 · 官方诊断指南固定 commit 核对",
       "steps": [
-        "先读弹窗给出的文件路径与错误类别，区分凭据无效、端口占用与插件启动失败。",
-        "凭据无效时可点「显示凭据文件」核对位置，或选「重置并重启」生成 .bak-时间戳 备份后重填密钥。",
-        "插件导致起不来时选「禁用第三方插件、备份 profile patch 并重启」，已安装的包文件仍保留。",
-        "需要反馈问题时点「获取诊断报告」，到日志目录取最新的 crash-*.log 并先检查敏感内容。"
+        "先读弹窗给出的文件路径与错误类别，区分凭据文件被拒、端口占用与插件启动失败。",
+        "凭据文件被拒时恢复框按序为「重置并重启」「显示凭据文件」「获取诊断报告」「退出」，默认按钮是「重置并重启」；没有单独的重启按钮。",
+        "「重置并重启」先弹默认「取消」的确认框，确认后把凭据文件改名为 <name>.bak-<时间戳>（同目录、重名追加序号）并以空凭据重启，会话、任务、设置与插件状态不变；备份文件仍含旧凭据，确认不再回退后自行删除。",
+        "插件导致起不来时选「禁用第三方插件、备份 profile patch 并重启」：把 profile 的 cordis.patch.yml 改名为 cordis.patch.yml.bak-<时间戳> 并在下次启动创建空 patch，已安装包与备份保留，home 级 patch 不变。",
+        "需要反馈问题时点「获取诊断报告」，到日志目录取最新的 crash-*.log 并先检查敏感内容（弹窗最多 1,200 个 UTF-16 代码单元与八行诊断，Host stderr 仅留最后 64 Ki 字符）。"
       ],
       "commands": [],
       "images": [],
       "boundaries": [
         "重置凭据生成的 .bak 文件仍包含旧密钥，确认不再回退后自行处理。",
-        "EADDRINUSE 端口占用类恢复提示是退出占用进程，不是禁用插件按钮。",
+        "凭据被拒时没有插件操作按钮，因为文档不变时重启只会同样失败；修正文件后可点「退出」再重新打开应用。",
         "诊断日志只保留最新 10 份，可能包含第三方插件 stderr 输出。"
       ],
       "factRefs": [
@@ -829,10 +862,10 @@ export const UNIT: CourseUnit = {
       "id": "updates-versions",
       "heading": "应用内更新机制、更新渠道与版本号核对",
       "conclusionZh": "核对桌面端版本要分开看安装包版本、关于弹窗版本、设置当前版本和 GitHub 标签。",
-      "appliesLine": "适用：版本核对与更新渠道 · 本机 0.3.0-rc.5 实测与 2026-12-31 官网 0.4.0-rc.2 安装包",
+      "appliesLine": "适用：版本核对与更新渠道 · 本机 0.4.0-rc.2 实测与 2026-12-31 官网安装包",
       "steps": [
-        "在应用菜单点「关于 DeepSeek Harness」，核对弹窗里的版本号（0.3.0-rc.5 截图显示「版本 V0.3.0-rc.5」；2026-12-31 官网安装包已到 0.4.0-rc.2）。",
-        "在应用菜单点「设置...」进入「通用设置」，滚动到「版本与更新」核对「当前版本」与更新渠道（0.3.0-rc.5 截图显示「当前版本：0.3.0-rc.5」）。",
+        "在应用菜单点「关于 DeepSeek Harness」，核对弹窗里的版本号（0.4.0-rc.2 实测为窗口内对话框，标题 DeepSeek Harness，正文「版本 V0.4.0-rc.2」，底部「确定」）。",
+        "在应用菜单点「设置...」进入「通用设置」，滚动到「版本与更新」核对「当前版本」与更新渠道（0.4.0-rc.2 显示「当前版本：0.4.0-rc.2」，渠道「正式版」）。",
         "需要手动查更新时回到「应用」菜单点「检查更新...」（自动检查只查询不下载安装包）。",
         "不要随意连点五次当前版本号；如弹出「切换到每日构建更新渠道？」提示，确认了解风险才决定是否继续。"
       ],
@@ -840,11 +873,11 @@ export const UNIT: CourseUnit = {
       "images": [
         {
           "imageKey": "about-dialog",
-          "alt": "关于弹窗显示版本 V0.3.0-rc.5"
+          "alt": "关于弹窗显示版本 V0.4.0-rc.2"
         },
         {
           "imageKey": "update-card",
-          "alt": "版本与更新卡片显示更新渠道正式版与当前版本 0.3.0-rc.5"
+          "alt": "版本与更新卡片显示更新渠道正式版与当前版本 0.4.0-rc.2"
         },
         {
           "imageKey": "update-dropdown",
@@ -856,7 +889,7 @@ export const UNIT: CourseUnit = {
         }
       ],
       "boundaries": [
-        "关于弹窗写「版本 V0.3.0-rc.5」，设置里写「当前版本：0.3.0-rc.5」，前缀格式不同但版本数值一致。",
+        "关于弹窗写「版本 V0.4.0-rc.2」，设置里写「当前版本：0.4.0-rc.2」，前缀格式不同但版本数值一致。",
         "界面中文叫「正式版 / 开发版 / 每日构建」，对应官方文档的 stable / develop / nightly 概念。",
         "切换更新渠道不会自动降级已安装版本；GitHub 预发布标签不代表桌面稳定包已带该改动。"
       ],
@@ -866,7 +899,8 @@ export const UNIT: CourseUnit = {
         "F19",
         "F20",
         "F21",
-        "F24"
+        "F24",
+        "F33"
       ]
     },
     {
@@ -1188,8 +1222,8 @@ export const UNIT: CourseUnit = {
             "id": "h1",
             "n": 1,
             "label": "应用菜单",
-            "x": 10.5,
-            "y": 2.8,
+            "x": 2.5,
+            "y": 2.5,
             "text": "左上角「应用」「编辑」菜单集中放置关于、设置、检查更新、管理 dsh 命令与退出入口（实机菜单原文见图）。",
             "factRef": "F24"
           },
@@ -1197,8 +1231,8 @@ export const UNIT: CourseUnit = {
             "id": "h2",
             "n": 2,
             "label": "左侧主导航",
-            "x": 14,
-            "y": 22,
+            "x": 4,
+            "y": 20,
             "text": "「新会话」「插件」「自动化任务」「更多」：插件管理与实验性开关从「插件」进入。",
             "factRef": "F28"
           },
@@ -1206,8 +1240,8 @@ export const UNIT: CourseUnit = {
             "id": "h3",
             "n": 3,
             "label": "工作区列表",
-            "x": 15,
-            "y": 38,
+            "x": 3,
+            "y": 33.5,
             "text": "「工作区」下列出本机目录工作区与会话（左侧名称区已脱敏模糊）；桌面端与 CLI 共享工作区记录。",
             "factRef": "F4"
           },
@@ -1215,17 +1249,17 @@ export const UNIT: CourseUnit = {
             "id": "h4",
             "n": 4,
             "label": "运行模式",
-            "x": 38.5,
-            "y": 6.8,
-            "text": "0.3.0-rc.5 截图的会话顶部「标准模式」下拉（位于窗口顶部标题栏下方）当时控制 Agent 运行方式；0.4.1-alpha.1 起改为智能体、聊天、传统三种内置模式，默认智能体模式。",
+            "x": 30,
+            "y": 8,
+            "text": "会话标题旁的「标准模式」下拉（位于窗口顶部）在 0.4.0-rc.2 仍控制 Agent 运行方式；0.4.1-alpha.1 官方文档改为智能体、聊天、传统三种内置模式，默认智能体模式。",
             "factRef": "F27"
           },
           {
             "id": "h5",
             "n": 5,
             "label": "对话与轨迹",
-            "x": 30,
-            "y": 11.2,
+            "x": 26,
+            "y": 11.8,
             "text": "会话顶部「对话」与「轨迹」标签：前者看消息流，后者看执行轨迹明细。",
             "factRef": "F27"
           },
@@ -1233,9 +1267,9 @@ export const UNIT: CourseUnit = {
             "id": "h6",
             "n": 6,
             "label": "权限与模型",
-            "x": 38.5,
-            "y": 94.5,
-            "text": "底部输入区左下有权限范围下拉（实机显示「工作区内修改」，点位即此处），右侧为模型选择器与发送按钮；底部 tok/s 与缓存命中为单次会话读数。",
+            "x": 38,
+            "y": 93,
+            "text": "底部输入区左下有权限范围下拉（实机显示「工作区内修改」，点位即此处），右侧为模型选择器、麦克风与发送按钮；底部 tok/s 与缓存命中为单次会话读数。",
             "factRef": "F27"
           }
         ]
@@ -1664,7 +1698,7 @@ export const UNIT: CourseUnit = {
               {
                 "label": "先点「显示凭据文件」或「获取诊断报告」核对路径与原因",
                 "correct": true,
-                "explain": "不丢会话与插件状态；如需重置，「重置并重启」也会先把原文件改名 .bak-<时间戳> 备份。"
+                "explain": "不丢会话与插件状态；恢复框按序是「重置并重启」「显示凭据文件」「获取诊断报告」「退出」，默认「重置并重启」，重置先弹默认「取消」的确认框，再把凭据文件改名 <name>.bak-<时间戳>。"
               },
               {
                 "label": "直接删除整个 ~/.dsh 目录后重启",
@@ -1682,7 +1716,7 @@ export const UNIT: CourseUnit = {
               {
                 "label": "选「禁用第三方插件、备份 profile patch 并重启」",
                 "correct": true,
-                "explain": "会把 cordis.patch.yml 改名 .bak 后新建空 patch，已安装包保留，之后可逐个排查插件。"
+                "explain": "会把 profile 的 cordis.patch.yml 改名为 cordis.patch.yml.bak-<时间戳>，下次启动新建空 patch，已安装包与 home 级 patch 保留。"
               },
               {
                 "label": "直接运行官方彻底清理脚本",
@@ -1733,14 +1767,14 @@ export const UNIT: CourseUnit = {
         "questions": [
           {
             "id": "q-s10-1",
-            "prompt": "关于弹窗写「版本 V0.3.0-rc.5」，设置里写「当前版本：0.3.0-rc.5」，两者是什么关系？",
+            "prompt": "关于弹窗写「版本 V0.4.0-rc.2」，设置里写「当前版本：0.4.0-rc.2」，两者是什么关系？",
             "options": [
-              "两处版本数值同为 0.3.0-rc.5，只是大小写 V 与冒号格式不同",
+              "两处版本数值同为 0.4.0-rc.2，只是大小写 V 与冒号格式不同",
               "设置页内核版本比桌面壳旧了一个小版本",
               "说明应用被降级过"
             ],
             "correctIndex": 0,
-            "explanation": "本次实机两个位置均为 0.3.0-rc.5，只是文案前缀格式不同。",
+            "explanation": "本次 0.4.0-rc.2 实机两个位置均为 0.4.0-rc.2，只是文案前缀格式不同；Windows 与 Linux 的关于为窗口内对话框，macOS 为原生面板。",
             "factId": "F20"
           },
           {
@@ -1894,7 +1928,7 @@ export const UNIT: CourseUnit = {
     {
       "symptom": "启动弹凭据文件无效恢复框 / .credentials.yaml 报错（D03）",
       "cause": "默认凭据文件校验失败，Host 拒绝继续启动并给出恢复选项。",
-      "firstStep": "先点「显示凭据文件」核对位置；需要重置时用「重置并重启」生成 .bak-<时间戳> 备份后再填密钥。",
+      "firstStep": "先点「显示凭据文件」核对位置；需要重置时点「重置并重启」并在确认框确认，生成 <name>.bak-<时间戳> 备份后再填密钥。",
       "troubleHref": "https://www.agidsh.com/troubleshooting/#desktop-official",
       "factRefs": [
         "F15",
@@ -1963,7 +1997,7 @@ export const UNIT: CourseUnit = {
   "faq": [
     {
       "question": "关于面板显示的版本号是多少？有没有单独的内核版本号？",
-      "answer": "本机 0.3.0-rc.5 的「关于 DeepSeek Harness」弹窗只显示「版本 V0.3.0-rc.5」，未单列内核版本；内置运行时的 Node/pnpm/Python 精确版本可在安装目录 resources\\runtime\\primary-runtime\\runtime.json 核对。2026-12-31 官网安装包已更新到 0.4.0-rc.2。",
+      "answer": "本机 0.4.0-rc.2 的「关于 DeepSeek Harness」对话框只显示「版本 V0.4.0-rc.2」，未单列内核版本；内置运行时的 Node/pnpm/Python 精确版本可在安装目录 resources\\runtime\\primary-runtime\\runtime.json 核对。0.4.0-rc.2 在 Windows 上关于为窗口内对话框，macOS 为带应用图标的原生面板。",
       "factRefs": [
         "F3",
         "F19"

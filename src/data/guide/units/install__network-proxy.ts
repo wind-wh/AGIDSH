@@ -9,7 +9,7 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/install/network-proxy/",
     "title": "网络代理环境变量配置与直连边界",
     "titleTag": "DeepSeek Harness 网络代理环境变量配置与直连排查 - AGIDSH",
-    "description": "对照官方网络代理文档与 0.3.0-rc.5 本地实测，核对代理环境变量优先级、NO_PROXY 域名后缀与网段限制、SOCKS 跳过直连、子进程密码暴露边界与 0.4.1-alpha.1 遥测开关变量及排错步骤。",
+    "description": "对照 0.4.1-alpha.1 官方网络代理文档与同版本隔离实测，核对代理环境变量优先级、NO_PROXY 域名后缀与网段限制、SOCKS 跳过直连、子进程密码暴露边界与遥测开关变量及排错步骤。",
     "level": "B",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
@@ -22,43 +22,43 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "DSH 的模型调用、联网搜索、页面抓取与 HTTP 传输的 MCP 服务出站请求按标准代理环境变量发出，不读取 macOS 或 Windows 的操作系统代理设置。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
-      "blobSha": "346be090ee2429866c30d841abce832d9a0d5e56"
+      "blobSha": "9606be9b9c279018fa6a4cdae66072b36171ba6d"
     },
     {
       "id": "F2",
       "text": "dsh 启动器在第一个插件加载之前为 profile 解析并安装代理策略，每个进程只有一份传输代理策略；变量名小写优先、大写兜底，空值视为未设置。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-source",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/util/http-proxy/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/util/http-proxy/README.zh.md",
       "sourcePath": "packages/util/http-proxy/README.zh.md",
-      "blobSha": "9bb6db370eb26bc805a14566c665d129fdc0002c"
+      "blobSha": "3b1877f600e73a52e4ce35784ffc9a1718447419"
     },
     {
       "id": "F3",
-      "text": "本机对官方 0.3.0-rc.5 http-proxy 包实测：只设 HTTP_PROXY=http://127.0.0.1:7890 时，http 与 https 目标均走该 HTTP 代理；只设 ALL_PROXY 时两种协议也都走 ALL_PROXY。",
+      "text": "在 0.4.1-alpha.1 隔离环境对官方 http-proxy 包实测：只设 HTTP_PROXY=http://127.0.0.1:7890 时，http 与 https 目标均走该 HTTP 代理；只设 ALL_PROXY 时两种协议也都走 ALL_PROXY。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/util/http-proxy/README.zh.md",
       "sourcePath": "packages/util/http-proxy/README.zh.md",
@@ -69,13 +69,13 @@ export const UNIT: CourseUnit = {
       "id": "F4",
       "text": "实测同时设置小写 https_proxy（端口 7901）与大写 HTTPS_PROXY（端口 7902）时，https 请求走 7901；显式分设不同端口的 HTTP_PROXY 与 HTTPS_PROXY 时按各自协议分流。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/util/http-proxy/README.zh.md",
       "sourcePath": "packages/util/http-proxy/README.zh.md",
@@ -86,12 +86,12 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "实测 NO_PROXY=example.com 时，example.com 与 api.example.com 直连，而 otherexample.com 和 example.com.evil.test 仍走代理；官方说明裸域名与加前缀 . 或 *. 含义相同，条目还支持 :port 与 *。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
@@ -102,12 +102,12 @@ export const UNIT: CourseUnit = {
       "id": "F6",
       "text": "NO_PROXY 不支持 CIDR 网段写法：实测设置 NO_PROXY=10.0.0.0/8 后访问 http://10.1.2.3:8080 仍返回走代理，与官方文档写明的限制一致。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
@@ -116,14 +116,14 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F7",
-      "text": "loopback 地址始终绕过代理：实测 localhost、127.0.0.1 与 127.0.0.0/8 段内的 127.5.6.7 均返回直连（proxied:false），无需手动写进 NO_PROXY。",
+      "text": "loopback 地址始终绕过代理：实测（0.4.1-alpha.1）localhost、127.0.0.1、127.0.0.0/8 段内的 127.5.6.7、[::1] 与 0.0.0.0 均返回直连（proxied:false），无需手动写进 NO_PROXY；发布给子进程的绕过列表只追加 localhost,127.0.0.1,::1,[::1] 四个字面量条目。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
@@ -132,14 +132,14 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F8",
-      "text": "官方不支持 SOCKS 代理：实测 HTTPS_PROXY 设为 socks5:// 地址（含测试用户名密码）时，报告只点名变量名而不含密码，https 目标转为直连且不会借用已配置的 HTTP_PROXY，http 目标仍走 HTTP_PROXY。",
+      "text": "官方不支持 SOCKS 代理：实测 HTTPS_PROXY 设为 socks5://（含测试用户名密码）时，诊断只点名 HTTPS_PROXY 而不带出密码（HTTPS_PROXY names a SOCKS proxy, which is not supported; connecting directly for that scheme — set an http:// or https:// proxy URL instead），https 目标转为直连且不会借用已配置的 HTTP_PROXY，http 目标仍走 HTTP_PROXY。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
@@ -150,12 +150,12 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "代理变量值不是合法 URL 时（如普通字符串），实测报告「HTTPS_PROXY is not a valid URL; connecting directly」并全部直连，不会阻止进程继续运行。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/util/http-proxy/README.zh.md",
       "sourcePath": "packages/util/http-proxy/README.zh.md",
@@ -164,15 +164,15 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F10",
-      "text": "项目目录下的 .env 文件写入 HTTP_PROXY 会导致 dsh 拒绝启动（退出码 1），报错要求改用导出环境变量或写入 $DSH_HOME/.env，因为仓库自带的 .env 可能随 git clone 到来。",
+      "text": "项目目录下的 .env 文件写入 HTTP_PROXY 会导致 dsh 拒绝启动（退出码 1），报错写明该变量只能由启动环境设置：dsh: <项目>/.env sets \"HTTP_PROXY\", which only the launching environment may set (…); export HTTP_PROXY, or put it in <DSH_HOME>/.env, which does not travel with a repository，因为仓库自带的 .env 可能随 git clone 到来。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
@@ -181,15 +181,15 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F11",
-      "text": "写入 $DSH_HOME/.env 的 HTTPS_PROXY（socks5 形式）会被启动器读取：服务不中断启动，但 stderr 输出 SOCKS 不支持诊断并正常打印带令牌的 Web 访问地址。",
+      "text": "写入 $DSH_HOME/.env 的 HTTPS_PROXY（socks5 形式）会被启动器读取：服务不中断启动，但 stderr 先输出 dsh: HTTPS_PROXY names a SOCKS proxy, which is not supported; connecting directly for that scheme — set an http:// or https:// proxy URL instead，再正常打印带令牌的 Web 访问地址。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
@@ -198,14 +198,14 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F12",
-      "text": "bash 工具里的命令、git、gh 以及 stdio MCP 子进程会继承代理环境变量；实测 DSH 给子进程发布 NODE_USE_ENV_PROXY=1、补齐推导出的 https_proxy 并在 NO_PROXY 末尾追加 loopback 条目。",
+      "text": "bash 工具里的命令、git、gh 以及 stdio MCP 子进程会继承代理环境变量；实测（0.4.1-alpha.1）http-proxy 给子进程发布 NODE_USE_ENV_PROXY=1、补齐推导出的 https_proxy/HTTPS_PROXY，并在 NO_PROXY 末尾追加 localhost,127.0.0.1,::1,[::1]。若用户为某协议写了被拒的 SOCKS 地址，该值原样留给子进程（如给 curl 用），但此时不设置 NODE_USE_ENV_PROXY，子 Node 进程保持直连。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/util/http-proxy/README.zh.md",
       "sourcePath": "packages/util/http-proxy/README.zh.md",
@@ -216,35 +216,35 @@ export const UNIT: CourseUnit = {
       "id": "F13",
       "text": "代理 URL 中内嵌的密码作为普通环境变量传给子进程，模型编写并执行的打印环境变量命令可把密码写进保留的工具输出；在意时可改用无凭据代理入口或改用 URL 外的认证方式。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
-      "blobSha": "346be090ee2429866c30d841abce832d9a0d5e56"
+      "blobSha": "9606be9b9c279018fa6a4cdae66072b36171ba6d"
     },
     {
       "id": "F14",
       "text": "子 Node 进程只有运行时为 22.21+ 或 24+ 且继承的每个代理值都是 Node 接受的才读取环境代理；若用户环境里留有 SOCKS 等被拒的值，所有子 Node 不设置 NODE_USE_ENV_PROXY 以保持直连并能启动。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/packages/util/http-proxy/README.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/packages/util/http-proxy/README.zh.md",
       "sourcePath": "packages/util/http-proxy/README.zh.md",
-      "blobSha": "9bb6db370eb26bc805a14566c665d129fdc0002c"
+      "blobSha": "3b1877f600e73a52e4ce35784ffc9a1718447419"
     },
     {
       "id": "F15",
-      "text": "模型编写的代码只有 Node PTC 运行时进程不接收代理配置；OTLP 遥测用 Node 自带 HTTP 客户端直连；在桌面端和 Web，启动前设置 DSH_TELEMETRY_DISABLED=1 或 DSH_TELEMETRY_MODE=DISABLED 可同时关闭会话上传和产品埋点，DSH_TELEMETRY_MODE 未设置或为空时默认为 FEEDBACK,PRODUCT，设为 FEEDBACK（兼容旧值 FEEDBACK_ONLY）只在主动反馈时上传会话，设为 PRODUCT 只上报产品事件；web_fetch 访问字面量私网 IP 直接拒绝而不交给代理。",
+      "text": "模型编写的代码中，Node PTC 运行时进程不接收代理配置；OTLP 遥测用 Node 自带 HTTP 客户端直连；在桌面端和 Web，启动前设置 DSH_TELEMETRY_DISABLED=1 或 DSH_TELEMETRY_MODE=DISABLED 可同时关闭会话上传和产品埋点，DSH_TELEMETRY_MODE 未设置或为空时默认为 FEEDBACK,PRODUCT，设为 FEEDBACK（兼容旧值 FEEDBACK_ONLY）只在主动反馈时上传会话，设为 PRODUCT 只上报产品事件；web_fetch 访问字面量私网 IP 直接拒绝而不交给代理。",
       "surface": "cross",
       "version": "0.4.1-alpha.1",
       "os": [
@@ -261,31 +261,31 @@ export const UNIT: CourseUnit = {
       "id": "F16",
       "text": "代理软件里的「系统代理」开关只写操作系统代理设置，Safari、Chrome、Edge 等浏览器会读取它；curl、git、npm、pip 与 DSH 读的是环境变量，因此浏览器能连而终端不通时需单独导出环境变量或开启 TUN 模式。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
-      "blobSha": "346be090ee2429866c30d841abce832d9a0d5e56"
+      "blobSha": "9606be9b9c279018fa6a4cdae66072b36171ba6d"
     },
     {
       "id": "F17",
       "text": "遇到企业 TLS 拦截代理报证书错误时，需在启动 dsh 之前导出 NODE_EXTRA_CA_CERTS 指向组织的 CA 证书包，因为 Node 只在进程启动时读取该变量。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/network-proxy.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/guide/network-proxy.zh.md",
       "sourcePath": "docs/user/guide/network-proxy.zh.md",
-      "blobSha": "346be090ee2429866c30d841abce832d9a0d5e56"
+      "blobSha": "9606be9b9c279018fa6a4cdae66072b36171ba6d"
     }
   ],
   "quickFacts": [
@@ -330,7 +330,7 @@ export const UNIT: CourseUnit = {
       "id": "env-export-and-layers",
       "heading": "导出位置：shell 环境变量与两层 .env 的优先级",
       "conclusionZh": "代理变量由启动器在加载插件前统一读取一次，导出的环境变量优先于 $DSH_HOME/.env，项目仓库里的 .env 禁止携带它们。",
-      "appliesLine": "适用：桌面内置 CLI 与独立 CLI · 版本 0.3.0-rc.5 · Windows、macOS、Linux",
+      "appliesLine": "适用：桌面内置 CLI 与独立 CLI · 版本 0.4.1-alpha.1（含同版本隔离实测） · Windows、macOS、Linux",
       "steps": [
         "临时本次生效：在启动 dsh 的同一个终端里先导出 HTTP_PROXY 与 HTTPS_PROXY（或大小写对应的 lowercase 变量），再启动。",
         "希望长期对某台机器生效：写入 shell 启动配置文件，或写入 $DSH_HOME/.env（默认 ~/.dsh/.env）与 API 凭据放在一处。",
@@ -381,7 +381,7 @@ export const UNIT: CourseUnit = {
       "id": "proxy-url-and-noproxy",
       "heading": "代理 URL 协议、SOCKS 跳过与 NO_PROXY 精确写法",
       "conclusionZh": "代理地址使用 http:// 或 https:// 协议头；socks5:// 会被跳过并让对应 scheme 直连；NO_PROXY 只按主机名后缀匹配。",
-      "appliesLine": "适用：代理 URL 与绕过列表配置 · 0.3.0-rc.5 实测",
+      "appliesLine": "适用：代理 URL 与绕过列表配置 · 官方 0.4.1-alpha.1 文档 + 0.4.1-alpha.1 隔离实测",
       "steps": [
         "确认 URL 带协议头：写成 http://127.0.0.1:7890，不要只写 host:port（非法 URL 会被报告并直连）。",
         "打开代理软件设置找到 HTTP 端口（通常与 SOCKS 端口相邻但不同号），不要把 socks5:// 填进 HTTPS_PROXY。",
@@ -434,7 +434,7 @@ export const UNIT: CourseUnit = {
       "id": "verify-and-tls",
       "heading": "生效核对与企业 TLS 证书",
       "conclusionZh": "验证代理是否生效要看代理软件的连接日志与真实路由结果；企业 TLS 拦截必须在启动前配好 NODE_EXTRA_CA_CERTS。",
-      "appliesLine": "适用：连通性排错与 TLS 拦截 · 0.3.0-rc.5",
+      "appliesLine": "适用：连通性排错与 TLS 拦截 · 0.4.1-alpha.1 官方文档 + 0.4.1-alpha.1 隔离实测",
       "steps": [
         "启动前在终端执行 env | grep -i proxy（macOS/Linux），确认变量确实进入了即将启动 dsh 的 shell 环境。",
         "让 agent 抓取一个公开网页或调用模型，同时观察代理客户端的连接日志是否出现对应条目。",
@@ -939,7 +939,7 @@ export const UNIT: CourseUnit = {
             "label": "核对公网走代理、本地 loopback 直连",
             "from": "st4",
             "to": "st-ok",
-            "noteZh": "本机 0.3.0-rc.5 实测 loopback 自动直连。",
+            "noteZh": "本机 0.4.1-alpha.1 实测 loopback 自动直连。",
             "factRef": "F7"
           },
           {
@@ -1073,7 +1073,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "只设置 HTTP_PROXY=http://127.0.0.1:7890 时，模型发起的 HTTPS 请求会走代理吗？",
-      "answer": "会。0.3.0-rc.5 http-proxy 包实测 HTTPS 在缺少显式 HTTPS_PROXY 和 ALL_PROXY 时最后回退到 HTTP_PROXY。",
+      "answer": "会。0.4.1-alpha.1 http-proxy 包实测 HTTPS 在缺少显式 HTTPS_PROXY 和 ALL_PROXY 时最后回退到 HTTP_PROXY。",
       "factRefs": [
         "F3"
       ]
@@ -1127,7 +1127,7 @@ export const UNIT: CourseUnit = {
     },
     {
       "question": "本页结论在 0.4.x 上也完全适用吗？",
-      "answer": "本页代理路由结论对应 0.3.0-rc.5 的官方文档与 npm 安装包本地运行结果，没有在 0.4.x 复测；遥测开关的新变量按 0.4.1-alpha.1 官方文档补充。2026-12-31 查询 npm dist-tags 显示 latest 与 next 为 0.4.0-rc.2、alpha 为 0.4.1-alpha.1。",
+      "answer": "本页代理路由规则已按 0.4.1-alpha.1 官方文档核对，并在同版本 http-proxy 包与 CLI 隔离环境复跑；2026-12-31 查询 npm dist-tags 显示 latest 与 next 为 0.4.0-rc.2、alpha 为 0.4.1-alpha.1。",
       "factRefs": [
         "F2",
         "F3"

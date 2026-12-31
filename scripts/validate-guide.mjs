@@ -297,6 +297,31 @@ export function validateGuideData(input) {
 			if ((f.evidenceType === "local-run" || f.evidenceType === "screenshot") && !f.evidencePath && !f.imageKey) {
 				err("evidence-path", `${f.id} 为 ${f.evidenceType} 但未附 evidencePath 或 imageKey`);
 			}
+			// 事实证据层：historical 必须带说明；未标 historical 的官方文档/源码事实必须钉到来源锁定的最新基线
+			if (f.historical && (!f.historicalNote || String(f.historicalNote).trim().length < 6)) {
+				err("fact-historical-note", `${f.id} 标记 historical 但缺少 historicalNote 说明`);
+			}
+			if ((f.evidenceType === "official-doc" || f.evidenceType === "official-source") && /github\.com\/deepseek-ai\/deepseek-harness\/blob\//.test(f.sourceUrl || "")) {
+				if (!f.historical) {
+					const locked = f.sourcePath ? sourcesLock.files?.[f.sourcePath] : null;
+					if (!locked) {
+						err("fact-unlocked", `${f.id} 官方事实未在 sources.lock.json 锁定来源: ${f.sourcePath || "(缺 sourcePath)"}`);
+					} else {
+						const base = sourcesLock.baselines?.[locked.baseline] || {};
+						const commit = (String(f.sourceUrl || "").match(/\/blob\/([0-9a-f]{40})\//) || [])[1];
+						const wantVersion = String(base.tag || "").replace(/^dsh-v/, "");
+						if (!commit || commit !== base.commit) {
+							err("fact-stale-commit", `${f.id} sourceUrl 未钉到来源锁定基线 ${locked.baseline} 的提交 ${String(base.commit || "").slice(0, 7)}`);
+						}
+						if (f.blobSha !== locked.blobSha) {
+							err("fact-stale-blob", `${f.id} blobSha 与来源锁定文件不一致（${String(f.blobSha || "无").slice(0, 7)} != ${String(locked.blobSha || "").slice(0, 7)}）`);
+						}
+						if (wantVersion && f.version !== wantVersion) {
+							err("fact-stale-version", `${f.id} version 应为 ${wantVersion}，当前为 ${f.version}`);
+						}
+					}
+				}
+			}
 			if (f.ref) {
 				const val = resolveRefPath(f.ref, ssotMap);
 				if (val === undefined || val === null || val === "") err("fact-ref", `${f.id} 的 ref 无法解析到非空值: ${f.ref}`);

@@ -148,13 +148,13 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F9",
-      "text": "本地运行验证：在隔离目录用 Node 原生 node --test tests/config.test.mjs 跑两项无密钥单元测试（config schema fills defaults and validates override、defineTool exposes name, description and parameters），结果 2 pass / 0 fail。",
+      "text": "本地运行验证：在隔离目录用 Node 原生 node --test --test-reporter=tap tests/config.test.mjs 跑两项无密钥单元测试（config schema fills defaults and validates override、defineTool exposes name, description and parameters），结果 # tests 2 / # pass 2 / # fail 0。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/AGENTS.md",
       "sourcePath": "AGENTS.md",
@@ -263,7 +263,7 @@ export const UNIT: CourseUnit = {
       "id": "test-tiers",
       "heading": "七类测试命令与门禁定位",
       "conclusionZh": "单元、覆盖率、真实 API e2e、预期输出、性能基准、快照与 Web 快照各自回答不同问题。",
-      "appliesLine": "适用：0.3.0-rc.5 仓库贡献与插件回归",
+      "appliesLine": "适用：0.4.1-alpha.1 仓库贡献与插件回归",
       "steps": [
         "本地快速反馈用 pnpm run test，CI 覆盖率门禁用 pnpm run test:coverage。",
         "无密钥组装预期走 test:expected，已录制会话回放走 test:snapshot，浏览器快照走 test:web。",

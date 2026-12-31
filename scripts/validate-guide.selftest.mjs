@@ -15,7 +15,7 @@ const baseRes = validateGuideData(ctx.base);
 assert.deepEqual(baseRes.errors, [], "基线数据本身必须 0 错误，实际：" + baseRes.errors.join("\n"));
 
 const cases = [
-	["硬规定12禁词(推荐/适合)", "rule-12", (u) => { u.doc[0].steps[0] += "这是推荐做法。"; }],
+	["硬规定12禁词(建议选择)", "rule-12", (u) => { u.doc[0].steps[0] += "这里写建议选择。"; }],
 	["去AI味禁词(热赛道)", "ai-phrase", (u) => { u.screens[0].summary += "这是热赛道。"; }],
 	["整句加粗开场", "ai-bold-lead", (u) => { u.doc[0].conclusionZh = "**这是一句被加粗的开场结论句**"; }],
 	["感叹号", "ai-exclaim", (u) => { u.facts[0].text += "务必注意！"; }],
@@ -44,6 +44,11 @@ const cases = [
 	["导学 hub 薄页", "hub-thin", (u, all, full) => { full.sections[0].hubStatus = "online"; full.sections[0].hubRows = full.sections[0].hubRows.slice(0, 5); }],
 	["301 目标不存在于规划 URL", "redirect-unknown-target", (u, all, full) => { const r = full.legacyRules[0]; r.status = 301; r.target = "/dsharness-guide/ghost-page/"; }],
 	["sitemap 混入已激活 301 源", "sitemap-301", (u, all, full) => { full.legacyRules[0].status = 301; full.legacyRules[0].active = true; full.extraOnlineUrls = [full.legacyRules[0].path]; }],
+	["historical 缺说明", "fact-historical-note", (u, all) => { const f = all.flatMap((x) => x.facts || []).find((x) => x.historical); f.historicalNote = ""; }],
+	["官方事实未锁来源", "fact-unlocked", (u, all) => { const f = all.flatMap((x) => x.facts || []).find((x) => !x.historical && x.sourcePath && (x.evidenceType === "official-doc" || x.evidenceType === "official-source")); f.sourcePath = "docs/not-in-lock.md"; }],
+	["官方事实提交过旧", "fact-stale-commit", (u, all) => { const f = all.flatMap((x) => x.facts || []).find((x) => !x.historical && /github\.com\/deepseek-ai\/deepseek-harness\/blob\/[0-9a-f]{40}\//.test(x.sourceUrl || "")); f.sourceUrl = f.sourceUrl.replace(/\/blob\/[0-9a-f]{40}\//, "/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/"); }],
+	["官方事实 blob 不一致", "fact-stale-blob", (u, all) => { const f = all.flatMap((x) => x.facts || []).find((x) => !x.historical && x.evidenceType === "official-doc" && x.blobSha && /github\.com/.test(x.sourceUrl || "")); f.blobSha = "0000000000000000000000000000000000000000"; }],
+	["官方事实版本过期", "fact-stale-version", (u, all) => { const f = all.flatMap((x) => x.facts || []).find((x) => !x.historical && x.evidenceType === "official-doc" && x.version === "0.4.1-alpha.1"); f.version = "0.3.0-rc.5"; }],
 ];
 
 let passCount = 0;

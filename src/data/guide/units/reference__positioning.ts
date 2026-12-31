@@ -100,30 +100,30 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F6",
-      "text": "官网定位写明支持后台运行和本地文件读写，并注明当前版本仍在持续迭代、部分功能和体验持续完善。",
+      "text": "官网定位写明支持后台运行和本地文件读写，并注明当前版本仍在持续迭代、部分功能和体验也在持续完善中（2026-12-31 官网核对）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
       "sourceUrl": "https://www.deepseek.com/harness/",
       "sourcePath": "https://www.deepseek.com/harness/"
     },
     {
       "id": "F7",
-      "text": "官网下载页当前只提供 Windows 64 位与 macOS Apple 芯片两个桌面端入口，并标注 Intel 芯片 Mac 暂不支持。",
+      "text": "官网下载页提供 Windows 64 位、macOS（Apple 芯片）与 Linux（x64 AppImage）三个桌面端入口，并标注 Intel 芯片 Mac 暂不支持（2026-12-31 官网核对）。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
       "sourceUrl": "https://www.deepseek.com/download/",
       "sourcePath": "https://www.deepseek.com/download/"
@@ -244,6 +244,11 @@ export const UNIT: CourseUnit = {
       "label": "共享主目录",
       "value": "$DSH_HOME（默认 ~/.dsh）",
       "factRef": "F10"
+    },
+    {
+      "label": "桌面安装包",
+      "value": "Windows 64 位、macOS Apple 芯片、Linux x64 AppImage 三个入口",
+      "factRef": "F7"
     }
   ],
   "doc": [
@@ -279,7 +284,7 @@ export const UNIT: CourseUnit = {
         "桌面端随包携带 Node 运行时模式与 pnpm 分发包，Host 绑定 127.0.0.1 与随机端口。"
       ],
       "boundaries": [
-        "官网下载页当前仅列 Windows 64 位与 macOS Apple 芯片入口。",
+        "官网下载页列 Windows 64 位、macOS Apple 芯片与 Linux x64 AppImage 三个入口，标注 Intel 芯片 Mac 暂不支持。",
         "关闭主窗口默认隐藏窗口，Host 与任务继续运行。"
       ],
       "factRefs": [
@@ -649,8 +654,8 @@ export const UNIT: CourseUnit = {
     },
     {
       "symptom": "无法从官网下载 Intel 芯片 Mac 安装包",
-      "cause": "官网下载页当前仅提供 Windows 64 位与 macOS Apple 芯片入口。",
-      "firstStep": "核对平台支持说明，不把预发布标签中的计划表述当作已分发入口。",
+      "cause": "官网下载页提供 Windows 64 位、macOS Apple 芯片与 Linux x64 AppImage 三个入口，并标注 Intel 芯片 Mac 暂不支持。",
+      "firstStep": "确认芯片为 Apple 芯片（arm64）后再用 macOS 安装包；Intel 芯片 Mac 目前没有官方安装包。",
       "factRefs": [
         "F7"
       ]
@@ -673,8 +678,8 @@ export const UNIT: CourseUnit = {
       ]
     },
     {
-      "question": "官网下载页当前提供的桌面端入口是哪两个？",
-      "answer": "Windows 64 位与 macOS Apple 芯片",
+      "question": "官网下载页当前提供的桌面端入口是哪几个？",
+      "answer": "Windows 64 位、macOS（Apple 芯片）与 Linux（x64 AppImage）三个",
       "factRefs": [
         "F7"
       ]

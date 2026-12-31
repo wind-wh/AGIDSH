@@ -9,7 +9,7 @@ export const UNIT: CourseUnit = {
     "canonical": "/dsharness-guide/install/public-deployment/",
     "title": "公网部署反向代理与访问鉴权设置",
     "titleTag": "DeepSeek Harness 公网部署反向代理、信任栅栏与 TLS 设置 - AGIDSH",
-    "description": "按官方反向代理部署文档与 0.3.0-rc.5 本机 HTTP 栅栏实测，说明 --public-url 与 --trusted-host 的信任分工、反向代理 Host 保留、挂载前缀剥离、cookie 作用域改写以及拒绝通配监听地址的原因。",
+    "description": "按 0.4.1-alpha.1 官方反向代理部署文档与同版本隔离实测，说明 --public-url 与 --trusted-host 的信任分工、反向代理 Host 保留、挂载前缀剥离、cookie 作用域改写及拒绝通配监听地址的原因。",
     "level": "B",
     "sectionTitleZh": "安装与配置",
     "baselineKeys": [
@@ -52,15 +52,15 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F3",
-      "text": "本机 0.3.0-rc.5 实测传入 --public-url http://app.local:18080/ui（不带尾斜杠），启动日志归一化打印为 http://app.local:18080/ui/?token=...，后端直接在 127.0.0.1 监听端口上按 / 路径响应。",
+      "text": "本机 0.4.1-alpha.1 实测传入 --public-url http://app.local:18080/ui（不带尾斜杠），启动日志归一化打印为 http://app.local:18080/ui/?token=...，后端直接在 127.0.0.1 监听端口上按 / 路径响应（未带凭据访问 / 返回 401 的 HTML 连接页）。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
@@ -87,13 +87,13 @@ export const UNIT: CourseUnit = {
       "id": "F5",
       "text": "实测 Host 为不可信域名 evil.example.com 时，GET / 与 POST /api/deepseek-chat-import/archive 均返回 403（响应体 forbidden）；Host 为已信任的 app.local:18080 或无端口形式 app.local（--trusted-host 写 app.local）时返回 401 未认证而非 403。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
@@ -102,15 +102,15 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F6",
-      "text": "无会话凭据但 Host 受信时，GET / 返回 401 及带 <title>Connect to this Host</title>、noindex、meta referrer no-referrer 的 HTML 页面；API 请求返回 401 unauthorized。",
+      "text": "无会话凭据但 Host 受信时，GET / 返回 401 及带 <title>Connect to this Host</title>、noindex、meta referrer no-referrer 的 HTML 页面，响应头含 Cache-Control: no-store 与 Referrer-Policy: no-referrer；API 请求返回 401 unauthorized。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
@@ -119,15 +119,15 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F7",
-      "text": "只有 /ui/（挂载根路径带尾斜杠）能把启动 URL 里的 token 换成会话 cookie：实测带 token 的 GET / 返回 303，Location 为 ./，并下发 host-only、HttpOnly、SameSite=Strict、Max-Age=2592000（30 天）的 cookie；明文 HTTP 后端签发的 cookie 不带 Secure。",
+      "text": "只有 /ui/（挂载根路径带尾斜杠）能把启动 URL 里的 token 换成会话 cookie：实测带 token 的 GET / 返回 303，Location 为 ./，并下发 host-only、HttpOnly、SameSite=Strict、Max-Age=2592000（30 天）的 dsh-auth-* cookie；明文 HTTP 后端签发的 cookie 不带 Secure。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
@@ -138,13 +138,13 @@ export const UNIT: CourseUnit = {
       "id": "F8",
       "text": "实测会话 cookie 与签发时的 authority 严格绑定：为 Host app.local 签发的 cookie 拿去访问 Host app.local:18080 返回 401，换回 app.local 则返回 200；带端口签发的 cookie 配同带端口 Host 返回 200。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
@@ -155,13 +155,13 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "实测同一启动 token 第二次请求交换仍返回 303（未见一次性作废）；但官方文档提醒打印出的 URL 携带进程凭据，只应与预期用户分享，http:// 明文公告根会让启动 token 明文过链路。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
@@ -236,13 +236,13 @@ export const UNIT: CourseUnit = {
       "id": "F14",
       "text": "实测只传 --tls-cert 不传 --tls-key 时立即启动失败（退出码 1），输出「error: --tls-cert and --tls-key must be supplied together」；官方文档说明文件缺失、无效或证书不匹配都会启动失败，绝不回退到 HTTP。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
@@ -251,15 +251,15 @@ export const UNIT: CourseUnit = {
     },
     {
       "id": "F15",
-      "text": "实测传 --host 0.0.0.0 立即被拒（退出码 1），错误说明通配地址会把远程代码执行暴露给网络，必须绑定一个具体的 IPv4 或 IPv6 地址；DSH 也不自动获取、续期或监视证书，换证书需重载或重启。",
+      "text": "实测传 --host 0.0.0.0 立即被拒（退出码 1）：error: --host 0.0.0.0 is an unspecified (wildcard) address, which is not supported: binding every interface would expose remote code execution to the network; bind one concrete IPv4 or IPv6 address instead；DSH 也不自动获取、续期或监视证书，换证书需重载或重启。",
       "surface": "web-cli",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "linux-x64",
         "win-x64",
         "macos-arm64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "local-run",
       "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/guide/public-deployments.zh.md",
       "sourcePath": "docs/user/guide/public-deployments.zh.md",
@@ -325,7 +325,7 @@ export const UNIT: CourseUnit = {
       "id": "three-layers",
       "heading": "分清三层职责：监听地址、对外公告、authority 白名单",
       "conclusionZh": "后端只认具体的绑定 IP 和端口号，--public-url 告诉浏览器与 Agent 对外地址是什么，--trusted-host 决定哪些 Host 头能通过浏览器信任栅栏。",
-      "appliesLine": "适用：独立 CLI Web profile 反向代理部署 · 版本 0.3.0-rc.5 · Linux 服务器",
+      "appliesLine": "适用：独立 CLI Web profile 反向代理部署 · 版本 0.4.1-alpha.1 · Linux 服务器",
       "steps": [
         "第一步确定监听地址：绑定 loopback（如 127.0.0.1）给同机反代使用，或绑定服务器内网网卡的具体 IP；不要用 0.0.0.0（实测会被 CLI 拒绝并退出码 1）。",
         "第二步确定外部入口：例如 https://app.example/ui/，传给 --public-url 时允许省略末尾斜杠（启动日志会归一化补 /）。",
@@ -375,7 +375,7 @@ export const UNIT: CourseUnit = {
     {
       "id": "fence-and-cookie-evidence",
       "heading": "信任栅栏与 cookie 绑定的本机实测记录",
-      "conclusionZh": "在隔离的 0.3.0-rc.5 CLI 实例上直接发自定义 Host 请求，验证了 403、401、303 与跨端口 cookie 隔离行为。",
+      "conclusionZh": "在隔离的 0.4.1-alpha.1 CLI 实例上直接发自定义 Host 请求，验证了 403、401、303 与跨端口 cookie 隔离行为。",
       "appliesLine": "适用：复现核对 · 本机隔离 DSH_HOME 与 127.0.0.1:18325/18327 临时实例（已关闭）",
       "steps": [
         "使用 --public-url http://app.local:18080/ui/ --trusted-host app.local 启动隔离实例，监听 127.0.0.1:18325。",
@@ -404,7 +404,7 @@ export const UNIT: CourseUnit = {
       "id": "tls-on-listener",
       "heading": "在 DSH 监听器上直接开启 TLS",
       "conclusionZh": "需要让监听器本身讲 HTTPS 时，成对传入证书链与私钥路径，任一缺失或无效都会启动失败，不会降级为 HTTP。",
-      "appliesLine": "适用：--tls-cert / --tls-key · 版本 0.3.0-rc.5 · 相对进程工作目录解析",
+      "appliesLine": "适用：--tls-cert / --tls-key · 版本 0.4.1-alpha.1 · 相对进程工作目录解析",
       "steps": [
         "准备 PEM 证书链文件（含中间证书完整链）与不带口令的 PEM 私钥文件；证书 CN/SAN 必须覆盖浏览器实际访问的主机名。",
         "先 cd 到证书所在目录（路径相对 cwd 解析），再用 --tls-cert 与 --tls-key 成对传入绝对路径最稳妥。",

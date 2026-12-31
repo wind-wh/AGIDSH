@@ -111,7 +111,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "official-doc",
       "sourceUrl": "https://code.claude.com/docs/en/features-overview",
-      "sourcePath": "https://code.claude.com/docs/en/features-overview"
+      "sourcePath": "https://code.claude.com/docs/en/features-overview",
+      "historical": true,
+      "historicalNote": "外部产品官方文档，非 DSH 版本锁定来源；2026-12-25 记录，未随 DSH 0.4.1 复核。"
     },
     {
       "id": "F7",
@@ -126,7 +128,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "official-doc",
       "sourceUrl": "https://code.claude.com/docs/en/settings",
-      "sourcePath": "https://code.claude.com/docs/en/settings"
+      "sourcePath": "https://code.claude.com/docs/en/settings",
+      "historical": true,
+      "historicalNote": "外部产品官方文档，非 DSH 版本锁定来源；2026-12-25 记录，未随 DSH 0.4.1 复核。"
     },
     {
       "id": "F8",
@@ -141,7 +145,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "official-doc",
       "sourceUrl": "https://code.claude.com/docs/en/permissions",
-      "sourcePath": "https://code.claude.com/docs/en/permissions"
+      "sourcePath": "https://code.claude.com/docs/en/permissions",
+      "historical": true,
+      "historicalNote": "外部产品官方文档，非 DSH 版本锁定来源；2026-12-25 记录，未随 DSH 0.4.1 复核。"
     },
     {
       "id": "F9",
@@ -156,7 +162,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "official-doc",
       "sourceUrl": "https://developers.openai.com/codex/customization/overview",
-      "sourcePath": "https://developers.openai.com/codex/customization/overview"
+      "sourcePath": "https://developers.openai.com/codex/customization/overview",
+      "historical": true,
+      "historicalNote": "外部产品官方文档，非 DSH 版本锁定来源；2026-12-25 记录，未随 DSH 0.4.1 复核。"
     },
     {
       "id": "F10",
@@ -171,7 +179,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "official-doc",
       "sourceUrl": "https://developers.openai.com/codex/config-file/config-basic",
-      "sourcePath": "https://developers.openai.com/codex/config-file/config-basic"
+      "sourcePath": "https://developers.openai.com/codex/config-file/config-basic",
+      "historical": true,
+      "historicalNote": "外部产品官方文档，非 DSH 版本锁定来源；2026-12-25 记录，未随 DSH 0.4.1 复核。"
     },
     {
       "id": "F11",
@@ -186,7 +196,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "official-doc",
       "sourceUrl": "https://developers.openai.com/codex/agent-approvals-security",
-      "sourcePath": "https://developers.openai.com/codex/agent-approvals-security"
+      "sourcePath": "https://developers.openai.com/codex/agent-approvals-security",
+      "historical": true,
+      "historicalNote": "外部产品官方文档，非 DSH 版本锁定来源；2026-12-25 记录，未随 DSH 0.4.1 复核。"
     },
     {
       "id": "F12",
@@ -201,7 +213,9 @@ export const UNIT: CourseUnit = {
       "verifiedAt": "2026-12-25",
       "evidenceType": "official-doc",
       "sourceUrl": "https://learn.chatgpt.com/zh-Hans/docs/agent-configuration/subagents",
-      "sourcePath": "https://learn.chatgpt.com/zh-Hans/docs/agent-configuration/subagents"
+      "sourcePath": "https://learn.chatgpt.com/zh-Hans/docs/agent-configuration/subagents",
+      "historical": true,
+      "historicalNote": "外部产品官方文档，非 DSH 版本锁定来源；2026-12-25 记录，未随 DSH 0.4.1 复核。"
     }
   ],
   "quickFacts": [

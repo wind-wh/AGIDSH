@@ -22,65 +22,65 @@ export const UNIT: CourseUnit = {
       "id": "F1",
       "text": "当能力需要可替换提供方时，Harness 区分 Service Definition、Service Provider 与 Consumer 三种角色；三者完整构成其 seam，任何单一角色都不是 seam。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/practice/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/practice/index.zh.md",
       "sourcePath": "docs/user/develop/practice/index.zh.md",
-      "blobSha": "55ed3d3a93008f63a3e677de935c1de4be8872e5"
+      "blobSha": "bdd1d446b575046cf828286a1dd4a04aa5fa409b"
     },
     {
       "id": "F2",
       "text": "Bash 能力示例：dsh-shell 是 Service Definition，定义服务与请求结果类型；dsh-bash-local 是 Provider，在本地执行命令；dsh-tool-bash 是 Consumer，把能力公开为模型工具并 inject ['shell']。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/practice/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/practice/index.zh.md",
       "sourcePath": "docs/user/develop/practice/index.zh.md",
-      "blobSha": "55ed3d3a93008f63a3e677de935c1de4be8872e5"
+      "blobSha": "bdd1d446b575046cf828286a1dd4a04aa5fa409b"
     },
     {
       "id": "F3",
       "text": "拆分带来提供方可替换、独立演进与依赖解耦；Provider 与 Consumer 互不依赖，都只依赖 Service Definition 包，更换提供方时定义与工具保持不变。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/practice/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/practice/index.zh.md",
       "sourcePath": "docs/user/develop/practice/index.zh.md",
-      "blobSha": "55ed3d3a93008f63a3e677de935c1de4be8872e5"
+      "blobSha": "bdd1d446b575046cf828286a1dd4a04aa5fa409b"
     },
     {
       "id": "F4",
       "text": "官方提醒不要预防性拆分：只有角色需要独立演进时才分不同包，简单工具插件无需拆分；Service Definition 拥有 Request/Result 类型，默认值处理应走显式 resolve(request): Spec 步骤。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/practice/index.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/practice/index.zh.md",
       "sourcePath": "docs/user/develop/practice/index.zh.md",
-      "blobSha": "55ed3d3a93008f63a3e677de935c1de4be8872e5"
+      "blobSha": "bdd1d446b575046cf828286a1dd4a04aa5fa409b"
     },
     {
       "id": "F5",
@@ -102,15 +102,15 @@ export const UNIT: CourseUnit = {
       "id": "F6",
       "text": "LLM 适配器是继承 LlmAdapter 并实现 stream() 的类，把提供方无关请求转为具体 API 调用并把响应转为 StreamChunk；通过 ctx.llm.registerAdapter(config.providers, adapter) 注册。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/practice/llm-adapter.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/practice/llm-adapter.zh.md",
       "sourcePath": "docs/user/develop/practice/llm-adapter.zh.md",
       "blobSha": "513c9fc2c6c7a8f9d388d9911e2e37005ff97a70"
     },
@@ -118,15 +118,15 @@ export const UNIT: CourseUnit = {
       "id": "F7",
       "text": "适配器协议义务：在 finish 之前发出 usage，finish 之后不再发出任何内容；工具调用 arguments 全程为原始 JSON 字符串，流式片段用 argumentsDelta；块 index 按首次出现顺序分配并复用。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-an-llm-adapter.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/adding-an-llm-adapter.zh.md",
       "sourcePath": "docs/cookbook/adding-an-llm-adapter.zh.md",
       "blobSha": "114745b7e07e807cbdd894ed69014455914ca68f"
     },
@@ -134,15 +134,15 @@ export const UNIT: CourseUnit = {
       "id": "F8",
       "text": "适配器错误有且仅有两条合法路径：从 stream() 抛出带稳定 code 的 LlmError，或以 finish {kind: 'error' | 'aborted'} 结束流；不支持的 GenerateOptions 字段应抛 LlmError(..., 'UNSUPPORTED_OPTION')，不可静默丢弃。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-an-llm-adapter.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/adding-an-llm-adapter.zh.md",
       "sourcePath": "docs/cookbook/adding-an-llm-adapter.zh.md",
       "blobSha": "114745b7e07e807cbdd894ed69014455914ca68f"
     },
@@ -150,15 +150,15 @@ export const UNIT: CourseUnit = {
       "id": "F9",
       "text": "密钥采用 Cordis 原生方式管理：schemastery Config 带环境变量回退，通过 cordis.yml 的 `!!js process.env.MY_KEY` 注入；不要在代码中读取自行约定的密钥文件。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/adding-an-llm-adapter.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/adding-an-llm-adapter.zh.md",
       "sourcePath": "docs/cookbook/adding-an-llm-adapter.zh.md",
       "blobSha": "114745b7e07e807cbdd894ed69014455914ca68f"
     },
@@ -182,33 +182,33 @@ export const UNIT: CourseUnit = {
       "id": "F11",
       "text": "动态配置返回 restart-required 的已保存条目尚未激活；激活 HMR 时工具可出现在同一个运行中会话里，检查 application: applied 与 mcp__demo__ping 调用结果。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/user/develop/practice/dynamic-cordis.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/user/develop/practice/dynamic-cordis.zh.md",
       "sourcePath": "docs/user/develop/practice/dynamic-cordis.zh.md",
-      "blobSha": "060282bd776aa388f1bfe3b5bfc8040401f6a862"
+      "blobSha": "fd65726684c6e3cab61213695761534bf4af1c32"
     },
     {
       "id": "F12",
-      "text": "实操手册目录覆盖添加工具、添加 LLM 适配器、会话格式版本与扩展手册等主题，按边界与协议约定组织实现。",
+      "text": "实操手册目录覆盖添加工具、添加 LLM 适配器、会话格式版本与扩展手册等主题；0.4.1-alpha.1 删除了「动态工作流」一行，上下文压缩的溢出恢复挂在 agent/request-finish 瀑布事件上。",
       "surface": "cross",
-      "version": "0.3.0-rc.5",
+      "version": "0.4.1-alpha.1",
       "os": [
         "win-x64",
         "macos-arm64",
         "linux-x64"
       ],
-      "verifiedAt": "2026-12-25",
+      "verifiedAt": "2026-12-31",
       "evidenceType": "official-doc",
-      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/42235f1263a2e7bd2e07617d27f498dcbb77a261/docs/cookbook/extension-cookbook.zh.md",
+      "sourceUrl": "https://github.com/deepseek-ai/deepseek-harness/blob/c66d0951286d8351e85186dc50d660ae2703ba4c/docs/cookbook/extension-cookbook.zh.md",
       "sourcePath": "docs/cookbook/extension-cookbook.zh.md",
-      "blobSha": "b2e777b6e82e1a40bae675e39849410c1abb2a9b"
+      "blobSha": "f4fb0599e773bf87722a0a8e89e2b791400bf10a"
     }
   ],
   "quickFacts": [
