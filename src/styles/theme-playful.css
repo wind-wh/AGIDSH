@@ -7853,3 +7853,33 @@ html[data-mode="dark"][data-skin="playful"] body .cu-scope :is(
 ) * {
   color: #000000 !important;
 }
+
+/* Course hidden template screens (all-expanded audit): literal white-blue paper and candy boxes */
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .t2-result,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .checklist-box,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .hotspot-detail,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .seo-panel,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .seo-panel summary,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .qa-item,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .qa-item summary,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .gal-card,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .btn-secondary,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .opt-btn:hover {
+  background-color: #30343A !important;
+  color: #C8CDD4 !important;
+}
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .t1-state-box {
+  background-color: #30343A !important;
+  color: #C8CDD4 !important;
+}
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .t1-state-label {
+  color: #F3F3F6 !important;
+}
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .t1-banner,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .hotspot,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .cu-fold > summary.cu-fold-head::after,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope tr.flash td,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .t2-result.res-off,
+html[data-mode="dark"][data-skin="playful"] body .cu-scope .t2-result.res-off * {
+  color: #000000 !important;
+}
